@@ -1,13 +1,13 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4075,
-		"total": 17553,
-		"complex_function": 3018,
-		"dead_export": 427,
-		"long_function": 4874,
+		"files": 4073,
+		"total": 17520,
+		"complex_function": 3004,
+		"dead_export": 417,
+		"long_function": 4870,
 		"duplicate_block": 3294,
-		"long_file": 5632,
+		"long_file": 5627,
 		"import_cycle": 308
 	},
 	"files": {
@@ -6486,10 +6486,6 @@
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"packages/features/actions/src/macos/adapters/apple_shortcuts_query.js": {
-			"complex_function": 1,
-			"long_function": 1
-		},
 		"packages/features/actions/src/macos/adapters/mouse_control.lua": {
 			"complex_function": 2
 		},
@@ -6555,7 +6551,7 @@
 			"long_function": 2
 		},
 		"packages/features/actions/src/macos/engine/shortcuts/text.lua": {
-			"complex_function": 9,
+			"complex_function": 8,
 			"long_file": 20,
 			"long_function": 5
 		},
@@ -8123,16 +8119,16 @@
 			"complex_function": 1
 		},
 		"packages/features/keyboard/src/macos/engine/init.lua": {
-			"complex_function": 41,
-			"dead_export": 3,
+			"complex_function": 34,
+			"dead_export": 1,
 			"import_cycle": 1,
-			"long_file": 74,
-			"long_function": 15
+			"long_file": 71,
+			"long_function": 14
 		},
 		"packages/features/keyboard/src/macos/engine/layers/nav_layer.lua": {
-			"complex_function": 5,
+			"complex_function": 1,
 			"import_cycle": 1,
-			"long_file": 4
+			"long_file": 3
 		},
 		"packages/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": {
 			"complex_function": 1
@@ -8148,9 +8144,6 @@
 			"long_file": 39,
 			"long_function": 5
 		},
-		"packages/features/keyboard/src/macos/engine/runtime/install_progress.lua": {
-			"dead_export": 2
-		},
 		"packages/features/keyboard/src/macos/engine/runtime/install_step_log.lua": {
 			"complex_function": 2
 		},
@@ -8160,12 +8153,11 @@
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/onboarding.lua": {
 			"complex_function": 1,
-			"dead_export": 5,
 			"long_file": 13,
 			"long_function": 3
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/watchers.lua": {
-			"complex_function": 8,
+			"complex_function": 7,
 			"duplicate_block": 1,
 			"long_file": 12,
 			"long_function": 3
@@ -8284,7 +8276,7 @@
 			"long_function": 5
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_bulk_owner_snapshots.lua": {
-			"long_function": 2
+			"long_function": 1
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/enable_transaction/test_exact_disable.lua": {
 			"long_function": 1
@@ -8603,8 +8595,8 @@
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/rules/test_nav_layer_rule.lua": {
 			"complex_function": 1,
-			"long_file": 4,
-			"long_function": 5
+			"long_file": 3,
+			"long_function": 4
 		},
 		"packages/features/keyboard/tests/macos/unit/engine/rules/test_recommended_source_admission.lua": {
 			"duplicate_block": 2,
@@ -10605,7 +10597,7 @@
 			"long_function": 2
 		},
 		"packages/services/ai/tests/linux/unit/engine/runtime/test_source_snapshot.lua": {
-			"dead_export": 2
+			"dead_export": 1
 		},
 		"packages/services/ai/tests/linux/unit/engine/settings/test_display_settings.lua": {
 			"duplicate_block": 4,

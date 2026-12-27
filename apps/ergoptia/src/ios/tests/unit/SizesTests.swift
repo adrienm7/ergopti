@@ -31,7 +31,7 @@ final class SizesTests: XCTestCase {
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: true).keyHeight, 60)
 		settings["height_flatFold"] = .number(38)
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: true).keyHeight, 38)
-		settings.forget(Sizes.names(.narrow, isLying: true))
+		for id in ["height_flat", "text_flat"] { settings.restore(id, .narrow) }
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: true).keyHeight, 60)
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: true).text, 1)
 		XCTAssertEqual(Sizes(settings, .narrow, isLying: false).keyHeight, 60, "the upright ones stay")
@@ -102,16 +102,6 @@ final class SizesTests: XCTestCase {
 		app.reset()
 		XCTAssertEqual(try opened().layout, Settings.usualLayout)
 		XCTAssertEqual(try opened().text("standFold"), "full")
-	}
-
-	/// The words are where the app cannot reach: it counts what it asks, and no reset nor backup loses the count.
-	func testTheAppAsksTheKeyboardToForget() throws {
-		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
-		var settings = try Settings(catalog)
-		XCTAssertEqual(settings.forgets, 0)
-		settings.forgetLearned()
-		settings.reset()
-		XCTAssertEqual(try Settings(catalog, json: settings.encoded()).forgets, 1)
 	}
 
 	func testTheKeyLeftOfTheOneStandsInTheColumn() throws {

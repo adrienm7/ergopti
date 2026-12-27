@@ -78,6 +78,12 @@ local function _extension_shortcut_rows()
 		list_dirs  = Loader.list_subdirs,
 		list_files = Loader.find_toml_files,
 		read_file  = Loader.read_file,
+		-- One broken extension is left out; without this the scan raises, and the
+		-- shortcuts of every extension would leave the menu with it.
+		on_error   = function(where, err)
+			Logger.error(LOG, "Extension %s is left out of the Shortcuts menu: %s.",
+				tostring(where.path or (where.id and ("'" .. where.id .. "'")) or where.root), tostring(err))
+		end,
 	})
 	if not ok_scan or type(packs) ~= "table" then return rows end
 

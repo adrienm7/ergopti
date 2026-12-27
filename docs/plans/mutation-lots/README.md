@@ -18,14 +18,11 @@ session that writes the tests measures them too.
 | Lot                                                       | Tests                                 | Files | Mutants |
 | --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
 | [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
-| [keyboard-macos-runtime](keyboard-macos-runtime.md)       | macos                                 |    26 |  11,546 |
 | [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
-| [actions-macos-shortcuts](actions-macos-shortcuts.md)     | macos                                 |    12 |   9,205 |
 | [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
 | [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
 | [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
 | [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |
-| [shortcuts-windows](shortcuts-windows.md)                 | windows                               |    22 |   9,308 |
 | [shortcuts-lua](shortcuts-lua.md)                         | linux; common files in both Lua lanes |    41 |  11,551 |
 | [entry-points](entry-points.md)                           | per file                              |    35 |  14,308 |
 | [web-metrics](web-metrics.md)                             | JavaScript                            |    24 |  12,140 |
@@ -36,10 +33,9 @@ session that writes the tests measures them too.
 | [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
 | [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
-| [tools-diagnostics-python](tools-diagnostics-python.md)   | python                                |    93 |  37,259 |
 | [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
 
-267,309 mutants in all.
+211,537 mutants in all.
 
 ## Lots to finish
 
@@ -143,15 +139,13 @@ Measure one file while the agents write the tests of another.
 
 ## Scripts nothing uses
 
-The maintainer decided on 26 December: connect what is useful, delete the rest. The
-pages of `tools-diagnostics-python`, `tools-diagnostics-rest` and `tools-dev-bench`
-name each script. Connected: `ahk-line-sampler.ahk`, the two
-`run-windows-group7-*.ps1`, `notepad-callers.*`, the `hs274*` and native macOS
-helpers, `linux-input-dispatch.lua`, `linux-trigger-recognition.lua`,
+The maintainer decided on 26 December: connect what is useful, delete the rest.
+Connected: `ahk-line-sampler.ahk`, the two `run-windows-group7-*.ps1`,
+`notepad-callers.*`, the `hs274*` and native macOS helpers,
+`linux-input-dispatch.lua`, `linux-trigger-recognition.lua`,
 `linux-metrics-reader.*` (hardware checks, CI step or memory note). Deleted:
-`packages/layout/generator/src/common/utilities/old/`,
-`apple_shortcuts_cold_cli_probe.py`, the two `apple_shortcuts_probe` runners and
-`vhd_daemon_report_xctest_receiver.py` with its tests. Nobody has done it yet.
+`packages/layout/generator/src/common/utilities/old/`, `apple_shortcuts_cold_cli_probe.py`, the two
+`apple_shortcuts_probe` runners and `vhd_daemon_report_xctest_receiver.py` with its tests.
 
 ## Writing
 

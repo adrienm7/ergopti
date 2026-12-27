@@ -100,6 +100,7 @@
 				"hotstrings.tap_hold_resets_word",
 				"hotstrings.cascade_max_arrows",
 				"hotstrings.reminder_mode",
+				"hotstrings.magic_key_space_enabled",
 				"hotstrings.backspace_restore_enabled",
 				"hotstrings.backspace_restore_window_ms"
 			],

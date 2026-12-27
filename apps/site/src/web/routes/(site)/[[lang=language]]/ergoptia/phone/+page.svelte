@@ -7,6 +7,7 @@
 	import Ideas from '#lib/components/site/Ideas.svelte';
 	import PageTitle from '#lib/components/site/PageTitle.svelte';
 	import PhonePictures from '#lib/components/site/PhonePictures.svelte';
+	import Pledge from '#lib/components/site/Pledge.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { DOWNLOAD_PAGES, LEGAL_PUBLISHED, ROUTES } from '#lib/navigation.js';
@@ -17,7 +18,7 @@
 	const show = (...scenes) => scenes.map((scene) => data.pictures[scene]);
 	const HOTSTRINGS = ['ready', 'qu', 'own', 'undo', 'sum', 'case'];
 	const HANDS = ['center', 'joined', 'apart', 'one'];
-	const WORDS = ['accents', 'glued', 'next', 'slips', 'sound', 'names', 'underline', 'back'];
+	const WORDS = ['accents', 'glued', 'next', 'end', 'slips', 'sound', 'names', 'underline', 'back'];
 	const ADJUST = [
 		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
 		...['touch', 'aims', 'drawn', 'gestures', 'colors', 'flat', 'battery', 'bluetooth']
@@ -40,6 +41,14 @@
 		<a class="button" href="#install">{t('phone.install.kicker')}</a>
 		<a class="more" {...link(ROUTES.phoneHelp)}>{t('phone.help.name')}</a>
 	</p>
+	<Pledge
+		text={t('pledge.phone')}
+		code={data.code}
+		proofs={[
+			{ route: `${ROUTES.phoneHelp}#permissions`, label: t('pledge.permissions') },
+			{ route: `${ROUTES.phone}#privacy`, label: t('pledge.data') }
+		]}
+	/>
 	<PhonePictures pictures={show('star')} />
 </article>
 
@@ -205,12 +214,17 @@
 			gap: 0.75rem;
 			list-style: disc;
 			margin-block-start: 1rem;
+			max-inline-size: 38rem;
 			padding-inline-start: 1.25rem;
 		}
 
 		.guide {
 			list-style: decimal;
 			padding-inline-start: 1.5rem;
+		}
+
+		.guide h3 {
+			text-align: start;
 		}
 
 		.guide p {

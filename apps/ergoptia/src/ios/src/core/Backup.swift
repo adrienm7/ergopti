@@ -86,7 +86,7 @@ public struct Backup: Sendable {
 		}
 		for (id, isOn) in saved.families { file.booleans[family + id] = isOn }
 		file.texts[layout] = settings.layout
-		if !settings.recentLayouts.isEmpty { file.texts[recent] = settings.recentLayouts.joined(separator: ",") }
+		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
 			file.texts[hotstrings] = own.map { "\($0.trigger) = \($0.output.replacingOccurrences(of: "\n", with: "\\n"))\n" }.joined()
 		}

@@ -345,7 +345,7 @@
 		"privacy": {
 			"title": "What it does not do.",
 			"lead": "This project has no server: nothing about you or what you type is sent to us.",
-			"none": ["No account", "No telemetry", "No ads", "No subscription"],
+			"none": ["No ads", "No subscription", "No account", "No tracking"],
 			"online_title": "When it does go online",
 			"online": [
 				"To check for updates, once a day. You can turn this off.",
@@ -2149,6 +2149,19 @@
 			}
 		}
 	},
+	"pledge": {
+		"label": "What the app never asks for",
+		"never": "No ads, no subscription, no account, no tracking.",
+		"ever": "And there never will be.",
+		"phone": "The keyboard is free and open source. What you type stays on your phone. One exception: a search for GIFs, off until you turn it on, sends the words you search.",
+		"app": "The app is free and open source. What you type stays on your computer, unless you choose something that works online, such as an online AI.",
+		"home": "Everything here is free and open source. What you type stays on your device, unless you choose something that works online, such as an online AI or a search for GIFs.",
+		"code": "The source code",
+		"permissions": "The permissions it asks for",
+		"data": "What is kept or sent",
+		"online": "When it goes online",
+		"policy": "The privacy page"
+	},
 	"phone": {
 		"name": "Phone",
 		"link": "The keyboard for Android",
@@ -2294,12 +2307,16 @@
 					"text": "“Ma regle” becomes “Ma règle”: the words before help to decide."
 				},
 				"glued": {
-					"title": "Glued words",
-					"text": "Two common words typed without their space are separated, as in “tout lemonde”."
+					"title": "Words glued or cut",
+					"text": "“jesuis” becomes “je suis”, and “bon jour” becomes “bonjour”."
 				},
 				"next": {
 					"title": "The words before",
 					"text": "The next word can tell what the one before was: “il faut ls prendre” becomes “il faut les prendre”."
+				},
+				"end": {
+					"title": "The end of the sentence",
+					"text": "A period, a comma or another sign helps too: “j’ai manger.” becomes “j’ai mangé.”"
 				},
 				"slips": {
 					"title": "Two slips in a word",
@@ -2386,7 +2403,7 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for two things: to download the words of the languages you choose, and to search GIFs and memes, which is off until you turn it on.",
+			"internet": "The app uses the Internet for two things only. It downloads the words of the languages you choose, and it searches GIFs and memes once you turn that on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
@@ -2531,7 +2548,7 @@
 				},
 				"price": {
 					"question": "What does it cost?",
-					"answer": "Nothing. It has no paid version, no account and no ads."
+					"answer": "Nothing. It has no paid version, no subscription, no account and no ads, and it never will."
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
@@ -2640,7 +2657,7 @@
 			},
 			"price": {
 				"question": "What does it cost?",
-				"answer": "Nothing. There is no paid version, no account and no advertising. The source code is public."
+				"answer": "Nothing. There is no paid version, no subscription, no account and no advertising, and there never will be. The source code is public."
 			},
 			"rights": {
 				"question": "Do I need administrator rights?",

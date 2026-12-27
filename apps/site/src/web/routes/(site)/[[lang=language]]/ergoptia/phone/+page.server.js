@@ -1,8 +1,9 @@
 // apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/phone/+page.server.js
 
 import { translator } from '#lib/i18n/index.js';
-import { ROUTES } from '#lib/navigation.js';
+import { REPOSITORY, ROUTES } from '#lib/navigation.js';
 import { androidDownload, libraryHundreds } from '#lib/server/android.server.js';
+import { repoPaths } from '#lib/server/driver-files.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { phonePictures } from '#lib/server/phone-pictures.server.js';
 
@@ -25,6 +26,7 @@ export function load({ params }) {
 			description: t('phone.description', { count })
 		}),
 		count,
+		code: `${REPOSITORY}/tree/dev/${repoPaths.rel('ergoptia.android')}`,
 		pictures: phonePictures(SCENES),
 		...androidDownload(params.lang)
 	};

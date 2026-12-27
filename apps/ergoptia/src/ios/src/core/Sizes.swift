@@ -42,9 +42,8 @@ public struct Sizes: Equatable, Sendable {
 	/// The setting that gives a screen on its side sizes of its own, and what ends their names.
 	private static let apart = "sizesApart"
 	private static let lying = "_flat"
-	/// The sizes of each mode, which « put back » forgets, and those that every mode shares.
+	/// The sizes of each mode; the others are those of every mode.
 	private static let ofMode = ["height", "width", "hand", "side", "below"]
-	private static let ofAll = ["text", "space", "lines", "barHeight"]
 
 	public let keyHeight, padHeight, barHeight: Double
 	/// Whether the bar stands over the keys: a page over them keeps it, which leads back to the letters.
@@ -85,12 +84,5 @@ public struct Sizes: Equatable, Sendable {
 		case .left: return (margin, width)
 		case .right: return (margin + free, width)
 		}
-	}
-
-	/// The names of the settings of an upright screen in a mode, or of one on its side.
-	public static func names(_ mode: Mode, isLying: Bool) -> [String] {
-		let end = isLying ? lying : ""
-		let own = ofMode.filter { !isLying || $0 != "hand" }.map { $0 + end + mode.rawValue }
-		return isLying ? own + ofAll.map { $0 + end } : own
 	}
 }

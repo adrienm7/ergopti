@@ -10,7 +10,8 @@
 # needs = ["full_access"] says what iOS allows only then. perMode and perScreen
 # give a value to each way of showing the keyboard, as on Android; « each » makes
 # one switch for each group of the catalog it names; « slot:name » is what only
-# code can draw.
+# code can draw. A row of type « action » is a button: restores = the settings it
+# puts back, and without them it forgets the words learned.
 
 # The texts are French only for now, like those of the Android keyboard.
 
@@ -58,7 +59,7 @@ rows = [
 	{ id = "bar", help = "Sans elle, plus de suggestions ; les pages gardent la leur" },
 	{ id = "barHeight" },
 	{ id = "barName" },
-	{ id = "slot:resetSize" },
+	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
 	{ id = "sizesApart" },
 	{ id = "height_flat" },
 	{ id = "width_flat" },
@@ -68,7 +69,7 @@ rows = [
 	{ id = "space_flat" },
 	{ id = "lines_flat" },
 	{ id = "barHeight_flat" },
-	{ id = "slot:resetFlat" },
+	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
 ]
@@ -150,7 +151,9 @@ rows = [
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
-	{ id = "slot:forget" },
+	{ id = "learnNext" },
+	{ id = "learnTake" },
+	{ id = "slot:forget", type = "action", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 ]
 
 [[pages]]
@@ -218,8 +221,6 @@ tipKey = "the ways to show the key that writes an offer"
 tipPlace = "the place of a single offer"
 tipAsKeys = "corners of the offers apart from those of the keys"
 tipRound = "see tipAsKeys"
-learnNext = "the next word is offered without a switch"
-learnTake = "taking an offer with the star or Space"
 "slot:learned" = "the list of the words learned"
 mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"

@@ -11,6 +11,12 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## On the maintainer's computer: read TODO-local.md
+
+A session that runs on the maintainer's own computer reads [TODO-local.md](TODO-local.md) and does everything it lists:
+delete the finished branches, try the app on the real machine and the phone, bring back the mutation lots. That page also
+says who owns what, so that it and the cloud session never touch the same thing. The cloud session alone pushes `dev`.
+
 ## Resume here: state of 2026-12-26
 
 Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (after 2.0). In this order:
@@ -19,8 +25,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       are repaired on `ci-green-3`; a job that ran and failed is never run again.
 - [ ] **Languages of the phone keyboard downloaded when chosen** (`keyboard-word-downloads`, after this batch), then the
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
-- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
-      (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
+- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
+      `site-phone-2`, `ci-green-3`.
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand):
+      the pictures of the store page, light and dark, in French and English (2 to 8 of the phone, an icon of 512 × 512, a
+      banner of 1024 × 500), and a public privacy policy. An emulated phone sometimes freezes while the App Bundle is
+      installed (15 and 16); the cause is not known.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
@@ -77,11 +87,17 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.
+- [ ] **Diagnostics left by the mutation lot `tools-diagnostics-python`** (2026-12-27, all under `tools/diagnostics`):
+  - [ ] `hs274_native_build.py` lines 716, 992, 1117: a missing directory raises `FileNotFoundError`, not a typed
+        refusal. Sealed by digest in `tools/build` (lot `tools-build-python-a`).
+  - [ ] Stale source pins, none attesting a Mac trial, no command re-pins after review: `number_row_current_network_causal.py`
+        (`FIXED_SOURCE_PINS`, `CURRENT_NETWORK_ROLES`), the number-row preparer, generator and their fixtures, `INPUTS` of
+        `run_installed_sdk_software_controls.py`. The frozen run 38086232014 fixtures are not stale: keep them.
+  - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
+        (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
-- [ ] **Delete the branches ticked in [TODO-branches.md](TODO-branches.md)**: one command does it. The workflow
-      `finished-branches.yml` then removes each branch whose work is on `dev`, a day after its last push.
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
@@ -99,7 +115,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       `project-ahk-key-before-the-first-statement`.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
-xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, delete the branch `perf-windows-before`, decide
+xkeyboard-config, publish on npm and PyPI, try the app on a real Mac, decide
 whether the computer learns words by default, and say when 2.0.0 goes to `main`.
 
 ## Blocks every release: updates from the published versions (2026-12-23)
@@ -311,10 +327,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 - [ ] **`enabled = 1` under `[home_row]` of `tap_hold.toml` turns the home row on under Windows only** (seen 2026-12-27).
       macOS and Linux want a boolean, report the number and keep the default. `HomeRowSections` hands Windows the
       booleans as 1 and 0, so `_HomeRowReadValues` cannot tell them from a number. Add the case to `home_row/settings.json`.
-- [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
-      three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
-      moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
-      dirty, and the pre-push hook runs every gate again. The runner should remove it once its processes have ended.
+- [ ] **Touchpad restart, to try on a real Windows with a precision touchpad:** « Auto-configure » from the Gestures
+      menu, accept the UAC prompt, and check that the touchpad comes back and the log says « Touchpad restart
+      completed ». The elevated script (`_GestureRestartBuildPsScript`, lines 1262-1307 of
+      `packages/features/gestures/src/windows/engine/config.ahk`) is tested only against stand-in PnP cmdlets
+      (`test_restart_worker_script.ahk`), and its elevation (`GestureRestartRunElevated`) against a stand-in `Run`.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
   ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
@@ -634,7 +651,6 @@ and the AHK report-sharing tests (`report.ahk`, `configuration.ahk`, `issue_link
     - [x] Pre-push verdict reuse (2026-12-18): a passing verdict is reused for the same patches rebased onto commits
           that leave their files alone, and a remote that moved during the run gets the rebased commits
           (`tools/test/push-verdict.cjs`).
-    - [ ] Check the first real reuse: a push refused by a moved dev, then re-pushed, runs no gate.
     - [x] Step 2a (2026-12-18): a narrowed lane whose change is only feature sources and tests runs only the Unit
           rows holding those features' tests, each with the listed files (`tools/ci/scope/unit-scope.cjs`; AHK `--files`,
           Lua `ERGOPTI_TEST_FILES`); Linux records scoped-out rows that `linux-ok` admits against the persisted plan.
@@ -702,6 +718,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
       two-modifier shortcut with each hand; hold a letter and click; tap then hold a letter, which repeats; the one-shots
       on the navigation layer; the test field of the window; lock the screen while a letter is held; two keyboards at
       once. To confirm by the maintainer: the one-shots take the left hand of the navigation layer by default.
+- [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005` in `tap_hold.toml`,
+      2026-12-27). To confirm by the maintainer: macOS now rounds the global delay to the nearest whole millisecond (301 ms),
+      like a key's own delay and like Linux and Windows, and leaves the file as written; it used to refuse it and run the
+      default delay. The other option is to refuse such a delay on the three systems.
 
 ## Maintainer's own tasks
 
@@ -711,9 +731,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
       `private` flags go in one last commit, just before the maintainer publishes each first version.
-- [ ] **Phone keyboard on Google Play:** decide whether to publish there. A new application must come as an App Bundle
-      ([Android](https://developer.android.com/guide/app-bundle)), which our build does not make yet; the access to the
-      photos may be refused; the Data safety form has to name the words sent by the search of GIFs.
+- [ ] **Phone keyboard on Google Play:** decide whether to publish there. The App Bundle is built and proven; the steps, the
+      forms and two choices are in [Publish on Google Play](docs/howto/publish-on-google-play.md): a version without the
+      access to the photos, which Google may refuse, and our signing key given to Google before the first release.
 - [ ] **Terms of GIPHY:** read them before publication, since their page refused to open from the cloud. Is « Powered By
       GIPHY » in letters enough, or is the official mark needed? May each user bring a key?
 - [ ] **Phone keyboard on Android 15 or 16:** try it with the gestures and with the three buttons, upright and on its side:
@@ -725,7 +745,7 @@ Two agents work on `dev` at once: the cloud agent (Linux container: Node, Lua 5.
 PowerShell) and the Windows agent (a real Windows machine). The 2026-12-01 log and the Windows agent's review list
 were closed on 2026-12-09 (history in Git: `git log -p -- TODO.md`).
 
-**Rules for both agents**
+**Rules for both agents** (who pushes `dev` and who owns which files: [TODO-local.md](TODO-local.md), since 2026-12-27)
 
 - `dev` is linear: `git fetch origin dev && git rebase origin/dev`, never a merge commit, never a force push, never
   `main`, never a tag, never a release. The cloud agent alone publishes releases and moves `main`.

@@ -20,11 +20,14 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	/// Keeps the filter and the order chosen.
 	var onChoice: ((_ id: String, _ place: Int) -> Void)?
 	private let list: LayoutList
+	private let scores: LayoutScores
 	private let current: String
-	private let recent: [String]
-	private var filter: Int
-	private var order: Int
-	private var items: [LayoutList.Item] = []
+	/// The places of what is chosen, which the settings of both phones keep.
+	private var filterPlace: Int
+	private var orderPlace: Int
+	private var filter: LayoutList.Filter { LayoutList.Filter.allCases[filterPlace] }
+	private var order: LayoutList.Order { LayoutList.Order.all[orderPlace] }
+	private var items: [LayoutItem] = []
 	private var menu: Menu? { didSet { fill() } }
 	private let table = UITableView()
 	private let state = UILabel()
@@ -35,9 +38,11 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	/// - Parameters:
 	///   - current: The layout in use.
 	///   - settings: Where the filter and the order chosen last are.
-	init(list: LayoutList, current: String, settings: Settings, look: Look) {
-		(self.list, self.current, recent) = (list, current, settings.recentLayouts)
-		(filter, order) = (settings.number("pickFilter"), settings.number("pickOrder"))
+	init(items: [LayoutItem], scores: LayoutScores, current: String, settings: Settings, look: Look) {
+		(self.scores, self.current) = (scores, current)
+		list = LayoutList(
+			items, scores: scores, recent: settings.recentLayouts, language: Locale.current.language.languageCode?.identifier)
+		(filterPlace, orderPlace) = (settings.number("pickFilter"), settings.number("pickOrder"))
 		super.init(look: look, hint: "Nom, langue", buttons: [filterButton, orderButton])
 		dress(filterButton, "line.3.horizontal.decrease", id: "layout-filter", .filters)
 		dress(orderButton, "arrow.up.arrow.down", id: "layout-order", .orders)
@@ -50,7 +55,7 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 		stateRow.addArrangedSubview(
 			button("xmark", "Tout afficher, les récentes d’abord", id: "layout-all") { [weak self] in
 				guard let self else { return }
-				(filter, order) = (0, 0)
+				(filterPlace, orderPlace) = (0, 0)
 				onChoice?("pickFilter", 0)
 				onChoice?("pickOrder", 0)
 				menu = nil
@@ -96,15 +101,14 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	}
 
 	override func fill() {
-		items = list.found(asked, filter: filter, order: order, recent: recent)
-		let (filters, orders) = (list.filters, list.orders)
-		show(filterButton, "Filtrer : \(filters[filter].name)", isChosen: filter > 0)
-		show(orderButton, "Trier : \(orders[order].name)", isChosen: order > 0)
+		items = list.found(asked, filter, order)
+		show(filterButton, "Filtrer : \(filter.name)", isChosen: filter != .all)
+		show(orderButton, "Trier : \(order.title)", isChosen: order != .recent)
 		state.text = [
-			filter > 0 ? "\(filters[filter].name) (\(items.count))" : nil, order > 0 ? "Tri : \(orders[order].name.lowercased())" : nil
+			filter == .all ? nil : "\(filter.name) (\(items.count))", order == .recent ? nil : "Tri : \(order.title.localizedLowercase)"
 		].compactMap { $0 }.joined(separator: " · ")
 		// Above the keys every line is a result; the two buttons still tell that something is chosen.
-		stateRow.isHidden = (filter == 0 && order == 0) || search != nil || menu != nil
+		stateRow.isHidden = (filter == .all && order == .recent) || search != nil || menu != nil
 		table.backgroundView = items.isEmpty && menu == nil ? notice("Aucune disposition ne correspond") : nil
 		table.reloadData()
 		table.contentOffset = .zero
@@ -115,7 +119,19 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 
 	// ======= List =======
 
-	private var choices: [LayoutList.Choice] { menu == .filters ? list.filters : list.orders }
+	/// The lines of the menu shown, each with what it means.
+	private var choices: [(name: String, help: String?)] {
+		menu == .filters
+			? LayoutList.Filter.allCases.map { (name: $0.name, help: $0.help) }
+			: LayoutList.Order.all.map { (name: $0.title, help: Optional($0.help)) }
+	}
+
+	/// What stands beside a layout: its language, then the measure that sorts the list.
+	private func details(_ item: LayoutItem) -> String {
+		let language = LayoutList.name(ofLanguage: item.language)
+		guard case .measure(let measure) = order else { return language }
+		return "\(language)  \(scores.figure(item.id, measure, in: filter.language))"
+	}
 
 	func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { menu == nil ? items.count : choices.count }
 
@@ -125,15 +141,14 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 		let isChosen: Bool
 		if menu != nil {
 			let choice = choices[indexPath.row]
-			isChosen = indexPath.row == (menu == .filters ? filter : order)
+			isChosen = indexPath.row == (menu == .filters ? filterPlace : orderPlace)
 			(content.text, content.secondaryText) = (choice.name, choice.help)
 			content.prefersSideBySideTextAndSecondaryText = false
 		} else {
 			let item = items[indexPath.row]
 			isChosen = item.id == current
 			content.text = item.name
-			content.secondaryText = [item.languageName, list.figure(item, filter: filter, order: order)].compactMap { $0 }
-				.joined(separator: "  ")
+			content.secondaryText = details(item)
 		}
 		let dress = look.palette.dress(.shift, isActive: isChosen)
 		content.textProperties.color = UIColor(isChosen ? dress.ink : look.palette.inkOnBack)
@@ -156,7 +171,7 @@ final class LayoutPage: PageView, UITableViewDataSource, UITableViewDelegate {
 	func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
 		tableView.deselectRow(at: indexPath, animated: false)
 		guard let menu else { return onLayout?(items[indexPath.row].id) ?? () }
-		if menu == .filters { filter = indexPath.row } else { order = indexPath.row }
+		if menu == .filters { filterPlace = indexPath.row } else { orderPlace = indexPath.row }
 		onChoice?(menu == .filters ? "pickFilter" : "pickOrder", indexPath.row)
 		self.menu = nil
 	}

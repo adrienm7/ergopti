@@ -16,7 +16,8 @@ struct KeyboardApp: App {
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
-	@Published private(set) var layouts: LayoutList
+	@Published private(set) var layouts: [LayoutItem]
+	let scores: LayoutScores
 	let families: [SettingsCatalog.Family]
 	@Published var settings: Settings {
 		didSet {
@@ -33,6 +34,7 @@ final class AppModel: ObservableObject {
 		do {
 			catalog = try Store.catalog()
 			layouts = try Store.layouts()
+			scores = try Store.scores()
 			families = try Store.families()
 			var settings = try Store.settings(catalog)
 			#if DEBUG
@@ -55,13 +57,7 @@ final class AppModel: ObservableObject {
 		}
 	#endif
 
-	var layoutName: String { layouts.name(of: settings.layout) }
-
-	/// Types with a layout from now on.
-	func choose(layout id: String) {
-		settings.recentLayouts = layouts.recent(settings.recentLayouts, after: id)
-		settings.layout = id
-	}
+	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
 
 	// ======= Backup =======
 
@@ -70,7 +66,7 @@ final class AppModel: ObservableObject {
 	/// Replaces the settings by those of a file, read whole before anything is changed.
 	func restore(_ file: Data) {
 		do {
-			let backup = try Backup(file, usual: settings) { id in layouts.has(id) }
+			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
 			try Store.save(layouts: backup.layouts)
 			layouts = try Store.layouts()
 			settings = backup.settings

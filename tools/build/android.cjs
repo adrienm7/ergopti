@@ -12,8 +12,10 @@
  *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
  *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
  *   node {tools.build}/android.cjs pictures           draws the keyboard for the website
- *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with
- *                                                     its checksum, and prints its version
+ *   node {tools.build}/android.cjs store              writes the texts of the store page
+ *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
+ *                                                     checksum, and the App Bundle of Google
+ *                                                     Play, and prints its version
  * ==============================================================================
  */
 
@@ -34,9 +36,10 @@ function run(name, args) {
 	if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-/** Signs the APK and puts it in a folder of its own beside its checksum and the languages it downloads. */
+/** Signs the APK and puts it in a folder of its own beside its checksum, the languages it downloads and its App Bundle. */
 function release(folder) {
 	run('build-apk.cjs', []);
+	run('build-bundle.cjs', []);
 	const { APK, OUT, VERSION_NAME } = require(tool('build-apk.cjs'));
 	fs.mkdirSync(folder, { recursive: true });
 	const signed = fs.readFileSync(path.join(OUT, APK));
@@ -46,6 +49,8 @@ function release(folder) {
 	const languages = path.join(OUT, 'languages');
 	for (const file of fs.readdirSync(languages))
 		fs.copyFileSync(path.join(languages, file), path.join(folder, file));
+	const { BUNDLE } = require(tool('build-bundle.cjs'));
+	fs.copyFileSync(path.join(OUT, BUNDLE), path.join(folder, BUNDLE));
 	console.log(`${APK} ${VERSION_NAME}`);
 }
 
@@ -54,8 +59,9 @@ if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
 else if (command === 'test') run('run-tests.cjs', args);
 else if (command === 'bench') run('bench.cjs', args);
 else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
+else if (command === 'store' && args.length === 0) run('store-texts.cjs', []);
 else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
 else
 	throw new Error(
-		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | release <folder>'
+		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | store | release <folder>'
 	);

@@ -206,7 +206,7 @@
 			"lab": {
 				"kind": "L’atelier",
 				"text": "Modifier une disposition touche par touche, la mesurer sur de vrais textes et l’exporter pour chaque système.",
-				"link": "Ouvrir le {@lab}"
+				"link": "Ouvrir {@lab}"
 			},
 			"trainer": {
 				"kind": "L’entraînement",
@@ -345,7 +345,7 @@
 		"privacy": {
 			"title": "Ce qu’elle ne fait pas.",
 			"lead": "Ce projet n’a pas de serveur : ni les frappes ni aucune donnée personnelle ne nous sont envoyées.",
-			"none": ["Aucun compte", "Aucune télémétrie", "Aucune publicité", "Aucun abonnement"],
+			"none": ["Aucune publicité", "Aucun abonnement", "Aucun compte", "Aucun suivi"],
 			"online_title": "Quand elle utilise Internet",
 			"online": [
 				"Pour chercher une mise à jour, une fois par jour. Cette recherche peut être coupée.",
@@ -1920,7 +1920,7 @@
 	},
 	"plus": {
 		"title": "{@layout_plus} : roulements, touche virgule et symboles de code",
-		"description": "Ce qu’{@app} ajoute à la disposition {@layout} : des roulements pour sk, ck et wh, une virgule qui écrit J, le U après Q, des suffixes courts et des flèches de code.",
+		"description": "{@app} complète la disposition {@layout} : roulements pour sk, ck et wh, virgule qui écrit J, U après Q, suffixes courts et flèches de code.",
 		"heading": "{@layout_plus} : un geste facile, le bon mot.",
 		"lead": "{@app} sait où sont les lettres d’{@layout}. Elle change des gestes faciles en lettres voulues. Chaque groupe peut se couper dans le menu.",
 		"board": "Le clavier {@layout}, avec {keys} : les touches sont numérotées dans l’ordre",
@@ -2149,6 +2149,19 @@
 			}
 		}
 	},
+	"pledge": {
+		"label": "Ce que l’application ne demande jamais",
+		"never": "Ni publicité, ni abonnement, ni compte, ni suivi.",
+		"ever": "Et il n’y en aura jamais.",
+		"phone": "Le clavier est gratuit et son code est public. Ce qui est tapé reste sur le téléphone. Une seule exception : une recherche de GIF, désactivée au départ, envoie les mots cherchés.",
+		"app": "L’application est gratuite et son code est public. Ce qui est tapé reste sur l’ordinateur, sauf pour une fonction en ligne choisie exprès, comme une IA en ligne.",
+		"home": "Tout est gratuit et le code est public. Ce qui est tapé reste sur l’appareil, sauf pour une fonction en ligne choisie exprès, comme une IA en ligne ou une recherche de GIF.",
+		"code": "Le code source",
+		"permissions": "Les permissions demandées",
+		"data": "Ce qui est gardé ou envoyé",
+		"online": "L’usage d’Internet",
+		"policy": "La page de confidentialité"
+	},
 	"phone": {
 		"name": "Téléphone",
 		"link": "Le clavier pour Android",
@@ -2294,12 +2307,16 @@
 					"text": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider."
 				},
 				"glued": {
-					"title": "Les mots collés",
-					"text": "Deux mots courants tapés sans leur espace sont séparés, comme dans « tout lemonde »."
+					"title": "Les mots collés ou coupés",
+					"text": "« jesuis » devient « je suis », et « bon jour » devient « bonjour »."
 				},
 				"next": {
 					"title": "Les mots d’avant",
 					"text": "Le mot suivant éclaire parfois celui d’avant : « il faut ls prendre » devient « il faut les prendre »."
+				},
+				"end": {
+					"title": "La fin de la phrase",
+					"text": "Un point, une virgule ou un autre signe aide aussi : « j’ai manger. » devient « j’ai mangé. »"
 				},
 				"slips": {
 					"title": "Deux fautes dans un mot",
@@ -2531,7 +2548,7 @@
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",
-					"answer": "Rien. Il n’a ni version payante, ni compte, ni publicité."
+					"answer": "Rien. Il n’a ni version payante, ni abonnement, ni compte, ni publicité, et n’en aura jamais."
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
@@ -2640,7 +2657,7 @@
 			},
 			"price": {
 				"question": "Combien coûte-t-elle ?",
-				"answer": "Rien. Il n’y a ni version payante, ni compte, ni publicité. Le code source est public."
+				"answer": "Rien. Il n’y a ni version payante, ni abonnement, ni compte, ni publicité, et il n’y en aura jamais. Le code source est public."
 			},
 			"rights": {
 				"question": "Faut-il des droits d’administrateur ?",

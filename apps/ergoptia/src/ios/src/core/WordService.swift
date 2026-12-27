@@ -25,18 +25,16 @@ public final class WordService {
 	private static let partedMark = "parted\t"
 
 	private let engine: WordEngine
-	/// The same words without those of the user. It judges a word every dictionary has by its sentence alone: typed often,
-	/// « manger » would win over « mangé » after « j’ai » as well.
-	private let published: WordEngine
 	/// The words cut in two that the user gave back, in lower case: they stay two.
 	private var parted: Set<String> = []
 	/// The words to draw, nil while the user does not want them.
 	private let drawing: Drawn?
 	private let letters: Letters
 	private let user: UserWords
-	private let elisions: Set<Units>
+	private let signs: Context.Signs
 	private let strength: Strength
-	private let writesFrench: Bool
+	/// Whether French is among the languages the user writes.
+	let writesFrench: Bool
 	/// The letters just typed on the keys, and where each finger fell.
 	private var touched: [(letter: UInt16, touch: WordEngine.Touch)] = []
 	/// Where they fell for the last words, which the next one may still correct, the last one first.
@@ -63,15 +61,10 @@ public final class WordService {
 		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
 		try user.load(lines.filter { !$0.hasPrefix(WordService.partedMark) }.map { $0 + "\n" }.joined())
 		let every = try images.map(Vocabulary.init)
-		elisions = try offered.reduce(into: []) { try $0.formUnion(rules.elisions($1)) }
-		let letters = letters
-		func judge(_ user: UserWords) throws -> WordEngine {
-			try WordEngine(
-				letters: letters, rules: rules, languages: every.filter { offered.contains($0.language) }, guards: every,
-				neighbours: KeyNeighbours([]), user: user)
-		}
-		engine = try judge(user)
-		published = try judge(UserWords(letters, rules))
+		signs = try rules.signs(offered)
+		engine = try WordEngine(
+			letters: letters, rules: rules, languages: every.filter { offered.contains($0.language) }, guards: every,
+			neighbours: KeyNeighbours([]), user: user)
 		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
 		self.strength = strength
 		writesFrench = offered.contains("fr")
@@ -81,14 +74,10 @@ public final class WordService {
 	public var learned: String { user.save() + parted.sorted().map { "\(WordService.partedMark)\($0)\n" }.joined() }
 
 	/// Where the letters stand, in key widths.
-	public func place(_ keys: [KeyNeighbours.Key]) {
-		let neighbours = KeyNeighbours(keys)
-		engine.neighbours = neighbours
-		published.neighbours = neighbours
-	}
+	public func place(_ keys: [KeyNeighbours.Key]) { engine.neighbours = KeyNeighbours(keys) }
 
 	private func context(_ before: String) -> Context {
-		Context(before: WordService.apart(before), elisions: elisions, letters: letters)
+		Context(before: WordService.apart(before), signs: signs, letters: letters)
 	}
 
 	private static func units(_ text: some StringProtocol) -> Units { Units(text.utf16) }
@@ -115,6 +104,13 @@ public final class WordService {
 	public func suggest(_ before: String, max: Int) -> [String] {
 		guard max > 0 else { return [] }
 		return engine.suggest(context(before), strength, count: max).map { written($0.text, before) }
+	}
+
+	/// The word the user types most among those that go on with the one that ends a text, in its capitals; or nil.
+	func learned(from before: String) -> String? {
+		let typed = context(before).typed
+		guard let lower = letters.toLower(typed), let word = user.usual(from: lower) else { return nil }
+		return written(String(decoding: letters.write(word, letters.shape(typed)), as: UTF16.self), before)
 	}
 
 	/// What the word that ends a text could have been, right or not.
@@ -168,19 +164,13 @@ public final class WordService {
 		}
 	}
 
-	/// Who tells whether a word is right before what follows it.
-	private func judge(_ typed: Units, _ next: Units?) -> WordEngine {
-		guard next != nil, let lower = letters.toLower(typed), published.knows(lower), !user.isKept(lower) else { return engine }
-		return published
-	}
-
 	/// What a finished word should have been, or nil.
 	public func correct(_ before: String, next: Following = .open) -> String? {
 		let context = context(before)
 		// Nobody types « œ » by mistake.
 		if WordService.isJoined(word(before)) { return unmixed(word(before)) }
 		guard let next = told(next),
-			let made = judge(context.typed, next).correct(context, next: next, strength, touches: touches(context.typed))
+			let made = engine.correct(context, next: next, strength, touches: touches(context.typed))
 		else { return nil }
 		// A word left before its end is not a longer way to write a shorter one.
 		if made.text.utf16.count < context.typed.count {
@@ -200,7 +190,7 @@ public final class WordService {
 		let text = String(before.unicodeScalars.dropLast(word(before).unicodeScalars.count)) + typed
 		let context = context(text)
 		let touches = earlier.first { $0.word == context.typed }?.touches
-		return judge(context.typed, next).correct(context, next: next, strength, touches: touches).map { written($0.text, text) }
+		return engine.correct(context, next: next, strength, touches: touches).map { written($0.text, text) }
 	}
 
 	/// The one word that a space cut in two at the end of a text, with the capital of its first part; or nil.
@@ -210,11 +200,7 @@ public final class WordService {
 	func joined(_ before: String, first: String, next: Following) -> String? {
 		guard !WordService.isJoined(before), let next = told(next) else { return nil }
 		let context = context(before)
-		// A word of the user alone, or one given back, is no half of another.
-		let isWhole = [context.second, context.typed].compactMap(letters.toLower).contains {
-			user.isKept($0) || (engine.knows($0) && !published.knows($0))
-		}
-		guard !isWhole, let made = published.join(context, next: next, strength) else { return nil }
+		guard let made = engine.join(context, next: next, strength) else { return nil }
 		let shape = letters.shape(WordService.units(first))
 		return written(String(decoding: letters.write(WordService.units(made.text), shape), as: UTF16.self), before)
 	}

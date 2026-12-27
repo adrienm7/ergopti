@@ -36,7 +36,7 @@ struct ColorRow: View {
 	var body: some View {
 		ColorPicker(
 			row.label, selection: .init(get: { current }, set: { model.settings[row.id] = .text($0.hex) }), supportsOpacity: false)
-		if model.settings.isChosen(row.id) { Button("Laisser au thème") { model.settings.forget([row.id]) } }
+		if model.settings.isChosen(row.id) { Button("Laisser au thème") { model.settings.restore(row.id) } }
 	}
 }
 

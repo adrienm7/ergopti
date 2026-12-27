@@ -238,7 +238,9 @@
 		}
 
 		/* Short lines: justified, they open wide gaps between the words. */
+		.uses h3,
 		.uses p,
+		.questions h3,
 		.questions p,
 		.prose p,
 		.sources li,

@@ -41,7 +41,7 @@ struct BackupView: View {
 				Button("Reprendre un fichier") { isImporting = true }.accessibilityIdentifier("backup-read")
 			} footer: {
 				Text("""
-					Le même fichier sert sur Android et sur l’iPhone. Il contient les réglages, les hotstrings personnelles et les dispositions \
+					Le même fichier sert sur Android et sur iOS. Il contient les réglages, les hotstrings personnelles et les dispositions \
 					importées, jamais les textes copiés ni les mots appris. Ce qu’un téléphone n’a pas reste dans le fichier suivant.
 					""").aroundRows()
 			}

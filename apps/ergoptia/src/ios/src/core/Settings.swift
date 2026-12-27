@@ -35,6 +35,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		case `switch`, choice, slider, text
 		/// « #6cb6ff », or an empty text for the one the theme gives.
 		case color
+		/// A button, which holds nothing.
+		case action
 		/// What only code can draw, for instance a list of colors: the page calls it by its id.
 		case slot
 	}
@@ -52,7 +54,10 @@ public struct SettingsCatalog: Decodable, Sendable {
 	public struct Row: Decodable, Identifiable, Sendable {
 		public let id: String
 		public let type: Kind
-		public let `default`: Value
+		/// Nil for a button.
+		public let `default`: Value?
+		/// The settings a button puts back.
+		public let restores: [String]?
 		public let label: String
 		public let help: String?
 		/// The choices, and how each is called.
@@ -152,6 +157,7 @@ public enum Mode: String, CaseIterable, Sendable {
 public struct Settings: Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
+	private static let mostRecent = 10
 
 	private static let layoutName = "layout"
 
@@ -160,10 +166,10 @@ public struct Settings: Sendable {
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
 		var hotstrings: [Own]?
+		/// When the user asked to forget the words learned.
+		var forgotten: Date?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
-		/// How many times the user asked the keyboard to forget what it learned.
-		var forgets: Int?
 		/// The layouts used last, the last one first.
 		var recent: [String]?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
@@ -191,7 +197,7 @@ public struct Settings: Sendable {
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
 		var rows: [String: SettingsCatalog.Row] = [:]
 		var followed: [String: String] = [:]
-		for row in catalog.pages.flatMap(\.rows) where row.type != .slot {
+		for row in catalog.pages.flatMap(\.rows) where row.type != .slot && row.type != .action {
 			for name in Set(Mode.allCases.map { Settings.name(row, $0) }) { rows[name] = row }
 			// The margin at the sides follows the space between two keys, which every mode shares.
 			for mode in Mode.allCases {
@@ -211,9 +217,9 @@ public struct Settings: Sendable {
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
-			guard let row = rows[id] else { preconditionFailure("no setting \(id)") }
+			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
 			if let own = saved.values[id] { return own }
-			guard let other = followed[id] else { return row.default }
+			guard let other = followed[id] else { return usual }
 			if let wide = row.wideDefault, !isChosen(other) { return wide }
 			return self[other]
 		}
@@ -262,7 +268,7 @@ public struct Settings: Sendable {
 	}
 
 	private mutating func write(_ value: SettingsCatalog.Value, to id: String) {
-		if id == Settings.layoutName, case .text(let layout) = value { saved.layout = layout } else if rows[id]?.accepts(value) == true {
+		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if rows[id]?.accepts(value) == true {
 			saved.values[id] = value
 		}
 	}
@@ -270,26 +276,16 @@ public struct Settings: Sendable {
 	/// Whether a setting of this name may have this value.
 	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
 
-	/// How many times the user asked the keyboard to forget what it learned: the words are in its own folder, where the
-	/// app cannot reach, so it is told to do it when it opens.
-	public private(set) var forgets: Int {
-		get { saved.forgets ?? 0 }
-		set { saved.forgets = newValue }
-	}
-
-	public mutating func forgetLearned() { forgets += 1 }
-
-	/// The layouts used last, the last one first; empty until the user chooses.
-	public var recentLayouts: [String] {
-		get { saved.recent ?? [] }
-		set { saved.recent = newValue }
-	}
-
 	/// Whether the user gave this setting a value.
 	public func isChosen(_ id: String) -> Bool { saved.values[id] != nil }
 
-	/// Puts settings back to what they are until the user chooses.
-	public mutating func forget(_ ids: [String]) { for id in ids { saved.values[id] = nil } }
+	/// Puts a setting back as it was at first.
+	/// - Parameter mode: The one whose value goes, when each has its own.
+	public mutating func restore(_ id: String, _ mode: Mode = .narrow) {
+		let names = [id, id + mode.rawValue, id + mode.screen.rawValue].filter { rows[$0] != nil }
+		precondition(!names.isEmpty, "no setting \(id)")
+		for name in names { saved.values[name] = nil }
+	}
 
 	/// Whether a row says something with the other settings as they are.
 	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds(self[$0.id]) } ?? true }
@@ -318,9 +314,20 @@ public struct Settings: Sendable {
 	public var layout: String {
 		get { saved.layout ?? Settings.usualLayout }
 		set {
-			saved.layout = newValue
+			use(newValue)
 			turned(Settings.layoutName)
 		}
+	}
+
+	private mutating func use(_ layout: String) {
+		saved.recent = [layout] + recentLayouts.filter { $0 != layout }.prefix(Settings.mostRecent - 1)
+		saved.layout = layout
+	}
+
+	/// The layouts used, the last one first.
+	public internal(set) var recentLayouts: [String] {
+		get { saved.recent ?? [saved.layout ?? Settings.usualLayout] }
+		set { saved.recent = newValue }
 	}
 
 	public var hotstrings: [Own] {
@@ -337,13 +344,18 @@ public struct Settings: Sendable {
 	public mutating func take(_ set: SettingsCatalog.ColorSet) {
 		self["theme"] = .text(Palette.Theme.custom.rawValue)
 		for (id, color) in [("cBack", set.back), ("cKey", set.key), ("cHot", set.accent)] { self[id] = .text(color) }
-		forget(["cFn", "cText", "cEnter"])
+		for id in ["cFn", "cText", "cEnter"] { restore(id) }
 	}
 
-	/// Everything as it was at first.
+	/// When the user asked to forget the words learned. Only the keyboard holds them: it forgets what is older.
+	public var forgotten: Date? {
+		get { saved.forgotten }
+		set { saved.forgotten = newValue }
+	}
+
+	/// Everything as it was at first; the words forgotten stay so.
 	public mutating func reset() {
-		let (turns, forgets) = (saved.turns, saved.forgets)
-		saved = Saved(values: [:], families: [:], turns: turns, forgets: forgets)
+		saved = Saved(values: [:], families: [:], forgotten: saved.forgotten, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

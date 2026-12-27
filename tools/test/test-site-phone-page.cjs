@@ -104,6 +104,25 @@ assert.match(
 const sites = [...web.matchAll(/"https:\/\/api\.(\w+)\.com/g)].map(([, site]) => site);
 assert.deepEqual([...new Set(sites)].sort(), ['giphy', 'imgflip', 'klipy']);
 
+// No ads, no subscription, no account, no tracking: nobody else's code is in the app, and it reads no name of the phone.
+/** What an app that shows ads, sells, signs in or follows would name. */
+const TAKES =
+	/\bcom\.(?:google|facebook|appsflyer|adjust)\.|\bBillingClient\b|\bAccountManager\b|\bANDROID_ID\b|\bAdvertisingId/;
+assert.match('import com.google.android.gms.ads.AdView;', TAKES);
+assert.match('Settings.Secure.getString(r, Settings.Secure.ANDROID_ID)', TAKES);
+for (const file of classes)
+	assert.doesNotMatch(source(path.basename(file, '.java')), TAKES, `${file} keeps the promise`);
+/** The sites a source names. */
+const sitesIn = (java) => [...java.matchAll(/"https?:\/\/([\w.-]+)/g)].map(([, site]) => site);
+assert.deepEqual(
+	[...new Set(classes.flatMap((file) => sitesIn(source(path.basename(file, '.java')))))].sort(),
+	[
+		...['api.giphy.com', 'api.imgflip.com', 'api.klipy.com', 'developers.giphy.com'],
+		...['giphy.com', 'imgflip.com', 'klipy.com', 'partner.klipy.com']
+	],
+	'the app names no other site than those of the GIFs'
+);
+
 // The language and the country go with a search too: Web.java writes both in the address.
 assert.match(web, /&lang=" \+ l\.getLanguage\(\)/);
 assert.match(web, /&locale=" \+ l\.getLanguage\(\) \+ "_" \+ l\.getCountry\(\)/);
@@ -178,9 +197,13 @@ assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
 const EXAMPLES = [
 	['il faut ls prendre', 'il faut les prendre'],
 	['derierre', 'derrière'],
-	['elles on dit', 'elles ont dit']
+	['elles on dit', 'elles ont dit'],
+	['j’ai manger.', 'j’ai mangé.'],
+	['bon jour', 'bonjour']
 ];
-const typed = android('tests', 'unit', 'SearchBarTest.java');
+const typed = ['SearchBarTest', 'SentenceTest']
+	.map((name) => android('tests', 'unit', `${name}.java`))
+	.join('\n');
 for (const [before, after] of EXAMPLES)
 	assert.ok(typed.includes(before) && typed.includes(after), `no test corrects « ${before} »`);
 

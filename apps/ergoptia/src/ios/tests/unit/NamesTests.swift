@@ -11,8 +11,8 @@ final class NamesTests: XCTestCase {
 
 	private func typist(_ words: WordService, _ names: [String]) throws -> Typist {
 		let typist = Typist(
-			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()), words: words,
-			target: field)
+			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
+			spaces: try Fixtures.spaces(), words: words, target: field)
 		typist.names = Names(names)
 		return typist
 	}

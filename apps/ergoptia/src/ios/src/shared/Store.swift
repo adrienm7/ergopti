@@ -36,7 +36,6 @@ enum Store {
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
-	private static var forgetsFile: URL { ownFolder.appendingPathComponent("forgets.txt") }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
@@ -77,8 +76,10 @@ enum Store {
 	static func save(_ choices: Settings.Choices) throws { try JSONEncoder().encode(choices).write(to: choicesFile, options: .atomic) }
 
 	/// When the settings changed last, so that the keyboard reads them again only then.
-	static var settingsDate: Date? {
-		try? settingsFile.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+	static var settingsDate: Date? { date(settingsFile) }
+
+	private static func date(_ file: URL) -> Date? {
+		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
 	// ======= Layouts =======
@@ -105,9 +106,19 @@ enum Store {
 		for (id, file) in layouts { try file.write(to: ownLayouts.appendingPathComponent("\(id).json"), options: .atomic) }
 	}
 
-	static func layouts() throws -> LayoutList {
-		try LayoutList(texts: data("layouts.json"), index: data("index.json"), scores: text("scores.tsv"), imported: importedLayouts())
+	/// The layouts of the library, then those the user imported, which count as French ones as on Android.
+	static func layouts() throws -> [LayoutItem] {
+		let library = try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
+			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
+		}
+		return try library + importedLayouts().sorted { $0.key < $1.key }.map { id, file in
+			LayoutItem(id: id, name: try Layout(id: id, json: file).name, language: "fr", source: "Importée")
+		}
 	}
+
+	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
+
+	static func scores() throws -> LayoutScores { try LayoutScores(tsv: text("scores.tsv")) }
 
 	static func boards() throws -> [String: [Board.Column]] {
 		try JSONDecoder().decode([String: [String]].self, from: data("boards.json")).mapValues {
@@ -138,18 +149,10 @@ enum Store {
 	/// The signs that go around a selection.
 	static func wraps() throws -> Wraps { try Wraps(json: data("wraps.json")) }
 
-	/// Forgets what was learned when the user asked for it in the app since the last time.
-	private static func forgetWhenAsked(_ settings: Settings) throws {
-		let done = try optional(forgetsFile).flatMap { Int(String(decoding: $0, as: UTF8.self)) } ?? 0
-		guard settings.forgets != done else { return }
-		for file in [learnedFile, emojiUsesFile] where FileManager.default.fileExists(atPath: file.path) {
-			try FileManager.default.removeItem(at: file)
-		}
-		try Data(String(settings.forgets).utf8).write(to: forgetsFile, options: .atomic)
-	}
+	/// The characters that decide of the space after a hotstring or a word of the bar.
+	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
 
 	static func words(_ settings: Settings) throws -> WordService {
-		try forgetWhenAsked(settings)
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }
 		let drawn = settings.flag("glideWords") ? offered : []
@@ -158,7 +161,17 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: optional(learnedFile).map { String(decoding: $0, as: UTF8.self) } ?? "")
+			learned: learned(settings))
+	}
+
+	/// The words learned, but for those the user asked to forget since they were written.
+	private static func learned(_ settings: Settings) throws -> String {
+		guard let data = try optional(learnedFile) else { return "" }
+		if let forgotten = settings.forgotten, let written = date(learnedFile), written <= forgotten {
+			try FileManager.default.removeItem(at: learnedFile)
+			return ""
+		}
+		return String(decoding: data, as: UTF8.self)
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }

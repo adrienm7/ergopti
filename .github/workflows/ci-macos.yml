@@ -519,6 +519,25 @@ jobs:
             ${{ runner.temp }}/tooltip-provisioning
             ${{ runner.temp }}/tooltip-canvas-evidence
 
+      # The only native check of the shipped PTY wrapper: it drives the wrapper
+      # against inert children it owns, so no model tool runs.
+      - name: Receive the shipped PTY wrapper against owned Darwin children
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' }}
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/pty-process-group-evidence"
+          python3 tools/diagnostics/macos_pty_process_group_native.py \
+            --source packages/services/ai/src/macos/engine/bootstrap/pty_process_group.lua \
+            --output-dir "$RUNNER_TEMP/pty-process-group-evidence"
+        timeout-minutes: 3
+      - name: Retain the PTY wrapper receipt
+        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'tooltip-canvas' && (always()) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-pty-process-group-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          path: ${{ runner.temp }}/pty-process-group-evidence/*/receipt.json
+
       # ─────────────────────────────────────────────────
       # 3) Swift launcher tests, then the app built once
       # ─────────────────────────────────────────────────

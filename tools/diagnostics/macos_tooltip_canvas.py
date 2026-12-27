@@ -22,11 +22,16 @@ import time
 
 import macos_engine
 import macos_owned_process as owner
+from repo_paths import rel  # macos_engine made it importable
 from macos_webview_binding import qualify as qualify_webview_binding
 from macos_action_picker_pool import qualify as qualify_action_picker_pool
 from macos_layout_manager_pool import qualify as qualify_layout_manager_pool
 from macos_permission_dialog_pool import qualify as qualify_permission_dialog_pool
 from macos_metrics_apps_page import qualify as qualify_metrics_apps_page
+
+# The sources copied into the probe, as they are keyed in the identity fences.
+MACOS_SOURCES = "ergoptia.macos"
+SOURCE_PREFIX = os.path.dirname(rel(MACOS_SOURCES)) + "/"
 
 
 def require(condition, message):
@@ -367,7 +372,7 @@ def run(repo, app, output):
                 repo / "apps/ergoptia/src" / name, source_root / "apps/ergoptia/src" / name
             )
         for relative, expected in before.items():
-            if relative.startswith("static/"):
+            if relative.startswith(SOURCE_PREFIX):
                 require(
                     digest(source_root / relative) == expected, "Source copy differs: " + relative
                 )
@@ -399,7 +404,7 @@ def run(repo, app, output):
                 identities(repo) == before, "Production sources drifted during native observation"
             )
             for relative, expected in before.items():
-                if relative.startswith("static/"):
+                if relative.startswith(SOURCE_PREFIX):
                     require(
                         digest(source_root / relative) == expected,
                         "Copied production source drifted during native observation: " + relative,

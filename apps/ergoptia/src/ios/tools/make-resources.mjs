@@ -30,6 +30,8 @@ const TOUCH = path.join(
 );
 /** The cases every phone keyboard answers. */
 const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
+/** The characters that decide of the space after a hotstring, which every system reads. */
+const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
 const RESOURCES = path.join(OUT, 'carried');
@@ -59,6 +61,7 @@ function shared() {
 			recursive: true
 		});
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
+	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
 
 /** The words: what the engine reads as text, and one image for each language. */
@@ -97,7 +100,7 @@ const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
 /** What the lists over the keys say, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'layouts'];
+const TEXTS = ['emoji'];
 const FILES = {
 	clipboard: { ...clipboard, days: clipboard.days.map(({ count, name }) => ({ id: count, name })) },
 	look: common('look'),
@@ -239,6 +242,7 @@ function settings() {
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
+			action: () => row.default === undefined && (row.restores ?? []).every((id) => ids.has(id)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);

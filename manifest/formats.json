@@ -424,6 +424,12 @@
 			"field": "schema_version"
 		},
 		{
+			"id": "hotstrings-magic-key-space",
+			"files": ["{hotstrings.catalog}/common/magic_key_space.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,
@@ -648,11 +654,6 @@
 		{
 			"id": "touch-keyboard-hotstrings",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
-			"version": 1
-		},
-		{
-			"id": "touch-keyboard-layouts",
-			"files": ["{packages}/features/touch-keyboard/catalog/common/layouts.json"],
 			"version": 1
 		},
 		{

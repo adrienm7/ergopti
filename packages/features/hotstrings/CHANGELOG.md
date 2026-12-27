@@ -7,6 +7,8 @@
 - First version on npm: the web adapter and the catalog it reads, by family, with the license of each
   section that was built from data of others.
 
+- `matcher/automatic_space.lua`: whether a space follows a hotstring the magic key expanded,
+  and what the next character does to it, on `tests/common/unit/automatic_space_vectors.json`.
 - `matcher/sentence_language.lua`: a rule kept out because a word of another
   language fires it (`même`, kept out for English) fires again where the words
   before it show that the sentence is not in that language.

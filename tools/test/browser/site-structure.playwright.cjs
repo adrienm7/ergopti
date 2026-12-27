@@ -90,6 +90,11 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus#ep-demo', '/ergoptia#ep-demo']
 ]);
 const APP_ROUTE = `/${products.name('app', 'route')}`;
+// WebKit once never answered an opening: it had followed the server's slash redirect, asked for
+// the page and stayed on its blank one for ten minutes (run 52085243180). No page of the site
+// was shown then, so the address is opened again; one that never opens still fails.
+const BLANK = 'about:blank';
+const OPENINGS = 3;
 const DESKTOP_VIEWPORT = Object.freeze({ width: 1440, height: 900 });
 const PHONE_VIEWPORT = Object.freeze({ width: 390, height: 844 });
 
@@ -167,6 +172,60 @@ async function holdUntilForwarded(page, formerPath) {
 	});
 }
 
+/**
+ * Opens one former address in a page of its own: a long-lived page sometimes never
+ * settled the navigation after one that was replaced while it loaded.
+ * @param {import('playwright').BrowserContext} context Its browser context.
+ * @param {string} origin Address of the server.
+ * @param {string} basePath Base path of the site.
+ * @param {{from: string, target: string}} address The former address, and where it must land.
+ * @returns {Promise<string>} Empty once its page stands on the target; the hops when the
+ *   browser never showed one page of the site.
+ * @throws {AssertionError} When a page of the site was shown and led elsewhere.
+ */
+async function openFormer(context, origin, basePath, { from, target }) {
+	const fresh = await context.newPage();
+	const hops = traceHops(fresh);
+	try {
+		await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
+		// The page is replaced while it opens, and WebKit once told that as an internal
+		// error of this navigation. Where the document ends up is what is judged below.
+		let opening = '';
+		await fresh.goto(origin + basePath + from, { waitUntil: 'commit' }).catch((error) => {
+			opening = '\nIts opening said: ' + error.message;
+		});
+		// WebKit can lose the events of the replaced navigation: its load,
+		// and once on the runner the commit waitForURL waited 15 s for. The
+		// document itself is asked where it stands until it names the target,
+		// and the page's own menu proves it rendered.
+		const deadline = Date.now() + HANG_BOUND_MS;
+		let landed = '';
+		while (landed !== target && Date.now() < deadline) {
+			// A document being replaced has no context left to answer: asked again.
+			landed = await fresh.evaluate(() => location.href).catch(() => landed);
+			if (landed === BLANK && opening.includes('Timeout')) return hops.report() + opening;
+			if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
+		}
+		const where = `Former address ${from} in ${browserName(fresh)}, hops:\n`;
+		assert.equal(landed, target, where + hops.report() + opening);
+		await fresh.locator(MENU).waitFor({ state: 'attached' });
+		return '';
+	} finally {
+		await fresh.close();
+	}
+}
+
+/** Opens a former address until the browser shows a page, which must then be its target. */
+async function reachFormer(context, origin, basePath, address) {
+	const stuck = [];
+	while (stuck.length < OPENINGS) {
+		const hops = await openFormer(context, origin, basePath, address);
+		if (hops === '') return;
+		stuck.push(hops);
+	}
+	assert.fail(`Former address ${address.from} never opened, hops:\n${stuck.join('\n')}`);
+}
+
 /** Every former address lands on its new page, anchors included. */
 async function exerciseRedirects(page, origin, basePath) {
 	for (const [from, to] of REDIRECTS) {
@@ -189,45 +248,7 @@ async function exerciseRedirects(page, origin, basePath) {
 			/rel=["']?modulepreload|__sveltekit_|type=["']?module/i,
 			'Former address ' + from + ' boots no client app'
 		);
-		// The redirect replaces the location while the first page is still
-		// loading; a long-lived page then sometimes never settled its next
-		// navigation, so each former address opens in a page of its own.
-		const fresh = await page.context().newPage();
-		const hops = traceHops(fresh);
-		try {
-			await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
-			// The page is replaced while it opens, and WebKit once told that as an internal
-			// error of this navigation. Where the document ends up is what is judged below.
-			let opening = '';
-			await fresh.goto(origin + basePath + from, { waitUntil: 'commit' }).catch((error) => {
-				opening = '\nIts opening said: ' + error.message;
-			});
-			// WebKit can lose the events of the replaced navigation: its load,
-			// and once on the runner the commit waitForURL waited 15 s for. The
-			// document itself is asked where it stands until it names the target,
-			// and the page's own menu proves it rendered.
-			const deadline = Date.now() + HANG_BOUND_MS;
-			let landed = '';
-			while (landed !== target && Date.now() < deadline) {
-				// A document being replaced has no context left to answer: asked again.
-				landed = await fresh.evaluate(() => location.href).catch(() => landed);
-				if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
-			}
-			assert.equal(
-				landed,
-				target,
-				'Former address ' +
-					from +
-					' in ' +
-					browserName(page) +
-					', hops:\n' +
-					hops.report() +
-					opening
-			);
-			await fresh.locator(MENU).waitFor({ state: 'attached' });
-		} finally {
-			await fresh.close();
-		}
+		await reachFormer(page.context(), origin, basePath, { from, target });
 	}
 }
 
@@ -450,6 +471,7 @@ module.exports = {
 	HOME_CARDS: newPages.HOME_CARDS,
 	REDIRECTS,
 	exerciseSiteStructure,
+	reachFormer,
 	directorySlash,
 	directorySlashTargets,
 	cutByLeaving,

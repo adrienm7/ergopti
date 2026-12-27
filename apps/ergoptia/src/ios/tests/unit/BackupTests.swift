@@ -48,7 +48,7 @@ final class BackupTests: XCTestCase {
 		XCTAssertGreaterThan(backup.left, 0)
 	}
 
-	/// What goes to the iPhone and back is what left, down to the settings the iPhone lacks.
+	/// What goes to iOS and back is what left, down to the settings iOS lacks.
 	func testAFileOfAndroidComesBackWhole() throws {
 		let (first, backup) = (try object(Data(BackupTests.android.utf8)), try read(BackupTests.android))
 		let again = try object(Backup.write(backup.settings, layouts: backup.layouts))
@@ -59,7 +59,7 @@ final class BackupTests: XCTestCase {
 		XCTAssertEqual(again["format"] as? Int, 1)
 	}
 
-	func testTheSettingsOfTheIPhoneComeBack() throws {
+	func testTheSettingsOfIOSComeBack() throws {
 		var settings = try usual()
 		settings["split_gap"] = .number(45)
 		settings["cBack"] = .text("#fdf6e3")

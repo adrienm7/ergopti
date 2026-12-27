@@ -9,6 +9,7 @@ struct SettingsPageView: View {
 
 	let page: SettingsCatalog.Page
 	@EnvironmentObject private var model: AppModel
+	@State private var asksToForget = false
 
 	private var hasModes: Bool { page.rows.contains { $0.perMode == true || $0.perScreen == true } }
 	/// The name under which the mode shown keeps a row.
@@ -63,6 +64,18 @@ struct SettingsPageView: View {
 				Slider(value: number(row), in: Double(row.min ?? 0)...Double(row.max ?? 0), step: Double(row.step ?? 1)) {
 					Text(row.label)
 				}
+				.accessibilityIdentifier(row.id)
+			}
+		case .action:
+			if let restored = row.restores {
+				Button(row.label) { for id in restored { model.settings.restore(id, model.mode) } }
+					.accessibilityIdentifier(row.id)
+			} else {
+				Button(row.label, role: .destructive) { asksToForget = true }
+					.confirmationDialog("\(row.label) ?", isPresented: $asksToForget, titleVisibility: .visible) {
+						Button("Tout oublier", role: .destructive) { model.settings.forgotten = Date() }
+						Button("Annuler", role: .cancel) {}
+					}
 			}
 		case .text:
 			LabeledContent(row.label) {
@@ -78,12 +91,7 @@ struct SettingsPageView: View {
 	@ViewBuilder
 	private func slot(_ row: SettingsCatalog.Row) -> some View {
 		switch row.id {
-		case "slot:resetSize":
-			Button("Remettre les tailles d’origine") { model.settings.forget(Sizes.names(model.mode, isLying: false)) }
-		case "slot:resetFlat":
-			Button("Suivre de nouveau l’écran debout") { model.settings.forget(Sizes.names(model.mode, isLying: true)) }
 		case "slot:accents": AccentGrid()
-		case "slot:forget": ForgetButton()
 		case "slot:ownColors": SetGrid()
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
@@ -126,20 +134,5 @@ private struct ChoicePage: View {
 		.pageFrame()
 		.navigationTitle(row.label)
 		.navigationBarTitleDisplayMode(.inline)
-	}
-}
-
-/// Asks the keyboard to forget the words and the emojis it learned, which it does when it opens.
-private struct ForgetButton: View {
-	@EnvironmentObject private var model: AppModel
-	@State private var isAsking = false
-
-	var body: some View {
-		Button("Tout oublier", role: .destructive) { isAsking = true }
-			.confirmationDialog("Oublier les mots appris et les emojis les plus utilisés ?", isPresented: $isAsking, titleVisibility: .visible) {
-				Button("Tout oublier", role: .destructive) { model.settings.forgetLearned() }
-			} message: {
-				Text("Le clavier les oublie à sa prochaine ouverture.")
-			}
 	}
 }

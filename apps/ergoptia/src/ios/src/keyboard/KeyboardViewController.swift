@@ -85,8 +85,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			settingsDate = Store.settingsDate
 			words = try Store.words(settings)
 			let typist = Typist(
-				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), words: words,
-				wraps: try Store.wraps(), target: target)
+				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
+				words: words, wraps: try Store.wraps(), target: target)
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
@@ -238,7 +238,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
 		Pace.log()
-		do { try Store.save(learned: words.learned) } catch { Store.log.error("learned words not kept: \(error)") }
+		do {
+			// The user may have asked to forget them while this keyboard was open.
+			guard try Store.settings(Store.catalog()).forgotten == model.settings.forgotten else { return }
+			try Store.save(learned: words.learned)
+		} catch { Store.log.error("learned words not kept: \(error)") }
 	}
 
 	override func viewWillLayoutSubviews() {
@@ -393,6 +397,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			model.show(page)
 		}
 		changed()
+	}
+
+	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {
+		var isWritten = false
+		do { isWritten = try model.draw(trace, ratio: ratio) } catch { Store.log.error("no word drawn: \(error)") }
+		changed()
+		if !isWritten { bar.say("Aucun mot reconnu") }
+	}
+
+	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool {
+		guard model.holdShift() else { return false }
+		changed()
+		return true
 	}
 
 	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {
@@ -567,8 +584,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func layoutPage() -> PageView {
 		do {
-			let list = try Store.layouts()
-			let page = LayoutPage(list: list, current: model.typist.layout.id, settings: model.settings, look: look)
+			let page = LayoutPage(
+				items: try Store.layouts(), scores: try Store.scores(), current: model.typist.layout.id, settings: model.settings, look: look)
 			page.onChoice = { [weak self] in self?.choose(.number($1), for: $0) }
 			page.onLayout = { [weak self] id in
 				guard let self else { return }

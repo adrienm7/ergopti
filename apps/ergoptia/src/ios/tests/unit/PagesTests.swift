@@ -5,7 +5,7 @@ import XCTest
 
 @testable import KeyboardCore
 
-/// What the pages over the keys find: emojis, layouts, copied texts.
+/// What the pages over the keys find: emojis and copied texts.
 final class PagesTests: XCTestCase {
 	private func data(_ path: String) throws -> Data { try Data(contentsOf: Fixtures.resources.appendingPathComponent(path)) }
 
@@ -47,49 +47,6 @@ final class PagesTests: XCTestCase {
 		XCTAssertEqual(texts.name(wave, as: wave.tones[4]), "\(wave.name), peau foncée")
 		XCTAssertEqual(texts.name(wave, as: wave.id), wave.name)
 		XCTAssertEqual(emojis.keeping { $0 == "👋" }.groups.flatMap(\.emojis).map(\.tones), [[]], "tones the font lacks are not offered")
-	}
-
-	// ======= Layouts =======
-
-	private func layouts() throws -> LayoutList {
-		try LayoutList(texts: data("layouts.json"), index: data("index.json"), scores: Fixtures.text("scores.tsv"))
-	}
-
-	func testTheListBeginsWithTheLayoutsUsedLast() throws {
-		let list = try layouts()
-		XCTAssertEqual(list.found().prefix(3).map(\.id), ["ergopti", "azerty", "bepo"])
-		XCTAssertEqual(list.found(recent: ["qwerty", "bepo"]).prefix(2).map(\.id), ["qwerty", "bepo"])
-		XCTAssertEqual(list.recent([], after: "qwerty").prefix(3), ["qwerty", "ergopti", "azerty"])
-	}
-
-	func testTheSearchPutsTheNamesBeforeTheLanguages() throws {
-		let list = try layouts()
-		XCTAssertEqual(list.found("BEPO").first?.id, "bepo", "without its accent nor its case")
-		let french = list.found("français")
-		XCTAssertGreaterThan(french.count, 10)
-		XCTAssertTrue(french.contains { $0.language == "fr" })
-		XCTAssertTrue(list.found("xqztk").isEmpty)
-	}
-
-	func testTheListIsSortedAndKept() throws {
-		let list = try layouts()
-		XCTAssertTrue(list.found(filter: 1).allSatisfy { $0.language == "fr" })
-		let both = list.found(filter: 3)
-		XCTAssertFalse(both.isEmpty)
-		XCTAssertLessThan(both.count, list.found().count)
-		let names = list.found(order: 1).map { $0.name.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil) }
-		XCTAssertEqual(names, names.sorted())
-		// The first measure is the overall score, the higher the better; the second one is better when it is small.
-		for (order, isBetter) in [(list.firstMeasure, { (a: Double, b: Double) in a >= b }), (list.firstMeasure + 1, { $0 <= $1 })] {
-			let figures = list.found(order: order).prefix(20).compactMap { item in
-				list.figure(item, filter: 0, order: order)?.split(separator: " ").first.flatMap {
-					Double($0.replacingOccurrences(of: ",", with: "."))
-				}
-			}
-			XCTAssertEqual(figures.count, 20)
-			for (a, b) in zip(figures, figures.dropFirst()) { XCTAssertTrue(isBetter(a, b), "\(a) then \(b)") }
-		}
-		XCTAssertNil(list.figure(both[0], filter: 0, order: 0))
 	}
 
 	// ======= Copied texts =======

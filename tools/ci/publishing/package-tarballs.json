@@ -932,7 +932,6 @@
 						},
 						"emoji.json": true,
 						"hotstrings.json": true,
-						"layouts.json": true,
 						"look.json": true,
 						"settings": {
 							"choices.json": true,

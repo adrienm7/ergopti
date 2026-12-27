@@ -428,6 +428,18 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		line.stroke()
 	}
 
+	private func drawTrace(_ points: [CGPoint]) {
+		guard let first = points.first else { return }
+		let line = UIBezierPath()
+		line.move(to: first)
+		for point in points.dropFirst() { line.addLine(to: point) }
+		line.lineWidth = Size.trace
+		line.lineCapStyle = .round
+		line.lineJoinStyle = .round
+		UIColor(look.palette.mark).withAlphaComponent(KeyboardView.traceForce).setStroke()
+		line.stroke()
+	}
+
 	// ======= Star =======
 
 	/// Tells whether the star would write a hotstring now.
@@ -563,6 +575,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func holdShift(_ touch: UITouch) {
 		guard presses[touch] != nil, delegate?.keyboardViewHeldShift(self) == true else { return }
 		delegate?.keyboardViewFeels(self, .opened)
+		presses[touch]?.isSpent = true
+	}
+
+	private func holdShift(_ touch: UITouch) {
+		guard presses[touch] != nil, delegate?.keyboardViewHeldShift(self) == true else { return }
 		presses[touch]?.isSpent = true
 	}
 

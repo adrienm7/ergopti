@@ -21,6 +21,11 @@ from macos_update_proof_mutation_test import (
     proof,
 )
 
+# When the new engine started, and what its driver log says from then on.
+STARTED = "Mon Jan  1 10:00:00 2024"
+ASKS = "2024-01-01 10:00:05:000 Onboarding wizard opened."
+EARLIER = "2024-01-01 09:59:59:000 Onboarding wizard opened."
+
 
 class Installation(Temporary):
     def install(self, bundles=(f"{APP}.app",)):
@@ -87,6 +92,8 @@ class FakeKeychain:
 class Update(Temporary):
     """The whole update against a fake machine."""
 
+    driver_log = ASKS
+
     def setUp(self):
         super().setUp()
         self.applications = self.root / "Applications"
@@ -100,6 +107,7 @@ class Update(Temporary):
         self.verify = done()
         self.buttons = "pressed\tUpdate\tInstall\nignored pressed\n"
         self.events, self.waits = [], []
+        self.checks, self.executables = [], []
 
     def plist(self, app, **values):
         (app / "Contents").mkdir(parents=True, exist_ok=True)
@@ -151,6 +159,7 @@ class Update(Temporary):
                 log.write_text(f"moved {previous} to the Trash\n")
             else:
                 log.write_text("nothing\n")
+            (log.parent / f"{APP}_2024.log").write_text(f"{EARLIER}\n{self.driver_log}\n")
             return SimpleNamespace(poll=lambda: 0)
 
         return popen
@@ -158,8 +167,20 @@ class Update(Temporary):
     def drive(self, build_feed, serve, install, popen):
         """Replace every collaborator of the update for the rest of the test."""
 
+        def command(*arguments, environment=None):
+            if arguments[0] != "ps":
+                self.events.append(arguments)
+                return ""
+            self.asked_start = (arguments, environment)
+            return STARTED + "\n"
+
+        def running(executable):
+            self.executables.append(executable)
+            return [1] if self.updates else []
+
         def run(arguments, **options):
             self.events.append(tuple(arguments))
+            self.checks.append(options)
             if arguments[0] == "codesign":
                 return self.verify
             return done(stdout="nonce\n")
@@ -171,9 +192,9 @@ class Update(Temporary):
             ("serve", serve),
             ("SigningKeychain", functools.partial(FakeKeychain, self.events)),
             ("install_published", install),
-            ("command", lambda *arguments: self.events.append(arguments)),
+            ("command", command),
             ("build_button_library", lambda work: work / "b.dylib"),
-            ("running", lambda executable: [1] if self.updates else []),
+            ("running", running),
             ("certificate_of", lambda app, work: "CERT"),
             ("wait_for", lambda condition, seconds: self.waits.append((condition(), seconds))),
         ):
@@ -214,6 +235,8 @@ class Update(Temporary):
                 "engine_runs": True,
                 "expected_preference": "nonce",
                 "preference": "nonce",
+                "permission": "asked",
+                "engine": f"Contents/Frameworks/{APP}Engine.app",
                 "previous_retired": True,
             },
         )
@@ -246,7 +269,16 @@ class Update(Temporary):
         self.assertEqual(environment["ERGOPTI_UPDATE_PROOF_DIRECTORY"], str(self.output))
         self.assertEqual(environment["ERGOPTI_UPDATE_PROOF_COMMAND"], "ergo://updater/check")
         self.assertIs(options["stderr"], subprocess.STDOUT)
-        self.assertEqual(self.waits, [(True, 300), (True, 150)])
+        self.assertEqual(self.waits, [(True, 300), (True, 150), (True, 60)])
+        arguments, environment = self.asked_start
+        self.assertEqual(arguments, ("ps", "-o", "lstart=", "-p", "1"))
+        self.assertEqual(environment["LC_ALL"], "C")
+        answered = {"capture_output": True, "check": False, "text": True}
+        self.assertEqual(self.checks, [answered, answered])
+        engine = f"Contents/Frameworks/{APP}Engine.app/Contents/MacOS/{APP}Engine"
+        self.assertEqual(
+            set(self.executables), {self.current / "Contents/MacOS/New", self.current / engine}
+        )
         self.assertEqual(
             (self.output / f"{APP}-launcher.log").read_text(),
             f"moved {previous} to the Trash\n",
@@ -264,7 +296,8 @@ class Update(Temporary):
         self.assertIsNone(facts["certificate"])
         self.assertEqual(facts["signature"], "no seal")
         self.assertIs(facts["previous_retired"], False)
-        self.assertEqual(self.waits, [(False, 300), (False, 0)])
+        self.assertEqual(facts["permission"], "silent")
+        self.assertEqual(self.waits, [(False, 300), (False, 0), (False, 0)])
         self.assertEqual(facts["applications"], [])
 
     def test_a_running_build_must_be_the_new_one_with_both_processes(self):
@@ -280,7 +313,7 @@ class Update(Temporary):
         self.plist = stale
         report = self.run_update()
         self.assertEqual(self.waits[0], (False, 300))
-        self.assertEqual(self.waits[1][1], 0)
+        self.assertEqual([seconds for _, seconds in self.waits[1:]], [0, 0])
         self.assertEqual(report["facts"]["pressed"], [])
         self.assertIn("the installed build is 1, not 999", report["failures"])
 
