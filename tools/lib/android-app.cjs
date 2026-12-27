@@ -64,6 +64,7 @@ const INPUTS = Object.freeze(
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
+		'{packages}/features/touch-keyboard/tests/common/unit/automatic_space_vectors.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',

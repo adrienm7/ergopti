@@ -191,7 +191,7 @@ public class StandTest {
 		oneHand("stand_phone");
 		use(Stand.RIGHT);
 		t.chars("bjr★");
-		t.eq("bonjour");
+		t.eq("bonjour ");
 	}
 
 	/** Pushed aside on an unfolded screen, it is the keyboard of the phone, not two halves of it. */
@@ -242,7 +242,7 @@ public class StandTest {
 		Assert.assertEquals(Stand.KEYS_LEAST, stand().floatKeys());
 		t.shot(stage, name + "_small");
 		t.chars("bjr★");
-		t.eq("bonjour");
+		t.eq("bonjour ");
 	}
 
 	@Test
