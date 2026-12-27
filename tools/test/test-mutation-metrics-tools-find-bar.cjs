@@ -161,6 +161,7 @@ function load(content, { bar = true, input = true, status = true } = {}) {
 			context.find_in_page(forward);
 		},
 		show: () => context.show_find_bar(),
+		search: () => context.find_in_page(true),
 		close: () => context.close_find_bar()
 	};
 }
@@ -391,6 +392,36 @@ const paragraph = (...children) => new Element('p', '', children);
 	const noStatus = load([paragraph('word')], { status: false });
 	noStatus.find('word');
 	assert.deepEqual(noStatus.current(), [0]);
+}
+
+// The same word asked again moves the highlight without redrawing its mark, even
+// when it is the only one: a selection made on it survives.
+{
+	const page = load([paragraph('one needle')]);
+	page.find('needle');
+	const mark = page.marks()[0];
+	page.find('needle');
+	assert.equal(page.marks()[0], mark);
+	assert.deepEqual(page.current(), [0]);
+}
+
+// Only the match asked for next was redrawn, among three: it is the one shown.
+{
+	const middle = paragraph('two key');
+	const page = load([paragraph('one key'), middle, paragraph('three key')]);
+	page.find('key');
+	page.body.replaceChild(paragraph('new key'), middle);
+	page.find('key');
+	assert.deepEqual(page.current(), [1]);
+	assert.equal(page.status_text(), '2_/_3');
+}
+
+// A bar without its field searches for nothing.
+{
+	const page = load([paragraph('mutated words')], { input: false });
+	page.search();
+	assert.deepEqual(page.marked(), []);
+	assert.equal(page.status_text(), '');
 }
 
 console.log('[OK] find in page: marks, counter, redraws and closing.');
