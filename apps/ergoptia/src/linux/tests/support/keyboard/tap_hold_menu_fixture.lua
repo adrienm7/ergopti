@@ -13,7 +13,7 @@ local M = {}
 local REPLACED = { "core.logger.engine.shim", "tap_hold.engine.writer", "tap_hold.engine.scope",
 	"shortcuts.ui.action_picker.bridge", "menu.ui.builder.dialogs", "settings.ui.reload_refusal",
 	"core.ui.ui.webview_manager", "layouts.ui.layout_manager.bridge", "tap_hold.ui.menu_tap_holds",
-	"tap_hold.ui.delay_prompts", "tap_hold.ui.dance_rows", "menu.engine.manifest_menu" }
+	"tap_hold.ui.delay_prompts", "tap_hold.ui.dance_rows", "menu.engine.manifest_menu", "tap_hold.engine.loader" }
 
 local SETTERS = { "set_tap", "set_hold", "set_native", "set_threshold", "set_lone_tap_max_ms",
 	"set_global_threshold", "set_one_shot_timeout_ms", "set_dance_slot", "set_enabled" }
