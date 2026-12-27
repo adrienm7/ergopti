@@ -92,7 +92,7 @@ helpers.describe("configuration backup identity", function()
 	end)
 
 	helpers.it("(backup-contained-first-byte) refuses a backslash or a NUL from the first byte", function()
-		helpers.assert_eq({ Core._contained("\\a"), Core._contained("\0a"), Core._contained("a") },
-			{ false, false, true })
+		helpers.assert_eq({ Core._contained("\\a"), Core._contained("\0a"), Core._contained("a"), Core._contained("mutated") },
+			{ false, false, true, true })
 	end)
 end)
