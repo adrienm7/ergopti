@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:06 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:07 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -19,7 +19,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - The other session (« mutation fleet ») takes the lots to finish from the end of the README table: `metrics-linux` (`metrics-linux-end`), then `core-shared`, `hotstrings-linux`, `updater-windows`, going up. Never give those here.
 - `tap-hold-windows`: about 45 commits in the hook at 00:38 (branch still at dev's start), quick scores 88 to 99.6 %, three Windows bugs fixed.
 - Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` is refused, macOS and Linux apply it. Reader: `core/text/engine/toml/helpers.ahk`, to give with `core-windows-b` or `core-windows` (whichever page lists it).
-- `web-packages` given to the container of `web-hotstring-editor` at 00:57.
 - `shortcuts-lua`: every file has tests, no official score yet; its about 100 proposed equivalents in `keyboard_shortcuts.lua` and `tap_keys.lua` are to be read closely before they are accepted.
 - `rename-drill-lists` (`fd0d7bcb06`, fleet): take it with the next push to dev, unless `ci-green-3` has already landed its own fix.
 - `check-scans` is red on dev's own head `ff096b65e4` (two lots saw it): redo its records in the first push to dev.
@@ -57,7 +56,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-diagnostics-rest`: first push done; second refused by the quality ratchet, being repaired.
 - Asked at 04:04 to push what they hold: `entry-points`, `web-hotstring-editor`, `keyboard-linux`, `gestures-linux`.
 - `gestures-linux`: head `c3322ede07` being pushed; 18 files between 89 and 100 %, still `combo_emitter`, `mt_decoder`, `manager`.
-- `web-hotstring-editor`: survivors all handled, dev merged, `0e91f2b924` being pushed at 04:05, final measure then (about 95 % before the last tests). `web-packages` (`6136864bd8`): about 97 % on 25 files; `build-apk.cjs` and `make-assets.mjs` must be measured with the Node lane, the web tool does not see their child process.
 - **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
@@ -73,12 +71,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `updater-lua` (container of `gestures-macos`) found a **serious Linux Flatpak bug**: after a restart the portal started too late, a cancel mark stays and the next restart ends with no daemon. Being fixed, to dev at once.
 - `core-windows` begins in the container of `tools-build-node` (`mutation/core-windows-end`); `core-windows-b` goes on in the one of `keyboard-macos-adapters`.
 - `web-metrics`: complete measure about 95.4 % before the last tests (553 survivors of 12,150), `b1663fe920` on GitHub, nine commits being pushed; 231 equivalents to commit with the page.
-- `web-packages`: head `1005a38a64` (survivors handled, Android tools 99.09 % by the Node lane), pushed after `web-hotstring-editor` (`0e91f2b924`, in the hook since 04:03).
 - Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
 - The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
 - Second batch, assembled in `wt2` on the first one: `gestures-macos`, `tools-build-node`, `keyboard-macos-adapters`; `web-dialogs` is next (**100 %**, `71044614801c`, 8,190 mutants).
 - `keyboard-macos-engine`: `886384550e` on GitHub (hook passed; `test_duration_transaction.ahk` red, red on its base `ff096b65e4` too, but not seen red in the whole suite on the newer dev `0e16aa8071`; 244 Windows files not run). `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
 - `keyboard-linux`: `2b1fae29df` on GitHub, whole hook green (Windows suite 8,876 green). Closing measure 6,395 of 7,928. After `actions-workflows-lua` is on dev, its workflow editor contract is adapted (tell that container). Next lot there: `tap-hold`.
+- `web-hotstring-editor` on GitHub at `0e91f2b924`, every gate green; its equivalents are being read again, then the final measure. `web-packages`: `1005a38a64` being pushed (five equivalents, Android tools 99.09 %).
 
 ## Branches
 
@@ -118,7 +116,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-maintainer-mutation-tests` | 27/12 03:55 | 3 | `b2d562b1ef` | fix(mutation): follow a script evaluated under a bare path or a sourceURL |
 | `mutation/updater-lua-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
-| `mutation/web-hotstring-editor-tests` | 27/12 00:26 | 49 | `fce87bee7e` | test(editor): register the checks of the sampled gaps |
+| `mutation/web-hotstring-editor-tests` | 27/12 04:02 | 67 | `0e91f2b924` | test(editor): register the survivor tests and record their equivalents |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-tests` | 27/12 04:32 | 80 | `298cea5fe6` | test(ui): hold what a change of layout leaves behind |
 | `mutation/web-metrics-tests` | 27/12 04:50 | 124 | `8f727191b0` | test(metrics): record what the new dashboard checks read |
