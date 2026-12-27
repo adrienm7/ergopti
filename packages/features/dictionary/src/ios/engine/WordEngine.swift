@@ -155,7 +155,7 @@ public final class WordEngine {
 	/// From how many letters a word with a capital inside a sentence is corrected; nil when only names have one.
 	private let capitalNouns: Int?
 	private let offeredScore: [Strength: Int]
-	private let accentMargin, accentAloneMargin, accentBriefMargin: Margin
+	private let accentMargin, accentAloneMargin, accentBriefMargin, accentBriefAloneMargin: Margin
 	private let margin, marginFar, marginBrief, marginBriefAlone, marginShortAlone, marginJoined: Margin
 	private let marginReal, marginMixed, marginElided, marginBound, marginAgreed, marginHomophone, marginChosen: Margin
 	private let marginForm, marginBeyond, marginSign: Margin
@@ -240,6 +240,7 @@ public final class WordEngine {
 		accentMargin = try Margin(rules, "accent_margin", languages)
 		accentAloneMargin = try Margin(rules, "accent_alone_margin", languages)
 		accentBriefMargin = try Margin(rules, "accent_before_margin", languages)
+		accentBriefAloneMargin = try Margin(rules, "accent_brief_alone_margin", languages)
 	}
 
 	private static func text(_ word: Units) -> String { String(decoding: word, as: UTF16.self) }
@@ -812,7 +813,7 @@ public final class WordEngine {
 		if !isBrief || isKnown {
 			let margins = isBrief ? accentBriefMargin : next == nil ? accentAloneMargin : accentMargin
 			let late = { [self] in beyond == nil ? 0 : marginBeyond[$0, strength] }
-			accented = withAccents(places, typed, onlySeldom: isBrief && next == nil, late: late) { margins[$0, strength] }
+			accented = withAccents(places, typed, hasty: isBrief && next == nil ? strength : nil, late: late) { margins[$0, strength] }
 				.flatMap { isCapital($0, isInside) ? $0 : nil }
 		}
 		let isLeft = typed.count < minWordLength || (isKnown && isRight(typed, shape))
@@ -1176,8 +1177,8 @@ public final class WordEngine {
 		}
 		for letter in vocabulary.alphabet {
 			// An accented letter without a key of its own is held on the plain one.
-			let square = [letter, letters.fold([letter]).first.map(UInt16.init)].compactMap { $0 }
-				.compactMap { neighbours.square(from: $0, stray.x, stray.y) }.max()
+			let square = neighbours.square(from: letter, stray.x, stray.y)
+				?? letters.fold([letter]).first.flatMap { neighbours.square(from: UInt16($0), stray.x, stray.y) }
 			guard let square, square <= Stray.reach else { continue }
 			guard let word = vocabulary.place(of: Units(typed[..<stray.at] + erased + [letter] + typed[stray.at...])),
 				!vocabulary.isOnlyName(vocabulary.word(word))
@@ -1285,10 +1286,10 @@ public final class WordEngine {
 	/// and so is a word that is right without them: in its own language unless the accented one is much
 	/// likelier here, in another one unless it is as likely.
 	/// - Parameters:
-	///   - onlySeldom: Whether the bare word has to be a much rarer one: it is short, and nothing follows it yet.
+	///   - hasty: For a short word that nothing follows yet: how often to correct one the words before explain alone.
 	///   - late: What it needs besides, for a word left alone so far.
 	private func withAccents(
-		_ places: [Place], _ typed: Units, onlySeldom: Bool = false, late: (Vocabulary) -> Int = { _ in 0 },
+		_ places: [Place], _ typed: Units, hasty: Strength? = nil, late: (Vocabulary) -> Int = { _ in 0 },
 		margin: (Vocabulary) -> Int
 	) -> Units? {
 		if names.contains(typed) || user.isKept(typed) { return nil }
@@ -1310,10 +1311,10 @@ public final class WordEngine {
 				return nil
 			}
 			// « voila » is written now and then; « voilà » is what is meant nearly every time.
-			let margin = margin(vocabulary)
-			let least = onlySeldom ? seldomBrief[vocabulary.language] : seldomBare
+			let least = hasty != nil ? seldomBrief[vocabulary.language] : seldomBare
 			let isSeldom = typed == plain.map(UInt16.init) && least.map { common - vocabulary.alone(itself) >= $0 } ?? false
-			if onlySeldom, !isSeldom { return nil }
+			// « c’est a » is « à » at once when the words before leave no doubt, by far.
+			let margin = isSeldom ? margin(vocabulary) : hasty.map { accentBriefAloneMargin[vocabulary, $0] } ?? margin(vocabulary)
 			let asked = !vocabulary.knows(best.word) ? 0 : isSeldom ? margin / 2 : margin
 			if best.score - score(place, itself) < asked + late(vocabulary) { return nil }
 		}
