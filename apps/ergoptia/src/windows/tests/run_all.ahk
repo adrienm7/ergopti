@@ -1005,6 +1005,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_finish_logs.ahk
 #Include unit/onboarding/test_gesture_worker_start.ahk
 #Include unit/onboarding/test_gesture_worker_click.ahk
+#Include unit/onboarding/test_answers_gaps.ahk
 #Include unit/onboarding/test_run_entry.ahk
 #Include unit/settings/engine/persistence/test_keyboard_binding_identity.ahk
 #Include unit/settings/engine/persistence/test_transactions.ahk
