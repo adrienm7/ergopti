@@ -59,8 +59,7 @@ public class SignsTest extends Bench {
 	@Test
 	public void theBarThatCountsTheSignsGivesTheirRoomBack() {
 		start(1080);
-		int id = k.getResources().getIdentifier("navigation_bar_height", "dimen", "android"),
-			gestures = k.getResources().getDimensionPixelSize(id);
+		int gestures = LINE;
 		tells(Insets.of(0, 0, 0, 2 * gestures), 0);
 		Assert.assertEquals("not taken yet", Math.max(SIGNS, 2 * gestures), fr.getPaddingBottom());
 		adds();

@@ -299,9 +299,11 @@ public class Clavier
 
 	/** The line of the gestures alone: Android 14 tells keyboards of a bar as high as its two signs, that we have taken. */
 	private int gestures(int bar) {
-		int id = getResources().getIdentifier("navigation_bar_height", "dimen", "android");
-		return id == 0 ? bar : Math.min(bar, getResources().getDimensionPixelSize(id));
+		return Math.min(bar, Math.round(GESTURES * getResources().getDisplayMetrics().density));
 	}
+
+	/** The height of the line of the gestures, in dp, as Android draws it. */
+	private static final int GESTURES = 24;
 
 	/** On its side, a phone with three buttons has them beside the keys. */
 	private void beside() {
