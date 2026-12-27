@@ -1,0 +1,199 @@
+// tools/test/test-android-systems.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Android Systems Gate
+ * DESCRIPTION:
+ * Holds, without a phone, what judges the keyboard on a real Android: which keys
+ * lie under the bar of the system, whose crash counts, which systems are tried,
+ * and where the App Bundle of a release goes.
+ *
+ * ROOT CAUSES:
+ * 1. The keyboard only made room for the navigation bar. A recent Android draws its
+ *    arrow and its globe in the keyboard's own window and announces them as a
+ *    caption bar, so the last row lay under them and no test could see it.
+ * 2. The emulator ran on Android 14 alone.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const YAML = require('yaml');
+const repoPaths = require('../lib/repo-paths.cjs');
+
+const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
+const { covered, emptyBelow, moved, withControls } = require(
+	path.join(TOOLS, 'type-on-systems.cjs')
+);
+const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
+const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
+
+const none = { left: 0, top: 0, right: 0, bottom: 0 };
+
+/** An answer of the probe: a window 1000 wide that ends at 2000, with one key on its last row. */
+function answer({ api = 35, key, navigation = none, caption = none, button, ...rest }) {
+	return {
+		api,
+		screen: [1000, 2000],
+		usable: [1000, 2000],
+		window: [0, 1000, 1000, 2000],
+		insets: { navigationBars: navigation, captionBar: caption },
+		keys: [
+			{ says: 'e', place: [400, 1200, 500, 1300] },
+			{ says: 'Espace', place: key }
+		],
+		tree: {
+			class: 'DecorView',
+			shown: true,
+			inside: button
+				? [
+						{
+							class: 'android.inputmethodservice.navigationbar.KeyButtonView',
+							shown: button.shown,
+							place: button.place
+						}
+					]
+				: []
+		},
+		...rest
+	};
+}
+
+function checkCovered() {
+	const last = [300, 1850, 700, 2000];
+	const above = [300, 1700, 700, 1850];
+	const bar = { ...none, bottom: 150 };
+	assert.deepEqual(covered(answer({ key: last })), [], 'No bar covers nothing');
+	for (const name of ['navigation', 'caption']) {
+		assert.deepEqual(covered(answer({ key: last, [name]: bar })), ['Espace'], name);
+		assert.deepEqual(
+			covered(answer({ key: above, [name]: bar })),
+			[],
+			`${name}: a key may touch it`
+		);
+	}
+	assert.deepEqual(
+		covered(answer({ key: last, caption: bar, barFrame: 'hidden' })),
+		[],
+		'Android announces its arrow and its globe but draws them no more'
+	);
+	assert.deepEqual(covered(answer({ key: last, navigation: bar, barFrame: 'hidden' })), ['Espace']);
+	// Android 14 counts the arrow and the globe in its navigation bar, twice as high as its line.
+	const old14 = { api: 34, navigation: bar, barFrame: 'hidden', line: 75 };
+	assert.deepEqual(covered(answer({ key: [300, 1800, 700, 1925], ...old14 })), []);
+	assert.deepEqual(covered(answer({ key: [300, 1800, 700, 1926], ...old14 })), ['Espace']);
+	const beside = [850, 1700, 1000, 1850];
+	assert.deepEqual(
+		covered(answer({ key: beside, navigation: { ...none, right: 100 } })),
+		['Espace'],
+		'On its side the bar is beside the keys'
+	);
+	const arrow = [0, 1850, 350, 2000];
+	assert.deepEqual(covered(answer({ key: last, button: { shown: true, place: arrow } })), [
+		'Espace'
+	]);
+	assert.deepEqual(covered(answer({ key: last, button: { shown: false, place: arrow } })), []);
+	// Before Android 11 the bar is only known by what it leaves to an application.
+	const old = { api: 26, insets: { systemWindow: none } };
+	assert.deepEqual(covered(answer({ key: last, ...old, usable: [1000, 1900] })), ['Espace']);
+	assert.deepEqual(covered(answer({ key: above, ...old, usable: [1000, 1900] })), []);
+	assert.deepEqual(covered(answer({ key: beside, ...old, usable: [900, 2000] })), ['Espace']);
+}
+
+/** With its buttons on the side, Android stretched the window: the keys were free, and the application hidden. */
+function checkEmptyBelow() {
+	const at = (bottom, rest) => answer({ key: [300, bottom - 100, 700, bottom], ...rest });
+	assert.equal(emptyBelow(at(1975)), 0);
+	assert.equal(emptyBelow(at(1600)), 400);
+	assert.equal(
+		emptyBelow(at(1840, { navigation: { ...none, bottom: 150 } })),
+		0,
+		'The bar is no band'
+	);
+}
+
+/** A floating keyboard ends with the bar that moves it, which is a view and no key. */
+function checkFloating() {
+	const names = ['Place du clavier', 'Déplacer le clavier', 'Changer la taille du clavier'];
+	const floating = (bottom, says) => ({
+		...answer({ key: [300, 1600, 700, 1700], navigation: { ...none, bottom: 150 } }),
+		tree: {
+			shown: true,
+			inside: says.map((name) => ({ says: name, shown: true, place: [300, 1720, 400, bottom] }))
+		}
+	});
+	assert.deepEqual(covered(withControls(floating(1850, names))), []);
+	assert.deepEqual(covered(withControls(floating(1851, names))), names);
+	assert.throws(() => withControls(floating(1850, names.slice(1))), /does not float: no Place/);
+}
+
+/** The first letters went to the wrong keys when Android took its band back under a finger. */
+function checkMoved() {
+	const at = (top, says = 'b') => ({ keys: [{ says, place: [0, top, 10, top + 10] }] });
+	assert.equal(moved(at(100), at(100)), '');
+	assert.equal(moved(at(100, 'B'), at(100)), '', 'A capital is the same key');
+	assert.match(moved(at(100), at(163)), /« b » from 0,100,10,110 to 0,163,10,173/);
+}
+
+/** Only the keyboard's own crash is its red; a slow phone's other applications are not. */
+function checkCrashes() {
+	const lines = (app) => [
+		'E AndroidRuntime: FATAL EXCEPTION: main',
+		`E AndroidRuntime: Process: ${app}, PID: 1`
+	];
+	assert.equal(crashes(lines(APP).join('\n')).length, 1);
+	assert.equal(crashes(lines('com.example.other').join('\n')).length, 0);
+	assert.equal(crashes(`E ActivityManager: ANR in ${APP}`).length, 1);
+	assert.equal(crashes(`F DEBUG : pid: 1, name: main >>> ${APP} <<<`).length, 1);
+}
+
+/** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
+function checkNumbers() {
+	const found = numbers(
+		'int color page 0x7f020001\nint styleable Key 0x7f030000\nint xml method 0x7f040000\n'
+	);
+	assert.deepEqual(
+		[...found],
+		[
+			['color/page', '0x7f020001'],
+			['xml/method', '0x7f040000']
+		]
+	);
+}
+
+const yaml = (key, file) => YAML.parse(fs.readFileSync(repoPaths.abs(key, file), 'utf8'));
+
+/** The oldest and the newest Android of the manifest are both tried. */
+function checkSystems() {
+	const text = fs.readFileSync(repoPaths.abs('ergoptia.android', 'AndroidManifest.xml'), 'utf8');
+	const [, oldest, newest] = /minSdkVersion="(\d+)" android:targetSdkVersion="(\d+)"/.exec(text);
+	const { jobs } = yaml('github.workflows', 'android-emulator.yml');
+	const tried = jobs.type.strategy.matrix.api;
+	for (const api of [oldest, newest]) assert.ok(tried.includes(Number(api)), `Android ${api}`);
+	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
+	for (const script of ['type-on-systems.cjs', 'type-from-bundle.cjs', 'type-in-fields.cjs'])
+		assert.ok(commands.includes(script), script);
+}
+
+/** The bundle stays with the run: a file of assets-android would be offered to every user. */
+function checkBundleUpload() {
+	const { steps } = yaml('github', 'actions/build-android/action.yml').runs;
+	const holding = steps.filter((step) => step.with?.path?.includes('.aab'));
+	assert.deepEqual(
+		holding.map((step) => [step.with.name, step.if]),
+		[['android-app-bundle', "inputs.release == 'true'"]]
+	);
+}
+
+checkCovered();
+checkFloating();
+checkMoved();
+checkEmptyBelow();
+checkCrashes();
+checkNumbers();
+checkSystems();
+checkBundleUpload();
+console.log('Android systems: the bar, the crashes, the bundle and the systems tried OK');
