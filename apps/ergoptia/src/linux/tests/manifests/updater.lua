@@ -7,6 +7,20 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.downloads.test_download_window_sessions",
+	"tests.unit.updater.ui.downloads.test_download_window_presentation",
+	"tests.unit.updater.ui.downloads.test_download_window_page",
+	"tests.unit.updater.ui.downloads.test_download_window_guards",
+	"tests.unit.updater.ui.downloads.test_download_window_consent",
+	"tests.unit.updater.ui.downloads.test_download_window_cancel",
+	"tests.unit.updater.engine.install.test_review_transfer",
+	"tests.unit.updater.engine.install.test_review_install_quiet",
+	"tests.unit.updater.engine.install.test_review_install_guards",
+	"tests.unit.updater.engine.install.test_review_feeder",
+	"tests.unit.updater.engine.archive.test_artifact_reservation",
+	"tests.unit.updater.engine.archive.test_artifact_cleanup",
+	"tests.unit.updater.engine.archive.test_artifact_backend",
+	"tests.unit.updater.engine.archive.test_artifact_adoption",
 	"tests.unit.updater.engine.archive.test_output_verification",
 	"tests.unit.updater.engine.archive.test_output_writes",
 	"tests.unit.updater.engine.archive.test_output_binding",
