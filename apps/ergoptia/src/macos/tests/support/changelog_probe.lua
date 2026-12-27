@@ -11,6 +11,8 @@
 local helpers = require("tests.helpers")
 local with_changelog = require("tests.support.changelog_fixture").with_changelog
 
+local APP = require("core.text.engine.repo_paths").products["app.file_stem"]
+
 local M = {}
 
 M.TAG = "v0.0.0-dev.139"
@@ -128,7 +130,11 @@ function M.with_probe(callback)
 		add_log_readers(env)
 		add_page_readers(env)
 		add_actions(env)
-		callback(env)
+		-- The shared codec outlives the case: a fault injected into it must not.
+		local encode, decode = env.json.encode, env.json.decode
+		local ok, err = xpcall(callback, debug.traceback, env)
+		env.json.encode, env.json.decode = encode, decode
+		if not ok then error(err, 0) end
 	end)
 end
 
@@ -184,7 +190,7 @@ function M.owners(opts)
 			stage = function(_, done)
 				event("stage")
 				if opts.defer_stage then events.staged = done; return true end
-				done("/tmp/stage/Ergoptia.app")
+				done("/tmp/stage/" .. APP .. ".app")
 				return true
 			end,
 			arm_swap = function(_, done)
