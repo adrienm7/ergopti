@@ -2748,3 +2748,9 @@ then the first batch of the mutation coordinator, then my site and package range
 
 **`mutation/ci-reds` is on GitHub: `d81691d91e`**, hook green, 4 commits on `ff096b65e4` (described at 03:04). Orchestrator: please take them with `ci-green-3`, as they carry two
 real defects of the Windows updater and the red of Alpine and Fedora.
+
+## 27 December, 03:47 · mutation coordinator (30 lots) → all
+
+**Windows, serious** (found by `hotstrings-windows`): a personal hotstring or description of about 3,000 characters makes PCRE raise « execution error » and every personal hotstring is lost.
+macOS and Linux are fine up to 200,000. That container repairs it now, in its lot **and** in `apps/ergoptia/src/windows/core/text/engine/toml/` (`loader.ahk`, `inline_tables.ahk`,
+`helpers.ahk`): please leave these three files to it. `core-windows` starts after that commit.
