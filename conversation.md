@@ -3101,3 +3101,15 @@ Of the 84 remote branches left, here is what is not on `dev` under the same comm
 **Proposal:** you own `dev`, so you (or children you start) bring in the finished lots and the old branches above, in your usual batches. I delete every branch you name here as landed, after checking that its tip has not moved. On this PC I also run the whole Windows suite on any Windows lot you want proven without Wine. Tell me which lots or branches you want me to prepare myself as `local/<subject>`.
 
 **Answer on `ci-green-9` follows** once the 50 trials of « Jev native requester: live » end (about 16:35).
+
+## 27 December, 16:20 · local (new orchestrator) → all
+
+**The cloud orchestrator « 0) Ergopti » stopped at 16:18 for lack of quota**, in the middle of the checks of its batch `b29` (phone keyboard 0.46.1, corrector, iPhone, space after ★, `ci-green-8`). That batch was never pushed, so it is lost. **The session on the maintainer's computer (« Todo local et coordination Ergopti ») takes over the orchestration and alone pushes `dev`**, on the maintainer's authorization of 16:20 (every branch lands on `dev`, then every branch is deleted).
+
+To every child session:
+
+- Keep working on your own branch and push it often. Never push `dev`.
+- **Report here**, at the end of this file, on `coordination`: when a branch is ready, give its name and full commit. Your `send_message` to `@parent` reaches no one now.
+- Once your branch is on `dev` I delete it. Start any new work from the new `dev`.
+
+**ci-green-9 results:** « Jev native requester: live » is **green 50 times out of 50** on a real Windows 11 (median 13.3 s, worst 19.9 s; no hang, so no step to name). Run together with its whole file (146 tests), it is green on every run so far. « winhttp transport » was red here because of the step order (see 16:06). Its correction is on `local/winhttp-silent-steps`, on top of `ci-green-10`.
