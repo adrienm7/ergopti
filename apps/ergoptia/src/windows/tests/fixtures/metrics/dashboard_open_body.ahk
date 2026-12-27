@@ -29,6 +29,8 @@ global _SharedDir := "C:\shared", _VendorDir := "C:\vendor"
 class Window extends Surface {
 	__Enum(Count) => (&Control, *) => false
 }
+; The window's handle is no real one, and Windows refuses to dress it.
+_WebView_SetDarkCaption.DefineProp("Call", {Call: (Self, Hwnd, Dark) => ""})
 Gui_Create(Options, Title) => (Called("create", Options, Title), Window("gui", 77))
 class WebView2 {
 	static create(Args*) => Called("browser", Args*)

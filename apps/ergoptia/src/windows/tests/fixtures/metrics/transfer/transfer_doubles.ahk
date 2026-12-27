@@ -43,7 +43,7 @@ RunWait(Command, Folder, Options) {
 	if InStr(Command, "-czf") {
 		Packed := Map()
 		loop files Folder . "\files\*", "FR"
-			Packed[SubStr(A_LoopFileFullPath, StrLen(Folder . "\files\") + 1)] := FileRead(A_LoopFileFullPath, "UTF-8-RAW")
+			Packed[SubStr(A_LoopFilePath, StrLen(Folder . "\files\") + 1)] := FileRead(A_LoopFilePath, "UTF-8-RAW")
 		if Child.answers.Has("after tar")
 			Child.answers["after tar"].Call()
 		FileAppend(KL_JsonEncode(Packed), Folder . "\files.tar.gz", "UTF-8-RAW")
@@ -73,11 +73,12 @@ Device(Folder, Id, Ledger, Host := "host") {
 	Put(Folder . "\by_device\" . Id . "\device.json", '{"device_id":"' . Id . '","host_signature":"' . Host . '"}')
 }
 
-; The names below a folder, one space between two.
+; The names below a folder, one space between two. A_LoopFilePath begins with the
+; folder as it is given; the full path spells a short one (RUNNER~1) in full.
 Below(Folder) {
 	Text := ""
 	loop files Folder . "\*", "FR"
-		Text .= (Text == "" ? "" : " ") . SubStr(A_LoopFileFullPath, StrLen(Folder) + 2)
+		Text .= (Text == "" ? "" : " ") . SubStr(A_LoopFilePath, StrLen(Folder) + 2)
 	return Text
 }
 

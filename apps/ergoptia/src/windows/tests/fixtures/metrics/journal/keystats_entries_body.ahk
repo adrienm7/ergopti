@@ -208,7 +208,9 @@ Case_Paths() {
 		Same("C:\one\ergopti_metrics\dev\db.sqlite", KL_GetSqlitePath())
 		EnvSet("TMP", "")
 		Same("C:\two\", KL_ResolveTmpdir())
-		EnvSet("TEMP", "")
+		; Neither variable: Windows answers the profile. Set but empty, it answers
+		; noise, and no session has them so.
+		EnvSet("TMP"), EnvSet("TEMP")
 		Same(RTrim(A_Temp, "\/") . "\", KL_ResolveTmpdir())
 	} finally {
 		for Name, Value in Kept

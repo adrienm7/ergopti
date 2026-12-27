@@ -46,6 +46,10 @@
 			"path": "src/android/engine"
 		},
 		{
+			"task": "Change what is learned from the user (every system: the Windows and Android files are generated)",
+			"path": "src/common/engine/learned.lua"
+		},
+		{
 			"task": "Add a case every driver replays",
 			"path": "tests/common/unit/dictionary_vectors.json"
 		}
