@@ -558,13 +558,6 @@
 		},
 		{
 			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "for (let k = 0; k < row.length; k++) if (row[k] === char) row[k] = null;",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The extra pass reads past the end and adds nothing."
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
 			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
 			"original": "7",
 			"replacement": "8",
