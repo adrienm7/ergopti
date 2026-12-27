@@ -121,7 +121,9 @@ local function read_cases()
 			helpers.assert_eq(TomlCodec.decode(File.encode(file, model)).karabiner, { integration_enabled = false })
 		end)
 	end)
+end
 
+local function told_cases()
 	helpers.it("shows the user the key and the word of a hold that names no modifier", function()
 		FileLog.with_file(function(File, lines)
 			local shown = notices(function()
@@ -137,6 +139,18 @@ local function read_cases()
 			helpers.assert_true(FileLog.count(lines, "keyboards.046d_c31c.keys.AltRight.hold_modifier") > 0,
 				table.concat(lines, "\n"))
 		end)
+	end)
+
+	helpers.it("shows a risky tap dance again to one who has not been told", function()
+		local first = require("tap_hold.engine.file").context().spec.tap_dance.taps[2]
+		local shown = notices(function()
+			for _ = 1, 2 do
+				FileLog.with_file(function(File)
+					for _ = 1, 2 do File.read({ tap_hold = { keys = { backspace = { [first] = "cut" } } } }, nil, "u.toml") end
+				end)
+			end
+		end)
+		helpers.assert_eq(#shown, 2, "once in each session")
 	end)
 
 	helpers.it("logs a notice that was not shown under its own tag", function()
@@ -173,6 +187,24 @@ local function reset_cases()
 		end)
 	end)
 
+	helpers.it("writes the keys a reset gives in place of the ones it takes away", function()
+		FileLog.with_file(function(File)
+			local document, shapes = decoded('[tap_hold.keys.tab]\ntap_action = "copy"\n')
+			local text = File.encode_reset(document, shapes, { tap_holds = { config = { escape = { tap = "paste" } } } })
+			helpers.assert_eq(TomlCodec.decode(text).tap_hold, { keys = { escape = { tap_action = "paste" } } })
+		end)
+	end)
+
+	helpers.it("stamps a reset with the whole number of the version, however the file wrote it", function()
+		FileLog.with_file(function(File)
+			for _, stamp in ipairs({ "", "[_meta]\nschema_version = 0\n", "[_meta]\nschema_version = 1.0\n", "[_meta]\nnote = 1\n" }) do
+				local document, shapes = decoded(stamp)
+				local text = File.encode_reset(document, shapes, {})
+				helpers.assert_contains(text, "schema_version = " .. File.registry().current .. "\n", "from: " .. stamp)
+			end
+		end)
+	end)
+
 	helpers.it("refuses to reset a file with an unusable version", function()
 		FileLog.with_file(function(File)
 			local document, shapes = decoded('[_meta]\nschema_version = "x"\n')
@@ -192,7 +224,9 @@ local function reset_cases()
 			helpers.assert_eq(lines, {})
 		end)
 	end)
+end
 
+local function old_file_cases()
 	helpers.it("carries the old file's values over as they were spelled, beside a target with no folder", function()
 		FileLog.with_file(function(File)
 			local asked, published = {}, nil
@@ -230,4 +264,6 @@ end
 
 helpers.describe("Tap-hold file reads: shipped data (tap-hold-file-reads)", data_cases)
 helpers.describe("Tap-hold file reads: the model (tap-hold-file-reads)", read_cases)
-helpers.describe("Tap-hold file reads: resets and the old file (tap-hold-file-reads)", reset_cases)
+helpers.describe("Tap-hold file reads: what is told (tap-hold-file-reads)", told_cases)
+helpers.describe("Tap-hold file reads: resets (tap-hold-file-reads)", reset_cases)
+helpers.describe("Tap-hold file reads: the old file (tap-hold-file-reads)", old_file_cases)
