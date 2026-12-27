@@ -160,3 +160,11 @@ test('a cascade of unknown length is written as zero', () => {
 	};
 	assert.equal(drawn({}, { days }).text('errors_cascades'), '1 (max 0 BS)');
 });
+
+test('a page without the pair table still shows the figures', () => {
+	for (const entries of [{ ab: [5, 1] }, {}]) {
+		const page = insightsPage({ data: { bg: typed(entries) } });
+		page.page.elements.delete(TABLE);
+		assert.doesNotThrow(() => page.run('render_errors_kpi()'));
+	}
+});
