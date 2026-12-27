@@ -2,20 +2,30 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Drop generated files when their header says so. Branch `mutation/entry-points`. Tests: per file. Rules: [README.md](README.md).
 
-## State (27 December, 00:30)
+## State (27 December, 01:15)
 
-Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wip`). No file has a score yet.
+Branch `mutation/entry-points-tests` (unfinished work: `mutation/entry-points-wip`).
 
-- **Tests committed, not measured:** `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, the demo `menu.lua`,
-  the Linux `menu_tap_holds.lua`, `{ergoptia.macos}/init.lua` (first boot tests).
-- **Under way:** `{ergoptia.macos}/init.lua`, the Linux Encryptor, `dance_rows.lua`, `delay_prompts.lua`,
-  `Ergoptia.ahk`, the shared `.ahk` files and the demo `menu.ahk`.
-- **Left:** measure every file, then kill the survivors. In `menu_tap_holds.lua` of macOS the guardian, legacy
-  rules, close-other-Karabiner and owned runtime rows have no new test.
-- **Bugs fixed:** a Linux Encryptor file name holding a line break was cut; the macOS refusal line reported a
-  launcher that is not running as « unknown ».
-- **Commit trap:** a commit that adds tests regenerates the two site JSON files of `apps/site/src/web/content/data/_generated`:
-  add them to the same commit. The scope `entry-points` is refused.
+| Files                                                                                          | Score                                                               | Left                                 |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------ |
+| `{apps.package}/src/linux/encryptor.lua`                                                       | 95.1 % (137 of 144)                                                 | lines 75 and 86                      |
+| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`                                                 | 92.1 % (803 of 872), measured before the last test commit           | measure again, then the window ports |
+| `encryptor_core.lua`, `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua` | being measured                                                      |                                      |
+| `{ergoptia.macos}/init.lua`, `Ergoptia.ahk`, the shared `.ahk` files, both demo menus          | tests written (not `caps_word_auto_off_policy.ahk`), never measured | measure                              |
+
+- In `menu_tap_holds.lua` of macOS the guardian, legacy rules, close-other-Karabiner and owned runtime rows have no
+  new test.
+- `Ergoptia.ahk`: the compiled-only branches (about 88 mutants) and the code after the smoke exit (about 100) are out
+  of reach of a source run. Measure it alone against `tests/unit/core/lifecycle/engine/test_entry_boot*.ahk`, with
+  `--quick --mutant-budget=90`, in shards.
+- **Bugs fixed:** a Linux Encryptor file name holding a line break was cut; the macOS refusal line reported a launcher
+  that is not running as « unknown »; the number row policy of Windows threw on a capture with no layout instead of
+  refusing it.
+- **Suspected, not proven:** the Windows entry file throws when `BuildTrayMenuDeferred()` returns false, which
+  `lifecycle.ahk` expects when a pause is restored during the build. **Question:** the comments of the macOS
+  `init.lua` promise a session without remapping when `keyboard.engine` fails to load; the boot exits instead.
+- **Commit trap:** a commit that adds tests regenerates the two site JSON files of
+  `apps/site/src/web/content/data/_generated`: add them to the same commit. The scope `entry-points` is refused.
 
 Resume (as a normal user, one measurement at a time; `--quick --mutant-budget=60` for the `.ahk` files):
 
