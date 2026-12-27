@@ -32,6 +32,7 @@ return {
 	"tests.unit.shortcuts.lifecycle.test_keep_awake_mode_guards",
 	"tests.unit.shortcuts.lifecycle.test_personal_source_creation",
 	"tests.unit.shortcuts.lifecycle.test_personal_source_refusals",
+	"tests.unit.shortcuts.lifecycle.test_scope_narrowed_legacy",
 	"tests.unit.shortcuts.lifecycle.test_scope_native_refusals",
 	"tests.unit.shortcuts.lifecycle.test_scope_published_rows",
 	"tests.unit.shortcuts.lifecycle.test_script_chords_refusals",
