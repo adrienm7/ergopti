@@ -137,6 +137,8 @@ final class Dictee implements RecognitionListener {
 
 	@Override
 	public void onError(int e) {
+		// An engine already stopped may still answer: the keyboard is closed by then, or listens to another one.
+		if (!on) return;
 		stop();
 		// The phone's own engine lacks this language, and the user chose none: Android's usual one may know it.
 		if (
@@ -146,6 +148,7 @@ final class Dictee implements RecognitionListener {
 			SpeechRecognizer.isRecognitionAvailable(c)
 		) {
 			start(SYSTEM);
+			if (on) host.said("Parle… (moteur d’Android, qui peut passer par Internet)");
 			return;
 		}
 		host.heard("", true);

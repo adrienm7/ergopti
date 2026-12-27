@@ -198,7 +198,7 @@ final class EmojiRows extends BaseAdapter {
 			l = new LinearLayout(context);
 			for (int k = 0; k < columns; k++) {
 				Cell c = new Cell(context, colors);
-				c.setOnClickListener(tap);
+				Ui.tap(c, tap);
 				c.setOnLongClickListener(hold);
 				l.addView(c, new LinearLayout.LayoutParams(0, (int) (CELL * dp), 1));
 			}

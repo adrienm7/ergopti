@@ -10,8 +10,10 @@
 #Requires AutoHotkey v2.0
 
 ; A zone one hour east of UTC, two from the last Sunday of March to that of October.
+; Windows looks its name up in the registry and refuses a zone without one.
 _KZO_Zone() {
 	Zone := Buffer(432, 0)
+	StrPut("Romance Standard Time", Zone.Ptr + 172, 128, "UTF-16")
 	NumPut("Int", -60, Zone, 0)
 	; The standard time starts in month 10, last Sunday, at 3
 	NumPut("UShort", 10, Zone, 70), NumPut("UShort", 5, Zone, 74), NumPut("UShort", 3, Zone, 76)

@@ -22,8 +22,8 @@ final class ClipMenu extends Floating {
 	}
 
 	ClipMenu add(final String icon, String name, boolean on, final Runnable then) {
-		final int fill = on ? colors.accent : colors.special,
-			ink = Palette.readable(on ? colors.accentInk : colors.ink, fill, Palette.TEXT);
+		final int fill = on ? colors.chosen(colors.special) : colors.special,
+			ink = on ? colors.chosenInk(colors.special) : Palette.readable(colors.ink, fill, Palette.TEXT);
 		TextView t = new TextView(getContext()) {
 			@Override
 			protected void onDraw(Canvas c) {
@@ -38,7 +38,8 @@ final class ClipMenu extends Floating {
 		t.setGravity(Gravity.CENTER_VERTICAL);
 		t.setPadding((int) (48 * dp), 0, (int) (20 * dp), 0);
 		t.setSelected(on);
-		t.setOnClickListener(
+		Ui.tap(
+			t,
 			new OnClickListener() {
 				public void onClick(View v) {
 					close();

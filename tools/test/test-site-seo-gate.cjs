@@ -23,8 +23,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-
-const lib = (name) => import(repoPaths.abs('tools', 'site-seo', 'lib', name));
+const { siteSeo: lib } = require('../lib/site/site-seo.cjs');
 
 async function main() {
 	const { loadConfig, validateConfig } = await lib('config.js');
@@ -337,6 +336,24 @@ async function main() {
 			rules(gate(ungenerated)).includes('/robots.txt generated'),
 			'an ungenerated build fails'
 		);
+
+		// Each file a published build must have, taken away one at a time.
+		const [card] = fs.readdirSync(path.join(good, 'og'));
+		for (const file of ['sitemap.xml', 'robots.txt', 'llms.txt', 'llms-full.txt', `og/${card}`]) {
+			const kept = fs.readFileSync(path.join(good, file));
+			fs.rmSync(path.join(good, file));
+			assert.ok(gate(good).length > 0, `a build without ${file} fails`);
+			fs.writeFileSync(path.join(good, file), kept);
+		}
+		assert.deepEqual(rules(gate(good)), [], 'the build passes again with its files');
+
+		const { copyProblems } = require(repoPaths.abs('tools.build', 'build-site-seo.cjs'));
+		const copy = (files, indexable) =>
+			copyProblems(config, { files: new Set(files), pages: [{ path: '/a', indexable }] });
+		assert.deepEqual(copy(['a.html', 'img/og.png', 'a/robots.html'], false), []);
+		for (const file of ['sitemap.xml', 'robots.txt', 'fr/llms-full.txt', `og/${card}`])
+			assert.equal(copy([file], false).length, 1, `a copy with ${file} is refused`);
+		assert.deepEqual(copy([], true), ['/a does not say noindex']);
 
 		const tight = validateConfig({
 			...JSON.parse(JSON.stringify(config)),
