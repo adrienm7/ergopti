@@ -340,3 +340,14 @@ _SQES_BindingLookup() {
 	AssertEqual("", Session.BindingOf("double-primary_c"))
 }
 Test("sequence editor state: a binding is looked up in the listed state", _SQES_BindingLookup)
+
+; Only a binding the driver would accept can refuse a new trigger.
+_SQES_ScopedBindingsInRefusals() {
+	for Sample in [[["code"], "double_vs_sequence"], [[], ""]] {
+		World := _SQES_World(_SQES_Sequences(Map("seq-primary_k-s",
+			Map("action", "a2", "scope", "only", "apps", Sample[1]))))
+		World.Session.Bindings := World.Session.ReadBindings(World.Seen.Config)
+		AssertEqual(Sample[2], World.Session.RefusalOf("double-primary_k"), Sample[1].Length . " app(s)")
+	}
+}
+Test("sequence editor state: a binding's applications count when a new trigger is checked", _SQES_ScopedBindingsInRefusals)

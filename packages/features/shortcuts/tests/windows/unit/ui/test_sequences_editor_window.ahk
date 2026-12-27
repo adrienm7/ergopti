@@ -63,6 +63,7 @@ _SQEW_JsonFlags() {
 	Page := JsonParse(Json)
 	AssertEqual("double-shift", Page["bindings"][1]["trigger"])
 	AssertEqual("left_shift", Page["layout_switch"]["pairs"][1][2])
+	AssertContains(Json, '"layout_switch":{"pairs":[["left_ctrl","left_shift"]],"stopped":false}')
 	AssertEqual(1, State["bindings"][1]["swallow"], "the session keeps its own values")
 	AssertEqual(0, State["bindings"][1]["shipped"])
 	AssertEqual(0, State["settings"]["show_hints"])

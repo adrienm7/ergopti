@@ -59,7 +59,7 @@ _SMP_Parts(Hwnd) {
 ; Types as the user does: the field reports each change.
 _SMP_Type(Parts, Text) {
 	ControlSetText(Text, Parts.Field.Hwnd)
-	Sleep(40) ; host-bound: the posted control message needs a turn to be handled
+	Sleep(40) ; host-bound: the dialog handles the edit notification on its own thread
 }
 
 _SMP_Click(Button) {
@@ -93,7 +93,7 @@ _SMP_ClickRechecks() {
 		Parts.Field.Value := "ab"
 		AssertTrue(Parts.Ok.Enabled)
 		SendMessage(0x00F5, 0, 0, Parts.Ok.Hwnd)
-		Sleep(40) ; host-bound: the posted control message needs a turn to be handled
+		Sleep(40) ; host-bound: the dialog handles the posted click on its own thread
 		AssertTrue(WinExist("ahk_id " . Parts.Hwnd) != 0, "a refused field does not close the dialog")
 		_SMP_Click(Parts.Cancel)
 	}
