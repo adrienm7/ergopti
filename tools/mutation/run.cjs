@@ -24,6 +24,9 @@
  * 5. A mutant listed as equivalent is not run again (equivalents.cjs): the summary
  *    counts those, and only a run with --check-equivalents, which judges them all
  *    and names the stale entries, can be the module's final one.
+ * 6. An equivalent entry that names several mutants holds only if all of them
+ *    survive: one kill refuses it and fails the run, naming the « occurrence » to
+ *    write instead, and the summary counts such entries (equivalents.cjs).
  *
  * USAGE:
  *   node run.cjs modules/<name>.mutation.json
@@ -51,9 +54,11 @@ const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const {
 	acceptEquivalents,
+	judgeBroadEntry,
 	leaveOutEquivalents,
 	nameEquivalents,
-	NOT_RERUN
+	NOT_RERUN,
+	UNPROVEN
 } = require('./equivalents.cjs');
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
@@ -141,7 +146,7 @@ function collect(config, files, options) {
 				text: lines[mutant.line - 1].trim()
 			});
 	}
-	nameEquivalents(mutants, config.equivalents);
+	const broad = nameEquivalents(mutants, config.equivalents);
 	if (!options['check-equivalents']) leaveOutEquivalents(mutants);
 	const total = mutants.length;
 	if (options.shard)
@@ -153,7 +158,7 @@ function collect(config, files, options) {
 			(_, index) => mutants[Math.floor(index * step)]
 		);
 	}
-	return { mutants, total };
+	return { mutants, total, broad };
 }
 
 /** Runs one mutant in a worker's sandbox and restores the source. */
@@ -289,8 +294,54 @@ function printDoubts(alive, unchecked, kept) {
 	}
 }
 
+/** The mutants of a broad entry, as an entry would name each. */
+const places = (mutants) =>
+	mutants.map(({ occurrence, line }) => `${occurrence} (line ${line})`).join(', ');
+
+/** « occurrence 2 (line 4) is … », agreeing with their number. */
+const placed = (mutants, what) =>
+	`occurrence ${places(mutants)} ${mutants.length > 1 ? 'are' : 'is'} ${what}`;
+
+/**
+ * Says which broad entries the run refuses or could not prove, and how many the
+ * list still holds. An entry none of whose mutants survived unproven is silent:
+ * nothing passed on its word.
+ */
+function printBroad(broad) {
+	for (const { entry, verdict, killed, survived, unjudged } of broad) {
+		const { file, source, original, replacement } = entry;
+		const named = `${file}: ${original} -> ${replacement} in « ${source} »`;
+		if (verdict === 'refused') {
+			const open = survived.length + unjudged.length > 0;
+			const remedy = open
+				? `name by « occurrence »: ${places(survived) || 'none yet'}` +
+					(unjudged.length ? `; ${placed(unjudged, 'not judged')}` : '')
+				: 'remove the entry';
+			console.log(`REFUSED equivalent: ${named}: ${placed(killed, 'killed')}; ${remedy}`);
+		} else if (verdict === 'unproven' && survived.length > 0)
+			console.log(`UNPROVEN equivalent: ${named}: ${placed(unjudged, 'not judged')} in this run`);
+	}
+	if (broad.length > 0)
+		console.log(
+			`${broad.length} equivalent entries name several mutants (no « occurrence »): ` +
+				'each holds only while all of its mutants survive'
+		);
+}
+
+/** A broad entry as the JSON report names it. */
+const refusal = ({ entry, killed, survived, unjudged }) => {
+	const numbers = (mutants) => mutants.map(({ occurrence }) => occurrence);
+	const { file, source, original, replacement } = entry;
+	const places = {
+		killed: numbers(killed),
+		survived: numbers(survived),
+		unjudged: numbers(unjudged)
+	};
+	return { file, source, original, replacement, ...places };
+};
+
 /** Prints the survivors and the score of each file, and writes the JSON report. */
-function report(mutants, total, stale, options) {
+function report({ mutants, total, stale, broad }, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
 	const unjudged = mutants.filter(({ state }) => state === UNJUDGED);
 	printKills(mutants);
@@ -304,8 +355,11 @@ function report(mutants, total, stale, options) {
 		console.log(`${percent(score(counts)).padStart(8)}  ${file}  ${JSON.stringify(counts)}`);
 	for (const entry of stale)
 		console.log(`STALE equivalent: ${entry.file}: ${entry.original} -> ${entry.replacement}`);
+	printBroad(broad);
+	const refused = broad.filter(({ verdict }) => verdict === 'refused');
 	const states = countStates(mutants);
-	const left = total - mutants.length + (states['not run'] || 0) + unjudged.length;
+	const left =
+		total - mutants.length + (states['not run'] || 0) + unjudged.length + (states[UNPROVEN] || 0);
 	const unchecked = states[NOT_RERUN] || 0;
 	const value = score(states);
 	console.log(
@@ -325,11 +379,13 @@ function report(mutants, total, stale, options) {
 			.filter(({ killer }) => killer)
 			.map((mutant) => ({ ...named(mutant), killer: mutant.killer }));
 		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named), killed };
-		const content = { score: value, total, left, kept, states, files, ...lists };
+		const entries = { broad: broad.length, refused: refused.map(refusal) };
+		const content = { score: value, total, left, kept, states, files, ...entries, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
 	const whole = left === 0 && unchecked === 0;
-	return alive.length === 0 && whole && stale.length === 0 && value !== null ? 0 : 1;
+	const listed = stale.length === 0 && refused.length === 0;
+	return alive.length === 0 && whole && listed && value !== null ? 0 : 1;
 }
 
 /** What a lane needs to run: its tests, the files it mutates and the sandboxes. */
@@ -358,7 +414,7 @@ async function main() {
 	const options = parseArguments(process.argv.slice(2));
 	const config = readConfig(options.config);
 	const files = treeFiles();
-	const { mutants, total } = collect(config, files, options);
+	const { mutants, total, broad } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
 	// The Go lane compiles through an overlay: it needs no copy of the tree.
@@ -396,8 +452,9 @@ async function main() {
 	}
 	const partial =
 		options.file || options.sample || options.shard || options.budget || options.quick;
+	const judged = broad.map(judgeBroadEntry);
 	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]);
-	return report(mutants, total, partial ? [] : stale, options);
+	return report({ mutants, total, stale: partial ? [] : stale, broad: judged }, options);
 }
 
 main().then(

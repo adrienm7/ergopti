@@ -68,10 +68,20 @@ function checkEquivalents() {
 	assert.deepEqual(given(mutants, [both], false), [10, 30, 33], 'one entry for two: both run');
 	mutants[1].state = 'killed';
 	mutants[2].state = 'survived';
+	assert.deepEqual(acceptEquivalents(mutants, [both], LEFT), [], 'refused, not stale');
+	assert.deepEqual(
+		mutants.slice(1).map(({ state }) => state),
+		['killed', 'survived'],
+		'one of the two killed: the entry covers neither'
+	);
+	mutants = listed();
+	given(mutants, [both], false);
+	mutants[1].state = 'survived';
+	mutants[2].state = 'uncovered';
 	assert.deepEqual(acceptEquivalents(mutants, [both], LEFT), []);
 	assert.deepEqual(
 		mutants.slice(1).map(({ state }) => state),
-		['killed', 'equivalent']
+		['equivalent', 'equivalent']
 	);
 
 	mutants = listed();

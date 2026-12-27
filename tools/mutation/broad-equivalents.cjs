@@ -9,12 +9,10 @@
  *
  * FEATURES & RATIONALE:
  * 1. An entry without its occurrence names every mutant that looks alike: the
- *    same change of the same line text. The run then accepts each of them that
- *    survives, though the reason was written for one, and says 100 %.
- * 2. --check-equivalents cannot see it: an entry is stale only when no mutant it
- *    names survives.
- * 3. The counts are an upper bound: tests may kill the others, or all may be
- *    equivalent. Judge them again without the entry to know.
+ *    same change of the same line text. Its reason may have been written for one.
+ * 2. A run accepts such an entry only while all of them survive, and refuses it
+ *    as soon as one is killed (equivalents.cjs). Listing them needs no run.
+ * 3. The counts are no list of faults: only a run tells which entries are refused.
  *
  * USAGE: node broad-equivalents.cjs [--entries] [<name>.mutation.json …]
  *        without a name, every configuration of the modules folder.
@@ -46,13 +44,10 @@ function broadIn(file, entries) {
 		file,
 		text: lines[mutant.line - 1].trim()
 	}));
-	nameEquivalents(mutants, entries);
-	return entries
-		.map((entry) => ({
-			entry,
-			count: mutants.filter((mutant) => mutant.entries.includes(entry)).length
-		}))
-		.filter(({ count }) => count > 1);
+	return nameEquivalents(mutants, entries).map(({ entry, mutants: named }) => ({
+		entry,
+		count: named.length
+	}));
 }
 
 /** The broad entries of one configuration, the widest first. */
