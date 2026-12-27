@@ -179,3 +179,36 @@ test('a vector the check types but the shared file lost stops it', async () => {
 		/the vectors no longer hold « smileys »/
 	);
 });
+
+test('an export slow to start is still waited for after other log lines', async () => {
+	const options = exportWorld();
+	let session = null;
+	let sleeps = 0;
+	const script = (name, made) => {
+		const base = options.script(name, made);
+		base.run.click = (args, opened) => {
+			opened.logs.push('Tray menu opened');
+			session = opened;
+		};
+		return base;
+	};
+	// The export line comes after 10 s, the archive 30 s of polling later.
+	const onSleep = () => {
+		sleeps += 1;
+		if (sleeps === 40) session.logs.push(LINE);
+		if (sleeps === 100) fs.writeFileSync(path.join(options.world.downloads, 'logs.zip'), 'zip');
+	};
+	const { verdict } = await runCheck(EXPORT, { ...options, script, onSleep });
+	assert.deepEqual({ ...verdict }, { state: 'PASS', detail: HELD });
+});
+
+test('an archive that vanished once extracted is still judged', async () => {
+	const options = exportWorld();
+	const spawn = (command, args, ...rest) => {
+		const answer = options.spawn(command, args, ...rest);
+		if (command === 'tar.exe') fs.rmSync(args[1]);
+		return answer;
+	};
+	const { verdict } = await runCheck(EXPORT, { ...options, spawn });
+	assert.deepEqual({ ...verdict }, { state: 'PASS', detail: HELD });
+});
