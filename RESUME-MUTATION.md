@@ -58,7 +58,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine` pushed `285ffd3e7c` (62 commits): waiting for its author to say whether it is final. `keyboard-macos-runtime` told to check against it.
 - Orchestrator at 02:24: its push runs again after a full disk; next `ci-green-3` (26 commits), then `site-phone-2`, `packages-wave-2`.
 - `keyboard-macos-engine`: `285ffd3e7c` is not final; two pushes follow, then three independent agents try to refute its 738 equivalents, and the complete run takes hours. Seven bug fixes.
-- `keyboard-linux`: local head `58c2c505ae` in its hook, with the workflow editor fix `d1e8d79331`; `roll_origin_ports` fixed and on GitHub (`1ac1ba2802`). Official measure at 4,332 of 7,673: 9 survivors.
 - « Purger » at 02:29: Windows feature commits in the second hook run (`d8f991c05c`), macOS refused once (new check `test-metrics-web-recorder.cjs` missing from `check-scans.json`), being redone on its branch: take dev's side of that file at integration, then `npm run record:check-scans`. Measure not started. The try list for a real Mac and Windows is in the lot pages (local).
 - **`tools-build-python-b`: finished, read and accepted for dev, `ba55f27837`** (99.99 %, one mutant pins the hash of an upstream file). At integration: ordinal of `ai-and-network/suite.json`, one `package.json` alias, dev's side of `check-scans.json` then record again. Its container takes `tools-diagnostics-rest`.
 - **Question for the maintainer:** `packages/analysis/corpus/src/common/conversion_corpus.py`, offered by the site, maps many sequences to old layout shortcuts (« j’étais » → « gx★ », « âne » → « éêne »): which table is intended?
@@ -70,6 +69,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-windows` on GitHub (`bec485e9`, all green), later commits go to its `-wip` branch.
 - `keyboard-windows` (first 40 commits) still in the last JavaScript stage of the hook at 02:28.
 - **Node lane repair: NOT yet ready for dev.** `b88de0b3f7` + `72b1049e93` on `tools-maintainer-mutation-tests` still drop a script evaluated with `vm` under an absolute path (`scriptsOf` in `node-coverage.cjs` keeps only `file:` URLs): false survivors, real case `check-appimage-update.cjs:284`. A third commit is asked; then one squashed commit to dev, with the `check-scans` record made again.
+- `keyboard-linux` all on GitHub (`58c2c505ae`), seven fixes read and accepted (workflow editor `d1e8d79331`, struck key lost while saving `9f282e5b2f`, four memory leaks). Official measure continues: 4,323 killed of 4,332, about 3,340 to go; then it merges the new dev and closes.
 
 ## Branches
 
