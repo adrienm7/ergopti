@@ -7482,10 +7482,6 @@ function M.revoke(reason, on_done)
 	local lease_succeeded = false
 	local lease_detail = nil
 	local function settle_revoke(ok, detail)
-		if callback_fired then
-			Logger.warn(LOG, "Duplicate Ergopti Karabiner revocation completion ignored.")
-			return
-		end
 		callback_fired = true
 		callback_succeeded = ok == true
 		invoke_public_callback("revoke", on_done, ok == true, detail)
