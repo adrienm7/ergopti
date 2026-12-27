@@ -18,12 +18,13 @@ const path = require('node:path');
 const test = require('node:test');
 
 const TOOLS = path.join(__dirname, '../../../../../../tools/codegen/touch-keyboard');
-const { BOARDS, FIGURES, FOLDER, placesOf, slotsOf, speeds } = require(
+const { BOARDS, FIGURES, FOLDER, placesOf, slidesOf, slotsOf, speeds, texts } = require(
 	path.join(TOOLS, 'build-boards.cjs')
 );
 const { CHARACTERS } = require(path.join(TOOLS, 'board-designs.cjs'));
 const model = require(path.join(TOOLS, 'thumb-model.cjs'));
 const nine = require(path.join(TOOLS, 'nine-keys.cjs'));
+const errors = require(path.join(TOOLS, 'slide-errors.cjs'));
 
 const read = (name) => JSON.parse(fs.readFileSync(path.join(FOLDER, name), 'utf8'));
 const figures = read(FIGURES);
@@ -46,8 +47,8 @@ for (const id of Object.keys(BOARDS)) {
 
 	test(`${id}: each letter is written by one gesture`, () => {
 		const all = writing.flatMap(({ tap, slides }) => [tap, ...Object.values(slides)]);
-		// A guessing board touches a group and slides to each of its letters.
-		const single = all.filter((text) => text?.length === 1);
+		// The words tell the letters of a guessing board: each is in one group.
+		const single = board.guess ? [...writing.map(({ tap }) => tap).join('')] : all;
 		for (const letter of ALPHABET)
 			assert.equal(single.filter((text) => text === letter).length, 1, letter);
 		if (!board.guess) assert.equal(new Set(single).size, single.length, 'a character twice');
@@ -88,13 +89,38 @@ for (const id of Object.keys(BOARDS)) {
 				board.keys.flatMap(({ does, tap, slides }, i) => (does ? [] : [[i, { tap, ...slides }]]))
 			);
 			const places = placesOf(keys, slots);
+			const { speed, slid, missed } = figures.boards[id];
 			for (const character of CHARACTERS) assert.ok(places.get(character), character);
 			assert.deepEqual(
 				speeds((c) => places.get(c), spaces),
-				figures.boards[id].speed
+				speed
 			);
+			assert.deepEqual(slidesOf(keys, texts(BOARDS[id].languages)), { slid, missed });
 		});
 }
+
+test('a slide has a wide angle, and the frequent letters have none beside them', () => {
+	for (const [id, { pairs }] of Object.entries(BOARDS)) {
+		const { keys, guess } = read(`${id}.json`);
+		if (guess) continue;
+		for (const { does, tap, slides } of keys) {
+			if (does) continue;
+			for (const side of Object.keys(slides)) assert.ok('nesw'.includes(side), `${id}: ${side}`);
+			assert.ok(Object.keys(slides).length <= 3, `${id}: « ${tap} » is crowded`);
+			// Ergopti keeps its own order, two letters on each key.
+			if (!pairs && 'esaitnr'.includes(tap)) assert.deepEqual(slides, {}, `${id}: « ${tap} »`);
+		}
+		if (!pairs) assert.ok(figures.boards[id].missed < 0.25, `${id}: too many mistakes of angle`);
+	}
+});
+
+test('the mistakes of angle are those of the study it names', () => {
+	const every = 0b11111111;
+	const four = 0b01010101;
+	assert.ok(Math.abs((1 - errors.chance(every, 0)) ** 2 - (0.904 + 0.935) / 2) < 1e-4);
+	assert.ok(Math.abs((1 - errors.chance(four, 0)) ** 2 - (0.983 + 0.995) / 2) < 1e-3);
+	assert.equal(errors.mistakes(1, [0, 0, 0, 0, 0, 0, 0, 0], 0), 0, 'a touch alone cannot slip');
+});
 
 test('one thumb writes faster on big keys than on the keyboards of today', () => {
 	for (const today of Object.values(figures.today))

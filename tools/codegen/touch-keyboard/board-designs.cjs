@@ -18,10 +18,8 @@
 
 'use strict';
 
-const { DIRECTIONS } = require('./thumb-model.cjs');
-
 /** What a board must write without holding a key; the other accents wait under a long press. */
-const CHARACTERS = Object.freeze([..."abcdefghijklmnopqrstuvwxyzéèêàçùâîôû',.-?!"]);
+const CHARACTERS = Object.freeze([..."abcdefghijklmnopqrstuvwxyzéèêàç',.-?!"]);
 /** The ten digits on nine keys, as on a telephone: 0 is under 8, one slide down. */
 const PAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 /** The signs around the digits: what opens points left and what closes points right, always on one key. */
@@ -51,24 +49,58 @@ const pad = (from, numbers) =>
 		)
 	);
 
-/** The gestures of a key: a touch and the slides to these sides. */
-const EVERYWHERE = DIRECTIONS;
+/**
+ * The sides a slide goes to: four, each with a quarter of the circle at least. A thumb misses one slide in
+ * twenty-four among eight sides, one in a hundred and eighty among four (slide-errors.cjs).
+ */
+const WIDE = ['n', 'e', 's', 'w'];
 
+/** The digits of a telephone and the signs around them, on four columns. */
+const FOUR_BY_FOUR = [
+	[
+		{ tap: '1', n: '°' },
+		{ tap: '2', n: '^' },
+		{ tap: '3', n: '`' },
+		{ tap: '(', e: ')', n: '[', s: ']' }
+	],
+	[
+		{ tap: '4', w: '«', e: '»' },
+		{ tap: '5', n: '"', s: "'" },
+		{ tap: '6', n: '~' },
+		{ tap: '+', n: '×', e: '=' }
+	],
+	[
+		{ tap: '7', n: '#', s: '@' },
+		{ tap: '8' },
+		{ tap: '9', n: '%', s: '&' },
+		{ tap: '-', n: '_', e: '÷', s: '|' }
+	],
+	[
+		{ tap: '*', n: '$' },
+		{ tap: '0', n: '€', s: '£' },
+		{ tap: '/', n: '\\', e: ':', s: ';' },
+		{ tap: '<', e: '>', n: '{', s: '}' }
+	]
+];
+/** The keys that write nothing, side by side under the letters. */
+const under = (y) => [
+	doing('shift', 0, y, 0.55),
+	doing('alt', 0.55, y, 0.55),
+	doing('star', 1.1, y, 0.55),
+	doing('space', 1.65, y, 1.25),
+	doing('back', 2.9, y, 0.55),
+	doing('enter', 3.45, y, 0.55)
+];
 const ONE_THUMB = {
 	columns: 4,
-	rows: 4,
-	row: 64,
+	rows: 5,
+	row: 54,
 	most: 104,
 	thumbs: 1,
-	slides: EVERYWHERE,
+	slides: WIDE,
 	keys: [
-		...pad(0, true),
-		doing('back', 3, 0),
-		doing('alt', 3, 1),
-		doing('shift', 3, 2),
-		doing('star', 0, 3),
-		doing('space', 1, 3, 2),
-		doing('enter', 3, 3)
+		...FOUR_BY_FOUR.flatMap((row, y) => row.map((numbers, x) => letters(x, y, { numbers }))),
+		...under(4)
 	]
 };
 
@@ -81,7 +113,7 @@ const TWO_THUMBS = {
 	most: 84,
 	split: 4,
 	thumbs: 2,
-	slides: EVERYWHERE,
+	slides: WIDE,
 	keys: [
 		...pad(0, true),
 		doing('shift', 3, 0),
@@ -172,7 +204,7 @@ const HONEYCOMB = {
 	row: 72,
 	most: 90,
 	thumbs: 2,
-	slides: ['ne', 'e', 'se', 'sw', 'w', 'nw'],
+	slides: WIDE,
 	keys: [
 		...HEXAGON_SIGNS.flatMap((row, y) =>
 			row.map((tap, x) =>
@@ -191,39 +223,73 @@ const HONEYCOMB = {
 	]
 };
 
-/** A disc and eight sectors around it, all as near to the middle where the thumb rests. */
-const WHEEL_MIDDLE = 1.5;
-const WHEEL_INNER = 0.55;
-/** A sector is too small to show eight letters around its own. */
-const PLAIN = ['n', 'e', 's', 'w'];
+/** Twelve sectors as on a clock and four in the middle, all near where the thumb rests. */
+const HOURS = 12;
+const QUARTERS = 4;
+const WHEEL_SIZE = 3.4;
+const WHEEL_INNER = 0.78;
+const sector = (turn, of, inner, outer, numbers) => ({
+	x: WHEEL_SIZE / 2 - outer,
+	y: WHEEL_SIZE / 2 - outer,
+	w: 2 * outer,
+	h: 2 * outer,
+	shape: 'sector',
+	turn: turn / of,
+	share: 1 / of,
+	inner,
+	numbers
+});
+const HOUR_SIGNS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '+'];
+const HOUR_MORE = [
+	{ n: '°' },
+	{ n: '#' },
+	{ n: '@' },
+	{ n: '(', s: ')' },
+	{ n: '[', s: ']' },
+	{ n: '{', s: '}' },
+	{ n: '%', s: '&' },
+	{ n: '<', s: '>' },
+	{ n: '«', s: '»' },
+	{ n: '^', s: '~' },
+	{ n: '_', s: '=' },
+	{ n: '×', s: '÷' }
+];
 const WHEEL = {
+	columns: 4.5,
+	rows: 4.4,
+	row: 66,
+	most: 80,
+	thumbs: 1,
+	slides: WIDE,
+	keys: [
+		...HOUR_SIGNS.map((tap, i) =>
+			sector(i, HOURS, WHEEL_INNER, WHEEL_SIZE / 2, { tap, ...HOUR_MORE[i] })
+		),
+		...[
+			{ tap: '/', n: '\\' },
+			{ tap: '€', n: '$', s: '£' },
+			{ tap: '*', n: '"' },
+			{ tap: ':', n: ';', s: '|' }
+		].map((numbers, i) => sector(i + 0.5, QUARTERS, 0, WHEEL_INNER, numbers)),
+		doing('back', 3.5, 0, 1, 1.1),
+		doing('alt', 3.5, 1.1, 1, 1.1),
+		doing('shift', 3.5, 2.2, 1, 1.1),
+		doing('star', 0, 3.4),
+		doing('space', 1, 3.4, 2.5),
+		doing('enter', 3.5, 3.3, 1, 1.1)
+	]
+};
+
+/** Few huge keys whose word the dictionaries find: a slide writes one letter of the key for certain. */
+const NINE = {
 	columns: 4,
 	rows: 4,
 	row: 64,
-	most: 88,
+	most: 104,
 	thumbs: 1,
-	slides: EVERYWHERE,
+	guess: true,
 	keys: [
-		letters(WHEEL_MIDDLE - WHEEL_INNER, WHEEL_MIDDLE - WHEEL_INNER, {
-			w: 2 * WHEEL_INNER,
-			h: 2 * WHEEL_INNER,
-			shape: 'disc',
-			numbers: { tap: '5', ...PAD_SIGNS[4] }
-		}),
-		...DIRECTIONS.map((_, i) => ({
-			x: 0,
-			y: 0,
-			w: 3,
-			h: 3,
-			shape: 'sector',
-			turn: i,
-			inner: WHEEL_INNER,
-			slides: PLAIN,
-			numbers: {
-				tap: ['2', '3', '6', '9', '8', '7', '4', '1'][i],
-				...PAD_SIGNS[[1, 2, 5, 8, 7, 6, 3, 0][i]]
-			}
-		})),
+		...pad(0, true),
 		doing('back', 3, 0),
 		doing('alt', 3, 1),
 		doing('shift', 3, 2),
@@ -232,9 +298,6 @@ const WHEEL = {
 		doing('enter', 3, 3)
 	]
 };
-
-/** Few huge keys whose word the dictionaries find: a slide writes one letter of the key for certain. */
-const NINE = { ...ONE_THUMB, guess: true };
 const TWELVE = {
 	columns: 4,
 	rows: 4,
@@ -250,31 +313,15 @@ const TWELVE = {
 				numbers: { tap: digit, ...(x < 3 ? PAD_SIGNS[y * 3 + x] : {}) }
 			});
 		}),
-		doing('alt', 0, 3, 0.5),
-		doing('shift', 0.5, 3, 0.5),
-		doing('star', 1, 3, 0.5),
-		doing('space', 1.5, 3, 1.5),
-		doing('back', 3, 3, 0.5),
-		doing('enter', 3.5, 3, 0.5)
+		...under(3)
 	]
 };
-/** Where the letters of a key are written around it, by how many they are, in the order they are read. */
-const FAN = [
-	[],
-	[],
-	['w', 'e'],
-	['w', 'n', 'e'],
-	['w', 'nw', 'ne', 'e'],
-	['w', 'nw', 'n', 'ne', 'e']
-];
-
 /** What a slide down writes there, from the first key: no letter is below its group. */
 const BELOW = ["'", ',', '.', '-', '?', '!', ':', ';', '…', '(', ')', '"'];
 
 module.exports = {
 	BELOW,
 	CHARACTERS,
-	FAN,
 	HONEYCOMB,
 	NINE,
 	ONE_THUMB,

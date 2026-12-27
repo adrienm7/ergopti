@@ -26,13 +26,14 @@ const vm = require('node:vm');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { arrange, score, speed } = require('./arrange.cjs');
+const { arrange, frequencyOf, score, speed } = require('./arrange.cjs');
 const designs = require('./board-designs.cjs');
 const { trigrams, words } = require('./language-counts.cjs');
 const nine = require('./nine-keys.cjs');
+const errors = require('./slide-errors.cjs');
 const model = require('./thumb-model.cjs');
 
-const { BELOW, CHARACTERS, FAN } = designs;
+const { BELOW, CHARACTERS } = designs;
 const FOLDER = repoPaths.abs(
 	'packages',
 	'features',
@@ -49,13 +50,9 @@ const OPEN = 700;
 const TODAY_ROW = 54;
 const HOLD = 320;
 /** What an Ergopti key has besides two neighbors. */
-const ERGOPTI_MORE = {
-	c: { s: 'ç', ne: 'z' },
-	r: { ne: 'q' },
-	l: { ne: "'" },
-	o: {},
-	e: { ne: 'ù' }
-};
+const ERGOPTI_MORE = { c: { s: 'ç', n: 'z' }, r: { n: 'q' }, l: { n: "'" }, o: { n: 'ù' } };
+/** A character rarer than this is only drawn while a finger rests on its key: the others are found first. */
+const SELDOM = 0.0015;
 const ERGOPTI_ROWS = [
 	['èy', 'ow', 'bf', 'gh', 'cx'],
 	['ai', 'eu', '.v', 'sn', 'tr'],
@@ -65,13 +62,13 @@ const ERGOPTI_ROWS = [
 const BOARDS = {
 	'board-thumb-fr': {
 		name: 'Un pouce, français',
-		hint: 'Neuf grandes touches : un appui, ou un glissé vers un bord',
+		hint: 'Seize grandes touches : un appui, ou un glissé pour les lettres rares',
 		design: designs.ONE_THUMB,
 		languages: ['fr']
 	},
 	'board-thumb': {
 		name: 'Un pouce, français et anglais',
-		hint: 'Neuf grandes touches, pour écrire dans les deux langues',
+		hint: 'Seize grandes touches, pour écrire dans les deux langues',
 		design: designs.ONE_THUMB,
 		languages: ['fr', 'en']
 	},
@@ -111,7 +108,7 @@ const BOARDS = {
 	},
 	'board-wheel': {
 		name: 'Roue',
-		hint: 'Huit secteurs autour du pouce, tous à la même distance',
+		hint: 'Douze secteurs comme sur une horloge, quatre au milieu',
 		design: designs.WHEEL,
 		languages: ['fr', 'en']
 	}
@@ -128,11 +125,11 @@ function middle(key, column, row) {
 	const outer = Math.min(key.w * column, key.h * row) / 2;
 	const inner = key.inner * Math.min(column, row);
 	const far = (outer + inner) / 2;
-	const [dx, dy] = model.vector(key.turn);
+	const angle = key.turn * 2 * Math.PI;
 	return {
-		x: (key.x + key.w / 2) * column + dx * far,
-		y: (key.y + key.h / 2) * row + dy * far,
-		width: Math.min(outer - inner, (far * Math.PI) / 4)
+		x: (key.x + key.w / 2) * column + Math.sin(angle) * far,
+		y: (key.y + key.h / 2) * row - Math.cos(angle) * far,
+		width: Math.min(outer - inner, far * key.share * 2 * Math.PI)
 	};
 }
 
@@ -299,7 +296,6 @@ function groupsOf(board, spelled) {
 			i,
 			{
 				tap: letters,
-				...Object.fromEntries(FAN[letters.length].map((way, j) => [way, letters[j]])),
 				s: BELOW[i]
 			}
 		])
@@ -345,21 +341,26 @@ function build(id) {
 		keys = written(places);
 		figures.speed = speeds((c) => places.get(c), spaces);
 	}
-	if (!board.groups) figures.touched = touched(keys, all);
-	return { file: fileOf(id, board, keys), figures };
+	if (!board.groups) Object.assign(figures, slidesOf(keys, all));
+	return { file: fileOf(id, board, keys, all), figures };
 }
 
-/** The share of the characters written that a touch alone gives. */
-function touched(keys, all) {
-	const taps = new Set([...keys.values()].map(({ tap }) => tap));
-	let sum = 0;
-	let whole = 0;
-	for (const [text, share] of all) {
-		if (text[2] === SPACE) continue;
-		whole += share;
-		if (taps.has(text[2])) sum += share;
+/**
+ * How much a board slides, in percent of the characters written, the space aside: those a touch does not give,
+ * and those a thumb would write wrong because its slide or its touch was read as another one.
+ */
+function slidesOf(keys, all) {
+	const often = (character) => (character ? frequencyOf(all, character) : 0);
+	const whole = 1 - often(SPACE);
+	let slid = 0;
+	let missed = 0;
+	for (const { tap, ...slides } of keys.values()) {
+		const shares = model.DIRECTIONS.map((side) => often(slides[side]));
+		const used = model.DIRECTIONS.reduce((bits, side, i) => bits | (slides[side] ? 1 << i : 0), 0);
+		slid += shares.reduce((sum, share) => sum + share, 0);
+		missed += errors.mistakes(often(tap), shares, used);
 	}
-	return percent(sum / whole);
+	return { slid: percent(slid / whole), missed: Math.round((missed / whole) * 10000) / 100 };
 }
 
 /** The size of a key of letters, in mm. */
@@ -372,7 +373,7 @@ function size(design, screen) {
 }
 
 /** What the phone reads of a board. */
-function fileOf(id, { name, hint, languages, design }, keys) {
+function fileOf(id, { name, hint, languages, design }, keys, all) {
 	const { columns, rows, row, most, split, guess } = design;
 	return {
 		_comment:
@@ -391,7 +392,16 @@ function fileOf(id, { name, hint, languages, design }, keys) {
 			const { numbers, slides: _, ...place } = key;
 			if (key.does) return place;
 			const { tap, ...slides } = keys.get(i) ?? {};
-			return { ...place, ...(tap ? { tap } : {}), slides: ordered(slides), numbers };
+			const seldom = Object.keys(ordered(slides)).filter(
+				(side) => !/[a-z]/.test(slides[side]) && frequencyOf(all, slides[side]) < SELDOM
+			);
+			return {
+				...place,
+				...(tap ? { tap } : {}),
+				slides: ordered(slides),
+				...(seldom.length > 0 ? { seldom } : {}),
+				numbers
+			};
 		})
 	};
 }
@@ -449,7 +459,18 @@ async function buildAll() {
 	return figures;
 }
 
-module.exports = { BOARDS, FIGURES, FOLDER, build, placesOf, reference, slotsOf, speeds };
+module.exports = {
+	BOARDS,
+	FIGURES,
+	FOLDER,
+	build,
+	placesOf,
+	reference,
+	slidesOf,
+	slotsOf,
+	speeds,
+	texts
+};
 
 if (require.main === module) {
 	const [flag, id] = process.argv.slice(2);
