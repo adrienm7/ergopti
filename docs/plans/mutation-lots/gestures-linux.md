@@ -37,9 +37,13 @@ Two things the tool gets wrong on this lot:
 - 11 « survivors » of `combo_emitter.lua` (the key codes of its table, lines 174-189) are killed by
   `test_combo_keymap_emitting.lua` when applied by hand. LuaJIT builds a constant table in one
   instruction, so those lines have no coverage and the test is not chosen. They are not listed as
-  equivalent.
+  equivalent. The case « every key name presses the key of that name » of that file kills each of them; the
+  session that repairs the tool has the case.
 - A measuring checkout whose test manifest does not match its test files reported 100 % on
   `manager.lua`, with equivalents killed: that result was thrown away.
+
+`manager.lua` is measured first with the gesture tests alone (a copy of the configuration outside the
+checkout); a « killed » stands, the survivors are judged again with the full list.
 
 To resume, file by file (verdicts stay in `.mutation-cache`):
 
