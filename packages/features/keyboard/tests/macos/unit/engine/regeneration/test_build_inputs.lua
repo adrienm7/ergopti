@@ -300,6 +300,10 @@ helpers.describe("the keys other features bind", function()
 					relayed.synced[#relayed.synced + 1] = wanted
 					relayed.builds_at_sync = relayed.count_builds()
 				end,
+				follow_ai_switch = function(apart)
+					relayed.followed = { apart = apart }
+					return function() end
+				end,
 			}
 		end
 		Fixture.with_loader("keyboard.engine.runtime.relayed_actions", load_relayed, function()
@@ -316,6 +320,7 @@ helpers.describe("the keys other features bind", function()
 				helpers.assert_true(relayed.synced[1].apart == apart)
 				helpers.assert_true(relayed.synced[1].actions == remap.AVAILABLE_ACTIONS)
 				helpers.assert_eq(relayed.builds_at_sync, 1, "the relays exist before the rules that use them")
+				helpers.assert_true(relayed.followed.apart == apart, "the rules follow the AI switch for these keys")
 				local actions = {}
 				package.loaded["gestures.engine.actions"] = actions
 				helpers.assert_true(relayed.provider() == actions)
@@ -324,6 +329,7 @@ helpers.describe("the keys other features bind", function()
 				helpers.assert_true(remap.regenerate())
 				helpers.assert_eq(#relayed.synced, 2, "a loaded relay hears that no key needs it any more")
 				helpers.assert_nil(relayed.synced[2].apart)
+				helpers.assert_nil(relayed.followed.apart)
 			end)
 		end)
 	end)
