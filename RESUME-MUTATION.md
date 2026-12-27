@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 03:31 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 03:44 (Paris) from what is on GitHub; dev is `a8492b5ee3`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -63,7 +63,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-engine` pushed `6a54fc7a5e` (75 commits, green), one more push follows (two more real bugs), 671 equivalents confirmed by others; complete run going, some hours.
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - `actions-workflows-windows` pushed `2737e24997`: 94.6 to 100 % by file, `system_actions` and `program_*` being measured.
-- « Purger »: Windows feature on GitHub (`metrics-windows-end` `324122e6c5`, with the list of trials for a real Windows); macOS push being redone; macOS measure running, Windows measure waits for the repair of `ahk-runner.cjs`.
 - Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 - `web-metrics` all on GitHub (`f974df0e43`, hook green, its three bugs fixed); official measure running, `data.js` at 93 % so far.
 - Order of the pushes to dev, agreed at 03:18: `ci-green-3` (`a8492b5ee3`), then the Windows build repair with `mutation/ci-reds`, then the first batch of the coordinator.
@@ -72,6 +71,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - At 03:28: `web-dialogs` (last push 00:50), `tools-dev-bench`, `tools-build-node`, `hotstrings-macos`, `core-windows-b` and most of `entry-points` are still only in their containers. `keyboard-windows` has four agents trying to refute its 418 equivalents.
 - `web-dialogs`: 100 % (about 8,190 mutants, 0 survivor, its 215 candidates all handled), dev merged, page removed; local head `9cb7d5b697` in the hook since about 03:10. `tools-dev-bench` (`9eb71051a1`) is queued behind it.
 - `entry-points`: push started again at 03:29 (`f756d2bac0`, 27 commits, about two hours), every red repaired one by one. `test_accented_shortcuts_emit_behaviour.ahk` was red once in the whole Windows suite and green alone twice: unstable under load, to watch on dev.
+- **« Purger » is complete on GitHub on both systems**: `metrics-macos-end` `b7b84cb351`, `metrics-windows-end` `324122e6c5`, hooks green, the trials for a real Mac and Windows listed in the pages of the lots. Based on `ff096b65e4`; the new dev is merged with the next tests. macOS measure: 10 files of 67 judged. Windows measure waits for `ahk-runner.cjs`.
 
 ## Branches
 
@@ -80,7 +80,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/actions-macos-engine-tests` | 27/12 03:18 | 76 | `d8e2a9e436` | test(mutation): name the equivalent mutants of the macOS actions |
 | `mutation/actions-macos-shortcuts-tests` | 27/12 02:51 | 69 | `1891710583` | docs(actions): record the second round shortcut action scores |
 | `mutation/actions-workflows-lua-tests` | 27/12 02:32 | 76 | `8b0e3cc895` | chore(test): record what two checks read for the closed mutation lot |
-| `mutation/actions-workflows-windows-tests` | 27/12 02:55 | 64 | `ecfb93d895` | test(actions): derive the product name again in the quit refusals |
+| `mutation/actions-workflows-windows-tests` | 27/12 03:36 | 65 | `4867a09d16` | test(actions): refuse an absent provider folder for a withdrawn request |
 | `mutation/core-shared-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/entry-points-tests` | 26/12 23:02 | 2 | `b5527cfafc` | test(tools): select the Windows entry file without naming the product |
 | `mutation/gestures-linux-tests` | 27/12 02:19 | 37 | `b6514a20a3` | docs(mutation): record the first scores of the gestures-linux lot |
@@ -91,21 +91,22 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/hotstrings-macos-end` | 26/12 22:23 | 0 | `ff096b65e4` | test(tools): record what the site tests read |
 | `mutation/hotstrings-windows-end` | 27/12 02:30 | 239 | `f1f72d6958` | chore(tests): record the new personal tests the preview masking check reads |
 | `mutation/keyboard-linux-tests` | 27/12 02:00 | 37 | `58c2c505ae` | test(shortcuts): keep the workflow window tests in their own folder |
-| `mutation/keyboard-macos-adapters-tests` | 27/12 01:03 | 65 | `21e9562f00` | chore(site): refresh the count of macOS tests |
+| `mutation/keyboard-macos-adapters-tests` | 27/12 02:52 | 102 | `fcda6f72af` | refactor(keyboard): count the retiring leases with the shared helper |
 | `mutation/keyboard-macos-engine-tests` | 27/12 02:04 | 75 | `6a54fc7a5e` | refactor(test): prepare the real settings files in one place |
 | `mutation/keyboard-macos-runtime-tests` | 27/12 02:41 | 56 | `bed6907997` | chore(site): count the new keyboard tests |
 | `mutation/keyboard-windows-tests` | 27/12 02:51 | 49 | `ff923fb890` | test(keyboard): check the send level after each step of a chord wait |
 | `mutation/metrics-linux-end` | 27/12 02:19 | 58 | `bb8eead574` | chore(tools): record the simpler code of the lot in the baseline |
-| `mutation/metrics-macos-end` | 27/12 00:17 | 126 | `f40df43ed4` | chore(metrics): lower the baselines the macOS metrics journal went under |
+| `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
 | `mutation/metrics-windows-end` | 27/12 01:50 | 273 | `324122e6c5` | docs(metrics): list what to try on a real Windows computer |
 | `mutation/shortcuts-lua-tests` | 27/12 02:42 | 57 | `8567c0f519` | test(shortcuts): refuse a physical event with an unknown modifier |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 02:16 | 71 | `3f13dc4204` | docs(tools): bring the Windows shortcuts mutation lot page up to date |
-| `mutation/swift-end` | 27/12 03:01 | 165 | `f9a3b2fb3d` | test(launcher): pin which session the Console asks about |
+| `mutation/swift-end` | 27/12 03:34 | 167 | `5655ddf074` | fix(launcher): accept a local model line whose ending arrives in two reads |
 | `mutation/tap-hold-windows-tests` | 27/12 02:45 | 65 | `1c0ed85c05` | docs(mutation): say where the lot tap-hold-windows stands |
+| `mutation/tools-build-node-tests` | 27/12 03:26 | 18 | `4b6e48c0ec` | test(tools): record what the word context tests read |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-diagnostics-python-tests` | 27/12 03:01 | 34 | `afb0ac8119` | test(diagnostics): cover more refusals of the diagnostic scripts |
+| `mutation/tools-diagnostics-python-tests` | 27/12 03:34 | 36 | `a522288004` | fix(diagnostics): fail a PTY wrapper that hides a refused zombie signal |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 02:35 | 3 | `f405f906fb` | test(tools): record what the send probe check reads |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 01:25 | 2 | `72b1049e93` | fix(mutation): write the mutant to disk only for a script evaluated outside the loader |
 | `mutation/web-dialogs-tests` | 27/12 00:50 | 37 | `d448c3b83c` | docs(repo): record the final measure of the web dialogs lot |
