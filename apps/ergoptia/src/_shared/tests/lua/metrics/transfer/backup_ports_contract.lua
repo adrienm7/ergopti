@@ -42,6 +42,7 @@ local function ports_of(state_text)
 			if seen.reply then on_done(seen.reply[1], seen.reply[2]) end
 		end,
 		log = function(message) seen.log[#seen.log + 1] = message end,
+		tell_stale = function() seen.stale = (seen.stale or 0) + 1 end,
 	}
 	return ports, seen
 end
@@ -114,7 +115,7 @@ local function copy_cases()
 		seen.reply = { true, "metrics/vault.key\n" }
 		local result = copy(Backup.new(ports))
 		helpers.assert_eq(seen.runs[1].args, {
-			"/cloud", "live/vault.key", "metrics/vault.key", "-",
+			"/cloud", "0", "live/vault.key", "metrics/vault.key", "-",
 			"live/one/data.sql", "metrics/by_device/" .. DEVICE .. "/data.sql", "12",
 			"live/perso.toml", "hotstrings/perso.toml", "-",
 		})

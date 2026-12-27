@@ -83,7 +83,7 @@ local function copy_cases()
 		Service.new(host).backup.now(function(value) result = value end)
 		helpers.assert_true(result.ok, tostring(result.reason))
 		helpers.assert_eq(seen_args, {
-			"/cloud", "home/metrics/vault.key", "metrics/vault.key", "-",
+			"/cloud", "0", "home/metrics/vault.key", "metrics/vault.key", "-",
 			"home/metrics/by_device/" .. A .. "/data.sql", "metrics/by_device/" .. A .. "/data.sql", "12",
 			"home/config/hotstrings/perso.toml", "hotstrings/perso.toml", "-",
 		})
