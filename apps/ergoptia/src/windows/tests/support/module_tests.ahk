@@ -370,6 +370,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/servers/local_models/test_port_scan_edges.ahk"] := true
 		Names["unit/ai/servers/local_models/test_servers_owner_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_end_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_failure_told.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_flow_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_owner_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_pull_edges.ahk"] := true
@@ -2116,6 +2117,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_port_scan_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_servers_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_end_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_failure_told.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_flow_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_pull_edges.ahk
