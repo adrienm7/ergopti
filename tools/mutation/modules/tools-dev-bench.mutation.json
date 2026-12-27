@@ -507,13 +507,6 @@
 			"reason": "The count is only read as zero or not."
 		},
 		{
-			"file": "{tools}/dev/ahk/ahk-reload-report.cjs",
-			"source": "const lost = lostSoFar(lines.map((line) => line.trim().split(' ')[0]));",
-			"original": "' '",
-			"replacement": "''",
-			"reason": "Every line kind is one letter, so the first character is the first word."
-		},
-		{
 			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
 			"source": "let best = new Map([[0, { cost: 0, lost: null }]]);",
 			"original": "0",
@@ -620,13 +613,6 @@
 			"replacement": "1",
 			"reason": "The second test, to < 0: to is searched from the place of the score sum. When the sum is found, to is -1 or after it, never 0, since results.push cannot stand where the sum does; when it is not, from < 0 has already thrown the same error.",
 			"occurrence": 2
-		},
-		{
-			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
-			"source": "const cells = line.replace(/\"[^\"]*\"/g, '').split(',');",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "A missing cell and this text are both refused by the next test."
 		},
 		{
 			"file": "{tools}/dev/field-report/field-log-scrub.py",

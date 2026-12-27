@@ -370,3 +370,14 @@ test('the first three columns of the ranking are never read as metrics', async (
 	assert.equal(world.err.length, 1, world.out.join('\n'));
 	assert.match(world.err[0], /SFB/);
 });
+
+test('a quoted cell of the ranking holds no value of its own', async () => {
+	// keycraft quotes only its thumb column; a quoted metric reads as an empty one.
+	const quoted = (names) => ({
+		status: 0,
+		stdout: csv(names, (lines) =>
+			lines.map((line) => line.replace(/^(\d+,\w+,"a,b",)([^,]+)/, '$1"$2"'))
+		)
+	});
+	assert.deepEqual((await keycraft({ rank: quoted })).err, []);
+});
