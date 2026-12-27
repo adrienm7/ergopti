@@ -243,10 +243,8 @@ class WebViewHost {
 		; ── Instance fields ──────────────────────────────────────────────────────
 		AppId      := ""
 		Gui        := 0
-		Controller := unset
-		WebView    := unset
-		MsgSub     := unset
-		NavSub     := unset
+		; Controller, WebView, MsgSub and NavSub exist only from the build to the reset:
+		; HasOwnProp tells whether a window holds its page.
 		Ready      := false
 		ReadyFired := false   ; guards against double OnReady ("ready" msg + NavCompleted)
 		Queue      := []
@@ -307,7 +305,6 @@ class WebViewHost {
 						if !AllowMultiple && WebViewHost._Instances.Has(AppId) {
 								Existing := WebViewHost._Instances[AppId]
 								if Existing.BuildActive || (!Existing.ResetDone && !Existing.CloseRequested) {
-										Host := Existing
 										Reused := true
 								}
 						}
@@ -847,8 +844,8 @@ class WebViewHost {
 		_OnResize(GuiObj, MinMax, Width, Height) {
 				if this._PauseFenced() || this.ResetDone || (MinMax == -1) || this.CloseRequested
 						return
-				if this.HasOwnProp("Controller")
-						try WebView_FitToWindow(this.Controller)
+				; Nothing to fit before the page exists: the build fits it then.
+				try WebView_FitToWindow(this.Controller)
 		}
 
 		_OnClose(*) {
@@ -869,13 +866,11 @@ class WebViewHost {
 								this.Gui.Hide()
 						return
 				}
-				Saved := (this.Gui != 0) ? this.Gui : 0
+				Saved := this.Gui
 				FirstClose := !this.ResetDone
 				this._Reset(true)
-				try {
-						if Saved
-								Saved.Destroy()
-				}
+				; A window never built, or already gone, has nothing left to destroy.
+				try Saved.Destroy()
 				this.Gui := 0
 				; Multiple hosts and late close events cannot unregister another owner.
 				if WebViewHost._Instances.Has(this.AppId)
