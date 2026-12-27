@@ -152,7 +152,7 @@ _BAW_DropWindow() {
 	Seams := _TXM_Seams()
 	Act(Hwnd, Seen) {
 		_BAW_Drop(Hwnd, ["C:\a.pdf", "C:\b é.enc"])
-		Deadline := A_TickCount + 5000
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !Processed.Length && A_TickCount < Deadline
 			Sleep(10) ; host-bound: the drop runs as its own thread
 		WinClose("ahk_id " . Hwnd)
