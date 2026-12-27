@@ -10,6 +10,9 @@
  * 1. Each test file runs once under a line hook first; a mutant then runs only
  *    the files that reach its line, the likeliest to kill it first
  *    (kill-order.cjs), in runs that grow: most mutants never meet the others.
+ *    An interpreter may build a whole table of constants in one instruction, at
+ *    its opening brace, so a line of a table without coverage of its own is
+ *    reached where its table opens, or else by every file that loads the source.
  * 2. The coverage of a test file is kept while that file and every file that is
  *    not a test stay the same, so writing a test measures that test alone.
  * 3. A test the line hook breaks is measured by the files it loads instead, and
@@ -31,6 +34,7 @@ const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { KillOrder } = require('./kill-order.cjs');
 const { stopTree } = require('./process-tree.cjs');
+const { tokenize } = require('./tokens.cjs');
 
 const DRIVERS = {
 	linux: { interpreter: 'luajit', root: rel('ergoptia.linux') },
@@ -172,6 +176,21 @@ function stoppedIn(output, testFiles) {
 	return testFiles.find((file) => end && runnerPath(file).endsWith(end)) || null;
 }
 
+/**
+ * The lines opening the table constructors around an offset, the innermost first.
+ * @param {{text: string, start: number, line: number}[]} tokens Those of the file.
+ * @param {number} offset Where the mutant starts.
+ */
+function constructorsAround(tokens, offset) {
+	const open = [];
+	for (const { text, start, line } of tokens) {
+		if (start >= offset) break;
+		if (text === '{') open.push(line);
+		else if (text === '}') open.pop();
+	}
+	return open.reverse();
+}
+
 /** One driver's unit suite, in the sandboxes. */
 class LuaLane {
 	constructor({ driver, files, roots, cache, repo = REPO_ROOT }) {
@@ -180,6 +199,7 @@ class LuaLane {
 		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
 		this.coverage = new Map();
+		this.tokens = new Map();
 		this.order = new KillOrder();
 	}
 
@@ -269,12 +289,43 @@ class LuaLane {
 			.map(([file]) => file);
 	}
 
-	/** The test files reaching a mutant. */
-	select(paths, { line, endLine }) {
+	/** The test files executing any line of one of these files, quickest first. */
+	loading(paths) {
+		return [...this.coverage]
+			.filter(([, { sets }]) => paths.some((file) => sets[file]?.size > 0))
+			.sort((left, right) => left[1].ms - right[1].ms)
+			.map(([file]) => file);
+	}
+
+	/** The lines opening the table constructors around a mutant. */
+	constructorsOf({ source, start }) {
+		// A caller that asks about a line alone names no place inside a table.
+		if (source === undefined) return [];
+		if (!this.tokens.has(source)) this.tokens.set(source, tokenize(source, 'lua'));
+		return constructorsAround(this.tokens.get(source), start);
+	}
+
+	/** The test files executing a mutant's line, or what stands for it. */
+	reaching(paths, mutant) {
+		const { line, endLine } = mutant;
 		let found = this.executing(paths, [line, endLine]);
+		if (found.length > 0) return found;
+		const openings = this.constructorsOf(mutant);
+		for (const opening of openings) {
+			found = this.executing(paths, [opening]);
+			if (found.length > 0) return found;
+		}
+		// An earlier line of a function may run for fewer files than the table is built for.
+		if (openings.length > 0) return this.loading(paths);
 		for (let back = 1; back <= STATEMENT_LINES && found.length === 0; back += 1)
 			found = this.executing(paths, [line - back]);
-		return [...found, ...this.executing(paths, [WHOLE])];
+		return found;
+	}
+
+	/** The test files reaching a mutant. */
+	select(paths, mutant) {
+		const whole = this.executing(paths, [WHOLE]);
+		return [...new Set([...this.reaching(paths, mutant), ...whole])];
 	}
 
 	loads(texts) {
