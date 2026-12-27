@@ -76,6 +76,22 @@ public class PalmTest extends Bench {
 		Assert.assertFalse("short", Palm.palm(100, 40, 10, 1080, MM));
 	}
 
+	/** A palm on Shift, kept as a layer while it is held, leaves the layer that was there. */
+	@Test
+	public void keepsTheLayer() throws Exception {
+		Store.prefs(k).edit().putBoolean("momentary", true).commit();
+		v.shift = 0;
+		for (int kind : new int[] { Board.SHIFT, Board.ALT }) {
+			float[] p = at(kind, null);
+			touch(0, p[0], p[1], 9, 7, 0);
+			Assert.assertEquals(1, kind == Board.SHIFT ? v.shift : v.alt);
+			touch(2, p[0], p[1], 40, 30, 0);
+			Assert.assertEquals(0, v.shift + v.alt);
+			touch(1, p[0], p[1], 40, 30, 0);
+			Assert.assertEquals(0, v.shift + v.alt);
+		}
+	}
+
 	/** A palm on Backspace erases no more. */
 	@Test
 	public void repeatsNothing() throws Exception {
