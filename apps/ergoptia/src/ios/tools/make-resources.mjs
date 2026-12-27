@@ -40,6 +40,7 @@ const SHARED = [
 	'hotstrings',
 	'index.json',
 	'boards.json',
+	'scores.tsv',
 	'emoji-list.txt',
 	'emoji-words.txt',
 	'emoji-license.txt'

@@ -73,6 +73,7 @@ public final class KeyboardModel {
 		typist.options.correction = settings.choice("correct")
 		typist.options.tips = settings.number("tips")
 		typist.options.hasSpaceAfterTip = settings.flag("tipSpace")
+		typist.options.hasSpaceAfterStar = settings.flag("starSpace")
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.learns = settings.flag("learn")

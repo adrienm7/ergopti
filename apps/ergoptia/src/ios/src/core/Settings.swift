@@ -106,6 +106,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 public struct Settings: Sendable {
 	/// The layout until the user chooses.
 	public static let usualLayout = "ergopti"
+	private static let mostRecent = 10
 
 	private struct Saved: Codable {
 		var layout: String?
@@ -113,6 +114,7 @@ public struct Settings: Sendable {
 		var families: [String: Bool]
 		var hotstrings: [Own]?
 		var forgotten: Date?
+		var recent: [String]?
 	}
 
 	/// A hotstring of the user's own.
@@ -184,8 +186,14 @@ public struct Settings: Sendable {
 
 	public var layout: String {
 		get { saved.layout ?? Settings.usualLayout }
-		set { saved.layout = newValue }
+		set {
+			saved.recent = [newValue] + recentLayouts.filter { $0 != newValue }.prefix(Settings.mostRecent - 1)
+			saved.layout = newValue
+		}
 	}
+
+	/// The layouts used, the last one first.
+	public var recentLayouts: [String] { saved.recent ?? [layout] }
 
 	public var hotstrings: [Own] {
 		get { saved.hotstrings ?? [] }
