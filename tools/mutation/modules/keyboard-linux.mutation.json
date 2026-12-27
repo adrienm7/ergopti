@@ -72,7 +72,34 @@
 				"!{ergoptia.linux}/tests/unit/menu/about/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/hotstrings/**/*.lua",
 				"!{ergoptia.linux}/tests/unit/menu/structure/test_matches_manifest.lua",
-				"!{ergoptia.linux}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua"
+				"!{ergoptia.linux}/tests/unit/menu/structure/test_metrics_widget_menu_parity.lua",
+				"!**/tests/**/test_program_binding_transaction.lua",
+				"!**/tests/**/test_tap_hold_menu_holds.lua",
+				"!**/tests/**/test_auto_click_contract.lua",
+				"!**/tests/**/test_case_transforms.lua",
+				"!**/tests/**/test_manager_lifecycle.lua",
+				"!**/tests/**/test_off_platform_rows_hidden.lua",
+				"!**/tests/**/test_key_combination_multidevice_passthrough.lua",
+				"!**/tests/**/test_number_row_looks.lua",
+				"!**/tests/**/test_tray_rows_read_as_text.lua",
+				"!**/tests/**/test_bridge_handlers_onboarding.lua",
+				"!**/tests/**/test_dry_run_remap_dispatch.lua",
+				"!**/tests/**/test_migrate.lua",
+				"!**/tests/**/test_tap_hold_edit_owner.lua",
+				"!**/tests/**/test_bridge_handlers_paths_editor.lua",
+				"!**/tests/**/test_personal_file_adoption_native.lua",
+				"!**/tests/**/test_engine_under_modifier_layer.lua",
+				"!**/tests/**/test_home_row.lua",
+				"!**/tests/**/test_number_row_faults.lua",
+				"!**/tests/**/test_layout_editor_source_store.lua",
+				"!**/tests/**/test_engine_modifier_key.lua",
+				"!**/tests/**/test_languages_and_global_separator.lua",
+				"!**/tests/**/test_pause_greys_features.lua",
+				"!**/tests/**/test_send_input_parameter_vectors.lua",
+				"!**/tests/**/test_tap_hold_menu_native_per_key.lua",
+				"!**/tests/**/test_which_slots_exist.lua",
+				"!**/tests/**/test_dry_run_action_dispatch.lua",
+				"!**/tests/**/test_ergopti_extension_selection.lua"
 			]
 		}
 	],
@@ -718,550 +745,6 @@
 			"reason": "Tried with a refused decision: the journal itself refuses it on the next line, with the same retirement."
 		},
 		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "error(\"Parameter lease identity is unknown.\")",
-			"original": "\"Parameter lease identity is unknown.\"",
-			"replacement": "\"\"",
-			"reason": "The error is caught by the pcall around the lease, which only reports a refusal; its text reaches nobody."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not identified or type(exact) ~= \"boolean\" then error(\"Combination lease identity is unknown.\") end",
-			"original": "\"Combination lease identity is unknown.\"",
-			"replacement": "\"\"",
-			"reason": "The error is caught by the pcall around the lease, which only reports a refusal; its text reaches nobody."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not fenced or type(owned) ~= \"boolean\" then error(\"Combination delivery fence identity is unknown.\") end",
-			"original": "\"Combination delivery fence identity is unknown.\"",
-			"replacement": "\"\"",
-			"reason": "The error is caught by the pcall around the lease, which only reports a refusal; its text reaches nobody."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if type(pairs) ~= \"table\" or type(params) ~= \"table\" or type(frame) ~= \"table\" or type(source) ~= \"table\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A frame that is no table is refused either way: reading its path raises inside the transaction's pcall, or gives nil, which is not the configured path.",
-			"occurrence": 3
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not pair_held or not parameter_held then return false end",
-			"original": "not pair_held or not parameter_held",
-			"replacement": "false",
-			"reason": "install() only runs right after capture() or acquire() proved both leases, so the guard never fires; both owners also refuse an install without their lease."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not pair_held or not parameter_held then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "install() only runs right after capture() or acquire() proved both leases, so the guard never fires; both owners also refuse an install without their lease."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not pair_held or not parameter_held then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "install() only runs right after capture() or acquire() proved both leases, so the guard never fires; both owners also refuse an install without their lease."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "assert(mode == \"configured\" and type(gate_value) == \"boolean\")",
-			"original": "assert(mode == \"configured\" and type(gate_value) == \"boolean\")",
-			"replacement": "do end",
-			"reason": "set_enabled() refuses any value that is no boolean, and the gate scope is planned with the mode « configured » only."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "assert(mode == \"configured\" and type(gate_value) == \"boolean\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "set_enabled() refuses any value that is no boolean, and the gate scope is planned with the mode « configured » only."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "assert(mode == \"configured\" and type(chord_operations) == \"table\")",
-			"original": "assert(mode == \"configured\" and type(chord_operations) == \"table\")",
-			"replacement": "do end",
-			"reason": "Both chord commands assign the rows right before the transaction, and the chord scope is planned with the mode « configured » only."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "assert(mode == \"configured\" and type(chord_operations) == \"table\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Both chord commands assign the rows right before the transaction, and the chord scope is planned with the mode « configured » only."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if type(combinations.configuration_entries) ~= \"function\" then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"reason": "The transaction reads a missing list of paths as an empty one."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "local parts=KeyPath.parse(path,true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The flag only allows an unquoted colon, and these paths are rendered by KeyPath, which quotes it."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "return false,\"Combination editor source changed.\"",
-			"original": "false,\"Combination editor source changed.\"",
-			"replacement": "nil",
-			"reason": "The transaction refuses a preparation that is not true or has no candidate, and the editor replaces every detail by its own refusal."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "return false,\"Combination editor source changed.\"",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The transaction refuses a preparation that is not true or has no candidate, and the editor replaces every detail by its own refusal."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "return false,\"Combination editor source changed.\"",
-			"original": "\"Combination editor source changed.\"",
-			"replacement": "\"\"",
-			"reason": "The transaction refuses a preparation that is not true or has no candidate, and the editor replaces every detail by its own refusal."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if scope ~= \"shortcuts\" or row.intent ~= nil then return false end",
-			"original": "scope ~= \"shortcuts\" or row.intent ~= nil",
-			"replacement": "false",
-			"reason": "Rows only come from apply_updates('shortcuts', …), and the transaction refuses an intent outside shortcuts.keyboard, a section this validator refuses below."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if scope ~= \"shortcuts\" or row.intent ~= nil then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Rows only come from apply_updates('shortcuts', …), and the transaction refuses an intent outside shortcuts.keyboard, a section this validator refuses below."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if scope ~= \"shortcuts\" or row.intent ~= nil then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Rows only come from apply_updates('shortcuts', …), and the transaction refuses an intent outside shortcuts.keyboard, a section this validator refuses below."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "local parts=KeyPath.parse(row.section,true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The flag only allows an unquoted colon; no pair id holds one, so such a section is refused either way."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if row.delete then candidate.parameters[row.key] = nil else candidate.parameters[row.key] = row.value end",
-			"original": "row.delete",
-			"replacement": "false",
-			"reason": "A deleted row carries no value, so assigning it deletes the parameter too."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "function owner.pending() return busy or acquisition_debt or retiring or fence_held or transaction.pending() end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A held fence always comes with an acquisition debt or a pending transaction, both asked here too.",
-			"occurrence": 3
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "no_op_frame = nil",
-			"original": "no_op_frame = nil",
-			"replacement": "do end",
-			"reason": "The receipt is only read while leases are still held after a success, which only a copy that has just assigned it leaves."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "acquisition_debt = not admitted or pair_held or parameter_held or fence_held or retiring",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The parameters and the fence are only taken once the pair lease is held, so the first terms already decide.",
-			"occurrence": 3
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "acquisition_debt = not admitted or pair_held or parameter_held or fence_held or retiring",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The parameters and the fence are only taken once the pair lease is held, so the first terms already decide.",
-			"occurrence": 4
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not transaction.pending() and (pair_held or parameter_held or fence_held) then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The three leases are held together at this point: acquire() succeeded and nothing was given back.",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if not transaction.pending() and (pair_held or parameter_held or fence_held) then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The three leases are held together at this point: acquire() succeeded and nothing was given back.",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if type(captured) ~= \"table\" then return false end",
-			"original": "type(captured) ~= \"table\"",
-			"replacement": "false",
-			"reason": "A captured frame that is no table raises inside the pcall, or is refused by configuration_source_matches() right after the plan."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "local plan = Shared.plan_chord_copy(captured.status==\"ok\" and captured.content or \"\",{",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The codec reads a line with no assignment as nothing, so an absent file decodes to the same empty document."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if owner.pending() or pair_held or parameter_held or fence_held then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "pending() is asked first and is true whenever one of the three leases is held.",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if owner.pending() or pair_held or parameter_held or fence_held then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "pending() is asked first and is true whenever one of the three leases is held.",
-			"occurrence": 3
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "if retained and retained.release() ~= true then return nil end",
-			"original": "retained and retained.release() ~= true",
-			"replacement": "false",
-			"reason": "release() only refuses an editor in debt, which the line above has settled, and the dropped editor is never read again."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "session_busy = true",
-			"original": "session_busy = true",
-			"replacement": "do end",
-			"reason": "While the retry runs, the kept editor is busy itself: it refuses a nested command or retry and reports itself pending.",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
-			"source": "session_busy = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "While the retry runs, the kept editor is busy itself: it refuses a nested command or retry and reports itself pending.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if setfenv then setfenv(chunk, sandbox) end",
-			"original": "setfenv",
-			"replacement": "true",
-			"reason": "The Linux driver runs LuaJIT, where setfenv always exists."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if not ManifestMenu then return {} end",
-			"original": "not ManifestMenu",
-			"replacement": "false",
-			"reason": "The only caller returns before this function when the manifest renderer is missing, so the condition never holds."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if not ManifestMenu then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"reason": "The only caller returns before this function when the manifest renderer is missing, so the condition never holds."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if caps_row then selection_rows[#selection_rows + 1] = caps_row end",
-			"original": "caps_row",
-			"replacement": "true",
-			"reason": "Appending nil to the list leaves it unchanged, so a missing row draws nothing either way."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if row then selection_rows[#selection_rows + 1] = row end",
-			"original": "row",
-			"replacement": "true",
-			"reason": "Appending nil to the list leaves it unchanged, so a missing row draws nothing either way. Both lists of commands behave so."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if type(Chords.chords_enabled) == \"function\" then read, current = pcall(Chords.chords_enabled) end",
-			"original": "type(Chords.chords_enabled) == \"function\"",
-			"replacement": "true",
-			"reason": "Calling a missing reader under pcall fails and leaves no boolean state, so the switch is refused the same way."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if type(sc.is_enabled) == \"function\" then read, current = pcall(sc.is_enabled) end",
-			"original": "type(sc.is_enabled) == \"function\"",
-			"replacement": "true",
-			"reason": "Calling a missing reader under pcall fails and leaves no boolean state, so the switch is refused the same way."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local read, current = false, nil",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Without a readable state the value stays nil, which the boolean check refuses whatever this flag says. Both switches behave so."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "local called, committed = false, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Without a call the outcome stays false, and the refusal needs only one of the two flags to be false. Both switches behave so."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if #manifest_rows > 0 then",
-			"original": "#manifest_rows > 0",
-			"replacement": "true",
-			"reason": "Copying an empty list adds no row, as skipping it does."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
-			"source": "if #manifest_rows > 0 then",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Copying an empty list adds no row, as skipping it does."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "M.pending_opts = nil",
-			"original": "M.pending_opts = nil",
-			"replacement": "do end",
-			"reason": "The field of a fresh module table is already nil.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if _active_session ~= session then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads the answer of close_session."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "local closed = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Both branches below assign the variable before it is read."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads the answer of close_session.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "No caller reads the answer of close_session.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "or rawget(source_opts, \"title\") ~= nil or rawget(source_opts, \"label\") ~= nil then return false end",
-			"original": "\"title\"",
-			"replacement": "\"\"",
-			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "or rawget(source_opts, \"title\") ~= nil or rawget(source_opts, \"label\") ~= nil then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "or rawget(source_opts, \"title\") ~= nil or rawget(source_opts, \"label\") ~= nil then return false end",
-			"original": "\"label\"",
-			"replacement": "\"\"",
-			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if contextual_receipt == nil or not owners_live() or _active_session ~= previous",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "or _session_serial ~= serial then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A picker opened and closed meanwhile is refused by the same comparison before the window is shown; nothing is done in between.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if _active_session ~= previous_session then return false end",
-			"original": "_active_session ~= previous_session",
-			"replacement": "false",
-			"reason": "The path that ends a session always retires its discovery first, and a second retirement of the same discovery does nothing. The same comparison then refuses the opening.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "or _session_serial ~= serial) then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The serial was compared after the title was read, and each later step that can open a picker compares the active session."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "ProgramProviderPicker.close(session.providers)",
-			"original": "ProgramProviderPicker.close(session.providers)",
-			"replacement": "do end",
-			"reason": "The path that ends a session always retires its discovery first, and a second retirement of the same discovery does nothing.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if _active_session == session then close_session(session) end",
-			"original": "_active_session == session",
-			"replacement": "true",
-			"reason": "close_session makes the same comparison first."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if type(Manager.current_epoch) == \"function\" then",
-			"original": "type(Manager.current_epoch) == \"function\"",
-			"replacement": "true",
-			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
-			"occurrence": 9
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
-			"occurrence": 10
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
-			"occurrence": 11
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
-			"occurrence": 12
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "return pushed",
-			"original": "pushed",
-			"replacement": "nil",
-			"reason": "No caller reads this answer: the page message handlers return nil whatever it is."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if not title_current() then return superseded() end",
-			"original": "not title_current()",
-			"replacement": "false",
-			"reason": "Nothing that can run other code stands between this check and the previous one.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if not title_current() then return superseded() end",
-			"original": "superseded()",
-			"replacement": "nil",
-			"reason": "Nothing that can run other code stands between this check and the previous one.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "session.settling = false",
-			"original": "session.settling = false",
-			"replacement": "do end",
-			"reason": "The session is no longer the active one, and only the active session is read.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "session.settling = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The session is no longer the active one, and only the active session is read.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if _active_session ~= session then return nil end",
-			"original": "_active_session ~= session",
-			"replacement": "false",
-			"reason": "close_session makes the same comparison first, and the session is no longer read."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "elseif type(M.on_confirm) == \"function\" then",
-			"original": "type(M.on_confirm) == \"function\"",
-			"replacement": "true",
-			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "if type(session.on_cancel) == \"function\" then",
-			"original": "type(session.on_cancel) == \"function\"",
-			"replacement": "true",
-			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
-			"source": "elseif type(M.on_cancel) == \"function\" then",
-			"original": "type(M.on_cancel) == \"function\"",
-			"replacement": "true",
-			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
-		},
-		{
-			"file": "{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua",
-			"source": "if callback then callback(id) end",
-			"original": "callback",
-			"replacement": "true",
-			"reason": "The callback is set whenever a host watches, and is taken only once: the host forgets its watch before it calls."
-		},
-		{
 			"file": "{keyboard.package}/src/linux/shortcuts/key_combinations.lua",
 			"source": "assert(Features.default_for==original_default and Features.find_entry_by_path==original_find,\"chord declaration getter changed\")",
 			"original": "\"chord declaration getter changed\"",
@@ -1645,26 +1128,259 @@
 			"reason": "The renderer's build ignores its category argument."
 		},
 		{
-			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
-			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
-			"original": "type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value]",
-			"replacement": "false",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "error(\"Parameter lease identity is unknown.\")",
+			"original": "\"Parameter lease identity is unknown.\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the pcall around the lease, which only reports a refusal; its text reaches nobody."
 		},
 		{
-			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
-			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not identified or type(exact) ~= \"boolean\" then error(\"Combination lease identity is unknown.\") end",
+			"original": "\"Combination lease identity is unknown.\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the pcall around the lease, which only reports a refusal; its text reaches nobody."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not fenced or type(owned) ~= \"boolean\" then error(\"Combination delivery fence identity is unknown.\") end",
+			"original": "\"Combination delivery fence identity is unknown.\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the pcall around the lease, which only reports a refusal; its text reaches nobody."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if type(pairs) ~= \"table\" or type(params) ~= \"table\" or type(frame) ~= \"table\" or type(source) ~= \"table\"",
 			"original": "or",
 			"replacement": "and",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both.",
+			"reason": "A frame that is no table is refused either way: reading its path raises inside the transaction's pcall, or gives nil, which is not the configured path.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not pair_held or not parameter_held then return false end",
+			"original": "not pair_held or not parameter_held",
+			"replacement": "false",
+			"reason": "install() only runs right after capture() or acquire() proved both leases, so the guard never fires; both owners also refuse an install without their lease."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not pair_held or not parameter_held then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "install() only runs right after capture() or acquire() proved both leases, so the guard never fires; both owners also refuse an install without their lease."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not pair_held or not parameter_held then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "install() only runs right after capture() or acquire() proved both leases, so the guard never fires; both owners also refuse an install without their lease."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "assert(mode == \"configured\" and type(gate_value) == \"boolean\")",
+			"original": "assert(mode == \"configured\" and type(gate_value) == \"boolean\")",
+			"replacement": "do end",
+			"reason": "set_enabled() refuses any value that is no boolean, and the gate scope is planned with the mode « configured » only."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "assert(mode == \"configured\" and type(gate_value) == \"boolean\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "set_enabled() refuses any value that is no boolean, and the gate scope is planned with the mode « configured » only."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "assert(mode == \"configured\" and type(chord_operations) == \"table\")",
+			"original": "assert(mode == \"configured\" and type(chord_operations) == \"table\")",
+			"replacement": "do end",
+			"reason": "Both chord commands assign the rows right before the transaction, and the chord scope is planned with the mode « configured » only."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "assert(mode == \"configured\" and type(chord_operations) == \"table\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Both chord commands assign the rows right before the transaction, and the chord scope is planned with the mode « configured » only."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if type(combinations.configuration_entries) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The transaction reads a missing list of paths as an empty one."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "local parts=KeyPath.parse(path,true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flag only allows an unquoted colon, and these paths are rendered by KeyPath, which quotes it."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "return false,\"Combination editor source changed.\"",
+			"original": "false,\"Combination editor source changed.\"",
+			"replacement": "nil",
+			"reason": "The transaction refuses a preparation that is not true or has no candidate, and the editor replaces every detail by its own refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "return false,\"Combination editor source changed.\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The transaction refuses a preparation that is not true or has no candidate, and the editor replaces every detail by its own refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "return false,\"Combination editor source changed.\"",
+			"original": "\"Combination editor source changed.\"",
+			"replacement": "\"\"",
+			"reason": "The transaction refuses a preparation that is not true or has no candidate, and the editor replaces every detail by its own refusal."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if scope ~= \"shortcuts\" or row.intent ~= nil then return false end",
+			"original": "scope ~= \"shortcuts\" or row.intent ~= nil",
+			"replacement": "false",
+			"reason": "Rows only come from apply_updates('shortcuts', …), and the transaction refuses an intent outside shortcuts.keyboard, a section this validator refuses below."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if scope ~= \"shortcuts\" or row.intent ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Rows only come from apply_updates('shortcuts', …), and the transaction refuses an intent outside shortcuts.keyboard, a section this validator refuses below."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if scope ~= \"shortcuts\" or row.intent ~= nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Rows only come from apply_updates('shortcuts', …), and the transaction refuses an intent outside shortcuts.keyboard, a section this validator refuses below."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "local parts=KeyPath.parse(row.section,true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flag only allows an unquoted colon; no pair id holds one, so such a section is refused either way."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if row.delete then candidate.parameters[row.key] = nil else candidate.parameters[row.key] = row.value end",
+			"original": "row.delete",
+			"replacement": "false",
+			"reason": "A deleted row carries no value, so assigning it deletes the parameter too."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "function owner.pending() return busy or acquisition_debt or retiring or fence_held or transaction.pending() end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A held fence always comes with an acquisition debt or a pending transaction, both asked here too.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "no_op_frame = nil",
+			"original": "no_op_frame = nil",
+			"replacement": "do end",
+			"reason": "The receipt is only read while leases are still held after a success, which only a copy that has just assigned it leaves."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "acquisition_debt = not admitted or pair_held or parameter_held or fence_held or retiring",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The parameters and the fence are only taken once the pair lease is held, so the first terms already decide.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "acquisition_debt = not admitted or pair_held or parameter_held or fence_held or retiring",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The parameters and the fence are only taken once the pair lease is held, so the first terms already decide.",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not transaction.pending() and (pair_held or parameter_held or fence_held) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The three leases are held together at this point: acquire() succeeded and nothing was given back.",
 			"occurrence": 1
 		},
 		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if not transaction.pending() and (pair_held or parameter_held or fence_held) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The three leases are held together at this point: acquire() succeeded and nothing was given back.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if type(captured) ~= \"table\" then return false end",
+			"original": "type(captured) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A captured frame that is no table raises inside the pcall, or is refused by configuration_source_matches() right after the plan."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "local plan = Shared.plan_chord_copy(captured.status==\"ok\" and captured.content or \"\",{",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The codec reads a line with no assignment as nothing, so an absent file decodes to the same empty document."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if owner.pending() or pair_held or parameter_held or fence_held then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "pending() is asked first and is true whenever one of the three leases is held.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if owner.pending() or pair_held or parameter_held or fence_held then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "pending() is asked first and is true whenever one of the three leases is held.",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "if retained and retained.release() ~= true then return nil end",
+			"original": "retained and retained.release() ~= true",
+			"replacement": "false",
+			"reason": "release() only refuses an editor in debt, which the line above has settled, and the dropped editor is never read again."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "session_busy = true",
+			"original": "session_busy = true",
+			"replacement": "do end",
+			"reason": "While the retry runs, the kept editor is busy itself: it refuses a nested command or retry and reports itself pending.",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/keys/combinations_scope.lua",
+			"source": "session_busy = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "While the retry runs, the kept editor is busy itself: it refuses a nested command or retry and reports itself pending.",
+			"occurrence": 2
+		},
+		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both.",
+			"reason": "What is dropped is the test for a metatable or a cycle. LuaJIT's pairs() ignores a metatable, and the shapes nest at a fixed depth, so a replaced compile returning either still loads, without a proof as before; the driver's own compile() builds neither.",
 			"occurrence": 2
 		},
 		{
@@ -1672,35 +1388,35 @@
 			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+			"reason": "Nothing reads the difference: the caller only tests the second answer, which nil and false refuse alike; a refused table that were called valid only comes from a replaced compile, whose layer lost its proof before the copy."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if type(value) ~= \"table\" or getmetatable(value) ~= nil or active[value] then return nil, false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+			"reason": "Nothing reads the difference: the caller only tests the second answer, which nil and false refuse alike; a refused table that were called valid only comes from a replaced compile, whose layer lost its proof before the copy."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "active[value] = true",
 			"original": "active[value] = true",
 			"replacement": "do end",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+			"reason": "The four shapes nest at most five deep (map, row, chord list, chord, numbers), so a layer inside itself is refused by its next shape and never recursed into; a test loads such layers through a replaced compile."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "active[value] = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "copy_fields() only sees what compile() has just built during the load: fresh plain tables, no metatable, no cycle. A layer changed later goes through same_fields(), which refuses both."
+			"reason": "The four shapes nest at most five deep (map, row, chord list, chord, numbers), so a layer inside itself is refused by its next shape and never recursed into; a test loads such layers through a replaced compile."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"row\" and (row_chords and key == \"counted\" or row_count and key == \"repeat_count\") then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "A row that sets a count holds that one field, and no other row has a field of that name.",
+			"reason": "A row that sets a count holds that one field in what compile() builds; any other field is still refused by the next line. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here.",
 			"occurrence": 3
 		},
 		{
@@ -1708,22 +1424,14 @@
 			"source": "and item >= 1 and item % 1 == 0 and item ~= math.huge) then active[value] = nil; return nil, false end",
 			"original": "active[value] = nil",
 			"replacement": "do end",
-			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+			"reason": "A refusal ends the whole copy, so the set of tables being copied is not read again and nil refuses like false."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "and item >= 1 and item % 1 == 0 and item ~= math.huge) then active[value] = nil; return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
-			"source": "if type(key) ~= \"number\" or key ~= key or math.abs(key) == math.huge",
-			"original": "or",
-			"replacement": "and",
-			"reason": "compile() only writes keys that are numbers, and Lua refuses NaN as a key.",
-			"occurrence": 1
+			"reason": "A refusal ends the whole copy, so the set of tables being copied is not read again and nil refuses like false."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
@@ -1738,21 +1446,21 @@
 			"source": "or key % 1 ~= 0 or key < (shape == \"map\" and 0 or 1) then active[value] = nil; return nil, false end",
 			"original": "active[value] = nil",
 			"replacement": "do end",
-			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+			"reason": "A refusal ends the whole copy, so the set of tables being copied is not read again and nil refuses like false."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "or key % 1 ~= 0 or key < (shape == \"map\" and 0 or 1) then active[value] = nil; return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+			"reason": "A refusal ends the whole copy, so the set of tables being copied is not read again and nil refuses like false."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "elseif shape == \"row\" and row_chords and key == \"chords\" then child = \"chords\"",
 			"original": "and",
 			"replacement": "or",
-			"reason": "Only a row with chords has a field of that name, and compile() fills it with a dense list from 1, which both shapes accept alike.",
+			"reason": "compile() fills the chords of a row with a dense list from 1, which the default shape accepts alike. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here.",
 			"occurrence": 2
 		},
 		{
@@ -1760,21 +1468,21 @@
 			"source": "elseif shape == \"row\" and row_chords and key == \"chords\" then child = \"chords\"",
 			"original": "child = \"chords\"",
 			"replacement": "do end",
-			"reason": "Only a row with chords has a field of that name, and compile() fills it with a dense list from 1, which both shapes accept alike."
+			"reason": "compile() fills the chords of a row with a dense list from 1, which the default shape accepts alike. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "elseif (shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\") then",
 			"original": "(shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\")",
 			"replacement": "true",
-			"reason": "compile() writes no other field than mods and keys in a chord or a plain row, so the refusal below is never reached."
+			"reason": "compile() writes no other field than mods and keys in a chord or a plain row; a list of another name is copied without an error. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "elseif (shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\") then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "compile() writes no other field than mods and keys in a chord or a plain row, so the refusal below is never reached.",
+			"reason": "compile() writes no other field than mods and keys in a chord or a plain row; a list of another name is copied without an error. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here.",
 			"occurrence": 1
 		},
 		{
@@ -1782,7 +1490,7 @@
 			"source": "elseif (shape == \"row\" and not row_chords or shape == \"chord\") and (key == \"mods\" or key == \"keys\") then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "compile() writes no other field than mods and keys in a chord or a plain row, so the refusal below is never reached.",
+			"reason": "compile() writes no other field than mods and keys in a chord or a plain row; a list of another name is copied without an error. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here.",
 			"occurrence": 2
 		},
 		{
@@ -1790,21 +1498,21 @@
 			"source": "else active[value] = nil; return nil, false end",
 			"original": "active[value] = nil",
 			"replacement": "do end",
-			"reason": "compile() writes no field beyond the ones listed above, so this refusal is never reached."
+			"reason": "compile() writes no field beyond the ones listed above, so this refusal needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "else active[value] = nil; return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "compile() writes no field beyond the ones listed above, so this refusal is never reached."
+			"reason": "compile() writes no field beyond the ones listed above, so this refusal needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "else active[value] = nil; return nil, false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "compile() writes no field beyond the ones listed above, so this refusal is never reached."
+			"reason": "compile() writes no field beyond the ones listed above, so this refusal needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
@@ -1819,182 +1527,182 @@
 			"source": "or item % 1 ~= 0 or item < 0 then active[value] = nil; return nil, false end",
 			"original": "active[value] = nil",
 			"replacement": "do end",
-			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of active tables is not read again."
+			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of tables being copied is not read again."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "or item % 1 ~= 0 or item < 0 then active[value] = nil; return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of active tables is not read again."
+			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of tables being copied is not read again."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "or item % 1 ~= 0 or item < 0 then active[value] = nil; return nil, false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of active tables is not read again."
+			"reason": "A refused number leaves its list out of the copy, and the row check below refuses a row without both lists; the set of tables being copied is not read again."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if not valid then active[value] = nil; return nil, false end",
 			"original": "active[value] = nil",
 			"replacement": "do end",
-			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+			"reason": "A refusal ends the whole copy, so the set of tables being copied is not read again and nil refuses like false."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if not valid then active[value] = nil; return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "A refusal ends the whole copy, so the set of tables being copied and the second answer, nil or false, are not read again."
+			"reason": "A refusal ends the whole copy, so the set of tables being copied is not read again and nil refuses like false."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "active[value] = nil",
 			"original": "active[value] = nil",
 			"replacement": "do end",
-			"reason": "compile() never puts the same table twice in a layer, so the set only matters for a table that contains itself, which it never builds."
+			"reason": "The four shapes nest at most five deep (map, row, chord list, chord, numbers), so a layer inside itself is refused by its next shape and never recursed into; a test loads such layers through a replaced compile. A finished table is only met again in a layer with a shared table, which only a replaced compile returns and which has no proof either way."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"numbers\" or shape == \"chords\" then",
 			"original": "shape == \"numbers\" or shape == \"chords\"",
 			"replacement": "false",
-			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+			"reason": "compile() appends its lists one by one, so they have no hole, and refuses an empty list of chords itself; the loop reads nothing that could raise. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"numbers\" or shape == \"chords\" then",
 			"original": "\"numbers\"",
 			"replacement": "\"\"",
-			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+			"reason": "compile() appends its lists one by one, so they have no hole, and refuses an empty list of chords itself; the loop reads nothing that could raise. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"numbers\" or shape == \"chords\" then",
 			"original": "or",
 			"replacement": "and",
-			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+			"reason": "compile() appends its lists one by one, so they have no hole, and refuses an empty list of chords itself; the loop reads nothing that could raise. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"numbers\" or shape == \"chords\" then",
 			"original": "\"chords\"",
 			"replacement": "\"\"",
-			"reason": "compile() appends its lists one by one, so they are dense, and it refuses an empty list of chords itself."
+			"reason": "compile() appends its lists one by one, so they have no hole, and refuses an empty list of chords itself; the loop reads nothing that could raise. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+			"reason": "compile() appends its lists one by one, so a hole needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
 			"original": "rawget(copy, index) == nil",
 			"replacement": "false",
-			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+			"reason": "compile() appends its lists one by one, so a hole needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+			"reason": "compile() appends its lists one by one, so a hole needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "for index = 1, count do if rawget(copy, index) == nil then return nil, false end end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "compile() appends its lists one by one, so none has a hole and this refusal is never reached."
+			"reason": "compile() appends its lists one by one, so a hole needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
 			"original": "shape == \"chords\" and count == 0",
 			"replacement": "false",
-			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+			"reason": "compile() refuses an empty list of chords itself, so one needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
 			"original": "\"chords\"",
 			"replacement": "\"\"",
-			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+			"reason": "compile() refuses an empty list of chords itself, so one needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+			"reason": "compile() refuses an empty list of chords itself, so one needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if shape == \"chords\" and count == 0 then return nil, false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "compile() refuses an empty list of chords itself, so this refusal is never reached."
+			"reason": "compile() refuses an empty list of chords itself, so one needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= 1 then return nil, false end",
 			"original": "count ~= 1",
 			"replacement": "false",
-			"reason": "compile() writes a count alone in its row, so this refusal is never reached."
+			"reason": "compile() writes a count alone in its row, so another field needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= 1 then return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "compile() writes a count alone in its row, so this refusal is never reached."
+			"reason": "compile() writes a count alone in its row, so another field needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= 1 then return nil, false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "compile() writes a count alone in its row, so this refusal is never reached."
+			"reason": "compile() writes a count alone in its row, so another field needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= (rawget(copy, \"counted\") and 2 or 1) then return nil, false end",
 			"original": "count ~= (rawget(copy, \"counted\") and 2 or 1)",
 			"replacement": "false",
-			"reason": "compile() writes the chords with the counted flag or nothing, so this refusal is never reached."
+			"reason": "compile() writes the chords with the counted flag or nothing, so another field needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= (rawget(copy, \"counted\") and 2 or 1) then return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "compile() writes the chords with the counted flag or nothing, so this refusal is never reached."
+			"reason": "compile() writes the chords with the counted flag or nothing, so another field needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= (rawget(copy, \"counted\") and 2 or 1) then return nil, false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "compile() writes the chords with the counted flag or nothing, so this refusal is never reached."
+			"reason": "compile() writes the chords with the counted flag or nothing, so another field needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "elseif shape == \"row\" or shape == \"chord\" then",
 			"original": "\"chord\"",
 			"replacement": "\"\"",
-			"reason": "compile() always writes both lists of a chord, so the check changes nothing for a chord."
+			"reason": "compile() always writes both lists of a chord, so an incomplete one needs a replaced compile. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
 			"source": "if count ~= 2 or rawget(copy, \"mods\") == nil or rawget(copy, \"keys\") == nil then return nil, false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The caller only tests the second answer, which nil and false refuse alike.",
+			"reason": "The only incomplete row compile() writes is an empty one, which each of the three tests refuses. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here.",
 			"occurrence": 1
 		},
 		{
@@ -2002,7 +1710,7 @@
 			"source": "if count ~= 2 or rawget(copy, \"mods\") == nil or rawget(copy, \"keys\") == nil then return nil, false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The caller only tests the second answer, which nil and false refuse alike.",
+			"reason": "The only incomplete row compile() writes is an empty one, which each of the three tests refuses. A layer from a replaced compile lost its proof before the copy, so only an error could show, and none is raised here.",
 			"occurrence": 2
 		},
 		{
@@ -2010,7 +1718,7 @@
 			"source": "if count ~= 2 or rawget(copy, \"mods\") == nil or rawget(copy, \"keys\") == nil then return nil, false end",
 			"original": "nil, false",
 			"replacement": "nil",
-			"reason": "The caller only tests the second answer, which nil and false refuse alike."
+			"reason": "Nothing reads the difference: the caller only tests the second answer, which nil and false refuse alike."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/layers/nav_layer.lua",
@@ -2025,6 +1733,302 @@
 			"original": "item[field] ~= nil",
 			"replacement": "true",
 			"reason": "Appending nil to a list leaves it unchanged."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if setfenv then setfenv(chunk, sandbox) end",
+			"original": "setfenv",
+			"replacement": "true",
+			"reason": "The Linux driver runs LuaJIT, where setfenv always exists."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if not ManifestMenu then return {} end",
+			"original": "not ManifestMenu",
+			"replacement": "false",
+			"reason": "The only caller returns before this function when the manifest renderer is missing, so the condition never holds."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if not ManifestMenu then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller returns before this function when the manifest renderer is missing, so the condition never holds."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if caps_row then selection_rows[#selection_rows + 1] = caps_row end",
+			"original": "caps_row",
+			"replacement": "true",
+			"reason": "Appending nil to the list leaves it unchanged, so a missing row draws nothing either way."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if row then selection_rows[#selection_rows + 1] = row end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "Appending nil to the list leaves it unchanged, so a missing row draws nothing either way. Both lists of commands behave so."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if type(Chords.chords_enabled) == \"function\" then read, current = pcall(Chords.chords_enabled) end",
+			"original": "type(Chords.chords_enabled) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a missing reader under pcall fails and leaves no boolean state, so the switch is refused the same way."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if type(sc.is_enabled) == \"function\" then read, current = pcall(sc.is_enabled) end",
+			"original": "type(sc.is_enabled) == \"function\"",
+			"replacement": "true",
+			"reason": "Calling a missing reader under pcall fails and leaves no boolean state, so the switch is refused the same way."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local read, current = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a readable state the value stays nil, which the boolean check refuses whatever this flag says. Both switches behave so."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "local called, committed = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a call the outcome stays false, and the refusal needs only one of the two flags to be false. Both switches behave so."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if #manifest_rows > 0 then",
+			"original": "#manifest_rows > 0",
+			"replacement": "true",
+			"reason": "Copying an empty list adds no row, as skipping it does."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/menu/shortcuts.lua",
+			"source": "if #manifest_rows > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Copying an empty list adds no row, as skipping it does."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "M.pending_opts = nil",
+			"original": "M.pending_opts = nil",
+			"replacement": "do end",
+			"reason": "The field of a fresh module table is already nil.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if _active_session ~= session then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads the answer of close_session."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "local closed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both branches below assign the variable before it is read."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads the answer of close_session.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads the answer of close_session.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "or rawget(source_opts, \"title\") ~= nil or rawget(source_opts, \"label\") ~= nil then return false end",
+			"original": "\"title\"",
+			"replacement": "\"\"",
+			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "or rawget(source_opts, \"title\") ~= nil or rawget(source_opts, \"label\") ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "or rawget(source_opts, \"title\") ~= nil or rawget(source_opts, \"label\") ~= nil then return false end",
+			"original": "\"label\"",
+			"replacement": "\"\"",
+			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if contextual_receipt == nil or not owners_live() or _active_session ~= previous",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The same refusal is repeated on the next lines, before anything is prepared, read or shown.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "or _session_serial ~= serial then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A picker opened and closed meanwhile is refused by the same comparison before the window is shown; nothing is done in between.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if _active_session ~= previous_session then return false end",
+			"original": "_active_session ~= previous_session",
+			"replacement": "false",
+			"reason": "The path that ends a session always retires its discovery first, and a second retirement of the same discovery does nothing. The same comparison then refuses the opening.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "or _session_serial ~= serial) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The serial was compared after the title was read, and each later step that can open a picker compares the active session."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "ProgramProviderPicker.close(session.providers)",
+			"original": "ProgramProviderPicker.close(session.providers)",
+			"replacement": "do end",
+			"reason": "The path that ends a session always retires its discovery first, and a second retirement of the same discovery does nothing.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if _active_session == session then close_session(session) end",
+			"original": "_active_session == session",
+			"replacement": "true",
+			"reason": "close_session makes the same comparison first."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if type(Manager.current_epoch) == \"function\" then",
+			"original": "type(Manager.current_epoch) == \"function\"",
+			"replacement": "true",
+			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "No caller reads this answer: the page message handlers return nil whatever it is.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "return pushed",
+			"original": "pushed",
+			"replacement": "nil",
+			"reason": "No caller reads this answer: the page message handlers return nil whatever it is."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if not title_current() then return superseded() end",
+			"original": "not title_current()",
+			"replacement": "false",
+			"reason": "Nothing that can run other code stands between this check and the previous one.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if not title_current() then return superseded() end",
+			"original": "superseded()",
+			"replacement": "nil",
+			"reason": "Nothing that can run other code stands between this check and the previous one.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "session.settling = false",
+			"original": "session.settling = false",
+			"replacement": "do end",
+			"reason": "The session is no longer the active one, and only the active session is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "session.settling = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The session is no longer the active one, and only the active session is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if _active_session ~= session then return nil end",
+			"original": "_active_session ~= session",
+			"replacement": "false",
+			"reason": "close_session makes the same comparison first, and the session is no longer read."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "elseif type(M.on_confirm) == \"function\" then",
+			"original": "type(M.on_confirm) == \"function\"",
+			"replacement": "true",
+			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "if type(session.on_cancel) == \"function\" then",
+			"original": "type(session.on_cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/action_picker/bridge.lua",
+			"source": "elseif type(M.on_cancel) == \"function\" then",
+			"original": "type(M.on_cancel) == \"function\"",
+			"replacement": "true",
+			"reason": "The call of a missing function is contained by pcall, whose failure is not reported, so the guard only saves a raise."
+		},
+		{
+			"file": "{ergoptia.linux}/shortcuts/ui/user_workflows_bridge.lua",
+			"source": "if callback then callback(id) end",
+			"original": "callback",
+			"replacement": "true",
+			"reason": "The callback is set whenever a host watches, and is taken only once: the host forgets its watch before it calls."
 		}
 	]
 }

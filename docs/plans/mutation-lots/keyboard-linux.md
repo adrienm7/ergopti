@@ -4,28 +4,25 @@
 
 ## State of the lot
 
-Branch `mutation/keyboard-linux-tests`, 27 December, 00:40 (Paris). The tests are in new files listed in
+Branch `mutation/keyboard-linux-tests`, 27 December, 01:12 (Paris). The tests are in new files listed in
 `apps/ergoptia/src/linux/tests/manifests/keyboard.lua`. The numbers below come from quick loops that ran each mutant
 against the new tests only; **the official run of `tools/mutation/run.cjs` has confirmed only the two files marked
 « official »**.
 
-| File                                               | Killed / mutants | Left                                                         |
-| -------------------------------------------------- | ---------------: | ------------------------------------------------------------ |
-| `combination_engine.lua`                           |      1602 / 1657 | the 55 listed as equivalents                                 |
-| `combinations_scope.lua`                           |        837 / 871 | the 34 listed as equivalents                                 |
-| `ui/menu/shortcuts.lua`                            |      1030 / 1046 | the 16 listed as equivalents                                 |
-| `ui/action_picker/bridge.lua`                      |        544 / 572 | the 28 listed as equivalents                                 |
-| `user_action_editor.lua` (official)                |        155 / 155 | nothing                                                      |
-| `user_workflows_bridge.lua` (official)             |        154 / 155 | the one listed as equivalent, on the source with every fix   |
-| `keyboard_map`, `sequences_editor`, `typed_layout` |        132 / 132 | nothing                                                      |
-| `nav_layer.lua`                                    |        528 / 581 | some of the 53 proposed equivalents are reachable: see below |
-| `menu_key_combinations.lua`                        |        436 / 444 | 3 have a new test, 5 are listed as equivalents               |
-| `key_combinations.lua`                             |        under way | about 60 alive of 1,060 judged, before the last tests        |
-| `caps_word_auto_off.lua`                           |        under way | tests committed, being measured                              |
-| the six other files of the lot                     |                  | done before this lot                                         |
-
-`nav_layer.lua`: `M.load` calls `copy_fields` on whatever `M.compile` returns, and a caller may replace `M.compile`. A layer
-that contains itself then reaches the guards the list calls unreachable: test those through a replaced compile.
+| File                                               | Killed / mutants | Left                                                       |
+| -------------------------------------------------- | ---------------: | ---------------------------------------------------------- |
+| `combination_engine.lua`                           |      1602 / 1657 | the 55 listed as equivalents                               |
+| `combinations_scope.lua`                           |        837 / 871 | the 34 listed as equivalents                               |
+| `ui/menu/shortcuts.lua`                            |      1030 / 1046 | the 16 listed as equivalents                               |
+| `ui/action_picker/bridge.lua`                      |        544 / 572 | the 28 listed as equivalents                               |
+| `user_action_editor.lua` (official)                |        155 / 155 | nothing                                                    |
+| `user_workflows_bridge.lua` (official)             |        154 / 155 | the one listed as equivalent, on the source with every fix |
+| `keyboard_map`, `sequences_editor`, `typed_layout` |        132 / 132 | nothing                                                    |
+| `nav_layer.lua`                                    |        531 / 581 | the 50 listed as equivalents                               |
+| `menu_key_combinations.lua`                        |        439 / 444 | the 5 listed as equivalents                                |
+| `key_combinations.lua`                             |      1123 / 1169 | the 46 listed as equivalents                               |
+| `caps_word_auto_off.lua`                           |        under way | tests committed, being measured                            |
+| the six other files of the lot                     |                  | done before this lot                                       |
 
 To resume: `npm ci`, then
 `node tools/mutation/run.cjs tools/mutation/modules/keyboard-linux.mutation.json --file=<path>` file by file, and at the
@@ -43,10 +40,13 @@ Bugs fixed, each in its own commit with a test seen red first:
 - Workflow window: closing it kept the binding that waited for « New workflow… » and let the test run go on; the image
   dialog had the title of an import.
 
-Bug under way, given to this lot by the coordinator: on Linux and macOS the workflow editor refuses to save, test, approve
-and export (`bad_type /workflows`), because the page's message reaches Lua as a table whose arrays lost their mark. The page
-must post JSON text, read with `Json.decode_lossless`. To prove before it is done: the whole macOS suite, the Playwright
-test of the page, the Windows host under Wine, and files already saved.
+- Workflow editor, Linux and macOS: saving, testing, approving and exporting were always refused (`bad_type /workflows`), as
+  the page's message reached Lua as a table whose arrays had lost their mark. The page posts JSON text, read losslessly.
+  Checked: the Linux conversion, the whole macOS suite (stubs, no real Mac), the page in Chromium, Windows under Wine.
+
+Seen in files of other lots, reported to the coordinator: on Windows, closing the workflow window keeps the binding that
+waited for a new workflow. Read only, not run: a macOS pair bound to an AI action may be taken while the AI is off; on
+Windows a letter may be lost when the driver is suspended while a pair waits.
 
 ## Work to do
 
