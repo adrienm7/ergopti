@@ -68,6 +68,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `actions-macos-shortcuts` pushed `1891710583`: 91.41 %, 793 mutants still without test or proved reason: sent back to finish.
 - `actions-workflows-windows` pushed `2737e24997`: 94.6 to 100 % by file, `system_actions` and `program_*` being measured.
 - « Purger »: Windows feature on GitHub (`metrics-windows-end` `324122e6c5`, with the list of trials for a real Windows); macOS push being redone; macOS measure running, Windows measure waits for the repair of `ahk-runner.cjs`.
+- Add `fd0d7bcb06` (`mutation/rename-drill-lists`, one test file) to the first batch: the « Rename drill » workflow is red on dev without it.
 
 ## Branches
 
