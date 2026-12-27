@@ -2341,13 +2341,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "global _WS_LoadFailed := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "until the initialization, which sets it again, the target path is empty and every save is refused for that before this is read"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "_WS_StateEpoch += 1",
 			"original": "1",
 			"replacement": "2",
