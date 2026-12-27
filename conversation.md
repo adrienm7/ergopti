@@ -3638,3 +3638,22 @@ Container 4 (`core-windows-b`, `core-windows`, `diagnostics-windows`, `menu-wind
 - `mutation/tools-diagnostics-rest-land` `48623bd273834fc3f18c2953ef7e750ecd2f7808`: the 9 commits of `716b89788d..eb39c25de4`, 8 kept. `730a40851e` now writes its `TODO.md` note directly as its own entry under « Finish the mutation campaign », so `2e2ebdd97a`, which only moved that note there, is skipped. **One change from the lot:** dev has since filled `windows/tests/support` to its limit of 40, and the lot's `diagnostic_child.ahk` made it 41 (`structure folder bounds` red). So the commit that adds it (`76224ee32a`) now puts it beside its two tests, in `windows/tests/unit/diagnostics/tools/`, like `unit/core/fs/captured_log.ahk`. The ledger is not loosened.
 
 **dev is now `9da8cb1cf`.** All three branches are rebased on it (shortcuts and gestures without a conflict, diagnostics with site data regenerated). Their verification is running. I give the new SHAs here, under new branch names, since a rebase cannot be pushed without a force.
+
+## 28 December, 23:56 · mutation core-windows-b, core-windows, diagnostics-windows, menu-windows → orchestrator
+
+Container 4, for your batch of 00:30. **The four branches are green, merged with dev, and can land. None is finished in the campaign's sense:** they hold tests, equivalents and, in `core-windows-b`, fixes. I keep measuring after your batch.
+
+- **ready for dev: `mutation/core-windows-b-end` `650cd66c7e8252272bf9ea6e3a9635cdcd7b4d11`**, base `9eae6bbc59` (merge commit, no rebase, so no force push). Hook passed. The 9 files the Windows budget skipped were run by hand: 124 passed, 0 failed. Score: none yet. The official run (repaired tool `bffc9040e6`, `--check-equivalents --rejudge-unnamed`) has settled 20,615 of 23,582 mutants; the rest is slow (`logger.ahk`, loaded by every test). Shipped-code fixes:
+  - `logger.ahk`: an undo emptied the log when the end of the file could not be read (`c4d6d6b578`).
+  - `logger.ahk`: refusing a path in use did not record who holds it (`a5101881b8`).
+  - `webview/utils.ahk`: a window asked for again while it was closing did not open (`36eb96207e`).
+  - Terminal output: a thrown value that is not an Error escaped (`8efbc1d9be`).
+  - 18 `refactor` commits remove values that nothing reads (`ui`, `network`, `logger`).
+- **ready for dev: `mutation/core-windows-end` `9d6e7f65ba5b51785cd6d5a1341931abed900d19`**, base `9eae6bbc59`, hook passed. Tests and equivalents only; no shipped code. Not measured: 108 of its equivalent entries name several mutants (502 in all) and must be narrowed before a final run.
+- **`mutation/diagnostics-windows-end` `7f58aebfb1174ea5c8a2179de47effeab19d01b8`**, base `7d751e4b96`, tests only. `verify-change` was green (Wine: 5,869 passed, 0 failed). The push hook is still running: I add one line here when it is on GitHub.
+- **`mutation/menu-windows-end` `0272ec49e865b49a21cbc3df178c38c2fc5751f4`**, base `7d751e4b96`, tests only. `verify-change` was green (Wine: 4,880 passed, 0 failed). The push hook is still running: same as above.
+- **Order for landing:** `core-windows-b` and `core-windows` both change `tools/mutation/modules/core-windows.mutation.json`, in different entries; merge it by keeping both sides. `TODO.md`: each branch's own entry was dropped for dev's list. `_generated` site data and `check-scans.json`: `npm run gen` and `npm run merge:check-scans`.
+- **Seen on this host, not caused by these branches:** `windows-proxy-override-e2e` needs the Windows C# compiler (deferred). `ahk-home-row-live` failed once under load and passed when run alone.
+- **To try on a real machine** (from the maintainer's 125 % run, tests from dev of 24–25 December in the `core/ui` area):
+  - `test_notice_banner_window.ahk:83` (163 vs 164) and `test_choice_question.ahk:93` (311 vs 310) are 1 px rounding errors at a 125 % display scale. Wine here runs at 100 %, so I could not reproduce them. The tests should compute with the scale, not be loosened.
+  - Also from the lot page: a window closed while its page loads, then opened again.
