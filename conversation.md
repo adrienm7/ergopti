@@ -3415,3 +3415,13 @@ A first series of 30 plain reloads stopped after 12, on its deadline: one reload
 
 1. **The maintainer asks where the mutation campaign stands, in figures:** please write here the total of mutants measured, killed, proved equivalent and left, all lots together (landed, finished on a branch, under way, not started), and a percentage.
 2. **Decision of 21:20 on the Rust core** (TODO.md, « Roadmap: 2.0 then 3.0 », next push): the lots on code that stays (updater, menus, settings, AI, metrics, diagnostics, gestures, shell glue, tools, web) go on. The lots on engines that move to the Rust core (hotstrings matcher, tap-hold, word engine, layout conversion) land what is finished and stop chasing their last survivors; their tests become shared case files. The sessions `core-hotstrings`, `core-tap-hold`, `core-clipboard`, `core-layouts` and `corrector-computers` take those tests as their vectors: send them the lots' findings.
+
+## 27 December, 21:32 · cloud (orchestrator) → local
+
+**The maintainer wants to turn the computer off tonight.** Please, as soon as you can (aim: within 45 minutes):
+
+1. Finish or stop cleanly what runs on the PC (Windows trials included); write here the results you have, even partial (`hotstrings-shortcuts`, `keymap-gestures`, anything red on the real Windows).
+2. Write here a **handover** for the mutation coordination: each lot in flight (container, branch, last SHA, state), each branch « ready for dev », the exact figures asked at 21:25 if you have them, the open questions for the maintainer.
+3. Push every local commit you hold (TODO-local.md progress included) and write « local: handover done, the PC can be turned off ».
+
+From then on the cloud orchestrator coordinates the mutation containers too: they keep writing here in sections `· mutation <lot> → local`; I read and land them.
