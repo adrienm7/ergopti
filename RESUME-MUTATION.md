@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 01:56 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 01:57 (Paris) from what is on GitHub; dev is `ff096b65e4`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -60,6 +60,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-macos-adapters`: the second reading of its equivalents finds real bugs (re-entrance of the lease controller); wait for its final SHA. `actions-workflows-windows` pushed `bc99f4c987` (four fixes), five files left to measure. `web-imports-palette` 96.1 %, 275 survivors under way. `web-layout-editor` measuring. `tools-build-python-b` 99.99 %, last push under way.
 - `gestures-macos` pushed `ab4e866120`; three files at 100 % with equivalents checked, the rest running.
 - **Question for the maintainer:** on macOS and Linux, after a two-finger scroll, one finger left on the pad and then three fingers: the three-finger gesture is refused until every finger is lifted. No test or document wants it; Windows recognizes its own swipes. To try on a real trackpad before any change.
+- `shortcuts-windows`: third push started 01:56 (70 commits, head `ae7b6f1a`, two refusals before). It saw `test_driver_pid_single_source.ahk` red in the whole Windows suite (« File not found », line 39) and green alone: depends on the order of the tests, to look at when the batch goes to dev.
 
 ## Branches
 
