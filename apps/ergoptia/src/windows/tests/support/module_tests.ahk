@@ -585,25 +585,37 @@ IsModuleTest(Name) {
 		Names["unit/ai/vision/test_binding_and_configuration.ahk"] := true
 		Names["unit/ai/vision/test_request_bodies.ahk"] := true
 		Names["unit/apps/test_app_picker_gaps.ahk"] := true
+		Names["unit/apps/test_app_picker_order.ahk"] := true
+		Names["unit/apps/test_app_picker_receipts.ahk"] := true
 		Names["unit/apps/test_app_picker_rows.ahk"] := true
+		Names["unit/apps/test_app_picker_window.ahk"] := true
 		Names["unit/apps/test_apps_menu_gaps.ahk"] := true
 		Names["unit/apps/test_apps_native_gaps.ahk"] := true
 		Names["unit/apps/test_apps_reports_gaps.ahk"] := true
 		Names["unit/apps/test_bundled_apps.ahk"] := true
 		Names["unit/apps/test_bundled_apps_launch.ahk"] := true
 		Names["unit/apps/test_bundled_apps_ports.ahk"] := true
+		Names["unit/apps/test_bundled_apps_start.ahk"] := true
+		Names["unit/apps/test_bundled_apps_windows.ahk"] := true
+		Names["unit/apps/test_cloner_core_answers.ahk"] := true
 		Names["unit/apps/test_cloner_core_gaps.ahk"] := true
 		Names["unit/apps/test_cloner_flow_gaps.ahk"] := true
 		Names["unit/apps/test_encryptor_empty_file.ahk"] := true
 		Names["unit/apps/test_encryptor_gaps.ahk"] := true
+		Names["unit/apps/test_encryptor_secrets.ahk"] := true
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
+		Names["unit/apps/test_encryptor_stage.ahk"] := true
 		Names["unit/apps/test_launcher_native_targets.ahk"] := true
 		Names["unit/dictionary/test_dictionary.ahk"] := true
 		Names["unit/dictionary/test_dictionary_answer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_decision_gaps.ahk"] := true
+		Names["unit/dictionary/test_dictionary_edges.ahk"] := true
+		Names["unit/dictionary/test_dictionary_file_words.ahk"] := true
 		Names["unit/dictionary/test_dictionary_gate_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
+		Names["unit/dictionary/test_dictionary_layer_accept.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
+		Names["unit/dictionary/test_dictionary_layer_log.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
@@ -2243,25 +2255,37 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_binding_and_configuration.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/vision/test_request_bodies.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_gaps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_order.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_receipts.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_rows.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_window.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_menu_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_native_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_reports_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_launch.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_ports.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_start.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_windows.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_cloner_core_answers.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_cloner_core_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_cloner_flow_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_empty_file.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_gaps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_secrets.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_stage.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_launcher_native_targets.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_answer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_decision_gaps.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_edges.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_file_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_gate_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_accept.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_log.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
