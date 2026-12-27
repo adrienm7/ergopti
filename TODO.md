@@ -305,6 +305,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### macOS
 
+- **A resume inside the pause of one action owner, not reproduced (2026-12-27).** `rollback_resume` (`actions.lua` of
+  `packages/features/actions/src/macos/engine`) could leave paused an owner whose own `pause` ran a whole resume, then
+  closed. No owner does: a resume was forced at each call made inside the `pause` of the seven real ones, and each stays
+  open once it has set its pause flag. Before that flag they only look up their scope, which calls nobody back. Only a
+  double that closes last shows it, so no code changed. An owner that sets its flag after a native call would bring it.
+
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
       transformers below 5.23, which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open
       flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check
@@ -351,6 +357,11 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       completed ». The elevated script (`_GestureRestartBuildPsScript`, lines 1262-1307 of
       `packages/features/gestures/src/windows/engine/config.ahk`) is tested only against stand-in PnP cmdlets
       (`test_restart_worker_script.ahk`), and its elevation (`GestureRestartRunElevated`) against a stand-in `Run`.
+- [ ] **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
+      put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
+      nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
+      (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
+      down, the release must check the button and keep its owner, as it does when `Click` raises.
 - **What is left of the keys around a reload (2026-12-23, hosted Windows).** The first key of a prepared reload is
   served within 0.2 to 0.3 s, 0.63 s at worst (143 compiled reloads, one press that gave two characters). The first
   ordinary reload takes 1.2 to 2.9 s, against 3.6 to 9.3 s while the suspend watchdog still paused a driver that was
