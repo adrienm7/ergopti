@@ -8,6 +8,12 @@
 
 return {
 	"tests.unit.updater.engine.check.test_appimage_queued_swap",
+	"tests.unit.updater.engine.check.test_manager_b_ports",
+	"tests.unit.updater.engine.check.test_manager_b_publish",
+	"tests.unit.updater.engine.install.test_tar_feeder_ownership",
+	"tests.unit.updater.engine.install.test_tar_feeder_failures",
+	"tests.unit.updater.engine.install.test_tar_feeder_stream",
+	"tests.unit.updater.engine.install.test_tar_feeder_admission",
 	"tests.unit.updater.engine.check.test_manager_a_schedule",
 	"tests.unit.updater.engine.install.test_config_backup_edges",
 	"tests.unit.updater.engine.install.test_restarter_commands",

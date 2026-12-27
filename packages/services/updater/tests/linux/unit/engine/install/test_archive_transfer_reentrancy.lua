@@ -141,6 +141,9 @@ helpers.describe("archive transfer reentrant ports", function()
 		helpers.assert_eq({ h.operation:is_settled(), h.children.archive.cancels }, { true, 1 })
 	end)
 
+end)
+
+helpers.describe("archive transfer reentrant cleanup retry", function()
 	helpers.it("(transfer-retry) refuses to retry while a request is being made", function()
 		local retries, accepted = 0, nil
 		local h

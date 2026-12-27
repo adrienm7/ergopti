@@ -88,7 +88,9 @@ helpers.describe("macOS configuration backup and restore (mac-backup-restore)", 
 			helpers.assert_eq(manifests(world), 0)
 		end)
 	end)
+end)
 
+helpers.describe("macOS configuration restore failures (mac-backup-restore-failures)", function()
 	helpers.it("restores nothing when the current configuration cannot be saved first", function()
 		backed_up_then_changed(function(owner, record, world)
 			world.fail.read = function(path) if path == CONFIG then return "denied" end end
