@@ -148,6 +148,42 @@
 			"kind": "phone"
 		},
 		{
+			"text": "4821",
+			"kind": "code"
+		},
+		{
+			"text": "12345678",
+			"kind": "code"
+		},
+		{
+			"text": "482-913",
+			"kind": "code"
+		},
+		{
+			"text": "  482913\n",
+			"kind": "code"
+		},
+		{
+			"text": "482",
+			"kind": "text"
+		},
+		{
+			"text": "482  913",
+			"kind": "text"
+		},
+		{
+			"text": "code 4821",
+			"kind": "code"
+		},
+		{
+			"text": "48a21",
+			"kind": "text"
+		},
+		{
+			"text": "4821 5",
+			"kind": "text"
+		},
+		{
 			"text": "Bonjour",
 			"kind": "text"
 		},
