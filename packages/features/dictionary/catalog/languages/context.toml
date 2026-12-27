@@ -110,6 +110,8 @@ accent_usual = 45
 # A shorter word waits for the next one, and both its neighbors judge it
 # (« ca va », « il va a Paris »).
 accent_before_margin = { quiet = 18, normal = 10, eager = 7 }
+# The same before the next word is known: the words before must tell much more.
+accent_brief_alone_margin = { quiet = 32, normal = 25, eager = 18 }
 # When they are a word of another language, the accented word only has to be as
 # likely in the text; when that language is off, less likely by this at most
 # (« cafe » is « café », « the » is not « thé »).
@@ -393,6 +395,8 @@ triples = { min_context = 18, min_count = 6 }
 vocabulary = { refuse_bare = true }
 chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
 ligature = false
+# In Portuguese it made more wrong words than it repaired: never before the next word.
+accent_brief_alone_margin = { quiet = 999, normal = 999, eager = 999 }
 elisions = []
 shortened = ["sr", "sra", "dra", "srta", "p. ex", "p.ex", "av", "núm", "pág", "aprox", "ltda"]
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
