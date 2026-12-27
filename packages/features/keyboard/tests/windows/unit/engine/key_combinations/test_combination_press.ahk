@@ -149,6 +149,8 @@ _KCPR_NewPressBody() {
 	AssertEqual(0, KeyCombinationOwns("tab", (Id) => Id == "caps_lock"), "the next press, combinations off, is the key's own")
 	AssertEqual("0 0 0", _KeyCombinationTaken.Count . " " . _KeyCombinationHandled.Count . " "
 		. _KeyCombinationPressAssignments.Count, "and nothing is left of the last one")
+	CategoryEnabled.Delete("KeyCombinations")
+	AssertEqual(1, KeyCombinationsAreOn(), "a switch the configuration does not name is on")
 	for Value in [0, unset] {
 		CategoryEnabled := Value ?? unset
 		AssertEqual(0, KeyCombinationsAreOn(), "without its switches read, the combinations are off")
@@ -231,4 +233,15 @@ _KCPR_BlockedActionRunsNothing() {
 		"nor do its repeats")
 	AssertEqual("'' |", _KCPR_Fire("copy", "", , () => KeyCombinationFire("space")), "a key no pair took fires nothing")
 }
+; A pair whose only slot is an AI action, while the AI is off.
+_KCPR_UnarmedPair() {
+	KCX_World(_KCPR_UnarmedPairBody)
+}
+_KCPR_UnarmedPairBody() {
+	Owns := (Hold, Off) => (KCX_Assign(Map("caps_lock_then_tab", "copy"), Hold == "" ? Map() : Map("caps_lock_then_tab", Hold)),
+		SubStr(KCX_Play(Map("AiActionBlocked", Off), KeyCombinationOwns.Bind("tab", (Id) => Id == "caps_lock")), 1, 1))
+	AssertEqual("1 0 1", Owns("", false) . " " . Owns("", true) . " " . Owns("ctrl", true), "the key stays its own, unless the pair also holds something")
+}
+Test("combination press: a pair with nothing to run leaves its key alone", _KCPR_UnarmedPair)
+
 Test("combination press: an action switched off since the press runs nothing", _KCPR_BlockedActionRunsNothing)

@@ -27,6 +27,9 @@ _KCSC_Rows(Text, Mode := "clear") {
 _KCSC_RowsOfTheFile() {
 	AssertEqual("key_combinations clear [] | ['declared']", _KCSC_Rows(""), "an absent file has only the declared rows")
 	AssertEqual("key_combinations recommended [] | ['declared']", _KCSC_Rows("[tap_holds]`nx = 1`n", "recommended"), "so has one without pairs")
+	Read := KCX_Watch(Map("ManifestScopePlan", { operations: [] }, "ConfigTomlDecodeSnapshot", ConfigTomlDecodeSnapshot("")),
+		(*) => KeyCombinationScopedOperations("clear", A_Temp . "\ergopti_kcsc_absent.toml"))
+	AssertEqual("ConfigTomlDecodeSnapshot('')", Read[1], "an absent file is an empty one")
 	Row := (Section, Key) => KCX_Told(ManifestConfigRow(Section . "." . Key, , true))
 	Taps := "shortcuts.key_combination_taps", Holds := "shortcuts.key_combination_holds"
 	Undeclared := "enter_then_delete"

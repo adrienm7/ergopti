@@ -14,6 +14,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+OnError((Err, *) => (FileAppend("failed: " . Err.Message . "`n", A_Args[1], "UTF-8-RAW"), ExitApp(1)))
 
 KS_GetPhysicalInputEpoch() => 0
 LoggerIsDebugEnabled() => false

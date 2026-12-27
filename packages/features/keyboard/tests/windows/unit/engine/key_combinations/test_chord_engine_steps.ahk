@@ -16,7 +16,7 @@
 ; time the engine asked something of them or checked its own authority. What it
 ; does next is late, unless it had just made sure that it may.
 class KCES_Stage {
-	Now := 1000, Held := Map(), Events := "", Steps := 0, At := 0, During := 0, Checks := 0, CriticalChecks := 0, JustChecked := false
+	Now := 1000, Held := Map(), AltGr := false, Events := "", Steps := 0, At := 0, During := 0, Checks := 0, CriticalChecks := 0, JustChecked := false
 
 	Step(Text, Answer := 0, IsCheck := false) {
 		if (Text != "")
@@ -60,7 +60,8 @@ _KCES_WorldBody(Body) {
 	global _TH_SyntheticEpoch
 	Stage := KCES_Stage(), Epoch := _TH_SyntheticEpoch, Ports := Stage.Ports()
 	_KeyCombinationChordsSwap(_KeyCombinationChordsCandidate(Map("caps_lock_then_tab", "copy"), KeyCombinationChordSettings(100, 0)))
-	try KCX_Watch(Map("_KeyCombinationChordPorts", (*) => Ports, "_KeyCombinationChordIsCurrent", (Owner) => Stage.IsCurrent(Owner), "LoggerInfo", (*) => Stage.Step(""), "KS_IsDown", false),
+	try KCX_Watch(Map("_KeyCombinationChordPorts", (*) => Ports, "_KeyCombinationChordIsCurrent", (Owner) => Stage.IsCurrent(Owner), "LoggerInfo", (*) => Stage.Step("log"),
+		"KS_IsDown", (Name) => Name == "SC138" && Stage.AltGr, "KeyCombinationFire", (Id) => Stage.Step("pair of " . Id)),
 		(*) => Body.Call(Stage))
 	finally _TH_SyntheticEpoch := Epoch
 }
@@ -83,6 +84,9 @@ _KCES_Scenes() {
 		"letter after a release", [(Stage) => (Wait(Stage), Stage.Held.Clear()), (Stage) => KeyCombinationChordInterrupt(0x010)],
 		"drain", [(Stage) => Queue(Stage, [0x010, "key:enter", 0x011]), (Stage) => KeyCombinationChordDrain()],
 		"drain of a held key", [(Stage) => (Queue(Stage, ["key:enter"]), Stage.Held["enter"] := true), (Stage) => KeyCombinationChordDrain()],
+		"drain of a pair", [(Stage) => (KCX_Assign(Map("caps_lock_then_enter", "copy"), Map()), Queue(Stage, ["key:enter"])), (Stage) => KeyCombinationChordDrain()],
+		"AltGr of a pair", [Wait, (Stage) => Stage.Handle("alt_gr")],
+		"look, AltGr down", [Wait, (Stage) => (Stage.AltGr := true, KeyCombinationChordTick())],
 		"look, still waiting", [Wait, (Stage) => (Stage.Now += 100, KeyCombinationChordTick())],
 		"look, too long", [Wait, (Stage) => (Stage.Now += 101, KeyCombinationChordTick())],
 		"look, released", [(Stage) => (Wait(Stage), Stage.Held.Clear()), (Stage) => KeyCombinationChordTick()],
@@ -108,10 +112,11 @@ _KCES_PlayBody(Told, Scene, At, During, Stage) {
 }
 
 _KCES_EachScene() {
-	Expected := Map("first key", "'wait' | poll 1 | waiting 'caps_lock' taken {} queue [] busy", "first key asked", "1 | | waiting '' taken {} queue [] busy", "first key again", "'swallowed' | | waiting 'caps_lock' taken {} queue [] busy", "chord", "'chord' | poll 1 runs caps_lock+tab=copy | waiting '' taken {caps_lock: 1, tab: 1} queue []", "chord key again", "'swallowed' | | waiting '' taken {caps_lock: 1, tab: 1} queue []", "too late", "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:tab'] busy",
+	Expected := Map("first key", "'wait' | poll 1 | waiting 'caps_lock' taken {} queue [] busy", "first key asked", "1 | | waiting '' taken {} queue [] busy", "first key again", "'swallowed' | | waiting 'caps_lock' taken {} queue [] busy", "chord", "'chord' | poll 1 log runs caps_lock+tab=copy | waiting '' taken {caps_lock: 1, tab: 1} queue []", "chord key again", "'swallowed' | | waiting '' taken {caps_lock: 1, tab: 1} queue []", "too late", "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:tab'] busy",
 		"other key", "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:enter'] busy", "third key", "'queued' | drain | waiting '' taken {} queue ['key:enter', 'key:space'] busy", "letter", "'' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue [16] busy", "letter after a release", "'' | {Blind}{SC03A} at 1 as caps_lock! drain | waiting '' taken {} queue [16] busy", "drain", "'' | {Blind}{SC010} at 1 as ! {Blind}{SC01C} at 1 as enter! {Blind}{SC011} at 1 as ! | waiting '' taken {} queue []",
 		"drain of a held key", "'' | {Blind}{SC01C down} at 1 as enter! | waiting '' taken {} queue []", "look, still waiting", "'' | | waiting 'caps_lock' taken {} queue [] busy", "look, too long", "'' | {Blind}{SC03A down} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []", "look, released", "'' | {Blind}{SC03A} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []",
 		"look, one key up", "'' | | waiting '' taken {caps_lock: 1} queue []", "look, both up", "'' | poll 0 | waiting '' taken {} queue []")
+	Expected["drain of a pair"] := "'' | pair of enter | waiting '' taken {} queue []", Expected["AltGr of a pair"] := "'queued' | {Blind}{SC03A down} at 1 as caps_lock! drain | waiting '' taken {} queue ['key:alt_gr'] busy", Expected["look, AltGr down"] := "'' | {Blind}{SC03A down} at 1 as caps_lock! poll 0 | waiting '' taken {} queue []"
 	for Name in _KCES_Scenes()
 		AssertEqual(Expected[Name], _KCES_Play(Name).Text, Name)
 	AssertEqual(0, A_SendLevel, "the send level is given back")
@@ -130,9 +135,10 @@ _KCES_SuccessorIsLeftAlone() {
 	Kept := " | waiting 'delete' taken {win: 1} queue ['key:space'] busy replaying escape"
 	for Name in _KCES_Scenes() {
 		; The first question finds the batch the step belongs to.
-		loop Max(_KCES_Play(Name).Steps - 1, 0) {
+		Usual := _KCES_Play(Name)
+		loop Max(Usual.Steps - 1, 0) {
 			Told := _KCES_Play(Name, A_Index + 1, _KCES_Successor).Text
-			_KCES_AssertRetired(Told, Name . ", resumed at step " . (A_Index + 1))
+			_KCES_AssertRetired(Told, Usual.Text, Name . ", resumed at step " . (A_Index + 1))
 			; A wait that ends then ends the new batch's: its key is sent on, not lost.
 			if InStr(Told, " as delete")
 				continue
@@ -142,16 +148,20 @@ _KCES_SuccessorIsLeftAlone() {
 }
 Test("key chord steps: a batch of before a pause leaves the next one alone", _KCES_SuccessorIsLeftAlone)
 
-_KCES_AssertRetired(Told, Context) {
+; Nothing more is done, and the answer is none or the one the step usually gives.
+_KCES_AssertRetired(Told, Usual, Context) {
+	Answer := StrSplit(Told, " |")[1]
+	AssertTrue(Answer == "''" || Answer == "0" || Answer == StrSplit(Usual, " |")[1], Context . ": it answers " . Answer)
 	AssertEqual(0, InStr(Told, "LATE"), Context . ": nothing more is done: " . Told)
 }
 
 _KCES_PauseEndsTheBatch() {
 	global _TH_SyntheticEpoch
 	for Name in _KCES_Scenes() {
-		loop _KCES_Play(Name).Steps {
-			_KCES_AssertRetired(_KCES_Play(Name, A_Index, () => _TH_SyntheticEpoch += 1).Text, Name . ", retired at step " . A_Index)
-			try _KCES_AssertRetired(_KCES_Play(Name, A_Index, () => Suspend(true)).Text, Name . ", paused at step " . A_Index)
+		Usual := _KCES_Play(Name)
+		loop Usual.Steps {
+			_KCES_AssertRetired(_KCES_Play(Name, A_Index, () => _TH_SyntheticEpoch += 1).Text, Usual.Text, Name . ", retired at step " . A_Index)
+			try _KCES_AssertRetired(_KCES_Play(Name, A_Index, () => Suspend(true)).Text, Usual.Text, Name . ", paused at step " . A_Index)
 			finally Suspend(false)
 		}
 	}
@@ -166,7 +176,7 @@ _KCES_Admission(Prepare, Id := "caps_lock") {
 }
 _KCES_Admits() {
 	global _KeyCombinationChordBusy, _KeyCombinationChordFirsts, _KeyCombinationChordTaken, _KeyCombinationChordReplaying, _KeyCombinationChordOwner
-	global LayerEnabled, CategoryEnabled
+	global LayerEnabled, CategoryEnabled, _TH_SyntheticEpoch
 	AssertEqual("1 1", _KCES_Admission((*) => 0), "a chord's first key waits")
 	AssertEqual("0 0", _KCES_Admission((*) => 0, "tab"), "no other key does")
 	AssertEqual("0 0", _KCES_Admission((Stage) => Stage.Held["enter"] := true), "nor does it under a held key")
@@ -176,6 +186,12 @@ _KCES_Admits() {
 	AssertEqual("0 0", _KCES_Admission((*) => CategoryEnabled["KeyCombinations"] := false), "nor with the combinations off")
 	AssertEqual("0 0", _KCES_Admission((*) => _KeyCombinationChordReplaying := "caps_lock"), "nor while it is itself sent on")
 	AssertEqual("1 0", _KCES_Admission((*) => _KeyCombinationChordTaken["caps_lock"] := true), "a key a chord took stays with it")
+	; A pause, over or not, or another batch, while the held keys are read.
+	During := (Fn) => (Stage) => (Stage.Steps := 0, Stage.At := 1, Stage.During := Fn)
+	AssertEqual("0 0", _KCES_Admission(During(() => _TH_SyntheticEpoch += 1)), "nor when a pause passed meanwhile")
+	AssertEqual("0 0", _KCES_Admission(During(() => _KeyCombinationChordOwner := TapHoldNewOwner())), "nor when another key began its own wait")
+	try AssertEqual("0 0", _KCES_Admission(During(() => Suspend(true))), "nor when the driver pauses meanwhile")
+	finally Suspend(false)
 	State := _TapHoldRollState(), Kept := State["key"]
 	try AssertEqual("0 0", _KCES_Admission((*) => State["key"] := "space"), "nor while a typing key is undecided")
 	finally State["key"] := Kept
@@ -230,12 +246,36 @@ _KCES_QueuedPair() {
 _KCES_QueuedPairBody(Stage) {
 	KCX_Assign(Map("caps_lock_then_enter", "copy"), Map())
 	Stage.Press("caps_lock"), Stage.Press("enter"), Stage.Events := ""
-	Fired := KCX_Watch(Map("KeyCombinationFire", (Id) => Stage.Step("pair of " . Id . (_KeyCombinationChordBusy ? " busy" : ""))), (*) => KeyCombinationChordDrain())
-	AssertEqual("'' | pair of enter | waiting '' taken {} queue []", Stage.Told(""), "the pair fires, and typing is free by then")
-	AssertEqual(1, Fired.Length)
-	Stage.Events := "", Stage.Checks := 0, Stage.CriticalChecks := 0
+	KeyCombinationChordDrain()
+	AssertEqual("'' | pair of enter | waiting '' taken {} queue []", Stage.Told(""), "the pair fires")
 	Stage.Held.Clear(), Stage.Press("caps_lock"), Stage.Checks := 0, Stage.CriticalChecks := 0
 	KeyCombinationChordInterrupt(0x010)
 	AssertEqual("7 of 10", Stage.CriticalChecks . " of " . Stage.Checks, "each change of the batch is checked where nothing can interrupt it")
 }
 Test("key chord steps: a queued second key is offered to its pair", _KCES_QueuedPair)
+
+; What only shows from inside a step.
+_KCES_InsideAStep() {
+	_KCES_World(_KCES_InsideAStepBody)
+}
+_KCES_InsideAStepBody(Stage) {
+	Stage.Press("caps_lock")
+	Ports := Stage.Ports(), Busy := ""
+	Ports["send"] := (Keys) => Busy .= KeyCombinationChordIsBusy()
+	Stage.Now += 101
+	KeyCombinationChordTick(Ports)
+	AssertEqual("1 0", Busy . " " . KeyCombinationChordIsBusy(), "typing waits until the first key is out, then is free")
+	Stage.Press("caps_lock"), Stage.Events := ""
+	_KeyCombinationChordSendKey("enter", false, Stage.Ports())
+	AssertEqual(" {Blind}{SC01C} at 1 as enter!", Stage.Events, "a key is sent for the batch under way")
+	Stage.Events := "", Stage.Steps := 0
+	AssertEqual("''", KCX_Told(_KCES_HandleWithoutBatch(Stage)), "a press admitted for a batch that is gone does nothing")
+	AssertEqual(0, Stage.Steps, "not even read the time")
+}
+_KCES_HandleWithoutBatch(Stage) {
+	global _KeyCombinationChordOwner := 0, _KeyCombinationChordWaiting := ""
+	Answer := "?"
+	KCX_Watch(Map("KeyCombinationChordOwns", true), (*) => Answer := KeyCombinationChordHandle("caps_lock", Stage.Ports()))
+	return Answer
+}
+Test("key chord steps: typing waits while the first key is sent on", _KCES_InsideAStep)
