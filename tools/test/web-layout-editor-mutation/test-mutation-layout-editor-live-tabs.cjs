@@ -15,6 +15,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { boot } = require('../lib/mutation-layout-editor-page.cjs');
+const { exported } = require('../lib/mutation-layout-editor-open-save.cjs');
 const { layer } = require('../lib/mutation-layout-editor-tools.cjs');
 
 const source = (id) =>
@@ -182,4 +183,20 @@ test('a typed name stays with its own layout when another tab is shown', async (
 	assert.equal(page.run('__editor.current().layout.name'), 'first');
 	page.click('[data-tab="1"]');
 	assert.equal(page.run('__editor.current().layout.name'), 'Typed');
+});
+
+test('a start copy that loses something says what it lost', async () => {
+	const first = await exported(await boot(), 'macos_iso');
+	// A file the exact conversion refuses, so the copy is the approximate one.
+	const refused = first.bytes.toString().replace('defaultIndex="0"', 'defaultIndex="1"');
+	const page = await boot({
+		host: {
+			startFrom: 'odd',
+			loadSources: () =>
+				Promise.resolve([{ id: 'odd', name: 'Odd', convention: 'iso', text: refused }])
+		}
+	});
+	await page.until(() => page.$('#le-lost'));
+	assert.match(page.text('#le-lost'), /Left and right modifiers are merged/);
+	assert.equal(page.tabs()[0].name, 'My layout (based on Odd)');
 });
