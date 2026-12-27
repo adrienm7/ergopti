@@ -487,17 +487,17 @@ local function resync_cursor_to_eof()
 	end
 
 	local handle = handle_or_err
-	local seek_ok, eof_or_err = xpcall(function()
+	local seek_ok, eof_or_err, seek_err = xpcall(function()
 		return handle:seek("end")
 	end, debug.traceback)
-	local close_ok, closed_or_err = xpcall(function()
+	local close_ok, closed_or_err, close_err = xpcall(function()
 		return handle:close()
 	end, debug.traceback)
 	if not seek_ok or type(eof_or_err) ~= "number" then
-		return false, "seek failed: " .. tostring(eof_or_err)
+		return false, "seek failed: " .. tostring(eof_or_err or seek_err)
 	end
 	if not close_ok or closed_or_err ~= true then
-		return false, "close failed: " .. tostring(closed_or_err)
+		return false, "close failed: " .. tostring(closed_or_err or close_err)
 	end
 
 	_file_offset = eof_or_err
