@@ -221,7 +221,7 @@ public class KeptTest extends Bench {
 		picks(c, "Trier : Récentes", "Performance, " + Scores.HELP[0]);
 		picks(c, "Filtrer : Toutes", "Françaises, Pensées pour le français");
 		Assert.assertTrue(c.listed().size() < all);
-		Assert.assertNotNull(says(c, "Françaises · Tri : performance"));
+		Assert.assertNotNull(says(c, "Françaises (" + c.listed().size() + ") · Tri : performance"));
 		Assert.assertTrue(named(c, "Filtrer : Françaises").isSelected());
 		list(c).setSelection(40);
 		settle();
@@ -238,10 +238,12 @@ public class KeptTest extends Bench {
 		settle();
 		Assert.assertEquals(all, c.listed().size());
 		// The keys of the keyboard write in the search, under what it finds.
+		Assert.assertNull("no count before a search", says(c, String.valueOf(all)));
 		named(c, "Nom, langue").performClick();
 		settle();
 		write("bépo");
 		settle();
+		Assert.assertNotNull(says(c, String.valueOf(c.listed().size())));
 		eq("");
 		Assert.assertTrue(c.listed().size() > 0 && c.listed().size() < all);
 		for (Store.Item t : c.listed()) Assert.assertTrue(t.name, Words.fold(t.name + t.source).contains("bepo"));

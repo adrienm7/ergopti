@@ -332,10 +332,12 @@ final class Chooser extends Page {
 		String by = order < ORDERS.length ? ORDERS[order] : Scores.NAMES[order - ORDERS.length];
 		filter.setSelected(filtered > 0);
 		filter.setContentDescription("Filtrer : " + FILTERS[filtered]);
+		// Without a search it would only hide a part of what the search takes.
+		count.setVisibility(words.isEmpty() ? GONE : VISIBLE);
 		sort.setSelected(order > 0);
 		sort.setContentDescription("Trier : " + by);
 		state.setText(
-			(filtered > 0 ? FILTERS[filtered] : "") +
+			(filtered > 0 ? FILTERS[filtered] + " (" + shown.size() + ")" : "") +
 				(filtered > 0 && order > 0 ? " · " : "") +
 				(order > 0 ? "Tri : " + by.toLowerCase(java.util.Locale.FRENCH) : "")
 		);

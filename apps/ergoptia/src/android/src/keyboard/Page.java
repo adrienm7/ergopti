@@ -202,9 +202,8 @@ abstract class Page extends LinearLayout {
 				setPadding(gap, gap, gap, gap);
 			} else {
 				setSingleLine();
-				setEllipsize(null);
 				setGravity(Gravity.CENTER_VERTICAL);
-				setPadding((int) (40 * dp), 0, (int) (TOUCH * dp), 0);
+				room();
 			}
 			line.setColor(colors.mark);
 			line.setStrokeWidth(2 * dp);
@@ -220,7 +219,14 @@ abstract class Page extends LinearLayout {
 		/** Whether the keys write here. */
 		void live(boolean live) {
 			this.live = live;
+			if (icon != null) room();
 			show();
+		}
+
+		/** The cross that closes the search takes its place only while the keys write; until then the hint has all of it. */
+		private void room() {
+			setEllipsize(live ? null : android.text.TextUtils.TruncateAt.END);
+			setPadding((int) (40 * dp), 0, live ? (int) (TOUCH * dp) : gap, 0);
 		}
 
 		void show() {

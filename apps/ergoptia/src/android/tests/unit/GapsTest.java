@@ -165,6 +165,8 @@ public class GapsTest extends Bench {
 			int screen = k.getResources().getDisplayMetrics().heightPixels;
 			Assert.assertTrue(said, c.getHeight() >= v.high() && c.getHeight() <= Math.max(v.high(), .71f * screen));
 
+			android.text.Layout hint = ((android.widget.TextView) named(c, "Nom, langue")).getLayout();
+			Assert.assertEquals("the hint is read whole on " + said, 0, hint.getEllipsisCount(0));
 			for (String menu : new String[] { "Filtrer : Toutes", "Trier : Récentes" }) {
 				named(c, menu).performClick();
 				settled();
