@@ -137,3 +137,18 @@ if (box.module.exports !== 5) process.exit(1);
 `;
 	assert.deepEqual(await verdicts(check), each('killed'));
 });
+
+test('a script evaluated under a name that is a plain absolute path receives the mutant', async () => {
+	// V8 reports such a name as it is, not as a file URL.
+	const check = `${EVALUATE}vm.runInNewContext(text.replace(/^#!.*/, '') + '//# sourceURL=' + file, box);
+if (box.module.exports !== 5) process.exit(1);
+`;
+	assert.deepEqual(await verdicts(check), each('killed'));
+});
+
+test('a script evaluated under its path from the repository receives the mutant', async () => {
+	const check = `${EVALUATE}vm.runInNewContext(text.replace(/^#!.*/, ''), box, { filename: 'sample/limit.cjs' });
+if (box.module.exports !== 5) process.exit(1);
+`;
+	assert.deepEqual(await verdicts(check), each('killed'));
+});
