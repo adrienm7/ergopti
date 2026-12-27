@@ -1360,7 +1360,7 @@ function M.record_hotstring(app_id, trigger, replacement, timestamp_ms, h_type, 
 	append_synthetic_events(app_id, replacement, "hotstring", erased, is_private, clock)
 	-- This public delimiter already exists in the physical input journal. Keep
 	-- its replay in the ordered stream without changing the logical replacement.
-	if type(replay_terminator) == "string" then
+	if type(replay_terminator) == "string" and replay_terminator ~= "" then
 		append_synthetic_events(app_id, replay_terminator, "hotstring", 0, false, clock)
 	end
 	if type(timestamp_ms) == "number" then

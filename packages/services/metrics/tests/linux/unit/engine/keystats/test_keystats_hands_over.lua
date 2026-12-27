@@ -105,6 +105,12 @@ helpers.describe("keystats counts the savings of its hotstrings", function()
 		helpers.assert_eq(#rows, 1)
 		helpers.assert_eq(rows[1].meta, { session_fired = 10, session_saved = 100 })
 	end)
+
+	World.it("as one row when the expansion ends it and no delimiter is typed again", function(w)
+		w.kl.record_hotstring(APP, "hi", "hello\n", 1000, "autocorrect", 0, false, "")
+		w.kl.flush()
+		helpers.assert_eq(#w.raw("typing"), 1)
+	end)
 end)
 
 helpers.describe("keystats lets go of what it has written", function()
