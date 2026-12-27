@@ -5186,6 +5186,21 @@
 			"original": "not _running or _shutdown_requested or _state == nil\n\t\tor _lifecycle_epoch ~= pending.epoch",
 			"replacement": "false",
 			"reason": "schedule_layout_refresh refuses an ended lifecycle by the same terms, no caller reads the answer, and both teardowns clear the pending record themselves before they return."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not final_ok or not _running or _lifecycle_epoch ~= expected_epoch",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "A lifecycle that stops running also advances _lifecycle_epoch, compared next, and a status that raised gives a phase that is not the required one, compared below, so the binding is refused either way."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "_pending_layout_refresh = nil",
+			"original": "_pending_layout_refresh = nil",
+			"replacement": "do end",
+			"reason": "The record belongs to an ended lifecycle: both teardowns clear the slot themselves before they return, and meanwhile schedule_layout_refresh and every reader refuse its epoch."
 		}
 	]
 }
