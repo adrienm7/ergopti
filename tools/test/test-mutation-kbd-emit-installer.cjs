@@ -181,10 +181,7 @@ for (const [result, message] of [
 
 // --- With the real makensis ---
 
-assert.ok(
-	Installer.makensisAvailable(),
-	'makensis is required (tools/ci/runner/ubuntu_apt.py nsis)'
-);
+assert.ok(Installer.makensisAvailable(), 'makensis is required: install NSIS');
 // NSIS reads the names with quotes and « $ » and builds the installer.
 assert.equal(Installer.buildInstaller(fullModel(), images()).file, 'small1-setup.exe');
 // The shipped generic installer is the reviewed one: the script still compiles to it.
