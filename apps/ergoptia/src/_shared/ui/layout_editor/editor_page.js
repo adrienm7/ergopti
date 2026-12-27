@@ -5107,8 +5107,10 @@ var LayoutEditorPage = (function () {
 					text: tl('btn.add'),
 					onclick: () => {
 						const newId = id.value.trim();
+						const old = (doc().dead_keys || []).find((d) => d.id === newId) || {};
+						const typed = terminator.value || old.terminator || '';
 						apply(
-							(d) => LayoutEditorModel.setDeadKey(d, newId, '', terminator.value),
+							(d) => LayoutEditorModel.setDeadKey(d, newId, old.name || '', typed),
 							step('edit_history.step.dead_key', { name: newId })
 						);
 						if ((doc().dead_keys || []).some((d) => d.id === newId)) {
