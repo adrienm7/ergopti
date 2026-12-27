@@ -172,3 +172,7 @@ _POW_Refusals() {
 	}
 }
 Test("personal save: a model that is not whole has no order (personal-save-receipts)", _POW_Refusals)
+
+; Several reloads in a row rebuild the preview once, after this pause.
+Test("personal receipts: the preview is rebuilt 120 ms after the last reload (personal-receipts)",
+	() => AssertEqual(120, HS_PERSONAL_RELOAD_INDEX_DELAY_MS, "the pause that joins several reloads"))
