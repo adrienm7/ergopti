@@ -11,7 +11,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\long_temp.ahk
 
-; @param Production {String} Shipped source, below onboarding\.
+; @param Production {String} Shipped source, from the driver root.
 ; @param Fixture {String} File name below fixtures\onboarding\, which runs A_Args[1].
 ; @param Mode {String} The fixture's scenario.
 ; @returns {String} Its lines joined by LF, its private folder named <folder>.
@@ -23,7 +23,7 @@ OnboardingChildRun(Production, Fixture, Mode) {
 	try {
 		Script := Folder . "\subject.ahk", Output := Folder . "\out.txt"
 		FileAppend("#Requires AutoHotkey v2.0`n#NoTrayIcon`n#Warn All, Off`n"
-			. "#Include " . _DriverDir . "\onboarding\" . Production . "`n"
+			. "#Include " . _DriverDir . "\" . Production . "`n"
 			. "#Include " . _DriverDir . "\tests\fixtures\onboarding\" . Fixture . "`n", Script, "UTF-8")
 		EnvSet("ERGOPTI_TEST_SETTLE_MS", TEST_NATIVE_SETTLE_TIMEOUT_MS)
 		RunWait(A_ComSpec . ' /c ""' . A_AhkPath . '" /ErrorStdOut=UTF-8 "' . Script . '" ' . Mode

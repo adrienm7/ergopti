@@ -12,7 +12,7 @@
 #Include %A_LineFile%\..\..\..\support\onboarding_child.ahk
 
 _SALT_Expect(Mode, Lines, Fixture := "start_at_login_body.ahk") {
-	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("engine\start_at_login.ahk", Fixture, Mode), Mode)
+	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("onboarding\engine\start_at_login.ahk", Fixture, Mode), Mode)
 }
 
 _SALT_Private() => "info Startup: Isolated profile: the login startup shortcut goes to the private folder "

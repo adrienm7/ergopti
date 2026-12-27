@@ -22,7 +22,7 @@
 ; ==========================
 
 _OWO_Expect(Mode, Lines*) {
-	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("ui\webview.ahk", "webview_open_body.ahk", Mode), Mode)
+	AssertEqual(OnboardingChildLines(Lines), OnboardingChildRun("onboarding\ui\webview.ahk", "webview_open_body.ahk", Mode), Mode)
 }
 
 ; The state an opening leaves; a wizard on screen keeps AltGr to its text fields.
