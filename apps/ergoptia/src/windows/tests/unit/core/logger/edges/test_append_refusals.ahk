@@ -4,7 +4,7 @@
 ; MODULE: Log Append Refusal Tests
 ; DESCRIPTION:
 ; An append that cannot even begin: a file whose end cannot be read keeps every line
-; it holds.
+; it holds, and a path another append owns is named as the reason of the refusal.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -45,3 +45,13 @@ _LgEd_UnreadPosition(Folder, Probe) {
 	AssertEqual("priornew", FileRead(Path, "UTF-8"))
 }
 Test("logger append: a file whose end cannot be read keeps its lines (append-refusals)", () => _LgEd_InFolder(_LgEd_UnreadPosition))
+
+_LgEd_OwnedPath(Folder, Probe) {
+	global _LOGGER_APPEND_OWNERS, _LOGGER_LAST_APPEND_FAILURE
+	Path := Folder . "Sink.log"
+	_LOGGER_APPEND_OWNERS[StrLower(Path)] := true
+	AssertEqual(false, _LoggerAppendComplete(Path, "x"))
+	AssertEqual("owner", _LOGGER_LAST_APPEND_FAILURE, "the refusal says another append has the file")
+	AssertEqual("", FileExist(Path))
+}
+Test("logger append: a path another append owns is named as such (append-refusals)", () => _LgEd_InFolder(_LgEd_OwnedPath))

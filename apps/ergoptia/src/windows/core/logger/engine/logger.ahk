@@ -739,7 +739,7 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	PreviousCritical := Critical("On")
 	try {
 		if _LOGGER_APPEND_OWNERS.Has(Key)
-			return false
+			return _LoggerRefuseAppend(Stage)
 		_LOGGER_APPEND_OWNERS[Key] := true
 	} finally Critical(PreviousCritical)
 	try {
