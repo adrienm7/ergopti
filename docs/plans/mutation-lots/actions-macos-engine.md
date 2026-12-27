@@ -2,29 +2,29 @@
 
 Action dispatcher, clicks, Apple Shortcuts. Branch `mutation/actions-macos-engine`. Tests: macos. Rules: [README.md](README.md).
 
-## Progress (27 December, 01:12 Paris)
+## Progress (27 December, 01:56 Paris)
 
 Branch `mutation/actions-macos-engine-tests`. The new tests are in
 `{gestures}/tests/macos/unit/engine/actions/`, one folder per topic; their fixtures in
-`{ergoptia.macos}/tests/support/gestures/`. « Open » counts what survives today, some of
-it equivalent; no entry is in the configuration yet.
+`{ergoptia.macos}/tests/support/gestures/`. « Equivalent »: claimed, then attacked by a
+second reader, whose refutations became tests; no entry is in the configuration yet.
 
-| File                                                                                                                           | State                                             |
-| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `action_confirm`, `session_actions`, `pointer_actions`, `ai_actions`, `window_actions`, `speech_actions`, `screen_text_native` | 100 %                                             |
-| `system_actions` (`system/`)                                                                                                   | 392 of 395 killed, 3 open                         |
-| `user_actions` (`small/`)                                                                                                      | 178 of 179, 1 open                                |
-| `app_switch` (`small/`)                                                                                                        | 166 of 168, 2 open                                |
-| `mouse_control` (`small/`)                                                                                                     | 270 of 278, 8 open                                |
-| `apple_shortcuts_cli` (`apple_shortcuts/`)                                                                                     | 261 of 262, 1 open                                |
-| `apple_shortcuts_native` (`apple_shortcuts/`)                                                                                  | 500 of 512, 12 open                               |
-| `apple_shortcuts` (`apple_shortcuts/`)                                                                                         | 630 of 648, 18 open                               |
-| `apple_shortcut_action` (`apple_shortcuts/`)                                                                                   | 402 of 415, 13 open                               |
-| `actions_click` (`clicks/`)                                                                                                    | 1028 of 1111, 83 open                             |
-| `actions_aux_owner` (`aux_owner/`)                                                                                             | 940 of 1054, 114 open                             |
-| `actions`, lines 541-1699 (`registry/`)                                                                                        | 1247 of 1256, the 9 others are equivalent (below) |
-| `actions`, lines 1-540 and 1700-2204 (`typing/`), 2205-end (`dispatch/`)                                                       | tests written, being measured                     |
-| `apple_shortcuts_query.js`                                                                                                     | the Lua lane cannot judge it                      |
+| File                                                                                                                           | State                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `action_confirm`, `session_actions`, `pointer_actions`, `ai_actions`, `window_actions`, `speech_actions`, `screen_text_native` | 100 %                                                                                                                    |
+| `system_actions` (`system/`)                                                                                                   | 392 of 395 killed, 3 equivalent                                                                                          |
+| `user_actions` (`small/`)                                                                                                      | 178 of 179, 1 equivalent                                                                                                 |
+| `app_switch` (`small/`)                                                                                                        | 167 of 168, 1 equivalent                                                                                                 |
+| `mouse_control` (`small/`)                                                                                                     | 270 of 278, 8 equivalent                                                                                                 |
+| `apple_shortcuts_cli` (`apple_shortcuts/`)                                                                                     | 262 of 262                                                                                                               |
+| `apple_shortcuts_native` (`apple_shortcuts/`)                                                                                  | 503 of 512, 9 equivalent                                                                                                 |
+| `apple_shortcuts` (`apple_shortcuts/`)                                                                                         | 633 of 648, 15 equivalent                                                                                                |
+| `apple_shortcut_action` (`apple_shortcuts/`)                                                                                   | 402 of 415, 13 equivalent                                                                                                |
+| `actions_click` (`clicks/`)                                                                                                    | two fixes came after the last measure (1048 of 1108, 60 equivalent): being measured again                                |
+| `actions_aux_owner` (`aux_owner/`)                                                                                             | 970 of 1054, 84 equivalent                                                                                               |
+| `actions`, lines 541-1699 (`registry/`)                                                                                        | 1247 of 1256, the 9 others are equivalent (below)                                                                        |
+| `actions`, lines 1-540 and 1700-2204 (`typing/`), 2205-end (`dispatch/`)                                                       | 1700-2204: 680 of 749; 1-540: 24 open; 2205-end: being measured, 734 killed so far                                       |
+| `apple_shortcuts_query.js`                                                                                                     | left out of the measure: no shipped code loads it, and the lot `tools-diagnostics-python` deletes it with its two probes |
 
 Equivalents of `actions.lua` 541-1699, checked: line 543 (assigned again before anything
 reads it), 574 (time never read before it is set), 662 twice (a jump is at least two
@@ -34,8 +34,12 @@ equality), 1040 (only comments follow the return).
 Bugs fixed, each with its test: a held click relied on a key watcher macOS had refused to
 stop; a program whose deadline timer was refused was no longer followed; a finished
 process stayed pending when its late deadline ended last; the listing of Apple Shortcuts
-called `sleep` through the user's PATH; a pause was told a refused press was settled while
-its button was down; a new click was taken inside such a press. The first four were looked
+called `sleep` through the PATH of the user, and so did the restart after a permission
+(`privacy_settings_probe.lua`, given to this lot); a pause was told a refused press was settled while
+its button was down; a new click was taken inside such a press; a click
+taken while another was released lost its owner, and one taken while the key watcher
+stopped was held without it (these four need a call that comes back inside a native call:
+seen with test doubles only). The first six were looked
 for on Windows and Linux: only the PATH one exists there (`keep_awake.lua` of Linux,
 `user_actions.ahk` of Windows), reported to the coordinator for their lots.
 
