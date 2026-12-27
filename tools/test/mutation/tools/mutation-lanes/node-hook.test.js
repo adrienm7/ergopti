@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HOOK = fileURLToPath(new URL('../../../../mutation/node-hook.cjs', import.meta.url));
 const SOURCE = "module.exports = 'real';\n";
@@ -67,4 +67,31 @@ test('without a mutant to serve every source is its own', () => {
 test('a module that comes without a source is never replaced', () => {
 	const served = { name: 'fs', source: 'null', text: "module.exports = 'mutant';" };
 	assert.equal(ask({}, "typeof require('node:fs').readFileSync", served), 'function');
+});
+
+test('every script a process loads is written once per load, builtins left out', () => {
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-hook-log-'));
+	try {
+		const log = path.join(base, 'loaded');
+		const script = path.join(base, 'value.js');
+		fs.writeFileSync(script, SOURCE);
+		const env = { ...process.env, NODE_OPTIONS: '', ERGOPTI_MUTATION_LOADED: log };
+		delete env.ERGOPTI_MUTATION_SERVED;
+		const code =
+			"require('node:fs'); require('./value.js'); process.stdout.write(`${process.pid}`)";
+		const pid = execFileSync(process.execPath, ['--require', HOOK, '-e', code], {
+			cwd: base,
+			env,
+			encoding: 'utf8',
+			timeout: 20000
+		});
+		const rows = fs.readFileSync(log, 'utf8').split('\n').filter(Boolean);
+		assert.deepEqual(
+			rows.filter((row) => row.includes('value.js')),
+			[`${pid}\t${pathToFileURL(fs.realpathSync(script)).href}`]
+		);
+		assert.ok(rows.every((row) => row.startsWith(`${pid}\tfile:`)));
+	} finally {
+		fs.rmSync(base, { recursive: true, force: true });
+	}
 });
