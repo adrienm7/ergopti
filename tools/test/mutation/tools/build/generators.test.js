@@ -59,7 +59,8 @@ function registry({ mirrors = [], scopes = {} } = {}) {
 					{ from: [`${pass}/c`], to: `${pass}/other` }
 				];
 			},
-			mountOutputs: (pass) => [`mounted/${pass}.txt`]
+			mountOutputs: (pass) => [`mounted/${pass}.txt`],
+			ROOTS_OUTPUT: 'mounted/roots.lua'
 		},
 		'../lib/modules/commit-scopes.cjs': { readSource: () => scopes },
 		'../lib/product/products.cjs': { name: (product, form) => `${product}-${form}` }
@@ -133,7 +134,7 @@ test('the two mount passes run around the others, each on its own folders', () =
 	assert.deepEqual(GENERATORS[0], {
 		script: 'build/build-module-mounts.cjs',
 		precommitInputs: inputs('sources'),
-		outputs: ['mounted/sources.txt']
+		outputs: ['mounted/sources.txt', 'mounted/roots.lua']
 	});
 	assert.deepEqual(entriesOf(GENERATORS, 'build/build-generated-mounts.cjs'), [
 		{

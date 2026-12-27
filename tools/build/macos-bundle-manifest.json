@@ -53,6 +53,14 @@
 	],
 	"exclude": [
 		{
+			"group": "module-roots",
+			"reason": "The module roots resolver and its table of the module mounts name package files the bundle does not carry yet; no driver loads them until the bundles ship the packages (restructure-final plan, section 3.3).",
+			"patterns": [
+				"**/_generated/module_roots_data.lua",
+				"**/core/lifecycle/engine/module_roots.lua"
+			]
+		},
+		{
 			"group": "launcher-sources",
 			"reason": "The Swift launcher is compiled into Contents/MacOS; its sources, package manifest and XCTests are never read by the running app.",
 			"patterns": ["ergoptia/src/macos/launcher/**", "ergoptia/src/macos/platform/script_native/**"]
