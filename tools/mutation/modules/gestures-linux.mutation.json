@@ -109,7 +109,7 @@
 			"source": "table.sort(groups, function(a, b) return a.key < b.key end)",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "Group keys are unique, so no two ever compare equal."
+			"reason": "Group keys are unique and already arrive sorted (sorted slot names sort their finger-count prefixes alike); on sorted input both comparisons give the same order."
 		},
 		{
 			"file": "{ergoptia.linux}/gestures/ui/conflicts.lua",
@@ -160,14 +160,7 @@
 			"source": "if type(children) ~= \"table\" then return {} end",
 			"original": "type(children) ~= \"table\"",
 			"replacement": "false",
-			"reason": "The status frame refuses a nil child list anyway."
-		},
-		{
-			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
-			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Either way the module ends up with no usable renderer."
+			"reason": "rows() answers {} either way: the frame refuses a nil child list too, with one more log line."
 		},
 		{
 			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
@@ -204,20 +197,6 @@
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "A provider returning nil draws the same as an empty list."
-		},
-		{
-			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
-			"source": "if ok_finder and type(Finder.slot_is_reachable) == \"function\" then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The finder always exposes slot_is_reachable; a failed require leaves a string without it."
-		},
-		{
-			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
-			"source": "for key, value in pairs(ctx) do gesture_ctx[key] = value end",
-			"original": "gesture_ctx[key] = value",
-			"replacement": "do end",
-			"reason": "No gesture menu row reads another context field or getter."
 		},
 		{
 			"file": "{ergoptia.linux}/gestures/ui/menu/gestures.lua",
@@ -354,7 +333,7 @@
 			"source": "local slot64 = M.bit_set(device.abs or \"\", ABS_MT_SLOT, 64)",
 			"original": "64",
 			"replacement": "65",
-			"reason": "The fallback text reaches no tested bit."
+			"reason": "Bit 47 lies in the first word from the right at 64 and at 65 bits a word alike."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
@@ -375,7 +354,7 @@
 			"source": "out.semi_mt = M.bit_set(device.prop or \"\", INPUT_PROP_SEMI_MT)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The fallback text reaches no tested bit."
+			"reason": "The line is reached only with a printed PROP word, so the fallback is never used."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
@@ -511,13 +490,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "return (a.name or \"\") < (b.name or \"\")",
-			"original": "<",
-			"replacement": "<=",
 			"reason": "Path and name are never nil, and two identical entries cannot be told apart."
 		},
 		{
@@ -679,13 +651,6 @@
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
-			"source": "and now() >= (state.retry_at or 0) then",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The monotonic clock is always past one millisecond."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/click_hold.lua",
 			"source": "epoch = epoch + 1",
 			"original": "+",
 			"replacement": "-",
@@ -735,7 +700,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "Releases are last in, first out, so the match is always the top entry."
+			"reason": "Releases are last in, first out, so the match is the top entry, which a step of two still visits first."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/combo_emitter.lua",
@@ -861,7 +826,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "The value is overwritten before it is read."
+			"reason": "The first finger count resets the frame run before any latch reads it."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
@@ -869,7 +834,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "The value is overwritten before it is read."
+			"reason": "Only the late-join test reads it before the first latch overwrites it, and that test needs a peak of two."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
@@ -877,14 +842,14 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "The value is overwritten before it is read."
+			"reason": "Only the late-join test reads it before the first latch overwrites it, and that test needs a peak of two."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
 			"source": "_peak_since = nil",
 			"original": "_peak_since = nil",
 			"replacement": "do end",
-			"reason": "The value is overwritten before it is read."
+			"reason": "A stale value only feeds a landing time that a peak below two ignores."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
@@ -892,7 +857,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "The value is overwritten before it is read."
+			"reason": "The first finger count resets the frame run before any latch reads it."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/mt_decoder.lua",
@@ -1051,7 +1016,7 @@
 			"source": "dominant = direction:find(\"_\", 1, true) and Direction.dominant(dx, dy) or nil }",
 			"original": "true",
 			"replacement": "false",
-			"reason": "No direction name starts with an underscore."
+			"reason": "\"_\" is no pattern character, so plain and pattern search agree."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/pointer_spotlight.lua",
@@ -1087,13 +1052,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Decodes to the same empty table."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/scope.lua",
-			"source": "if type(settings) ~= \"table\" then return false end",
-			"original": "type(settings) ~= \"table\"",
-			"replacement": "false",
-			"reason": "The decoded candidate's gestures table is always a table or absent."
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/tap_detector.lua",
