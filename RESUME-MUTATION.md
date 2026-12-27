@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 11:10 (Paris) from what is on GitHub; dev is `4da5260fb9`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 13:10 (Paris) from what is on GitHub; dev is `5c80b01759`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -128,6 +128,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - A `git push` checks the folder it is run from: run it with the pushed commit checked out and nothing modified.
 - `metrics-macos`: `24aed03de6` on GitHub, session archived. 86.92 % on 56 files of 69 before part of the tests; 13 files never measured in full.
 - `ai-linux` stopped, `27ae46fa24` on `mutation/ai-linux-end` (key masking on three systems: take `63ffbb4ca3`, `3d2283cc1c`, `9b44035f9b`, `f8a2ad44de`, `8c226ba560`, `27ae46fa24` together), and `56347ef798` on `mutation/actions-macos-engine-after`. **Bring the key masking to dev among the first.** All languages together, 46 configurations have broad equivalents: 2,951 entries, 11,342 mutants.
+- **To look at in `metrics-windows`**: `test_transfer_steps.ahk` (« what leaves one computer comes back whole on another ») failed once in the whole Wine suite (expected « AES refused », got an empty answer), green alone; cause not looked for.
 
 ## Branches
 
@@ -150,7 +151,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/hotstrings-linux-end` | 27/12 02:18 | 0 | `0e16aa8071` | test(keyboard): end a worker of the suites whatever goes wrong |
 | `mutation/hotstrings-macos-end` | 27/12 09:59 | 341 | `bbfb6ca6da` | chore(hotstrings): keep the Linux loader within its length and record what differs |
 | `mutation/hotstrings-windows-b-end` | 27/12 09:20 | 1 | `ea01451445` | docs(tools): record what is left of the Windows shortcuts and hotstrings mutation lots |
-| `mutation/hotstrings-windows-end` | 27/12 09:21 | 295 | `fa65c1016c` | docs(mutation): say where the Windows hotstrings stop and how to resume |
+| `mutation/hotstrings-windows-end` | 27/12 12:34 | 298 | `dec8e1f89d` | test(mutation): name one change in each equivalent of the Windows hotstrings |
 | `mutation/keyboard-linux-tests` | 27/12 03:28 | 40 | `2b1fae29df` | docs(tools): close the Linux keyboard mutation lot |
 | `mutation/keyboard-macos-adapters-tests` | 27/12 04:28 | 103 | `07dc8f0e27` | test(keyboard): keep the 120 equivalents a second reading confirmed |
 | `mutation/keyboard-macos-engine-tests` | 27/12 09:22 | 106 | `f86a13f4f2` | docs(mutation): record where the keyboard engine lot stops |
@@ -159,12 +160,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/layouts-windows-tests` | 27/12 09:27 | 8 | `dd222903dd` | docs(docs): keep the mutation lot note as its own entry |
 | `mutation/menu-windows-end` | 27/12 09:41 | 14 | `6f92f0c7b7` | chore(site): regenerate the test counts with the menu tests |
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
-| `mutation/metrics-macos-end` | 27/12 10:35 | 201 | `24aed03de6` | chore(metrics): record the new field of the vault data and free a global name |
+| `mutation/metrics-macos-end` | 27/12 12:37 | 208 | `b61148a935` | test(metrics): share the refusals of the Karabiner ledger between its tests |
 | `mutation/metrics-windows-end` | 27/12 09:26 | 277 | `97d1937b72` | docs(metrics): hand over the Windows metrics lot |
 | `mutation/settings-end` | 27/12 09:29 | 22 | `aac558f555` | test(settings): keep the test folders within bounds |
 | `mutation/shortcuts-lua-tests` | 27/12 09:20 | 83 | `a42c2309c1` | docs: note what the shortcut mutation lot leaves to other code |
 | `mutation/shortcuts-macos-tests` | 27/12 09:21 | 84 | `3cb8a45d87` | docs: record what is left of the macOS shortcuts mutation lot |
-| `mutation/shortcuts-windows-tests` | 27/12 07:57 | 84 | `0ab6cbbac7` | docs(tools): close the Windows shortcuts mutation lot at 100 % |
+| `mutation/shortcuts-windows-tests` | 27/12 12:58 | 88 | `d19cc4f3b7` | docs(tools): record the confirmed Windows shortcuts mutation results |
 | `mutation/swift-end` | 27/12 09:26 | 174 | `7c7cb7af67` | docs(mutation): lay out the swift entry of the task list |
 | `mutation/tap-hold-end` | 27/12 09:26 | 40 | `cb2e1c3b16` | docs(tools): leave the tap-hold mutation lot ready to resume |
 | `mutation/tap-hold-windows-tests` | 27/12 09:21 | 69 | `25eb147b45` | docs(mutation): say where the lot tap-hold-windows stopped |
@@ -177,9 +178,9 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-maintainer-mutation-tests` | 27/12 10:25 | 145 | `dc04c85e66` | test(mutation): start the shared bash in the shell guard tests |
 | `mutation/updater-lua-end` | 27/12 10:08 | 66 | `eb33b4dd09` | test(tools): count the archive folder group in the identifiers report |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
-| `mutation/web-hotstring-editor-tests` | 27/12 09:22 | 72 | `0d384671af` | docs(repo): record what is left of the hotstring editor mutation lot |
+| `mutation/web-hotstring-editor-tests` | 27/12 12:37 | 76 | `c6d63049b5` | test(editor): settle the last survivors of the hotstring editor lot |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
 | `mutation/web-layout-editor-3800-tests` | 27/12 10:22 | 106 | `1db685a1b9` | test(tools): record what the layout editor page checks read |
-| `mutation/web-layout-editor-tests` | 27/12 09:22 | 104 | `75139db90f` | docs(tools): write where the layout editor lot stopped |
+| `mutation/web-layout-editor-tests` | 27/12 11:54 | 118 | `8b9717f27b` | test(ui): hold the labels of a repeat and a magic key |
 | `mutation/web-metrics-tests` | 27/12 09:20 | 145 | `861acab7c7` | docs(repo): record what is left of the dashboard and layout editor mutation lots |
 | `mutation/web-packages-tests` | 27/12 06:02 | 53 | `b0db5d865e` | docs(repo): record the score of the web packages mutation lot |
