@@ -60,7 +60,10 @@ local function install_seams(Installer, world)
 		world.polls[#world.polls + 1] = { seconds = seconds, fn = fn }
 		return world.polls[#world.polls]
 	end
-	Installer._cancel = function(poll) world.cancelled[#world.cancelled + 1] = poll end
+	Installer._cancel = function(poll)
+		world.cancels = world.cancels + 1
+		world.cancelled[#world.cancelled + 1] = poll
+	end
 end
 
 --- Runs a case against a fresh installer.
@@ -69,7 +72,7 @@ end
 function M.with_installer(options, case)
 	Log.with_recorded_log({ "updater.engine.release_installer", "core.fs.adapters.file_system",
 		"core.network.adapters.system_curl" }, function(lines)
-		local world = { files = options.files or {}, spawns = {}, polls = {}, cancelled = {}, curl_checks = {},
+		local world = { files = options.files or {}, spawns = {}, polls = {}, cancelled = {}, cancels = 0, curl_checks = {},
 			path_status = options.path_status, classify = options.classify, spawn = options.spawn,
 			env = options.env or { ERGOPTI_LAUNCHER_EXECUTABLE = M.EXECUTABLE, ERGOPTI_LAUNCHER_PID = "4242" } }
 		package.loaded["core.fs.adapters.file_system"] = file_system(world,

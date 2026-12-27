@@ -82,11 +82,39 @@ helpers.describe("release staging: the child and its answer", function()
 		with_installer({}, function(Installer, world, lines)
 			local started, call = staged(Installer, world)
 			helpers.assert_eq(started, true)
+			helpers.assert_eq(call.executable, "/bin/sh")
 			local stage_dir = call.args[6]
 			helpers.assert_eq(call.args, { "-c", Installer.STAGE_SCRIPT, "stage", Fixture.URL, Fixture.DIGEST,
 				stage_dir, "0.0.0-dev.139", Fixture.APP, "zip", "Ergoptia.app" })
 			logged(lines, "start", { "Downloading and verifying " .. Fixture.TAG .. " into " .. stage_dir .. "…" })
 			helpers.assert_eq(#world.polls, 0, "no observer, no size poll")
+		end)
+	end)
+
+	helpers.it("names each stage by the time and an attempt number", function()
+		with_installer({ env = { ERGOPTI_LAUNCHER_EXECUTABLE = "/Users/a//Ergoptia.app/Contents/MacOS/Ergoptia" } },
+			function(Installer, world)
+				local date = os.date
+				os.date = function(format) return format end
+				local ok, err = pcall(function()
+					local _, first = staged(Installer, world)
+					local _, second = staged(Installer, world)
+					local stem = "/Users/a/.ergopti-release-install-!%Y%m%d-%H%M%S-"
+					helpers.assert_eq({ first.args[6], second.args[6] }, { stem .. "1", stem .. "2" })
+				end)
+				os.date = date
+				helpers.assert_true(ok, tostring(err))
+			end)
+	end)
+
+	helpers.it("sends a request just under the worker's size bound", function()
+		with_installer({}, function(Installer, world)
+			local Codec = require("core.fs.adapters.json_codec")
+			local encode = Codec.encode
+			Codec.encode = function() return string.rep("x", 65535) end
+			local ok, started = pcall(Installer.stage, Fixture.asset(), print)
+			Codec.encode = encode
+			helpers.assert_eq({ ok, started, #world.spawns }, { true, true, 1 })
 		end)
 	end)
 
@@ -97,7 +125,9 @@ helpers.describe("release staging: the child and its answer", function()
 				helpers.assert_true(call.args[6]:match("^/%.ergopti%-release%-install%-") ~= nil, call.args[6])
 			end)
 	end)
+end)
 
+helpers.describe("release staging: the exit classification", function()
 	helpers.it("answers the verified app once and logs it", function()
 		with_installer({}, function(Installer, world, lines)
 			local _, call, answers = staged(Installer, world)
@@ -184,7 +214,7 @@ helpers.describe("release staging: the download progress poll", function()
 		end }, function(Installer, world)
 			helpers.assert_eq(staged(Installer, world, nil, function() end), true)
 			helpers.assert_eq(#world.polls, 0)
-			helpers.assert_eq(#world.cancelled, 0)
+			helpers.assert_eq(world.cancels, 0)
 		end)
 	end)
 
@@ -194,9 +224,11 @@ helpers.describe("release staging: the download progress poll", function()
 			helpers.assert_eq(#world.polls, 0)
 		end)
 	end)
+end)
 
+helpers.describe("release staging: the reported download sizes", function()
 	helpers.it("tells each new size at the shared frame and cancels its poll once", function()
-		with_installer({}, function(Installer, world)
+		with_installer({}, function(Installer, world, lines)
 			local told = {}
 			local sizes = { false, 10, 10, 4000 }
 			local paths = {}
@@ -209,6 +241,7 @@ helpers.describe("release staging: the download progress poll", function()
 			helpers.assert_eq(world.polls[1].seconds, frame)
 			for _ = 1, 4 do world.polls[1].fn() end
 			helpers.assert_eq(told, { { 10 }, { 4000 } }, "no size and an unchanged size tell nothing")
+			logged(lines, "error", {})
 			helpers.assert_eq(paths[1], call.args[6] .. "/release.zip")
 			call.on_done(10, "", "")
 			call.on_done(10, "", "")
