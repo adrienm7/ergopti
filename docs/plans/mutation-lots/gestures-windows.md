@@ -100,7 +100,8 @@ Paths are below `packages/features/gestures/src/windows/`, or below `apps/ergopt
 
 Updated 27 December, 05:00 (Paris). Every test file is committed and passes under Wine. No file
 has had the final run (`--check-equivalents`, no budget), so the scores below come from narrowed
-runs, some of them completed by hand. The configuration holds 211 equivalents from those runs; the reason of the 75 in `config.ahk` starts with « Unproven by input »: read them again before counting them.
+runs, some of them completed by hand. The configuration holds 210 equivalents from those runs; those of `config.ahk`
+were read again by a second agent, by reading consumers and probing, without a mutation run.
 
 | File                                                       | State                                                                                  |
 | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -122,8 +123,11 @@ Still open for `screenshots.ahk`: the default keystroke of the clipboard mode ha
 does not see it under Wine). Task 2 asks that a direct path outside the screenshots folder be
 refused: the code has no such check and none was added.
 
-In `config.ahk`, the PowerShell restart worker (lines 1262-1307) is only observed by running the
-script on a real Windows.
+In `config.ahk`, the PowerShell restart worker (lines 1262-1307, 77 survivors) is not equivalent: it
+is only observed by running the script. To try on a real Windows: measure those lines there with
+`tests/unit/gestures/engine/test_restart_worker_device_tree.ahk`.
+
+Before the final measure, merge `origin/dev` (`a8492b5ee3` or newer).
 
 Known fault of the tool: `included()` in `tools/mutation/ahk-runner.cjs` does not follow
 `#Include %A_ScriptDir%/…`, so a run whose log names tests failing without a mutant can report false
