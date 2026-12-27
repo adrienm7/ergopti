@@ -51,7 +51,8 @@ helpers.describe("release swap: the boot report", function()
 
 	helpers.it("waits for a report longer than a busy loop would last", function()
 		with_sleeper(function(pid)
-			swap({ report = pid, report_after = 2, limits = {} }, function(result)
+			-- An inherited counter must not shorten the wait.
+			swap({ report = pid, report_after = 2, limits = {}, env = "ready_ticks=100000" }, function(result)
 				helpers.assert_eq(result.status, 0, result.output)
 				printed(result, "The installed app reported a healthy start.")
 			end)
