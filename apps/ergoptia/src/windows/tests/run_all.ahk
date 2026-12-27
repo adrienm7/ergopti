@@ -2550,6 +2550,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/test_folder_picker_receipts.ahk
 #Include unit/core/ui/windows/test_spotlight_session_states.ahk
 #Include unit/core/ui/windows/steps/test_spotlight_silent_natives.ahk
+#Include unit/core/ui/windows/steps/test_spotlight_drain_protection.ahk
 #Include unit/core/ui/windows/test_tooltip_renderer_port.ahk
 #Include unit/core/ui/windows/test_tooltip_style_values.ahk
 #Include unit/core/ui/windows/steps/test_setting_editors_steps.ahk
