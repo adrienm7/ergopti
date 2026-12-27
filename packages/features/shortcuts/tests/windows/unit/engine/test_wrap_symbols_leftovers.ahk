@@ -5,7 +5,8 @@
 ; DESCRIPTION:
 ; A driver killed in the middle of a save leaves its staging file, a copy of the
 ; user's symbols, beside the settings: the next save removes it, and never touches
-; the file of a driver that still runs. Runs in the private world of test_wrap_symbols_catalogue.ahk.
+; the file of a driver that still runs. Also holds the last look at the live state
+; before it is written. Runs in the private world of test_wrap_symbols_catalogue.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -51,3 +52,36 @@ _WSL_NextSaveCleans(World) {
 }
 Test("wrap symbols leftovers: the next save removes the staging file of a killed driver",
 	_WSW_Run.Bind(_WSL_NextSaveCleans, _WSM_SETTINGS))
+
+
+
+
+
+; =================================
+; =================================
+; ======= 2/ The live state =======
+; =================================
+; =================================
+
+; Saves the live state, which Damage replaces while the settings file is compared.
+_WSL_SaveDamaged(World, Damage) {
+	global _WS_Disabled, _WS_Custom
+	Disabled := _WS_Disabled, Custom := _WS_Custom
+	Save := () => _WS_Save(unset, unset, unset, _ConfigWriteLeaseCurrent(World.Path), World.Path,
+		_WS_StateEpoch, 0, 0, 0, 0, _WS_CurrentSourceReceipt(World.Path))
+	try return _WSV_Instead(_FSSourceIsUnchanged, (*) => (Damage.Call(), true), Save)
+	finally _WS_Disabled := Disabled, _WS_Custom := Custom
+}
+
+_WSL_DamagedWhileRead(World, Save) {
+	Choices() {
+		global _WS_Disabled := "damaged"
+	}
+	Pairs() {
+		global _WS_Custom := "damaged"
+	}
+	for Name, Damage in Map("choices", Choices, "pairs", Pairs)
+		_WSW_Refuses(World, _WSL_SaveDamaged.Bind(World, Damage), "malformed live wrap-symbol state", Name)
+}
+Test("wrap symbols leftovers: a live state damaged while the file is read is not written",
+	_WSW_Run.Bind(_WSV_Owned.Bind(_WSL_DamagedWhileRead), _WSM_SETTINGS))
