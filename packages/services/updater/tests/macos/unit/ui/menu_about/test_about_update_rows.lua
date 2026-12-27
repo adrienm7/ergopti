@@ -56,6 +56,15 @@ helpers.describe("about submenu: the rows of a packaged build", function()
 		end)
 	end)
 
+	helpers.it("fills a placeholder that opens the translation", function()
+		with_menu(function(world)
+			world.strings["menu.about.update_now"] = "{tag}: update"
+			world.latest = { tag = "v2", channel = "dev" }
+			world.build()
+			helpers.assert_eq(world.command(check_command(world)).label, "v2: update")
+		end)
+	end)
+
 	helpers.it("appends the tag to a translation without its placeholder", function()
 		with_menu(function(world)
 			world.strings["menu.about.update_now"] = "Update:"
@@ -77,7 +86,9 @@ helpers.describe("about submenu: the rows of a packaged build", function()
 			end)
 		end)
 	end
+end)
 
+helpers.describe("about submenu: missing owners and rows", function()
 	helpers.it("logs a missing channel owner and leaves the picker out", function()
 		with_menu(function(world, lines)
 			world.build(world.context({ channel_owner = false }))
@@ -88,15 +99,12 @@ helpers.describe("about submenu: the rows of a packaged build", function()
 		end)
 	end)
 
-	for label, ctx in pairs({ none = false, text = "ctx" }) do
-		helpers.it("builds without a usable context (" .. label .. ")", function()
-			with_menu(function(world)
-				if label == "text" then return end
-				world.build(ctx)
-				helpers.assert_eq(world.menu.submenu[1].label, "release 1.2.3 abc")
-			end)
+	helpers.it("builds without a context", function()
+		with_menu(function(world)
+			world.build(false)
+			helpers.assert_eq(world.menu.submenu[1].label, "release 1.2.3 abc")
 		end)
-	end
+	end)
 
 	helpers.it("leaves the frequency rows out without an automatic-check owner", function()
 		with_menu(function(world, lines)
@@ -171,7 +179,9 @@ helpers.describe("about submenu: the channel and interval pickers", function()
 			helpers.assert_eq(row.actions.update_mode(0), false)
 		end)
 	end)
+end)
 
+helpers.describe("about submenu: the frequency and source rows", function()
 	helpers.it("persists the chosen frequency through the owner", function()
 		with_menu(function(world, lines)
 			world.build()
@@ -210,6 +220,15 @@ helpers.describe("about submenu: the channel and interval pickers", function()
 			helpers.assert_eq(mode.actions.update_mode(0), false)
 			helpers.assert_eq(frequency.actions.update_check_interval(300), false)
 			helpers.assert_eq(world.choices.about_update_channel_menu.getters.installed_build(), false)
+		end)
+	end)
+
+	helpers.it("shows checks switched off on a source build that stores never", function()
+		with_menu(function(world)
+			world.local_source, world.stored_seconds = true, 0
+			world.build(world.context({ update_checks = false }))
+			local _, KEY = world.choice_keys()
+			helpers.assert_eq(world.choices.about_update_mode_menu.getters[KEY.UPDATER_CHECK_INTERVAL_SECONDS](), 0)
 		end)
 	end)
 
