@@ -2747,6 +2747,13 @@
 			"replacement": "and",
 			"occurrence": 1,
 			"reason": "An unread catalogue is also refused by the decode error the codec answers for an empty text."
+		},
+		{
+			"file": "{shortcuts}/src/macos/engine/script_control.lua",
+			"source": "armed[slot_id] = AiActions.blocked(action) and \"none\" or action",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The shared rule ScriptChords.runs treats an empty action id and « none » alike, and nothing else reads the armed actions"
 		}
 	]
 }
