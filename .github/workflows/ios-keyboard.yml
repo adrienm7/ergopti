@@ -47,7 +47,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'Run-Simulator:')
     # Apple silicon: on an Intel Mac the simulator was too slow for the UI tests to start.
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
 
@@ -72,8 +72,7 @@ jobs:
         run: npm run build:ios
 
       - name: Build the app and type with it
-        # The iPad follows once the keyboard shows on the iPhone: each takes a scarce Mac for long.
-        run: npm run test:ios-simulator -- 'iPhone 17'
+        run: npm run test:ios-simulator
 
       - name: Keep the pictures and the logs
         if: always()
