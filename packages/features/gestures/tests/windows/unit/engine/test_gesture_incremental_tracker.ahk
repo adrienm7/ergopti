@@ -120,7 +120,7 @@ _GIT_Construction() {
 	for _, Name in ["mode_of", "step_of", "slot_of", "fire"] {
 		Options := Good.Clone()
 		Options[Name] := "not callable"
-		_GIT_Refused(_GIT_Build.Bind(Options), "TypeError", "needs " . Name, Name . " a text")
+		_GIT_Refused(_GIT_Build.Bind(Options), "TypeError", "needs " . Name . ".", Name . " a text")
 		Options.Delete(Name)
 		_GIT_Refused(_GIT_Build.Bind(Options), "TypeError", "needs " . Name, Name . " missing")
 	}
@@ -270,6 +270,26 @@ _GIT_Reversal() {
 	AssertEqual("swipe_3_right 3 right x2", Probe.Move(22), "going further forward is not a reversal")
 }
 Test("gesture tracker: coming back half a step reverses the swipe", _GIT_Reversal)
+
+_GIT_LeftwardReversal() {
+	Probe := _GIT_Probe(1)
+	AssertEqual("swipe_3_left 3 left x11", Probe.Move(-11), "leftward")
+	AssertEqual("", Probe.Move(-10), "1 mm back to the right reverses")
+	AssertEqual("swipe_3_right 3 right x1", Probe.Move(-8.5), "and rightward starts there")
+}
+Test("gesture tracker: a leftward swipe reverses at the same distance", _GIT_LeftwardReversal)
+
+; A registry may hold a minimum under a millimeter: travel under one still has
+; a direction of its own.
+_GIT_FineMinimum() {
+	Probe := _GIT_Probe(0.5)
+	Options := Probe.Options(1, 1)
+	Options["minimums"]["swipe_minimum_mm"] := 0.5
+	Probe.Tracker := GestureIncrementalTracker(Options)
+	AssertEqual("swipe_3_right 3 right x1", Probe.Move(0.8), "0.8 mm rightward")
+	AssertEqual("swipe_3_right 3 right x2", Probe.Move(1.9), "going on is not a reversal")
+}
+Test("gesture tracker: a swipe under a millimeter keeps its direction", _GIT_FineMinimum)
 
 _GIT_Turn() {
 	Probe := _GIT_Probe()

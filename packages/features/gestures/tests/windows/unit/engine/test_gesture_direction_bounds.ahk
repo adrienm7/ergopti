@@ -127,11 +127,11 @@ _GDB_RegistryMinimums() {
 		for _, Bad in [0, -1, "2"] {
 			Registry := Full.Clone()
 			Registry[Key] := Bad
-			_GDB_Refused(GestureDirectionMinimumsMm.Bind(3, Registry, &A, &B), "ValueError", Key, Key . " = " . Bad)
+			_GDB_Refused(GestureDirectionMinimumsMm.Bind(3, Registry, &A, &B), "ValueError", "The timings registry has no " . Key . ".", Key . " = " . Bad)
 		}
 		Registry := Full.Clone()
 		Registry.Delete(Key)
-		_GDB_Refused(GestureDirectionMinimumsMm.Bind(3, Registry, &A, &B), "ValueError", Key, Key . " missing")
+		_GDB_Refused(GestureDirectionMinimumsMm.Bind(3, Registry, &A, &B), "ValueError", "The timings registry has no " . Key . ".", Key . " missing")
 		Small := Full.Clone()
 		Small[Key] := 0.5
 		GestureDirectionMinimumsMm(3, Small, &Minimum, &Diagonal)

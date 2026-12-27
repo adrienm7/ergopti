@@ -337,6 +337,8 @@ _GCH_WatcherRefused(Side) {
 	AssertEqual("", _GCH_Clicks(), "no press without a watcher to release it")
 	AssertEqual(0, GestureKeyboardHook)
 	AssertContains(Text, "Could not enable " . Side.Name . "-click hold mode: start refused.")
+	AssertThrows(() => GestureStartKeyboardWatcher(), "the watcher reports its refused start")
+	AssertEqual(0, GestureKeyboardHook, "and leaves no watcher behind")
 	_GCH_World.FailStart := false
 	AssertTrue(Side.Toggle.Call())
 	_GCH_World.FailStop := true

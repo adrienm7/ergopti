@@ -16,6 +16,17 @@
 
 #Requires AutoHotkey v2.0
 
+; What the module holds once loaded, read before any test runs.
+global _GSU_AtLoad := _GSU_ReadAtLoad()
+
+_GSU_ReadAtLoad() {
+	global _GestureWinOrder, _GestureWinHook, _GestureCallbackPtr, _GestureRawTouchpad
+	return {Order: IsSet(_GestureWinOrder) && _GestureWinOrder is Array && _GestureWinOrder.Length = 0,
+		Hook: IsSet(_GestureWinHook) ? _GestureWinHook : "unset",
+		Callback: IsSet(_GestureCallbackPtr) ? _GestureCallbackPtr : "unset",
+		Raw: IsSet(_GestureRawTouchpad) ? _GestureRawTouchpad : "unset"}
+}
+
 
 
 
@@ -81,6 +92,15 @@ Test("gesture setup: the registry names are those Windows reads", _GSU_Registry)
 ; ===============================
 ; ===============================
 
+_GSU_Loaded() {
+	global _GSU_AtLoad
+	AssertTrue(_GSU_AtLoad.Order, "no window is remembered yet")
+	AssertEqual("0", String(_GSU_AtLoad.Hook), "no hook")
+	AssertEqual("0", String(_GSU_AtLoad.Callback), "no callback")
+	AssertEqual("0", String(_GSU_AtLoad.Raw), "no raw input")
+}
+Test("gesture setup: loading arms nothing", _GSU_Loaded)
+
 _GSU_AutoConfigureFlag() {
 	global GESTURE_AUTO_CONFIGURE_BOOT_DELAY_MS
 	AssertEqual(2000, GESTURE_AUTO_CONFIGURE_BOOT_DELAY_MS, "the wait before the first auto-configuration")
@@ -116,13 +136,17 @@ _GSU_StartHeadless() {
 	AssertTrue(IsSet(_AHK_DRY_RUN), "the suite is headless")
 	Was := Features["gestures"]["enabled"]
 	Features["gestures"]["enabled"] := true
+	RawTouchpadStart.DefineProp("Call", {Call: (*) => true})
 	try {
 		Text := _GSU_Start()
 		AssertEqual(0, _GestureWinHook, "no hook is armed headless")
 		AssertFalse(_GestureRawTouchpad, "nor raw input")
 		AssertContains(Text, "Initialising gestures module", "the start is logged")
 		AssertContains(Text, "window hook: unavailable, raw touchpad: unavailable", "and what was achieved")
-	} finally Features["gestures"]["enabled"] := Was
+	} finally {
+		RawTouchpadStart.DeleteProp("Call")
+		Features["gestures"]["enabled"] := Was
+	}
 }
 Test("gesture setup: a headless start arms nothing", _GSU_StartHeadless)
 
@@ -153,9 +177,13 @@ _GSU_StartLive() {
 		AssertContains(Text, "window hook: active, raw touchpad: unavailable")
 		_GSU_Activate(First)
 		Started := A_TickCount
+		; Another event (0x0004, a menu opening) is not a window coming to the front.
+		DllCall("User32\NotifyWinEvent", "UInt", 0x0004, "Ptr", Second.Hwnd, "Int", 0, "Int", 0)
 		while !_GSU_Listed(First.Hwnd) && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 			Sleep(10) ; host-bound: the window event is delivered on this thread's message queue
 		AssertTrue(_GSU_Listed(First.Hwnd), "a window brought to the front is remembered")
+		AssertFalse(_GSU_Listed(Second.Hwnd), "no other event counts")
+		AssertFalse(InStr(Text, "SetWinEventHook failed"), "no failure is reported")
 	} finally {
 		_GestureReleaseWinHook()
 		_AHK_DRY_RUN := Saved.Dry
@@ -165,3 +193,24 @@ _GSU_StartLive() {
 	}
 }
 Test("gesture setup: the start follows the windows brought to the front", _GSU_StartLive)
+
+_GSU_StartWithGesturesOn() {
+	global _AHK_DRY_RUN, _GestureWinHook, _GestureRawTouchpad, Features
+	Saved := {Dry: _AHK_DRY_RUN, Enabled: Features["gestures"]["enabled"]}
+	Started := 0
+	try {
+		_AHK_DRY_RUN := unset
+		Features["gestures"]["enabled"] := true
+		RawTouchpadStart.DefineProp("Call", {Call: (*) => ++Started})
+		Text := _GSU_Start()
+		AssertEqual(1, Started, "gestures on start the raw touchpad reader")
+		AssertContains(Text, "window hook: active, raw touchpad: active")
+	} finally {
+		RawTouchpadStart.DeleteProp("Call")
+		_GestureReleaseWinHook()
+		_GestureRawTouchpad := false
+		_AHK_DRY_RUN := Saved.Dry
+		Features["gestures"]["enabled"] := Saved.Enabled
+	}
+}
+Test("gesture setup: a start with gestures on follows the touchpad too", _GSU_StartWithGesturesOn)

@@ -133,12 +133,18 @@ _GCS_ForegroundHost() {
 			"a terminal's Copy is Ctrl+Insert, pressed alone")
 		Exe := "notepad.exe"
 		OutputHostResolverConfigure((*) => Map("Hwnd", 3, "Pid", 4),
-			(*) => Map("Exe", Exe, "Class", "fixture"), (*) => "")
+			(*) => Map("Exe", Exe, "Class", "fixture"), (*) => _GCS_NoTitle())
+		; The title is not needed to choose a chord, so one that cannot be read
+		; changes nothing.
 		AssertEqual("^{c}", _GCS_Sent((*) => TerminalChordPress("copy", "c", ["Ctrl"])),
 			"an ordinary window gets the ordinary chord")
 	} finally OutputHostResolverConfigure()
 }
 Test("gesture keys: the focused window decides the chord sent", _GCS_ForegroundHost)
+
+_GCS_NoTitle() {
+	throw Error("the title cannot be read")
+}
 
 _GCS_Emit() {
 	Calls := []
