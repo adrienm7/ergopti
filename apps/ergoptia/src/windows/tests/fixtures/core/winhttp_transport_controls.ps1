@@ -145,8 +145,11 @@ try {
     Require (-not $Metrics.completed -and $Metrics.failure -ceq 'deadline' -and $Metrics.child_quiesced) 'A silent server did not end at the deadline with retired handles.'
     Require ($Clock.ElapsedMilliseconds -lt 2600) 'The deadline was not enforced inside the original budget.'
     # What the parent reads of a worker it had to end: the last step is the one that blocked.
+    # Windows 11 reports NAME_RESOLVED even for a literal address and can still be inside
+    # WinHttpSendRequest at the deadline; a hosted Windows Server is already waiting for
+    # the response. Both end on the connection, never on a step past it.
     $Steps = @([IO.File]::ReadAllLines($Progress) | ForEach-Object { ($_ -split ' ')[0] })
-    Require (($Steps -join ' ') -ceq 'http_open http_send http_connected http_wait') ('The steps of a silent server were: ' + ($Steps -join ' '))
+    Require (($Steps -join ' ') -cmatch '^http_open http_send( http_name_resolved)? http_connected( http_wait)?$') ('The steps of a silent server were: ' + ($Steps -join ' '))
     Pass 'silent_server_ends_at_the_deadline_with_retired_handles'
 
     $Server = New-Server 'slowbody'
