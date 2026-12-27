@@ -162,6 +162,8 @@ public struct Settings: Sendable {
 		var hotstrings: [Own]?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
+		/// How many times the user asked the keyboard to forget what it learned.
+		var forgets: Int?
 		/// The layouts used last, the last one first.
 		var recent: [String]?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
@@ -268,6 +270,15 @@ public struct Settings: Sendable {
 	/// Whether a setting of this name may have this value.
 	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
 
+	/// How many times the user asked the keyboard to forget what it learned: the words are in its own folder, where the
+	/// app cannot reach, so it is told to do it when it opens.
+	public private(set) var forgets: Int {
+		get { saved.forgets ?? 0 }
+		set { saved.forgets = newValue }
+	}
+
+	public mutating func forgetLearned() { forgets += 1 }
+
 	/// The layouts used last, the last one first; empty until the user chooses.
 	public var recentLayouts: [String] {
 		get { saved.recent ?? [] }
@@ -331,8 +342,8 @@ public struct Settings: Sendable {
 
 	/// Everything as it was at first.
 	public mutating func reset() {
-		let turns = saved.turns
-		saved = Saved(values: [:], families: [:], turns: turns)
+		let (turns, forgets) = (saved.turns, saved.forgets)
+		saved = Saved(values: [:], families: [:], turns: turns, forgets: forgets)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

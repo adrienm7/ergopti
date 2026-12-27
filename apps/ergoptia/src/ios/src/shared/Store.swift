@@ -31,6 +31,7 @@ enum Store {
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
+	private static var forgetsFile: URL { ownFolder.appendingPathComponent("forgets.txt") }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
@@ -132,7 +133,18 @@ enum Store {
 	/// The signs that go around a selection.
 	static func wraps() throws -> Wraps { try Wraps(json: data("wraps.json")) }
 
+	/// Forgets what was learned when the user asked for it in the app since the last time.
+	private static func forgetWhenAsked(_ settings: Settings) throws {
+		let done = try optional(forgetsFile).flatMap { Int(String(decoding: $0, as: UTF8.self)) } ?? 0
+		guard settings.forgets != done else { return }
+		for file in [learnedFile, emojiUsesFile] where FileManager.default.fileExists(atPath: file.path) {
+			try FileManager.default.removeItem(at: file)
+		}
+		try Data(String(settings.forgets).utf8).write(to: forgetsFile, options: .atomic)
+	}
+
 	static func words(_ settings: Settings) throws -> WordService {
+		try forgetWhenAsked(settings)
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }
 		let drawn = settings.flag("glideWords") ? offered : []

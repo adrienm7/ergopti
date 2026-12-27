@@ -22,6 +22,10 @@ final class TipsBar: UIView {
 	private let keepsEmojis: Bool
 	/// Whether an offer recalls the abbreviation it comes from.
 	private let recalls: Bool
+	/// What the button of the layouts says, or nil without that button.
+	var layoutName: String? {
+		didSet { if layoutName != oldValue { shown = nil } }
+	}
 	/// Whether the button that changes the keyboard stands here too, for the pages without that key.
 	var hasGlobe = false
 	/// Whether the keys are above the bar.
@@ -94,7 +98,7 @@ final class TipsBar: UIView {
 	func show(_ tips: [Tip]) {
 		if tips == shown { return }
 		shown = tips
-		let buttons = TipsBar.buttons.filter { $0 != .emoji || !keysHaveEmojis }
+		let buttons = TipsBar.buttons.filter { ($0 != .emoji || !keysHaveEmojis) && ($0 != .layouts || layoutName != nil) }
 		fill(tips.isEmpty ? withGlobe(buttons) : tips.map(button), besideAlways: !tips.isEmpty)
 	}
 
@@ -179,7 +183,11 @@ final class TipsBar: UIView {
 
 	private func button(_ kind: KeyKind) -> UIButton {
 		var configuration = UIButton.Configuration.plain()
-		if let name = KeySign.symbol(kind, isActive: false, isLocked: false) {
+		if kind == .layouts, let layoutName {
+			configuration.title = layoutName
+			configuration.titleLineBreakMode = .byTruncatingTail
+			configuration.contentInsets = .zero
+		} else if let name = KeySign.symbol(kind, isActive: false, isLocked: false) {
 			configuration.image = UIImage(systemName: name)
 		} else {
 			configuration.title = KeySign.text(kind, .emojis) ?? KeySign.name(kind)
@@ -187,6 +195,7 @@ final class TipsBar: UIView {
 		configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
 		let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onButton?(kind) })
 		button.accessibilityLabel = KeySign.name(kind)
+		if kind == .layouts { button.accessibilityValue = layoutName }
 		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
 		return button
 	}

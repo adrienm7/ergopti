@@ -83,6 +83,7 @@ struct SettingsPageView: View {
 		case "slot:resetFlat":
 			Button("Suivre de nouveau l’écran debout") { model.settings.forget(Sizes.names(model.mode, isLying: true)) }
 		case "slot:accents": AccentGrid()
+		case "slot:forget": ForgetButton()
 		case "slot:ownColors": SetGrid()
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
@@ -125,5 +126,20 @@ private struct ChoicePage: View {
 		.pageFrame()
 		.navigationTitle(row.label)
 		.navigationBarTitleDisplayMode(.inline)
+	}
+}
+
+/// Asks the keyboard to forget the words and the emojis it learned, which it does when it opens.
+private struct ForgetButton: View {
+	@EnvironmentObject private var model: AppModel
+	@State private var isAsking = false
+
+	var body: some View {
+		Button("Tout oublier", role: .destructive) { isAsking = true }
+			.confirmationDialog("Oublier les mots appris et les emojis les plus utilisés ?", isPresented: $isAsking, titleVisibility: .visible) {
+				Button("Tout oublier", role: .destructive) { model.settings.forgetLearned() }
+			} message: {
+				Text("Le clavier les oublie à sa prochaine ouverture.")
+			}
 	}
 }

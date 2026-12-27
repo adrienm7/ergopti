@@ -53,7 +53,9 @@ rows = [
 	{ id = "text" },
 	{ id = "space" },
 	{ id = "lines" },
+	{ id = "bar", help = "Sans elle, plus de suggestions ; les pages gardent la leur" },
 	{ id = "barHeight" },
+	{ id = "barName" },
 	{ id = "slot:resetSize" },
 	{ id = "sizesApart" },
 	{ id = "height_flat" },
@@ -144,6 +146,7 @@ rows = [
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
+	{ id = "slot:forget" },
 ]
 
 [[pages]]
@@ -201,8 +204,6 @@ momentary = "keeping a layer while its key is held"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 font = "the fonts of iOS have other names"
-bar = "hiding the bar"
-barName = "the name of the layout in the bar"
 barGear = "a keyboard may not open its application: the button would say where the settings are"
 barStay = "buttons beside the offers"
 "slot:tools" = "choosing the buttons"
@@ -220,7 +221,6 @@ tipRound = "see tipAsKeys"
 learnNext = "the next word is offered without a switch"
 learnTake = "taking an offer with the star or Space"
 "slot:learned" = "the list of the words learned"
-"slot:forget" = "forgetting them"
 mail = "recognizing an address in any field"
 mailLearn = "offering the addresses typed"
 "slot:addresses" = "see mailLearn"

@@ -75,7 +75,7 @@ final class AppModel: ObservableObject {
 	/// Replaces the settings by those of a file, read whole before anything is changed.
 	func restore(_ file: Data) {
 		do {
-			let backup = try Backup(file, usual: Settings(catalog)) { id in layouts.has(id) }
+			let backup = try Backup(file, usual: settings) { id in layouts.has(id) }
 			try Store.save(layouts: backup.layouts)
 			layouts = try Store.layouts()
 			settings = backup.settings

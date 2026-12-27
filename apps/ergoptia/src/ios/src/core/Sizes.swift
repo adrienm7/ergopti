@@ -47,6 +47,8 @@ public struct Sizes: Equatable, Sendable {
 	private static let ofAll = ["text", "space", "lines", "barHeight"]
 
 	public let keyHeight, padHeight, barHeight: Double
+	/// Whether the bar stands over the keys: a page over them keeps it, which leads back to the letters.
+	public let hasBar: Bool
 	/// The space between two keys, between two rows, and what is left under the last one.
 	public let space, lines, below: Double
 	/// The size of the letters, 1 being the usual one.
@@ -61,6 +63,7 @@ public struct Sizes: Equatable, Sendable {
 			return Double(settings.number(id + (isApart && id != "hand" ? Sizes.lying : "") + name))
 		}
 		(keyHeight, barHeight, below) = (number("height"), number("barHeight"), number("below"))
+		hasBar = settings.flag("bar")
 		(space, lines, side) = (number("space"), number("lines"), number("side"))
 		(text, width) = (number("text") / 100, number("width") / 100)
 		hand = Hand(rawValue: Int(number("hand"))) ?? .center

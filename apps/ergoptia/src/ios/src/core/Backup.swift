@@ -100,7 +100,7 @@ public struct Backup: Sendable {
 
 	/// Reads a file whole before anything is changed.
 	/// - Parameters:
-	///   - usual: The settings until the user chooses, which the file completes.
+	///   - usual: The settings before, whose choices the file replaces: what counts them stays.
 	///   - known: Whether this phone has a layout of this name.
 	public init(_ data: Data, usual: Settings, known: (String) -> Bool) throws {
 		guard let file = try? JSONDecoder().decode(File.self, from: data) else {

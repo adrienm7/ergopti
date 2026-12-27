@@ -40,7 +40,8 @@ tells the features and that file the settings.
 | Keyboard cut in two, its gap                            | has     |                                                                                    |
 | Margins of the keys between the hands                   | missing |                                                                                    |
 | Bar under the letters, height of the bar                | has     |                                                                                    |
-| No bar at all, choosing its buttons                     | missing |                                                                                    |
+| No bar at all, name of the layout in it                 | has     | a page over the keys keeps the bar, which leads back to the letters                |
+| Choosing the buttons of the bar                         | missing |                                                                                    |
 
 ## Look
 
@@ -55,27 +56,27 @@ tells the features and that file the settings.
 
 ## Writing
 
-| Android                                                  | iPhone     | How, or why not                                                 |
-| -------------------------------------------------------- | ---------- | --------------------------------------------------------------- |
-| Hotstrings, own ones, Backspace that takes them back     | has        | the cases of the web engine                                     |
-| Space after `★` and after a suggestion                   | has        | the shared cases, on at first                                   |
-| Two spaces for a period, capital of a sentence           | has        |                                                                 |
-| Case of a word with Shift                                | has        |                                                                 |
-| A sign around the selection                              | has        | the shared cases; the text cannot stay selected ([Apple][text]) |
-| Other changes of a selection, `★` that makes a hotstring | missing    |                                                                 |
-| Select a word, a line, everything                        | impossible | a keyboard moves the cursor and cannot select ([guide][guide])  |
-| Suggestions, correction, next letter, emojis of a word   | has        | French and English                                              |
-| German, Spanish, Italian, Portuguese, Dutch              | missing    | the size of the application                                     |
-| Result of a sum                                          | has        |                                                                 |
-| Words drawn with a finger                                | has        |                                                                 |
-| Learned words                                            | has        | no list of them, nor forgetting them, yet                       |
-| Names of the contacts                                    | has        | given by iOS without access to the contacts                     |
-| Names of the applications, settings for one application  | impossible | iOS tells a keyboard neither ([Apple][controller])              |
-| Addresses recognized and offered                         | missing    | an address field gets no capital nor correction already         |
-| Undo                                                     | has        | the last replacement; Redo is missing                           |
-| Prediction by a model                                    | missing    | memory                                                          |
-| Spell checker for the other applications                 | impossible | iOS has its own and lets none be added                          |
-| Password fields, codes from messages                     | Apple's    | the system keyboard takes over ([Apple][interface])             |
+| Android                                                  | iPhone     | How, or why not                                                                                  |
+| -------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| Hotstrings, own ones, Backspace that takes them back     | has        | the cases of the web engine                                                                      |
+| Space after `★` and after a suggestion                   | has        | the shared cases, on at first                                                                    |
+| Two spaces for a period, capital of a sentence           | has        |                                                                                                  |
+| Case of a word with Shift                                | has        |                                                                                                  |
+| A sign around the selection                              | has        | the shared cases; the text cannot stay selected ([Apple][text])                                  |
+| Other changes of a selection, `★` that makes a hotstring | missing    |                                                                                                  |
+| Select a word, a line, everything                        | impossible | a keyboard moves the cursor and cannot select ([guide][guide])                                   |
+| Suggestions, correction, next letter, emojis of a word   | has        | French and English                                                                               |
+| German, Spanish, Italian, Portuguese, Dutch              | missing    | the size of the application                                                                      |
+| Result of a sum                                          | has        |                                                                                                  |
+| Words drawn with a finger                                | has        |                                                                                                  |
+| Learned words                                            | has        | the application asks to forget them all, the keyboard does it when it opens; no list of them yet |
+| Names of the contacts                                    | has        | given by iOS without access to the contacts                                                      |
+| Names of the applications, settings for one application  | impossible | iOS tells a keyboard neither ([Apple][controller])                                               |
+| Addresses recognized and offered                         | missing    | an address field gets no capital nor correction already                                          |
+| Undo                                                     | has        | the last replacement; Redo is missing                                                            |
+| Prediction by a model                                    | missing    | memory                                                                                           |
+| Spell checker for the other applications                 | impossible | iOS has its own and lets none be added                                                           |
+| Password fields, codes from messages                     | Apple's    | the system keyboard takes over ([Apple][interface])                                              |
 
 ## Pages over the keys
 
@@ -93,7 +94,7 @@ tells the features and that file the settings.
 | Android                                     | iPhone  | How, or why not                                                                 |
 | ------------------------------------------- | ------- | ------------------------------------------------------------------------------- |
 | Slides on a key, long press, slide on Space | has     |                                                                                 |
-| Slide on Backspace                          | missing | Android has none either: it repeats, and « Effacer un mot » is a key            |
+| Slide on Backspace                          | has     | Android has none: it repeats, and « Effacer un mot » is a key                   |
 | Gestures of several fingers                 | missing |                                                                                 |
 | Sound of the keys                           | has     | Apple's click, when iOS has it on ([Apple][click])                              |
 | Vibration                                   | has     | with full access only, as developers report: to feel on a real iPhone           |

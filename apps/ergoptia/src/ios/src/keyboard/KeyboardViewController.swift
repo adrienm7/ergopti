@@ -315,6 +315,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func changed() {
 		likely = model.typist.nextLetters()
 		bar.keysHaveEmojis = model.keysHaveEmojis
+		bar.layoutName = model.settings.flag("barName") ? model.typist.layout.name : nil
 		switch model.page {
 		case .letters: bar.show(model.typist.tips())
 		case .signs: bar.show(model.typist.sum().map { [$0] } ?? [])
@@ -338,7 +339,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		let isSearching = target.search != nil
 		// A hidden view draws nothing, however high a list makes it.
 		keysHeight.constant = isSearching ? keys.idealHeight : max(keys.idealHeight, pageView?.leastHeight ?? 0)
-		barHeight.constant = isSearching ? pageView?.searchHeight ?? 0 : keys.look.barHeight
+		let (page, look) = (pageView, keys.look)
+		barHeight.constant = isSearching ? page?.searchHeight ?? 0 : page == nil ? look.barHeight : look.sizes.barHeight
 		height.constant = barHeight.constant + keysHeight.constant
 	}
 
@@ -476,7 +478,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("on a page") }
 		}
 		keys.isHidden = pageView != nil && !isSearching
-		bar.isHidden = isSearching
+		bar.isHidden = isSearching || (pageView == nil && !keys.look.sizes.hasBar)
 		bar.isBesideKeys = pageView == nil
 	}
 

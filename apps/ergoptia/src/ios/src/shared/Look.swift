@@ -17,7 +17,7 @@ struct Look {
 	let palette: Palette
 	let shape: Shape
 	let sizes: Sizes
-	var barHeight: CGFloat { sizes.barHeight }
+	var barHeight: CGFloat { sizes.hasBar ? sizes.barHeight : 0 }
 	/// The space between two keys, and between two rows.
 	var space: CGFloat { sizes.space }
 	var lines: CGFloat { sizes.lines }

@@ -104,6 +104,16 @@ final class SizesTests: XCTestCase {
 		XCTAssertEqual(try opened().text("standFold"), "full")
 	}
 
+	/// The words are where the app cannot reach: it counts what it asks, and no reset nor backup loses the count.
+	func testTheAppAsksTheKeyboardToForget() throws {
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		var settings = try Settings(catalog)
+		XCTAssertEqual(settings.forgets, 0)
+		settings.forgetLearned()
+		settings.reset()
+		XCTAssertEqual(try Settings(catalog, json: settings.encoded()).forgets, 1)
+	}
+
 	func testTheKeyLeftOfTheOneStandsInTheColumn() throws {
 		let field = Field()
 		let column = SettingsCatalog.Value.text("layout=Backquote,cut,copy,paste")
