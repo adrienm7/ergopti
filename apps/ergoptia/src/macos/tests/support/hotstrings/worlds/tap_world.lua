@@ -77,6 +77,11 @@ function M.new(opts)
 		w.keymap.sort_mappings()
 	end
 
+	--- Forgets the lines logged so far.
+	function w.forget_logs()
+		for index = #w.logs, 1, -1 do w.logs[index] = nil end
+	end
+
 	--- Whether any log line holds the text.
 	function w.logged(text)
 		for _, line in ipairs(w.logs) do
