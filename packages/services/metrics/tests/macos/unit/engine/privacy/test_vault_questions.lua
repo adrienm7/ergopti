@@ -134,7 +134,7 @@ helpers.describe("this device's own files", function()
 		World.run(function(mac, Vault)
 			Vault._set_keychain_for_test(mac.keychain, nil)
 			helpers.assert_eq({ note_under("/Users/someone", Vault) }, { true, true })
-			local support = "/Users/someone/Library/Application Support/Ergoptia/"
+			local support = "/Users/someone/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/"
 			helpers.assert_eq(mac.files, { [support .. "metrics_vault_code.noted"] = "0123" })
 			local ok, failure = note_under("relative", Vault)
 			helpers.assert_eq(ok, false)
