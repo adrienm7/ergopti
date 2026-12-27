@@ -1069,12 +1069,26 @@ public class Clavier
 			}
 			if (chosen && prose && typing == null && selected.make()) return;
 		}
+		if (wraps(v)) return;
 		for (int i = 0; i < v.length(); ) {
 			int n = Character.charCount(v.codePointAt(i));
 			type(v.substring(i, i + n));
 			i += n;
 		}
 		done();
+	}
+
+	/** Puts a sign around the selected text; false when it replaces it, as any other key does. */
+	private boolean wraps(String sign) {
+		SharedPreferences p = Store.prefs(this);
+		if (!chosen || !spaces || secret || numbers || typing != null || !p.getBoolean(Wrap.ON, true)) return false;
+		Wrap w = Wrap.of(sign, Wrap.groups(p));
+		if (w == null) return false;
+		changing();
+		words.lift();
+		if (!w.around(getCurrentInputConnection())) return false;
+		done();
+		return true;
 	}
 
 	private void done() {

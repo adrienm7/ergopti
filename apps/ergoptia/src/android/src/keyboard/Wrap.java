@@ -1,9 +1,12 @@
 package keyboard;
 
+import android.content.SharedPreferences;
 import android.view.inputmethod.ExtractedText;
 import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * A sign typed over a selected text goes on both sides of it instead of replacing it. The pairs, and those that wrap
@@ -19,6 +22,15 @@ final class Wrap {
 
 	/** What goes at the left and at the right. */
 	final String left, right;
+
+	/** The groups that wrap: those the user chose, else those of the computers. */
+	static List<String> groups(SharedPreferences p) {
+		List<String> l = new ArrayList<String>();
+		for (int i = 0; i < Shared.WrapSymbols.GROUPS_ID.length; i++) if (
+			p.getBoolean(GROUP + Shared.WrapSymbols.GROUPS_ID[i], Shared.WrapSymbols.GROUPS_USUAL[i])
+		) l.add(Shared.WrapSymbols.GROUPS_ID[i]);
+		return l;
+	}
 
 	private Wrap(String left, String right) {
 		this.left = left;
