@@ -93,6 +93,20 @@ public class QuietTest extends Bench {
 		Assert.assertNotNull(button());
 	}
 
+	/** Who asked for no correction at all is offered none here either, and a line keeps its last word. */
+	@Test
+	public void whatWasAlreadyOffStaysOff() throws Exception {
+		open();
+		Store.prefs(k).edit().putString(Clavier.CORRECT, Clavier.CORRECTS[2]).commit();
+		tapped();
+		write("maisno");
+		Assert.assertFalse(bar(), bar().contains("maison"));
+		k.f.e.clear();
+		write("etait");
+		k.enter();
+		eq("etait\n");
+	}
+
 	/** Neither where nothing is corrected, nor for who does not want it. */
 	@Test
 	public void onlyWhereItSaysSomething() throws Exception {

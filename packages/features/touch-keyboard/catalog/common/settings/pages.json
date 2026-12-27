@@ -28,6 +28,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "listCase",
+						"label": "Listes : majuscule comme la ligne d’avant",
+						"help": "Après « - », « • » ou « 1. », la première ligne décide pour les suivantes",
+						"default": false
+					},
+					{
+						"type": "switch",
 						"id": "shiftCase",
 						"label": "Majuscule change la casse du mot",
 						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
@@ -217,6 +224,13 @@
 						"type": "switch",
 						"id": "point",
 						"label": "Deux espaces font un point",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "glideBack",
+						"label": "Effacer retire tout un mot tracé",
+						"help": "Sinon, une lettre à la fois",
 						"default": true
 					},
 					{
@@ -710,6 +724,27 @@
 					},
 					{
 						"type": "switch",
+						"id": "frenchSpace",
+						"label": "Espace insécable avant ? ! : ;",
+						"help": "À la place de l’espace tapée, en français. Dans un SMS, un message qui en contient peut compter double",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "unitSpace",
+						"label": "Espace insécable avant une unité",
+						"help": "5 km, 20 %, 10 € ne se coupent plus en fin de ligne",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "hotCode",
+						"label": "Hotstrings dans les champs sans aide",
+						"help": "Code, identifiants ; ★ y marche toujours",
+						"default": true
+					},
+					{
+						"type": "switch",
 						"id": "selected",
 						"label": "Agir sur le texte sélectionné",
 						"help": "Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",
@@ -780,6 +815,13 @@
 						"help": "Effacer juste après rend ce qui était tapé",
 						"choices": "choices.correct",
 						"default": "auto"
+					},
+					{
+						"type": "switch",
+						"id": "trustSlow",
+						"label": "Laisser les mots épelés lentement",
+						"help": "Près d’une seconde entre les lettres : le mot est voulu tel quel",
+						"default": false
 					},
 					{
 						"type": "choice",
@@ -924,6 +966,20 @@
 					{
 						"type": "slot",
 						"slot": "captures"
+					},
+					{
+						"type": "switch",
+						"id": "cleanLinks",
+						"label": "Coller les liens sans leurs mouchards",
+						"help": "Retire utm_source, fbclid et autres ; le lien mène à la même page",
+						"default": false
+					},
+					{
+						"type": "switch",
+						"id": "copyDrops",
+						"label": "Copier enlève la sélection",
+						"help": "La touche suivante n’efface plus ce qui vient d’être copié",
+						"default": false
 					},
 					{
 						"type": "switch",
