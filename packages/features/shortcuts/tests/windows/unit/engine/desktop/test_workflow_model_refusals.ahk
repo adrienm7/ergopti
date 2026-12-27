@@ -163,6 +163,8 @@ _TWMR_ImageBound() {
 	Workflow["images"] := Map("p", "iVBORw0KGgoA")
 	AssertEqual(true, _TWMR_Check(Workflow, Map("image_base64_bytes", 12))["ok"], "exactly the bound")
 	_TWMR_Refused(_TWMR_Check(Workflow, Map("image_base64_bytes", 11)), "too_long", "/images/p")
+	Workflow["images"] := Map("p", "iVBORw0KGgo!")
+	_TWMR_Refused(_TWMR_Check(Workflow), "bad_image", "/images/p", "a character outside base64")
 }
 Test("workflow model: an image of exactly its bound is accepted (workflow-model-refusals)", _TWMR_ImageBound)
 

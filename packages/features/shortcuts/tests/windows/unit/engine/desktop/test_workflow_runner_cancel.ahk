@@ -187,18 +187,22 @@ _TWRC_PollInterval(World) {
 }
 _TWRC_Test("only wait_for is given the poll interval", _TWRC_PollInterval)
 
-_TWRC_Depth(Depths, Effect, Done) {
-	Depths.Push(StrSplit(Error("").Stack, "`n").Length)
-	Done.Call(Map("ok", true))
+; Held is how many perform calls are on the stack when each one starts.
+_TWRC_AnswerAtOnce(Held, Effect, Done) {
+	static Open := 0
+	Open += 1
+	Held.Push(Open)
+	try Done.Call(Map("ok", true))
+	finally Open -= 1
 }
 
 _TWRC_Synchronous(World) {
-	Depths := []
-	World.OnPerform := _TWRC_Depth.Bind(Depths)
+	Held := []
+	World.OnPerform := _TWRC_AnswerAtOnce.Bind(Held)
 	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a"), _TWRC_Set("b"), _TWRC_Set("c"), _TWRC_Set("d")]))
-	AssertEqual(4, Depths.Length)
-	for Depth in Depths
-		AssertEqual(Depths[1], Depth, "a port that answers at once does not deepen the stack")
+	AssertEqual(4, Held.Length)
+	for Count in Held
+		AssertEqual(1, Count, "a port that answers at once does not nest the next step in itself")
 	AssertEqual(1, World.Ends.Length)
 	AssertEqual("done", World.Ends[1]["op"])
 }

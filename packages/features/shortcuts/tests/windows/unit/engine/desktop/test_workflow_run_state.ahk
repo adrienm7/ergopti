@@ -244,6 +244,7 @@ _TWRS_StepBinding() {
 	AssertTrue(WorkflowStepIsBinding(Seen[1]))
 	AssertFalse(WorkflowStepIsBinding(GestureBindingId("gesture", "tap")))
 	AssertFalse(WorkflowStepIsBinding("x" . Seen[1]), "the scope starts the id")
+	AssertFalse(WorkflowStepIsBinding(StrUpper(Seen[1])), "a binding id is told apart by case")
 	AssertFalse(WorkflowStepIsBinding(0))
 }
 Test("workflow run: a step lends its value to one binding while it runs (workflow-run)", _TWRS_StepBinding)

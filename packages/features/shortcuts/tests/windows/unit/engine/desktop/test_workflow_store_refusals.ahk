@@ -97,6 +97,16 @@ _TWST_LoadRefusals() {
 }
 Test("workflow store: a file too long or not JSON is refused by its reason (workflow-store)", _TWST_LoadRefusals)
 
+_TWST_InvalidDocument() {
+	World := _TWST_Store(Map("C:\cfg\workflows.json", '{"schema_version":1,"workflows":5}'))
+	Refusal := 0
+	Doc := World.Store.Load(&Refusal)
+	AssertTrue((Doc is Integer) && Doc == 0, "an invalid file is no document")
+	AssertEqual("bad_type", Refusal["reason"])
+	AssertEqual("/workflows", Refusal["path"])
+}
+Test("workflow store: an invalid document is refused at its pointer (workflow-store)", _TWST_InvalidDocument)
+
 _TWST_SaveClearsTheRefusal() {
 	World := _TWST_Store(Map())
 	Refusal := "stale"
