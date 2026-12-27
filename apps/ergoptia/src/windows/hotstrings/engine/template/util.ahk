@@ -44,7 +44,6 @@ global HSTPL_PROTECTED := "{}|,:=~"
 HsTplChars(Source) {
 	Characters := []
 	Size := StrLen(Source)
-	Characters.Capacity := Size
 	Index := 1
 	while (Index <= Size) {
 		Width := _HsTplPairAt(Source, Index) ? 2 : 1
@@ -60,8 +59,9 @@ _HsTplPairAt(Source, Index) {
 	if (High < 0xD800 || High > 0xDBFF)
 		return false
 	; Ord of a lone surrogate is the unit; of a pair, the whole code point.
+	; Past the last unit stands the 0 that ends the text.
 	Low := NumGet(StrPtr(Source), Index * 2, "UShort")
-	return Index < StrLen(Source) && Low >= 0xDC00 && Low <= 0xDFFF
+	return Low >= 0xDC00 && Low <= 0xDFFF
 }
 
 ; Counts the code points of a text.
@@ -122,7 +122,7 @@ HsTplJoinWith(Pieces, Separator) {
 ; @param {String} Character
 ; @returns {Boolean}
 HsTplIsDigit(Character) {
-	return StrLen(Character) == 1 && InStr("0123456789", Character, true) > 0
+	return StrLen(Character) == 1 && InStr("0123456789", Character) > 0
 }
 
 ; Repeats a text.
@@ -130,9 +130,7 @@ HsTplIsDigit(Character) {
 ; @param {Integer} Times
 ; @returns {String}
 HsTplRepeat(Source, Times) {
-	if (Times <= 0)
-		return ""
-	return StrReplace(Format("{:" . Times . "}", ""), " ", Source)
+	return StrReplace(Format("{:" . Max(0, Times) . "}", ""), " ", Source)
 }
 
 
@@ -231,7 +229,7 @@ HsTplFindUnescaped(Source, Characters) {
 		Character := SubStr(Source, Index, 1)
 		if (Character == "\")
 			Index += 2
-		else if InStr(Characters, Character, true)
+		else if InStr(Characters, Character)
 			return Index
 		else
 			Index += 1
@@ -250,7 +248,7 @@ HsTplUnescapeTag(Source) {
 	while (Index <= Size) {
 		Character := SubStr(Source, Index, 1)
 		Following := SubStr(Source, Index + 1, 1)
-		if (Character == "\" && Following != "" && InStr(HSTPL_PROTECTED, Following, true)) {
+		if (Character == "\" && Following != "" && InStr(HSTPL_PROTECTED, Following)) {
 			Out .= Following
 			Index += 2
 		} else if (Character == "\" && Following == "\") {

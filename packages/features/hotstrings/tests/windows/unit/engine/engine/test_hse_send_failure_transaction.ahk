@@ -813,7 +813,7 @@ _UnicodeLedgerOutput(Mode) {
 		Critical("On")
 		HSE_Buffer .= "★"
 		AppState_TouchLastSentKey("★")
-		Next := _MakeHotstringMeta("OK", Emoji . "★", true, false, 1)
+		Next := _MakeHotstringMeta("OK", Emoji . "★", true, false, 1, false, "", "", HSE_PRIORITY_COMMON, false, false)
 		Next.Star := true
 		Next.InWord := true
 		AssertTrue(HSE_DispatchMatch(Next, ""),

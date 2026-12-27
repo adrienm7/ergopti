@@ -1,0 +1,89 @@
+{
+	"description": "What typing a shipped trigger that holds an equals sign shows, with only its section on and spaces around the operators. A formatter once wrote « < = > » for « <=> », and nobody types that. Each driver loads the shipped file with its own loader and types the text key by key: test_equals_triggers.lua on macOS and Linux, test_equals_triggers.ahk on Windows.",
+	"vectors": [
+		{
+			"group": "magickey",
+			"section": "text_expansion_symbols",
+			"typed": "<=>★",
+			"expected": "⇔"
+		},
+		{
+			"group": "magickey",
+			"section": "text_expansion_symbols",
+			"typed": "A <=>★ B",
+			"expected": "A ⇔ B"
+		},
+		{
+			"group": "magickey",
+			"section": "text_expansion_symbols",
+			"typed": "(=)★",
+			"expected": "≡"
+		},
+		{
+			"group": "magickey",
+			"section": "text_expansion_symbols",
+			"typed": "=/=>★",
+			"expected": "⇏"
+		},
+		{
+			"group": "french_autocorrection",
+			"section": "symbol_spacing",
+			"typed": "x =_",
+			"expected": "x = "
+		},
+		{
+			"group": "french_autocorrection",
+			"section": "symbol_spacing",
+			"typed": "x +_",
+			"expected": "x + "
+		},
+		{
+			"group": "rolls",
+			"section": "left_arrow",
+			"typed": "=+",
+			"expected": " ➜ "
+		},
+		{
+			"group": "rolls",
+			"section": "left_arrow",
+			"typed": "a =+",
+			"expected": "a ➜ "
+		},
+		{
+			"group": "rolls",
+			"section": "assign_arrow_equal_right",
+			"typed": "$=",
+			"expected": " => "
+		},
+		{
+			"group": "rolls",
+			"section": "assign_arrow_equal_right",
+			"typed": "a $=",
+			"expected": "a => "
+		},
+		{
+			"group": "rolls",
+			"section": "assign_arrow_equal_left",
+			"typed": "=$",
+			"expected": " <= "
+		},
+		{
+			"group": "rolls",
+			"section": "assign_arrow_equal_left",
+			"typed": "a =$",
+			"expected": "a <= "
+		},
+		{
+			"group": "rolls",
+			"section": "assign",
+			"typed": "#!",
+			"expected": " := "
+		},
+		{
+			"group": "rolls",
+			"section": "assign",
+			"typed": "a #!",
+			"expected": "a := "
+		}
+	]
+}

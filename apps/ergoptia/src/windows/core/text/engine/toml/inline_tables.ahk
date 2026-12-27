@@ -45,7 +45,7 @@ TOML_ParseKeyPath(Text, Strict := false) {
 	for Token in Keys {
 		if RegExMatch(Token, "^[A-Za-z0-9_-]+" . End)
 			Key := Token
-		else if RegExMatch(Token, '^"(?:[^"\\]|\\.)*"' . End) {
+		else if RegExMatch(Token, '^"(?:[^"\\]++|\\.)*+"' . End) {
 			Body := SubStr(Token, 2, StrLen(Token) - 2)
 			if Strict {
 				Index := 1
@@ -86,7 +86,7 @@ TOML_ParseKeyPath(Text, Strict := false) {
  * @returns {String} The original key identity, with basic escapes decoded once.
  */
 TOML_DecodeKey(Token, Strict := false) {
-	if RegExMatch(Token, '^"(?:[^"\\]|\\.)*"$')
+	if RegExMatch(Token, '^"(?:[^"\\]++|\\.)*+"$')
 		return TOML_UnescapeBasicStringContents(SubStr(Token, 2, StrLen(Token) - 2))
 	if RegExMatch(Token, "^'[^']*'$")
 		return SubStr(Token, 2, StrLen(Token) - 2)
@@ -112,7 +112,7 @@ TOML_ParseInlineTable(Raw, Coerce, Splitter := 0) {
 	for Member in Splitter.Call(SubStr(Raw, 2, StrLen(Raw) - 2), ",", true) {
 		; The strict outer scan has checked quotes and nesting. Ordinary registry
 		; members need neither a second delimiter scan nor a dotted-key scan.
-		if RegExMatch(Member, '^([A-Za-z0-9_-]+)[ \t]*=[ \t]*("(?:[^"\\]|\\.)*"|[A-Za-z0-9_-]+)\z', &SimpleMember) {
+		if RegExMatch(Member, '^([A-Za-z0-9_-]+)[ \t]*=[ \t]*("(?:[^"\\]++|\\.)*+"|[A-Za-z0-9_-]+)\z', &SimpleMember) {
 			if Result.Has(SimpleMember[1])
 				throw ValueError("Duplicate TOML inline table key")
 			Result[SimpleMember[1]] := Coerce.Call(SimpleMember[2])

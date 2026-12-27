@@ -108,7 +108,7 @@ _UCR_Starts() {
 		AssertEqual("started", Type_("x@c★"), "no limit is a delay")
 		ScriptInformation["MagicKey"] := "", _UCS_Told(Owner)
 		AssertEqual("0 ", Type_("x@c") . " " . _UCS_Told(Owner))
-		_UserHotstringsOwner := 0
+		_UserHotstringsOwner := 0, ScriptInformation["MagicKey"] := "★"
 		AssertEqual(0, Type_("x@c★"))
 	}
 }
@@ -168,6 +168,9 @@ _UCR_StillThere() {
 		for Change in [["input", 9], ["context", 9], ["deferred", 9], ["registry", 9], ["decision", 9], ["buffer", "X@c★"], ["hwnd", 71],
 			["process", 81], ["process", 0], ["control", "EDIT"], ["field", { Generation: 9, ElementId: 6 }], ["field", { Generation: 5, ElementId: 9 }]]
 			AssertEqual(0, Current(Change*), "changed " . Change[1] . " " . A_Index)
+		Desk.process := 0
+		AssertEqual(0, Current("process", 0), "a program that cannot be named is no answer")
+		Desk.process := 80
 		Desk.secure := 1
 		AssertEqual(0, Current(), "never into a password field")
 		Desk.secure := 0, Bench.gate := 0
@@ -311,6 +314,9 @@ _UCR_StaleRuns() {
 		Owner.debt := ["stuck"]
 		_UserHotstringsPoll()
 		AssertEqual("invalidate cancellation-retry", _UCS_Told(Owner))
+		Owner.debt := [], Late := Map("current", 0, "operation", "late"), Owner.active[Late] := Late
+		_UserHotstringsPoll()
+		AssertEqual("late", Cancelled[Cancelled.Length], "a run is also found outdated without a key")
 		_UserHotstringsOwner := 0
 		AssertEqual(1, _UserHotstringsCancelStale())
 		UserHotstringsObserveInput()

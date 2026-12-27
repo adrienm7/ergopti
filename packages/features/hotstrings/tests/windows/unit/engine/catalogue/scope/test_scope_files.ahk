@@ -304,6 +304,25 @@ _SFI_OverrideRows() {
 Test("scope files: a reset deletes every override leaf and a restore keeps the advised delay (scope-files)",
 	_SFI_OverrideRows)
 
+; The user's own files have no advised delay, however many there are.
+_SFI_OnlyShippedAdvice() {
+	_SFI_InFolder(Body)
+	Body(Folder) {
+		Asked := []
+		Advise(_This, Mode, Features, Groups, Inherited) {
+			for Group in Groups
+				Asked.Push(Group["id"])
+			return []
+		}
+		Entries := [_SFI_Entry("personal", Folder . "a.toml", true), _SFI_Entry("autocorrection"), _SFI_Entry("personal", Folder . "b.toml", true),
+			_SFI_Entry("ext:sample:words", "", false, "sample")]
+		_SFI_WithPorts(Map(HotstringsScopeDelayRecommendations, Advise),
+			() => _SFI_Build(_SFI_Options(Folder, Entries), "recommended", &Rows))
+		AssertEqual("autocorrection", _JoinParts(Asked))
+	}
+}
+Test("scope files: only the shipped categories have an advised delay (scope-files)", _SFI_OnlyShippedAdvice)
+
 _SFI_PersonalImages() {
 	Source := '[_meta]`ndelay = 2.5`ndescription = "Mine"`n[_meta.sections.words]`npriority = 3`nunknown = 1`n[[words]]`n"a" = "b"`n'
 	_SFI_InFolder(Body)

@@ -67,7 +67,7 @@ _TTA_Dates() {
 		["{date:+7dx}", "bad_argument at 1"], ["{date:+7d ,D}", "bad_argument at 1"], ["{date:+7dmon}", "bad_argument at 1"],
 		["{date:+100000d}", "date@1 date=(100000d )"], ["{date:+100001d}", "bad_argument at 1"], ["{date:+099999d}", "date@1 date=(99999d )"],
 		["{date:+0000001d}", "bad_argument at 1"], ["{date:+0d}", "date@1 date=(0d )"], ["{date:+mond}", "bad_argument at 1"],
-		["{date:+Mon}", "date@1 date=(<+>M/<on>)"], ["{date:mon}", "date@1 date=(<mon>)"], ["{date:7d}", "date@1 date=(<7d>)"],
+		["{date:+Mon}", "date@1 date=(<+>M/<on>)"], ["{date:mon}", "date@1 date=(<mon>)"], ["{date:Dmon}", "date@1 date=(D/<mon>)"], ["{date:7d}", "date@1 date=(<7d>)"],
 		["{date:D\,M}", "date@1 date=(D/<,>M/)"], ["{date:D,M}", "date@1 date=(D/<,>M/)"], ["{date:+7d,D,M}", "date@1 date=(7d D/<,>M/)"],
 		["{date:+7d\,D}", "bad_argument at 1"], ["{time:HH\:mm}", "time@1 date=(HH/<:>mm/)"], ["{date:\{D\}}", "date@1 date=(<{>D/<}>)"],
 		["{date:+1min}", "date@1 date=(1min )"], ["{date:+1m}", "date@1 date=(1m )"], ["{date:+1mi}", "bad_argument at 1"],

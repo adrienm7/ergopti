@@ -10,6 +10,8 @@
 return {
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_b_order",
 	"tests.unit.hotstrings.engine.catalogue.test_erase_trigger_false",
+	"tests.unit.hotstrings.engine.catalogue.test_entry_text_forms",
+	"tests.unit.hotstrings.engine.catalogue.test_equals_triggers",
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_a_legacy_sections",
 	"tests.unit.hotstrings.ui.test_delimiter_consume_rollback",
 	"tests.unit.hotstrings.engine.injector.test_injector_a_admission",
