@@ -60,7 +60,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
 - The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
 - `keyboard-macos-engine`: `886384550e` on GitHub (hook passed; `test_duration_transaction.ahk` red, red on its base `ff096b65e4` too, but not seen red in the whole suite on the newer dev `0e16aa8071`; 244 Windows files not run). `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
-- `web-hotstring-editor` on GitHub at `0e91f2b924`, every gate green; its equivalents are being read again, then the final measure. `web-packages`: `1005a38a64` being pushed (five equivalents, Android tools 99.09 %).
 - `gestures-linux` pushed `fca63a8d72`: 20 of 21 files measured, 89 to 100 %, 141 equivalents not yet checked again; `manager.lua` at 252 of 3,631. The tool does not see the coverage of a constant table under LuaJIT: false survivors in `combo_emitter`, killed by hand.
 - `shortcuts-lua`: `8b6e9ef613` on GitHub, six more commits in the hook since about 05:11; its container restarted three times.
 - `entry-points`: refused at 05:15 on one AHK test only, caused by its push worktree; every other gate was green; pushed again at 05:18 (about 50 minutes).
@@ -85,7 +84,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
 - **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
-- `web-packages`: `1005a38a64` pushed (~97 %, Android tools 99.09 %); its reasons to confirm. Same container: `web-hotstring-editor` `2e7244f2ff` (a typing bug fixed) being pushed, then `settings`.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, six bugs, 217 equivalents kept; final measure of 11,207 mutants running. Default taken, for Adrien to confirm: a general delay of 0.3005 s is rounded on macOS as on Linux and Windows.
 - `keyboard-macos-engine`: slice 8 of `init.lua` 99.70 % in 20 minutes; the faster order was checked, 20 verdicts of 20 the same. A last pass of the eight slices follows its final corrections.
 - `core-windows-b`: `47146ce614` on GitHub; two faults of `logger.ahk` fixed (a rollback could empty the log of the day). The terminal output consumers are built by nothing: for Adrien.
@@ -99,6 +97,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `gestures-windows`: `ee49db05` on GitHub; screenshots 3 survivors of 1,564 and 186 equivalents to read; config 91.2 % (77 in the PowerShell worker, for a real Windows); final measure after the merge of dev.
 - `core-windows`: measuring with the repaired tool, nothing pushed yet.
 - **First batch on dev: `97bbb845ee`** (06:01). Second batch: seven lots, branch `batch-2v` of the main clone, being verified since 06:02.
+- `web-hotstring-editor` `2e7244f2ff` and `web-packages` `1005a38a64` on GitHub, both in their final measure (equivalents of web-packages read again by a fresh agent, none refuted). `settings` started: `mutation/settings-end`, three agents.
 
 ## Branches
 
@@ -126,6 +125,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/metrics-linux-end` | 27/12 03:52 | 62 | `06ac1cc0b9` | test(metrics): assert the open record names its applications |
 | `mutation/metrics-macos-end` | 27/12 03:23 | 152 | `b7b84cb351` | refactor(tests): give the ledger pass scenario its writer from a function of its own |
 | `mutation/metrics-windows-end` | 27/12 04:35 | 275 | `78b0624949` | test(metrics): cover the ingestion limits and the refused stops |
+| `mutation/settings-end` | 27/12 04:51 | 0 | `97bbb845ee` | chore(test): record what the checks read after two mutation lots |
 | `mutation/shortcuts-lua-tests` | 27/12 04:46 | 67 | `3d6be060b4` | test(shortcuts): pin what a Linux scope tells the user and stops |
 | `mutation/shortcuts-macos-tests` | 27/12 02:28 | 55 | `32a71b1617` | test(shortcuts): cover queued intent and a single scheduled native pause |
 | `mutation/shortcuts-windows-tests` | 27/12 05:14 | 78 | `71ddcd316c` | test(shortcuts): extend the Windows shortcut tests (batch b2) |
