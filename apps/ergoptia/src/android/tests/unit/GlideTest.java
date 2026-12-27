@@ -351,6 +351,16 @@ public class GlideTest extends Bench {
 		Assert.assertEquals("maison a merci'", k.f.e.toString().toLowerCase().replace('’', '\''));
 	}
 
+	/** Who often draws a word nearly right prefers to mend its end. */
+	@Test
+	public void backspaceMayTakeOneLetterOfADrawnWord() throws Exception {
+		open();
+		Store.prefs(k).edit().putBoolean(Extras.GLIDE, false).commit();
+		draw("maison");
+		k.back();
+		Assert.assertEquals("maiso", k.f.e.toString().toLowerCase());
+	}
+
 	/** The word before the drawn one is learned as any other, unless nothing is learned. */
 	@Test
 	public void theWordBeforeIsLearnedOnlyWhereWordsAre() throws Exception {

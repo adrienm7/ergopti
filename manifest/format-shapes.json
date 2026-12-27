@@ -5931,7 +5931,11 @@
 			"shape": {
 				"_comment": ["string"],
 				"midway": ["list"],
-				"midway[]": ["string"]
+				"midway[]": ["string"],
+				"trackers": ["list"],
+				"trackers[]": ["string"],
+				"units": ["list"],
+				"units[]": ["string"]
 			}
 		},
 		"updater-asset-signing": {

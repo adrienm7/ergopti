@@ -497,8 +497,8 @@ Faults others are blamed for, and we deserve too:
 - [ ] **Medium.** Backspace gives back the two spaces of a period: done on Android. (iOS; S)
 - [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
 - [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing. (Android; S)
-- [ ] **Low.** Little details left: a list whose first line decides for the next ones; no-break space before a unit, as an
-      option. (Android, iOS; S)
+- [ ] **Low.** Options off at first, done on Android (`Extras`): lists as the line before, no-break spaces for units and French signs,
+      links without trackers, selection dropped after a copy, words spelled slowly left alone. (iOS; S)
 - [ ] **Medium.** Correction with a layout that is neither French nor English, by the languages the user writes. (Android; M)
 
 New, by use:
@@ -513,12 +513,11 @@ New, by use:
       HeliBoard; Android, then the computers; M)
 - [ ] **Medium.** Search in the settings; simple and advanced; profiles (simple, complete, large keys, developer). (Android, iOS; M)
 - [ ] **Medium.** « Leave my text alone », a button in the bar: done on Android. (AnySoftKeyboard; iOS, then the computers; S)
-- [ ] **Medium.** Slow typing, or the same letter erased twice, is trusted as typed. (Windows Phone; all; M)
+- [ ] **Low.** The same letter erased twice at the same place is trusted as typed. (all; M)
 - [ ] **Medium.** b, n or v hit instead of Space, and the reverse, is a missed space. (all phones; engine; M)
 - [ ] **Medium.** TalkBack: a long press as an action of each key. (Android; M)
-- [ ] **Low.** No-break space before « ? ! : ; » in a French sentence, off at first. (nobody describes one; Android, iOS; S)
 - [ ] **Low.** Cursor: up and down from Space, faster when the finger is faster, a selection with Shift. (iOS, FUTO; Android; M)
-- [ ] **Low.** Pictures in the history of copies; links without their trackers. (HeliBoard, FUTO; Android; M)
+- [ ] **Low.** Pictures in the history of copies. (HeliBoard, FUTO; Android; M)
 - [ ] **Low.** Drawn words: a refused one comes last the second time; two joined into a compound; « c’est » in one move; a letter or a
       word for Backspace. (iOS, Swype; Android; M)
 - [ ] **Low.** The word at the cursor offers its other forms: plural, endings. (Swype; engine; M)

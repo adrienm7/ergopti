@@ -988,6 +988,33 @@ public class Clavier
 		return true;
 	}
 
+	/** Writes the no-break space of a unit or of a French sign, where the user asked for it. True when the key is written too. */
+	private boolean tied(String ch) {
+		if (!spaces || secret || numbers || chosen || typing != null || quiet()) return false;
+		SharedPreferences p = Store.prefs(this);
+		if (p.getBoolean(Extras.UNITS, false)) {
+			String b = before(),
+				u = Extras.unit(b, ch);
+			if (u != null) {
+				put(u.length() - ch.length(), u);
+				last = null;
+				return true;
+			}
+		}
+		if (!p.getBoolean(Extras.FRENCH, false) || !Predictor.uses(this, "fr")) return false;
+		char tie = Extras.tie(before(), ch);
+		if (tie == 0) return false;
+		if (ch.equals(" ")) {
+			put(0, "" + tie);
+			return true;
+		}
+		// The sign is typed as usual after its new space: it still tells what the words before should have been.
+		List<Part> judged = new ArrayList<Part>(ended);
+		put(1, "" + tie);
+		ended.addAll(judged);
+		return false;
+	}
+
 	/** A hotstring that would open inside the name of a site, of a file or of a user; the magic key is always meant. */
 	private boolean inside(Hotstrings.Edit e, String ch) {
 		if (e == null || ch.equals(Hotstrings.MAGIC)) return false;
@@ -999,7 +1026,7 @@ public class Clavier
 	private boolean type(String ch) {
 		lesson = null;
 		capitals.typed(ch, before());
-		if (reopened(ch)) return true;
+		if (reopened(ch) || tied(ch)) return true;
 		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
 		if (
 			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
@@ -1056,6 +1083,7 @@ public class Clavier
 			String b = before();
 			Hotstrings.Edit e = hot().match(b, ch);
 			if (inside(e, ch)) e = null;
+			if (!prose && !ch.equals(Hotstrings.MAGIC) && !Store.prefs(this).getBoolean(Extras.HOT_CODE, true)) e = null;
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
@@ -1108,6 +1136,10 @@ public class Clavier
 	@Override
 	public void touched(String v, float x, float y) {
 		// After a dead key the letter written is not that of the key.
+		if (v.length() == 1 && view.dead == null && Character.isLetter(v.charAt(0))) {
+			if (paced == pace.length) System.arraycopy(pace, 1, pace, 0, --paced);
+			pace[paced++] = SystemClock.uptimeMillis();
+		} else paced = 0;
 		if (v.length() == 1 && view.dead == null) words.touch(v, x, y);
 		else words.lift();
 		value(v);
@@ -1340,6 +1372,7 @@ public class Clavier
 			done();
 			return;
 		}
+		if (last != null && last == tracedAs && !Store.prefs(this).getBoolean(Extras.GLIDE, true)) last = null;
 		if (spaced()) {
 			// The space first; what the hotstring replaced comes back with the next one.
 			put(1, "");
@@ -1424,7 +1457,19 @@ public class Clavier
 			if (i == 3) remember(History.OTHER);
 			int paste = Store.prefs(this).getBoolean(PLAIN_PASTE, false) ? android.R.id.pasteAsPlainText : android.R.id.paste;
 			c.performContextMenuAction(new int[] { 0, android.R.id.selectAll, android.R.id.copy, paste }[i]);
+			if (i == 2 && Store.prefs(this).getBoolean(Extras.COPY, false)) dropped(c);
 		}
+	}
+
+	/** What was copied is selected no more: the next key would erase it. */
+	private void dropped(InputConnection c) {
+		android.view.inputmethod.ExtractedText t = c.getExtractedText(
+			new android.view.inputmethod.ExtractedTextRequest(),
+			0
+		);
+		if (t == null || t.selectionEnd < 0 || t.selectionStart == t.selectionEnd) return;
+		int end = t.startOffset + Math.max(t.selectionStart, t.selectionEnd);
+		c.setSelection(end, end);
 	}
 
 	/** Whether « Coller » leaves out bold, colors and sizes. */
@@ -2122,10 +2167,15 @@ public class Clavier
 	private final java.util.Map<String, String> mended = new java.util.HashMap<String, String>();
 	private boolean knownWords;
 
+	/** When the last letters were typed, to tell who spells a word from who writes one. */
+	private final long[] pace = new long[24];
+	private int paced;
+
 	/** The end of the text that may be corrected, or an empty word. */
 	private String doubtful(String before) {
 		String w = words.word(before);
 		if (!knownWords || !prose || w.isEmpty() || refused.contains(w) || name(w)) return "";
+		if (Extras.spelled(pace, paced, w.length()) && Store.prefs(this).getBoolean(Extras.SLOW, false)) return "";
 		// Typed often, a word no language has is the user's own; one they have may still be wrong here, « j’ai manger ».
 		if (learned().owns(w) && !words.lists(w) && !words.lacksAccents(w)) return "";
 		int at = before.length() - w.length();
@@ -2611,7 +2661,7 @@ public class Clavier
 	public void paste(String t) {
 		last = null;
 		closeList();
-		put(0, t);
+		put(0, Store.prefs(this).getBoolean(Extras.LINKS, false) ? Extras.link(t) : t);
 		done();
 	}
 
@@ -2726,12 +2776,24 @@ public class Clavier
 		lecture.toggle(s == null ? "" : s.toString());
 	}
 
+	/** The capital of a new item of a list: that of the item before, when the user wants it so. */
+	private boolean item(InputConnection c, boolean up) {
+		// Nearly every text stops here, before a question to the application.
+		if (!before().endsWith(" ") || !Store.prefs(this).getBoolean(Extras.LISTS, false)) return up;
+		CharSequence all = c.getTextBeforeCursor(LIST, 0);
+		Boolean as = Extras.item(all == null ? "" : all.toString());
+		return as == null ? up : as;
+	}
+
+	/** How far back the item before is looked for. */
+	private static final int LIST = 500;
+
 	private void auto() {
 		// A Shift the user pressed waits for its letter, wherever the cursor goes.
 		if (view.shift == 2 || view.held() || view.dead != null || view.kept()) return;
 		InputConnection c = connection();
 		EditorInfo a = getCurrentInputEditorInfo();
-		boolean up =
+		boolean wanted =
 			c != null &&
 			a != null &&
 			!secret &&
@@ -2741,13 +2803,15 @@ public class Clavier
 			!searches &&
 			!quiet() &&
 			a.inputType != 0 &&
-			Store.prefs(this).getBoolean("caps", true) &&
+			Store.prefs(this).getBoolean("caps", true);
+		boolean up =
+			wanted &&
 			capitals.opens(
 				before(),
 				c.getCursorCapsMode(a.inputType) != 0,
 				(a.inputType & InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0
 			);
-		view.shift = up ? 1 : 0;
+		view.shift = wanted && item(c, up) ? 1 : 0;
 	}
 
 	// ----- Around the keys -----
