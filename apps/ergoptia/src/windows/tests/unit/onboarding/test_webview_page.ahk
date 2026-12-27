@@ -127,7 +127,7 @@ _OWP_Sessions() {
 		"preview 0", "metrics 0", "load 0", "finish 0", "auto 0 manual 0", "session 5", "read", "later -1",
 		_OWP_Ran("script();"), "eval 1", "later -1", "flush 1 ready=1", Warned, _OWP_Reads("C:\Now\"), "later -1",
 		"safety ", "safety again ", "called", "call 1", _OWP_Reads("C:\Now\"), "later -1", "init 1",
-		"debug Previewing locale 'fr'.", "later -1", "preview ", "later -1", "metrics 1", _OWP_Reads("D:\L\ahk\"),
+		"debug Previewing locale 'fr'.", "later -1", "preview ", "builds", "later -1", "metrics 1", _OWP_Reads("D:\L\ahk\"),
 		"later -1", "load 1", _OWP_Commits("", 0, 0), "finish 1", "registers", "tutorial", "auto  manual ",
 		_OWP_Reads("C:\Now\"), "later -1", _OWP_Ran("eval();"), _OWP_Ran(_OWP_Init()), _OWP_Ran(_OWP_Init()),
 		_OWP_Ran(_OWP_Preview()), _OWP_Ran('window.setMetricsPath({request:1,path:"D:/M/metrics"})'),
