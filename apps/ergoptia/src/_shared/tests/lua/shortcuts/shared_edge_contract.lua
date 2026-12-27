@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- Edges of the shared shortcut rules: a session timer that fires late after a
 --- newer decision, the fast path between two taps of a longer run and a display
---- text with a missing value and the slot of four native modifiers. macOS and
---- Linux register it.
+--- text with a missing value, the slot of four native modifiers and a physical
+--- event with an unknown modifier. macOS and Linux register it.
 --- ==============================================================================
 
 --- A session whose timers are only run by hand.
@@ -58,6 +58,14 @@ local function other_cases(helpers)
 			for _, modifiers in ipairs({ { "ctrl", "super", "alt", "shift" }, { "shift", "alt", "super", "ctrl" } }) do
 				helpers.assert_eq(SlotRoles.from_native("linux", modifiers, "g"), "primary_alt_meta_shift_g")
 			end
+		end)
+
+		helpers.it("(shared-edges) an event with a modifier outside the closed set matches no slot", function()
+			local owner = require("shortcuts.engine.physical_slots").new({ schema_version = 1, forms = { "ansi" },
+				keys = { KeyA = { kind = "key", group = "letters", evdev = 30 } } })
+			local slot, reason = owner.match({ physical = true, code = "KeyA", mods = { ctrl = true, hyper = true } })
+			helpers.assert_eq(slot, nil)
+			helpers.assert_eq(reason, "invalid_modifiers")
 		end)
 
 		helpers.it("(shared-edges) a text value that is missing is refused by the display module", function()
