@@ -468,8 +468,10 @@ helpers.describe("Ergopti Studio keystats bridge (macOS)", function()
 		helpers.assert_true(forget_purged ~= nil
 			and forget_purged:find('require("metrics.engine.studio_snapshot").retire(store_path)', 1, true) ~= nil,
 			"the saved read is one of the private copies")
-		local fresh = manager:find("local cache_was_fresh = fs.attributes(_paths.sqlite_path) == nil", 1, true)
-		local rebuilt = manager:find('if cache_was_fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then', 1, true)
+		local admit = manager:match("local function _admit_cache%(db%)(.-)\nend\n")
+		helpers.assert_true(admit ~= nil, "_admit_cache must be found")
+		local fresh = admit:find("local fresh = SqliteWriter.get_next_event_id() == FIRST_EVENT_ID", 1, true)
+		local rebuilt = admit:find('if fresh and not require("metrics.engine.studio_snapshot").retire(_paths.sqlite_path) then', 1, true)
 		helpers.assert_true(fresh ~= nil and rebuilt ~= nil and fresh < rebuilt,
 			"a rebuilt cache, whose revision starts again, drops the previous saved read")
 		local dashboard = assert(helpers.read_module_source("metrics.ui.metrics_typing"))
