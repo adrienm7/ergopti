@@ -116,7 +116,7 @@ helpers.describe("shortcut scope: a check before the pairs are released (Linux)"
 		helpers.it("(mutation-scope) after an undone write, " .. label .. ": the pairs are taken back", function()
 			request(true, fault, function(scope, world, _, path, source)
 				helpers.assert_eq(scope.apply("clear"), false)
-				helpers.assert_eq(world.held.combinations, true)
+				helpers.assert_eq(held_count(world), #PORTS, "nothing is handed back before the check")
 				helpers.assert_eq(scope.pending(), true)
 				settles(scope, world, path, source)
 			end)
@@ -320,4 +320,102 @@ helpers.describe("shortcut scope: a delivery fence lost before it opens (Linux)"
 			helpers.assert_eq(held_count(world), 0)
 		end)
 	end)
+end)
+
+helpers.describe("shortcut scope: what a refusal asks of the pair owner (Linux)", function()
+	--- The check before the release fails while the lease is still held.
+	local function source_moved(owners, world)
+		patch(owners.combinations, "acquire_configuration", function(real, token)
+			if world.fired then world.again = (world.again or 0) + 1 end
+			return real(token)
+		end)
+		patch(owners.combinations, "configuration_source_matches", function(real, ...)
+			if once(world) then return false end
+			return real(...)
+		end)
+	end
+
+	helpers.it("(mutation-scope) a lease still held is not installed a second time", function()
+		request(false, source_moved, function(scope, world)
+			helpers.assert_eq(scope.apply("clear"), false)
+			-- The undo takes the pairs once; the refusal itself takes nothing.
+			helpers.assert_eq(world.again, 1)
+		end)
+	end)
+
+	--- Answers a non-Boolean once to the lease question of a refusal.
+	local function odd_answer(skip)
+		return function(owners, world)
+			patch(owners.gestures, "capture_parameter_source_guard", function(real, ...)
+				if once(world) then
+					local left = skip
+					patch(owners.combinations, "owns_configuration", function(owns, token)
+						left = left - 1
+						if left == -1 then return "yes" end
+						return owns(token)
+					end)
+					return nil
+				end
+				return real(...)
+			end)
+		end
+	end
+
+	for label, skip in pairs({ ["before"] = 0, ["after"] = 1 }) do
+		helpers.it("(mutation-scope) an odd lease answer " .. label .. " taking the pairs back waits for a retry", function()
+			request(false, odd_answer(skip), function(scope, world, _, path, source)
+				helpers.assert_eq(scope.apply("clear"), false)
+				helpers.assert_eq(scope.pending(), true)
+				helpers.assert_eq(scope.retry_restore() or scope.retry_restore(), true)
+				helpers.assert_eq(held_count(world), 0)
+				helpers.assert_eq(Sandbox.read_bytes(path), source)
+			end)
+		end)
+	end
+
+	helpers.it("(mutation-scope) a retry that cannot take a released owner back answers no", function()
+		local blocked = true
+		request(true, function(owners, world)
+			patch(owners.keyboard, "release_configuration", function(real, token)
+				if once(world) then return false end
+				return real(token)
+			end)
+			patch(owners.chords, "acquire_configuration", function(real, token)
+				if world.fired and blocked then return false end
+				return real(token)
+			end)
+		end, function(scope, world, _, path, source)
+			helpers.assert_eq(scope.apply("clear"), false)
+			helpers.assert_eq(scope.retry_restore(), false)
+			helpers.assert_eq(scope.pending(), true)
+			blocked = false
+			settles(scope, world, path, source)
+		end)
+	end)
+end)
+
+helpers.describe("shortcut scope: an undo of the runtime that is refused (Linux)", function()
+	local CASES = { { "manager", "apply_configuration", 1 }, { "manager", "apply_configuration", 2 },
+		{ "keyboard", "apply_configuration", 1 }, { "taps", "apply_configuration", 1 },
+		{ "chords", "apply_configuration", 1 }, { "combinations", "apply_configuration", 1 },
+		{ "gestures", "apply_parameter_configuration", 1 } }
+	for _, case in ipairs(CASES) do
+		local name, method, call = case[1], case[2], case[3]
+		helpers.it("(mutation-scope) a refused change " .. call .. " of " .. name .. " keeps the request pending", function()
+			local asked = 0
+			request(true, function(owners, world)
+				patch(owners[name], method, function(real, ...)
+					local accepted = real(...)
+					if not world.armed then return accepted end
+					asked = asked + 1
+					if asked == call then return false end
+					return accepted
+				end)
+			end, function(scope, world, _, path, source)
+				helpers.assert_eq(scope.apply("clear"), false)
+				helpers.assert_eq(scope.pending(), true)
+				settles(scope, world, path, source)
+			end)
+		end)
+	end
 end)
