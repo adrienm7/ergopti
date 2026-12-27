@@ -2253,7 +2253,10 @@ local function queue_guardian_regeneration(context)
 	end
 	wait.contexts[#wait.contexts + 1] = context
 	if wait.probe ~= nil or wait.timer ~= nil then return true end
-	return start_guardian_regeneration_probe(wait, "regeneration-preflight")
+	if start_guardian_regeneration_probe(wait, "regeneration-preflight") then return true end
+	-- No question is open: nothing would ever answer this caller.
+	context:settle(false, "guardian-readiness-cancelled")
+	return false
 end
 --- Runs one side-effect-free native status observation for this exact launcher.
 --- Only `ready` advances the retained recovery. Every other result polls without
@@ -6289,6 +6292,8 @@ function M.regenerate(
 		if not layout_ok then return fail("layout-resolution-failed") end
 	end
 	Phases.stop("karabiner.layout_actions", stage_started)
+	-- A quit run by one of the modules asked here must not leave a prepared lease.
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	context.built_layout_serial = _layout_event_serial
 	context.built_after_tis_settle = _layout_settled_serial >= context.built_layout_serial
 
@@ -6347,6 +6352,10 @@ function M.regenerate(
 	local sequences = package.loaded["shortcuts.engine.sequences"]
 	_state.release_pairs = sequences and sequences.pairs_for_rules() or {}
 
+	-- The inputs above come from other modules: a quit one of them ran must not
+	-- be followed by relay keys, new rules and a new lease.
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
+
 	-- Before the rules that type them: the keys that relay actions, if any key does.
 	-- Loaded only for a file that sets a keyboard apart.
 	if _state.keyboards_apart or package.loaded["keyboard.engine.runtime.relayed_actions"] then
@@ -6356,9 +6365,6 @@ function M.regenerate(
 	end
 
 	Phases.stop("karabiner.inputs", stage_started)
-	-- The inputs above come from other modules: a quit one of them ran must not
-	-- be followed by new rules and a new lease.
-	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	stage_started = Phases.now()
 	local ok_build, result, build_err, legacy_rules, legacy_context = pcall(
 		Generator.build_karabiner_json,
@@ -6376,6 +6382,7 @@ function M.regenerate(
 	end
 
 	Phases.stop("karabiner.build", stage_started)
+	if not is_current_lifecycle(context.epoch) then return fail("shutdown-in-progress") end
 	-- Counted before the call: a failed deploy may still have written.
 	_deploy_serial = _deploy_serial + 1
 	stage_started = Phases.now()
@@ -6468,6 +6475,12 @@ function M.regenerate(
 			return M._owned.owner.ensure_peers(function(ready, why)
 				if ready ~= true then
 					on_ready(false, "owned-runtime-" .. tostring(why))
+					return
+				end
+				-- A quit, a stop or a disable accepted meanwhile ended this generation:
+				-- the controller would prepare another one, which the deployed rules do not carry.
+				if exact_generation_phase(lease_token) == nil then
+					on_ready(false, LeaseContract.STOPPED_BEFORE_READY)
 					return
 				end
 				if prepared_start(on_ready) ~= true then on_ready(false, "activation-request-rejected") end
@@ -7213,7 +7226,7 @@ function M.init(file_system)
 		_shutdown_requested = true
 		_lifecycle_epoch = _lifecycle_epoch + 1
 		_state.enabled = false
-		-- An edit left in the wait would make the next quit refuse itself.
+		-- An edit left waiting would make the next quit refuse itself.
 		cancel_guardian_regeneration_wait("local-teardown")
 		clear_ke_variables_recovery_observer()
 		Logger.error(LOG,
