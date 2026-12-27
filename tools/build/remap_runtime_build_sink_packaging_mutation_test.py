@@ -41,6 +41,7 @@ class PackagingCase(SigningCase):
         self.during_package = None
         self.image_changes = {}
         self.payload = None
+        self.payload_image = None
         self.sink_class = lambda *arguments: BUILD._ProductionSink(
             *arguments, self.repository.joinpath("build", "macos", "luasocket-build")
         )
@@ -50,7 +51,7 @@ class PackagingCase(SigningCase):
             self.events.append("source")
 
         def capture_payload(image, deadline):
-            self.payload = types.SimpleNamespace(image=image)
+            self.payload = types.SimpleNamespace(image=self.payload_image or image)
             return self.payload
 
         def current_payload(payload, deadline):
@@ -242,6 +243,42 @@ class Refusals(PackagingCase):
                 with patch.object(BUILD._ProductionSink, "export_signed", detached):
                     self.refused_packaging("handoff_required")
                 self.assertEqual((self.packager_calls, self.validated), ([], []))
+
+    def test_a_payload_captured_for_another_image_is_refused(self):
+        self.PROFILE = BUILD.SDK_OWNED_SOURCE_PROFILE
+        self.payload_image = object()
+        self.refused_packaging("source_identity")
+
+    def test_a_claim_other_than_the_one_held_is_refused(self):
+        export = BUILD._ProductionSink.export_signed
+
+        def impostor(sink, *arguments):
+            changed = list(arguments)
+            held = changed[7]
+            changed[7] = types.SimpleNamespace(
+                current=held.current, members=held.members, inputs=held.inputs
+            )
+            return export(sink, *changed)
+
+        with patch.object(BUILD._ProductionSink, "export_signed", impostor):
+            self.refused_packaging("handoff_required")
+        self.assertEqual(self.packager_calls, [])
+
+    def test_no_claim_at_all_is_refused_rather_than_used(self):
+        export = BUILD._ProductionSink.export_signed
+
+        def without(sink, *arguments):
+            changed = list(arguments)
+            changed[7] = None
+            held, sink._distribution_claim = sink._distribution_claim, None
+            try:
+                return export(sink, *changed)
+            finally:
+                sink._distribution_claim = held
+
+        with patch.object(BUILD._ProductionSink, "export_signed", without):
+            self.refused_packaging("handoff_required")
+        self.assertEqual(self.packager_calls, [])
 
 
 class Retirement(PackagingCase):
