@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
+import { TruncatedCoverage } from '../../../../mutation/node-coverage.cjs';
 import { openNodeLane } from '../../../../mutation/node-lane.cjs';
 import { copyTree, repository } from '../mutation-lanes/lib/repository.js';
 
@@ -94,4 +95,15 @@ test('a check whose report stays cut is named and left out, not the others', asy
 		assert.equal(found.runs, 2, 'run again once, no more');
 		assert.match(found.said, /ERROR cut: truncated coverage report .*left out/);
 	}
+});
+
+test('a cut report names its kind wherever the error is printed', () => {
+	// A log prints the error as text: its name says which failure it was.
+	const cause = new SyntaxError('Unexpected end of JSON input');
+	const error = new TruncatedCoverage('/tmp/coverage-1-1-0.json', cause);
+	assert.equal(
+		String(error),
+		'TruncatedCoverage: truncated coverage report coverage-1-1-0.json (Unexpected end of JSON input)'
+	);
+	assert.equal(error.cause, cause);
 });
