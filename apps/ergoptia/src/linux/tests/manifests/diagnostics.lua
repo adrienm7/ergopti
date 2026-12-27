@@ -93,4 +93,5 @@ return {
 	"tests.unit.diagnostics.ui.test_menu_debug_mutants",
 	"tests.unit.diagnostics.ui.test_report_shortcut_mutants",
 	"tests.unit.diagnostics.bench.test_trigger_recognition_bench",
+	"tests.unit.diagnostics.bench.test_metrics_reader_bench",
 }
