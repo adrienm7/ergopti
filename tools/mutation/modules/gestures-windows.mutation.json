@@ -136,7 +136,7 @@
 			"source": "static State := Map(\"slots\", Map(), \"ready\", false, \"menu\", 0)",
 			"original": "\"slots\"",
 			"replacement": "\"\"",
-			"reason": "State[\"slots\"] is only read once \"ready\" is true, and the publication that sets \"ready\" assigns \"slots\" first."
+			"reason": "State[\"slots\"] is only read once \"ready\" is true, and the publication that sets \"ready\" assigns \"slots\" first. Tried: every reader of State[\"slots\"] in the driver, each behind \"ready\"."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -144,7 +144,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -152,43 +152,35 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "GestureSystemReadSnapshot(Read := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "GestureSystemRefresh(Read := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
-		},
-		{
-			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
-			"source": "return Key != \"\" ? t(Key) : \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "An available slot has an empty key; t(\"\") also returns empty text, and every other key still differs."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "Seen[Key] := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Seen is only asked with Has(); the stored value is never read."
+			"reason": "Seen is only asked with Has(); the stored value is never read. Tried: every use of the local map: Has() only."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "SetTimer(_GestureSystemRefreshAndRebuild, -1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A one-shot timer of 1 or 2 ms: same single run on the next turn."
+			"reason": "A one-shot timer of 1 or 2 ms: same single run on the next turn. Tried: both periods name one run on a later turn; no order of timers in the driver depends on the millisecond, so no test can fail on it deterministically."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -196,7 +188,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -204,21 +196,21 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "Before := State[\"ready\"] ? State[\"slots\"] : 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects."
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "if State[\"menu\"] && !_GestureSystemSameSnapshot(Before, State[\"ready\"] ? State[\"slots\"] : 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects."
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -226,7 +218,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -234,7 +226,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
@@ -242,112 +234,91 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,
-			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used."
+			"reason": "An omitted port defaults to 0 or 1; both fail IsObject, so the real port is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "Fresh := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects."
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "if _GestureSystemSameSnapshot(State[\"ready\"] ? State[\"slots\"] : 0, Fresh)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects."
+			"reason": "The unverified fallback is only tested with IsObject; 0 and 1 are both non-objects. Tried: each value only reaches _GestureSystemSameSnapshot and IsObject, with a published, an unverified and a refused reading."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
 			"source": "SetTimer(RebuildTrayMenu, -1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A one-shot timer of 1 or 2 ms: same single run on the next turn."
-		},
-		{
-			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
-			"source": "if !Registered {",
-			"original": "!Registered",
-			"replacement": "(true)",
-			"reason": "Registering the same OnMessage callback again is a no-op; only the exit teardown removes it, after which nothing is watched again."
-		},
-		{
-			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
-			"source": "Registered := true",
-			"original": "Registered := true",
-			"replacement": "",
-			"reason": "Registering the same OnMessage callback again is a no-op; only the exit teardown removes it, after which nothing is watched again."
-		},
-		{
-			"file": "{ergoptia.windows}/gestures/ui/conflicts.ahk",
-			"source": "Registered := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Registering the same OnMessage callback again is a no-op; only the exit teardown removes it, after which nothing is watched again."
+			"reason": "A one-shot timer of 1 or 2 ms: same single run on the next turn. Tried: both periods name one run on a later turn; no order of timers in the driver depends on the millisecond, so no test can fail on it deterministically."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "Built := MenuRenderer_Build(\"gestures_menu\", \"Gestures\", Map(), \"\", ListProviders, Commands, Getters)",
 			"original": "\"Gestures\"",
 			"replacement": "\"\"",
-			"reason": "The category name is only read for feature, group, action or letter rows; gestures_menu declares none on Windows."
+			"reason": "The category name is only read for feature, group, action or letter rows; gestures_menu declares none on Windows. Tried: every row type of gestures_menu for this platform (toggle, command, list, separator): the renderer reads neither argument for them."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "Built := MenuRenderer_Build(\"gestures_menu\", \"Gestures\", Map(), \"\", ListProviders, Commands, Getters)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "GroupBuilders is only read for a group row; gestures_menu declares none on Windows."
+			"reason": "GroupBuilders is only read for a group row; gestures_menu declares none on Windows. Tried: every row type of gestures_menu for this platform (toggle, command, list, separator): the renderer reads neither argument for them."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "_GES_ScopeState.Bind(Selected.Get(\"touchpad\", 0)), Selected)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used."
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "MenuFollowLiveChange(\"Gestures\", Selected.Get(\"rebuild\", 0))",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used."
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "_GES_SlotRows(ReadFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "ReadFn 0 and 1 both fail IsObject, so the real registry reader is used."
+			"reason": "ReadFn 0 and 1 both fail IsObject, so the real registry reader is used. Tried: each use of the defaulted port down to the callee; all are IsObject tests, none passes the value to a caller's port."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "if Rows.Length > 0 && !_GES_PushStatusRows(Rows, \"finger_group_boundary\")",
 			"original": "0",
 			"replacement": "1",
-			"reason": "After the first finger group Rows holds its header and a slot, so > 0 and > 1 agree."
+			"reason": "After the first finger group Rows holds its header and a slot, so > 0 and > 1 agree. Tried: a first group always holds its header and its slots, more than one row."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "CurrentAction := GestureAssignments.Has(Slot) ? GestureAssignments[Slot] : \"none\"",
 			"original": "\"none\"",
 			"replacement": "\"\"",
-			"reason": "The fallback label dialog.action_picker.disabled has the same text as the none action in all 21 locales."
+			"reason": "The fallback label dialog.action_picker.disabled has the same text as the none action in all 21 locales. Tried: the two keys compared in all 21 locale files, identical in each."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "StepRows.Push(Map(\"label\", Label, \"checked\", Step != \"\" && Step = Value ? 1 : 0,",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "With an empty step, Step = Value is false for every choice, so the row stays unchecked either way."
+			"reason": "With an empty step, Step = Value is false for every choice, so the row stays unchecked either way. Tried: an empty step against every step choice of the menu."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used."
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
@@ -355,7 +326,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used."
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
@@ -363,119 +334,119 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used."
+			"reason": "An omitted port defaults to 0 or 1; neither has a Call method, so the real owner is used. Tried: each use of the defaulted port: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/virtual_desktops.ahk",
 			"source": "GestureDesktopNavigateWrap(Direction, ReadState := 0, Press := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default only has to fail HasMethod(value, \"Call\"), which 1 does as 0 does."
+			"reason": "The default only has to fail HasMethod(value, \"Call\"), which 1 does as 0 does. Tried: HasMethod(1, \"Call\") is false, as for 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/virtual_desktops.ahk",
 			"source": "Step := Rows[Steps > 0 ? \"desktop_next\" : \"desktop_prev\"]",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "A zero step returned a few lines above, so Steps is never 0 here."
+			"reason": "A zero step returned a few lines above, so Steps is never 0 here. Tried: every path that reaches the line: a zero step has returned above."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "loop N - 1 {",
 			"original": "-",
 			"replacement": "+",
-			"reason": "The bubble sort's extra outer passes have an inner count of zero or less, so no element is compared: the list is the same."
+			"reason": "The bubble sort's extra outer passes have an inner count of zero or less, so no element is compared: the list is the same. Tried: loop -1 run under AutoHotkey: no iteration, as loop 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "if (Result[J] > Result[J + 1]) {",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Window handles in one listing are distinct, so two neighbors are never equal and >= orders them as > does."
+			"reason": "Window handles in one listing are distinct, so two neighbors are never equal and >= orders them as > does. Tried: two neighbors equal: they would be swapped onto themselves."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the teardown port still sees it on."
+			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the teardown port still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "CyclableSet[H] := True",
 			"original": "True",
 			"replacement": "false",
-			"reason": "The set is only asked with Has(), which ignores the stored value."
+			"reason": "The set is only asked with Has(), which ignores the stored value. Tried: every use of the local map: Has() only."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "if (Result.Length = 0) {",
 			"original": "(Result.Length = 0)",
 			"replacement": "(false)",
-			"reason": "With nothing tracked, the append loop after it pushes every cyclable window in the same order, so the early return changes nothing."
+			"reason": "With nothing tracked, the append loop after it pushes every cyclable window in the same order, so the early return changes nothing. Tried: an empty tracker and a filled one: the returned handles and their order are the same."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "TrackedSet[H] := True",
 			"original": "True",
 			"replacement": "false",
-			"reason": "The set is only asked with Has(), which ignores the stored value."
+			"reason": "The set is only asked with Has(), which ignores the stored value. Tried: every use of the local map: Has() only."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "if (N <= 0) {",
 			"original": "(N <= 0)",
 			"replacement": "(false)",
-			"reason": "With no window, Current is no member and the loop runs zero times, which returns the same empty list."
+			"reason": "With no window, Current is no member and the loop runs zero times, which returns the same empty list. Tried: 0 windows with a current index of 0 and above 0: an empty list either way."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "if (N <= 0) {",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "With no window, Current is no member and the loop runs zero times, which returns the same empty list."
+			"reason": "With no window, Current is no member and the loop runs zero times, which returns the same empty list. Tried: 0 windows with a current index of 0 and above 0: an empty list either way."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "_PrevCrit := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the activation still sees it on."
+			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the activation still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
 			"source": "if (!Active) {",
 			"original": "(!Active)",
 			"replacement": "(false)",
-			"reason": "With no foreground window WinGetProcessName(\"ahk_id 0\") throws (tried under AutoHotkey) and the next statement returns, with nothing activated or logged."
+			"reason": "With no foreground window WinGetProcessName(\"ahk_id 0\") throws (tried under AutoHotkey) and the next statement returns, with nothing activated or logged. Tried: WinGetProcessName(\"ahk_id 0\") run under AutoHotkey, with hidden windows off and on: TargetError."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "global _RawTouchpadOwner := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Every reader of the owner global tests IsObject, which answers the same for \"\" and any string."
+			"reason": "Every reader of the owner global tests IsObject, which answers the same for \"\" and any string. Tried: every reader of _RawTouchpadOwner in the driver: IsObject only."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "Parsed := Value + 0",
 			"original": "+",
 			"replacement": "-",
-			"reason": "Value - 0 converts a numeric value exactly as Value + 0 does."
+			"reason": "Value - 0 converts a numeric value exactly as Value + 0 does. Tried: every value IsNumber accepts and the range check admits (integers, decimals, numeric text)."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "Key := Leaf . \".\" . Slot",
 			"original": "\".\"",
 			"replacement": "\"\"",
-			"reason": "The leaves are \"modes\" and \"sensitivities\": no leaf is a prefix of the other, so the key stays unique without the dot."
+			"reason": "The leaves are \"modes\" and \"sensitivities\": no leaf is a prefix of the other, so the key stays unique without the dot. Tried: every leaf and slot name that reaches the key."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "Reported[Key] := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Has() reads the map, never the stored value."
+			"reason": "Only Has() reads the map, never the stored value. Tried: every use of the local map: Has() only."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
@@ -483,7 +454,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0."
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
@@ -491,14 +462,14 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0."
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "if !WriteFeatureV2(Features, ConfigKey.GESTURES_MODES . \".\" . Slot, Mode, \"\", WriterFn, NotifyFn)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The Prop of a leaf that is a plain map value changes neither the published value nor the written update."
+			"reason": "The Prop of a leaf that is a plain map value changes neither the published value nor the written update. Tried: the walk of both write plans for a plain leaf under [gestures]: Prop is read only on a node holding \"enabled\" at that leaf."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
@@ -506,7 +477,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0."
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
@@ -514,21 +485,21 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0."
+			"reason": "A WriterFn or NotifyFn of 1 has no Call method and is treated as the absent 0. Tried: each port down to the writer and the failure report: HasMethod refuses 1 as it refuses 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "if !WriteFeatureV2(Features, ConfigKey.GESTURES_SENSITIVITIES . \".\" . Slot, Step, \"\", WriterFn, NotifyFn)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The Prop of a leaf that is a plain map value changes neither the published value nor the written update."
+			"reason": "The Prop of a leaf that is a plain map value changes neither the published value nor the written update. Tried: the walk of both write plans for a plain leaf under [gestures]: Prop is read only on a node holding \"enabled\" at that leaf."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "this._last_frame := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The last-frame time is read only to end a touching device, and a frame has set it before any device touches."
+			"reason": "The last-frame time is read only to end a touching device, and a frame has set it before any device touches. Tried: Expire before any frame and after one: it acts only on a touching device, which a frame made."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
@@ -536,21 +507,21 @@
 			"original": "Device.decoder.Touching()",
 			"replacement": "(true)",
 			"occurrence": 2,
-			"reason": "Feeding an empty frame to an idle decoder and finishing its idle tracker change nothing."
+			"reason": "Feeding an empty frame to an idle decoder and finishing its idle tracker change nothing. Tried: a pause over an idle device that never touched and one that lifted: its decoder and tracker are already clear."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "return GestureSystemSlotAvailable(Slot) ? GestureSlotMode(Slot) : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Both callers compare the mode with \"incremental\", which \"\" and any other text fail alike."
+			"reason": "Both callers compare the mode with \"incremental\", which \"\" and any other text fail alike. Tried: both readers of the mode: the tracker and the shortcut claim compare it with \"incremental\"."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/raw_touchpad.ahk",
 			"source": "_RawTouchpadOwner := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Every reader of the owner global tests IsObject, which answers the same for \"\" and any string."
+			"reason": "Every reader of the owner global tests IsObject, which answers the same for \"\" and any string. Tried: every reader of _RawTouchpadOwner in the driver: IsObject only."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -558,14 +529,14 @@
 			"original": "<=",
 			"replacement": "<",
 			"occurrence": 1,
-			"reason": "With a zero logical span the later division gives 0, the value the guard returns."
+			"reason": "With a zero logical span the later division gives 0, the value the guard returns. Tried: a zero logical span with a valid unit: the division gives 0 too. The same change on the physical span is killed by the descriptor tests."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
 			"source": "TouchpadHidReadReport(Layout, Reader, Wanted := -1) {",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The default is only compared with < 0, true for -1 and -2."
+			"reason": "The default is only compared with < 0, true for -1 and -2. Tried: the only reader of Wanted: it compares with < 0."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -573,7 +544,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "A count or peak of 1 after a reset is never live (Live needs 2), and the first held pair rewrites the travel."
+			"reason": "A count or peak of 1 after a reset is never live (Live needs 2), and the first held pair rewrites the travel. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -581,7 +552,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "A count or peak of 1 after a reset is never live (Live needs 2), and the first held pair rewrites the travel."
+			"reason": "A count or peak of 1 after a reset is never live (Live needs 2), and the first held pair rewrites the travel. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -589,7 +560,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "The first frame always differs from the run count and rewrites the run fields before any read."
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -597,7 +568,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "The first frame always differs from the run count and rewrites the run fields before any read."
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -605,7 +576,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,
-			"reason": "The first frame always differs from the run count and rewrites the run fields before any read."
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -613,14 +584,14 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 4,
-			"reason": "The first frame always differs from the run count and rewrites the run fields before any read."
+			"reason": "The first frame always differs from the run count and rewrites the run fields before any read. Tried: a first frame of one, two and three contacts followed by each change of count: the field is rewritten or unread before a swipe is live."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
 			"source": "this._travel_x := 0, this._travel_y := 0",
 			"original": "this._travel_x := 0, this._travel_y := 0",
 			"replacement": "",
-			"reason": "Travel is read only after the frame that sets the peak has assigned it."
+			"reason": "Travel is read only after the frame that sets the peak has assigned it. Tried: every read of the travel: each follows the frame that set the peak and the travel together."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -628,7 +599,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Travel is read only after the frame that sets the peak has assigned it."
+			"reason": "Travel is read only after the frame that sets the peak has assigned it. Tried: every read of the travel: each follows the frame that set the peak and the travel together."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -636,7 +607,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Travel is read only after the frame that sets the peak has assigned it."
+			"reason": "Travel is read only after the frame that sets the peak has assigned it. Tried: every read of the travel: each follows the frame that set the peak and the travel together."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -644,7 +615,7 @@
 			"original": "this._prev_x := \"\", this._prev_y := \"\", this._prev_key := \"\"",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it."
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: every read of the previous centroid after a reset. The look-alike deletion in the frame path is killed by the lifted-finger test."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -652,7 +623,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it."
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -660,7 +631,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it."
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -668,37 +639,21 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 3,
-			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
-			"source": "SumX := 0, SumY := 0, Count := 0, Key := \"\"",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "A constant added to every centroid sum cancels in the differences; an empty or prefixed key compares alike."
-		},
-		{
-			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
-			"source": "SumX := 0, SumY := 0, Count := 0, Key := \"\"",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "A constant added to every centroid sum cancels in the differences; an empty or prefixed key compares alike."
+			"reason": "The previous centroid is read only once a peak exists, and setting the peak assigns it. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
 			"source": "SumX := 0, SumY := 0, Count := 0, Key := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A constant added to every centroid sum cancels in the differences; an empty or prefixed key compares alike."
+			"reason": "A prefix common to every key compares alike. Tried: a constant prefix on every contact set's key: keys are only compared with one another."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
 			"source": "if (this._prev_x != \"\" && this._prev_key = Key) {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The key of a frame with contacts is never empty, so the other operand already refuses."
+			"reason": "The key of a frame with contacts is never empty, so the other operand already refuses. Tried: the previous centroid and its key are set and cleared together."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -706,7 +661,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 4,
-			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty."
+			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -714,7 +669,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 5,
-			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty."
+			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -722,7 +677,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 6,
-			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty."
+			"reason": "Each cleared field alone still fails the guard through the other, as a key with contacts is never empty. Tried: a finger lifted and put back, a swapped finger and a first peak frame: a cleared field still fails the guard through the other. Deleting the whole clearing line is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -730,7 +685,7 @@
 			"original": "this._touch_fired := false",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "TouchBegan assigns the flag before any read of it."
+			"reason": "TouchBegan assigns the flag before any read of it. Tried: every read of the flag: each follows TouchBegan. The look-alike change inside TouchBegan is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
@@ -738,28 +693,28 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 1,
-			"reason": "TouchBegan assigns the flag before any read of it."
+			"reason": "TouchBegan assigns the flag before any read of it. Tried: every read of the flag: each follows TouchBegan. The look-alike change inside TouchBegan is killed."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
 			"source": "this._last_fired := false",
 			"original": "this._last_fired := false",
 			"replacement": "",
-			"reason": "The flag is read only after a touch ended, which assigns it."
+			"reason": "The flag is read only after a touch ended, which assigns it. Tried: a claim before any touch ended and after one: the flag is read only once an end set it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_hid.ahk",
 			"source": "this._last_fired := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The flag is read only after a touch ended, which assigns it."
+			"reason": "The flag is read only after a touch ended, which assigns it. Tried: a claim before any touch ended and after one: the flag is read only once an end set it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
 			"source": "Loop Reg, Key, \"V\" {",
 			"original": "\"V\"",
 			"replacement": "\"\"",
-			"reason": "Loop Reg lists values only when its mode is empty, as with \"V\"."
+			"reason": "Loop Reg lists values only when its mode is empty, as with \"V\". Tried: Loop Reg run under AutoHotkey with \"\" on a key with a value and a subkey: it lists the value only, as with \"V\"."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -767,7 +722,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -775,7 +730,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -783,7 +738,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -791,7 +746,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 4,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -799,7 +754,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -807,7 +762,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -815,7 +770,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -823,7 +778,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 4,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -831,7 +786,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 5,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
@@ -839,28 +794,28 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is not a Map, so the Io ports are the real ones as with 0. Tried: the Io default: \"Io is Map\" refuses 1 as it refuses 0. The look-alike OnDone default reaches the restart port and is killed by test_touchpad_restore_completion.ahk."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
 			"source": "TouchpadRegistryClearToSystem(RestoreFn, NotifyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
 			"source": "return TouchpadRegistryClearToSystem(Options[\"touchpad_restore\"], Options.Get(\"touchpad_notify\", 0))",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/touchpad_registry.ahk",
 			"source": "TouchpadRegistrySkipsDeviceRestart(OnDone := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0."
+			"reason": "A default of 1 is no callable, no Map and no notifier: it is treated exactly as the default 0. Tried: each use of the default down to its callee: HasMethod refuses 1 as it refuses 0, and no port receives it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -868,15 +823,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
-		},
-		{
-			"file": "{gestures}/src/windows/engine/click.ahk",
-			"source": "GestureLeftClickHeld := False",
-			"original": "GestureLeftClickHeld := False",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "the held flag is set only after the native Down, after which nothing throws: it is already false here"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -884,7 +831,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -892,7 +839,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 3,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -900,7 +847,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 4,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -908,7 +855,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 5,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -916,21 +863,21 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 6,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
 			"source": "if A_IsSuspended {",
 			"original": "A_IsSuspended",
 			"replacement": "(true)",
-			"reason": "both branches release left then right and return; suspended or not, the effect is the same"
+			"reason": "both branches release left then right and return; suspended or not, the effect is the same. Tried: a key press with the driver running and paused: the same releases in the same order."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
 			"source": "if A_IsSuspended {",
 			"original": "A_IsSuspended",
 			"replacement": "(false)",
-			"reason": "both branches release left then right and return; suspended or not, the effect is the same"
+			"reason": "both branches release left then right and return; suspended or not, the effect is the same. Tried: a key press with the driver running and paused: the same releases in the same order."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -938,15 +885,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 7,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
-		},
-		{
-			"file": "{gestures}/src/windows/engine/click.ahk",
-			"source": "GestureRightClickHeld := False",
-			"original": "GestureRightClickHeld := False",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "the held flag is set only after the native Down, after which nothing throws: it is already false here"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/click.ahk",
@@ -954,21 +893,21 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 8,
-			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical"
+			"reason": "Critical(\"\") means Critical(\"On\"); the native call still records A_IsCritical. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/direction.ahk",
 			"source": "Angle := Adx = 0 ? 90.0 : ATan(Ady / Adx) * 180 / 3.141592653589793",
 			"original": "90.0",
 			"replacement": "91",
-			"reason": "90.0 and 91 are both above 90 - AxisMax, the only comparison they reach"
+			"reason": "90.0 and 91 are both above 90 - AxisMax, the only comparison they reach. Tried: an exactly vertical displacement: both angles are above the only bound they meet."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental.ahk",
 			"source": "if (Distance < First)",
 			"original": "(Distance < First)",
 			"replacement": "(false)",
-			"reason": "below First (<= step) the count is in [-1, 0), so 1 + Floor(count) is already 0"
+			"reason": "below First (<= step) the count is in [-1, 0), so 1 + Floor(count) is already 0. Tried: a distance of 0, one just below the first step and a step under the first step: 0 actions each."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -976,7 +915,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "_state is only tested with IsObject, so any string reads the same"
+			"reason": "_state is only tested with IsObject, so any string reads the same. Tried: every read of _state: IsObject only."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -984,7 +923,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 4,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a first fire and a turn on a new finger count. The look-alike changes of ox, oy and committed are killed by the tracker tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -992,7 +931,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a first fire and a turn on a new finger count. The look-alike changes of ox, oy and committed are killed by the tracker tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1000,42 +939,42 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a first fire and a turn on a new finger count. The look-alike changes of ox, oy and committed are killed by the tracker tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
 			"source": "if (Answer.direction != Direction) {",
 			"original": "(Answer.direction != Direction)",
 			"replacement": "(true)",
-			"reason": "when the directions match, the body assigns the same direction and slot again"
+			"reason": "when the directions match, the body assigns the same direction and slot again. Tried: a diagonal answered along another direction and a slot answered along its own."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
 			"source": "if (State.sign != 0 && State.lx != \"\") {",
 			"original": "&&",
 			"replacement": "||",
-			"reason": "sign and lx are set and cleared together, and sign != 0 implies a numeric lx"
+			"reason": "sign and lx are set and cleared together, and sign != 0 implies a numeric lx. Tried: every state the code can reach: a fresh count, after a reversal, after a turn and after a fire."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
 			"source": "if (State.sign != 0 && State.lx != \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "sign and lx are set and cleared together, and sign != 0 implies a numeric lx"
+			"reason": "sign and lx are set and cleared together, and sign != 0 implies a numeric lx. Tried: every state the code can reach: a fresh count, after a reversal, after a turn and after a fire."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
 			"source": "BackSign := Back > 0 ? 1 : (Back < 0 ? -1 : 0)",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict"
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0 against the 1 mm reversal floor."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
 			"source": "BackSign := Back > 0 ? 1 : (Back < 0 ? -1 : 0)",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict"
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0 against the 1 mm reversal floor."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1043,7 +982,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict"
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0, and one between 0 and 1 mm. The look-alike change of the first comparison is killed by the leftward reversal test."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1051,7 +990,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 3,
-			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict"
+			"reason": "Back = 0 is under the reversal floor, so the sign given to it, or to a negative Back under 1, changes no verdict. Tried: a return of exactly 0, and one between 0 and 1 mm. The look-alike change of the first comparison is killed by the leftward reversal test."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1059,7 +998,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "sign 1 with lx \"\" skips the reversal check, and the next fire overwrites it"
+			"reason": "sign 1 with lx \"\" skips the reversal check, and the next fire overwrites it. Tried: a reversal and a turn followed by further travel. The look-alike change of committed is killed by the tracker tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1067,7 +1006,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a reversal followed by further travel. The look-alike change of slot is killed by the reversal tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1075,7 +1014,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a reversal followed by further travel. The look-alike change of slot is killed by the reversal tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1083,7 +1022,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 4,
-			"reason": "sign 1 with lx \"\" skips the reversal check, and the next fire overwrites it"
+			"reason": "sign 1 with lx \"\" skips the reversal check, and the next fire overwrites it. Tried: a reversal and a turn followed by further travel. The look-alike change of committed is killed by the tracker tests."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1091,7 +1030,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a turn followed by further travel: sign is 0, so neither field is read before the next fire writes it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1099,14 +1038,14 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check"
+			"reason": "lx and ly (or sign) are read only once a fire has overwritten them; sign 1 with lx \"\" skips the reversal check. Tried: a turn followed by further travel: sign is 0, so neither field is read before the next fire writes it."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
 			"source": "State.sign := Distance > 0 ? 1 : -1",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Distance is never 0 when actions are earned"
+			"reason": "Distance is never 0 when actions are earned. Tried: every path to the line: an action is earned only past a positive distance."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/incremental_tracker.ahk",
@@ -1114,42 +1053,35 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "_state is only tested with IsObject, so any string reads the same"
+			"reason": "_state is only tested with IsObject, so any string reads the same. Tried: every read of _state: IsObject only."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/init.ahk",
 			"source": "ReleaseCount += 1",
 			"original": "+=",
 			"replacement": "-=",
-			"reason": "ReleaseCount is only compared with 0"
+			"reason": "ReleaseCount is only compared with 0. Tried: every reader of ReleaseCount: one comparison with 0."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/init.ahk",
 			"source": "ReleaseCount += 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "ReleaseCount is only compared with 0"
+			"reason": "ReleaseCount is only compared with 0. Tried: every reader of ReleaseCount: one comparison with 0."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/init.ahk",
 			"source": "_GestureWinOrder   := []",
 			"original": "_GestureWinOrder   := []",
 			"replacement": "",
-			"reason": "actions.ahk, included earlier by init.ahk, already assigns the same empty array; the loading test of test_gesture_setup.ahk reads it unchanged"
+			"reason": "actions.ahk, included earlier by init.ahk, already assigns the same empty array; the loading test of test_gesture_setup.ahk reads it unchanged. Tried: the include order: actions.ahk assigns both before this line, and no hook is armed in between."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/init.ahk",
 			"source": "_GestureWinHook    := 0",
 			"original": "_GestureWinHook    := 0",
 			"replacement": "",
-			"reason": "actions.ahk, included earlier by init.ahk, already assigns 0; the loading test of test_gesture_setup.ahk reads it unchanged"
-		},
-		{
-			"file": "{gestures}/src/windows/engine/init.ahk",
-			"source": "\"Ptr\",  0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "hmodWinEventProc is ignored by an out-of-context hook: with 1 the hook is armed and delivers the same foreground event to the booted module"
+			"reason": "actions.ahk, included earlier by init.ahk, already assigns 0; the loading test of test_gesture_setup.ahk reads it unchanged. Tried: the include order: actions.ahk assigns both before this line, and no hook is armed in between."
 		},
 		{
 			"file": "{gestures}/src/windows/engine/config.ahk",
