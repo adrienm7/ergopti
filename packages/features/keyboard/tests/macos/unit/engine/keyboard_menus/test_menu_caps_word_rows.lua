@@ -247,6 +247,25 @@ helpers.describe("Caps Word submenu: what it hands to the renderer", function()
 		end)
 	end)
 
+	helpers.it("without a separator to draw hands an empty list of delimiters", function()
+		with_menu(function(h)
+			local _, providers = handed(h)
+			require("menu.engine.manifest_menu").template_rows = function() return nil end
+			helpers.assert_eq(providers.caps_word_terminators(), {})
+		end)
+	end)
+
+	helpers.it("a list it cannot read is never applied to the watcher", function()
+		with_menu(function(h)
+			local _, providers = handed(h)
+			h.state[TERMINATORS] = { "no such delimiter" }
+			local applied = 0
+			h.owner.apply_state = function() applied = applied + 1 return false end
+			helpers.assert_eq(providers.caps_word_terminators()[1].action(), false)
+			helpers.assert_eq(applied, 0)
+		end)
+	end)
+
 	helpers.it("every change answers whether it was kept", function()
 		with_menu(function(h)
 			local ctx, providers = handed(h)
