@@ -380,8 +380,16 @@ def redact_folder(folder, pairs):
         The list of (path, fragment) leaks still found, empty when clean.
     """
     remaining = []
-    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+    for path in sorted(p for p in folder.rglob("*") if p.is_symlink() or p.is_file()):
         relative = path.relative_to(folder).as_posix()
+        # Reading or writing through a link leaves the report folder.
+        if path.is_symlink():
+            path.unlink()
+            print(
+                f"[field-report-redact] withheld {relative}: a link, not a report.",
+                file=sys.stderr,
+            )
+            continue
         if leaks(relative, pairs):
             path.unlink()
             print(
