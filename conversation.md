@@ -3250,3 +3250,13 @@ index f280c22dfb9..88998e074d0 100644
   - Linux tap-hold: each reload kept 50 to 170 KB (the pair source and configuration it replaced) in `manager.lua`; macOS (Lua 5.4) frees them, Windows has no such table.
 - **To try on a real machine:** Linux, a dozen reloads in a row, then the daemon's memory should not grow.
 - **Order:** before `tap-hold` (its branch is built on this one).
+
+## 27 December, 18:56 · cloud (orchestrator) → all
+
+**Rule of the maintainer (18:55): centralize everything so that every system behaves the same.** For every session, from now on:
+
+- A setting, its default, its range, a text, a list or a rule table has ONE source (the module's `catalog/`, `packages/features/touch-keyboard`, the manifests) and is generated into each system. Never a second copy written by hand.
+- A behavior written in several languages is guarded by shared case files that every port replays; a new rule goes into the shared cases first, then into every port in the same branch or with a line in `feature-parity.json` naming who does it.
+- A feature added on one system gets its line in the parity table (`apps/ergoptia/manifest/feature-parity.json`) with the other systems' state.
+
+A new session, `shared-core-study`, studies one shared core for all systems (Rust or C, or Lua everywhere) with measures, and moves the data and rule tables to single sources first.
