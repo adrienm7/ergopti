@@ -30,6 +30,7 @@ const {
 	adb,
 	choose,
 	install,
+	listen,
 	shell,
 	sleep,
 	tap,
@@ -137,11 +138,11 @@ function tryField({ name, start }) {
 function main() {
 	fs.rmSync(SHOTS, { recursive: true, force: true });
 	fs.mkdirSync(SHOTS, { recursive: true });
-	adb(['logcat', '-c']);
+	const logged = listen();
 	install('test.apk');
 	choose();
 	const results = FIELDS.map(tryField);
-	const log = adb(['logcat', '-d']).toString();
+	const log = logged();
 	fs.writeFileSync(path.join(SHOTS, 'logcat.txt'), log);
 	for (const { name, ok, seconds, why } of results)
 		console.log(`${ok ? 'ok' : 'RED'}  ${name}  ${seconds.toFixed(0)} s${why ? `  ${why}` : ''}`);

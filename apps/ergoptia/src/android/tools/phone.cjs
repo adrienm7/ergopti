@@ -11,6 +11,7 @@
 
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
@@ -58,6 +59,23 @@ function choose() {
 	shell('ime', 'set', SERVICE);
 }
 
+/**
+ * Starts reading the log of the system. It is not emptied: Android 8 refuses to.
+ * @returns {() => string} What the log holds since this call.
+ */
+function listen() {
+	const since = shell('date', '"+%m-%d %H:%M:%S.000"').trim();
+	return () => adb(['logcat', '-d', '-T', since]).toString();
+}
+
+/** Keeps what tells why the keyboard is not there: the screen, the state of the keyboards and the log. */
+function keepWhy(folder, logged) {
+	fs.writeFileSync(path.join(folder, 'red.png'), adb(['exec-out', 'screencap', '-p']));
+	for (const service of ['input_method', 'window', 'activity'])
+		fs.writeFileSync(path.join(folder, `red-${service}.txt`), shell('dumpsys', service));
+	fs.writeFileSync(path.join(folder, 'logcat.txt'), logged());
+}
+
 /** The crashes and the freezes of the keyboard in the log of the system. */
 const crashes = (log) => {
 	const lines = log.split('\n');
@@ -71,5 +89,5 @@ const crashes = (log) => {
 
 module.exports = Object.freeze({
 	...{ APP, OUT, SERVICE, WAIT_MS },
-	...{ adb, choose, crashes, install, keyboards, shell, sleep, tap, until }
+	...{ adb, choose, crashes, install, keepWhy, keyboards, listen, shell, sleep, tap, until }
 });

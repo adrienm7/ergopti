@@ -73,6 +73,12 @@ function checkCovered() {
 			`${name}: a key may touch it`
 		);
 	}
+	assert.deepEqual(
+		covered(answer({ key: last, caption: bar, barFrame: 'hidden' })),
+		[],
+		'Android announces its arrow and its globe but draws them no more'
+	);
+	assert.deepEqual(covered(answer({ key: last, navigation: bar, barFrame: 'hidden' })), ['Espace']);
 	const beside = [850, 1700, 1000, 1850];
 	assert.deepEqual(
 		covered(answer({ key: beside, navigation: { ...none, right: 100 } })),

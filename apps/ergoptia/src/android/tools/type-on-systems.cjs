@@ -36,6 +36,8 @@ const NAMES = { ' ': ['Espace'], '★': ['Touche magique ★'] };
 const GESTURES_SINCE = 29;
 /** Android tells each bar apart since its version 11. */
 const BARS_SINCE = 30;
+/** Android turns by a command of its own since its version 12, and no longer by the settings. */
+const TURNED_BY_COMMAND_SINCE = 31;
 const BAR = 'com.android.internal.systemui.navbar';
 const MODES = [
 	{ name: 'gestures', overlay: `${BAR}.gestural`, setting: '2' },
@@ -71,18 +73,17 @@ function look() {
  * @param {object} state An answer of the probe.
  * @returns {{left: number, top: number, right: number, bottom: number}}
  */
-function barsOf({ api, insets, screen, usable, window }) {
+function barsOf({ api, barFrame, insets, screen, usable, window }) {
 	const free = { left: 0, top: 0, right: 0, bottom: 0 };
 	if (api < BARS_SINCE) {
 		// These systems keep their bar out of what an application may use, below or beside it
 		const [right, bottom] = [0, 1].map((i) => Math.max(0, window[i + 2] - usable[i]));
 		return screen[0] === usable[0] ? { ...free, bottom } : { ...free, right };
 	}
+	// Android still announces its arrow and its globe once their frame is hidden, and draws nothing there
+	const drawn = barFrame === 'hidden' ? ['navigationBars'] : ['navigationBars', 'captionBar'];
 	return Object.fromEntries(
-		Object.keys(free).map((side) => [
-			side,
-			Math.max(...['navigationBars', 'captionBar'].map((bar) => insets[bar][side]))
-		])
+		Object.keys(free).map((side) => [side, Math.max(...drawn.map((bar) => insets[bar][side]))])
 	);
 }
 
@@ -196,7 +197,8 @@ function measure(api, mode, turn) {
 	const problems = [];
 	const row = { name, problems, tries: [] };
 	try {
-		shell('settings', 'put', 'system', 'user_rotation', turn.rotation);
+		if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', turn.rotation);
+		else shell('settings', 'put', 'system', 'user_rotation', turn.rotation);
 		openField();
 		until(`The screen ${turn.name}`, () => {
 			const state = look();
@@ -233,26 +235,34 @@ function useMode({ name, overlay, setting }) {
 /**
  * Starts the probe in the keyboard's process, then the keyboard, with another one beside it.
  * @param {() => void} install How the keyboard comes on the phone.
+ * @param {string} folder Where to keep what tells why it did not come.
  * @returns {object} The first answer of the probe.
  */
-function start(install) {
+function start(install, folder) {
+	const logged = Phone.listen();
 	install();
 	Phone.install('probe.apk');
-	shell('am', 'instrument', `${APP}.probe/probe.Probe`);
+	console.log(shell('am', 'instrument', `${APP}.probe/probe.Probe`).trim());
 	for (const other of Phone.keyboards().filter((id) => id !== SERVICE))
 		shell('ime', 'enable', other);
 	Phone.choose();
 	shell('settings', 'put', 'system', 'accelerometer_rotation', '0');
 	openField();
-	return until('The keyboard', look);
+	try {
+		return until('The keyboard', look);
+	} catch (error) {
+		console.log(`The probe says: ${ask('KEYBOARD', 'state')?.slice(0, 2000)}`);
+		Phone.keepWhy(folder, logged);
+		throw error;
+	}
 }
 
 function main() {
 	fs.rmSync(SYSTEMS, { recursive: true, force: true });
 	fs.mkdirSync(SYSTEMS, { recursive: true });
-	adb(['logcat', '-c']);
+	const logged = Phone.listen();
 	const api = Number(shell('getprop', 'ro.build.version.sdk'));
-	start(() => Phone.install('test.apk'));
+	start(() => Phone.install('test.apk'), SYSTEMS);
 	console.log(`Android ${api}, keyboards: ${shell('ime', 'list', '-s').trim().split(/\s+/)}`);
 	const rows = [];
 	for (const mode of api < GESTURES_SINCE ? MODES.slice(1) : MODES) {
@@ -263,7 +273,7 @@ function main() {
 			console.log(JSON.stringify(row, null, '\t'));
 		}
 	}
-	const log = adb(['logcat', '-d']).toString();
+	const log = logged();
 	fs.writeFileSync(path.join(SYSTEMS, 'logcat.txt'), log);
 	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
 	const crashes = Phone.crashes(log);
