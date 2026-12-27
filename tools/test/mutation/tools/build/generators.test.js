@@ -19,8 +19,7 @@ import { loadScript } from './lib/load-script.js';
 const LISTS = {
 	'./web-generators.cjs': ['web-generators.cjs', 'WEB_GENERATORS'],
 	'./hotstring-generators.cjs': ['hotstring-generators.cjs', 'HOTSTRING_GENERATORS'],
-	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS'],
-	'./app-generators.cjs': ['app-generators.cjs', 'APP_GENERATORS']
+	'./shortcut-generators.cjs': ['shortcut-generators.cjs', 'SHORTCUT_GENERATORS']
 };
 const SCRIPT = /^(?:build|codegen)(?:\/[a-z0-9-]+)+\.(?:cjs|js)$/;
 // A repository path, a folder id in braces allowed first; an output names a file.
