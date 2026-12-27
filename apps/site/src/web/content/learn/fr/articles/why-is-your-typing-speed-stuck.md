@@ -15,7 +15,7 @@ sources:
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf
     publisher: Université Aalto
     accessed: 2026-12-24
-  - title: 'How We Type: Movement Strategies et Performance in Everyday Typing (Feit, Weir et Oulasvirta, CHI 2016)'
+  - title: 'How We Type: Movement Strategies and Performance in Everyday Typing (Feit, Weir et Oulasvirta, CHI 2016)'
     url: https://doi.org/10.1145/2858036.2858233
     publisher: ACM
     accessed: 2026-12-24

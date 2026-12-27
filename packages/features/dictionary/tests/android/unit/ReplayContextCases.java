@@ -87,6 +87,18 @@ public final class ReplayContextCases {
 		return out.toString();
 	}
 
+	/** The scores a walk through all the words gives to some of them; each word must be known and come once. */
+	private static String visited(Vocabulary vocabulary, String[] asked) {
+		Map<String, Integer> found = new HashMap<>();
+		vocabulary.each((text, score) -> {
+			if (!vocabulary.knows(text)) throw new IllegalStateException("not a known word: " + text);
+			if (found.put(text, score) != null) throw new IllegalStateException("twice: " + text);
+		});
+		StringBuilder out = new StringBuilder(found.size() > 100000 ? "many" : "" + found.size());
+		for (String word : asked) out.append('|').append(word).append(' ').append(found.get(word));
+		return out.toString();
+	}
+
 	private String answer(String[] f) {
 		switch (f[0]) {
 			case "keyboard":
@@ -111,6 +123,8 @@ public final class ReplayContextCases {
 				return "";
 			case "words":
 				return String.join("|", user.words());
+			case "each":
+				return visited(languages.get(f[1]), f[2].split(","));
 			case "context":
 				Context read = Context.of(f[2], rules.elisions(f[1]), letters);
 				return read.first + "|" + read.second + "|" + read.typed;
@@ -119,15 +133,20 @@ public final class ReplayContextCases {
 				return "";
 			case "suggest":
 			case "correct":
+			case "join":
 			case "next-letters":
+			case "alternatives":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
-				if (f[0].equals("correct")) {
-					WordEngine.Correction made = engine.correct(context, strength, touches(f));
+				if (f[0].equals("correct") || f[0].equals("join")) {
+					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
+					WordEngine.Correction made = f[0].equals("join") ? engine.join(context, next, strength)
+						: engine.correct(context, next, strength, touches(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
+				if (f[0].equals("alternatives")) return String.join("|", engine.alternatives(context, Integer.parseInt(f[7])));
 				List<String> texts = new ArrayList<>();
 				List<WordEngine.Suggestion> offers = f.length > 7 && !f[7].isEmpty()
 					? engine.suggest(context, strength, Integer.parseInt(f[7])) : engine.suggest(context, strength);

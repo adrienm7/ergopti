@@ -208,9 +208,10 @@ function catalogueRouteErrors(input) {
 	);
 	const prepare = ahkFunction(input.owner, 'HotstringExtensions_Prepare');
 	check(
-		/Packs\s*:=\s*HotstringExtensions_Scan\(Roots\)/.test(prepare) &&
-			/return Packs\b/.test(prepare),
-		'catalogue preparation must publish the packs scanned from its roots'
+		/Packs\s*:=\s*HotstringExtensions_Scan\(Roots,\s*_HotstringExtensions_LeftOut\)/.test(
+			prepare
+		) && /return Packs\b/.test(prepare),
+		'catalogue preparation must publish the packs scanned from its roots and report those left out'
 	);
 	check(
 		prepare.length > 0 &&
@@ -256,7 +257,11 @@ const catalogueMutations = [
 		'HotstringExtensions_Roots(_ConfigDir, OtherRoot)'
 	],
 	['owner', 'Roots := [BundledRoot]', 'Roots := []'],
-	['owner', 'HotstringExtensions_Scan(Roots)', 'HotstringExtensions_Scan([])'],
+	[
+		'owner',
+		'HotstringExtensions_Scan(Roots, _HotstringExtensions_LeftOut)',
+		'HotstringExtensions_Scan([], _HotstringExtensions_LeftOut)'
+	],
 	[
 		'owner',
 		'_HotstringBoundSources := HotstringExtensions_RouteBound(Packs)',

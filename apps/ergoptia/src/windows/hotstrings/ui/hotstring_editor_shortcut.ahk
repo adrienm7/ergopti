@@ -27,8 +27,8 @@
 ; @param {Func} Toggle The window toggle, run when there is no text.
 ; @param {Map} Ports Test ports: "in_editor", "may_copy", "secure", "field",
 ;   "capture", "arm", "typed", "is_open", "open".
-HotstringEditorShortcut_Run(Toggle, Ports := 0) {
-	HotstringEditorShortcut(Toggle, (Ports is Map) ? Ports : HotstringEditorShortcut.DefaultPorts()).Start()
+HotstringEditorShortcut_Run(Toggle, Ports?) {
+	HotstringEditorShortcut(Toggle, IsSet(Ports) ? Ports : HotstringEditorShortcut.DefaultPorts()).Start()
 }
 
 class HotstringEditorShortcut {

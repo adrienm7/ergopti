@@ -36,6 +36,7 @@ local LeaseHelper    = require("keyboard.adapters.karabiner.lease_helper")
 local TaskOutputTurn = require("core.process.adapters.task_output_turn")
 local KeystrokeIntegrity = require("core.logger.engine.keystroke_integrity")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
+local TableUtil      = require("core.text.engine.table_util")
 local LeaseMemorySnapshot = require("keyboard.adapters.karabiner.lease_memory_snapshot")
 
 local LOG = "karabiner.lease"
@@ -200,11 +201,10 @@ end
 
 --- Invokes and clears a callback array exactly once.
 --- @param label string Callback label for diagnostics.
---- @param callbacks table|nil Callback array.
+--- @param callbacks table Callback array.
 --- @param ok boolean Operation result.
 --- @param reason string Result detail.
 local function settle_callbacks(label, callbacks, ok, reason)
-	if type(callbacks) ~= "table" then return end
 	local snapshot = {}
 	for index = 1, #callbacks do snapshot[index] = callbacks[index] end
 	-- Clear first: a re-entrant callback may register another operation on the
@@ -281,49 +281,38 @@ local function create_generation()
 		Logger.error(LOG, "Cannot allocate lease token — host UUID API is unavailable.")
 		return nil
 	end
-	local last_error = "host UUID API returned only reused tokens"
+	local last_error
 	for _ = 1, TOKEN_ALLOCATION_ATTEMPTS do
 		local ok, raw = pcall(hs.host.uuid)
 		local token, token_err
-		if ok then
-			token, token_err = LeaseContract.normalize_token(raw)
-		else
-			token_err = raw
-		end
+		if ok then token, token_err = LeaseContract.normalize_token(raw) end
 		if not token then
 			last_error = tostring(token_err or raw)
 		elseif _state.used_tokens[token] then
 			last_error = "host UUID API repeated an already published token"
 		else
-			local generation, variables_err = LeaseContract.variables(token)
-			if not generation then
-				last_error = tostring(variables_err)
-			else
-				-- A token is a one-shot capability. Reusing it could activate stale
-				-- variables before READY or inherit revoked=1 from an old generation.
-				if not persist_used_token(token) then
-					Logger.error(LOG, "Cannot persist one-shot lease token %s.", token)
-					return nil
-				end
-				generation.phase = "prepared"
-				generation.stdout_buffer = ""
-				generation.start_callbacks = {}
-				-- Evidence, not content: why this allocation changes every
-				-- token-scoped variable name and so rewrites karabiner.json.
-				local unaccounted = 0
-				for _, retiring in pairs(_state.retiring) do
-					if not retiring.safe then unaccounted = unaccounted + 1 end
-				end
-				local verdict, reason = TokenReuse.decide({
-					previous_token = _state.last_token,
-					unaccounted_writers = unaccounted,
-				})
-				Logger.evidence(LOG,
-					"Lease token decision=%s reason=%s unaccounted_writers=%d ledger_size=%d",
-					verdict, reason, unaccounted, #_state.used_token_order)
-				_state.last_token = token
-				return generation
+			local generation = LeaseContract.variables(token)
+			-- A token is a one-shot capability. Reusing it could activate stale
+			-- variables before READY or inherit revoked=1 from an old generation.
+			if not persist_used_token(token) then
+				Logger.error(LOG, "Cannot persist one-shot lease token %s.", token)
+				return nil
 			end
+			generation.phase = "prepared"
+			generation.stdout_buffer = ""
+			generation.start_callbacks = {}
+			-- Evidence, not content: why this allocation changes every
+			-- token-scoped variable name and so rewrites karabiner.json.
+			local unaccounted = TableUtil.count(_state.retiring)
+			local verdict, reason = TokenReuse.decide({
+				previous_token = _state.last_token,
+				unaccounted_writers = unaccounted,
+			})
+			Logger.evidence(LOG,
+				"Lease token decision=%s reason=%s unaccounted_writers=%d ledger_size=%d",
+				verdict, reason, unaccounted, #_state.used_token_order)
+			_state.last_token = token
+			return generation
 		end
 	end
 	Logger.error(LOG, "Cannot allocate a fresh lease token after %d attempts — %s",
@@ -334,7 +323,6 @@ end
 --- Returns any generation whose exact revocation has not yet been proven.
 --- @return table|nil generation Retiring generation, when one exists.
 local function any_retiring()
-	if not _state or type(_state.retiring) ~= "table" then return nil end
 	local selected_token = nil
 	for token in pairs(_state.retiring) do
 		if not selected_token or token < selected_token then selected_token = token end
@@ -346,9 +334,8 @@ end
 --- generation allocation until its exact native fence completes.
 --- @return boolean True while any failed writer remains ambiguous.
 local function has_fencing_failure()
-	if not _state or type(_state.retiring) ~= "table" then return false end
 	for _, generation in pairs(_state.retiring) do
-		if generation.failure_reason and not generation.safe then return true end
+		if generation.failure_reason then return true end
 	end
 	return false
 end
@@ -364,68 +351,65 @@ local function retiring_phase()
 	return saw_retiring and "stopping" or nil
 end
 
---- Removes one generation only after STOPPED or a successful native revoker
---- has completed the generation-specific fence transports. Callers must use
---- mark_generation_safe() so every overlapping stop barrier is updated too.
---- @param generation table Generation whose fence transports completed.
-local function forget_retiring(generation)
-	if not _state or type(_state.retiring) ~= "table" then return end
-	if _state.retiring[generation.token] == generation then
-		_state.retiring[generation.token] = nil
-	end
-end
-
---- Settles and removes one completed aggregate stop barrier.
---- @param barrier table Stop barrier whose pending set is empty.
-local function settle_stop_barrier(barrier)
-	if barrier.settled then return end
-	barrier.settled = true
+--- Takes one generation out of every stop barrier that waits for it.
+--- @param generation table Generation that ended, fenced or not.
+--- @param ok boolean False when its fence was never proven.
+--- @param reason string|nil Reason the barriers report, nil to keep theirs.
+--- @return table[] ready Barriers that now wait for nothing, to settle last.
+local function release_stop_barriers(generation, ok, reason)
+	local ready = {}
 	for index = #_state.stop_barriers, 1, -1 do
-		if _state.stop_barriers[index] == barrier then
-			table.remove(_state.stop_barriers, index)
-			break
+		local barrier = _state.stop_barriers[index]
+		if barrier.pending[generation.token] then
+			barrier.pending[generation.token] = nil
+			barrier.remaining = barrier.remaining - 1
+			if not ok then barrier.ok = false end
+			if reason then barrier.reason = reason end
+			if barrier.remaining == 0 then
+				table.remove(_state.stop_barriers, index)
+				ready[#ready + 1] = barrier
+			end
 		end
 	end
-	settle_callbacks("lease.stop", barrier.callbacks, barrier.ok, barrier.reason)
+	return ready
+end
+
+--- Answers the callers of completed stop barriers.
+--- @param ready table[] Barriers returned by release_stop_barriers().
+local function settle_stop_barriers(ready)
+	for _, barrier in ipairs(ready) do
+		settle_callbacks("lease.stop", barrier.callbacks, barrier.ok, barrier.reason)
+	end
 end
 
 --- Creates a barrier over every generation that is still capable of writing
 --- managed variables. A stop caller cannot report completion while an older
 --- retiring generation is still waiting for its own fence.
 --- @param on_done function|nil Callback fn(ok, reason).
---- @return table|nil barrier Nil when no fence transport is outstanding.
 local function create_stop_barrier(on_done)
 	local pending = {}
 	local remaining = 0
 	local terminal_reason = nil
 	for token, generation in pairs(_state.retiring) do
-		if not generation.safe then
-			if generation.fallback_exhausted then
-				terminal_reason = terminal_reason
-					or generation.fallback_exhausted_reason
-					or "fallback-retry-exhausted"
-			else
-				pending[token] = true
-				remaining = remaining + 1
-			end
+		if generation.fallback_exhausted then
+			terminal_reason = terminal_reason or generation.fallback_exhausted_reason
+		else
+			pending[token] = true
+			remaining = remaining + 1
 		end
 	end
 	if remaining == 0 then
 		invoke_callback("lease.stop", on_done, terminal_reason == nil,
 			terminal_reason or "already-stopped")
-		return nil
+		return
 	end
-	local callbacks = {}
-	if type(on_done) == "function" then callbacks[1] = on_done end
-	local barrier = {
+	_state.stop_barriers[#_state.stop_barriers + 1] = {
 		pending = pending,
 		remaining = remaining,
 		ok = terminal_reason == nil,
 		reason = terminal_reason or "stopped",
-		callbacks = callbacks,
+		callbacks = { on_done },
 	}
-	_state.stop_barriers[#_state.stop_barriers + 1] = barrier
-	return barrier
 end
 
 --- Applies one aggregate Stop intent to every generation the resulting barrier
@@ -436,7 +420,7 @@ local function mark_retiring_stop_requested()
 	local unsafe_retiring = false
 	for _, generation in pairs(_state.retiring) do
 		generation.stop_requested = true
-		if not generation.safe then unsafe_retiring = true end
+		unsafe_retiring = true
 	end
 	return unsafe_retiring
 end
@@ -458,16 +442,13 @@ end
 
 --- Retries every timer whose native cancellation was not previously proven.
 --- The callbacks are already fenced by clearing their active generation slots.
---- @return boolean complete Whether the cleanup backlog is empty.
 local function retry_timer_cleanup()
-	if not _state or type(_state.timer_cleanup_backlog) ~= "table" then return true end
 	for index = #_state.timer_cleanup_backlog, 1, -1 do
 		local entry = _state.timer_cleanup_backlog[index]
 		if cancel_timer_handle(entry.timer, entry.label) then
 			table.remove(_state.timer_cleanup_backlog, index)
 		end
 	end
-	return #_state.timer_cleanup_backlog == 0
 end
 
 --- Fences one active timer slot first, then cancels or retains its exact handle.
@@ -512,8 +493,6 @@ end
 --- @return string|nil error_message Current identity failure.
 local function spawn_current_helper(arguments, on_done, on_chunk)
 	local helper_path, helper_error, environment = LeaseHelper.resolve()
-	_state.helper_path = helper_path
-	_state.helper_error = helper_error
 	if not helper_path then return nil, helper_error end
 	return ShellRunner.spawn(helper_path, arguments, on_done, on_chunk, environment), nil
 end
@@ -543,26 +522,16 @@ end
 --- every captured generation completed its clean local fence transports.
 --- This does not claim a receiver-side Karabiner application acknowledgement.
 --- @param generation table Generation whose fence transports completed.
---- @param protocol_ok boolean True only when the retained worker reported STOPPED.
---- @param reason string Stable settlement reason.
-local function mark_generation_safe(generation, protocol_ok, reason)
+--- @param reason string|nil What replaced the worker's own STOPPED, nil when it answered.
+local function mark_generation_safe(generation, reason)
 	if generation.safe then return end
 	cancel_heartbeat_timer(generation)
 	release_generation_timer(generation, "fallback_retry_timer", "Lease fallback retry timer")
-	generation.fallback_started = false
 	generation.safe = true
-	generation.safe_reason = reason
-	forget_retiring(generation)
-	local ready_barriers = {}
-	for index = #_state.stop_barriers, 1, -1 do
-		local barrier = _state.stop_barriers[index]
-		if barrier.pending[generation.token] then
-			barrier.pending[generation.token] = nil
-			barrier.remaining = barrier.remaining - 1
-			if not protocol_ok then barrier.reason = reason end
-			if barrier.remaining == 0 then ready_barriers[#ready_barriers + 1] = barrier end
-		end
-	end
+	-- Only here: STOPPED or a clean native revoker completed the fence transports.
+	-- So every generation of the retiring set may still write its variables.
+	_state.retiring[generation.token] = nil
+	local ready_barriers = release_stop_barriers(generation, true, reason)
 	-- Publish the settled aggregate phase before any callback can re-enter and
 	-- observe stale `stopping`/`fencing` state or allocate a replacement token.
 	if not _state.current then
@@ -576,7 +545,7 @@ local function mark_generation_safe(generation, protocol_ok, reason)
 		invoke_callback("lease.phase", _state.phase_listener, phase, published_token)
 	end
 	settle_generation_failure_callbacks(generation)
-	for index = 1, #ready_barriers do settle_stop_barrier(ready_barriers[index]) end
+	settle_stop_barriers(ready_barriers)
 end
 
 --- Returns the current generation, allocating an inert one when needed.
@@ -588,35 +557,36 @@ local function current_or_prepare()
 			tostring(_state.token_ledger_error))
 		return nil
 	end
-	local current = _state.current
-	if current and current.phase ~= "failed" then return current end
+	if _state.current then return _state.current end
 	if has_fencing_failure() then
 		Logger.error(LOG, "Cannot allocate a replacement lease while failed variables remain unfenced.")
 		return nil
 	end
 	local generation = create_generation()
 	if not generation then
-		_state.current = nil
 		_state.last_phase = "failed"
 		return nil
 	end
 	_state.current = generation
-	_state.last_phase = "prepared"
 	invoke_callback("lease.phase", _state.phase_listener, "prepared", generation.token)
+	-- Rules written for a generation its listener stopped could never switch on.
+	if generation.stop_requested then
+		Logger.info(LOG, "Karabiner lease generation %s not used: stopped while it was announced.", generation.token)
+		return nil
+	end
 	Logger.debug(LOG, "Prepared Karabiner lease generation %s.", generation.token)
 	return generation
 end
 
 --- Updates a generation phase without letting an old generation own status or
---- publish destructive lifecycle events over a live replacement.
+--- publish destructive lifecycle events over a live replacement. `last_phase`
+--- only answers while no generation is left, so whatever ends one writes it.
 --- @param generation table Generation being updated.
 --- @param phase string New phase.
 --- @param publish_detached boolean|nil True only for M.stop's intentional stopping event.
 local function set_phase(generation, phase, publish_detached)
 	generation.phase = phase
-	local owns_public_state = _state.current == generation
-	if owns_public_state then _state.last_phase = phase end
-	if owns_public_state or publish_detached == true then
+	if _state.current == generation or publish_detached == true then
 		invoke_callback("lease.phase", _state.phase_listener, phase, generation.token)
 	end
 end
@@ -637,7 +607,7 @@ local function cancel_ack_timer(generation)
 			Logger.info(LOG,
 				"Karabiner lease %s read %s %.2f s after its deadline; task output was not being read meanwhile (an open menu or a modal window).",
 				generation.token, tostring(generation.output_turn_expected),
-				TimerScheduler.awake_time() - (generation.output_turn_since or 0))
+				TimerScheduler.awake_time() - generation.output_turn_since)
 		end
 	end
 end
@@ -648,7 +618,6 @@ cancel_heartbeat_timer = function(generation)
 	retry_timer_cleanup()
 	release_generation_timer(generation, "heartbeat_timer", "Lease heartbeat timer")
 	release_generation_timer(generation, "heartbeat_retry_timer", "Lease heartbeat retry timer")
-	generation.ping_sequence = nil
 end
 
 --- Cancels a pending bounded retry without touching the recurring liveness source.
@@ -677,28 +646,14 @@ local fallback_revoke
 --- @param reason string Stable terminal reason.
 local function terminalize_fallback_failure(generation, reason)
 	if generation.safe or generation.fallback_exhausted then return end
-	release_generation_timer(generation, "fallback_retry_timer", "Lease fallback retry timer")
-	generation.fallback_started = false
 	generation.fallback_exhausted = true
 	generation.fallback_exhausted_reason = reason
-
-	local ready_barriers = {}
-	for index = #_state.stop_barriers, 1, -1 do
-		local barrier = _state.stop_barriers[index]
-		if barrier.pending[generation.token] then
-			barrier.pending[generation.token] = nil
-			barrier.remaining = barrier.remaining - 1
-			barrier.ok = false
-			barrier.reason = reason
-			if barrier.remaining == 0 then ready_barriers[#ready_barriers + 1] = barrier end
-		end
-	end
+	local ready_barriers = release_stop_barriers(generation, false, reason)
 	Logger.error(LOG,
 		"Fallback revocation for Karabiner lease %s stopped after %d attempt(s) (%s); variables remain fenced.",
-		generation.token, generation.fallback_attempts or 0, reason)
+		generation.token, generation.fallback_attempts, reason)
 	settle_generation_failure_callbacks(generation)
-	settle_callbacks("fallback_revoke", generation.fallback_callbacks, false, reason)
-	for index = 1, #ready_barriers do settle_stop_barrier(ready_barriers[index]) end
+	settle_stop_barriers(ready_barriers)
 end
 
 --- Retries a failed helper launch without a synchronous spin on the HS runloop.
@@ -727,14 +682,12 @@ local function schedule_fallback_retry(generation, reason)
 	if committed ~= true or type(timer) ~= "table" or timer.fired == true or fired_before_arm then
 		generation.fallback_retry_timer = nil
 		rollback_uncommitted_timer(timer, "Lease fallback retry timer")
-		generation.fallback_started = false
 		Logger.error(LOG, "Could not schedule fallback helper retry for lease %s: %s.",
 			generation.token, tostring(schedule_ok and "invalid handle" or timer_or_err))
 		terminalize_fallback_failure(generation, "fallback-retry-unavailable")
-		return false
+		return
 	end
 	armed = true
-	return true
 end
 
 --- Revokes one captured generation through a bounded detached helper series.
@@ -746,22 +699,8 @@ end
 --- Captured variable names make it harmless to any newer generation.
 --- @param generation table Generation to revoke.
 --- @param reason string Diagnostic reason.
---- @param on_done function|nil Callback receiving the CLI result.
-fallback_revoke = function(generation, reason, on_done)
-	generation.fallback_callbacks = generation.fallback_callbacks or {}
-	if type(on_done) == "function" then
-		generation.fallback_callbacks[#generation.fallback_callbacks + 1] = on_done
-	end
-	if generation.safe or generation.fallback_revoked then
-		settle_callbacks("fallback_revoke", generation.fallback_callbacks, true, "fallback-revoked")
-		return
-	end
-	if generation.fallback_exhausted then
-		settle_callbacks("fallback_revoke", generation.fallback_callbacks, false,
-			generation.fallback_exhausted_reason or "fallback-retry-exhausted")
-		return
-	end
-	if generation.fallback_started then return end
+fallback_revoke = function(generation, reason)
+	if generation.safe or generation.fallback_exhausted or generation.fallback_started then return end
 	generation.fallback_started = true
 	generation.fallback_attempts = (generation.fallback_attempts or 0) + 1
 	Logger.warn(LOG, "Starting detached fallback revoker for lease %s (%s).",
@@ -779,11 +718,8 @@ fallback_revoke = function(generation, reason, on_done)
 			if generation.safe or generation.fallback_exhausted then return end
 			local revoked = exit_code == 0
 			if revoked then
-				generation.fallback_revoked = true
 				Logger.info(LOG, "Detached fallback revoked Karabiner lease %s.", generation.token)
-				mark_generation_safe(generation, false, "fallback-revoked")
-				settle_callbacks("fallback_revoke", generation.fallback_callbacks,
-					true, "fallback-revoked")
+				mark_generation_safe(generation, "fallback-revoked")
 			else
 				Logger.error(LOG, "Detached fallback exited before revoking lease %s (exit %s): %s",
 					generation.token, tostring(exit_code), tostring(stderr))
@@ -797,10 +733,7 @@ fallback_revoke = function(generation, reason, on_done)
 		retry_or_exhaust()
 		return
 	end
-	local start_ok, started = false, false
-	if handle and type(handle.start) == "function" then
-		start_ok, started = pcall(handle.start)
-	end
+	local start_ok, started = pcall(handle.start)
 	if not start_ok or not started then
 		Logger.error(LOG, "Could not launch detached fallback revoker for lease %s; retrying.",
 			generation.token)
@@ -857,22 +790,22 @@ end
 --- @param reason string Stable failure detail.
 local function reject_unlaunched_generation(generation, reason)
 	if generation.failed then return end
+	if generation.stop_requested then
+		-- The launch ran a stop, which detached this generation and waits for its
+		-- fence: only a completed one answers that caller.
+		fallback_revoke(generation, reason)
+		return
+	end
 	generation.failed = true
-	generation.safe = true
 	generation.failure_reason = reason
 	cancel_ack_timer(generation)
 	cancel_heartbeat_timer(generation)
-	set_phase(generation, "failed")
-	if _state.current == generation then _state.current = nil end
-	settle_callbacks("lease.start", generation.start_callbacks, false, reason)
-	if generation.command then
-		settle_callbacks("lease.command", generation.command.callbacks, false, reason)
-		generation.command = nil
-	end
-	if generation.queued_command then
-		settle_callbacks("lease.command", generation.queued_command.callbacks, false, reason)
-		generation.queued_command = nil
-	end
+	-- Detach first: a listener's stop would otherwise retire this already safe
+	-- generation, and no fence ever completes to forget it.
+	_state.current = nil
+	_state.last_phase = "failed"
+	set_phase(generation, "failed", true)
+	settle_generation_failure_callbacks(generation)
 	Logger.error(LOG, "Karabiner lease %s worker did not launch: %s",
 		generation.token, tostring(reason))
 end
@@ -905,14 +838,13 @@ end
 --- Its PONG is consumed without a deadline: the pending output turn probe
 --- already owns the verdict about the worker.
 --- @param generation table Generation whose output is unread.
---- @return boolean sent
 send_keepalive = function(generation)
-	if generation.failed or generation.stop_requested or not generation.handle then return false end
+	if generation.failed or generation.stop_requested or not generation.handle then return end
 	-- The outer serves one private command at a time and fails an overlapping
 	-- PING (exit 74); after its command budget it is idle or already gone.
 	local now = TimerScheduler.awake_time()
 	if generation.last_keepalive_at and now - generation.last_keepalive_at < WORKER_COMMAND_BUDGET_SEC then
-		return false
+		return
 	end
 	local previous = generation.last_ping_sequence or 0
 	local sequence = previous >= MAX_PING_SEQUENCE and 1 or previous + 1
@@ -925,7 +857,7 @@ send_keepalive = function(generation)
 		generation.keepalive_sequences[sequence] = nil
 		Logger.warn(LOG, "Karabiner lease %s could not write keepalive %s; the worker may fence itself while its output is unread.",
 			generation.token, wire)
-		return false
+		return
 	end
 	generation.last_keepalive_at = now
 	generation.keepalives_sent = (generation.keepalives_sent or 0) + 1
@@ -933,14 +865,12 @@ send_keepalive = function(generation)
 		Logger.info(LOG, "Karabiner lease %s: its answers are unread (an open menu or a modal window); %s keeps the worker's heartbeat alive meanwhile.",
 			generation.token, wire)
 	end
-	return true
 end
 
 --- Arms the keepalive cadence for an ACK no heartbeat timer covers yet (READY).
 --- Armed before the probe's ceiling, which stays the newest deadline.
 --- @param generation table Generation whose READY is unread.
 local function arm_ready_keepalive(generation)
-	if generation.keepalive_timer then return end
 	local timer
 	local armed = false
 	local fired_before_arm = false
@@ -950,10 +880,7 @@ local function arm_ready_keepalive(generation)
 			fired_before_arm = true
 			return
 		end
-		if generation.keepalive_timer ~= timer or generation.failed
-			or generation.stop_requested or generation.output_turn_probe == nil then
-			return
-		end
+		if generation.keepalive_timer ~= timer or generation.output_turn_probe == nil then return end
 		send_keepalive(generation)
 	end)
 	if schedule_ok then timer = timer_or_err end
@@ -972,16 +899,16 @@ end
 --- @param generation table Generation awaiting the ACK.
 --- @param expected string Expected protocol line.
 --- @param since number When the first deadline for this ACK was armed.
---- @return boolean deferred True when a probe now owns the verdict.
 local function defer_until_output_turn(generation, expected, since)
 	-- The deadline is at least the worker's own command budget past the last
 	-- write, so its outer is idle and accepts a PING (it refuses an overlap).
 	send_keepalive(generation)
-	if generation.failed then return true end
+	-- The transport may have read the answer from inside that write.
+	if generation.failed or generation.awaiting ~= expected then return end
 	if expected == "READY" then arm_ready_keepalive(generation) end
 	-- The ceiling is armed first: arming cancels any older probe.
 	arm_ack_timer(generation, expected, "output_turn", since)
-	if generation.failed or generation.ack_timer == nil then return true end
+	if generation.failed then return end
 	generation.output_turn_expected = expected
 	generation.output_turn_since = TimerScheduler.awake_time()
 	local probe
@@ -993,8 +920,8 @@ local function defer_until_output_turn(generation, expected, since)
 			early_turn = { delivered, reason }
 			return
 		end
-		if probe == nil or generation.output_turn_probe ~= probe or generation.failed
-			or generation.awaiting ~= expected then return end
+		-- Whatever settles or fails this ACK first retires the published probe.
+		if probe == nil or generation.output_turn_probe ~= probe then return end
 		generation.output_turn_probe = nil
 		if not delivered then
 			Logger.warn(LOG, "Karabiner lease %s could not prove that task output is read: %s.",
@@ -1008,23 +935,23 @@ local function defer_until_output_turn(generation, expected, since)
 	-- this probe was published and therefore visible to the normal retirement.
 	if generation.failed or generation.awaiting ~= expected then
 		if probe then pcall(probe.cancel) end
-		return true
+		release_generation_timer(generation, "keepalive_timer", "Lease keepalive timer")
+		return
 	end
 	if not probe then
 		Logger.warn(LOG, "Karabiner lease %s could not prove that task output is read: %s.",
 			generation.token, tostring(probe_err))
 		fail_on_deadline(generation, expected, since, 0)
-		return true
+		return
 	end
 	generation.output_turn_probe = probe
 	if early_turn ~= nil then
 		on_turn(early_turn[1], early_turn[2])
-		return true
+		return
 	end
 	Logger.debug(LOG,
 		"Karabiner lease %s: %s deadline passed on time; reading pending task output before judging the worker.",
 		generation.token, expected)
-	return true
 end
 
 --- Arms a bounded timeout for one expected protocol acknowledgement.
@@ -1034,8 +961,10 @@ end
 ---   extension after a parked run loop, "output_turn" for the ceiling of a probe.
 --- @param awaited_since number|nil When the first deadline for this ACK was armed.
 arm_ack_timer = function(generation, expected, stage, awaited_since)
+	-- The call that asked for this answer may have read it already, or have run a
+	-- stop, whose own deadline must stay.
+	if generation.awaiting ~= expected then return end
 	cancel_ack_timer(generation)
-	generation.awaiting = expected
 	local timeout = COMMAND_ACK_TIMEOUT_SEC
 	if expected == "READY" then timeout = READY_ACK_TIMEOUT_SEC end
 	if expected == "STOPPED" then timeout = STOP_ACK_TIMEOUT_SEC end
@@ -1053,9 +982,10 @@ arm_ack_timer = function(generation, expected, stage, awaited_since)
 		end
 		-- A cancelled callback may already be queued. ACK text is not unique across
 		-- transitions (PAUSE → RESUME → PAUSE), so only the currently retained timer
-		-- may fence the generation.
+		-- may fence the generation. One the revoker proved fenced has nothing left
+		-- to answer: a STOPPED still awaited is no lease failure.
 		if generation.ack_timer ~= timer
-			or generation.awaiting ~= expected or generation.failed then return end
+			or generation.awaiting ~= expected or generation.safe then return end
 		generation.ack_timer = nil
 		local fired_at = TimerScheduler.awake_time()
 		local lateness = fired_at - armed_at - timeout
@@ -1117,13 +1047,27 @@ local function prepend_queued_callbacks(command, queued)
 	command.callbacks = merged
 end
 
+--- Sends a detached command, or queues it again behind an unanswered ping.
+--- The callback that just ran may have pinged the worker, which serves one
+--- private command at a time. The queue is empty, since a newer request would
+--- have changed the intent revision; the ping's answer dispatches the command.
+--- @param generation table Live generation without a command in flight.
+--- @param queued table Detached command descriptor.
+local function send_or_queue_command(generation, queued)
+	if generation.ping_sequence then
+		generation.queued_command = queued
+		return
+	end
+	send_command(generation, queued)
+end
+
 --- Reconciles a queued command detached before lifecycle callbacks run.
 --- A callback may synchronously publish newer pause/resume intent. Dispatching
 --- the old queue unconditionally afterwards would let that older command
 --- overtake the latest user action on the native stdin stream.
 --- @param generation table Generation whose callback just ran.
 --- @param queued table|nil Command detached before callback publication.
---- @param observed_revision integer Latest intent revision before callbacks.
+--- @param observed_revision integer|nil Latest intent revision before callbacks.
 local function reconcile_detached_command(generation, queued, observed_revision)
 	if not queued then return end
 	if generation.failed or generation.stop_requested then
@@ -1131,9 +1075,8 @@ local function reconcile_detached_command(generation, queued, observed_revision)
 		return
 	end
 
-	local current_revision = generation.intent_revision or 0
-	if current_revision == observed_revision and generation.command == nil then
-		send_command(generation, queued)
+	if generation.intent_revision == observed_revision and generation.command == nil then
+		send_or_queue_command(generation, queued)
 		return
 	end
 
@@ -1157,7 +1100,7 @@ local function reconcile_detached_command(generation, queued, observed_revision)
 		"lease.command",
 		queued.callbacks,
 		false,
-		"superseded-by-" .. tostring(generation.latest_intent_kind or "reentrant-command")
+		"superseded-by-" .. generation.latest_intent_kind
 	)
 end
 
@@ -1172,13 +1115,9 @@ local function parse_ping_result(line)
 		result = "failed"
 		raw_sequence = line:match("^PING_FAILED ([1-9]%d*)$")
 	end
-	if not raw_sequence then return nil, nil end
+	if not raw_sequence then return nil end
 	local sequence = tonumber(raw_sequence)
-	if type(sequence) ~= "number" or sequence % 1 ~= 0
-		or sequence < 1 or sequence > MAX_PING_SEQUENCE
-		or string.format("%d", sequence) ~= raw_sequence then
-		return nil, nil
-	end
+	if sequence > MAX_PING_SEQUENCE then return nil end
 	return result, sequence
 end
 
@@ -1187,23 +1126,18 @@ end
 local function dispatch_after_ping(generation)
 	local queued = generation.queued_command
 	generation.queued_command = nil
-	local observed_revision = generation.intent_revision or 0
-	reconcile_detached_command(generation, queued, observed_revision)
+	reconcile_detached_command(generation, queued, generation.intent_revision)
 end
 
 --- Retains the sole timer allowed to originate native lease heartbeats.
 --- @param generation table READY generation receiving the timer.
 --- @return boolean True only when a live recurring timer was retained.
 local function arm_heartbeat_timer(generation)
-	if generation.heartbeat_timer then return true end
 	local timer
 	local schedule_ok, timer_or_err, committed = pcall(
 		TimerScheduler.every, HEARTBEAT_INTERVAL_SEC, function()
-		if not _state or _state.current ~= generation
-			or generation.heartbeat_timer ~= timer
-			or generation.failed or generation.stop_requested then
-			return
-		end
+		-- Whatever ends the generation clears this slot first.
+		if generation.heartbeat_timer ~= timer then return end
 		send_ping(generation, "timer")
 	end)
 	if schedule_ok then timer = timer_or_err end
@@ -1224,7 +1158,6 @@ end
 --- @param generation table Recovering generation.
 --- @return boolean True only when a live one-shot retry was retained.
 local function schedule_heartbeat_retry(generation)
-	if generation.heartbeat_retry_timer then return true end
 	local timer
 	local armed = false
 	local fired_before_arm = false
@@ -1234,15 +1167,11 @@ local function schedule_heartbeat_retry(generation)
 			fired_before_arm = true
 			return
 		end
-		if not _state or _state.current ~= generation
-			or generation.heartbeat_retry_timer ~= timer
-			or generation.failed or generation.stop_requested then
-			return
-		end
+		-- A command or the generation's end clears this slot first, so the retry
+		-- only fires while recovering, where a refused write fails the lease itself.
+		if generation.heartbeat_retry_timer ~= timer then return end
 		generation.heartbeat_retry_timer = nil
-		if not send_ping(generation, "retry") and not generation.failed then
-			fail_generation(generation, "could not send bounded heartbeat retry")
-		end
+		send_ping(generation, "retry")
 	end)
 	if schedule_ok then timer = timer_or_err end
 	generation.heartbeat_retry_timer = timer
@@ -1263,7 +1192,7 @@ end
 --- @param generation table Generation whose transport just succeeded.
 --- @param via string What proved the transport clean (heartbeat, mode command).
 local function report_heartbeat_recovery(generation, via)
-	local failures = generation.heartbeat_transport_failures or 0
+	local failures = generation.heartbeat_transport_failures
 	if failures > 0 then
 		-- Formatted here, not by the logger: repeat collapsing keys an info line on
 		-- its template, so every later recovery would fold into the first one's
@@ -1297,7 +1226,7 @@ local function complete_command(generation, ack)
 	-- hidden older queue and their newer intent must win deterministically.
 	local queued = generation.queued_command
 	generation.queued_command = nil
-	local observed_revision = generation.intent_revision or 0
+	local observed_revision = generation.intent_revision
 	set_phase(generation, command.kind == "pause" and "paused" or "active")
 	settle_callbacks("lease." .. command.kind, command.callbacks, true, ack:lower())
 	reconcile_detached_command(generation, queued, observed_revision)
@@ -1324,7 +1253,6 @@ local function process_line(generation, line)
 		cancel_ack_timer(generation)
 		generation.awaiting = nil
 		generation.heartbeat_transport_failures = 0
-		generation.recovery_phase = nil
 		if generation.stop_requested then return end
 		if not arm_heartbeat_timer(generation) then return end
 		-- The just-completed ACTIVATE is the HS-originated bootstrap pulse. Retain
@@ -1342,7 +1270,7 @@ local function process_line(generation, line)
 		-- consumers. A cold-start callback must not overwrite an older user PAUSE
 		-- merely because the queue is temporarily held in this stack frame.
 		generation.reconciling_command = queued
-		local observed_revision = generation.intent_revision or 0
+		local observed_revision = generation.intent_revision
 		set_phase(generation, ready_phase)
 		Logger.info(LOG, "Karabiner lease %s activated %s by watchdog READY.",
 			generation.token, generation.initial_paused and "paused" or "active")
@@ -1357,8 +1285,8 @@ local function process_line(generation, line)
 		end
 		settle_callbacks("lease.start", generation.start_callbacks, true, ready_reason)
 		generation.reconciling_command = nil
-		if queued and queued.kind == (ready_phase == "paused" and "pause" or "resume")
-			and (generation.intent_revision or 0) == observed_revision then
+		if queued and not generation.stop_requested and queued.kind == (ready_phase == "paused" and "pause" or "resume")
+			and generation.intent_revision == observed_revision then
 			settle_callbacks("lease.command", queued.callbacks, true, "already-" .. ready_phase)
 		else
 			reconcile_detached_command(generation, queued, observed_revision)
@@ -1385,8 +1313,7 @@ local function process_line(generation, line)
 		generation.awaiting = nil
 		generation.ping_sequence = nil
 		if ping_result == "failed" then
-			generation.heartbeat_transport_failures =
-				(generation.heartbeat_transport_failures or 0) + 1
+			generation.heartbeat_transport_failures = generation.heartbeat_transport_failures + 1
 			generation.last_failed_heartbeat = ping_sequence
 			Logger.warn(LOG, "Karabiner lease %s heartbeat %d had no clean local CLI transport.",
 				generation.token, ping_sequence)
@@ -1395,13 +1322,15 @@ local function process_line(generation, line)
 				fail_generation(generation, "repeated heartbeat transport failure")
 				return
 			end
-			if generation.phase == "active" or generation.phase == "paused" then
-				generation.recovery_phase = generation.phase
-			elseif generation.phase ~= "recovering" or not generation.recovery_phase then
+			if generation.phase ~= "active" and generation.phase ~= "paused" then
 				fail_generation(generation, "heartbeat failed outside a settled live phase")
 				return
 			end
+			generation.recovery_phase = generation.phase
 			set_phase(generation, "recovering")
+			-- The listener may have ended the lease: a retry would then ping a dead one,
+			-- and a refused retry would fail the listener's stop.
+			if generation.failed or generation.stop_requested then return end
 			if not schedule_heartbeat_retry(generation) then return end
 			dispatch_after_ping(generation)
 			return
@@ -1437,7 +1366,6 @@ local function process_line(generation, line)
 			return
 		end
 		generation.stop_ack = true
-		generation.awaiting = nil
 		cancel_ack_timer(generation)
 		-- STOPPED is emitted only after the native engine's repeated clean local
 		-- fence transports. A later hs.task stdin-close failure cannot invalidate
@@ -1448,7 +1376,7 @@ local function process_line(generation, line)
 				Logger.warn(LOG, "Could not close completed watchdog input for lease %s.", generation.token)
 			end
 		end
-		mark_generation_safe(generation, true, "stopped")
+		mark_generation_safe(generation)
 		return
 	end
 	fail_generation(generation, "unknown watchdog protocol line: " .. line)
@@ -1482,7 +1410,6 @@ local function consume_stdout(generation, chunk)
 	-- Only an unterminated remainder is one oversized line: a main-thread stall
 	-- delivers several complete short lines in one chunk (issue #101).
 	if not generation.failed and #generation.stdout_buffer > MAX_PROTOCOL_BUFFER_BYTES then
-		generation.stdout_buffer = ""
 		fail_generation(generation, string.format(
 			"watchdog protocol line exceeded %d bytes",
 			MAX_PROTOCOL_BUFFER_BYTES
@@ -1506,6 +1433,9 @@ send_command = function(generation, command)
 	-- inside set_input().
 	generation.awaiting = command.ack
 	set_phase(generation, command.kind == "pause" and "pausing" or "resuming")
+	-- The listener may have stopped this generation, which settled this command:
+	-- written now, it could replace the STOP still pending in the worker's input.
+	if generation.stop_requested then return true end
 	local write_ok, wrote = pcall(generation.handle.set_input, command.wire .. "\n")
 	if not write_ok or not wrote then
 		fail_generation(generation, "could not send " .. command.wire)
@@ -1578,7 +1508,6 @@ local function request_pause_state(target_paused, on_done)
 		return false
 	end
 	generation.intent_revision = (generation.intent_revision or 0) + 1
-	local request_revision = generation.intent_revision
 	generation.latest_intent_kind = kind
 	if generation.phase == settled_phase and not generation.command then
 		-- A heartbeat can hold the task input slot while an opposite transition is
@@ -1605,15 +1534,11 @@ local function request_pause_state(target_paused, on_done)
 			settle_callbacks("lease.command", superseded.callbacks,
 				false, "superseded-by-" .. kind)
 		end
-		if _state.current ~= generation or generation.failed
-			or generation.stop_requested or generation.command ~= active_command then
+		if _state.current ~= generation or generation.command ~= active_command then
 			invoke_callback("lease." .. kind, on_done, false, "generation-stopping")
 			return true
 		end
-		if type(on_done) == "function" then
-			active_command.callbacks[#active_command.callbacks + 1] = on_done
-		end
-		active_command.revision = math.max(active_command.revision or 0, request_revision)
+		active_command.callbacks[#active_command.callbacks + 1] = on_done
 		return true
 	end
 
@@ -1621,17 +1546,16 @@ local function request_pause_state(target_paused, on_done)
 		kind = kind,
 		wire = target_paused and "PAUSE" or "RESUME",
 		ack = target_paused and "PAUSED" or "RESUMED",
-		revision = request_revision,
-		callbacks = {},
+		callbacks = { on_done },
 	}
-	if type(on_done) == "function" then command.callbacks[1] = on_done end
 
-	if generation.command or generation.ping_sequence or generation.phase == "starting" then
+	-- A listener that hears of a recovery may ask while an older request still waits
+	-- in the queue. Its request takes that place, which is dispatched right after:
+	-- sent directly, it would leave the older one to overtake it.
+	if generation.command or generation.ping_sequence or generation.phase == "starting"
+		or generation.queued_command then
 		if generation.queued_command and generation.queued_command.kind == kind then
-			if type(on_done) == "function" then
-				generation.queued_command.callbacks[#generation.queued_command.callbacks + 1] = on_done
-			end
-			generation.queued_command.revision = request_revision
+			generation.queued_command.callbacks[#generation.queued_command.callbacks + 1] = on_done
 			return true
 		end
 		local superseded = generation.queued_command
@@ -1690,7 +1614,7 @@ local function start_guardian_observation(flag, label, on_done, on_canonical)
 	local raw_handle, helper_error = spawn_current_helper(
 		{ flag },
 		function(exit_code, stdout, stderr)
-			if registration then _state.guardian_registration_requests[request] = nil end
+			_state.guardian_registration_requests[request] = nil
 			if request.cancelled or request.settled then return end
 			request.settled = true
 			-- A settings recheck or newer status probe supersedes both the cache
@@ -1721,26 +1645,19 @@ local function start_guardian_observation(flag, label, on_done, on_canonical)
 		end
 	)
 	if not raw_handle then
-		if registration then _state.guardian_registration_requests[request] = nil end
-		request.cancelled = true
+		_state.guardian_registration_requests[request] = nil
 		invalidate_guardian_observation(observation_serial)
 		return nil, helper_error or "helper-unavailable"
 	end
-	if registration then
-		request.handle = raw_handle
-		if type(raw_handle.onSettled) == "function" then
-			raw_handle.onSettled(function() _state.guardian_registration_requests[request] = nil end)
-		end
+	if registration and type(raw_handle.onSettled) == "function" then
+		raw_handle.onSettled(function() _state.guardian_registration_requests[request] = nil end)
 	end
 
 	-- Logical invalidation precedes native termination. Retain the same opaque
 	-- raw handle after false/throw so a later teardown can retry exact ownership.
 	local handle = {}
 	function handle.terminate()
-		if not request.cancelled then
-			request.cancelled = true
-			invalidate_guardian_observation(observation_serial)
-		end
+		request.cancelled = true
 		if request.termination_complete or request.settled then return true end
 		local terminate = raw_handle and raw_handle.terminate or nil
 		if type(terminate) ~= "function" then return false end
@@ -1752,7 +1669,6 @@ local function start_guardian_observation(flag, label, on_done, on_canonical)
 	local start_ok, started = pcall(raw_handle.start)
 	if request.settled then return handle, nil end
 	if not start_ok or started ~= true then
-		request.cancelled = true
 		invalidate_guardian_observation(observation_serial)
 		if registration and type(raw_handle.isSettled) == "function" and raw_handle.isSettled() == true then
 			_state.guardian_registration_requests[request] = nil
@@ -1823,14 +1739,14 @@ function M.unregister_guardian(on_done)
 	if not require_state("unregister_guardian") then return false end
 	local existing = _state.guardian_unregistration_request
 	if existing then
-		if type(on_done) == "function" then existing.callbacks[#existing.callbacks + 1] = on_done end
+		existing.callbacks[#existing.callbacks + 1] = on_done
 		return true
 	end
 	if _state.current or any_retiring() or next(_state.guardian_registration_requests) then
 		invoke_callback("lease.unregister_guardian", on_done, false, "guardian-owner-busy")
 		return false
 	end
-	local request = { callbacks = type(on_done) == "function" and { on_done } or {} }
+	local request = { callbacks = { on_done } }
 	_state.guardian_unregistration_request = request
 	_state.guardian_registration_settled = false
 	_state.guardian_registration_note = nil
@@ -1840,9 +1756,7 @@ function M.unregister_guardian(on_done)
 	local function finish_if_settled()
 		if request.finished or request.native_settled ~= true or request.completed ~= true then return end
 		request.finished = true
-		if _state.guardian_unregistration_request == request then
-			_state.guardian_unregistration_request = nil
-		end
+		_state.guardian_unregistration_request = nil
 		settle_callbacks("lease.unregister_guardian", request.callbacks, request.ok == true, request.reason)
 	end
 	local handle, helper_error = spawn_current_helper({ GUARDIAN_UNREGISTER_FLAG }, function(code, stdout, stderr)
@@ -1861,8 +1775,6 @@ function M.unregister_guardian(on_done)
 	end
 	request.handle = handle
 	if type(handle.isSettled) ~= "function" or type(handle.onSettled) ~= "function" then
-		request.completed = true
-		request.reason = "helper-settlement-contract-missing"
 		-- An unstarted handle still owns its acquisition: retain it fail-closed.
 		return true
 	end
@@ -1904,15 +1816,12 @@ function M.open_guardian_settings(on_done)
 	end
 	local existing = _state.guardian_settings_request
 	if existing then
-		if type(on_done) == "function" then
-			existing.callbacks[#existing.callbacks + 1] = on_done
-		end
+		existing.callbacks[#existing.callbacks + 1] = on_done
 		return true
 	end
 
 	local request = {
-		callbacks = type(on_done) == "function" and { on_done } or {},
-		handle = nil,
+		callbacks = { on_done },
 		settled = false,
 		observation_serial = next_guardian_observation(),
 	}
@@ -1920,9 +1829,7 @@ function M.open_guardian_settings(on_done)
 	local function finish_request(ok, reason)
 		if request.settled then return end
 		request.settled = true
-		if _state and _state.guardian_settings_request == request then
-			_state.guardian_settings_request = nil
-		end
+		_state.guardian_settings_request = nil
 		settle_callbacks("lease.open_guardian_settings", request.callbacks, ok, reason)
 	end
 
@@ -1936,8 +1843,7 @@ function M.open_guardian_settings(on_done)
 				if GUARDIAN_SETTINGS_RESULTS[result] ~= true then result = nil end
 			end
 			if result then
-				if result == "not_required" and _state
-					and _state.guardian_settings_request == request
+				if result == "not_required" and _state.guardian_settings_request == request
 					and guardian_observation_is_current(request.observation_serial) then
 					_state.guardian_status = nil
 				end
@@ -1952,7 +1858,6 @@ function M.open_guardian_settings(on_done)
 		finish_request(false, helper_error or "helper-unavailable")
 		return false
 	end
-	request.handle = handle
 	local start_ok, started = pcall(handle.start)
 	if request.settled then return true end
 	if not start_ok or started ~= true then
@@ -1975,7 +1880,7 @@ function M.init(phase_listener)
 	end
 	local helper_path, helper_err = LeaseHelper.resolve()
 	local used_tokens, used_token_order, token_ledger_error = load_used_token_ledger()
-	local token_ledger_ready = used_tokens ~= nil and used_token_order ~= nil
+	local token_ledger_ready = used_tokens ~= nil
 	_state = {
 		current = nil,
 		retiring = {},
@@ -1992,8 +1897,6 @@ function M.init(phase_listener)
 		guardian_settings_request = nil,
 		guardian_unregistration_request = nil,
 		guardian_registration_requests = {},
-		helper_path = helper_path,
-		helper_error = helper_err,
 		last_phase = token_ledger_ready and "idle" or "failed",
 		phase_listener = type(phase_listener) == "function" and phase_listener or nil,
 	}
@@ -2033,7 +1936,6 @@ end
 --- @return boolean True when launch succeeded or activation is already pending.
 local function start_generation(initial_paused, on_done)
 	if not require_state("start") then return false end
-	initial_paused = initial_paused == true
 	local generation = current_or_prepare()
 	if not generation then
 		invoke_callback("lease.start", on_done, false, "token-allocation-failed")
@@ -2051,9 +1953,7 @@ local function start_generation(initial_paused, on_done)
 			invoke_callback("lease.start", on_done, false, "initial-state-mismatch")
 			return false
 		end
-		if type(on_done) == "function" then
-			generation.start_callbacks[#generation.start_callbacks + 1] = on_done
-		end
+		generation.start_callbacks[#generation.start_callbacks + 1] = on_done
 		return true
 	end
 	if generation.phase ~= "prepared" then
@@ -2061,13 +1961,18 @@ local function start_generation(initial_paused, on_done)
 		invoke_callback("lease.start", on_done, false, "invalid-phase")
 		return false
 	end
-	if type(on_done) == "function" then
-		generation.start_callbacks[#generation.start_callbacks + 1] = on_done
-	end
+	generation.start_callbacks[#generation.start_callbacks + 1] = on_done
 	generation.initial_paused = initial_paused
 
 	Logger.start(LOG, "Starting Karabiner lease watchdog %s…", generation.token)
 	set_phase(generation, "starting")
+	-- The listener may have stopped this generation. That stop already answered
+	-- every caller, so a worker launched now would run with nobody owning it.
+	if generation.stop_requested then
+		Logger.info(LOG, "Karabiner lease watchdog %s not launched: stopped while its start was announced.",
+			generation.token)
+		return false
+	end
 	generation.launched_at = TimerScheduler.awake_time()
 	local worker_stderr = ""
 	local handle, helper_error = spawn_current_helper(
@@ -2132,10 +2037,7 @@ local function start_generation(initial_paused, on_done)
 	-- Publish the expected ACK before start(): real task callbacks are deferred,
 	-- but a faithful adapter or future implementation may report immediate output
 	generation.awaiting = "READY"
-	local start_ok, started = false, false
-	if handle and type(handle.start) == "function" then
-		start_ok, started = pcall(handle.start)
-	end
+	local start_ok, started = pcall(handle.start)
 	if not start_ok then
 		fail_generation(generation, "watchdog start raised")
 		return false
@@ -2144,7 +2046,7 @@ local function start_generation(initial_paused, on_done)
 		reject_unlaunched_generation(generation, "watchdog launch refused")
 		return false
 	end
-	if not generation.ready then arm_ack_timer(generation, "READY") end
+	arm_ack_timer(generation, "READY")
 	if generation.failed then return false end
 	if generation.ready then
 		Logger.success(LOG, "Karabiner lease watchdog %s launched and acknowledged READY.", generation.token)
@@ -2200,15 +2102,12 @@ end
 function M.resume_prepared(token, on_done)
 	if not require_state("resume_prepared") then return false end
 	local generation = _state.current
-	if not generation or generation.token ~= token or generation.phase ~= "paused"
-		or generation.failed or generation.stop_requested then
+	if not generation or generation.token ~= token or generation.phase ~= "paused" then
 		invoke_callback("lease.resume_prepared", on_done, false, "prepared-generation-changed")
 		return false
 	end
-	local pending = generation.reconciling_command or generation.command
-		or generation.queued_command
-	if generation.latest_intent_kind == "pause"
-		or (pending and pending.kind == "pause") then
+	local detached = generation.reconciling_command
+	if generation.latest_intent_kind == "pause" or (detached and detached.kind == "pause") then
 		invoke_callback("lease.resume_prepared", on_done, false, "pause-intent-pending")
 		return false
 	end
@@ -2260,7 +2159,9 @@ function M.stop(reason, on_done)
 	cancel_heartbeat_timer(generation)
 	_state.current = nil
 	_state.retiring[generation.token] = generation
-	_state.last_phase = "stopping"
+	-- Before the announcement: an answer read inside the listener belongs to a
+	-- request this stop supersedes, and must neither fail nor settle anything.
+	generation.stop_requested = true
 	set_phase(generation, "stopping", true)
 	mark_retiring_stop_requested()
 	-- Snapshot every older retiring generation before any call below can settle
@@ -2280,11 +2181,10 @@ function M.stop(reason, on_done)
 	if generation.queued_command then
 		settle_callbacks("lease.command", generation.queued_command.callbacks, false,
 			LeaseContract.COMMAND_SUPERSEDED_BY_STOP)
-		generation.queued_command = nil
 	end
 
 	if not generation.handle then
-		mark_generation_safe(generation, true, "prepared-only")
+		mark_generation_safe(generation)
 		return true
 	end
 	-- As with pause/resume, publish the expected ACK before the transport call so
@@ -2362,12 +2262,12 @@ function M.status(options)
 		fallback_attempts = generation and generation.fallback_attempts or nil,
 		fallback_exhausted = generation and generation.fallback_exhausted == true or false,
 		fallback_exhausted_reason = generation and generation.fallback_exhausted_reason or nil,
+		-- A queued pause is always the latest intent.
 		activation_blocked = generation ~= nil and (
 			generation.latest_intent_kind == "pause"
 			or (generation.reconciling_command
 				and generation.reconciling_command.kind == "pause")
 			or (generation.command and generation.command.kind == "pause")
-			or (generation.queued_command and generation.queued_command.kind == "pause")
 		) or false,
 	}
 end

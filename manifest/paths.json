@@ -25,6 +25,7 @@
 		"ergoptia.macos": "{ergoptia}/src/macos",
 		"ergoptia.linux": "{ergoptia}/src/linux",
 		"ergoptia.android": "{ergoptia}/src/android",
+		"ergoptia.ios": "{ergoptia}/src/ios",
 		"ergoptia.docs": "{ergoptia}/docs",
 		"ergoptia.extensions": "{ergoptia}/src/extensions",
 		"layouts.kalamine": "{layouts}/docs/history/kalamine",
@@ -951,10 +952,6 @@
 		{
 			"to": "{ergoptia.macos}/shortcuts/adapters/screen_text_native.lua",
 			"from": ["{actions}/src/macos/adapters/screen_text_native.lua"]
-		},
-		{
-			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts_query.js",
-			"from": ["{actions}/src/macos/adapters/apple_shortcuts_query.js"]
 		},
 		{
 			"to": "{ergoptia.linux}/gestures/engine/background_commands.lua",

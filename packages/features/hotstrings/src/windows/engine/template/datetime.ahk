@@ -256,7 +256,7 @@ _HsTplSettleTwelveHour(Tokens, TwelveHourTokens) {
 	Present := Map()
 	for Token in Tokens {
 		if (Token.kind == "token")
-			Present[Token.text] := true
+			Present[Token.text] := Token.text
 	}
 	if ((Present.Has("h") || Present.Has("hh")) && (Present.Has("A") || Present.Has("a"))
 		&& !Present.Has("H") && !Present.Has("HH"))

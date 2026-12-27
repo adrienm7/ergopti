@@ -5,6 +5,58 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Under way (27 December)
+
+Branch `mutation/hotstrings-windows-end`, made from the branch above. It holds dev `ff096b65e4`.
+The figures of « State » and of « Scores » are those **before** this work: nothing is measured yet.
+
+- **Done:** a test or a written reason for each of the 390 `survived` rows of the list, and for the
+  110 `open` rows of `personal_info_editor/init.ahk`. The new tests were seen red on the change for
+  most of them; the reasons were tried on the code, but only a run with `--check-equivalents` judges them.
+- **Left:** measure, then the other `open` rows of the list: they met only some of their tests.
+  Many of the `survived` rows were caught by a test already there, so measure before writing.
+- `personal_info_editor/init.ahk`: the changes of lines 295, 580 and 606 never end, and those of
+  292, 573, 582 and 593 may not either. The tool may leave them without a verdict.
+- **Known reds, also on dev:** `test_config_file_steps`, `test_toml_canonical_steps`,
+  `test_toml_editing_steps` (they expect a trailing comment to be lost) and `test_duration_transaction`.
+- **Second reading:** two readers who had not proposed the new equivalents tried to refute them. Each one
+  refuted has a test, or an entry that names only the half that holds.
+- **Measured once:** `personal_toml_io.ahk`, 97.16 % before the second reading. Its 75 survivors, in the save and
+  in what follows it, have since been given a test (57) or a reason (18, read again by another reader).
+  **Every other file is still to be measured on this branch.**
+- **Tool:** `ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`. Until it is repaired, a measuring
+  copy needs in `run_all.ahk`, uncommitted, before « The tests the modules of packages/ keep », the includes of
+  `core/ui/adapters/terminal_output_sendinput`, `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
+  `hotstrings/engine/catalogue/{helpers,autocorrection,distances}` and
+  `hotstrings/ui/{hotstrings_config_window/webview,personal_info_editor/init}`.
+- **Three TOML tests of dev expect something else here** (`test_config_snapshot_steps`, `test_config_loading_steps`,
+  `test_toml_reading_steps`): a refused file says why, and an integer is read over 64 bits or refused with its
+  line, where Windows kept a text. macOS and Linux answer the same to the same four numbers, with the
+  same words, and the three systems replay `integer_range_vectors.json`; LuaJIT rounds beyond 2^53.
+- **Bugs repaired (Windows only):** a personal text of some thousands of characters raised « PCRE execution error »,
+  and a forbidden escape (« \uD800 ») raised too: every hotstring of the file was lost with that line. Texts of
+  200,000 characters load now, and a damaged line costs itself alone and is logged. This also changed
+  `loader.ahk`, `helpers.ahk` and `inline_tables.ahk` of `core/text/engine/toml`, given to this lot by the
+  coordinator. The new patterns gave the same answers as the old ones on the 69,708 lines of the 667 TOML files.
+  The same defect is repaired in `ai/engine/api/remote.ahk`, `menu/engine/helpers.ahk`, `config_loader.ahk` and
+  `layouts/ui/layout_manager/editor_window.ahk`. The form stays where no long text comes: `ai/engine/api/common.ahk` and
+  `ai/engine/defaults.ahk` read short shipped files, `ollama_payload.ahk` and `settings/profiles.ahk` hold it in
+  functions no shipped code calls. `keyboard/engine/layers/loader.ahk` goes to the lot keyboard-windows, and a damaged
+  line that makes macOS and Linux refuse a whole file to hotstrings-macos.
+- **Repaired after the reviews**, each with a test seen red first: a damaged priority no longer loses the other
+  hotstrings; the editor names the damaged line when it cannot save; a power of a template refuses what is no number;
+  a broken extension is left alone when another is switched (Windows) or loaded (Linux; macOS was right).
+- **Dotted keys (Windows only):** `keys.KeyF = "ctrl"` under `[home_row]` of `tap_hold.toml`, a binding of an extension's manifest
+  and the Win shortcuts read again after a change were read as flat rows. They are read as documents now, and
+  `home_row/settings.json` and `extension_binding_vectors.json` hold the three systems. `config.toml` was already read so.
+  `ParseTomlFile` stays flat: its other readers read shipped files only.
+- **Seen, not repaired:** `enabled = 1` under `[home_row]` turns it on under Windows and is refused elsewhere; the macOS and
+  Linux editors do not name the damaged line; Linux `shortcuts/ui/menu/shortcuts.lua` lists a broken extension without telling it.
+- **Latent, not reachable:** if the path of the personal information file changed while
+  its editor opens, the opening would stop but report success. The path is only set at the start.
+- **To resume:** `.agents/skills/coordinate-cloud-sessions/references/cloud-host.md` for the host, then
+  the command below. The tool of dev is in the branch: skip its restore step.
+
 ## State
 
 - 43458 mutants in 97 files: 41421 killed, 625 covered by a written reason

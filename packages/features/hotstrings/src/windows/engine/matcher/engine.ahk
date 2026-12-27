@@ -57,11 +57,6 @@ global SEND_INSTANT_PASTE_DELAY_MS := 200
 ; for seconds. On timeout GetSelection returns "" and callers no-op.
 global GET_SELECTION_TIMEOUT_SEC := 0.5
 
-; Delay (ms) used by ActivateHotstrings between the Space poke and the
-; BackSpace. Kept explicit so we can tune it in one place without
-; chasing magic numbers across hot paths.
-global ACTIVATE_HOTSTRINGS_DELAY_MS := 50
-
 ; ── Test seams (production = 0, tests can swap them with a recorder). ──
 ; ``_HotstringRegistrar`` intercepts the AHK ``Hotstring()`` registration
 ; call; ``_SendHook`` intercepts every send primitive (SendNewResult,
@@ -96,24 +91,16 @@ global _SendHook := 0
 ; @param Port {Map} Test seam: "foreground", "thread_of", "focus_of" and
 ;        "layout_of" callables; production uses _ForegroundLayoutPort().
 ; @return {Integer} The HKL, or 0.
-GetForegroundKeyboardLayout(Port := 0) {
-		if !IsObject(Port)
+GetForegroundKeyboardLayout(Port := unset) {
+		if !IsSet(Port)
 				Port := _ForegroundLayoutPort()
-		HWND := Port["foreground"].Call()
-		if (HWND = 0) {
-				return 0
-		}
-		TID := Port["thread_of"].Call(HWND)
+		; No window has no thread, so "thread_of" answers 0 for a window of 0.
+		TID := Port["thread_of"].Call(Port["foreground"].Call())
 		if (TID = 0) {
 				return 0
 		}
-		Focus := Port["focus_of"].Call(TID)
-		if (Focus != 0) {
-				FocusTID := Port["thread_of"].Call(Focus)
-				if (FocusTID != 0)
-						TID := FocusTID
-		}
-		return Port["layout_of"].Call(TID)
+		FocusTID := Port["thread_of"].Call(Port["focus_of"].Call(TID))
+		return Port["layout_of"].Call(FocusTID ? FocusTID : TID)
 }
 
 ; The Win32 calls behind GetForegroundKeyboardLayout.
@@ -165,11 +152,9 @@ _ReadKanaTomlOverride() {
 ; the foreground window's layout without a reload (AltGrFamilyFollow).
 ; @param ResolveFn {Func} Test seam, KS_ResolveKeyboardLayout by default.
 ; @param ProbeFn {Func} Test seam, KS_ProbeAltGrLayout by default.
-HotstringEngineInit(ResolveFn := 0, ProbeFn := 0) {
-		if !IsObject(ResolveFn)
-				ResolveFn := KS_ResolveKeyboardLayout
-		AltGrFamilyResetProbes(ProbeFn)
-		AltGrFamilyPublish(AltGrFamilyDecide(ResolveFn.Call()))
+HotstringEngineInit(ResolveFn := unset, ProbeFn := unset) {
+		AltGrFamilyResetProbes(ProbeFn?)
+		AltGrFamilyPublish(AltGrFamilyDecide(IsSet(ResolveFn) ? ResolveFn.Call() : KS_ResolveKeyboardLayout()))
 }
 
 

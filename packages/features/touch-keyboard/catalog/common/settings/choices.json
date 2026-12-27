@@ -325,5 +325,23 @@
 			"id": "accent",
 			"name": "Couleur d’accent"
 		}
+	],
+	"physicalPick": [
+		{
+			"id": "alt",
+			"name": "Alt de gauche et un chiffre"
+		},
+		{
+			"id": "ctrl",
+			"name": "Ctrl et un chiffre"
+		},
+		{
+			"id": "function",
+			"name": "F1 à F10"
+		},
+		{
+			"id": "none",
+			"name": "Aucune touche"
+		}
 	]
 }

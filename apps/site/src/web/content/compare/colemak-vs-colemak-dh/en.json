@@ -90,7 +90,7 @@
 				"strong": [
 					"The center columns drop to {quoted.center_dh}% in that same count.",
 					"Exactly as few pairs on one finger as Colemak: {en.sfb.colemak-dh}.",
-					"Versions for regular, slanted and column keyboards."
+					"Versions for regular, grid and column keyboards."
 				],
 				"weak": [
 					"Several versions exist, and the advice changed twice before settling.",

@@ -122,6 +122,42 @@ _OCH_Changes() {
 }
 Test("override changes: one setting is written, the others stay (override-changes)", _OCH_Changes)
 
+; Clearing one setting leaves the three others.
+_OCH_ClearsOne() {
+	Body(Path, Logged) {
+		for Section in ["", "names"]
+			for Row in [["delay", "cx,t0,r3"], ["color", "d1.75,s1,t0,r3"], ["show_tooltip", "d1.75,s1,cx,r3"], ["priority", "d1.75,s1,cx,t0"]] {
+				_ORL_Write(Path, "[rolls" . (Section == "" ? "" : ".names") . "]`ndelay_offset = 1`ncolor = 'x'`nshow_tooltip = false`npriority = 3`n")
+				_ORL_Read(Path)
+				AssertTrue(HotstringsClearOverride("rolls", Section, Row[1]) == true)
+				Left := _HotstringsOverrides["rolls"]
+				AssertExact("(" . Row[2] . ")", _ORF_Fields(Section == "" ? Left : Left.Sections["names"]), Row[1] . " of « " . Section . " »")
+			}
+	}
+	_ORL_With("", Body)
+}
+Test("override changes: clearing one setting keeps the others (override-changes)", _OCH_ClearsOne)
+
+; Asked while the keys are held back, a change still reads the file with the keys
+; going through, then gives the caller its hold back.
+_OCH_KeysGoThrough() {
+	Body(Path, Logged) {
+		for Action in [() => HotstringsSetOverride("rolls", "", "priority", 4), () => HotstringsClearOverride("rolls", "", "priority")] {
+			Seen := []
+			_HUI_With([[_FSSourceIsUnchanged, (*) => (Seen.Push(A_IsCritical), 0)]], Held.Bind(Action, Seen))
+			AssertExact("0", _HUI_Join(Seen), "change " . A_Index)
+		}
+	}
+	Held(Action, Seen) {
+		Critical(40)
+		Done := Action.Call(), After := A_IsCritical
+		Critical("Off")
+		AssertExact("0 40", Done . " " . After)
+	}
+	_ORL_With("[rolls]`npriority = 3`n", Body)
+}
+Test("override changes: keys go through while the file is read (override-changes)", _OCH_KeysGoThrough)
+
 ; An older or a waiting delay never comes back after a change.
 _OCH_OlderDelay() {
 	Body(Path, Logged) {
@@ -199,6 +235,11 @@ _OCH_Owner() {
 		AssertTrue(_HotstringsOverrideLeaseRelease(Mine) == true)
 		AssertTrue(_HotstringsOverrideLeaseRelease(Mine) == false)
 		AssertExact(Path, HotstringsConfigPath())
+		Asked := []
+		_HUI_With([[_ConfigWriteLeaseTryAcquire, _HUI_Note(Asked, "hold", 0)]], () => AssertTrue(_HotstringsOverrideLeaseAcquire("x") == false))
+		AssertExact("hold:" . Path . "|hotstrings-overrides", _HUI_Join(Asked), "the holder is named")
+		_HotstringsOverridesPath := ""
+		AssertTrue(_HotstringsOverrideLeaseAcquire("x") == false)
 	}
 	_ORL_With("", Body)
 }

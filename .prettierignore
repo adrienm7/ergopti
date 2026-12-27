@@ -139,7 +139,6 @@ tools/data/check-scans.json
 **/macos/shortcuts/adapters/apple_shortcuts_native.lua
 **/macos/shortcuts/adapters/mouse_control.lua
 **/macos/shortcuts/adapters/screen_text_native.lua
-**/macos/shortcuts/adapters/apple_shortcuts_query.js
 **/linux/gestures/engine/background_commands.lua
 **/linux/gestures/engine/desktop_state_actions.lua
 **/linux/gestures/engine/media_actions.lua

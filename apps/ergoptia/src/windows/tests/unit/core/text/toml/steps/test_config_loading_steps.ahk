@@ -127,7 +127,7 @@ _ConfigLoading_Applied2() {
 		"apply [[ahk.x]]¶a = 1", "0 " . P.Fine . " | read OK<v2 config applied (0 value(s)).>0 applied, 0 rejected, 0" . P.Summary . "0" . P.Owned . "1" . P.Skipped . "0" . P.Obsolete . "0" . P.Out,
 		'apply ["a.b"]¶c = 1', "0 " . P.Fine . " | read" . P.Unknown . '["a.b"].c); they remain untouched.> OK<v2 config applied (0 value(s)).>0 applied, 0 rejected, 1' . P.Summary . "0" . P.Owned . "0" . P.Skipped . "0" . P.Obsolete . "0" . P.Out,
 		'apply ["a.b"]¶c = 1¶[t]¶count = 9', "1 " . P.Fine . " t.count=9 | read" . P.Unknown . '["a.b"].c); they remain untouched.> OK<v2 config applied (1 value(s)).>1 applied, 0 rejected, 1' . P.Summary . "0" . P.Owned . "0" . P.Skipped . "0" . P.Obsolete . "0" . P.Out,
-		"apply [t]¶count = 2", "-1 rejected 1 migrated 0 outdated {} now | read E<Semantic configuration at 'C:\c' could not be admitted; applying NOTHING.> |",
+		"apply [t]¶count = 2", "-1 rejected 1 migrated 0 outdated {} now | read E<Semantic configuration at 'C:\c' could not be admitted (disk); applying NOTHING.> |",
 		"a file that cannot be read", "-1 " . P.Fine . " | read E<v2 config at 'C:\c' exists but could not be read — applying NOTHING and blocking config persistence so the defaults now in memory cannot overwrite it.>1 |",
 		"a file that cannot be read, raising", "-1 " . P.Fine . " | read E<v2 config at 'C:\c' exists but could not be read — applying NOTHING and blocking config persistence so the defaults now in memory cannot overwrite it.>1 |",
 		"at boot", "1 2{before='x',t.count='its 'number'" . P.Fit . "}1 |",

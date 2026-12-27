@@ -34,7 +34,7 @@
 		},
 		"standard": {
 			"dvorak": "ANSI, in {quoted.ansi}",
-			"qwerty": "In fact, not on paper"
+			"qwerty": "ANSI too, for the American version"
 		},
 		"printed": {
 			"dvorak": "Rarely",
@@ -59,7 +59,7 @@
 			},
 			"shortcuts": {
 				"verdict": "QWERTY",
-				"text": "Dvorak moves C, V and Z to the right hand, which often holds the mouse. macOS has an answer: a Dvorak that goes back to QWERTY while Command is held."
+				"text": "Dvorak moves C, V and Z to the right hand, which often holds the mouse. On macOS there is an answer: a Dvorak that goes back to QWERTY while Command is held."
 			},
 			"systems": {
 				"verdict": "Level",

@@ -2,7 +2,7 @@
 type: post
 slug: how-ergopti-began
 locale: fr
-translates: '4310e4e3dea9'
+translates: 'd4c37b998183'
 title: La genèse d’Ergopti, et d’où vient son nom
 summary: Ergopti est née début 2022, quand son auteur a préféré créer sa propre disposition plutôt que d’en apprendre une de plus. D’abord nommée Optim7, elle s’est éloignée d’Optimot pour gagner des roulements. Après HyperTexte, un mot trop courant, elle a tiré son nom de l’ergonomie et de l’optimisation.
 description: Les origines de la disposition de clavier Ergopti, racontées par son auteur, du bépo et d’Optimot à Optim7, puis HyperTexte, et ce que veut dire le nom Ergopti.
@@ -77,10 +77,10 @@ possible de paires de consonnes, ce qui rend la frappe fluide. Seuls ST et TS (c
 impossible de tout avoir en même temps.
 
 En résumé, Ergopti a été **pensée dès le départ pour maximiser les roulements sans
-sacrifier l’[alternance des mains](term:alternation)**. Elle a la même alternance que
-le bépo ou Optimot, avec des roulements bien plus fréquents pour les lettres qui
-n’en bénéficient pas. La méthode suivie est décrite dans
-[Comment la disposition Ergopti a été construite](post:how-the-ergopti-layout-was-built).
+sacrifier l’[alternance des mains](term:alternation)**. Elle a à peu près la même
+alternance que le bépo ou Optimot. Ce qui change surtout, ce sont les lettres qui
+roulent, comme NT et NTR. La méthode suivie est décrite dans [Comment la disposition
+Ergopti a été construite](post:how-the-ergopti-layout-was-built).
 
 ## Ce qui a changé en route, et ce qui est resté
 

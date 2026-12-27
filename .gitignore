@@ -102,6 +102,9 @@ apps/ergoptia/src/windows/paths.toml
 apps/ergoptia/src/macos/nul
 apps/ergoptia/src/windows/_generated/personal_shortcuts.ahk
 apps/ergoptia/src/windows/_generated/prefetch_*.json
+# The child program of a Windows test, beside the tests until it ends. A stopped run
+# leaves it, and a later one removes it.
+.digit_producer_*.tmp
 # The AI-off include variant the boot selects, and its menu snapshot (ai/off_variant.ahk)
 apps/ergoptia/src/windows/_generated/ai_off/
 apps/ergoptia/src/windows/_generated/ai_off.tmp/

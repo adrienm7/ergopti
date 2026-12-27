@@ -170,15 +170,15 @@ local function read_toml(path, with_shapes)
 	local text, status = Writer.read_classified(path)
 	if status == "absent" then return nil, "absent" end
 	if status ~= "ok" or type(text) ~= "string" then return nil, "unreadable" end
-	local parsed, shapes
+	local parsed, shapes, refusal
 	if with_shapes then
-		parsed, shapes = TomlCodec.decode_with_shapes(text)
+		parsed, shapes, refusal = TomlCodec.decode_with_shapes(text)
 	else
 		-- Shipped data retains the established codec model; only user source
 		-- needs the optional namespace identity receipt.
-		parsed = TomlCodec.decode(text)
+		parsed, refusal = TomlCodec.decode(text)
 	end
-	if type(parsed) ~= "table" then return nil, "malformed" end
+	if type(parsed) ~= "table" then return nil, TomlCodec.refusal("malformed", refusal) end
 	return parsed, nil, shapes
 end
 

@@ -11,7 +11,7 @@ from types import ModuleType
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel
+from repo_paths import PRODUCTS, rel
 
 from macos_tooltip_canvas_mutation_test import (
     Temporary,
@@ -19,6 +19,8 @@ from macos_tooltip_canvas_mutation_test import (
     sha,
     write,
 )
+
+APP = PRODUCTS["app.file_stem"]
 
 
 class ScriptScope(Temporary):
@@ -111,7 +113,7 @@ class ScriptScope(Temporary):
     def test_overlay_and_receipt(self):
         outcome = self.run_scope()
         overlay = self.scratch / "script-native-overlay.app"
-        embedded = overlay / "Contents/Frameworks/Hammerspoon.app"
+        embedded = overlay / f"Contents/Frameworks/{APP}Engine.app"
         executable = embedded / "Contents/MacOS/Hammerspoon"
         script_output = self.output / "script-scope"
         self.assertEqual(overlay.stat().st_mode & 0o777, 0o700)
@@ -205,7 +207,7 @@ class ScriptScope(Temporary):
         ).write_bytes(b"z")
         self.refused("Native Script source drifted: macos/a.lua", self.run_scope)
         self.during = lambda: (
-            overlay / "Contents/Frameworks/Hammerspoon.app/Contents/MacOS/Hammerspoon"
+            overlay / f"Contents/Frameworks/{APP}Engine.app/Contents/MacOS/Hammerspoon"
         ).write_bytes(b"z")
         self.refused("Native Script overlay executable drifted", self.run_scope)
 
