@@ -6272,17 +6272,12 @@ function M.regenerate(
 	-- Re-resolve the layout-dependent key codes against the layout that is active
 	-- NOW, immediately before the table is consumed.
 	--
-	-- The refresh and the consumer used to live on different paths. The layout
-	-- watcher refreshed M.AVAILABLE_ACTIONS and then hit the pause guard and
-	-- returned; regenerate() consumed the table and never refreshed. So a layout
-	-- change while paused — which is the normal case, because the pause-layout
-	-- feature switches the user off Ergopti as part of pausing — left the table
-	-- resolved for the PAUSE layout, and the resume deployed a Karabiner config
-	-- built for a layout that was no longer active.
+	-- A layout change while paused is the normal case: the pause-layout feature
+	-- leaves Ergopti as part of pausing. Refreshed anywhere else, the table stayed
+	-- resolved for the pause layout and the resume deployed rules for it.
 	--
-	-- Cheap enough to do unconditionally: load_available_actions memoises the
-	-- built list, so this walks the logical_char entries and mutates their key
-	-- codes in place rather than rebuilding 673 action tables.
+	-- Cheap: load_available_actions memoizes the list, so this only mutates the key
+	-- codes of the logical_char entries in place.
 	-- Each stage is a phase: a late run loop or a hold names the stage that cost
 	-- (2026-10-31: 360 ms for a layout-settle regeneration that changed nothing).
 	local Phases = require("metrics.engine.perf.phase_stats")
@@ -6420,14 +6415,9 @@ function M.regenerate(
 	-- starts writing to it via shell_command echo redirects
 	local kc_parent = Generator.KE_PHYSICAL_KC_LOG and require("core.fs.engine.native_path").dirname(Generator.KE_PHYSICAL_KC_LOG)
 	if kc_parent and not _kc_parent_ensured then
-		-- POSIX single-quoting, not Lua's %q. %q escapes for a LUA literal — it leaves
-		-- $, backticks and ! untouched — so a config dir containing any of them was
-		-- interpolated straight into /bin/sh. The path is user-configurable, so this
-		-- is the same shell-quoting rule the generator applies 150 lines away, and the
-		-- generator's own regression test covers only that file. Memoised because this
-		-- runs on every regenerate: the directory does not stop existing.
-		-- An existing folder needs no shell fork (about 40 ms on the Mac, inside
-		-- the boot regeneration).
+		-- POSIX single-quoting, not Lua's %q, which leaves $, backticks and ! to /bin/sh:
+		-- the path is user-configurable. Memoized because this runs on every regenerate,
+		-- and an existing folder needs no shell fork (about 40 ms on the Mac at boot).
 		local ok_mode, mode = pcall(hs.fs.attributes, kc_parent, "mode")
 		if not (ok_mode and mode == "directory") then
 			pcall(hs.execute, "/bin/mkdir -p " .. require("core.text.engine.utils_core").shell_quote(kc_parent))
@@ -7236,18 +7226,11 @@ function M.init(file_system)
 
 	-- Wake-from-sleep refresh of the layout-dependent key codes.
 	--
-	-- Every action carrying a logical_char is resolved against whatever layout was
-	-- active when the list was built, and the only thing that re-resolves them is
-	-- the input-source watcher above. That fires on
-	-- AppleSelectedInputSourcesChangedNotification, which is NOT delivered for a
-	-- layout that changed while the machine was asleep — and the TIS layer can
-	-- settle differently across a wake. So the list could hold the key codes of a
-	-- layout that is no longer active, Karabiner would be handed a config remapping
-	-- the wrong physical keys, and nothing re-derived it until the user switched
-	-- layout by hand.
-	--
-	-- The gestures module carries this same pattern for its touch device, for the
-	-- same reason: after a wake the OS reports state the process still believes.
+	-- The input-source watcher above is the only other thing that resolves them, and
+	-- its notification is NOT delivered for a layout that changed while the machine
+	-- was asleep; the TIS layer can also settle differently across a wake. Karabiner
+	-- then remapped the wrong physical keys until the user switched layout by hand.
+	-- The gestures module does the same for its touch device.
 	local ok_cw, cw = pcall(require, "hs.caffeinate.watcher")
 	if ok_cw and type(cw) == "table" and type(cw.new) == "function" then
 		local wake_epoch = _lifecycle_epoch
