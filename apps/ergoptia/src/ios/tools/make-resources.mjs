@@ -128,6 +128,7 @@ const FILES = {
 	look: common('look'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
+	gestures: common('gestures'),
 	choices: common('settings/choices')
 };
 
@@ -192,21 +193,78 @@ function wraps() {
 	fs.writeFileSync(path.join(RESOURCES, 'wraps.json'), JSON.stringify({ groups }));
 }
 
-/** The rows that « each » stands for: one switch for each group of pairs, shown while the pairs are used. */
+/** A choice of what a gesture or a key does, without what iOS lets no keyboard do. */
+function action(id, usual, label, nothing) {
+	const { actions, androidOnly } = FILES.gestures;
+	// A text of the user's own is a key of the last row here, not an action.
+	const list = actions.filter((action) => ![...androidOnly, 'text'].includes(action.id));
+	return {
+		id,
+		type: 'choice',
+		default: list.some((action) => action.id === usual) ? usual : 'none',
+		values: list.map((action) => action.id),
+		names: list.map((action) => (action.id === 'none' ? nothing : action.name)),
+		label
+	};
+}
+
+/** The name of a key that writes nothing. */
+const keyName = (id) => FILES.arrangements.actions.find((action) => action.id === id).name;
+
+/** What « each » stands for, under the names that Android gives the settings. */
+const EACH = {
+	/** One switch for each group of pairs, shown while the pairs are used. */
+	wraps: () =>
+		WRAPS.map(({ i18n, default_enabled: on, pairs }) => {
+			if (!i18n.startsWith(WRAP_TEXT) || !FRENCH[i18n]) throw new Error(`no name for ${i18n}`);
+			return {
+				id: WRAP_ID + i18n.slice(WRAP_TEXT.length),
+				type: 'switch',
+				default: on,
+				label: FRENCH[i18n],
+				help: pairs.map(({ left, right }) => `${left.trim()} ${right.trim()}`).join('   '),
+				when: { id: 'wrap', in: [true] }
+			};
+		}),
+	/** Two fingers, three, then one that slides from a letter: its tap writes the letter. */
+	gestures: () =>
+		[
+			[2, 'Deux doigts'],
+			[3, 'Trois doigts'],
+			[1, 'Un doigt, sur une lettre']
+		].flatMap(([fingers, title]) =>
+			FILES.gestures.moves
+				.filter(({ id }) => fingers > 1 || id !== 'tap')
+				.map(({ id, name, two }) =>
+					action(
+						`gesture_${fingers}_${id}`,
+						fingers === 2 ? two : 'none',
+						`${title} : ${name.toLowerCase()}`,
+						'Rien'
+					)
+				)
+		),
+	layers: () =>
+		[
+			['shift', 'Majuscule'],
+			['alt', 'AltGr']
+		].flatMap(([layer, title]) =>
+			FILES.gestures.layers.map((key) =>
+				action(
+					`on_${layer}_${key.id}`,
+					key[layer],
+					`${keyName(key.id)} avec ${title}`,
+					'Comme d’habitude'
+				)
+			)
+		)
+};
+
+/** The rows that « each » stands for. */
 function each(row) {
 	if (!row.each) return [row];
-	if (row.each !== 'wraps') throw new Error(`settings.toml: nothing is called ${row.each}`);
-	return WRAPS.map(({ i18n, default_enabled: on, pairs }) => {
-		if (!i18n.startsWith(WRAP_TEXT) || !FRENCH[i18n]) throw new Error(`no name for ${i18n}`);
-		return {
-			id: WRAP_ID + i18n.slice(WRAP_TEXT.length),
-			type: 'switch',
-			default: on,
-			label: FRENCH[i18n],
-			help: pairs.map(({ left, right }) => `${left.trim()} ${right.trim()}`).join('   '),
-			when: { id: 'wrap', in: [true] }
-		};
-	});
+	if (!EACH[row.each]) throw new Error(`settings.toml: nothing is called ${row.each}`);
+	return EACH[row.each]();
 }
 
 /** A row as the keyboard reads it: its choices and its default written out. */

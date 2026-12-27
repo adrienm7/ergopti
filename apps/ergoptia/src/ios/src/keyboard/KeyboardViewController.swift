@@ -450,6 +450,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return true
 	}
 
+	func keyboardView(_ view: KeyboardView, acts action: String) {
+		if let left = model.act(action, time: ProcessInfo.processInfo.systemUptime) { run(left) }
+		changed()
+	}
+
 	/// A button of the bar does what its key would.
 	private func press(_ kind: KeyKind) {
 		let key = Key(kind: kind)
@@ -474,6 +479,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .moveLine(let by): move(lineLength(by))
 		case .deleteForward: deleteForward(1)
 		case .deleteWordForward: deleteForward(model.nextWord)
+		case .lastLayout: if let last = model.settings.recentLayouts.dropFirst().first { use(layout: last) }
 		}
 	}
 
@@ -617,23 +623,27 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 	}
 
+	/// Types with another layout from now on.
+	private func use(layout id: String) {
+		do {
+			let layout = try Store.layout(id, model.settings)
+			closePage()
+			choose(.text(id), for: "layout")
+			model.start(field)
+			model.use(layout)
+		} catch {
+			Store.log.error("layout \(id) not read: \(error)")
+		}
+	}
+
 	private func layoutPage() -> PageView {
 		do {
 			let page = LayoutPage(
 				items: try Store.layouts(), scores: try Store.scores(), current: model.typist.layout.id, settings: model.settings, look: look)
 			page.onChoice = { [weak self] in self?.choose(.number($1), for: $0) }
 			page.onLayout = { [weak self] id in
-				guard let self else { return }
-				do {
-					let layout = try Store.layout(id, model.settings)
-					closePage()
-					choose(.text(id), for: "layout")
-					model.start(field)
-					model.use(layout)
-				} catch {
-					Store.log.error("layout \(id) not read: \(error)")
-				}
-				changed()
+				self?.use(layout: id)
+				self?.changed()
 			}
 			return page
 		} catch {

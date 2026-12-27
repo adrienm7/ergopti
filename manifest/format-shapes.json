@@ -5752,6 +5752,28 @@
 				"usual": ["string"]
 			}
 		},
+		"touch-keyboard-gestures": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"actions": ["list"],
+				"actions[]": ["table"],
+				"actions[].id": ["string"],
+				"actions[].name": ["string"],
+				"androidOnly": ["list"],
+				"androidOnly[]": ["string"],
+				"layers": ["list"],
+				"layers[]": ["table"],
+				"layers[].alt": ["string"],
+				"layers[].id": ["string"],
+				"layers[].shift": ["string"],
+				"moves": ["list"],
+				"moves[]": ["table"],
+				"moves[].id": ["string"],
+				"moves[].name": ["string"],
+				"moves[].two": ["string"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {

@@ -41,6 +41,8 @@ public enum KeyAction: Equatable, Sendable {
 	case moveLine(Int)
 	case deleteForward
 	case deleteWordForward
+	/// Types with the layout used before this one.
+	case lastLayout
 }
 
 /// The state of the keyboard between two touches: its page, its layers, its
@@ -232,6 +234,7 @@ public final class KeyboardModel {
 
 	/// Opens Shift at the start of a sentence, unless the user chose a layer.
 	public func capitalize() {
+		defer { isShiftAsked = false }
 		guard shift != .locked, !altgr.isOn, typist.deadKey == nil else { return }
 		let isStart = settings.flag("caps") && field == .text && KeyboardModel.startsSentence(target?.before ?? "")
 		shift = isStart ? .once : .off
@@ -244,6 +247,9 @@ public final class KeyboardModel {
 		if last == "\n" { return true }
 		return text.count < before.count && ".!?…".contains(last)
 	}
+
+	/// Whether the user asked for Shift, rather than the start of a sentence.
+	private var isShiftAsked = false
 
 	/// The layer whose key is held now, what it was before, and whether a key was typed on it.
 	private var held: (kind: KeyKind, before: LayerState, isUsed: Bool)?
@@ -299,6 +305,68 @@ public final class KeyboardModel {
 	///   - time: In seconds, to tell a double press.
 	/// - Returns: What the screen has left to do.
 	public func press(_ key: Key, on level: Layout.Level? = nil, touch: (x: Float, y: Float)? = nil, time: Double) -> KeyAction? {
+		guard let action = instead(key) else { return work(key, on: level, touch: touch, time: time) }
+		// The layer stays open until something is written: several characters may go, one press after the other.
+		held?.isUsed = true
+		let layers = (shift, altgr, isShiftAsked)
+		let left = act(action, time: time)
+		if !KeyboardModel.writing.contains(action) { (shift, altgr, isShiftAsked) = layers }
+		return left
+	}
+
+	// ======= Actions =======
+
+	/// The actions that end a layer, as a letter does.
+	private static let writing = Set(["enter", "newline", "tab", "lock"])
+	static let nothing = "none"
+
+	/// What a key that writes nothing does on the layer that is open, instead of its usual work; or nil.
+	private func instead(_ key: Key) -> String? {
+		guard !page.isList, typist.deadKey == nil, key.kind != .character, key.kind != .text else { return nil }
+		let isShifted = held?.kind == .shift || (shift == .once && isShiftAsked) || (shift == .locked && held == nil && settings.flag("layersLocked"))
+		guard altgr.isOn || isShifted else { return nil }
+		let id = "on_\(altgr.isOn ? "alt" : "shift")_\(key.kind.rawValue)"
+		guard settings.has(id), settings.text(id) != KeyboardModel.nothing else { return nil }
+		return settings.text(id)
+	}
+
+	/// The key whose sign a key shows now.
+	public func shown(_ key: Key) -> KeyKind { instead(key).flatMap(KeyboardModel.kind) ?? key.kind }
+
+	/// The key that does an action, or nil for those without a key.
+	private static func kind(_ action: String) -> KeyKind? {
+		switch action {
+		case "newline": return .enter
+		case "lock": return .caps
+		default: return KeyKind(rawValue: action)
+		}
+	}
+
+	/// What a move of one or several fingers does, or nil.
+	public func action(_ move: Move, fingers: Int) -> String? {
+		let id = "gesture_\(fingers)_\(move.rawValue)"
+		guard settings.has(id), settings.text(id) != KeyboardModel.nothing else { return nil }
+		return settings.text(id)
+	}
+
+	/// Whether two fingers or more do something together: the keys then wait to know what they are.
+	public private(set) lazy var hasGestures = (2...3).contains { fingers in Move.allCases.contains { action($0, fingers: fingers) != nil } }
+
+	/// Does an action of a gesture or of a layer.
+	/// - Returns: What the screen has left to do.
+	public func act(_ action: String, time: Double) -> KeyAction? {
+		switch action {
+		case "start": return .move(-(target?.before.reversed().prefix { $0 != "\n" }.count ?? 0))
+		case "end": return .move(target?.after.prefix { $0 != "\n" }.count ?? 0)
+		case "lastlayout": return .lastLayout
+		default:
+			guard let kind = KeyboardModel.kind(action) else { preconditionFailure("no action \(action)") }
+			return work(Key(kind: kind), time: time)
+		}
+	}
+
+	/// The usual work of a key.
+	private func work(_ key: Key, on level: Layout.Level? = nil, touch: (x: Float, y: Float)? = nil, time: Double) -> KeyAction? {
 		switch key.kind {
 		case .character, .text:
 			guard let value = key.text ?? key.code.flatMap({ typist.layout.value($0, level ?? self.level) }) else { return nil }
@@ -315,6 +383,7 @@ public final class KeyboardModel {
 			let isDouble = shiftPressed.map { time - $0 < KeyboardModel.lockSeconds } ?? false
 			shift = shift == .locked ? .off : isDouble ? .locked : shift == .once ? .off : .once
 			shiftPressed = time
+			isShiftAsked = shift == .once
 			return nil
 		case .caps:
 			shift = shift == .locked ? .off : .locked

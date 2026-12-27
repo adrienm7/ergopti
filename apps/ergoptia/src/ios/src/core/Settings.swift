@@ -293,6 +293,9 @@ public struct Settings: Sendable {
 		}
 	}
 
+	/// Whether there is a setting of this name.
+	func has(_ id: String) -> Bool { rows[id] != nil }
+
 	/// Whether a setting of this name may have this value.
 	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
 

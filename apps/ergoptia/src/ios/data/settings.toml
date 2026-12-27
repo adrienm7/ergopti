@@ -9,7 +9,7 @@
 # choices = "file.list", default_of = "file.path", without = ids iOS lacks.
 # needs = ["full_access"] says what iOS allows only then. perMode and perScreen
 # give a value to each way of showing the keyboard, as on Android; « each » makes
-# one switch for each group of the catalog it names; « row » is a row of keys, of
+# the rows of what it names: the groups of pairs, the gestures, the layers; « row » is a row of keys, of
 # one width until the user says otherwise; « slot:name » is what only
 # code can draw. A row of type « action » is a button: restores = the settings it
 # puts back, forgets = what it makes the keyboard forget. asNarrow gives a wide
@@ -164,6 +164,16 @@ rows = [
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
 	{ id = "wrap", type = "switch", default = true, label = "Entourer le texte sélectionné", help = "Une parenthèse, un guillemet ou une étoile tapé sur une sélection se met des deux côtés au lieu de la remplacer" },
 	{ each = "wraps" },
+]
+
+[[pages]]
+id = "gestures"
+title = "Gestes et touches de commande"
+symbol = "hand.draw"
+rows = [
+	{ each = "gestures" },
+	{ id = "layersLocked", type = "switch", default = false, label = "Changer aussi les touches quand Majuscule est verrouillée", help = "Désactivé, Effacer corrige encore une faute de frappe en capitales. La majuscule automatique d’un début de phrase ne change aucune touche" },
+	{ each = "layers" },
 ]
 
 [[pages]]

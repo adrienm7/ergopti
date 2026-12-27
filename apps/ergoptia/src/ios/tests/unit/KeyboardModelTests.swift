@@ -248,4 +248,81 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(Voice.rate(1), 1)
 		XCTAssertEqual(Voice.rate(2), 1.2, accuracy: 0.001)
 	}
+
+	/// Under Shift, Backspace deletes after the cursor and shows it; the capital of a sentence changes nothing.
+	func testTheKeysOfALayerDoSomethingElse() throws {
+		let model = try model()
+		let back = Key(kind: .back)
+		model.capitalize()
+		XCTAssertEqual(model.shift, .once)
+		XCTAssertEqual(model.shown(back), .back, "the capital came by itself")
+		_ = model.press(Key(kind: .shift), time: 0)
+		_ = model.press(Key(kind: .shift), time: 5)
+		XCTAssertEqual(model.shift, .once)
+		XCTAssertEqual(model.shown(back), .delete)
+		XCTAssertEqual(model.press(back, time: 6), .deleteForward)
+		XCTAssertEqual(model.press(back, time: 7), .deleteForward, "the layer stays until something is written")
+		XCTAssertEqual(model.shown(Key(kind: .copy)), .cut)
+		XCTAssertEqual(model.shown(Key(kind: .left)), .left, "iOS lets no keyboard select")
+		_ = model.press(try key(model, "o"), time: 8)
+		XCTAssertEqual(field.before, "O")
+		XCTAssertEqual(model.shown(back), .back)
+		_ = model.press(Key(kind: .alt), time: 9)
+		XCTAssertEqual(model.shown(Key(kind: .left)), .wordLeft)
+		_ = model.press(Key(kind: .alt), time: 10)
+		_ = model.press(Key(kind: .alt), time: 11)
+		_ = model.press(Key(kind: .caps), time: 12)
+		XCTAssertEqual(model.shown(back), .back, "a typo in capitals is still removed")
+		model.hold(.shift)
+		XCTAssertEqual(model.shown(back), .delete)
+		_ = model.press(back, time: 13)
+		XCTAssertTrue(model.release(.shift), "the key was used, not pressed alone")
+	}
+
+	func testTheActionsOfGestures() throws {
+		let model = try model { $0["gesture_3_tap"] = .text("lock") }
+		XCTAssertTrue(model.hasGestures)
+		XCTAssertEqual(model.action(.left, fingers: 2), "word")
+		XCTAssertNil(model.action(.tap, fingers: 2))
+		XCTAssertNil(model.action(.left, fingers: 1))
+		(field.before, field.after) = ("un\ndeux trois", " quatre\ncinq")
+		XCTAssertEqual(model.act("start", time: 0), .move(-10))
+		XCTAssertEqual(model.act("end", time: 0), .move(7))
+		XCTAssertEqual(model.act("lastlayout", time: 0), .lastLayout)
+		XCTAssertNil(model.act("word", time: 0))
+		XCTAssertEqual(field.before, "un\ndeux ")
+		XCTAssertNil(model.act("lock", time: 0))
+		XCTAssertEqual(model.shift, .locked)
+		// Every action a setting offers is done.
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		let offered = try XCTUnwrap(catalog.pages.flatMap(\.rows).first { $0.id == "gesture_2_left" }?.values)
+		for case .text(let action) in offered where action != KeyboardModel.nothing { _ = model.act(action, time: 1) }
+	}
+
+	/// Fingers that fall together are a gesture once they go the same way, and a fast typing otherwise.
+	func testFingersTogetherAreAGestureOrTyping() {
+		func fallen(_ delay: Double = 0.03) -> FingerGroup<Int>? {
+			var group = FingerGroup<Int>()
+			return group.join(2, x: 100, y: 0, at: 1 + delay, first: (1, 0, 0, 1)) ? group : nil
+		}
+		XCTAssertNil(fallen(0.08), "two letters one after the other")
+		var group = fallen()!
+		XCTAssertEqual(group.move(1, x: -30, y: 4), .waits)
+		XCTAssertEqual(group.move(2, x: 70, y: 0), .gesture(.left))
+		XCTAssertTrue(group.isEmpty)
+		group = fallen()!
+		_ = group.move(1, x: -30, y: 0)
+		XCTAssertEqual(group.move(2, x: 130, y: 0), .waits, "apart: no gesture")
+		XCTAssertEqual(group.lift(2, at: 1.2) { _ in true }, .waits)
+		XCTAssertEqual(group.lift(1, at: 1.22) { _ in true }, .types([1, 2]), "in the order they fell")
+		group = fallen()!
+		_ = group.lift(1, at: 1.1) { _ in true }
+		XCTAssertEqual(group.lift(2, at: 1.15) { $0 == 2 }, .gesture(.tap))
+		group = fallen()!
+		_ = group.lift(1, at: 1.1) { _ in false }
+		XCTAssertEqual(group.lift(2, at: 1.15) { _ in false }, .types([1, 2]), "a tap that does nothing writes")
+		group = fallen()!
+		XCTAssertTrue(group.join(3, x: 200, y: 0, at: 1.05, first: nil))
+		XCTAssertFalse(group.join(4, x: 300, y: 0, at: 1.06, first: nil))
+	}
 }
