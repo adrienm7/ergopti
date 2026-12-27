@@ -19,8 +19,8 @@ final class Answers {
 
 	private Answers() {}
 
-	/** Listens for the questions of the shell for as long as the process lives. */
-	static void on(Context c, String action, final Source source) {
+	/** Listens for the questions of the shell until the receiver it returns is taken away. */
+	static BroadcastReceiver on(Context c, String action, final Source source) {
 		BroadcastReceiver r = new BroadcastReceiver() {
 			@Override
 			public void onReceive(Context context, Intent i) {
@@ -34,5 +34,6 @@ final class Answers {
 		IntentFilter filter = new IntentFilter(action);
 		if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, filter, Context.RECEIVER_EXPORTED);
 		else c.registerReceiver(r, filter);
+		return r;
 	}
 }

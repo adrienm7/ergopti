@@ -1,6 +1,7 @@
 package probe;
 
 import android.app.Activity;
+import android.content.BroadcastReceiver;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.inputmethod.InputMethodManager;
@@ -10,6 +11,7 @@ import android.widget.EditText;
 public final class Field extends Activity {
 
 	private EditText field;
+	private BroadcastReceiver answers;
 
 	@Override
 	protected void onCreate(Bundle b) {
@@ -20,7 +22,7 @@ public final class Field extends Activity {
 		field.setFitsSystemWindows(true);
 		setContentView(field);
 		field.requestFocus();
-		Answers.on(
+		answers = Answers.on(
 			this,
 			"probe.FIELD",
 			new Answers.Source() {
@@ -32,5 +34,12 @@ public final class Field extends Activity {
 				}
 			}
 		);
+	}
+
+	/** Another bar of Android makes the page again: the former one must not answer for it. */
+	@Override
+	protected void onDestroy() {
+		unregisterReceiver(answers);
+		super.onDestroy();
 	}
 }

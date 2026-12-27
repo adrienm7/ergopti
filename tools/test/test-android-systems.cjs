@@ -25,7 +25,7 @@ const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
-const { covered } = require(path.join(TOOLS, 'type-on-systems.cjs'));
+const { covered, moved } = require(path.join(TOOLS, 'type-on-systems.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
 
@@ -97,6 +97,14 @@ function checkCovered() {
 	assert.deepEqual(covered(answer({ key: beside, ...old, usable: [900, 2000] })), ['Espace']);
 }
 
+/** The first letters went to the wrong keys when Android took its band back under a finger. */
+function checkMoved() {
+	const at = (top, says = 'b') => ({ keys: [{ says, place: [0, top, 10, top + 10] }] });
+	assert.equal(moved(at(100), at(100)), '');
+	assert.equal(moved(at(100, 'B'), at(100)), '', 'A capital is the same key');
+	assert.match(moved(at(100), at(163)), /« b » from 0,100,10,110 to 0,163,10,173/);
+}
+
 /** Only the keyboard's own crash is its red; a slow phone's other applications are not. */
 function checkCrashes() {
 	const lines = (app) => [
@@ -148,6 +156,7 @@ function checkBundleUpload() {
 }
 
 checkCovered();
+checkMoved();
 checkCrashes();
 checkNumbers();
 checkSystems();

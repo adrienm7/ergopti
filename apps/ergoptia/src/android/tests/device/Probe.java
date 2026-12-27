@@ -22,8 +22,7 @@ import org.json.JSONObject;
 
 /**
  * Runs inside the process of the keyboard, on a real Android, and tells what the system put in the keyboard's own
- * window: its insets, its views and the places of the keys. It can also hide what Android draws there, to learn what
- * works before the keyboard does it.
+ * window: its insets, its views and the places of the keys.
  */
 public final class Probe extends Instrumentation {
 
@@ -47,15 +46,8 @@ public final class Probe extends Instrumentation {
 	private String answer(String what) throws Exception {
 		View window = keyboard();
 		if (window == null) return "null";
-		if (what.equals("state")) return state(window).toString();
-		if (what.equals("hide-caption")) window.getWindowInsetsController().hide(WindowInsets.Type.captionBar());
-		else if (what.equals("show-caption")) window.getWindowInsetsController().show(WindowInsets.Type.captionBar());
-		else if (what.equals("hide-bar") || what.equals("show-bar")) {
-			View bar = find(window, BAR);
-			if (bar == null) return "no " + BAR;
-			bar.setVisibility(what.equals("hide-bar") ? View.GONE : View.VISIBLE);
-		} else throw new IllegalArgumentException(what);
-		return "done";
+		if (!what.equals("state")) throw new IllegalArgumentException(what);
+		return state(window).toString();
 	}
 
 	/** The window of the keyboard, or null while Android has made none. */

@@ -12,8 +12,8 @@
  * FEATURES & RATIONALE:
  * 1. The probe (tests/device) answers from inside the keyboard's process, so the
  *    insets and the views are those the keyboard gets, not a guess from outside.
- * 2. Each way of taking the arrow and the globe of Android away is tried on the
- *    real system, once at once and once after the keyboard was closed and opened.
+ * 2. The keys are measured again once the sentence is typed and once the keyboard
+ *    was closed and opened: a recent Android puts its arrow and its globe back then.
  * 3. Another keyboard stays on, or Android would draw no globe.
  *
  * USAGE:  node {ergoptia.android}/tools/type-on-systems.cjs   (after build-probe.cjs)
@@ -127,6 +127,21 @@ const middle = ([left, top, right, bottom]) => ({
 	y: Math.round((top + bottom) / 2)
 });
 
+/**
+ * Whether the keys are no longer where they were; a finger would then press the wrong one.
+ * @param {object} before An answer of the probe.
+ * @param {object} after A later one.
+ * @returns {string} The first key that moved and its two places, or an empty text.
+ */
+function moved(before, after) {
+	const places = new Map(before.keys.map(({ says, place }) => [says.toLowerCase(), place]));
+	const key = (after?.keys ?? []).find(({ says, place }) => {
+		const was = places.get(says.toLowerCase());
+		return was && says.length === 1 && String(was) !== String(place);
+	});
+	return key ? `« ${key.says} » from ${places.get(key.says.toLowerCase())} to ${key.place}` : '';
+}
+
 /** Types the sentence where the keys are now; the text of the field. */
 function type(state) {
 	ask('FIELD', 'clear');
@@ -192,23 +207,11 @@ function figures(state) {
 	};
 }
 
-/** Tries one way to take the buttons of Android away, then puts them back. */
-function tryHiding(name, way) {
-	const said = ask('KEYBOARD', `hide-${way}`);
-	sleep(SETTLE_MS);
-	const at = figures(keep(`${name}-hide-${way}`));
-	reopen();
-	const again = figures(keep(`${name}-hide-${way}-reopened`));
-	ask('KEYBOARD', `show-${way}`);
-	sleep(SETTLE_MS);
-	return { way, said, at, again };
-}
-
 /** Types and measures in one mode, one way up. */
 function measure(api, mode, turn) {
 	const name = `${api}-${mode.name}-${turn.name}`;
 	const problems = [];
-	const row = { name, problems, tries: [] };
+	const row = { name, problems };
 	try {
 		turnTo(api, turn);
 		openField();
@@ -217,15 +220,20 @@ function measure(api, mode, turn) {
 			return state && turn.turned(state.screen);
 		});
 		sleep(SETTLE_MS);
-		row.text = type(look());
+		const before = look();
+		row.text = type(before);
+		const jump = moved(before, look());
+		if (jump) problems.push(`the keys moved while typing: ${jump}`);
 		if (!row.text.toLowerCase().includes(WANTED)) problems.push(`the field holds « ${row.text} »`);
 		const state = keep(name);
 		row.figures = figures(state);
 		const under = covered(state);
 		if (under.length > 0) problems.push(`under the bar of Android: ${under.join(', ')}`);
-		if (api >= BARS_SINCE)
-			for (const way of state.barFrame === 'absent' ? ['caption'] : ['caption', 'bar'])
-				row.tries.push(tryHiding(name, way));
+		reopen();
+		const again = keep(`${name}-reopened`);
+		row.reopened = figures(again);
+		const back = covered(again);
+		if (back.length > 0) problems.push(`under the bar once opened again: ${back.join(', ')}`);
 	} catch (error) {
 		problems.push(error.message);
 		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
@@ -288,18 +296,19 @@ function main() {
 			console.log(JSON.stringify(row, null, '\t'));
 		}
 	}
+	// First of all: a phone that stops answering must not take the measurements with it
+	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
+	for (const { name, problems } of rows)
+		console.log(`${problems.length === 0 ? 'ok ' : 'RED'}  ${name}  ${problems.join('; ')}`);
 	// The next test finds the phone upright
 	turnTo(api, TURNS[0]);
 	const log = logged();
 	fs.writeFileSync(path.join(SYSTEMS, 'logcat.txt'), log);
-	fs.writeFileSync(path.join(SYSTEMS, 'results.json'), JSON.stringify(rows, null, '\t'));
 	const crashes = Phone.crashes(log);
-	for (const { name, problems } of rows)
-		console.log(`${problems.length === 0 ? 'ok ' : 'RED'}  ${name}  ${problems.join('; ')}`);
 	if (crashes.length > 0) console.log(`RED  ${crashes.length} crash(es): ${crashes.join('\n')}`);
 	if (crashes.length > 0 || rows.some(({ problems }) => problems.length > 0)) process.exitCode = 1;
 }
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ WANTED, barsOf, buttonsOf, covered, start, type });
+module.exports = Object.freeze({ WANTED, barsOf, buttonsOf, covered, moved, start, type });
