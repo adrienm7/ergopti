@@ -206,9 +206,11 @@ _THME_KeyDelaysBody(Seams, Lines, TargetPath) {
 	TapHold := Map("time_activation_seconds", 0.9, "keys", Map("caps_lock", Map("tap_action", "copy"),
 		"tab", Map("tap_action", "copy", "time_activation_seconds", 0.8)))
 	Following := _THME_KeyRow("caps_lock")["items"], Own := _THME_KeyRow("tab")["items"]
-	; The delay row comes before « use the global delay ».
-	AssertContains(_THME_Showing(Following, " ms")[1]["label"], Inherited, "a key without a delay follows the global one")
-	Shown := _THME_Showing(Own, " ms")[1]["label"]
+	; Found by its own words: « use the global delay » names the same delay below it.
+	Caption := StrSplit(_THME_Text("menu.tapholds.key_tap_delay"), ["{1}", "%s"])[1]
+	Shown := _THME_Showing(Following, Caption)[1]["label"]
+	AssertContains(Shown, Inherited, "a key without a delay follows the global one")
+	Shown := _THME_Showing(Own, Caption)[1]["label"]
 	AssertContains(Shown, "800 ms", "a key with a delay shows it")
 	AssertFalse(InStr(Shown, Inherited), "and does not claim to follow the global one")
 	for Pair in [[Following, 1], [Own, 0]] {
