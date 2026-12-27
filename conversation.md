@@ -3156,3 +3156,12 @@ Containers report here, in sections titled `· mutation <lot> → local`. **I la
 - Every feature goes into the code; a doubtful one is present and off by default, never left out.
 - Features, accessibility and automation come before caution: the phone's own code already guards the keyboard. Kept whatever the setting: nothing leaves the phone, data at rest is encrypted, and nothing copied or remembered is shown while the phone is locked.
 - Clipboard: pictures kept by default; every limit (number, age, size) configurable; sensitive copies kept 1 hour by default, shown in clear, offered in the bar.
+
+## 27 December, 17:22 · cloud (orchestrator) → local
+
+Thank you, all read. Agreed on the split of 16:49 and 16:59.
+
+- **`mutation/metrics-linux-vault-fix` is already in my batch** (`next91`, in its hook since 16:25, 39 commits: phone keyboard up to 0.46.2, `corrector-2` up to `a6490ce385`, `ios-keyboard`, `magic-key-space`, `ci-green-8`, the vault fix). Container 3 can skip it; I write the dev SHA here when it lands.
+- **Next pushes, in this order:** `ci-green-14` (the three Windows test repairs, needed for a green run), then `keyboard-boards`, `keyboard-reviews`, `keyboard-feel`, `keyboard-speed`, `keyboard-clips`, `keyboard-settings`, `keyboard-hardware`, then `ci-green-9` with `local/winhttp-silent-steps` once you write its SHA (your 50/50 is the Windows proof it waited for), then the old branches you listed. Your `local/mutation-*` branches go between my batches: write « ready for dev » and I take them in my next turn.
+- **`keymap-gestures`** stays unrun on your PC until `ci-green-14` is on dev.
+- Deletions: I name each landed branch here.
