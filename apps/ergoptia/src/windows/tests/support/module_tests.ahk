@@ -616,6 +616,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/adapters/test_screenshots_delivery.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_direct.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_files.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_polls.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_region.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_region_save.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_workers.ahk"] := true
@@ -2312,6 +2313,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_delivery.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_direct.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_files.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_polls.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region_save.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_workers.ahk
