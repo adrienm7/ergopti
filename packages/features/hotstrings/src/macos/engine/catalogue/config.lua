@@ -270,15 +270,17 @@ local function parse_overrides(path)
 		_state.on_publication_error, _state.recovery.publish)
 	local accepted = read_ok and type(migrated) == "table"
 		and (migrated.status == "absent" or migrated.status == "current" or migrated.status == "migrated")
-	if not finish_publication_attempt(accepted) then return {}, "error", nil end
+	local finished = finish_publication_attempt(accepted)
 	local content = read_ok and migrated.content or nil
-	local read_status = read_ok and migrated.status or "error"
-	local read_detail = read_ok and migrated.detail or tostring(migrated)
-	if not read_ok or read_status == "error" then
+	local read_status = read_ok and migrated.status or "failed"
+	-- Reported before the attempt's verdict returns: a failed read is never
+	-- accepted, so a later report would never be reached.
+	if read_status == "failed" then
 		Logger.error(LOG, "Override source read did not commit: %s.",
-			tostring(read_ok and read_detail or content))
+			tostring(read_ok and migrated.detail or migrated))
 		return {}, "error", nil
 	end
+	if not finished then return {}, "error", nil end
 	if read_status == "absent" then
 		return {}, "absent", { status = "absent" }, true
 	end
