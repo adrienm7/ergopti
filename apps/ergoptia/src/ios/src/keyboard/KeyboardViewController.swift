@@ -17,6 +17,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 		var before: String { MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
 		var after: String { MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
+		var selected: String? { MainActor.assumeIsolated { proxy().selectedText } }
 		func insert(_ text: String) { MainActor.assumeIsolated { proxy().insertText(text) } }
 		func move(_ characters: Int) {
 			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
@@ -78,9 +79,21 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		if model.settings.flag("emojiTips") {
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
+		if model.settings.flag("nameContacts") { offerNames() }
 		Memory.log("with its data")
 		build()
 		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
+	}
+
+	/// Asks iOS for the names of the contacts. It gives the text replacements of its settings with them, which are none.
+	private func offerNames() {
+		requestSupplementaryLexicon { @Sendable [weak self] lexicon in
+			// What it holds is read on the main thread alone, whichever one iOS answers on.
+			Task { @MainActor in
+				let names = lexicon.entries.filter { $0.userInput.lowercased() == $0.documentText.lowercased() }.map { $0.documentText }
+				self?.model?.typist.names = Names(names)
+			}
+		}
 	}
 
 	private func offerEmojis() {
@@ -118,6 +131,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		keys.delegate = self
 		bar = TipsBar(
 			look: look, keepsEmojis: model.settings.flag("emojiStays"), recalls: model.settings.flag("tipInput"))
+		bar.isBelow = model.settings.flag("barBelow")
+		keys.lentWidth = TipsBar.lentWidth
 		bar.onTip = { [weak self] tip in
 			self?.model.take(tip)
 			self?.changed()
@@ -266,6 +281,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		changed()
 	}
 
+	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {
+		var isWritten = false
+		do { isWritten = try model.draw(trace, ratio: ratio) } catch { Store.log.error("no word drawn: \(error)") }
+		changed()
+		if !isWritten { bar.say("Aucun mot reconnu") }
+	}
+
+	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool {
+		guard model.holdShift() else { return false }
+		changed()
+		return true
+	}
+
 	/// A button of the bar does what its key would.
 	private func press(_ kind: KeyKind) {
 		let key = Key(kind: kind)
@@ -329,6 +357,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func showPage() {
 		let isPage = model.page == .emojis || model.page == .clips
 		keys.isHidden = isPage
+		bar.isBesideKeys = !isPage
 		if !isPage || pageView?.tag != model.page.tag {
 			pageView?.removeFromSuperview()
 			pageView = nil

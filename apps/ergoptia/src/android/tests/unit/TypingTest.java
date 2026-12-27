@@ -27,7 +27,7 @@ public class TypingTest extends Bench {
 		chars("bjr");
 		shot(fr, "open_night");
 		chars("★");
-		eq("bonjour");
+		eq("bonjour ");
 		chars(" il etait mel ");
 		eq("bonjour il était Je te rappelle dans cinq minutes. ");
 		tap(6, null);
@@ -134,6 +134,8 @@ public class TypingTest extends Bench {
 		ShadowLooper.idleMainLooper();
 		k.f.e.clear();
 		chars("la  bjr★");
+		eq("la  bonjour ");
+		tap(6, null);
 		eq("la  bonjour");
 		tap(6, null);
 		eq("la  bonjou");

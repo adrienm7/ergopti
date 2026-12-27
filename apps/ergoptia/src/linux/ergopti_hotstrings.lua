@@ -1745,6 +1745,8 @@ local function main()
 		-- Any keystroke that is not the immediate Backspace ends the undo window.
 		-- Kept this narrow deliberately: an undo that survived a word of typing
 		-- would insert a trigger in a place the user had moved on from.
+		-- This character also decides the driver's own space before it, if any.
+		local after_magic_space = _undoable and _undoable.magic_key_space
 		_undoable = nil
 
 		-- Monotonic wall clock: the keystats derives real inter-keystroke delays
@@ -1853,6 +1855,14 @@ local function main()
 		if not hotstrings_on then result = nil end
 		-- A hotstring that waits for the next key keeps every lower layer out.
 		local waiting = engine:is_waiting()
+		-- The space that follows a hotstring the magic key expanded, never in a field
+		-- nobody could read; typed next, a sign of the word takes it back.
+		if result then
+			require("hotstrings.engine.expander.magic_key_space").extend(result, ch, _cached_app_id,
+				_metrics_admitted and not secure_focus_guard.blocks_text())
+		elseif after_magic_space and not waiting then
+			result = require("hotstrings.engine.expander.magic_key_space").typed(ch, engine, _cached_app_id)
+		end
 
 		-- The magic-key repeat, when nothing else matched: `po★` gives `poo`. A real
 		-- match always wins, which is why this is tested against `result` being nil
@@ -1982,46 +1992,17 @@ local function main()
 					-- Logical telemetry and undo are commit records: publishing either
 					-- before the last checked SYN_REPORT invents an expansion the target
 					-- application may never have received.
-					if _metrics_admitted and not result.erased then
+					if _metrics_admitted and not result.erased and not result.unrecorded then
 						keystats.record_hotstring(app_id, result.trigger,
 							parsed_output and parsed_output.text or result.replacement,
 							now_ms, result.group, result.backspace_count, result.is_private, replay_terminator)
 					end
-					-- Undo erases what it typed, counted back from the caret: a pressed
-					-- key has moved the caret, so that count would delete the wrong text.
-					-- hotstrings.backspace_restore_enabled off keeps no record at all, so
-					-- the next Backspace is a plain one.
-					-- The buffer before the trigger: until apply_expansion below it
-					-- still ends with the codepoints the expansion replaced.
-					local buffer_cps = {}
-					for cp in engine:current_buffer():gmatch("[%z\1-\127\194-\244][\128-\191]*") do
-						buffer_cps[#buffer_cps + 1] = cp
-					end
-					local buffer_before = table.concat(buffer_cps, "", 1,
-						math.max(0, #buffer_cps - (tonumber(result.backspace_count) or 0)))
-					_undoable = not parsed_output and not result.no_undo and WordReset.backspace_restore_enabled() and {
-						-- What the user typed, casing included, not the stored trigger.
-						trigger     = result.typed_trigger,
-						replacement = result.replacement,
-						is_private  = result.is_private,
-						-- A strict-mode erase: its undo gives the typed text back.
-						erased      = result.erased,
-						destination = destination,
-						-- The terminator typed back AFTER the replacement: it is the
-						-- character an immediate Backspace actually removes.
-						replayed    = replay_terminator,
-						-- The magic key in effect when the trigger was typed: a trigger it
-						-- ended comes back without it, even if the key changes meanwhile.
-						magic_key   = MagicKey.get(),
-						-- The commit time the undo window counts from.
-						committed_ms = Monotonic.now_ms(),
-						-- The buffer before the trigger and the word start it began
-						-- at: the undo gives them back with the restored text, so the
-						-- trigger key typed again expands at once (decision of
-						-- 2026-11-20).
-						buffer_before = buffer_before,
-						boundary_before = engine:buffer_starts_at_word_boundary(),
-					} or nil
+					-- An output that pressed a key moved the caret: no Backspace undoes it.
+					_undoable = require("hotstrings.engine.expander.undo_record").of(result, {
+						restores = not parsed_output and WordReset.backspace_restore_enabled(),
+						buffer = engine:current_buffer(), boundary = engine:buffer_starts_at_word_boundary(),
+						destination = destination, committed_ms = Monotonic.now_ms(),
+					})
 				else
 					-- An uncommitted output leaves the line in an unknown state: the
 					-- next key must not borrow a word start it cannot prove.
@@ -2151,7 +2132,10 @@ local function main()
 					return within_delay(timing)
 				end
 				local ok_dh2, expanded, dynamic_event = pcall(function()
-					return dyn_hotstrings.on_trigger(buf, ch, start_is_boundary, destination, dynamic_within_delay)
+					return dyn_hotstrings.on_trigger(buf, ch, start_is_boundary, destination, dynamic_within_delay,
+						_metrics_admitted and not secure_focus_guard.blocks_text() and function(text)
+							return require("hotstrings.engine.expander.magic_key_space").after(text, _cached_app_id)
+						end or nil)
 				end)
 				if ok_dh2 and expanded then
 					if dynamic_event and not dynamic_event.pending_user and _metrics_admitted then
@@ -2166,7 +2150,10 @@ local function main()
 						-- record and macOS skips it; Linux was writing it.
 						keystats.record_hotstring(app_id, dynamic_event.trigger,
 							dynamic_event.replacement, now_ms, dynamic_event.h_type,
-							dynamic_event.backspace_count, dynamic_event.is_private)
+							dynamic_event.backspace_count, dynamic_event.is_private, dynamic_event.space)
+					end
+					if dynamic_event and dynamic_event.space then
+						_undoable = require("hotstrings.engine.expander.magic_key_space").note(nil, destination)
 					end
 					-- Dynamic expansion consumed the trigger — reset the engine
 					-- buffer so the expansion text doesn't trigger further matches.
@@ -2175,7 +2162,8 @@ local function main()
 					if not dynamic_event or not dynamic_event.pending_user then
 						if dynamic_event and type(dynamic_event.replacement) == "string"
 							and type(dynamic_event.backspace_count) == "number" then
-							local deletes, text, is_private = dynamic_event.backspace_count, dynamic_event.replacement, dynamic_event.is_private
+							local deletes, is_private = dynamic_event.backspace_count, dynamic_event.is_private
+							local text = dynamic_event.replacement .. (dynamic_event.space or "")
 							engine:reset_after_text(deletes, text, is_private)
 							engine:replaced(deletes, text, is_private)
 						else
@@ -2620,6 +2608,12 @@ local function main()
 		-- "adn " gives "adn " back and "td★" gives "td". The undo lasts
 		-- hotstrings.backspace_restore_window_ms after the commit, inclusive; a
 		-- later Backspace is an ordinary one and edits the buffer below.
+		local after_space = nil
+		if one_character and _undoable and _undoable.magic_key_space then
+			-- It removed the driver's own space: the next one follows the expansion.
+			after_space = require("hotstrings.engine.expander.magic_key_space").backspaced(_undoable, Monotonic.now_ms())
+			_undoable = nil
+		end
 		local BackspaceRestore = require("hotstrings.engine.backspace_restore")
 		local Reminder = _undoable and _undoable.erased and require("hotstrings.engine.expander.reminder")
 		if one_character and _undoable and not opts.dry_run
@@ -2675,7 +2669,7 @@ local function main()
 				return
 			end
 		end
-		_undoable = nil
+		_undoable = after_space
 
 		-- Backspace edits the buffer as it edited the text. An arrow and a
 		-- shortcut follow hotstrings.arrow_resets_word, shortcut_resets_word or,
@@ -3131,6 +3125,12 @@ local function main()
 		-- stops before the typing path arms the next pause.
 		if prediction_engine then prediction_engine.note_user_activity("keystroke") end
 		if consume_bound_chord(detail) then return true end
+		-- Enter ends the line without the space after a magic-key expansion.
+		if _undoable and _undoable.magic_key_space
+			and require("hotstrings.engine.expander.magic_key_space").before_enter(detail, _undoable, engine,
+				function(destination) return injector.inject(1, "", false, nil, destination).ok == true end) then
+			_undoable = nil
+		end
 		-- The layout emulation, after the actions the user bound on a key.
 		local emulated, emulated_repeat, emulated_release, emulated_hold = require("layouts.engine.registry.emulation").on_key(detail)
 		if emulated then

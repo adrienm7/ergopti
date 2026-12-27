@@ -44,6 +44,7 @@ local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local HotstringReminder = require("hotstrings.engine.expander.reminder")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
+local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -111,6 +112,7 @@ M.DELAY_KEY_TO_CATEGORY = {
 M.DEFAULT_STATE = {
 	keymap                      = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_ENABLED),
 	repeat_key_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_REPEAT_KEY_ENABLED),
+	magic_key_space_enabled     = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
 	cascade_max_arrows          = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),
@@ -849,6 +851,8 @@ ControlSentinels.set_listener("keymap.tap_hold_word_reset", M.observe_tap_hold_s
 M.set_idle_reset_seconds(M.DEFAULT_STATE.idle_reset_seconds)
 M.set_cascade_max_arrows(M.DEFAULT_STATE.cascade_max_arrows)
 M.set_click_resets_word(M.DEFAULT_STATE.click_resets_word)
+MagicKeySpace.install(M, CoreState)
+M.set_magic_key_space_enabled(M.DEFAULT_STATE.magic_key_space_enabled)
 M.set_backspace_restore_enabled(M.DEFAULT_STATE.backspace_restore_enabled)
 M.set_backspace_restore_window_ms(M.DEFAULT_STATE.backspace_restore_window_ms)
 M.set_arrow_resets_word(M.DEFAULT_STATE.arrow_resets_word)
@@ -1542,6 +1546,8 @@ local _tc_complex_mult = 1
 -- An unread field admitted plain hotstrings only (km_utils.window_mode_admits):
 -- the dictionary layer needs a field verdict, like the AI.
 local _tc_window_mode  = false
+-- Whether the space of a magic-key expansion is right before the character.
+local _tc_after_space  = false
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1641,6 +1647,9 @@ local function run_trigger_checks()
 		and Expander.try_repeat_feature(chars, false) then
 		return true
 	end
+
+	-- The space after a magic-key expansion: a sign of the word takes it back.
+	if _tc_after_space and Expander.decide_magic_key_space(chars) then return true end
 
 	-- hotstrings.reminder_mode: a text typed by hand although a hotstring
 	-- produces it is reminded, or in strict mode erased with the character that
@@ -2099,7 +2108,11 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- 6. Handle Backspace.
 	if keyCode == Keycodes.BACKSPACE then
 		-- Right after an expansion, a Backspace brings the trigger back (as on Linux).
-		if undo and not flags.alt and Expander.undo_on_backspace(undo) then return true end
+		-- The space after a magic-key expansion goes first, as any character does.
+		if undo and not flags.alt then
+			if undo.magic_key_space then CoreState.undoable = MagicKeySpace.backspaced(undo, now * 1000)
+			elseif Expander.undo_on_backspace(undo) then return true end
+		end
 		-- Option+Backspace deletes the previous word: the caret now sits where
 		-- that word began, so the next character starts a word. (Cmd and Ctrl
 		-- with Backspace were handled above, at an unknown position.)
@@ -2262,6 +2275,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	end
 	_tc_dt           = dt
 	_tc_window_mode  = window_mode
+	_tc_after_space  = MagicKeySpace.precedes(undo, keyCode, flags)
 	_tc_complex_mult = complex_mult
 	-- The same two values for the cascade's further steps (expander.lua).
 	CoreState.cascade_elapsed      = dt

@@ -580,6 +580,13 @@
 					},
 					{
 						"type": "switch",
+						"id": "starSpace",
+						"label": "Espace après la touche ★",
+						"help": "bjr★ écrit bonjour et une espace, que la ponctuation reprend",
+						"default": true
+					},
+					{
+						"type": "switch",
 						"id": "selected",
 						"label": "Agir sur le texte sélectionné",
 						"help": "Majuscules, guillemets, accents, espaces ; ★ en fait une hotstring",

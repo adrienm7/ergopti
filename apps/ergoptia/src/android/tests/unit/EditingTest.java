@@ -110,7 +110,8 @@ public class EditingTest extends Bench {
 		Assert.assertEquals(":Hotstring;:Abc;:« »;:Espaces;:é → e;", bar());
 		lay();
 		shot(fr, "selection");
-		Assert.assertTrue("The spaces have room", ((java.util.List<?>) g("tipBoxes")).size() >= 4);
+		// The five changes stand beside the button that hides the keyboard: the star leaves its word, no other is cut.
+		Assert.assertEquals("Every change has room", 5, ((java.util.List<?>) g("tipBoxes")).size());
 		tip("Espaces").run();
 		eq("un été doux");
 		select(0, 11);
@@ -152,13 +153,13 @@ public class EditingTest extends Bench {
 		select(29, 29);
 		k.f.e.clear();
 		write("adr★");
-		eq("12 rue des Lilas\n44000 Nantes");
+		eq("12 rue des Lilas\n44000 Nantes ");
 		// Given up: the keys write in the application again.
 		select(0, 5);
 		k.value("★");
 		tip("Annuler").run();
-		select(29, 29);
-		write(" ok");
+		select(30, 30);
+		write("ok");
 		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
 

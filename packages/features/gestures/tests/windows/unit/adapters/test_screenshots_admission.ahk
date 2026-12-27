@@ -172,19 +172,34 @@ _GShot_LongestEdge(World, Root) {
 }
 Test("screenshots admission: a region is shrunk to its longest edge", _GShot_Real(_GShot_LongestEdge))
 
-; The default keystroke of a saved region, read back through a keyboard hook.
-_GShot_SaveKeystroke(World) {
-	Keys := Map()
-	Hook := InputHook("L0 V")
-	Hook.KeyOpt("{All}", "N")
+; A keyboard hook that notes each key in Keys and lets none reach Windows.
+_GShot_SwallowingHook(Keys) {
+	Hook := InputHook("L0")
+	Hook.KeyOpt("{All}", "NS")
 	Hook.OnKeyDown := (H, Vk, Sc) => Keys[GetKeyName(Format("vk{:x}sc{:x}", Vk, Sc))] := true
 	Hook.Start()
+	return Hook
+}
+
+; The default keystroke of a saved region, read back through a keyboard hook. The
+; keys must stop there: the real selection tool keeps the foreground until someone
+; closes it, and every later test that needs a window would fail. A hook started
+; earlier sees only what the newer one lets through, as Windows would.
+_GShot_SaveKeystroke(World) {
+	Keys := Map(), Leaked := Map()
+	Behind := _GShot_SwallowingHook(Leaked)
+	Hook := _GShot_SwallowingHook(Keys)
 	Critical("Off")
 	try {
 		AssertTrue(GestureScreenshotRegion("save", ObjBindMethod(World, "Record"), "C:\gshot\region.png"))
 		_GShot_WaitFor(() => Keys.Has("s"))
-	} finally Hook.Stop()
+		_GShot_LetPollsRun()
+	} finally {
+		Hook.Stop()
+		Behind.Stop()
+	}
 	AssertTrue(Keys.Has("LWin"), "the Windows key")
 	AssertTrue(Keys.Has("LShift"), "with Shift")
+	AssertEqual(0, Leaked.Count, "no key opens the real tool")
 }
 Test("screenshots admission: a saved region opens the tool with Win+Shift+S", _GShot_Clip(_GShot_SaveKeystroke))

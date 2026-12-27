@@ -45,19 +45,25 @@ _GPW_OnWindow(Title, Act, State) {
 	return Watch
 }
 
-; Opens the list and lets Act answer it. A window Act leaves open is closed.
-_GPW_Pick(Selected, Act, Choices := unset) {
+; Opens the list and lets Act answer it. A window Act leaves open is closed after
+; RescueMs. That timer ends with the list: later, it would read a destroyed window
+; in the middle of another test, and the error would end the whole run.
+_GPW_Pick(Selected, Act, Choices := unset, RescueMs := TEST_NATIVE_SETTLE_TIMEOUT_MS) {
 	static Count := 0
 	Count += 1
 	Title := "gpw-pick-" . Count
-	State := { Error: 0, Picked: "unanswered" }
+	State := { Error: 0, Picked: "unanswered", Rescue: () => 0 }
 	Answer(Window) {
+		State.Rescue := () => Window.Destroy()
+		SetTimer(State.Rescue, -RescueMs)
 		Act.Call(Window)
-		SetTimer(() => WinExist("ahk_id " . Window.Hwnd) && Window.Destroy(), -TEST_NATIVE_SETTLE_TIMEOUT_MS)
 	}
 	Watch := _GPW_OnWindow(Title, Answer, State)
 	try State.Picked := _GestureVisionPickBackend(Title, "Which one?", IsSet(Choices) ? Choices : _GPW_Choices(), Selected)
-	finally SetTimer(Watch, 0)
+	finally {
+		SetTimer(Watch, 0)
+		SetTimer(State.Rescue, 0)
+	}
 	if State.Error
 		throw State.Error
 	return State.Picked
@@ -125,6 +131,17 @@ _GPW_ListDoubleClick() {
 	AssertEqual("two", _GPW_Pick("one", Twice))
 }
 Test("parameters: a double click on a row picks it (gesture-pick-list)", _GPW_ListDoubleClick)
+
+_GPW_ListRescue() {
+	RescueMs := 200
+	AssertEqual("", _GPW_Pick("two", (*) => 0, , RescueMs), "a list nobody answers is closed")
+	Leave(Window) {
+		_GPW_Click(Window, t("button.ok"))
+	}
+	AssertEqual("two", _GPW_Pick("two", Leave, , RescueMs))
+	Sleep(2 * RescueMs) ; host-bound: a timer left behind only shows once its delay is over
+}
+Test("parameters: the rescue of a pick list ends with it (gesture-pick-list-rescue)", _GPW_ListRescue)
 
 
 

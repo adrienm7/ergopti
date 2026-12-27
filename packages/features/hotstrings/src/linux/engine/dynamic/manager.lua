@@ -544,10 +544,11 @@ end
 --- @param trigger string The trigger character that fired.
 --- @param publication table|nil Retained text destination captured with the trigger.
 --- @param within_delay function (group, section, count) -> boolean expansion-delay admission.
+--- @param space_after function|nil As for on_trigger.
 --- @return boolean fired
 --- @return table|nil event Canonical event details when it fired.
 --- @return boolean|nil claimed True when the combo resolved but its delay expired.
-local function _fire_combo(prefix, trigger, publication, within_delay)
+local function _fire_combo(prefix, trigger, publication, within_delay, space_after)
 	if not M.is_rule_enabled(DYNAMIC_GROUP, PERSONAL_SECTION) then return false end
 
 	local tag = M.trailing_tag(prefix)
@@ -592,7 +593,9 @@ local function _fire_combo(prefix, trigger, publication, within_delay)
 
 	-- is_private is not optional: every value here comes out of personal_info.toml,
 	-- so the payload is the user's own data by construction.
-	local delivery = injector.inject_fields(backspace_count, values, true, publication)
+	-- Several fields are typed in several places: no space follows the last one.
+	local space = #values == 1 and space_after and space_after(values[1]) or nil
+	local delivery = injector.inject_fields(backspace_count, space and { values[1] .. space } or values, true, publication)
 	if type(delivery) ~= "table" or delivery.ok ~= true then
 		Logger.error(LOG,
 			"@-combo output did not commit for '@%s' (%d field(s), %d-byte content withheld).",
@@ -611,7 +614,7 @@ local function _fire_combo(prefix, trigger, publication, within_delay)
 		replacement = table.concat(values),
 		h_type = "dynamic",
 		backspace_count = backspace_count,
-		is_private = true,
+		is_private = true, space = space,
 	}
 end
 
@@ -626,9 +629,11 @@ end
 --- @param within_delay function (group, section, count) -> boolean: whether the
 ---   last `count` codepoints of the input owner (the trigger included) were typed
 ---   within that category's expansion delay. The daemon owns the timing.
+--- @param space_after function|nil (text) -> string|nil: the space after a magic-key
+---   expansion (hotstrings.magic_key_space_enabled); nil where none is wanted.
 --- @return boolean True if a dynamic expansion was performed.
 --- @return table|nil Canonical event details for a successful expansion.
-function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_delay)
+function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_delay, space_after)
 	if type(within_delay) ~= "function" then
 		Logger.error(LOG, "Dynamic expansion refused: no expansion-delay admission (content withheld).")
 		return false
@@ -643,7 +648,6 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 	local t = _trigger_char
 	if strict_codepoint_length(t) ~= 1 or buffer:sub(-#t) ~= t then return false end
 
-	-- Injector loaded once at init; stored via closure below.
 	local Engine = require("hotstrings.engine.dynamic.core")
 	if not Engine then return false end
 
@@ -658,7 +662,7 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 		-- @-combo, so a registered tag always wins over the combo of aliases.
 		-- A resolved combo whose delay expired still owns the sequence: the
 		-- programmable source is not a fallback for a late magic key.
-		local expanded, event, claimed = _fire_combo(prefix, t, publication, within_delay)
+		local expanded, event, claimed = _fire_combo(prefix, t, publication, within_delay, space_after)
 		if expanded or claimed then return expanded, event end
 		if UserCode.request(prefix) then return true, { pending_user = true } end
 		return false
@@ -686,12 +690,11 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 		Logger.warn(LOG, "Dynamic single-field expansion refused: no retained text destination.")
 		return false
 	end
-	-- Injector is loaded once at require-time; the hotstrings injector module
-	-- wraps ydotool and is always available on Linux.
 	local ok_inj, injector = pcall(require, "hotstrings.engine.injector")
 	if ok_inj and injector and type(injector.inject) == "function" then
+		local space = space_after and space_after(match.result) or nil
 		local delivery = injector.inject(backspace_count, match.result,
-			match.rule.section == PERSONAL_SECTION, nil, publication)
+			match.rule.section == PERSONAL_SECTION, space, publication)
 		if type(delivery) ~= "table" or delivery.ok ~= true then
 			Logger.error(LOG,
 				"Dynamic expansion output did not commit for '%s' (family=%s, %d-char content withheld).",
@@ -705,12 +708,9 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 		-- redacts the equivalent site and macOS has no such line at all; Linux was
 		-- the only driver still writing it.
 		--
-		-- Redacted rather than dropped: the length is what tells you WHICH field
-		-- expanded when a rule misfires, and it is the only diagnostic this line
-		-- carried that is worth keeping. The date rules take the same path, and
-		-- a date is not a secret — but the group cannot be told apart here without
-		-- re-deriving what the resolver already decided, and printing a date is
-		-- not worth a branch that could get the answer wrong.
+		-- Redacted rather than dropped: the length tells WHICH field expanded when a
+		-- rule misfires. A date is no secret, but printing it is not worth a branch
+		-- that could get the answer wrong.
 		Logger.info(LOG, "Dynamic expansion: '%s' → %d char(s) (content withheld).",
 			match.rule.suffix, result_length)
 		return true, {
@@ -723,7 +723,7 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 			-- registered under "personal_info" resolves a field of the user's own
 			-- personal_info.toml; the three date rules resolve a date, which is not
 			-- a secret and must stay legible in the metrics.
-			is_private = (match.rule.section == PERSONAL_SECTION),
+			is_private = (match.rule.section == PERSONAL_SECTION), space = space,
 		}
 	end
 
