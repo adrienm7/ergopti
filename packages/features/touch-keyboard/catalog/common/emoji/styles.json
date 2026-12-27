@@ -1,5 +1,5 @@
 {
-	"_comment": "The styles of emojis a phone keyboard offers, each one a font it downloads once chosen. release names the release that holds the files. The rest is written by apps/ergoptia/src/android/tools/make-emoji-fonts.mjs: styles.webp shows six emojis of each set, one line for each, in this order.",
+	"_comment": "The styles of emojis a phone keyboard offers, each one a font it downloads once chosen. release names the release that holds the files. The rest is written by make-emoji-fonts.mjs, a tool of the Android keyboard: styles.webp shows six emojis of each set, one line for each, in this order.",
 	"release": "emoji-fonts-1",
 	"sets": [
 		{
