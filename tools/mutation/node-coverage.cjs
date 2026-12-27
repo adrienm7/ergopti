@@ -10,10 +10,13 @@
  * FEATURES & RATIONALE:
  * 1. A script a check copied to a temporary folder counts as the repository's
  *    own when the name and the end of the path agree, unless it is shorter.
- * 2. The sandbox's own file evaluated from a shorter text (a loader that drops
+ * 2. A script a process evaluated more often than the module hook gave it was
+ *    also read and evaluated (or started without the environment): its mutant
+ *    must be written to the disk to be seen.
+ * 3. The sandbox's own file evaluated from a shorter text (a loader that drops
  *    the first line) still counts. Its offsets no longer match the file, so
  *    the whole file counts as executed.
- * 3. A sandbox may compile a script with a line of its own at the end. V8 then
+ * 4. A sandbox may compile a script with a line of its own at the end. V8 then
  *    reports a longer text, whose first ranges are still the script's.
  * ==============================================================================
  */
@@ -70,6 +73,16 @@ function scriptOwner(root, files) {
 	};
 }
 
+const PROCESS_ID = /^coverage-(\d+)-/;
+
+/** How often the module hook gave each « process, script » its source. */
+function hookedLoads(log) {
+	const loads = new Map();
+	const rows = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n') : [];
+	for (const row of rows) loads.set(row, (loads.get(row) || 0) + 1);
+	return loads;
+}
+
 /** The scripts one process executed, as V8 reports them. */
 function scriptsOf(file) {
 	fs.chmodSync(file, 0o600);
@@ -78,33 +91,51 @@ function scriptsOf(file) {
 	);
 }
 
+/** Adds what one report of a script executed to what is known of its file. */
+function addExecution(found, { file, length, whole }, functions) {
+	const executed = new Uint8Array(length);
+	if (whole) executed.fill(1);
+	else paint(executed, functions);
+	const entry = found.get(file) || {
+		executed: new Uint8Array(length),
+		whole: false,
+		runs: new Map()
+	};
+	executed.forEach((value, index) => (entry.executed[index] |= value));
+	entry.whole ||= whole;
+	found.set(file, entry);
+	return entry;
+}
+
 /**
  * Reads the coverage of one check.
- * @param {{folder: string, owner: Function, root: string}} options The V8 folder, the owner finder and the sandbox the check ran in.
- * @returns {Record<string, {ranges: number[][]}>} By repository path.
+ * @param {{folder: string, log: string, owner: Function, root: string}} options The V8 folder, the hook's log, the owner finder and the sandbox the check ran in.
+ * @returns {Record<string, {ranges: number[][], disk: boolean, loaded: boolean}>} By repository path: `disk` when the hook did not give every evaluation, `loaded` when it gave any.
  */
-function readNodeCoverage({ folder, owner, root }) {
+function readNodeCoverage({ folder, log, owner, root }) {
 	const found = new Map();
 	if (!fs.existsSync(folder)) return {};
+	const loads = hookedLoads(log);
 	// V8 reports resolved paths, and the temporary folder can be behind a link.
 	const sandbox = fs.realpathSync(root);
 	// A check that tightens its umask leaves reports its owner cannot read.
 	fs.chmodSync(folder, 0o700);
 	for (const name of fs.readdirSync(folder)) {
+		const [, id] = PROCESS_ID.exec(name);
 		for (const { url, functions } of scriptsOf(path.join(folder, name))) {
 			const script = owner(fileURLToPath(url), functions[0].ranges[0].endOffset, sandbox);
 			if (!script) continue;
-			const { file, length, whole } = script;
-			const executed = new Uint8Array(length);
-			if (whole) executed.fill(1);
-			else paint(executed, functions);
-			const entry = found.get(file) || new Uint8Array(length);
-			executed.forEach((value, index) => (entry[index] |= value));
-			found.set(file, entry);
+			const { runs } = addExecution(found, script, functions);
+			const key = `${id}\t${url}`;
+			runs.set(key, (runs.get(key) || 0) + 1);
 		}
 	}
 	return Object.fromEntries(
-		[...found].map(([file, executed]) => [file, { ranges: intervals(executed) }])
+		[...found].map(([file, { executed, whole, runs }]) => {
+			const beyond = [...runs].some(([key, count]) => count > (loads.get(key) || 0));
+			const loaded = [...runs.keys()].some((key) => loads.has(key));
+			return [file, { ranges: intervals(executed), disk: whole || beyond, loaded }];
+		})
 	);
 }
 
