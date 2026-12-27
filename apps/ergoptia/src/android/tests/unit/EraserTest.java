@@ -58,7 +58,22 @@ public class EraserTest extends Bench {
 		eq("il fait ");
 		// One step for Undo, whatever the finger did.
 		k.tool(0);
-		Assert.assertTrue("" + k.f.e, k.f.e.toString().startsWith("il fait très bea"));
+		eq("il fait très beau");
+	}
+
+	/** Back on its key, the finger erases nothing more; a touch Android takes away leaves the text as it is. */
+	@Test
+	public void backOnTheKey() {
+		text("il fait beau");
+		ev(0, x, y);
+		to(2.1f);
+		to(0);
+		ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+		eq("il fait beau");
+		to(1.1f);
+		ev(android.view.MotionEvent.ACTION_CANCEL, x, y);
+		ShadowLooper.idleMainLooper(3, java.util.concurrent.TimeUnit.SECONDS);
+		eq("il fait ");
 	}
 
 	/** Emojis, lines and signs come back as they were. */
