@@ -32,15 +32,17 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
       thousand copies.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
-      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md). - `actions-macos-shortcuts` (branch `mutation/actions-macos-shortcuts-tests`): 100 % on 2026-12-27 before the
-      second reading of its equivalents; that reading dropped 17, each now with a test, and no run followed. Not
-      reread by running them: the 110 of the second half of `text.lua` beyond the 6 it dropped, and those of the
-      mouse and pixel files (fuzzed once). Seen, not fixed, reachable only through re-entrant native calls: wrap held
-      until a pause after two refused cancels; a restore timer firing while Cmd+V is sent; the Finder fallback not
-      re-checking its authorization; a screen frame without x/y/w/h in the spotlight cross. Resume with the lot's
-      `.mutation.json` and `--check-equivalents`. - `web-layout-editor`, lines 3800-4899 of `editor_page.js` (branch `mutation/web-layout-editor-3800-tests`):
-      tests written, measure stopped at 404 of 993 mutants (316 killed, 88 alive before the newest tests). Resume
-      with the measure tool of `origin/mutation/measure-web` and a filter on the mutants' lines.
+      [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - `actions-macos-shortcuts` (branch `mutation/actions-macos-shortcuts-tests`): 100 % on 2026-12-27 before the
+    second reading of its equivalents; that reading dropped 17, each now with a test, and no run followed. Not reread
+    by running them: the 110 of the second half of `text.lua` beyond the 6 it dropped, and those of the mouse and
+    pixel files (fuzzed once). Seen, not fixed, reachable only through re-entrant native calls: wrap held until a
+    pause after two refused cancels; a restore timer firing while Cmd+V is sent; the Finder fallback not re-checking
+    its authorization; a screen frame without x/y/w/h in the spotlight cross. Resume with the lot's `.mutation.json`
+    and `--check-equivalents`.
+  - `web-layout-editor`, lines 3800-4899 of `editor_page.js` (branch `mutation/web-layout-editor-3800-tests`): tests
+    written, measure stopped at 404 of 993 mutants (316 killed, 88 alive before the newest tests). Resume with the
+    measure tool of `origin/mutation/measure-web` and a filter on the mutants' lines.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
