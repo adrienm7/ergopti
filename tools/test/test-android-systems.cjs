@@ -28,6 +28,8 @@ const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
+const { ROLES, TYPED, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -172,7 +174,10 @@ function checkSystems() {
 	const tried = jobs.type.strategy.matrix.api;
 	for (const api of [oldest, newest]) assert.ok(tried.includes(Number(api)), `Android ${api}`);
 	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
-	for (const script of ['type-on-systems.cjs', 'type-from-bundle.cjs', 'type-in-fields.cjs'])
+	for (const script of [
+		...['type-on-systems.cjs', 'type-with-keyboard.cjs'],
+		...['type-from-bundle.cjs', 'type-in-fields.cjs']
+	])
 		assert.ok(commands.includes(script), script);
 }
 
@@ -186,6 +191,53 @@ function checkBundleUpload() {
 	);
 }
 
+/** A key left down by one line would hold in the next, and Android wants each command of uinput whole. */
+function checkStrokes() {
+	for (const { name, strokes } of [...TYPED, ...ROLES]) {
+		const down = new Set();
+		for (const { key, down: pressed } of strokes) {
+			assert.equal(down.has(key), !pressed, `${name}: ${key}`);
+			if (pressed) down.add(key);
+			else down.delete(key);
+		}
+		assert.equal(down.size, 0, `${name}: ${[...down]} stay down`);
+	}
+	const [plugged, , , first] = uinput(TYPED[0].strokes);
+	assert.equal(plugged.command, 'register');
+	const { data } = plugged.configuration.find(({ type }) => type === 101);
+	assert.ok(data.includes(first.events[1]), 'The keyboard has the keys it strikes');
+	assert.deepEqual(first.events.slice(3), [0, 0, 0], 'Each key ends with its report');
+}
+
+/** The layouts given to Android: each key once, its letter for the shortcuts, and none that lost its accents. */
+function checkSystemLayouts() {
+	const { layouts } = library();
+	const map = (id) =>
+		keyCharacterMap(
+			layouts.find((one) => one.id === id),
+			(place) => place
+		);
+	const text = map('ergopti');
+	const codes = [...text.matchAll(/^map key \S+ (\S+)$/gm)].map(([, code]) => code);
+	const keys = [...text.matchAll(/^key (\S+) \{$/gm)].map(([, code]) => code);
+	assert.ok(codes.length > 45, `${codes.length} keys`);
+	assert.equal(
+		new Set(codes).size,
+		codes.length,
+		'Two places with one key code would write the same'
+	);
+	assert.deepEqual(keys, codes);
+	assert.match(text, /^map key KeyO C$/m, 'Ctrl and the key that writes c copies');
+	assert.match(
+		text,
+		/key C \{\n\tlabel: 'C'\n\tbase: 'c'\n\tshift, capslock: 'C'\n\tralt: '\\u00e7'/
+	);
+	assert.match(text, /base: '\\u0302'/, 'The circumflex is the dead key of Android');
+	assert.throws(() => map('ergol'), /ergol cannot write/);
+}
+
+checkStrokes();
+checkSystemLayouts();
 checkCovered();
 checkFloating();
 checkMoved();
