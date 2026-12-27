@@ -19,12 +19,13 @@ local OWNED = { LEDGER, "core.logger.engine.logger", "core.events.timer_schedule
 M.PATHS = { data_sql_path = "/m/data.sql", today_log_path = "/m/today.log" }
 
 --- The cache: its purge rows and its meta table. An exec named by
---- world.refuse_sql answers a busy database.
+--- world.refuse_sql answers world.refuse_code, a busy database by default.
 local function cache(world)
 	local db = {}
 	function db:nrows(sql)
 		local rows = {}
-		if sql:find("COUNT(*)", 1, true) then rows[1] = { mark = world.mark }
+		if sql:find("sqlite_master", 1, true) then rows[1] = { tables = world.no_meta and 0 or 1 }
+		elseif sql:find("COUNT(*)", 1, true) then rows[1] = { mark = world.mark }
 		elseif sql:find("json_extract", 1, true) then rows = world.purges
 		else
 			for key, value in pairs(world.meta) do
@@ -35,7 +36,8 @@ local function cache(world)
 		return function() index = index + 1 return rows[index] end
 	end
 	function db:exec(sql)
-		if world.refuse_sql and sql:find(world.refuse_sql, 1, true) then return 5 end
+		if world.refuse_sql and sql:find(world.refuse_sql, 1, true) then return world.refuse_code or 5 end
+		if sql:find("^SELECT ") then return world.unreadable and 11 or 0 end
 		local value, key = sql:match("^UPDATE meta SET value='(.-)' WHERE key='([^']+)';$")
 		if key then
 			if world.meta[key] then world.meta[key] = value end
@@ -89,7 +91,7 @@ local function install(world)
 	}
 	package.loaded["core.fs.adapters.ledger_scrub"] = { remove = function(path) note("remove " .. path) return true end }
 	package.loaded["metrics.engine.privacy.text_migration"] = { forget_rewrite = function() note("forget rewrite") end }
-	package.loaded["hs.sqlite3"] = { OK = 0 }
+	package.loaded["hs.sqlite3"] = { OK = 0, ERROR = 1, CORRUPT = 11, NOTADB = 26 }
 	package.loaded["metrics.engine.journal.purge_rewrite"] = { new = function(options)
 		world.copy = options
 		return { step = function()

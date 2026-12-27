@@ -81,24 +81,37 @@ local function set_meta(db, key, value)
 		.. Literal.escape(value) .. "');")
 end
 
---- Changes the cache, or raises: a busy or full database must stop the rewrite.
-local function change_meta(db, sql)
+--- Whether a cache that refused a change holds no value a later start could read:
+--- it is no database, a start was stopped before its meta table, or its damage
+--- covers the row itself. A busy, full or read-only database holds it still.
+--- @param code integer What the refused change answered.
+--- @return boolean
+local function holds_nothing(db, code, key)
+	if code == sqlite3.NOTADB then return true end
+	if code == sqlite3.CORRUPT then
+		return db:exec("SELECT value FROM meta WHERE key='" .. Literal.escape(key) .. "';") == sqlite3.CORRUPT
+	end
+	return code == sqlite3.ERROR
+		and stored(db, "SELECT COUNT(*) AS tables FROM sqlite_master WHERE type='table' AND name='meta'", "tables") == 0
+end
+
+--- Changes a meta row the cache may hold, or raises: over a refusal the old
+--- value would outlive the file it speaks of. An absent row is not created.
+local function change_meta(db, key, value)
+	local code = db:exec("UPDATE meta SET value='" .. Literal.escape(value) .. "' WHERE key='" .. Literal.escape(key) .. "';")
 	-- The refusal is not quoted: the caller names it in fixed words
-	if db:exec(sql) ~= sqlite3.OK then error("the cache refused a change", 0) end
+	if code ~= sqlite3.OK and not holds_nothing(db, code, key) then error("the cache refused a change", 0) end
 end
 
 --- A replay resumed at an old byte of a replaced file would skip rows: it starts
 --- again from the first one, which imports nothing twice. Only rows already there
 --- change: without a pending replay none is created.
 local function reset_replay(db)
-	change_meta(db, "UPDATE meta SET value='" .. Literal.escape(Json.encode(LedgerReplay.new_state()))
-		.. "' WHERE key='local_ledger_replay';")
-	change_meta(db, "UPDATE meta SET value='0' WHERE key='last_applied_data_sql_off';")
+	change_meta(db, "local_ledger_replay", Json.encode(LedgerReplay.new_state()))
+	change_meta(db, "last_applied_data_sql_off", "0")
 end
 
-local function forget_resume(db)
-	change_meta(db, "UPDATE meta SET value='' WHERE key='" .. Literal.escape(VaultData.rewrite_meta) .. "';")
-end
+local function forget_resume(db) change_meta(db, VaultData.rewrite_meta, "") end
 
 --- Ends the rewrite in flight and removes its stage.
 --- @param status string "done" or "refused"

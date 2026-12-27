@@ -256,7 +256,9 @@ local function run_off(manager)
 	if plan.stop_at_replace then stop_here() end
 	if copy_world then copy_ports().observe(copy_world) end
 	local db = assert(hs.sqlite3.open(cache .. "/" .. plan.off_id .. "/db.sqlite"))
-	outcome.positions = positions(db)
+	-- A case may leave a cache that no longer answers
+	local read, found = pcall(positions, db)
+	outcome.positions = read and found or nil
 	db:close()
 	finish()
 end
