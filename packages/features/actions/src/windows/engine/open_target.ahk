@@ -193,8 +193,6 @@ _OpenTarget_ValidTail(Tail) {
 ; @returns {Boolean} Whether the text is an IPv6 address without brackets,
 ;   port or zone.
 _OpenTarget_ValidIPv6(Text) {
-	if (Text == "::")
-		return true
 	; The dotted IPv4 tail occupies two IPv6 groups.
 	if InStr(Text, ".") {
 		if !RegExMatch(Text, "^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$", &Mapped)
