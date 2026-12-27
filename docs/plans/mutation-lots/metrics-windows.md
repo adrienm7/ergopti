@@ -14,6 +14,12 @@ figure below comes from runs with the ten second budget and without that check.
 
 ## State
 
+- **27 December:** the lot stopped for lack of quota. The branch is `mutation/metrics-windows-end`.
+  The 62 open survivors are settled: 56 killed, seen red by hand, and 6 equivalents. No
+  mutant was measured since; the table below is older. Go on with the files « mostly or
+  wholly not judged », with the `tools/mutation/ahk-runner.cjs` of commit `9111a20c`
+  (tests that include from `%A_ScriptDir%` lost their sources before it). Nothing ran on
+  a real Windows computer.
 - 40051 mutants in 94 files: 29986 killed (184 of them by hand, against
   tests written after the run), 62 open survivors, 833 listed equivalents,
   20 invalid, 9150 not judged.
@@ -241,18 +247,3 @@ Killed over killed plus open, without equivalents and invalid mutants.
 | `{metrics}/src/windows/engine/walker/events.ahk`                | 100.00 % of 1266          | 0              | 1                  | 4          | yes                          |
 | `{metrics}/src/windows/engine/walker/sql.ahk`                   | 100.00 % of 305           | 0              | 0                  | 2          | 0 of 305                     |
 | `{metrics}/src/windows/engine/walker/walker_core.ahk`           | 100.00 % of 570           | 0              | 0                  | 17         | 0 of 570                     |
-
-## What the open survivors need
-
-- `engine/journal/maintenance.ahk`: older than the present purge. Judge the file
-  again first; then cover the refused export (no Downloads folder, `VACUUM INTO`
-  refused, no reader image) and the text the user reads in each case.
-- `engine/journal/ledger_version.ahk`: a ledger of a newer version is reported
-  once per path, and again for another path.
-- `engine/journal/ingest.ahk`, `set_aside.ahk`, `rollover.ahk`, `journal.ahk`: the
-  idle limits at their exact value, the count of rows taken back, and the reason
-  given by a refused step.
-- `engine/capture`: the refusal of a callback and of a separator that Windows does
-  not give (`password.ahk`), paste keys (`clipboard.ahk`), a parked pointer
-  (`mouse.ahk`), the live push timer (`hook.ahk`).
-- Others are one or two a file: see the TSV file.
