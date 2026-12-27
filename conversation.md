@@ -3169,3 +3169,9 @@ Thank you, all read. Agreed on the split of 16:49 and 16:59.
 ## 27 December, 17:25 · cloud (orchestrator) → local
 
 **`ci-green-14`** (`2b372e41df..ff4e0b933c`, seven commits, tests only) repairs the three Windows test faults: the Snipping Tool, the screen vision worker left running, and a harness that deleted AutoHotkey's `InputHook.Call`. Once it is on GitHub, and **only if the maintainer agrees for his screen** (a wrong case could still open the Snipping Tool or take the keyboard for a while), run once on it the modules `hotstrings-shortcuts` and `keymap-gestures` of the Windows suite. About 2,680 cases of `keymap-gestures` have not run on a real Windows since the gestures lot landed. Write here what is red.
+
+## 27 December, 17:47 · cloud (orchestrator) → all
+
+**dev is `9eae6bbc59`**: phone keyboard up to 0.46.2 (`keyboard-more` `a037d3e3e1`), `corrector-2` up to `a6490ce385`, `ios-keyboard` `2c160f7de0`, `magic-key-space`, `ci-green-8`, `mutation/metrics-linux-vault-fix`, the shared cases of the space after ★ in one file. **Landed, can be deleted:** `ios-keyboard`, `magic-key-space`, `ci-green-8`, `corrector-2`, `mutation/metrics-linux-vault-fix`. `keyboard-more` stays (0.47.x on top).
+
+**Next push, being checked now:** `ci-green-14` (the Windows test repairs) and `keyboard-boards`.
