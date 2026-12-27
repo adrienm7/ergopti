@@ -7,6 +7,11 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.update_check.test_update_offer_download",
+	"tests.unit.updater.ui.update_check.test_update_offer_admission",
+	"tests.unit.updater.ui.update_check.test_update_offer_actions",
+	"tests.unit.updater.ui.update_check.test_update_check_window",
+	"tests.unit.updater.ui.update_check.test_update_check_guards",
 	"tests.unit.updater.ui.update_check.test_update_offer_paused",
 	"tests.unit.updater.engine.archive.test_artifact_install",
 	"tests.unit.updater.engine.archive.test_artifact_feed",
