@@ -288,16 +288,19 @@ OpenHotstringsConfigWindow() {
 ; ============================================================
 ; ============================================================
 
+; The texts of the patterns below repeat possessively: one that can be tried again
+; keeps one level of memory for each character, and a long text raises an error.
+
 ; Extract the locale-appropriate string from a TOML inline table body like:
 ;   fr = "texte", en = "text"
 _HCW_LocaleFromInlineTable(body) {
 	global _I18nLocale
 	lang := (IsSet(_I18nLocale) && _I18nLocale != "") ? StrLower(_I18nLocale) : "en"
 	for try_lang in [lang, "en", "fr"] {
-		if RegExMatch(body, try_lang . '\s*=\s*"((?:[^"\\]|\\.)*)"', &M)
+		if RegExMatch(body, try_lang . '\s*=\s*"((?:[^"\\]++|\\.)*+)"', &M)
 			return UnescapeTomlString(M[1])
 	}
-	if RegExMatch(body, '"((?:[^"\\]|\\.)*)"', &M)
+	if RegExMatch(body, '"((?:[^"\\]++|\\.)*+)"', &M)
 		return UnescapeTomlString(M[1])
 	return Trim(body)
 }
@@ -350,11 +353,11 @@ _HCW_GetSections(Entry, ReadFn := ReadTomlFile) {
 		} else if (Table == "[_meta.sections]") {
 			if RegExMatch(Line, "^([A-Za-z0-9_\-]+)\s*=\s*\{([^}]+)\}\s*$", &DM) {
 				Descs[StrLower(DM[1])] := _HCW_LocaleFromInlineTable(DM[2])
-			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]|\\.)*)"$', &DM) {
+			} else if RegExMatch(Line, '^([A-Za-z0-9_\-]+)\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DM) {
 				Descs[StrLower(DM[1])] := UnescapeTomlString(DM[2])
 			}
 		} else if RegExMatch(Table, "^\[_meta\.sections\.([A-Za-z0-9_\-]+)\]$", &Block)
-				&& RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]|\\.)*)"$', &DM) {
+				&& RegExMatch(Line, '^description\s*=\s*"((?:[^"\\]++|\\.)*+)"$', &DM) {
 			Descs[StrLower(Block[1])] := UnescapeTomlString(DM[1])
 		}
 	}

@@ -348,9 +348,11 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	}
 
 	Q := Chr(34)
+	; Possessive: a repetition that can be tried again keeps one level of memory for
+	; each character, and a long text then raises « PCRE execution error ».
 	EntryPattern :=
-		'i)^' . Q . '([^' . Q . '\\]*(?:\\.[^' . Q . '\\]*)*)' . Q
-		. '\s*=\s*\{\s*output\s*=\s*' . Q . '([^' . Q . '\\]*(?:\\.[^' . Q . '\\]*)*)' . Q
+		'i)^' . Q . '([^' . Q . '\\]*+(?:\\.[^' . Q . '\\]*+)*+)' . Q
+		. '\s*=\s*\{\s*output\s*=\s*' . Q . '([^' . Q . '\\]*+(?:\\.[^' . Q . '\\]*+)*+)' . Q
 		. '\s*,\s*is_word\s*=\s*(true|false)\s*,\s*auto_expand\s*=\s*(true|false)'
 		. '\s*,\s*is_case_sensitive\s*=\s*(true|false)\s*,\s*final_result\s*=\s*(true|false)'
 		. '(?:\s*,\s*is_case_sensitive_strict\s*=\s*(true|false))?'
@@ -420,7 +422,7 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	if RegExMatch(FileContent, "m)^\[_meta\.sections\]\n((?:(?!\[).+\n?)*)", &MS) {
 		DescBlock := MS[1]
 		Pos := 1
-		KPat := "m)^([A-Za-z0-9_]+)\s*=\s*" . Q . "((?:[^" . Q . "\\]|\\.)*)" . Q
+		KPat := "m)^([A-Za-z0-9_]+)\s*=\s*" . Q . "((?:[^" . Q . "\\]++|\\.)*+)" . Q
 		while RegExMatch(DescBlock, KPat, &KM, Pos) {
 			MetaDescriptions[StrLower(KM[1])] := UnescapeTomlString(KM[2])
 			Pos := KM.Pos + KM.Len
