@@ -214,6 +214,7 @@
 			gap: 0.75rem;
 			list-style: disc;
 			margin-block-start: 1rem;
+			max-inline-size: 38rem;
 			padding-inline-start: 1.25rem;
 		}
 

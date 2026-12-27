@@ -28,7 +28,7 @@
 			display: grid;
 			gap: 0.75rem;
 			margin: var(--gap-large) auto;
-			max-inline-size: 42rem;
+			max-inline-size: 38rem;
 			text-align: center;
 		}
 
