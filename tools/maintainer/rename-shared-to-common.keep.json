@@ -70,11 +70,6 @@
 			"reason": "Compiles the installed tree."
 		},
 		{
-			"file": "{ergoptia.linux}/install/ergopti-hotstrings",
-			"mode": "package-tree",
-			"reason": "Wrapper of an installed package."
-		},
-		{
 			"file": "{ergoptia.linux}/uninstall.sh",
 			"mode": "package-tree",
 			"reason": "Removes the installed tree."
@@ -83,6 +78,21 @@
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"mode": "package-tree",
 			"reason": "Bytecode manifest paths of the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/common_folder.lua",
+			"line": "M\\.PACKAGE = |linux, _shared, bin",
+			"reason": "The package name of the shared tree, which the 1.x updaters require."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/common_folder.sh",
+			"line": "ERGOPTI_COMMON_PACKAGE=|linux, _shared, bin",
+			"reason": "The package name of the shared tree, for the shell scripts."
+		},
+		{
+			"file": "{ergoptia.linux}/install/start_at_login.sh",
+			"line": "linux/\\*\\|_shared/\\*\\|bin/ergopti-hotstrings",
+			"reason": "Receipt rows name the files of an installed package, whose tree keeps _shared."
 		}
 	]
 }

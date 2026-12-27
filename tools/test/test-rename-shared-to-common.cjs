@@ -102,6 +102,46 @@ assert.ok(
 );
 assert.ok(!result.rewrites.some((r) => r.text.includes(OLD_ROOT)), 'a checkout path is left');
 
+// The Linux driver names the shared tree in two files, one per language: both
+// give the repository's folder name for a checkout and _shared for a package.
+const checkoutName = path.posix.basename(OLD_ROOT);
+const lua = fs.readFileSync(
+	repoPaths.abs('ergoptia.linux', 'core/fs/engine/common_folder.lua'),
+	'utf8'
+);
+const shell = fs.readFileSync(
+	repoPaths.abs('ergoptia.linux', 'core/fs/engine/common_folder.sh'),
+	'utf8'
+);
+assert.equal(
+	/^M\.CHECKOUT = "([^"]+)"$/m.exec(lua)?.[1],
+	checkoutName,
+	'common_folder.lua CHECKOUT'
+);
+assert.equal(
+	/^ERGOPTI_COMMON_CHECKOUT='([^']+)'$/m.exec(shell)?.[1],
+	checkoutName,
+	'common_folder.sh CHECKOUT'
+);
+assert.equal(/^M\.PACKAGE = "([^"]+)"$/m.exec(lua)?.[1], '_shared', 'common_folder.lua PACKAGE');
+assert.equal(
+	/^ERGOPTI_COMMON_PACKAGE='([^']+)'$/m.exec(shell)?.[1],
+	'_shared',
+	'common_folder.sh PACKAGE'
+);
+const renamed = result.rewrites.filter((r) => /common_folder\.(lua|sh)$/.test(r.file));
+assert.equal(renamed.length, 2, 'the rename rewrites both common_folder files');
+for (const r of renamed) {
+	assert.ok(
+		/(CHECKOUT = "common"|CHECKOUT='common')/.test(r.text),
+		`${r.file}: the checkout name is renamed`
+	);
+	assert.ok(
+		/(PACKAGE = "_shared"|PACKAGE='_shared')/.test(r.text),
+		`${r.file}: the package name stays`
+	);
+}
+
 // The files about the rename stay where the rename looks for them.
 const keepData = JSON.parse(
 	fs.readFileSync(repoPaths.abs('tools.maintainer', 'rename-shared-to-common.keep.json'), 'utf8')
