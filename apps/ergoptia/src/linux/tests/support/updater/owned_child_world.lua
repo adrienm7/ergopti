@@ -83,11 +83,11 @@ local MODULES = { "luv", "core.process.adapters.program_runner", "updater.engine
 	"updater.engine.installer" }
 
 --- Starts an owned install. options: { current, no_timers, unsupported,
---- new_timer, timer_start, start, dies_at_once }
+--- new_timer, timer_start, start, dies_at_once, hooks }
 --- @return table h
 function M.start(options)
 	options = options or {}
-	local h = { world = World.new(), children = {}, timers = {}, fed = {}, finished = {}, answers = {}, asked = 0,
+	local h = { world = World.new({ hooks = options.hooks }), children = {}, timers = {}, fed = {}, finished = {}, answers = {}, asked = 0,
 		current = options.current or function() return true end }
 	local held = {}
 	for _, name in ipairs(MODULES) do held[name] = package.loaded[name]; package.loaded[name] = nil end

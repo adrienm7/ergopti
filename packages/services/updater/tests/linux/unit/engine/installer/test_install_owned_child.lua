@@ -43,6 +43,7 @@ helpers.describe("owned install children", function()
 		Owned.exit(h, 0)
 		ended(h, true)
 		helpers.assert_eq(h.finished, { "consume" })
+		h.timers[2].tick()
 		for index, timer in ipairs(h.timers) do
 			helpers.assert_eq({ timer.delay, timer.interval, timer.stops, timer.closes }, { 50, 50, 1, 1 }, index)
 		end
@@ -68,6 +69,7 @@ helpers.describe("owned install children", function()
 		local h = Owned.exit(Owned.start({ current = function() return not expired end }), 0)
 		local smoke = Owned.child(h)
 		expired = true
+		helpers.assert_eq(smoke.admitted(), false, "refused before the timer even looked")
 		h.timers[2].tick()
 		helpers.assert_eq(smoke.terminated, { true })
 		helpers.assert_eq(smoke.admitted(), false)
@@ -122,6 +124,13 @@ helpers.describe("owned install child that cannot run", function()
 		helpers.assert_eq(Owned.child(h).terminated, { true })
 		local slow = Owned.start({ timer_start = function() error("loop closed") end })
 		helpers.assert_eq({ #slow.answers, Owned.child(slow).terminated }, { 0, { true } })
+	end)
+
+	helpers.it("(install-owned-arm) never counts a child it could not watch as a success", function()
+		local h = Owned.start({ dies_at_once = true, timer_start = function() error("loop closed") end,
+			start = function(child) child.exit(0); return true end })
+		ended(h, false, UNRECORDED)
+		helpers.assert_eq(#h.children, 1)
 	end)
 
 	helpers.it("(install-owned-spawn) ends a spawn that left no process", function()

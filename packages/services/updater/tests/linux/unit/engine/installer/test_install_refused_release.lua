@@ -38,7 +38,10 @@ local function refused(shape)
 				if shape.at_start then shape.at_start(h, done) end
 				return operation
 			end,
-		} }, function(ok, detail) h.answers[#h.answers + 1] = { ok, detail } end)
+		} }, function(ok, detail)
+			h.answers[#h.answers + 1] = { ok, detail }
+			if shape.on_answer then shape.on_answer() end
+		end)
 	return h
 end
 
@@ -76,6 +79,30 @@ helpers.describe("refused install release", function()
 			done({ ok = true })
 		end })
 		answered(h)
+	end)
+
+	helpers.it("(install-release-building) never answers while the release is still being watched", function()
+		local inside, asked
+		local h = refused({ at_start = function(world, done)
+			world.settled = true
+			done({ ok = true })
+		end, methods = { on_settled = function(_, listener)
+			listener()
+			inside = true
+			return true
+		end }, on_answer = function() asked = inside end })
+		helpers.assert_eq({ #h.answers, asked }, { 1, true })
+	end)
+
+	helpers.it("(install-release-done) asks the release nothing once it answered", function()
+		local h = refused()
+		h.settled = true
+		h.done({ ok = true })
+		local questions = 0
+		h.probe = function() questions = questions + 1 end
+		h.signal()
+		h.operation:request_cancel()
+		helpers.assert_eq({ questions, #h.answers }, { 0, 1 })
 	end)
 
 	helpers.it("(install-release-listeners) tells a listener only once it is over", function()
