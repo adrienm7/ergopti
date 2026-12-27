@@ -2512,6 +2512,62 @@
 			"before": "tu en",
 			"next": "as",
 			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "los niño",
+			"next": "juegan",
+			"answer": ["edit", "niños"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "mis amigo",
+			"next": "son",
+			"answer": ["edit", "amigos"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wir habe",
+			"next": "keine",
+			"answer": ["edit", "haben"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich haben",
+			"next": "keine",
+			"answer": ["edit", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich hab",
+			"next": "keine",
+			"answer": []
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "os menino",
+			"next": "estão",
+			"answer": ["edit", "meninos"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "eles come",
+			"next": "muito",
+			"answer": ["edit", "comem"]
 		}
 	],
 	"join": [
