@@ -270,10 +270,11 @@ public class WindowsTest extends Options {
 		write("moi@exemple.fr ");
 		k.onFinishInputView(true);
 		press(Reglages.SUGGESTIONS, "Mots appris");
-		ListAdapter l = dialog().getListView().getAdapter();
-		Assert.assertEquals(2, l.getCount());
-		String first = "" + l.getItem(0);
-		dialog().getListView().performItemClick(null, 0, 0);
+		View all = a.getWindow().getDecorView();
+		// The two offered, and « zorblax » that began the text, seen once and not offered yet.
+		Assert.assertNotNull("the line leads to their page", says(all, "3 mots"));
+		String first = new Learned(k).known().get(0);
+		named(all, "Oublier « " + first + " »").performClick();
 		settle(a);
 		List<String> left = new Learned(k).known();
 		Assert.assertEquals(1, left.size());
@@ -283,7 +284,7 @@ public class WindowsTest extends Options {
 		press(Reglages.SUGGESTIONS, "Tout oublier");
 		Assert.assertEquals("[]", new Learned(k).known().toString());
 		press(Reglages.SUGGESTIONS, "Mots appris");
-		Assert.assertEquals("Aucun mot appris pour l’instant", ShadowToast.getTextOfLatestToast());
+		Assert.assertNotNull(says(all, "Aucun mot appris pour l’instant."));
 	}
 
 	/** Waits for every dictionary being read. */
@@ -465,14 +466,15 @@ public class WindowsTest extends Options {
 		m.setAccessible(true);
 		((Learned) m.invoke(k)).ban("Zorblax");
 		k.onFinishInputView(true);
-		press(Reglages.SUGGESTIONS, "Mots oubliés");
-		Assert.assertEquals("zorblax", dialog().getListView().getAdapter().getItem(0));
-		dialog().getListView().performItemClick(null, 0, 0);
+		View all = a.getWindow().getDecorView();
+		a.show(Reglages.WORDS);
+		Assert.assertNotNull(says(all, "Jamais proposés"));
+		press(Reglages.WORDS, "zorblax");
 		settle(a);
 		Assert.assertTrue(new Learned(k).banned().isEmpty());
-		a.show(Reglages.SUGGESTIONS);
+		a.show(Reglages.WORDS);
 		settle(a);
-		for (View w : body()) Assert.assertFalse(words(w).startsWith("Mots oubliés"));
+		Assert.assertNull(says(all, "Jamais proposés"));
 	}
 
 	/** The key of a site is written in a window that also leads to the site, and stays until it is erased. */
