@@ -2,7 +2,7 @@
 
 Linux shortcuts and the shared shortcut rules. Branch `mutation/shortcuts-lua`. Tests: linux; common files in both Lua lanes. Rules: [README.md](README.md).
 
-## State on 27 December, 01:10 UTC
+## State on 27 December, 02:46 UTC
 
 Branch `mutation/shortcuts-lua-tests` (the branch name below is the older one).
 
@@ -24,8 +24,8 @@ Scores by hand-run mutant loops (own tests of each owner only, not
 | the files directly in `common/engine/`                | equivalents only                              |
 | the other `linux/` files                              | checked on the one-in-eight sample only       |
 
-- **Official figures** (full runs of `tools/mutation/run.cjs` at `072d0b5b`, the
-  measurement still running for the files not listed):
+- **Official figures** (full runs of `tools/mutation/run.cjs`, taken before the
+  last tests and equivalents; measure again to close a file):
 
 | File                                       | Mutants | Score    | Survived |
 | ------------------------------------------ | ------: | -------- | -------: |
@@ -57,16 +57,30 @@ Scores by hand-run mutant loops (own tests of each owner only, not
 | `common/keep_awake/text_target.lua`        |     314 | 99.04 %  |        3 |
 | `common/sequences/session.lua`             |     198 | 91.92 %  |       16 |
 | `linux/sequences.lua`                      |     209 | 96.17 %  |        8 |
+| `common/keep_awake/library_host.lua`       |     338 | 99.41 %  |        2 |
+| `linux/accented_shortcuts.lua`             |     272 | 99.26 %  |        2 |
+| `linux/keep_awake.lua`                     |     343 | 82.22 %  |       61 |
+| `common/physical_slots.lua`                |     479 | 99.37 %  |        3 |
+| `common/sequences/editor.lua`              |     377 | 97.07 %  |       11 |
+| `common/keep_awake/presets.lua`            |     422 | 100.00 % |        0 |
+| `common/sequences/engine.lua`              |     380 | 96.05 %  |       15 |
+| `linux/scope.lua`                          |     864 | 81.37 %  |      161 |
 
-- **Equivalents** are not yet in the configuration: measure first, then add them
-  with their reason.
+- **Since those runs:** every survivor of the files above at 96 % or more, and of
+  `timed_pause_owner`, `keep_awake`, `personal_shortcuts`, `sequences/session`
+  and `slot_roles`, has a test or an entry in the `equivalents` of
+  `tools/mutation/modules/shortcuts-lua.mutation.json` (checked by hand runs).
+  `linux/scope.lua` (161 survivors) is under way. Not reported yet:
+  `auto_click_matcher`, `tap_keys`, `script_chords`, `keyboard_shortcuts`,
+  `manager`.
 - **Fixed here, each with a test seen red:** a lone modifier tap ignored after a
   pause (`55741b5c`, Linux); keep-awake left off after a second pause during the
   cleanup of the first (`5864ad59`, Linux); a sequence scoped to one application
   never firing when a longer one of another application shares its prefix
   (`4cdb8512`, both Lua drivers); a keep-awake image target that no scale can
   search now says so (`4adad769`, both); the keep-awake child run with `sh` and
-  `cat` looked up in `PATH` (`db498722`, Linux).
+  `cat` looked up in `PATH` (`db498722`, Linux); a submenu restore or clear
+  refused over an older parameter row (`76ad84bb`, Linux).
 - **For other lots, by reading:** the modifier tap on macOS
   (`engine/sequences.lua`) and Windows (`sequences/runtime.ahk`); the scoped
   sequence in Windows `sequences/engine.ahk` and in the page script
