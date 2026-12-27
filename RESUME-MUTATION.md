@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 06:41 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 06:42 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -56,7 +56,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Finished, to bring to dev in the second batch** (all 100 %): `gestures-macos` `301c4f67b6`, `tools-build-node` `aa89fb714e` (4,962 mutants), `keyboard-macos-adapters` `07dc8f0e27` (9,645 mutants, 19 bugs; dev not merged in it, only the two generated site files conflict; bring it before the two other macOS keyboard lots).
 - Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
 - The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
-- `keyboard-macos-engine`: `886384550e` on GitHub (hook passed; `test_duration_transaction.ahk` red, red on its base `ff096b65e4` too, but not seen red in the whole suite on the newer dev `0e16aa8071`; 244 Windows files not run). `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
 - `shortcuts-lua`: `8b6e9ef613` on GitHub, six more commits in the hook since about 05:11; its container restarted three times.
 - Trap: a `git worktree` has a `.git` file with an absolute Linux path that Wine cannot read (`test_entry_boot` red). Verify and push from a real clone.
 - Tool defects given to `tools-maintainer-mutation`: Node modules imported with a query; `included()` of `ahk-runner.cjs`; text of an AHK continuation section woven as code (`radio_actions.ahk:41`); constant tables without coverage under LuaJIT.
@@ -67,14 +66,12 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **`keyboard-linux` finished: `2b1fae29df`, 100 %** (7,928 mutants, 7,644 killed, 281 equivalents, 3 invalid, `--check-equivalents`, exit 0), whole hook green. To dev after `actions-workflows-lua`; then its container adapts the workflow editor contract. Shipped files outside its page to read: `editor_host.lua`, `user_workflows/script.js`, the macOS menu `user_workflows.lua`, `tap_hold/engine/engine.lua`. Workflow editor fix never tried on a real Mac. Its container now runs slices 2 and 3 of `init.lua` and `tap-hold`.
 - **Lua measures about 40 times faster**: `nearest-killers.cjs` at the root of the branch `coordination`, loaded with `node -r <absolute path>/nearest-killers.cjs tools/mutation/run.cjs …`. Real fix in `lua-lane.cjs` given to `tools-maintainer-mutation`.
 - `tools-dev-bench`: `8025af4b97` (Node 100 % of 3,514; Python 98 to 100 %, survivors explained but not recorded; Lua benches not measured): its container finishes it, then takes `menu-windows`. **Privacy point to settle: `npm run sync:ahk` can copy the private AHK file whole into the public tree.**
-- `keyboard-macos-engine`: its eleven small files are finished, 100 % (1,621 mutants).
 - **Second batch assembled in `wt2`** (branch `batch-2`, local): gestures-macos, tools-build-node, keyboard-macos-adapters, hotstrings-windows (`9f034aac83`), web-dialogs (`3023d22361`); its check-scans record is being written, then verify from the main clone. Third: actions-workflows-lua, keyboard-linux, actions-macos-engine (100 %, `07dedb00f2` not on GitHub yet).
 - `shortcuts-macos`: 48 of 128 and 81 of 148 equivalents fell; two groups left, then the complete measure.
 - `actions-macos-shortcuts`: `dd1924f09e` being pushed (five more bugs), official measure running, 583 equivalents.
 - `shortcuts-windows`: `71ddcd31` on GitHub (survivors of the picker and the matcher handled); final measure of the 22 files running, then its equivalents.
 - `test_ollama_managed_origin.ahk` is unstable under load (two cases red in the whole suite, green alone).
 - **`actions-macos-engine` finished: `07dedb00f2`, 100 %** (9,166 mutants, 275 equivalents read twice, 13 bugs). Shipped code read and accepted; third batch. Its container corrects three leftovers on `mutation/actions-macos-engine-after`, then `ai-linux`.
-- `keyboard-macos-engine`: slice 8 of `init.lua` 99.70 % in 20 minutes; the faster order was checked, 20 verdicts of 20 the same. A last pass of the eight slices follows its final corrections.
 - `core-windows-b`: `47146ce614` on GitHub; two faults of `logger.ahk` fixed (a rollback could empty the log of the day). The terminal output consumers are built by nothing: for Adrien.
 - `tools-diagnostics-rest`: Node files 100 % (5,225 mutants), pushed `9b31f1b787`; two Lua files left.
 - Suspicions given out: Windows key pairs (`combinations.ahk:1768`, `:1494`), Windows workflow editor binding, macOS AI pairs with the AI off, `owner.lua` nested start.
@@ -103,11 +100,11 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Purge: Windows `78b0624949` on GitHub, about 9,000 mutants never judged; macOS `01c50b2870` pushing since 05:44, 28 of 67 files judged; `848f3ed07c` and `3dea28f3c9` read and good, `3ea334d366` incomplete (refuses a valid purge when the cache has no `meta` table), being completed. Windows and Linux do not have these three faults (read only).
 - `gestures-linux`: `5200f6e3a0` on GitHub, all 21 files scored; manager.lua 95.0 %, 182 survivors in hand; then equivalents and the final SHA.
 - Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
-- `keyboard-macos-engine`: init.lua slices 8, 7, 6, 5, 4 settled, 3 running, then 2 and 1 (about 07:15); page and equivalents being pushed since 06:29; last judgment at 07:15 with or without the AI lines of `keyboard-macos-runtime`.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 - `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
 - `tools-dev-bench`: Node verdicts hold (300 of 3,514 judged again on a fresh install, 0 survived). `sync:ahk` correction in its push checks.
 - `actions-workflows-lua`: final push running (`887e3c001c`), SHA to come, third batch.
+- `keyboard-macos-engine`: `aba2373e52` on GitHub; `init.lua` final, last judgment running since 06:35 (about 2 h 30). Four of seven new equivalents were false, now killed; 89 older ones with the same argument are being tried again.
 
 ## Branches
 
