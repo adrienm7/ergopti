@@ -1,4 +1,171 @@
 file	line	state	operator	original	replacement
+{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	22	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	50	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	56	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	79	open	assignment	Settled := false	
+{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	79	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/hotstring_editor_shortcut.ahk	74	open	comparison	-=	+=
+{ergoptia.windows}/hotstrings/ui/hotstring_editor_shortcut.ahk	100	open	string	"selection"	""
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	23	open	string	"••••••"	""
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	25	open	string	"Ctrl+"	""
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	116	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	117	open	assignment	Closed := false	
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	117	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	118	open	assignment	Busy := false	
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	118	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	119	open	assignment	Catalogue := 0	
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	119	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	120	open	assignment	First := true	
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	120	open	boolean	true	false
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	155	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	156	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	169	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	174	open	string	"insert"	""
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	175	open	string	"copy"	""
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	176	open	string	"share"	""
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	180	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	293	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	39	open	string	"llm_prediction"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	83	open	boolean	true	false
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	139	open	condition	DirExist(HsDir)	(true)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	141	open	string	"*.toml"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	172	open	condition	DirExist(ExtRoot)	(true)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	174	open	string	"*"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	174	open	string	"D"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	198	open	condition	!DirExist(HsExtDir)	(false)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	202	open	string	"*.toml"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	332	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	333	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	335	open	string	"`n`r"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	393	open	assignment	Pos := Tok.Pos + Tok.Len	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	393	open	arithmetic	+	-
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	445	open	string	"Priority"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	445	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	446	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	451	open	condition	(Sec.Color != "")	(true)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	451	open	condition	(Sec.Color != "")	(false)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	451	open	comparison	!=	=
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	451	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	condition	(Sec.HasOwnProp("Priority") and Sec.Priority != "")	(true)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	condition	(Sec.HasOwnProp("Priority") and Sec.Priority != "")	(false)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	string	"Priority"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	logic	and	or
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	comparison	!=	=
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	458	open	return	Default	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	string	"delay"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	boolean	true	false
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	string	"priority"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	boolean	true	false
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	256	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	319	open	assignment	Field := StrLower(Field)	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	320	open	assignment	Sec   := StrLower(Sec)	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	326	open	assignment	FieldDone := false	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	326	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	335	open	assignment	FieldDone := true	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	335	open	boolean	true	false
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	340	open	assignment	FieldDone := false	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	49	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	62	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	63	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	67	open	string	"ergopti.hotstringsconfig"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	68	open	number	1	2
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	71	open	number	740	741
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	72	open	number	660	661
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	75	open	string	"gray"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	141	open	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	143	open	condition	_HCWWeb_OpeningCurrent(SessionEpoch)	(true)
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	246	open	statement	LoggerError("HotstringsConfigWindow", "Retired browser cleanup failed: {1}.", Err.Message)	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	364	open	string	"set_delay"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	369	open	string	"clear_delay"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	371	open	string	"set_color"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	374	open	string	"clear_color"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	376	open	string	"set_priority"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	379	open	string	"clear_priority"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	381	open	string	"set_tooltip"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	388	open	string	"clear_tooltip"	""
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	680	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	680	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	702	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	702	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	725	open	assignment	_HCWWeb_MsgSub := unset	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	726	open	assignment	_HCWWeb_NavSub := unset	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	727	open	assignment	_HCWWeb_Controller := unset	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	733	open	assignment	RetiredMsgSub := unset	
+{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	734	open	assignment	RetiredNavSub := unset	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	22	open	sign	-	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	22	open	number	1	2
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	23	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	270	open	string	"menu.hotstrings.tooltip_default"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	304	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	319	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	349	open	condition	InheritedCritical	(true)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	350	open	statement	Critical("Off")	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	350	open	string	"Off"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	372	open	condition	InheritedCritical	(true)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	373	open	statement	Critical("Off")	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	373	open	string	"Off"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	395	open	condition	InheritedCritical	(true)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	398	open	statement	Critical("Off")	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	398	open	string	"Off"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	554	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	562	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	562	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	603	open	condition	InheritedCritical	(true)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	604	open	statement	Critical("Off")	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	604	open	string	"Off"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	649	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	657	open	condition	IsObject(_HS_DelimAddGui)	(false)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	682	open	assignment	_HS_DelimAddGui := G	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	848	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	849	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	850	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	895	open	string	"\*"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	895	open	string	"DF"	""
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1063	open	condition	!(DefaultFrame is Array)	(false)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1116	open	condition	!(PersonalRows is Array)	(false)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1170	open	statement	OwnedMenus.Push(FileRow["submenu"])	
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1302	open	string	""	"mutated"
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1466	open	condition	LocalOwner && !HandedOff	(false)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1568	open	condition	!(TFRows is Array)	(false)
+{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1697	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/menu/switches.ahk	82	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	40	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	53	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	54	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	56	open	number	0	1
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	59	open	string	"ergopti.personalinfo"	""
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	60	open	number	1	2
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	292	open	condition	InheritedCritical	(true)
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	295	open	statement	Critical("Off")	
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	295	open	string	"Off"	""
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	420	open	assignment	Window := IsSet(ExpectedGui) ? ExpectedGui : _PiEdWeb_Gui	
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	439	open	condition	IsSet(ExpectedGui) && _PiEdWeb_Gui != ExpectedGui	(true)
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	464	open	condition	SavedSource is Map	(true)
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	538	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	573	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	573	open	boolean	false	true
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	580	open	condition	Host.destroy	(false)
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	582	open	assignment	Destroyed := true	
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	582	open	boolean	true	false
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	condition	Settled && Host.destroy && !Destroyed	(true)
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	comparison	&&	||
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	comparison	&&	||
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	negation	!	
+{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	606	open	condition	Recheck	(true)
+{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk	35	open	string	"0"	""
+{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk	75	open	string	"UTF-8"	""
+{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk	82	open	string	""	"mutated"
+{hotstrings}/src/windows/adapters/registry_notify.ahk	23	open	number	0x0010	17
+{hotstrings}/src/windows/adapters/template_desktop.ahk	54	open	number	85	86
+{hotstrings}/src/windows/adapters/template_desktop.ahk	156	open	statement	ComCall(7, Info, "UInt*", &State)	
+{hotstrings}/src/windows/adapters/template_desktop.ahk	159	open	condition	(State != 0)	(false)
+{hotstrings}/src/windows/adapters/template_desktop.ahk	159	open	comparison	!=	=
+{hotstrings}/src/windows/adapters/template_desktop.ahk	161	open	condition	(A_TickCount >= DeadlineTick)	(false)
+{hotstrings}/src/windows/adapters/template_desktop.ahk	163	open	statement	Sleep(PollMs)	
+{hotstrings}/src/windows/adapters/template_desktop.ahk	186	open	string	"Windows.ApplicationModel.DataTransfer.Clipboard"	""
+{hotstrings}/src/windows/adapters/template_desktop.ahk	215	open	condition	(Index >= Count)	(false)
+{hotstrings}/src/windows/adapters/template_desktop.ahk	218	open	number	6	7
 {hotstrings}/src/windows/data/catalogue/scope_overrides.ahk	72	open	condition	!(Group is String) || !(Section is String) || Section == ""	(false)
 {hotstrings}/src/windows/data/catalogue/scope_overrides.ahk	72	open	comparison	||	&&
 {hotstrings}/src/windows/data/catalogue/scope_overrides.ahk	72	open	comparison	||	&&
@@ -6,7 +173,10 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/data/catalogue/user_code.ahk	16	open	boolean	false	true
 {hotstrings}/src/windows/data/catalogue/user_code.ahk	197	open	comparison	||	&&
 {hotstrings}/src/windows/data/catalogue/user_code.ahk	245	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/app_scope.ahk	49	survived	condition	IsSet(HSE_AdvanceRuntimeDecisionGeneration)	(true)
+{hotstrings}/src/windows/engine/catalogue/app_scope.ahk	24	open	boolean	false	true
+{hotstrings}/src/windows/engine/catalogue/autocorrection.ahk	31	open	boolean	false	true
+{hotstrings}/src/windows/engine/catalogue/autocorrection.ahk	215	open	string	"french_autocorrection.elision"	""
+{hotstrings}/src/windows/engine/catalogue/autocorrection.ahk	216	open	string	"abcdefghijklmnopqrstuvwxyz"	""
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	50	open	string	"★"	""
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	54	open	string	"# source-order-v2`n"	""
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	70	open	boolean	false	true
@@ -16,6 +186,7 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	158	open	string	"`r"	""
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	159	open	string	" `t"	""
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	159	open	string	" `t"	""
+{hotstrings}/src/windows/engine/catalogue/cache.ahk	160	open	condition	(Line == "" or SubStr(Line, 1, 1) == "#")	(true)
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	160	open	condition	(Line == "" or SubStr(Line, 1, 1) == "#")	(false)
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	160	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	160	open	logic	or	and
@@ -80,74 +251,75 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	838	open	boolean	false	true
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	883	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/cache.ahk	891	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	58	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	201	survived	condition	!_HotstringsRecordIsLegacy(Record)	(false)
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	218	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	218	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	220	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	221	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	228	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	265	survived	statement	HotstringsOverridesApplyBase(Candidate)	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	273	survived	statement	HotstringsOverridesApplyBase(Candidate)	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	278	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	278	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	278	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	285	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	285	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	344	survived	condition	!IsSet(Features)	(false)
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	345	survived	return	Default	""
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	survived	negation	!	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	survived	logic	or	and
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	survived	negation	!	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	349	survived	return	Default	""
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	350	survived	assignment	Node := Node[Key]	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	survived	condition	!(Node is Map) or !Node.Has(ConfigLeaf.TIME_ACTIVATION_SECONDS)	(true)
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	survived	negation	!	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	353	survived	return	Default	""
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	354	survived	assignment	Value := Node[ConfigLeaf.TIME_ACTIVATION_SECONDS]	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	condition	(Value is Integer or Value is Float) and Value >= 0	(true)
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	condition	(Value is Integer or Value is Float) and Value >= 0	(false)
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	logic	or	and
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	logic	and	or
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	comparison	>=	>
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	comparison	>=	<
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	356	survived	return	Value	""
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	357	survived	statement	LoggerWarn("HotstringsConfig", "{1}.{2} is not a non-negative number of seconds; the section waits its manifest default.", Entry["path"], ConfigLeaf.TIME_ACTIVATION_SECONDS)	
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	360	survived	return	Default	""
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	364	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	372	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	372	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	375	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	377	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	380	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	382	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	423	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	423	survived	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	54	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	90	open	condition	Checked["ok"]	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	92	open	assignment	Shown := IsObject(Stored) ? Type(Stored) : String(Stored)	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	93	open	condition	!Reported.Has(Shown)	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	93	open	condition	!Reported.Has(Shown)	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	93	open	negation	!	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	94	open	assignment	Reported[Shown] := Shown	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	95	open	statement	LoggerWarn("HotstringsConfig",\n\t\t\t\t\t\t"[hotstrings] expansion_delay = '{1}' is refused ({2}, {3} to {4} s): the default {5} s applies.",\n\t\t\t\t\t\tShown, Checked["reason"], Checked["min"], Checked["max"], GLOBAL_DEFAULT_DELAY)	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	99	open	return	GLOBAL_DEFAULT_DELAY	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	341	open	condition	(Default == "")	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	341	open	condition	(Default == "")	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	341	open	comparison	==	!==
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	341	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	342	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	343	open	assignment	Entry := _HotstringsScopeSectionFeature(Rows, CategoryName, SectionName)	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	344	open	condition	!IsSet(Features)	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	344	open	condition	!IsSet(Features)	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	344	open	negation	!	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	345	open	return	Default	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	346	open	assignment	Node := Features	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	347	open	string	"path"	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	347	open	string	"."	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	open	condition	!(Node is Map) or !Node.Has(Key)	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	open	condition	!(Node is Map) or !Node.Has(Key)	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	open	negation	!	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	open	logic	or	and
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	348	open	negation	!	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	349	open	return	Default	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	350	open	assignment	Node := Node[Key]	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	open	condition	!(Node is Map) or !Node.Has(ConfigLeaf.TIME_ACTIVATION_SECONDS)	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	open	condition	!(Node is Map) or !Node.Has(ConfigLeaf.TIME_ACTIVATION_SECONDS)	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	open	negation	!	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	open	logic	or	and
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	352	open	negation	!	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	353	open	return	Default	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	354	open	assignment	Value := Node[ConfigLeaf.TIME_ACTIVATION_SECONDS]	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	condition	(Value is Integer or Value is Float) and Value >= 0	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	condition	(Value is Integer or Value is Float) and Value >= 0	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	logic	or	and
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	logic	and	or
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	comparison	>=	>
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	comparison	>=	<
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	355	open	number	0	1
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	356	open	return	Value	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	357	open	statement	LoggerWarn("HotstringsConfig",\n\t\t\t\t"{1}.{2} is not a non-negative number of seconds; the section waits its manifest default.",\n\t\t\t\tEntry["path"], ConfigLeaf.TIME_ACTIVATION_SECONDS)	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	360	open	return	Default	""
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	364	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	441	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	444	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	444	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	446	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	447	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	447	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	449	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	451	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	452	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	454	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	499	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	501	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	504	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	513	survived	string	"PendingOffset"	""
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	513	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	514	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	515	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	518	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	556	survived	condition	!(BoundPath is String) || BoundPath == ""	(false)
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	556	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	556	survived	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	533	open	condition	!(OwnerToken is Object)	(false)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	535	open	boolean	false	true
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	618	open	condition	InheritedCritical	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	621	open	statement	Critical("Off")	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	621	open	string	"Off"	""
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	714	open	number	0	1
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	724	open	number	0	1
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	734	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	737	open	condition	InheritedCritical	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	740	open	statement	Critical("Off")	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	740	open	string	"Off"	""
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	815	open	number	0	1
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	830	open	condition	InheritedCritical	(true)
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	833	open	statement	Critical("Off")	
+{hotstrings}/src/windows/engine/catalogue/catalogue.ahk	833	open	string	"Off"	""
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	887	open	assignment	Authorized := false	
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	887	open	boolean	false	true
 {hotstrings}/src/windows/engine/catalogue/catalogue.ahk	888	open	assignment	Published := false	
@@ -157,24 +329,7 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/catalogue/category_glyph.ahk	24	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/category_glyph.ahk	25	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/category_glyph.ahk	26	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/category_glyph.ahk	83	open	assignment	Declared := Meta.%Prop% if IsValid.Call(Declared)	
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	12	survived	string	"hotstring overrides"	""
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	17	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	17	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	26	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	26	survived	string	"ahk"	""
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	26	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	27	survived	statement	_ConfigMigrateRecordValidateSources(Scan, Before, Registry, "ahk", 1)	
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	27	survived	string	"ahk"	""
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	27	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	36	survived	string	"migrated hotstring overrides"	""
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	61	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	62	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	62	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	108	survived	string	"common-autocorrection-overrides"	""
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	116	survived	statement	_ConfigMigrateParse(Source, "hotstring overrides")	
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	116	survived	string	"hotstring overrides"	""
-{hotstrings}/src/windows/engine/catalogue/common_autocorrection_migration.ahk	129	survived	string	"common override policy"	""
+{hotstrings}/src/windows/engine/catalogue/category_glyph.ahk	83	open	assignment	Declared := Meta.%Prop%\n\t\tif IsValid.Call(Declared)	
 {hotstrings}/src/windows/engine/catalogue/config.ahk	21	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/config.ahk	22	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/config.ahk	34	open	string	""	"mutated"
@@ -184,89 +339,30 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/catalogue/config.ahk	85	open	number	0	1
 {hotstrings}/src/windows/engine/catalogue/config.ahk	101	open	condition	IsSet(_FeatureStateValidateTriggerChar)	(false)
 {hotstrings}/src/windows/engine/catalogue/config.ahk	102	open	assignment	MagicKey := _FeatureStateValidateTriggerChar(MagicKey)	
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	string	"category"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	string	"feature_section"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	string	"sections"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	string	"source"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	41	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	42	open	string	"extension.hotstring_bindings"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	44	open	string	"^[a-z][a-z0-9_-]*$"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	45	open	string	"^[a-z][a-z0-9_]*$"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	46	open	string	"^hotstrings\.[a-z][a-z0-9_]*$"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	48	open	string	"groups"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	48	open	string	"modules"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	49	open	string	"ext:"	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	147	open	statement	HotstringExtensions_RouteBound([Pack])	
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	149	open	return	Err.Message	""
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	239	open	arithmetic	+	-
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	239	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	365	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	365	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	367	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	400	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	413	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	640	open	statement	HotstringExtensions_Seed(Target, [], ManifestDefaultFor)	
-{hotstrings}/src/windows/engine/catalogue/extension_packs.ahk	668	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/helpers.ahk	114	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	53	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	83	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	181	survived	condition	_HotstringsOverrideSourceFor(Origin, Path) != Receipt || (RequiresLive && Origin != _HotstringsOverrides)	(false)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	181	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/io.ahk	193	survived	condition	!_HotstringsOverrideCommitMemoryCurrent(Origin, Receipt, Path, RequiresLive)	(false)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	220	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	220	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	220	survived	number	0	1
+{hotstrings}/src/windows/engine/catalogue/helpers.ahk	125	open	boolean	false	true
+{hotstrings}/src/windows/engine/catalogue/io.ahk	48	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/io.ahk	53	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/io.ahk	179	open	number	0	1
+{hotstrings}/src/windows/engine/catalogue/io.ahk	222	open	condition	Snapshot["status"] != FS_STATUS_OK && Snapshot["status"] != FS_STATUS_ABSENT	(false)
 {hotstrings}/src/windows/engine/catalogue/io.ahk	236	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/catalogue/io.ahk	236	open	comparison	||	&&
 {hotstrings}/src/windows/engine/catalogue/io.ahk	290	open	number	0	1
 {hotstrings}/src/windows/engine/catalogue/io.ahk	290	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	302	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	423	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	432	survived	string	"__global__"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	456	survived	string	"delay_offset"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	458	survived	string	"delay"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	460	survived	string	"delay_unlimited"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	460	survived	string	"show_tooltip"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	462	survived	string	"color"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	464	survived	string	"priority"	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	474	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/io.ahk	491	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	493	survived	condition	!FileExist(Path)	(false)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	514	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/io.ahk	541	survived	number	3	4
+{hotstrings}/src/windows/engine/catalogue/io.ahk	304	open	condition	!(CategoryName is String) || CategoryName == "__global__"\n\t\t\t\t|| StrLower(CategoryName) == "ext"\n\t\t\t\t|| !RegExMatch(CategoryName,\n\t\t\t\t\t"^(?:ext\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+)$")	(false)
+{hotstrings}/src/windows/engine/catalogue/io.ahk	456	open	string	"delay_offset"	""
+{hotstrings}/src/windows/engine/catalogue/io.ahk	458	open	string	"delay"	""
+{hotstrings}/src/windows/engine/catalogue/io.ahk	460	open	string	"delay_unlimited"	""
+{hotstrings}/src/windows/engine/catalogue/io.ahk	460	open	string	"show_tooltip"	""
+{hotstrings}/src/windows/engine/catalogue/io.ahk	462	open	string	"color"	""
+{hotstrings}/src/windows/engine/catalogue/io.ahk	464	open	string	"priority"	""
+{hotstrings}/src/windows/engine/catalogue/io.ahk	541	open	number	3	4
 {hotstrings}/src/windows/engine/catalogue/io.ahk	548	open	number	10	11
-{hotstrings}/src/windows/engine/catalogue/io.ahk	586	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	586	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	590	survived	condition	InheritedCritical	(true)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	600	survived	condition	NativeAdapters	(true)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	621	survived	condition	_HotstringsOverrideSourceFor(Source, Path) != ExpectedSource	(true)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	673	survived	statement	_SortStringsInPlace(Cats)	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	680	survived	assignment	IsExt := SubStr(Cat, 1, 4) == "ext."	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	680	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/io.ahk	680	survived	number	4	5
-{hotstrings}/src/windows/engine/catalogue/io.ahk	680	survived	comparison	==	!==
-{hotstrings}/src/windows/engine/catalogue/io.ahk	680	survived	string	"ext."	""
-{hotstrings}/src/windows/engine/catalogue/io.ahk	682	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	703	survived	statement	_SortStringsInPlace(Secs)	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	706	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	726	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	731	survived	sign	-	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	731	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/io.ahk	744	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/io.ahk	744	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	748	survived	assignment	Written := false	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	748	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/io.ahk	781	survived	assignment	Authorized := false	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	790	survived	assignment	MoveError := 0	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	790	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/io.ahk	805	survived	assignment	Published := false	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	809	survived	condition	!Published	(true)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	815	survived	condition	!NativeAdapters	(true)
-{hotstrings}/src/windows/engine/catalogue/io.ahk	836	survived	assignment	LivePublished := false	
-{hotstrings}/src/windows/engine/catalogue/io.ahk	891	survived	condition	InheritedCritical	(true)
+{hotstrings}/src/windows/engine/catalogue/io.ahk	586	open	number	0	1
+{hotstrings}/src/windows/engine/catalogue/io.ahk	586	open	number	0	1
+{hotstrings}/src/windows/engine/catalogue/io.ahk	912	open	comparison	<=	<
+{hotstrings}/src/windows/engine/catalogue/io.ahk	915	open	comparison	>	>=
+{hotstrings}/src/windows/engine/catalogue/io.ahk	920	open	number	1	2
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	35	open	number	0	1
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	38	open	number	0	1
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	42	open	number	0	1
@@ -300,7 +396,7 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	404	open	sign	-	
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	404	open	number	1	2
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	404	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	405	open	assignment	State.resolve := (_LC_Settings["languages"].Length || _LC_Settings["apps"].Count) ? LanguageConflicts_MaskForWindow : 0	
+{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	405	open	assignment	State.resolve := (_LC_Settings["languages"].Length || _LC_Settings["apps"].Count)\n\t\t? LanguageConflicts_MaskForWindow : 0	
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	405	open	comparison	||	&&
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	406	open	number	0	1
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	407	open	condition	IsSet(HSE_AdvanceRuntimeDecisionGeneration)	(true)
@@ -314,425 +410,62 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	463	open	string	"windows"	""
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	464	open	return	LanguageConflicts_TagMask(InForce["languages"])	""
 {hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk	464	open	string	"languages"	""
-{hotstrings}/src/windows/engine/catalogue/personal.ahk	34	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	51	survived	string	"The personal source receipt changed during discovery."	""
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	63	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	88	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	94	survived	string	"The source has an unaddressable TOML record."	""
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	145	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	153	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	236	survived	comparison	>	>=
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	284	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	287	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	291	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	314	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	338	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	414	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	471	survived	condition	SubStr(Content, 1, 1) != Chr(0xFEFF) && SubStr(Result, 1, 1) == Chr(0xFEFF)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	471	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	471	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	471	survived	number	0xFEFF	65280
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	472	survived	number	2	3
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	506	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	516	survived	statement	this.Recheck()	
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	105	survived	comparison	<	<=
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	178	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	187	survived	assignment	Hidden := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	219	survived	assignment	Out := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	249	survived	condition	(Type(Value) != "String" or Value == "")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	249	survived	logic	or	and
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	249	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	255	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	258	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	271	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	280	survived	logic	or	and
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	280	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	318	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	321	survived	assignment	Out := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	90	survived	condition	(Ch == "")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	90	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	101	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	154	survived	condition	(Tag == "")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	154	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	193	survived	condition	(!UseSnapshot and !IsSet(PersonalInformation))	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	193	survived	negation	!	
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	193	survived	logic	and	or
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	193	survived	negation	!	
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	195	survived	assignment	Text := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	197	survived	condition	(!UseSnapshot and !PersonalInformation.Has(Field))	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	197	survived	negation	!	
-{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	198	survived	statement	LoggerWarn("PersonalInfoPreview", "No value for personal-info field '{1}' — the row is dropped.", Field)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	146	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	150	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	154	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	164	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	168	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	171	survived	condition	SectionKeys.Has(CanonicalName)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	172	survived	assignment	Detail := "candidate sections contains case-equivalent keys for '" . CanonicalName . "'"	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	172	survived	string	"candidate sections contains case-equivalent keys for '"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	173	survived	string	"'"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	174	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	184	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	190	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	213	survived	condition	!(FilePath is String) || FilePath == ""	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	213	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	213	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	227	survived	return	Image	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	237	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	240	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	242	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	260	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	266	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	267	survived	condition	!(SourcePath is String) || SourcePath == ""	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	267	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	267	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	277	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	278	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	310	survived	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	315	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	323	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	333	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	368	survived	assignment	Raw := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	368	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	376	survived	condition	!IsSet(ExactContent)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	380	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	393	survived	condition	!IsSet(ExactContent)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	409	survived	condition	RegExMatch(FileContent, "m)^sections_order\s*=\s*\[([^\]]+)\]", &OM)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	410	survived	string	","	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	411	survived	assignment	Token := Trim(Token, " `t`n" . Q)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	411	survived	string	" `t`n"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	412	survived	condition	(Token != "")	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	412	survived	condition	(Token != "")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	412	survived	comparison	!=	=
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	412	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	413	survived	statement	MetaOrder.Push(StrLower(Token))	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	435	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	437	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	445	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	469	survived	string	" `t"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	470	survived	condition	(Line == "" or SubStr(Line, 1, 1) == "#")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	470	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	470	survived	logic	or	and
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	470	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	470	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	470	survived	string	"#"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	528	survived	assignment	Seen[SecName] := SecName	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	531	survived	condition	!IsSet(ExactContent)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	575	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	577	survived	condition	IsSet(_HS_GrandTotalReadOwner)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	578	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	592	survived	string	"writer"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	593	survived	string	"personal-toml-"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	662	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	691	survived	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	722	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	732	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	749	survived	sign	-	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	749	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	750	survived	string	"."	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	750	survived	string	"-"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	750	survived	string	".tmp"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	773	survived	assignment	Written := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	773	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	793	survived	assignment	Authorized := true	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	793	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	825	survived	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	839	survived	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	853	survived	assignment	Replaced := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	853	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	868	survived	assignment	Replaced := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	897	survived	assignment	Published := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	950	survived	string	"metadata-patch"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1008	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1137	survived	string	"writer"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1146	survived	assignment	CanonicalDetail := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1146	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1173	survived	condition	!((OpeningSource is Integer) && OpeningSource == 0)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1173	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1174	survived	condition	!_PersonalTomlOpeningImageMatches(OpeningSource, FilePath, OwnerToken)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1178	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1180	survived	statement	_PersonalTomlInvalidateCaches(FilePath)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1221	survived	return	SourceTextRequireUnicodeScalars(Bytes, Offset, Units)	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1236	survived	condition	!(Raw is String)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1237	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1238	survived	assignment	Raw := Trim(Raw, " `t`r`n")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1238	survived	string	" `t`r`n"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1239	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1239	survived	number	3	4
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1240	survived	number	34	35
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1240	survived	number	34	35
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1240	survived	number	34	35
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1241	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1241	survived	number	39	40
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1241	survived	number	39	40
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1241	survived	number	39	40
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1276	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1288	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1312	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1347	survived	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1352	survived	condition	IsSet(_TomlUnreadableFiles)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1353	survived	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1362	survived	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1396	survived	statement	_PersonalInfoRequireUnicodeScalars(StrPtr(Val), 0, StrLen(Val))	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1409	survived	assignment	Content := ""	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1418	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1420	survived	condition	!HasMethod(AuthorizeFn, "Call")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1421	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1465	survived	string	"personal-info-editor"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1466	survived	condition	!(OwnerToken is Object)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1480	survived	condition	IsSet(EditorSource) && !_PersonalInfoEditorSourceCurrent(EditorSource, FilePath)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1519	survived	string	"target_key"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1519	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1519	survived	string	"configured_key"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1519	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1520	survived	condition	!(FilePath is String) || FilePath == ""	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1520	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1520	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1530	survived	condition	!(Source["bytes"] is Buffer)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1531	survived	return	Source	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1536	survived	return	Source	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1545	survived	condition	Offset + 4 <= Expected.Size	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1545	survived	number	4	5
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1545	survived	comparison	<=	<
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1590	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1591	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1593	survived	condition	Source.Get("path", "") is String && Source["path"] != "" && _ConfigWriteLeaseKey(Source["path"]) == _ConfigWriteLeaseKey(FilePath)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1593	survived	string	"path"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1593	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1594	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1623	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1623	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1628	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1629	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1629	survived	string	"present"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1629	survived	sign	-	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1629	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1629	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1629	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1630	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1631	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1632	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1644	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1645	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1645	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1645	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1645	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1658	survived	condition	!(Owner["web_epoch"] is Integer)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1672	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1685	survived	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1695	survived	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1701	survived	condition	!Current	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1702	survived	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1709	survived	condition	!((BeforeNativeFn is Integer) && BeforeNativeFn == 0)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1709	survived	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1710	survived	string	"The internal personal-information native cutpoint must be callable or zero."	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1726	open	condition	IsSet(Information)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1727	open	condition	IsSet(Letters)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1727	open	condition	IsSet(Letters)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1728	open	return	WritePersonalInfoToml(FilePath, Information, Letters, WriterFn, ReplaceFn, DeleteFn, AuthorizeFn, ExistingOwner, PublishFn, EditorSource?)	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1731	open	return	WritePersonalInfoToml(FilePath, Information, unset, WriterFn, ReplaceFn, DeleteFn, AuthorizeFn, ExistingOwner, PublishFn, EditorSource?)	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1735	open	condition	IsSet(Letters)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1736	open	return	WritePersonalInfoToml(FilePath, unset, Letters, WriterFn, ReplaceFn, DeleteFn, AuthorizeFn, ExistingOwner, PublishFn, EditorSource?)	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1753	open	string	"personal-info-writer"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1778	open	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1795	open	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1800	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1829	open	condition	(Dir != "" and !DirExist(Dir))	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1829	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1829	open	logic	and	or
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1859	survived	number	120	121
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1860	survived	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1861	survived	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1862	survived	number	2	3
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1889	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1908	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1910	open	comparison	!=	=
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1913	open	comparison	&&	||
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1922	open	condition	!_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1923	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1926	open	condition	!HasMethod(AuthorizeFn, "Call")	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1947	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1949	open	assignment	Request.CompletionFn := 0	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1968	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1987	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	1995	open	comparison	>	>=
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2002	open	condition	Superseded is Object	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2010	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2018	open	condition	(State.resync is Object) && State.resync.Generation <= Request.Generation	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2021	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2029	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2046	open	condition	!_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2066	open	comparison	!=	=
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2071	open	condition	!_PersonalTomlRequestContextIsCurrent(Request, OwnerToken)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2072	open	return	PERSONAL_TOML_COMMIT_FAILED	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2074	open	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2075	open	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2079	open	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2120	open	assignment	NextRequest := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2120	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2121	open	assignment	RejectedRequest := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2121	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2134	open	condition	Released	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2147	open	assignment	OwnerToken := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2147	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2148	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2152	open	string	"personal-hotstrings-live-publication"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2155	open	condition	(State.pending is Object) && State.pending.Generation <= Request.Generation	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2155	open	condition	(State.pending is Object) && State.pending.Generation <= Request.Generation	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2156	open	comparison	<=	<
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2156	open	comparison	<=	>
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2157	open	assignment	Superseded := State.pending	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2158	open	assignment	State.pending := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2158	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2162	open	condition	Superseded is Object	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2162	open	condition	Superseded is Object	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2163	open	statement	_PersonalTomlNotifyDeferredCompletion( Superseded, PERSONAL_TOML_COMMIT_FAILED)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2170	open	assignment	InitialResult := PERSONAL_TOML_COMMIT_FAILED	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2173	open	assignment	RejectedRequest := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2173	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2174	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2204	open	assignment	RejectedRequest := Claim.Rejected	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2205	open	condition	RejectedRequest is Object	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2205	open	condition	RejectedRequest is Object	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2206	open	statement	_PersonalTomlNotifyDeferredCompletion( RejectedRequest, PERSONAL_TOML_COMMIT_FAILED)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2213	open	condition	!OwnerReleased	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2214	open	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2218	open	condition	_PersonalTomlWriteLeaseOwns(OwnerToken)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2223	open	condition	State.owner_active == OwnerToken	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2223	open	condition	State.owner_active == OwnerToken	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2223	open	comparison	==	!==
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2224	open	assignment	State.owner_active := false	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2224	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2227	open	condition	RejectedRequest is Object	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2230	open	condition	ReleaseFailed	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2243	open	condition	InheritedCritical	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2244	open	statement	Critical("Off")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2244	open	string	"Off"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2274	open	assignment	PreviousCritical := Critical("On")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2276	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2324	open	condition	IsSet(HotstringPrefixWatcherRebuildIndex)	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2324	open	condition	IsSet(HotstringPrefixWatcherRebuildIndex)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2326	open	statement	SetTimer(HotstringPrefixWatcherRebuildIndex, -HS_PERSONAL_RELOAD_INDEX_DELAY_MS)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2326	open	sign	-	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2327	open	statement	LoggerDebug("PersonalToml", "Preview-index resync armed after reloading the personal hotstrings.")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_io.ahk	2331	open	statement	LoggerError("PersonalToml", "Could not arm the preview-index resync after reloading the personal hotstrings: {1}", ResyncErr.Message)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	22	open	condition	!Separated	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	23	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	26	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	28	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	30	open	condition	!(Value is Map)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	31	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	34	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	36	open	assignment	Value := Value.Clone()	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	44	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	46	open	condition	!Value.Has(Field) || !(Value[Field] is TOML_Bool)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	46	open	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	47	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	49	open	condition	Value.Has("is_case_sensitive_strict") && !(Value["is_case_sensitive_strict"] is TOML_Bool)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	49	open	string	"is_case_sensitive_strict"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	50	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	53	open	condition	Value.Has("template") && !(Value["template"] is TOML_Bool)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	53	open	string	"template"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	54	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	56	open	condition	Value.Has("enabled") && !(Value["enabled"] is TOML_Bool)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	56	open	string	"enabled"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	57	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	60	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	62	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	88	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	92	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	158	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	158	open	string	"`n"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	159	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	182	open	statement	_TOML_DocumentToken(Original.Text, &Position, "=")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	184	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	185	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	194	open	condition	Text == ""	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	194	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	206	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	206	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	212	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	218	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	223	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	225	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	237	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	275	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	303	open	condition	Comment != ""	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	303	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	319	open	condition	Comment == ""	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	319	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	325	open	condition	Retained	(true)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	341	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	349	open	string	"editor.hotstrings.meta_desc"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	384	open	condition	SubStr(Source, 1, 1) != Chr(0xFEFF) && SubStr(Candidate, 1, 1) == Chr(0xFEFF)	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	384	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	384	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	384	open	number	0xFEFF	65280
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	385	open	assignment	Candidate := SubStr(Candidate, 2)	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	385	open	number	2	3
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	386	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	386	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	388	open	condition	!Check["sections"].Has(StrLower(Name))	(false)
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	389	open	string	"personal-projection-mismatch"	""
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	402	open	boolean	false	true
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	433	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	451	open	statement	_TOML_DocumentToken(Text, &Position, "=")	
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	453	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	454	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	461	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/personal_toml_preservation.ahk	474	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	61	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	105	open	condition	InheritedCritical	(true)
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	106	open	statement	Critical("Off")	
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	106	open	string	"Off"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	159	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	168	open	number	0	1
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	175	open	statement	_SortStringsInPlace(Keys)	
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	231	open	comparison	||	&&
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	231	open	string	"-"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	254	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	265	open	assignment	Leaves[Id][Section] := true	
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	265	open	boolean	true	false
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	341	open	string	"_"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	468	open	string	"clear"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	502	open	condition	Entry.HasOwnProp("IsVirtual") && Entry.IsVirtual	(false)
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	502	open	string	"IsVirtual"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	529	open	string	""	"mutated"
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	529	open	string	"_meta"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	530	open	number	1	2
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	578	open	string	"`n"	""
-{hotstrings}/src/windows/engine/catalogue/scope.ahk	595	open	string	"_meta"	""
-{hotstrings}/src/windows/engine/catalogue/text_expansion.ahk	37	survived	boolean	false	true
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	75	open	statement	Inventory.Pop()	
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	108	open	string	"`n`r"	""
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	261	open	string	"`n`r"	""
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	284	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	291	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	314	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	493	open	condition	A_IsCritical	(true)
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	494	open	assignment	Previous := Critical("Off")	
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	494	open	string	"Off"	""
+{hotstrings}/src/windows/engine/catalogue/personal_file_controls.ahk	506	open	assignment	Value := ""	
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	53	open	string	"\hotstrings\data\personal_info\fields.toml"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	59	open	number	0x2022	8227
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	63	open	number	0x7FFFFFFF	2147483648
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	66	open	number	0xA0	161
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	71	open	string	"mask_char"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	71	open	string	"reveal_head"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	71	open	string	"reveal_tail"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	71	open	string	"min_length_to_reveal"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	72	open	string	"preserve_separators"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	77	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	107	open	comparison	+=	-=
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	111	open	comparison	+=	-=
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	271	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/catalogue/personal_info_mask.ahk	439	open	assignment	_PIMaskDeclaration := ""	
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	41	open	string	"bic"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	41	open	string	"bic"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	42	open	string	"cb"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	42	open	string	"credit_card"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	43	open	string	"cc"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	43	open	string	"credit_card"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	44	open	string	"iban"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	44	open	string	"iban"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	45	open	string	"rib"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	45	open	string	"iban"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	46	open	string	"ss"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	46	open	string	"social_security_number"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	47	open	string	"tel"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	47	open	string	"phone_number"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	48	open	string	"tél"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	48	open	string	"phone_number"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"bic"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"cb"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"cc"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"iban"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"rib"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"ss"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"tel"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	55	open	string	"tél"	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	60	open	number	12	13
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	66	open	string	" "	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	66	open	number	0x21E5	8678
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	66	open	string	" "	""
+{hotstrings}/src/windows/engine/catalogue/personal_info_preview.ahk	73	open	string	"personal"	""
+{hotstrings}/src/windows/engine/catalogue/text_expansion.ahk	37	open	boolean	false	true
+{hotstrings}/src/windows/engine/dynamic/hotstrings.ahk	159	open	string	"phone_number"	""
 {hotstrings}/src/windows/engine/dynamic/typography/layer.ahk	116	open	assignment	Loc := IsSet(Features) ? FeatureDesiredLocateV2(Features, Path) : false	
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	24	open	number	32	33
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	25	open	string	"`n`r"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	27	open	number	0x3000	12289
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	103	open	string	"HeldBefore"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	126	open	assignment	Engine.Provisional := 0, Engine.Last := 0	
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	126	open	number	0	1
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	126	open	number	0	1
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	127	open	condition	Char == ""	(true)
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	131	open	condition	Char == Engine.Profile["quote_open"] && Char !== Engine.Profile["quote_close"]	(true)
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	131	open	comparison	==	!==
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	131	open	comparison	&&	||
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	141	open	number	0	1
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	223	open	number	0	1
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	235	open	condition	Code >= Range[1] && Code <= Range[2]	(true)
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	235	open	comparison	>=	<
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	235	open	comparison	&&	||
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	237	open	boolean	false	true
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	245	open	arithmetic	+	-
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	247	open	number	1	2
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	279	open	comparison	&&	||
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	280	open	comparison	-=	+=
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	432	open	boolean	true	false
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	447	open	string	"leading"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	453	open	string	"quote"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	458	open	string	"closing"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	461	open	condition	Refuted	(true)
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	463	open	string	"apostrophe"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	465	open	string	"ellipsis"	""
-{hotstrings}/src/windows/engine/dynamic/typography/typography.ahk	519	open	condition	Correction.Kind == "quotes"	(true)
 {hotstrings}/src/windows/engine/dynamic/user_code.ahk	19	open	number	2	3
 {hotstrings}/src/windows/engine/dynamic/user_code.ahk	19	open	arithmetic	*	/
 {hotstrings}/src/windows/engine/dynamic/user_code.ahk	19	open	number	1024	1025
@@ -749,17 +482,64 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/dynamic/user_code.ahk	480	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/dynamic/user_code.ahk	480	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/dynamic/user_code.ahk	502	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/expander/caret_word.ahk	18	open	string	"before"	""
+{hotstrings}/src/windows/engine/expander/caret_word.ahk	22	open	string	"after"	""
+{hotstrings}/src/windows/engine/expander/caret_word.ahk	41	open	comparison	&&	||
+{hotstrings}/src/windows/engine/expander/caret_word.ahk	42	open	comparison	-=	+=
+{hotstrings}/src/windows/engine/expander/insertion_output.ahk	72	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"enter"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	""	"mutated"
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"shift_enter"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"+"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"alt_enter"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"!"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"ctrl_enter"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	30	open	string	"^"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	55	open	condition	(Policy is Map)	(true)
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	62	open	assignment	ByProcess[Process] := Rule	
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	64	open	string	"default"	""
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	225	open	condition	!Close	(false)
+{hotstrings}/src/windows/engine/expander/insertion_policy.ahk	228	open	assignment	Index := Close + 1	
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	26	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	28	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	31	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	33	open	string	""	"mutated"
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	75	open	comparison	<	<=
-{hotstrings}/src/windows/engine/expander/longer_match.ahk	76	open	arithmetic	+	-
+{hotstrings}/src/windows/engine/expander/longer_match.ahk	75	open	comparison	<	>=
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	76	open	arithmetic	+	-
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	76	open	number	2	3
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	78	open	assignment	Low := Middle	
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	80	open	assignment	High := Middle - 1	
 {hotstrings}/src/windows/engine/expander/longer_match.ahk	80	open	arithmetic	-	+
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	string	".,;:!?)]}"	""
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	number	0x22	35
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	number	0x27	40
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	number	0x2026	8231
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	number	0xBB	188
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	number	0x201D	8222
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	159	open	number	0x2019	8218
+{hotstrings}/src/windows/engine/expander/opportunity.ahk	197	open	condition	IsObject(IsBlocked) && IsBlocked.Call(Candidate.Entry)	(false)
+{hotstrings}/src/windows/engine/expander/reminder.ahk	37	open	number	200	201
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	27	open	condition	IsObject(Table)	(true)
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	29	open	assignment	Data := FunctionWordsData()	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	30	open	assignment	Owners := Map(), Masks := []	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	31	open	string	"languages"	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	32	open	assignment	Bit := LanguageConflicts_Bit(Language)	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	33	open	condition	!Bit	(true)
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	33	open	condition	!Bit	(false)
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	33	open	negation	!	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	34	open	string	"function_words.json names a language the typed languages lack: "	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	35	open	statement	Masks.Push(Bit)	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	36	open	string	" "	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	37	open	assignment	Owners[A_LoopField] := Owners.Get(A_LoopField, 0) | Bit	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	37	open	number	0	1
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	39	open	assignment	Table := {Owners: Owners, Masks: Masks, Context: Data["context_words"], Evidence: Data["evidence_words"]}	
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	39	open	string	"context_words"	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	39	open	string	"evidence_words"	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	40	open	return	Table	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	51	open	number	400	401
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	51	open	string	"[A-Za-z\x{C0}-\x{D6}\x{D8}-\x{F6}\x{F8}-\x{7FF}]+"	""
+{hotstrings}/src/windows/engine/expander/sentence_language.ahk	66	open	statement	Words.RemoveAt(1)	
 {hotstrings}/src/windows/engine/import_detection.ahk	22	survived	string	"windows"	""
 {hotstrings}/src/windows/engine/magic_key_rules.ahk	35	open	number	0	1
 {hotstrings}/src/windows/engine/magic_key_rules.ahk	36	open	condition	!IsObject(Rules)	(false)
@@ -1124,290 +904,3 @@ file	line	state	operator	original	replacement
 {hotstrings}/src/windows/engine/text_case.ahk	76	open	assignment	Result := ""	
 {hotstrings}/src/windows/engine/text_case.ahk	79	open	string	"s)(*UCP)."	""
 {hotstrings}/src/windows/hotstrings.ahk	52	survived	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	22	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	50	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	56	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	79	open	assignment	Settled := false	
-{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk	79	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstring_editor_shortcut.ahk	72	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	23	open	string	"••••••"	""
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	25	open	string	"Ctrl+"	""
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	116	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	117	open	assignment	Closed := false	
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	117	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	118	open	assignment	Busy := false	
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	118	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	119	open	assignment	Catalogue := 0	
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	119	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	120	open	assignment	First := true	
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	120	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	155	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	156	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	169	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	174	open	string	"insert"	""
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	175	open	string	"copy"	""
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	176	open	string	"share"	""
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	180	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk	293	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	39	open	string	"llm_prediction"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	83	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	139	open	condition	DirExist(HsDir)	(true)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	141	open	string	"*.toml"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	172	open	condition	DirExist(ExtRoot)	(true)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	174	open	string	"*"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	174	open	string	"D"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	198	open	condition	!DirExist(HsExtDir)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	202	open	string	"*.toml"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	329	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	330	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	332	open	string	"`n`r"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	389	open	assignment	Pos := Tok.Pos + Tok.Len	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	389	open	arithmetic	+	-
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	441	open	string	"Priority"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	441	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	442	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	447	open	condition	(Sec.Color != "")	(true)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	447	open	condition	(Sec.Color != "")	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	447	open	comparison	!=	=
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	447	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	450	open	condition	(Sec.HasOwnProp("Priority") and Sec.Priority != "")	(true)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	450	open	condition	(Sec.HasOwnProp("Priority") and Sec.Priority != "")	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	450	open	string	"Priority"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	450	open	logic	and	or
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	450	open	comparison	!=	=
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	450	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk	454	open	return	Default	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	string	"delay"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	string	"priority"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	30	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	256	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	319	open	assignment	Field := StrLower(Field)	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	320	open	assignment	Sec := StrLower(Sec)	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	326	open	assignment	FieldDone := false	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	326	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	335	open	assignment	FieldDone := true	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	335	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk	340	open	assignment	FieldDone := false	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	62	survived	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	63	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	98	survived	condition	!_HCWWeb_StartupCurrent(SessionEpoch, Window)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	107	survived	condition	_HCWWeb_Gui != 0	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	109	survived	number	1	2
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	127	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	127	survived	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	140	survived	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	141	survived	assignment	PreviousCritical := Critical("On")	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	148	survived	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	161	survived	condition	!_HCWWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	200	survived	condition	!_HCWWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	203	survived	condition	!_HCWWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	204	survived	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	210	survived	assignment	PreviousCritical := Critical("On")	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	217	survived	assignment	MsgSub := unset	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	218	survived	assignment	NavSub := unset	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	222	survived	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	241	survived	assignment	MsgSub := unset	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	242	survived	assignment	NavSub := unset	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	273	survived	condition	!_HCWWeb_SessionCurrent(SessionEpoch)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	276	survived	condition	!IsSet(Msg)	(false)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	282	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	332	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	356	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	360	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	396	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	487	survived	return	0	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	487	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	644	survived	string	"en"	""
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	671	survived	condition	IsSet(_HCWWeb_Controller)	(true)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	689	survived	assignment	ExpectedEpoch := _HCWWeb_SessionEpoch	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	695	survived	condition	IsObject(Window)	(true)
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	702	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	702	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	713	survived	assignment	RetiredWindow := _HCWWeb_Gui	
-{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/webview.ahk	735	survived	condition	IsSet(RetiredController)	(true)
-{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	22	survived	sign	-	
-{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	22	survived	number	1	2
-{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	848	survived	number	0	1
-{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1218	survived	string	"file"	""
-{ergoptia.windows}/hotstrings/ui/menu/hotstrings.ahk	1392	survived	comparison	>	>=
-{ergoptia.windows}/hotstrings/ui/menu/switches.ahk	140	survived	string	"Hotstrings"	""
-{ergoptia.windows}/hotstrings/ui/menu/switches.ahk	140	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/menu/switches.ahk	140	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/menu/switches.ahk	140	survived	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	40	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	53	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	54	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	56	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	59	open	string	"ergopti.personalinfo"	""
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	60	open	number	1	2
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	66	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	84	open	number	1	2
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	101	open	assignment	Controller := unset, MsgSub := unset, NavSub := unset	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	102	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	102	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	102	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	138	open	condition	!_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	141	open	condition	!IsObject(Host)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	147	open	assignment	PreviousCritical := Critical("On")	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	149	open	condition	!_PiEdWeb_EditorSourceCurrent(SessionEpoch, EditorSource) || _PiEdWeb_Gui != g || _PiEdWeb_SubscriptionOwner != Host || Host.retired	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	149	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	150	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	150	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	151	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	181	open	negation	!	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	181	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	184	open	condition	_PiEdWeb_Gui == g	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	186	open	condition	_PiEdWeb_Gui == 0	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	186	open	condition	_PiEdWeb_Gui == 0	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	186	open	comparison	==	!==
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	186	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	187	open	statement	_PiEdWeb_Reset(0, SessionEpoch, &ResetReceipt)	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	187	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	189	open	statement	_PiEdWeb_RetireHost(Host, RetireDestroy, true)	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	189	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	191	open	condition	IsSet(Controller)	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	199	open	assignment	PreviousCritical := Critical("On")	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	202	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	203	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	223	open	condition	!_PiEdWeb_SessionCurrent(SessionEpoch)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	226	open	condition	!IsSet(Msg)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	232	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	292	open	condition	InheritedCritical	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	295	open	statement	Critical("Off")	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	295	open	string	"Off"	""
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	351	open	condition	Letters is Map	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	409	open	condition	IsSet(_PiEdWeb_Controller)	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	423	open	condition	Saved	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	436	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	436	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	436	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	436	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	436	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	456	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	457	open	assignment	SavedView := IsSet(_PiEdWeb_WebView) ? _PiEdWeb_WebView : 0	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	457	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	458	open	assignment	SavedMsg := IsSet(_PiEdWeb_MsgSub) ? _PiEdWeb_MsgSub : 0	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	458	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	459	open	assignment	SavedNav := IsSet(_PiEdWeb_NavSub) ? _PiEdWeb_NavSub : 0	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	459	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	479	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	479	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	486	open	condition	SavedController	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	515	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	515	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	522	open	assignment	PreviousCritical := Critical("On")	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	525	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	527	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	528	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	528	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	535	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	538	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	542	open	condition	!IsObject(Host.gui)	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	542	open	condition	!IsObject(Host.gui)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	542	open	negation	!	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	545	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	545	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	545	open	negation	!	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	545	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	545	open	negation	!	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	546	open	assignment	Host.retired := true	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	546	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	547	open	condition	_PiEdWeb_SubscriptionOwner == Host	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	547	open	condition	_PiEdWeb_SubscriptionOwner == Host	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	547	open	comparison	==	!==
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	548	open	assignment	_PiEdWeb_SubscriptionOwner := 0	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	548	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	549	open	assignment	Found := false	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	549	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	551	open	condition	Pending == Host	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	551	open	condition	Pending == Host	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	551	open	comparison	==	!==
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	552	open	assignment	Found := true	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	552	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	553	open	condition	!Found	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	553	open	condition	!Found	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	553	open	negation	!	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	554	open	statement	_PiEdWeb_RetiredHosts.Push(Host)	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	556	open	condition	Host.destroy	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	556	open	condition	Host.destroy	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	557	open	statement	Host.gui.Hide()	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	558	open	statement	_PiEdWeb_RetryRetiredHosts()	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	573	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	573	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	575	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	575	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	580	open	condition	Host.destroy	(false)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	582	open	assignment	Destroyed := true	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	582	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	condition	Settled && Host.destroy && !Destroyed	(true)
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	comparison	&&	||
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	593	open	negation	!	
-{ergoptia.windows}/hotstrings/ui/personal_info_editor/init.ahk	606	open	condition	Recheck	(true)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk	35	open	string	"0"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk	75	open	string	"UTF-8"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk	82	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	40	open	string	"ergopti.hotstrings"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	42	open	number	1	2
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	46	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	62	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	63	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	64	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	68	open	string	"menu"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	71	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	74	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	92	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	92	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	105	open	condition	_HsEdWeb_StartupCurrent(SessionEpoch, Window)	(true)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	111	open	condition	_HsEdWeb_Gui != 0	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	113	open	number	1	2
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	118	open	condition	!_HsEdWeb_OpeningCurrent(SessionEpoch)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	119	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	122	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	135	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	136	open	assignment	PreviousCritical := Critical("On")	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	138	open	condition	_HsEdWeb_OpeningCurrent(SessionEpoch)	(true)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	143	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	160	open	condition	!_HsEdWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	161	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	199	open	condition	!_HsEdWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	202	open	condition	!_HsEdWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	221	open	condition	!Installed || !_HsEdWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	221	open	comparison	||	&&
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	225	open	condition	!_HsEdWeb_StartupCurrent(SessionEpoch, g)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	248	open	statement	LoggerError("HsEditor", "Retired browser cleanup failed: {1}.", Err.Message)	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	276	open	condition	!IsSet(Msg)	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	282	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	417	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	647	open	string	""	"mutated"
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	680	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	682	open	boolean	true	false
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	690	open	condition	!Restored	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	692	open	number	1	2
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	705	open	string	"`n"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	706	open	return	Draft["text"]	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	706	open	string	"text"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	721	open	condition	_HsEdWeb_Gui != Window	(false)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	750	open	number	0	1
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	819	open	string	"0"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	899	open	string	"en"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	900	open	return	"window.__i18n_base='https://" . HSED_VHOST . "/core/i18n/data/locales/';" . "window._i18n_locale='" . loc . "';" . ReadingPrefs_SeedScript()	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	900	open	string	"window.__i18n_base='https://"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	900	open	string	"/core/i18n/data/locales/';"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	901	open	string	"window._i18n_locale='"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	901	open	string	"';"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	911	open	return	"https://" . HSED_VHOST . "/ui/hotstring_editor/index.html?cb=" . A_TickCount	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	911	open	string	"https://"	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	911	open	string	"/ui/hotstring_editor/index.html?cb="	""
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	938	open	condition	IsSet(_HsEdWeb_Controller)	(true)
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	965	open	assignment	RetiredWindow := _HsEdWeb_Gui	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	966	open	assignment	RetiredOpeningSource := _HsEdWeb_OpeningSource	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	979	open	assignment	_HsEdWeb_MsgSub := unset	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	980	open	assignment	_HsEdWeb_NavSub := unset	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	981	open	assignment	_HsEdWeb_Controller := unset	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	986	open	statement	RecordingFieldSet(HSED_VHOST, false)	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	986	open	boolean	false	true
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	990	open	assignment	RetiredMsgSub := unset	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	991	open	assignment	RetiredNavSub := unset	
-{ergoptia.windows}/hotstrings/ui/personal_toml_editor_webview.ahk	992	open	condition	IsSet(RetiredController)	(true)

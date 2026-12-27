@@ -5,6 +5,30 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Stopped here (27 December, 09:25 Paris)
+
+The quota ended the work. **Take this part first**; « Under way » tells how it came.
+
+- **Scores.** Seven files measured whole: 97.67 % (7,452 mutants, 183 left). Since then those 183 have a test seen red by hand or a
+  reason read by a second person, **not measured again**: `personal_toml_io`, `personal_toml_preservation`, `extension_packs`,
+  `scope`, `typography`, `calc`, `personal_toml_editor_webview`.
+  Forty-five other files (all the user interface, `adapters`, `data`, `engine/catalogue`, `engine/dynamic`, `engine/expander` without `typed_word` and
+  `uia_selection_worker*`, and `matcher/prefix_watcher`): 15,876 mutants, 15,000 killed, 335 under a listed reason that was not judged again,
+  541 not settled. Floor of the score there: 96.5 %.
+- **The other 47 files** (`matcher`, `template` but `calc`, and a few beside) are on `mutation/hotstrings-windows-b-end`, with their
+  equivalents in `hotstrings-windows-b.mutation.json`.
+- **`hotstrings-windows.survivors.tsv`** holds the 541 `open` rows, then the rows of the 47 files as they were on 26 December.
+- **To resume:** `git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'`, uncommitted, then the command below with
+  `--quick --rejudge-unnamed "--file={a,b,…}"`. The cache of verdicts is lost with the container: about 7,500 mutants an hour on 4 cores.
+- **At most 165 kills** of the seven files name no test, counted with a tool that did not confirm a red: the command judges them again.
+- **111 entries of the equivalents name several mutants** (no `occurrence`), so a survivor can be excused by the reason of its neighbor. After
+  the measure, write one entry for each mutant that really survives, its reason checked on that line, and drop the others.
+- **Tests that judge nothing** in the measure although green in the suite: the Unicode completions of `test_char_admission` and
+  `test_engine_main` (Wine), and some that lacked `personal_info_editor/init.ahk`, which the new tool loads.
+- **Then:** the final run without a budget and with `--check-equivalents`, and the review of the matcher, still to come.
+- **Bugs seen, not corrected:** in `TODO.md` (`[home_row] enabled = 1`, list of lists, apostrophe after a pause), and `_HsEdWeb_TryOpen` never
+  reads its `DefaultSection`: `OpenPersonalEditor(section)` opens no section.
+
 ## Under way (27 December)
 
 Branch `mutation/hotstrings-windows-end`, made from the branch above. It holds dev `ff096b65e4`.

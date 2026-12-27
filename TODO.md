@@ -50,6 +50,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       and Java. No application calls it yet. On Windows, saving 9,000 entries takes up to 127 ms: only while nobody types.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - [ ] **hotstrings-windows** (branch `mutation/hotstrings-windows-end`): seven files at 97.67 % before their last tests, 45 at 96.5 % at least
+        (541 mutants not settled), 47 on `mutation/hotstrings-windows-b-end`. Measure again, split the 111 equivalents that name several mutants,
+        final run. Start at « Stopped here » of [its page](docs/plans/mutation-lots/hotstrings-windows.md).
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
