@@ -1496,6 +1496,12 @@ public final class Reglages
 		ui.note(
 			"Les doigts se posent ensemble sur les touches, puis glissent ou se lèvent. Rien n’est écrit quand un geste est reconnu."
 		);
+		ui.card(
+			"Un doigt, sur une lettre",
+			"Une action choisie ici passe avant « Glisser sur une touche », dans la page Frappe."
+		);
+		// A tap writes the letter.
+		for (int m = 1; m < Gestes.MOVES.length; m++) gesture(Gestes.ALONE, m);
 		String[] fingers = { "Deux doigts", "Trois doigts" };
 		for (int n = Gestes.FEWEST; n <= Gestes.MOST; n++) {
 			ui.card(fingers[n - Gestes.FEWEST]);
@@ -1508,7 +1514,7 @@ public final class Reglages
 			new Act() {
 				void run() {
 					SharedPreferences.Editor e = prefs.edit();
-					for (int n = Gestes.FEWEST; n <= Gestes.MOST; n++) for (String m : Gestes.MOVES) e.remove(Gestes.key(n, m));
+					for (int n = Gestes.ALONE; n <= Gestes.MOST; n++) for (String m : Gestes.MOVES) e.remove(Gestes.key(n, m));
 					e.apply();
 					show(page);
 				}

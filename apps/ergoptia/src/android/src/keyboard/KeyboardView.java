@@ -1951,18 +1951,7 @@ final class KeyboardView extends View {
 		String move = null;
 		float far = SWIPE_DP * dp;
 		for (Finger f : group) {
-			float dx = f.x - f.sx,
-				dy = f.y - f.sy;
-			String m =
-				Math.max(Math.abs(dx), Math.abs(dy)) < far
-					? null
-					: Math.abs(dx) > Math.abs(dy)
-						? dx < 0
-							? Gestes.LEFT
-							: Gestes.RIGHT
-						: dy < 0
-							? Gestes.UP
-							: Gestes.DOWN;
+			String m = Gestes.move(f.x - f.sx, f.y - f.sy, far);
 			if (m == null || (move != null && !move.equals(m))) return;
 			move = m;
 		}
@@ -2075,6 +2064,7 @@ final class KeyboardView extends View {
 			return;
 		}
 		if (f.pick != null) f.at = Math.max(0, Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp))));
+		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", false)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
 			if (f.swipe != 0 && f.hold != null) hand.removeCallbacks(f.hold);
@@ -2086,6 +2076,19 @@ final class KeyboardView extends View {
 				host.move(n);
 			}
 		}
+	}
+
+	/** Does the action the user gave to this move of one finger from a letter, which is then not written. */
+	private boolean alone(Finger f, float x, float y) {
+		String move = Gestes.move(x - f.sx, y - f.sy, SWIPE_DP * dp);
+		if (move == null) return false;
+		String a = Gestes.action(prefs(), Gestes.ALONE, move);
+		if (a.equals(Gestes.NONE)) return false;
+		f.done = true;
+		if (f.hold != null) hand.removeCallbacks(f.hold);
+		buzz(HapticFeedbackConstants.LONG_PRESS);
+		host.act(a);
+		return true;
 	}
 
 	private void up(int id) {

@@ -21,8 +21,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
       (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
-- [ ] **Keyboard, next:** a swipe action for each direction, the case of the word at the
-      cursor, the result of a sum, swipe typing last.
+- [ ] **Keyboard, next:** the case of the word at the cursor, the result of a sum, swipe typing last.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
@@ -468,7 +467,6 @@ its removal, and every correction below except accents between two real words, t
 
 - [ ] **Medium.** Swipe typing on any layout, measured with the public traces of FUTO (MIT license). (CleverKeys, FUTO;
       Android, then iOS; L)
-- [ ] **Medium.** An action of ours on each swipe direction. (AnySoftKeyboard, CleverKeys; Android; M)
 - [ ] **Low.** Shift changes the case of the word at the cursor. (SwiftKey, LeanType; all; S)
 - [ ] **Low.** The result of a sum when « = » is typed. (LeanType; all; S)
 
