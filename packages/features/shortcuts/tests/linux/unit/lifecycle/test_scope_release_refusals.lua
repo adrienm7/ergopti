@@ -140,6 +140,21 @@ helpers.describe("shortcut scope: a check before the pairs are released (Linux)"
 		end)
 	end)
 
+	helpers.it("(mutation-scope) parameters that disagree stop the release before any owner leaves", function()
+		request(true, function(owners, world)
+			patch(owners.gestures, "parameter_configuration_matches", function(real, token, document, recognizes)
+				if once(world) then
+					document.gesture_parameters = { keyboard__primary_j__open_url = "https://elsewhere.example" }
+				end
+				return real(token, document, recognizes)
+			end)
+		end, function(scope, world, _, path, source)
+			helpers.assert_eq(scope.apply("clear"), false)
+			helpers.assert_eq(held_count(world), #PORTS)
+			settles(scope, world, path, source)
+		end)
+	end)
+
 	helpers.it("(mutation-scope) a written file is checked against the running parameters", function()
 		request(false, BEFORE_RELEASE["the running parameters disagree with the file"], function(scope, world, _, path, source)
 			helpers.assert_eq(scope.apply("clear"), false)

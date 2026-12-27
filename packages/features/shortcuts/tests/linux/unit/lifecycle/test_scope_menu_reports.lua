@@ -91,6 +91,17 @@ helpers.describe("shortcut scope: an assignment container from an older file (Li
 		end, SOURCE)
 	end)
 
+	helpers.it("(mutation-scope) a full clear over an older slot list says which one stops it", function()
+		with_scope(function(scope, _, _, path)
+			local source = Sandbox.read_bytes(path)
+			local committed, detail = scope.apply("clear")
+			helpers.assert_eq(committed, false)
+			helpers.assert_true(tostring(detail):find("retained obsolete parent 'shortcuts.keyboard'", 1, true) ~= nil,
+				tostring(detail))
+			helpers.assert_eq(Sandbox.read_bytes(path), source)
+		end, '[shortcuts]\nenabled = true\nkeyboard = "old"\n')
+	end)
+
 	helpers.it("(mutation-scope) a modifier group cannot write through it and says no", function()
 		with_scope(function(_, _, controls, path)
 			local scope = scope_on(controls, path, "keyboard_group:primary_")
