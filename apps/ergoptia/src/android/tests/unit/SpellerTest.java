@@ -18,6 +18,12 @@ public class SpellerTest extends Bench {
 		MOST = 5;
 	private Speller s;
 
+	/** The keyboards of the suites before are never destroyed, as Android would do: none of them may answer here. */
+	@org.junit.Before
+	public void withoutAKeyboard() {
+		Speller.lives(null);
+	}
+
 	/** A session in a language, as Android opens it. */
 	private Speller.Session session(final String language) {
 		s = Robolectric.buildService(Speller.class).create().get();
@@ -113,7 +119,10 @@ public class SpellerTest extends Bench {
 	@Test
 	public void aLanguageOnItsWayIsNotJudged() {
 		android.content.Context c = RuntimeEnvironment.getApplication();
-		Store.prefs(c).edit().putBoolean(Predictor.LANGUAGE + "es", true).commit();
+		Store.prefs(c)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "es", true)
+			.commit();
 		Speller.Session x = session("es");
 		String wrong = "La casa es bonnita";
 		Assert.assertEquals(0, ask(x, wrong).getSuggestionsCount());

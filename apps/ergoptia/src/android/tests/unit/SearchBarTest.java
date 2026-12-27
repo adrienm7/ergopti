@@ -151,7 +151,8 @@ public class SearchBarTest extends Bench {
 		Assert.assertEquals(android.view.View.GONE, drawn.getVisibility());
 		fr.getViewTreeObserver().dispatchOnPreDraw();
 		Assert.assertTrue(v.signs);
-		Assert.assertEquals(144, fr.getPaddingBottom());
+		// Its signs are taken: its band is not waited for, or the keys would come down once it is given back.
+		Assert.assertEquals(60, fr.getPaddingBottom());
 		band(0, 60);
 		Assert.assertTrue(v.signs);
 		Assert.assertEquals(60, fr.getPaddingBottom());
