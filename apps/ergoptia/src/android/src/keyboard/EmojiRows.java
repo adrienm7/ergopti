@@ -57,8 +57,8 @@ final class EmojiRows extends BaseAdapter {
 			setTextSize(TypedValue.COMPLEX_UNIT_PX, DRAWN * dp);
 			setTextColor(colors.contrastOnBack());
 			StateListDrawable d = new StateListDrawable();
-			d.addState(new int[] { android.R.attr.state_pressed }, Ui.shape(colors.pressed, 10 * dp));
-			d.addState(new int[] { android.R.attr.state_focused }, Ui.shape(colors.special, 10 * dp));
+			d.addState(new int[] { android.R.attr.state_pressed }, Ui.shape(colors.pressed, Page.round(c)));
+			d.addState(new int[] { android.R.attr.state_focused }, Ui.shape(colors.special, Page.round(c)));
 			setBackground(d);
 			corner.setColor(colors.contrastOnBack());
 		}
@@ -175,7 +175,7 @@ final class EmojiRows extends BaseAdapter {
 		t.setTextColor(colors.contrastOnBack());
 		t.setBackground(new ColorDrawable(colors.back));
 		t.setGravity(Gravity.CENTER_VERTICAL);
-		t.setPadding((int) (12 * dp), (int) (4 * dp), (int) (12 * dp), (int) (4 * dp));
+		t.setPadding(0, (int) (4 * dp), 0, (int) (4 * dp));
 		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
 		return t;
 	}
