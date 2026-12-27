@@ -304,6 +304,9 @@ function M.relay_command(pid, wrapper, args, cancel_path, start_tick, successor)
 		.. " </dev/null >/dev/null 2>&1"
 end
 
+-- Names each dispatch, so a give-up cancels its own instance and no later one.
+local flatpak_attempts = 0
+
 --- The relay of a Flatpak instance. Its sandbox dies with this process, every
 --- process inside it included, so the relay runs in a new instance of the same
 --- application that the Flatpak portal starts (flatpak-spawn without --host,
@@ -320,11 +323,14 @@ function M.flatpak_relay_command(gate, wrapper, args, cancel_path)
 	local argv = { ShellRunner.quote(wrapper) }
 	for _, value in ipairs(args or {}) do argv[#argv + 1] = ShellRunner.quote(tostring(value)) end
 	local marker = ShellRunner.quote(cancel_path)
-	local spawned = ShellRunner.quote(gate .. ".spawned")
+	flatpak_attempts = flatpak_attempts + 1
+	local spawned = ShellRunner.quote(gate .. ".spawned." .. flatpak_attempts)
+	local abandoned = ShellRunner.quote(cancel_path .. "." .. flatpak_attempts)
 	local rm, sleep = SystemCommands.path("rm"), SystemCommands.path("sleep")
-	local script = string.format(": > %s; %s -x %s %s || exit 70; if [ -e %s ]; then %s -f %s; exit 0; fi; exec %s",
-		spawned, SystemCommands.path("flock"), ShellRunner.quote(gate), SystemCommands.path("true"), marker, rm, marker,
-		table.concat(argv, " "))
+	local script = string.format(": > %s; %s -x %s %s || exit 70; if [ -e %s ]; then %s -f %s; exit 0; fi; "
+		.. "if [ -e %s ]; then %s -f %s; exit 0; fi; exec %s",
+		spawned, SystemCommands.path("flock"), ShellRunner.quote(gate), SystemCommands.path("true"),
+		abandoned, rm, abandoned, marker, rm, marker, table.concat(argv, " "))
 	-- flatpak-spawn stays in this sandbox and dies with it, so dispatch only
 	-- succeeds once the new instance has reported that it runs; otherwise this
 	-- process could exit before the portal started it, leaving no daemon. A
@@ -333,9 +339,9 @@ function M.flatpak_relay_command(gate, wrapper, args, cancel_path)
 	-- --latest-version starts the version a `flatpak update` installed meanwhile.
 	-- A dispatch that gave up left the marker: the new instance must not obey it.
 	local dispatch = string.format("%s -f %s %s; (%s --latest-version /bin/sh -c %s) </dev/null >/dev/null 2>&1 & "
-		.. "ticks=0; while [ ! -e %s ]; do ticks=$((ticks + 1)); [ \"$ticks\" -gt %d ] && { : > %s; exit 1; }; %s 0.1; done; %s -f %s",
+		.. "ticks=0; while [ ! -e %s ]; do ticks=$((ticks + 1)); [ \"$ticks\" -gt %d ] && { : > %s; : > %s; exit 1; }; %s 0.1; done; %s -f %s",
 		rm, spawned, marker, SystemCommands.path("flatpak-spawn"), ShellRunner.quote(script), spawned, M.FLATPAK_SPAWN_TICKS,
-		marker, sleep, rm, spawned)
+		marker, abandoned, sleep, rm, spawned)
 	return SystemCommands.path("setsid") .. " /bin/sh -c " .. ShellRunner.quote(dispatch) .. " </dev/null >/dev/null 2>&1"
 end
 
