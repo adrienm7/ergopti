@@ -571,6 +571,33 @@
 						}
 					}
 				]
+			},
+			{
+				"title": "Lecteur d’écran",
+				"help": "Avec TalkBack. Un doigt qui reste sur une touche ouvre ses accents ; ils sont aussi dans le menu des actions.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "spokenLift",
+						"label": "Écrire en levant le doigt",
+						"help": "Sinon, deux appuis rapides écrivent la touche entendue",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "spokenState",
+						"label": "Dire les changements",
+						"help": "Majuscule, page de signes, disposition",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "spokenSecret",
+						"label": "Dire les mots de passe sans casque",
+						"help": "Tout le monde autour peut alors les entendre",
+						"default": false
+					}
+				]
 			}
 		],
 		"style": [

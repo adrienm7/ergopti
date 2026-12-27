@@ -2,6 +2,8 @@ package keyboard;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.view.View;
 import android.view.accessibility.AccessibilityEvent;
@@ -22,30 +24,18 @@ final class Spoken extends AccessibilityNodeProvider {
 		final String name;
 		final Rect place;
 		final Runnable press;
-		/** What else it may write, and who writes it: a long press, for whoever sees the keys. */
-		private final List<String> more = new ArrayList<String>();
-		private Writer writer;
+		/** What a long press opens, or null; and what else this key gives, each with its name. */
+		Runnable hold;
+		final List<Part> more = new ArrayList<Part>(),
+			/** What it does instead of writing, as erasing a word. */
+			does = new ArrayList<Part>();
 
 		Part(String name, Rect place, Runnable press) {
 			this.name = name;
 			this.place = place;
 			this.press = press;
 		}
-
-		/** Offers these too, but the one that a tap writes. Dead keys wait for a letter, and are not told. */
-		Part holding(java.util.Collection<String> all, String tapped, Writer writer) {
-			this.writer = writer;
-			for (String s : all) if (!Layout.isDead(s) && !s.equals(tapped)) more.add(s);
-			return this;
-		}
 	}
-
-	interface Writer {
-		void write(String s);
-	}
-
-	/** The first of our own actions: Android keeps the smaller numbers. */
-	static final int MORE = 0x1000000;
 
 	interface Parts {
 		List<Part> parts();
@@ -54,12 +44,21 @@ final class Spoken extends AccessibilityNodeProvider {
 	private static final int NOTHING = -1;
 	private final View view;
 	private final Parts source;
+	private final android.content.SharedPreferences prefs;
+	/** A finger that explores and stays this long on a key opens what a long press does: longer than a name takes. */
+	static final int STAY_MS = 1200;
+	/** The accents of a key as actions of its menu: Android keeps the smaller numbers. */
+	static final int MORE = 0x1000000;
+	private static final int DOES = MORE - 0x100;
+	/** Between two keys, the nearest one is under the finger, as for any touch; in dp. */
+	private static final int NEAR = 10;
 	private int focus = NOTHING,
 		under = NOTHING;
 
 	Spoken(View view, Parts source) {
 		this.view = view;
 		this.source = source;
+		prefs = Store.prefs(view.getContext());
 	}
 
 	@Override
@@ -89,8 +88,17 @@ final class Spoken extends AccessibilityNodeProvider {
 		n.setVisibleToUser(true);
 		n.setAccessibilityFocused(id == focus);
 		n.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+		if (p.hold != null) {
+			n.setLongClickable(true);
+			n.addAction(
+				new AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, "choisir un autre signe")
+			);
+		}
 		for (int i = 0; i < p.more.size(); i++) n.addAction(
-			new AccessibilityNodeInfo.AccessibilityAction(MORE + i, p.more.get(i))
+			new AccessibilityNodeInfo.AccessibilityAction(MORE + i, p.more.get(i).name)
+		);
+		for (int i = 0; i < p.does.size(); i++) n.addAction(
+			new AccessibilityNodeInfo.AccessibilityAction(DOES + i, p.does.get(i).name)
 		);
 		n.addAction(
 			id == focus
@@ -135,9 +143,16 @@ final class Spoken extends AccessibilityNodeProvider {
 			send(id, AccessibilityEvent.TYPE_VIEW_CLICKED);
 			return true;
 		}
-		List<String> more = all.get(id).more;
-		if (action >= MORE && action < MORE + more.size()) {
-			all.get(id).writer.write(more.get(action - MORE));
+		Part p = all.get(id);
+		if (action == AccessibilityNodeInfo.ACTION_LONG_CLICK && p.hold != null) {
+			p.hold.run();
+			return true;
+		}
+		if (action >= DOES) {
+			List<Part> l = action < MORE ? p.does : p.more;
+			int i = action - (action < MORE ? DOES : MORE);
+			if (i >= l.size()) return false;
+			l.get(i).press.run();
 			return true;
 		}
 		if (action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS && focus != id) {
@@ -156,17 +171,95 @@ final class Spoken extends AccessibilityNodeProvider {
 	/** The finger explores: each key is announced, and lifting the finger presses the last one. */
 	void hover(int x, int y, boolean end) {
 		List<Part> all = source.parts();
-		int now = NOTHING;
-		for (int i = 0; i < all.size(); i++) if (all.get(i).place.contains(x, y)) now = i;
+		int now = at(all, x, y);
 		if (end) {
+			view.removeCallbacks(stays);
 			under = NOTHING;
-			if (now != NOTHING) all.get(now).press.run();
+			boolean lifts = prefs.getBoolean(LIFT, true);
+			if (now != NOTHING && lifts) all.get(now).press.run();
 			return;
 		}
 		if (now == under) return;
+		view.removeCallbacks(stays);
+		if (now != NOTHING && all.get(now).hold != null) view.postDelayed(stays, STAY_MS);
 		if (under != NOTHING) send(under, AccessibilityEvent.TYPE_VIEW_HOVER_EXIT);
 		under = now;
 		if (now != NOTHING) send(now, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER);
+	}
+
+	/** Whether a finger that explores writes when it lifts, rather than after two taps. */
+	static final String LIFT = "spokenLift",
+		/** Whether Shift, the page and the layout are told when they change; and passwords without headphones. */
+		STATE = "spokenState",
+		SECRET = "spokenSecret";
+
+	private final Runnable stays = new Runnable() {
+		@Override
+		public void run() {
+			List<Part> all = source.parts();
+			if (under == NOTHING || under >= all.size() || all.get(under).hold == null) return;
+			Runnable hold = all.get(under).hold;
+			// The parts are others from now on.
+			under = NOTHING;
+			hold.run();
+		}
+	};
+
+	/** The part there, or the nearest one when the finger is in a gap; none beyond the edges of the keyboard. */
+	private int at(List<Part> all, int x, int y) {
+		int best = NOTHING;
+		float near = NEAR * view.getResources().getDisplayMetrics().density,
+			least = near * near;
+		if (x < 0 || y < 0 || x >= view.getWidth() || y >= view.getHeight()) return NOTHING;
+		// The last one: the sides of a big key lie over it.
+		for (int i = all.size() - 1; i >= 0; i--) {
+			if (all.get(i).place.contains(x, y)) return i;
+			float d = Aims.away(new android.graphics.RectF(all.get(i).place), x, y);
+			if (d < least) {
+				least = d;
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	private AccessibilityManager reader() {
+		return (AccessibilityManager) view.getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
+	}
+
+	/** What the keyboard is, part by part: Shift, the page, the layout. */
+	private String[] state;
+
+	/** Tells what changed since the last time; at first, all there is to know. */
+	void state(String... now) {
+		if (!reader().isEnabled() || !prefs.getBoolean(STATE, true)) {
+			state = null;
+			return;
+		}
+		StringBuilder b = new StringBuilder();
+		for (int i = 0; i < now.length; i++) if (!now[i].isEmpty() && (state == null || !now[i].equals(state[i]))) b.append(
+			b.length() == 0 ? "" : ", "
+		).append(now[i]);
+		state = now;
+		if (b.length() > 0) view.announceForAccessibility(b);
+	}
+
+	/** Whether only the user hears what is said: with headphones, or hearing aids. */
+	static boolean alone(Context c) {
+		if (Store.prefs(c).getBoolean(SECRET, false)) return true;
+		AudioManager m = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+		for (AudioDeviceInfo d : m.getDevices(AudioManager.GET_DEVICES_OUTPUTS))
+			switch (d.getType()) {
+				case AudioDeviceInfo.TYPE_WIRED_HEADPHONES:
+				case AudioDeviceInfo.TYPE_WIRED_HEADSET:
+				case AudioDeviceInfo.TYPE_USB_HEADSET:
+				case AudioDeviceInfo.TYPE_HEARING_AID:
+				case AudioDeviceInfo.TYPE_BLE_HEADSET:
+					return true;
+				default:
+					break;
+			}
+		return false;
 	}
 
 	/** What was last there for a screen reader, or null when none listens. */
@@ -174,8 +267,7 @@ final class Spoken extends AccessibilityNodeProvider {
 
 	/** Tells a screen reader that the keys or the suggestions are others: it keeps what it read until then. */
 	void told() {
-		AccessibilityManager m = (AccessibilityManager) view.getContext().getSystemService(Context.ACCESSIBILITY_SERVICE);
-		if (!m.isEnabled() || view.getParent() == null) {
+		if (!reader().isEnabled() || view.getParent() == null) {
 			said = null;
 			return;
 		}

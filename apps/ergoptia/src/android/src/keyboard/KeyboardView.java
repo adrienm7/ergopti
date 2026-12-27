@@ -430,10 +430,12 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		else if (chosen() != null) return choices();
 		else for (final Board.Key k : board.keys) {
 			box(k, r);
+			Spoken.Part key;
 			all.add(
-				part(
+				(key = part(
 					said(k),
 					r,
 					new Runnable() {
@@ -445,12 +447,9 @@ final class KeyboardView extends View {
 							press(k);
 						}
 					}
-				).holding(
-					k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(),
-					value(k, level()),
-					host::picked
-				)
+				))
 			);
+			if (!still) more(k, key);
 			if (big() != null && k.kind == Board.CHAR) sides(all, k, r);
 		}
 		if (!nameBox.isEmpty()) l.add(
@@ -544,6 +543,130 @@ final class KeyboardView extends View {
 		return all;
 	}
 
+	/** The number of the finger that a screen reader holds on a key, for its accents. */
+	private static final int READER = -2;
+
+	/** What that finger holds open, or null. */
+	private Finger chosen() {
+		Finger f = fingers.get(READER);
+		return f == null || f.pick == null ? null : f;
+	}
+
+	/** What a long press on a key gives, for who cannot slide to it. */
+	private void more(final Board.Key k, Spoken.Part key) {
+		if (k.kind == Board.BACK) key.does.add(
+			new Spoken.Part(
+				"Effacer le mot",
+				key.place,
+				new Runnable() {
+					public void run() {
+						again(Board.WORD);
+					}
+				}
+			)
+		);
+		if (k.kind == Board.SHIFT) key.hold = new Runnable() {
+			public void run() {
+				host.cased(true);
+			}
+		};
+		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return;
+		Set<String> all = held(k);
+		if (all.size() < 2) return;
+		String tapped = value(k, level());
+		// Dead keys wait for a letter, and are not told.
+		for (final String v : all)
+			if (!Layout.isDead(v) && !v.equals(tapped)) key.more.add(
+				new Spoken.Part(
+					hidden() ? HIDDEN : v,
+					key.place,
+					new Runnable() {
+						public void run() {
+							host.picked(v);
+						}
+					}
+				)
+			);
+		key.hold = new Runnable() {
+			public void run() {
+				Finger f = new Finger();
+				f.key = k;
+				hold(f);
+				if (f.pick == null) return;
+				fingers.put(READER, f);
+				announceForAccessibility(f.pick.size() + " choix");
+				invalidate();
+			}
+		};
+	}
+
+	/** The signs that a long press opened, alone until one is taken; the key itself closes them. */
+	private List<Spoken.Part> choices() {
+		final Finger f = chosen();
+		List<Spoken.Part> l = new ArrayList<Spoken.Part>();
+		float cell = f.pop.width() / f.pick.size();
+		for (int i = 0; i < f.pick.size(); i++) {
+			final int at = i;
+			RectF r = new RectF(f.pop.left + i * cell, f.pop.top, f.pop.left + (i + 1) * cell, f.pop.bottom);
+			l.add(
+				part(
+					hidden() ? HIDDEN : named(f.pick.get(i)),
+					r,
+					new Runnable() {
+						public void run() {
+							fingers.remove(READER);
+							host.picked(f.pick.get(at));
+							invalidate();
+						}
+					}
+				)
+			);
+		}
+		RectF r = new RectF();
+		box(f.key, r);
+		l.add(
+			part(
+				"Fermer",
+				r,
+				new Runnable() {
+					public void run() {
+						fingers.remove(READER);
+						invalidate();
+					}
+				}
+			)
+		);
+		return l;
+	}
+
+	private static final String HIDDEN = "Touche masquée";
+	/** Whether a password would be told to the whole room: asked again for each field. */
+	private Boolean loud;
+
+	private boolean hidden() {
+		if (!discreet) return false;
+		if (loud == null) loud = !Spoken.alone(getContext());
+		return loud;
+	}
+
+	/** The keyboard shows for a field: whether it hides what is typed. */
+	void discreet(boolean yes) {
+		discreet = yes;
+		loud = null;
+	}
+
+	/** What a screen reader hears of the keyboard as a whole. */
+	private void told() {
+		spoken.told();
+		spoken.state(
+			layout.name,
+			padded() ? "Chiffres" : sym ? "Signes" : "Lettres",
+			// The capital of a sentence is in the name of each key: told at each period, it would cover the text.
+			shift == 2 ? "Majuscules bloquées" : held() ? "Majuscule" : "Minuscules",
+			hidden() ? "Mot de passe : sans casque, les touches restent masquées" : ""
+		);
+	}
+
 	private Spoken.Part tool(final int t, RectF box) {
 		return part(
 			TOOL_NAMES[t],
@@ -568,7 +691,7 @@ final class KeyboardView extends View {
 				h = r.height() / 6;
 			all.add(
 				part(
-					named(v),
+					hidden() ? HIDDEN : named(v),
 					new RectF(spot[0] - w, spot[1] - h, spot[0] + w, spot[1] + h),
 					new Runnable() {
 						public void run() {
@@ -619,7 +742,7 @@ final class KeyboardView extends View {
 		if (other != null) return Gestes.name(other);
 		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
-		return named(value(k, level()));
+		return hidden() ? HIDDEN : named(value(k, level()));
 	}
 
 	/** What a screen reader says of what a key writes. */
@@ -1232,7 +1355,7 @@ final class KeyboardView extends View {
 		if (board == null) return;
 		if (still) drawBar(c);
 		else bar().draw(c);
-		spoken.told();
+		told();
 		if (alone) return;
 		RectF r = new RectF();
 		int lv = level();

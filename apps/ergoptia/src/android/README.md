@@ -13,7 +13,8 @@ has none.
   page is `Reglages` (the menu and its pages), `Ui` (its cards and rows), `Dialogues` (its windows) and
   `Backup` (export and import of the settings).
 - `Palette`: every color, derived from an accent and a neutral; `Gestes`: the gestures of
-  several fingers; `Spoken`: the keys for a screen reader.
+  several fingers; `Spoken`: the keys for a screen reader or a switch: their names, the accents of a long press,
+  what is told when Shift, the page or the layout change, and nothing of a password without headphones.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `Feel`: what the hand and the ear get for a key; `Sounds` computes our own sounds of the keys, so none is recorded nor
