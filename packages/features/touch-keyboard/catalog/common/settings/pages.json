@@ -1322,7 +1322,7 @@
 						"type": "choice",
 						"id": "physicalShortcuts",
 						"label": "Raccourcis Ctrl et Alt",
-						"help": "Ils vont toujours à l’application. « Selon la disposition » : Ctrl et la touche qui écrit C copie, où qu’elle soit.",
+						"help": "Envoyés à l’application avec la lettre qu’Android donne à la touche, ou celle de notre disposition.",
 						"choices": "choices.physicalShortcuts",
 						"default": "place",
 						"when": {

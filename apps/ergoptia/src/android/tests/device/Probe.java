@@ -61,6 +61,12 @@ public final class Probe extends Instrumentation {
 			settings().edit().putBoolean(f[1], f[0].equals("turn-on")).commit();
 			return "done";
 		}
+		if (what.startsWith("choose:")) {
+			// « choose:physicalShortcuts:layout » : what a choice of the settings does.
+			String[] f = what.split(":");
+			settings().edit().putString(f[1], f[2]).commit();
+			return "done";
+		}
 		if (what.equals("keyboards")) {
 			StringBuilder names = new StringBuilder();
 			for (Map.Entry<String, ?> e : settings().getAll().entrySet())
