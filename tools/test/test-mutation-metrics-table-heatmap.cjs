@@ -271,19 +271,19 @@ assert.equal(button.classList.contains('active'), false);
 assert.equal(button.getAttribute('aria-pressed'), 'false');
 assert.equal(run('heatmap_geometry().geometry.keys.length'), without);
 
-// A projection without presses has none to show.
-page.setData({});
-run('delete app_state.data.kc_physical');
-assert.equal(run('physical_heatmap_presses().length'), 0);
-page.elements.delete('kc_heatmap_container');
-run('render_kc_heatmap([{ key: "0", count: 1 }])');
-
 // A label outside the basic plane is one letter: what follows it is listed.
 {
 	page.context.window.keycode_layout = { 0: '\u{1d54f}' };
 	heatmap({ 0: 1 }, { bg: { '\u{1d54f}a': entry(4) } });
 	assert.deepEqual(lines('hm_kc', 0).slice(3), ['Top lettres suivantes :', 'A : 4']);
 }
+
+// A projection without presses has none to show.
+page.setData({});
+run('delete app_state.data.kc_physical');
+assert.equal(run('physical_heatmap_presses().length'), 0);
+page.elements.delete('kc_heatmap_container');
+run('render_kc_heatmap([{ key: "0", count: 1 }])');
 
 // ── In English ───────────────────────────────────────────────────────────────
 {
