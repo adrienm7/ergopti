@@ -7,6 +7,14 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.ui.update_check.test_review_update_offer",
+	"tests.unit.updater.ui.update_check.test_review_changelog",
+	"tests.unit.updater.ui.menu_about.test_review_menu_about",
+	"tests.unit.updater.ui.downloads.test_review_download_window",
+	"tests.unit.updater.engine.archive.test_review_output",
+	"tests.unit.updater.engine.archive.test_review_artifact_reentry",
+	"tests.unit.updater.engine.archive.test_review_artifact_records",
+	"tests.unit.updater.engine.archive.test_review_artifact_gates",
 	"tests.unit.updater.ui.update_check.test_changelog_guards",
 	"tests.unit.updater.engine.archive.test_artifact_sealed_adoption",
 	"tests.unit.updater.engine.archive.test_artifact_reentrancy",
