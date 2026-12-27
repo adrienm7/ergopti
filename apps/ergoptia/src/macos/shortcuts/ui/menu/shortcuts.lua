@@ -407,14 +407,16 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		-- The group's name with the count of its symbols switched on (maintainer,
 		-- 2026-12-21, as every Shortcuts submenu counts), then sample symbols
 		-- generated from its own pairs.
-		local group_name = (type(group.i18n) == "string" and group.i18n ~= "")
-				and i18n.get(group.i18n)
-				or i18n.get("menu.shortcuts.wrap_symbols_title")
+		-- An unnamed family (no key, or an empty one) is titled and marked by
+		-- the section's own key: an empty key is no row entry.
+		local group_key = (type(group.i18n) == "string" and group.i18n ~= "") and group.i18n
+				or "menu.shortcuts.wrap_symbols_title"
+		local group_name = i18n.get(group_key)
 		local group_title = WrapPair.group_label(group_name .. " (" .. Labels.fmt_count(group_on) .. ")", group_pairs)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
-		sub[#sub + 1] = RowEntries.mark({ label = group_title, items = group_items, checked = group_all_on or nil }, group.i18n or "menu.shortcuts.wrap_symbols_title")
+		sub[#sub + 1] = RowEntries.mark({ label = group_title, items = group_items, checked = group_all_on or nil }, group_key)
 	end
 
 	-- Custom symbols: the section is always drawn, a separator then its title
