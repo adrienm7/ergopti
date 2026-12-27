@@ -63,7 +63,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **First batch**: `tools-build-python-b` + `web-imports-palette`, every gate green on `a8492b5ee3` at 04:45; put on `3d92237fb0` and checked again, then pushed to dev. The orchestrator waits for it.
 - **`gestures-macos` finished**: `301c4f67b6`, 100 % (6,267 mutants), page removed, hook passed. To bring to dev in the second batch. Its container now does `updater-lua` (`mutation/updater-lua-end`).
 - **Finished, to bring to dev in the second batch** (all 100 %): `gestures-macos` `301c4f67b6`, `tools-build-node` `aa89fb714e` (4,962 mutants), `keyboard-macos-adapters` `07dc8f0e27` (9,645 mutants, 19 bugs; dev not merged in it, only the two generated site files conflict; bring it before the two other macOS keyboard lots).
-- `updater-lua` (container of `gestures-macos`) found a **serious Linux Flatpak bug**: after a restart the portal started too late, a cancel mark stays and the next restart ends with no daemon. Being fixed, to dev at once.
 - `core-windows` begins in the container of `tools-build-node` (`mutation/core-windows-end`); `core-windows-b` goes on in the one of `keyboard-macos-adapters`.
 - `web-metrics`: complete measure about 95.4 % before the last tests (553 survivors of 12,150), `b1663fe920` on GitHub, nine commits being pushed; 231 equivalents to commit with the page.
 - Second batch: worktree `/home/runner/wt2` of the coordinator, branch `batch-2`; the shipped code of the three lots has been read and accepted (04:54).
@@ -90,6 +89,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `hotstrings-windows`: the trailing comma fault confirmed and corrected (11,284 damaged lines tried), being pushed; the other remarks under way.
 - `shortcuts-macos`: 48 of 128 and 81 of 148 equivalents fell; two groups left, then the complete measure.
 - `actions-macos-shortcuts`: `dd1924f09e` being pushed (five more bugs), official measure running, 583 equivalents.
+- `updater-lua`: Flatpak restart fix `953d73acbe` + `fdcf6567a5`, then the fragile test of `test_release_installer.lua` `05df650cbd` (it refuses other pushes on a busy machine), all being pushed; AppImage bug found (a cancel deletes the file of an accepted installation), being corrected. Slice 1 of `init.lua` starts after the push.
 
 ## Branches
 
