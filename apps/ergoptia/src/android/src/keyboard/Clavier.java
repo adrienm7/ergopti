@@ -350,6 +350,8 @@ public class Clavier
 	private void own(android.view.Window w) {
 		// Said before the window exists: one that was made opaque keeps what it drew where a floating keyboard has been.
 		w.setFormat(android.graphics.PixelFormat.TRANSLUCENT);
+		// A floating keyboard has the whole screen for its window, whose top is still the application's.
+		w.setStatusBarColor(0);
 		if (Build.VERSION.SDK_INT < 30) return;
 		w.setDecorFitsSystemWindows(false);
 		w.setNavigationBarContrastEnforced(false);

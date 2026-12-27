@@ -87,6 +87,7 @@ public class OldestTest extends Bench {
 				Window w = k.getWindow().getWindow();
 				String said = where + " " + theme;
 				Assert.assertEquals(said, where.equals(Stand.FLOAT) ? 0 : v.colors.back, w.getNavigationBarColor());
+				Assert.assertEquals(said, 0, w.getStatusBarColor());
 				Assert.assertEquals(
 					said,
 					theme.equals("light"),

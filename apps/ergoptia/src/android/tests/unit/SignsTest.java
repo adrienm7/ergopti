@@ -155,6 +155,13 @@ public class SignsTest extends Bench {
 		}
 	}
 
+	/** Over the whole screen, a floating keyboard painted the top bar with the color of our settings, on Android 14. */
+	@Test
+	public void theTopBarStaysThatOfTheApplication() {
+		start(1080);
+		Assert.assertEquals(0, k.getWindow().getWindow().getStatusBarColor());
+	}
+
 	/** Android 16 told of no bar to a window still upright, then nothing more: the keys ask again, but never while typing. */
 	@Test
 	public void theBarsAreAskedAgainAtEachSizeAndOpening() {
