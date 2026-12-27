@@ -118,19 +118,19 @@ None established by the measure; it only runs the existing checks.
 
 The web measure tool does not depend on the node lane repair: measured on 2026-12-27 from 01:47.
 
-| File                           | Mutants |     Score |                                          Alive at 03:25 |
-| ------------------------------ | ------: | --------: | ------------------------------------------------------: |
-| `layout_editor/board_keys.js`  |     193 |     100 % |                                                       0 |
-| `layout_editor/standalone.js`  |      94 |     100 % |                                                       0 |
-| `layout_try/try_page.js`       |     268 |     100 % |                                                       0 |
-| `keyboard_map/routes.js`       |      96 |    99.0 % |                                                       1 |
-| `keyboard_map/marks.js`        |     208 |     100 % |                                                       0 |
-| `home_row/script.js`           |     340 |    99.1 % |                                                       3 |
-| `keyboard_map/script.js`       |     294 |    95.9 % |                                                      12 |
-| `keyboard_map/words.js`        |     199 |    97.0 % |                                                       6 |
-| `keyboard_map/list.js`         |     163 |     100 % |                                                       0 |
-| `layout_editor/editor_view.js` |      56 |     100 % |                                                       0 |
-| `layout_editor/editor_page.js` |    5638 | under way | at 07:41: 2189 judged, 62.5 %, 820 alive (many partial) |
+| File                           | Mutants |     Score |                                        Alive at 03:25 |
+| ------------------------------ | ------: | --------: | ----------------------------------------------------: |
+| `layout_editor/board_keys.js`  |     193 |     100 % |                                                     0 |
+| `layout_editor/standalone.js`  |      94 |     100 % |                                                     0 |
+| `layout_try/try_page.js`       |     268 |     100 % |                                                     0 |
+| `keyboard_map/routes.js`       |      96 |    99.0 % |                                                     1 |
+| `keyboard_map/marks.js`        |     208 |     100 % |                                                     0 |
+| `home_row/script.js`           |     340 |    99.1 % |                                                     3 |
+| `keyboard_map/script.js`       |     294 |    95.9 % |                                                    12 |
+| `keyboard_map/words.js`        |     199 |    97.0 % |                                                     6 |
+| `keyboard_map/list.js`         |     163 |     100 % |                                                     0 |
+| `layout_editor/editor_view.js` |      56 |     100 % |                                                     0 |
+| `layout_editor/editor_page.js` |    5638 | under way | at 08:38: 2697 judged (to line 3268), 63 %, 999 alive |
 
 A second round of tests was measured at 03:25; of what stays alive, these look equivalent (one since
 fixed) and wait for a second reader: `home_row/script.js` 225 (`state.reason` to true: the reason is text or
@@ -142,6 +142,9 @@ absent), 283 (`holders` callback never used by this window), 302 (`''` and a mis
 Editor page survivors up to line 1264 each have a killing test (checked in memory) or look equivalent: 109,
 138, 217 (four), 218 (two), 222, 223 (two), 266, 322, 337, 346, 352, 359, 401, 484, 495, 565, 597, 710, 724, 729,
 743 (two), 759, 816, 835, 847, 858, 1114 (two), 1149. None of them has had its second reading.
+
+Lines 3800 to 4899 of `editor_page.js` are taken by another session (`mutation/web-layout-editor-3800-tests`,
+tests named `test-mutation-layout-editor-L3800-*`) and 4900 to the end by the `web-metrics` session.
 
 `editor_view.js` exists because the fixes that keep typed text and choices over a redraw did not fit under the
 length limit of `editor_page.js`: it is new code, not a split of existing behavior.
