@@ -71,13 +71,35 @@ end
 
 local function kept_cases()
 	helpers.it("removes what went back to neutral, and the tables it empties", function()
-		local files = saved(META .. "[tap_hold]\ntime_activation_seconds = 0.3\n[tap_hold.keys.escape]\ntap_action = \"copy\"\n",
+		local files = saved(META .. "[tap_hold]\ntime_activation_seconds = 0.3\n[tap_hold.keys.escape]\ntap_action = \"copy\"\n"
+			.. "hold_modifier = \"shift\"\n",
 			"[tap_holds]\nenabled = true\n[category_enabled]\nkey_combinations = true\n[mod_combos]\nsymmetric = true\n"
 			.. "[mod_combos.config.escape_then_tab]\ntap = \"copy\"\n", {})
-		helpers.assert_eq({ files[1]:find("0.3", 1, true), files[1]:find("copy", 1, true) }, {})
+		helpers.assert_eq({ files[1]:find("0.3", 1, true), files[1]:find("copy", 1, true), files[1]:find("hold_modifier", 1, true) }, {})
 		for _, key in ipairs({ "enabled = ", "key_combinations", "symmetric", "copy" }) do
 			helpers.assert_nil(files[2]:find(key, 1, true), key)
 		end
+	end)
+
+	helpers.it("keeps what it does not own of a binding, also when the user edits it", function()
+		local head = META .. "[tap_hold.keys.escape]\nfuture = 1\ntap_action = "
+		helpers.assert_eq(saved(head .. "\"copy\"\n", nil, { tap_hold_config = { escape = { tap = "paste", hold = "none" } } }, nil, nil,
+			{ leaves = { ["tap_holds.config.escape"] = true } })[1], head .. "\"paste\"\n")
+	end)
+
+	helpers.it("changes a chord window near the longest", function()
+		helpers.assert_eq(saved(META, "[mod_combos]\nsimultaneous_threshold_ms = 900\n", { simultaneous_threshold_ms = 60 })[2],
+			"[mod_combos]\nsimultaneous_threshold_ms = 60\n")
+	end)
+
+	helpers.it("hands on a key's delay as the candidate gives it, for the next load to name", function()
+		World.with(META, nil, function(world)
+			helpers.assert_eq((World.save(world, state_of(world, { tap_hold_config = { escape = { timeout_ms = "none" } } }))), true)
+			World.said(world)
+			World.load(world)
+			helpers.assert_eq(World.said(world, "warn"), { World.outdated("tap_hold.keys.escape.time_activation_seconds", TAP_HOLD,
+				"a key's delay is refused (wrong_type, 0.001..10 s); the key follows the global delay") })
+		end)
 	end)
 
 	helpers.it("keeps the close consent in step once the file holds it", function()
@@ -103,7 +125,9 @@ local function kept_cases()
 				"the retired integration key is ignored; integration_enabled owns consent"), SAVED })
 		end)
 	end)
+end
 
+local function editor_cases()
 	helpers.it("hands an editor the document, of the file or of none", function()
 		local function add(document) document.keyboards = { built_in = { chords = { ctrl_KeyA = "copy" } } } end
 		local chord = "\n[keyboards.built_in.chords]\nctrl_KeyA = \"copy\"\n"
@@ -132,7 +156,8 @@ end
 local function reset_cases()
 	helpers.it("a reset writes every owned setting and keeps another driver's", function()
 		World.with(META .. "[tap_hold.keys.escape]\ntap_action = \"copy\"\n[future]\na = 1\n",
-			"[tap_holds]\nsticky_timeout_ms = 7\n[mod_combos]\nenabled = false\n[other]\nb = 2\n", function(world)
+			"[tap_holds]\nsticky_timeout_ms = 7\n[mod_combos]\nenabled = false\n[mod_combos.config.tab_then_escape]\ntap = \"copy\"\n"
+			.. "[other]\nb = 2\n", function(world)
 			local state = world.config.build_default_state(World.KEYS, World.COMBOS)
 			helpers.assert_eq((World.save(world, state, true)), true)
 			local decode = require("core.text.engine.toml.codec").decode
@@ -141,7 +166,8 @@ local function reset_cases()
 				karabiner = { integration_enabled = true }, tap_hold = { time_activation_seconds = 0.2 } })
 			helpers.assert_eq(config, { other = { b = 2 },
 				tap_holds = { enabled = false, sticky_timeout_ms = 2000, lone_modifier_tap_max_ms = 500 },
-				mod_combos = { simultaneous_threshold_ms = 100, symmetric = false } })
+				-- A pair of this build is emptied, its header line left.
+				mod_combos = { simultaneous_threshold_ms = 100, symmetric = false, config = { tab_then_escape = {} } } })
 		end)
 	end)
 
@@ -206,6 +232,9 @@ local function receipt_cases()
 			ok, detail, receipt = World.save(world, state)
 			helpers.assert_eq({ ok, detail }, { true, nil })
 			helpers.assert_true(receipt.publication_cleanup == cleanup)
+			world.refused[TAP_HOLD] = function() return true, nil, "not a cleanup" end
+			receipt = select(3, World.save(world, state))
+			helpers.assert_nil(receipt.publication_cleanup)
 		end)
 	end)
 
@@ -273,7 +302,7 @@ local function companion_cases()
 			through_writer(function() return true, nil, "candidate", source or nil end,
 				function(path, content, files, expected)
 					published = { path, content, files == require("core.fs.adapters.file_system"), expected }
-					return true
+					return true, nil, "not a cleanup"
 				end, function(outcome, receipt)
 					helpers.assert_eq(outcome, { true })
 					helpers.assert_nil(receipt.companion.publication_cleanup)
@@ -310,6 +339,7 @@ end
 
 helpers.describe("Remap settings save: what is written (config-save-outcomes)", written_cases)
 helpers.describe("Remap settings save: what is kept or removed (config-save-outcomes)", kept_cases)
+helpers.describe("Remap settings save: the keyboards editor (config-save-outcomes)", editor_cases)
 helpers.describe("Remap settings save: resets (config-save-outcomes)", reset_cases)
 helpers.describe("Remap settings save: receipts (config-save-outcomes)", receipt_cases)
 helpers.describe("Remap settings save: config.toml first (config-save-outcomes)", companion_cases)

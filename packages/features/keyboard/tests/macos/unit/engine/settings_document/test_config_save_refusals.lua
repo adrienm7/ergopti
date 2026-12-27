@@ -198,7 +198,7 @@ local function value_cases()
 	end)
 
 	helpers.it("refuses to write beside a [karabiner] that is not a table", function()
-		for _, section in ipairs({ "3", '"on"', "[]" }) do
+		for _, section in ipairs({ "3", '"on"', "[]", "[1]" }) do
 			World.with("karabiner = " .. section .. "\n" .. META, nil, function(world)
 				refused(world, state_of(world, { enabled = false }), NOT_ENCODED)
 				refused(world, state_of(world, { close_other_instances = false }), NOT_ENCODED)
@@ -290,12 +290,16 @@ local function list_cases()
 			world.writes = {}
 			refused(world, state_of(world, { tap_hold_config = { escape = { tap = "copy" } } }), candidate(OWNED .. "tap_holds.config"))
 			refused(world, state_of(world, { tap_hold_config = { escape = "copy" } }), NOT_ENCODED)
-			refused(world, state_of(world, { mod_combos_config = { esc_tab = { hold = "copy" } } }),
-				candidate(OWNED .. "mod_combos.config"))
+			for _, slot in ipairs({ "tap", "hold", "combo" }) do
+				refused(world, state_of(world, { mod_combos_config = { esc_tab = { [slot] = "copy" } } }),
+					candidate(OWNED .. "mod_combos.config"))
+			end
 			refused(world, state_of(world, { mod_combos_config = { { tap = "none" } } }), NOT_ENCODED)
 		end)
 	end)
+end
 
+local function binding_cases()
 	helpers.it("names each binding it keeps, and refuses each of its fields", function()
 		local notes = { ["3"] = "a binding is a table of actions; the neutral one is used",
 			["[]"] = "a remap dictionary is not an array; the neutral state is used" }
@@ -334,3 +338,4 @@ helpers.describe("Remap settings save: files refused (config-save-refusals)", fi
 helpers.describe("Remap settings save: values refused (config-save-refusals)", value_cases)
 helpers.describe("Remap settings save: repairs (config-save-refusals)", repair_cases)
 helpers.describe("Remap settings save: values kept (config-save-refusals)", list_cases)
+helpers.describe("Remap settings save: bindings kept (config-save-refusals)", binding_cases)

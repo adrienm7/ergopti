@@ -55,6 +55,17 @@ local function file_cases()
 		end)
 	end)
 
+	helpers.it("tells an absent tap_hold.toml from one it cannot use", function()
+		World.with(nil, nil, function(world)
+			local read = world.config._load_toml_file
+			helpers.assert_eq(table.pack(read(TAP_HOLD)), { nil, "absent", { path = TAP_HOLD, status = "absent" }, n = 3 })
+			world.files[TAP_HOLD] = "= ="
+			helpers.assert_eq(table.pack(read(TAP_HOLD)), { nil, "parse_error", n = 2 })
+			world.unreadable[TAP_HOLD] = "error"
+			helpers.assert_eq(table.pack(read(TAP_HOLD)), { nil, "read_error", n = 2 })
+		end)
+	end)
+
 	helpers.it("starts from the defaults when neither file exists", function()
 		World.with(nil, nil, function(world)
 			local state, status, source = World.load(world)
