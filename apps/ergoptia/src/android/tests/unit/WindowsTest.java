@@ -272,7 +272,11 @@ public class WindowsTest extends Options {
 		int closed;
 
 		@Override
-		public void requestHideSelf(int flags) {
+		public void requestHideSelf(int flags) {}
+
+		/** Android may believe it already hidden: what counts is that its own window leaves. */
+		@Override
+		public void hideWindow() {
 			closed++;
 		}
 	}

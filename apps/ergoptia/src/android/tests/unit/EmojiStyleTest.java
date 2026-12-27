@@ -153,6 +153,12 @@ public class EmojiStyleTest extends Options {
 		EmojiStyle.sync(k);
 		came();
 		Assert.assertEquals("Emojis en attente du réseau", EmojiStyle.status(k));
+		Web.net = (address, most) -> {
+			throw new Web.Refused(404);
+		};
+		EmojiStyle.sync(k);
+		came();
+		Assert.assertEquals("Emojis pas encore publiés : nouvel essai bientôt", EmojiStyle.status(k));
 		Assert.assertFalse(new File(k.getFilesDir(), "emojis.part").exists());
 	}
 

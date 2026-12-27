@@ -154,7 +154,6 @@ function turnRemade(api) {
 	try {
 		for (let i = 1; i <= TURNINGS; i++) {
 			const when = `at turn ${i} of ${TURNINGS}`;
-			// From the Home screen Android forgets a turn that is asked for: the page comes first
 			openPage('Remade');
 			turnTo(api, upright);
 			until(`The keyboard of the page made anew, ${when}`, () => {
@@ -289,8 +288,9 @@ function measure(api, mode, turn) {
 	const problems = [];
 	const row = { name, problems };
 	try {
-		turnTo(api, turn);
+		// The page first: from the Home screen Android forgets a turn
 		openField();
+		turnTo(api, turn);
 		until(`The screen ${turn.name}`, () => {
 			const state = shown();
 			return state && turn.turned(state.screen);
