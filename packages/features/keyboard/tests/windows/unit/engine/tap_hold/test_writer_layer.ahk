@@ -116,6 +116,8 @@ _THWR_SetHoldRefusals(Target) {
 	_THWR_Says("a layer that cannot be read", 0,
 		"The recommended navigation layer cannot be read: gone. The hold was not changed.",
 		TapHoldSetHold.Bind("tab", _THWR_NavHold(), Folder, Write), [[TapHoldRecommendedLayer, _THWR_Fail.Bind("gone")]])
+	_THWR_Says("the import of that layer", 0, "The recommended navigation layer cannot be read: gone. The hold was not changed.",
+		TapHoldHoldLayerImport.Bind(_THWR_NavHold(), Folder), [[TapHoldRecommendedLayer, _THWR_Fail.Bind("gone")]])
 	AssertEqual(0, Writes.Length, "a refused hold is never written")
 	_THWR_Says("a hold written", 1, "", TapHoldSetHold.Bind("tab", _THWR_NavHold(), Folder, Write))
 	AssertEqual(1, Writes.Length)

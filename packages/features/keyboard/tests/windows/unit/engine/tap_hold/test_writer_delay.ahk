@@ -291,6 +291,14 @@ _THWR_ReceiptRefusals(Target) {
 			"a receipt of 2", Receipt("physical", 2))
 		_THWR_Strict(Label, 0, Judge.Call(Given))
 	_THWR_Strict("another delay", 0, _TH_DurationReceiptMatches(Source, Target, "caps_lock", 0.2))
+	; Each check is made before the file is compared and again after: a state that
+	; is wrong only the first time is refused all the same.
+	OnceWrong(Owner) {
+		Calls := 0
+		return [[Owner, (Self, Args*) => ++Calls == 1 ? false : _THWR_Real(Self, Args*)]]
+	}
+	for Owner in [_TH_DurationContextMatches, _TH_DurationWasPublished]
+		_THWR_Strict("check " . A_Index . " fails, then passes", 0, _THWR_Doors(OnceWrong(Owner), Judge.Bind(Source)))
 	; The live key changes while the file is compared.
 	Edit := (*) => (_THWR_SetLive(_THWR_State()), 1)
 	_THWR_Strict("the key changes meanwhile", 0, Judge.Call(Source, Edit))

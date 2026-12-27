@@ -178,6 +178,14 @@ _THWR_MutationNeedsItsSource(Target) {
 	Data := _THWR_State()
 	Source := _TH_CaptureDurationSource(Target)
 	Assert(_TH_BuildMutationContent(Source, Data, Defaults, Target, Data) is Map)
+	; What becomes live is what the written file says, without a leftover of the edit.
+	Text := _THWR_Stamp() . '[tap_hold.keys.tab]`ntap_action = "copy"`n', Path := Target . ".present"
+	Assert(FSWriteDurable(Path, Text))
+	Live := Map("keys", Map("tab", Map("tap_action", "paste")), "layers", Map())
+	Assert(_TH_BuildMutationContent(_TH_CaptureDurationSource(Path), Map("keys", Map("tab", Map("tap_action", "copy"))),
+		Defaults, Path, Live) is Map)
+	AssertEqual("paste", Live["keys"]["tab"]["tap_action"])
+	Assert(!Live.Has("layers"), "a field the file does not hold is not live")
 	Assert(FSWriteDurable(Target, "# appeared`n"))
 	_THWR_Strict("the file appeared", 0, _TH_BuildMutationContent(Source, Data, Defaults, Target, Data))
 }
