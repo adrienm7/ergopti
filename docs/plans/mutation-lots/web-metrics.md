@@ -141,9 +141,8 @@ of about 12,150 judged). It predates the last tests; the survivors are being jud
 again, and `web-metrics.survivors.tsv` is the last report.
 
 `web-metrics.equivalents.tsv` gives a reason for each survivor judged so far, `data.js` included.
-A second reader still has to try to refute each one. Four of them
-(`table.js` 511, 512, 609) differ only for a lone control-character shortcut key that
-no logger writes.
+A second reader made one short pass: most of `data.js` between lines 1600 and 2200,
+`hotstring_usage.js`, `format.js` and part of the app pages are still unreviewed.
 
 New tests: `tools/test/test-mutation-metrics-*.cjs` and `test-mutation-screen-time-state-*.cjs`.
 
@@ -152,7 +151,9 @@ measure; `verify-change --range=origin/dev..HEAD`; then remove this page and its
 
 Fixed with a red test, on the three systems (shared pages): find in page lost a match
 redrawn after the current one; key popups, row count and finger distance note were
-French in every language; a popup closed a bold tag it had not opened.
+French in every language; a popup closed a bold tag it had not opened; a bracketed
+control character was listed as a character; a key labeled outside the basic plane
+listed no following letters.
 
 To check: the SFB card's hotstring share may also count other synthetic text
 (`data.js`, `item.o`).
