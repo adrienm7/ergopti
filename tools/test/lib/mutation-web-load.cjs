@@ -22,7 +22,9 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
-const feature = (name, ...segments) => repoPaths.abs('packages', 'features', name, ...segments);
+// The feature packages sit side by side; the tap-hold one has a path id.
+const FEATURES = path.dirname(repoPaths.abs('tap_hold.package'));
+const feature = (name, ...segments) => path.join(FEATURES, name, ...segments);
 
 /** Imports one source module of a feature package in place. */
 const load = (name, file) => import(pathToFileURL(feature(name, 'src', 'web', file)).href);
