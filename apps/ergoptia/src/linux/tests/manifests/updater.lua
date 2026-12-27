@@ -7,6 +7,7 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.updater.engine.install.test_config_backup_walk_edges",
 	"tests.unit.updater.engine.check.test_manager_b_settings",
 	"tests.unit.updater.engine.check.test_manager_b_requests",
 	"tests.unit.updater.engine.check.test_manager_b_pathname",
