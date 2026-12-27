@@ -83,7 +83,9 @@ helpers.describe("download window opening", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("download window opening, part 2", function()
 	helpers.it("a window refused after a reentrant opening keeps the successor", function()
 		for _, outcome in ipairs({ false, true }) do
 			World.with(function(world)
@@ -193,7 +195,9 @@ helpers.describe("download window replacement", function()
 			helpers.assert_eq(world.called("show download_window"), 0)
 		end)
 	end)
+end)
 
+helpers.describe("download window replacement, part 2", function()
 	helpers.it("reads the network policy once", function()
 		World.with(function(world)
 			local name = "core.text.engine.toml_codec.writer"

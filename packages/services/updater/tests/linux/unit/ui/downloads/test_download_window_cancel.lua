@@ -113,7 +113,9 @@ helpers.describe("download window cancellation", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("download window cancellation, part 2", function()
 	helpers.it("refuses a pause probe replaced while it answers", function()
 		for _, replaced_at in ipairs({ 1, 2, 3, 4 }) do
 			cancellable(function(world)
@@ -176,7 +178,9 @@ helpers.describe("download window cancellation", function()
 			helpers.assert_eq(world.cancels, 1)
 		end)
 	end)
+end)
 
+helpers.describe("download window cancellation, part 3", function()
 	helpers.it("rechecks the session after the callback", function()
 		local changes = {
 			function(world) world.bridge.complete(1, true) end,
