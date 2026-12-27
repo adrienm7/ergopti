@@ -92,6 +92,7 @@ helpers.describe("a lease loss", function()
 				calls.publish_failed(TOKENS[1])
 				probe.expect("arm:1.0")
 				helpers.assert_eq(count_logs(calls, "warn", "attempt 1/3 in 1.0 s (" .. case[2] .. ")"), 1)
+				helpers.assert_eq(count_logs(calls, "error", "lease failure pause-state query failed"), case[1])
 			end)
 		end)
 	end

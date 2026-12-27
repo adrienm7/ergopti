@@ -269,6 +269,9 @@ helpers.describe("a recovery attempt that is due", function()
 				probe.fire()
 				probe.expect("arm:10.0")
 				helpers.assert_eq(count_logs(calls, case[3], case[4]), 1)
+				if case[1] == "pause state" then
+					helpers.assert_eq(count_logs(calls, "error", "auto-recovery pause-state query failed"), 1)
+				end
 				helpers.assert_eq(count_logs(calls, "warn", "attempt 2/3 in 10.0 s (" .. case[5] .. ")"), 1)
 			end)
 		end)

@@ -341,6 +341,7 @@ helpers.describe("a guardian that is not ready", function()
 				calls.deliver_resumed()
 				assert_answers(public, "true:resumed")
 				assert_answers(edit, "true:persisted-guardian-unavailable")
+				helpers.assert_eq(count_logs(calls, "warn", "duplicate"), 0, "the build has no second answer for it")
 			end)
 		end
 	end)

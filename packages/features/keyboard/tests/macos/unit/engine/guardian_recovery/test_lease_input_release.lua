@@ -309,3 +309,51 @@ helpers.describe("a watcher module without its stop functions", function()
 		end)
 	end)
 end)
+
+helpers.describe("a lease phase in which no rule can emit", function()
+	for _, phase in ipairs({ "idle", "prepared", "starting", "paused", "failed" }) do
+		helpers.it("releases the inputs and what follows Karabiner (" .. phase .. ")", function()
+			with_live_inputs(function(_, calls, probe)
+				local stops = 0
+				package.loaded["keyboard.adapters.karabiner.ke_lifecycle"].stop = function()
+					stops = stops + 1
+					return true
+				end
+				calls.publish_phase(phase, calls.current_token)
+				probe.expect("classifier.clear", RELEASE)
+				helpers.assert_eq(stops, 1)
+				calls.publish_phase("active", calls.current_token)
+				calls.publish_phase("stopping", calls.current_token)
+				helpers.assert_eq(stops, 1, "live rules keep it")
+			end)
+		end)
+	end
+
+	helpers.it("changes nothing once the engine is torn down", function()
+		with_live_inputs(function(remap, calls, probe)
+			calls.publish_phase("idle", nil)
+			helpers.assert_eq(remap.teardown_local(), true)
+			probe.take()
+			calls.publish_phase("idle", nil)
+			probe.expect({})
+		end)
+	end)
+end)
+
+helpers.describe("a layout change held back by a lease in transition", function()
+	for phase, taken_up in pairs({
+		active = true, paused = true, prepared = true, idle = true, failed = true,
+		starting = false, resuming = false, recovering = false, fencing = false, stopping = false,
+	}) do
+		helpers.it((taken_up and "is taken up by " or "still waits in ") .. phase, function()
+			with_live_inputs(function(_, calls)
+				calls.phase = "pausing"
+				calls.input_source_callback("layout-b")
+				helpers.assert_true(calls.latest_layout_timer():fire())
+				local armed = #calls.hs_timers
+				calls.publish_phase(phase, calls.current_token)
+				helpers.assert_eq(#calls.hs_timers, armed + (taken_up and 1 or 0))
+			end)
+		end)
+	end
+end)
