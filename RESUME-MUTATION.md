@@ -80,6 +80,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `keyboard-windows` confirmed the long text fault in `layers/loader.ahk` (3,000 characters lost every layer of the file) and fixed it (tested up to 100,000), in its next push.
 - `gestures-windows`: `8c1e2b43` green on GitHub, three more commits going to `-wip`. Most files done; left: `config` (91.2 %, 77 survivors in the PowerShell worker), `screenshots.ahk`. Bug fixed `fa5a1e35` (a zone capture to a file).
 - 04:19: the container of the coordinator restarted; nothing lost but the running check of the first batch, started again.
+- About 04:20 several containers restarted (coordinator, `actions-workflows-lua`, `hotstrings-windows`, perhaps more). Pushes cut and started again. **Only in their container: the fix of the lost personal hotstrings (`28ab32d8ab`, `hotstrings-windows`), 27 commits of `entry-points`** (push refused again at about 04:10).
 
 ## Branches
 
