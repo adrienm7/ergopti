@@ -1157,7 +1157,13 @@ final class KeyboardView extends View {
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
-		int now = shift | (alt << 2) | (held() ? 1 << 4 : 0) | (listening ? 1 << 5 : 0) | (mods.state() << 6) | (inked() ? 1 << 8 : 0);
+		int now =
+			shift |
+			(alt << 2) |
+			(held() ? 1 << 4 : 0) |
+			(listening ? 1 << 5 : 0) |
+			(mods.state() << 6) |
+			(inked() ? 1 << 8 : 0);
 		// The state of the last frame is that of nearly every one: naming it anew would make four texts for each.
 		if (current != null && now == currentState && java.util.Objects.equals(dead, currentDead)) return current;
 		currentState = now;
@@ -1239,7 +1245,8 @@ final class KeyboardView extends View {
 				continue;
 			}
 			box(k, r);
-			motion.draw(c, drawn[i], r, force, colors.pressed, Math.min(round, r.height() / 2), dp, p);
+			android.graphics.Path outline = big() == null ? null : big().outline(k, r, unit, rowH);
+			motion.draw(c, drawn[i], r, outline, force, colors.pressed, Math.min(round, r.height() / 2), dp, p);
 		}
 		if (scan != null) for (int i = 0; i < tipBoxes.size(); i++) if (scan.lights(TIPS_FROM + i)) {
 			p.setStyle(Paint.Style.STROKE);

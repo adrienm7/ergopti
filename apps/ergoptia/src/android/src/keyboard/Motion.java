@@ -3,6 +3,7 @@ package keyboard;
 import android.animation.ValueAnimator;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.Picture;
 import android.graphics.RectF;
 
@@ -69,8 +70,12 @@ final class Motion {
 		return Math.min(1, most);
 	}
 
-	/** The key as it moves, over its own drawing; `r` is where it stands. */
-	void draw(Canvas c, Picture key, RectF r, float force, int color, float corner, float dp, Paint p) {
+	/**
+	 * The key as it moves, over its own drawing; `r` is where it stands. A key that is no rectangle gives its outline, and
+	 * then moves about the middle of that: the one of a slice is at the center of its wheel.
+	 */
+	void draw(Canvas c, Picture key, RectF r, Path outline, float force, int color, float corner, float dp, Paint p) {
+		if (outline != null) outline.computeBounds(r, true);
 		if (how.equals(POP)) {
 			float size = 1 - SMALLER * force;
 			c.save();
@@ -82,13 +87,28 @@ final class Motion {
 		key.draw(c);
 		if (how.equals(FADE)) {
 			p.setColor(Palette.clear(color, Math.round(STRONG * force)));
-			c.drawRoundRect(r, corner, corner, p);
+			if (outline == null) c.drawRoundRect(r, corner, corner, p);
+			else c.drawPath(outline, p);
 		} else if (how.equals(WAVE)) {
 			float by = FAR * dp * (1 - force);
 			p.setStyle(Paint.Style.STROKE);
 			p.setStrokeWidth(2 * dp * force);
 			p.setColor(Palette.clear(color, Math.round(255 * force)));
-			c.drawRoundRect(r.left - by, r.top - by, r.right + by, r.bottom + by, corner + by, corner + by, p);
+			if (outline == null) c.drawRoundRect(
+				r.left - by,
+				r.top - by,
+				r.right + by,
+				r.bottom + by,
+				corner + by,
+				corner + by,
+				p
+			);
+			else {
+				c.save();
+				c.scale(1 + (2 * by) / r.width(), 1 + (2 * by) / r.height(), r.centerX(), r.centerY());
+				c.drawPath(outline, p);
+				c.restore();
+			}
 			p.setStyle(Paint.Style.FILL);
 		}
 	}
