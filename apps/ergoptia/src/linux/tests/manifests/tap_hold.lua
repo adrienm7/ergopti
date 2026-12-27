@@ -51,4 +51,6 @@ return {
 	"tests.unit.keyboard.tap_hold.manager.test_manager_start",
 	"tests.unit.keyboard.tap_hold.loader.test_loader_sources",
 	"tests.unit.keyboard.tap_hold.engine.test_engine_shared_presses",
+	"tests.unit.keyboard.tap_hold.manager.test_manager_engine_ports",
+	"tests.unit.keyboard.tap_hold.manager.test_manager_installation",
 }

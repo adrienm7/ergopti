@@ -191,5 +191,39 @@ local function observed_cases()
 	end)
 end
 
+local function idle_cases()
+	helpers.it("reserves a layer's keys only over an engine at rest", function()
+		local own = observation()
+		World.session({ config = CHORDS_OFF, nav_fixture = true, observation = function() return own.answer end }, function(s)
+			local manager, engine = s.manager, s.engine
+			local function reserves() return manager.capture_collision_inventory() ~= nil end
+			helpers.assert_eq(reserves(), true)
+			for name, change in pairs({
+				["a table that answers for itself"] = metatable_on(engine.native_keys),
+				["no table"] = function() return replace(engine, "native_keys", nil) end,
+				["an armed Shift without its deadline"] = function()
+					assert(engine:arm_one_shot(0, function() return true end))
+					engine.one_shot_until = nil
+					return function() assert(engine:clear_input_arm()) end
+				end,
+			}) do
+				local restore = change()
+				local ok, seen = pcall(reserves)
+				restore()
+				helpers.assert_eq({ name, ok, seen }, { name, true, false })
+				helpers.assert_eq(reserves(), true, "after " .. name)
+			end
+		end)
+	end)
+
+	helpers.it("has nothing to wait for when the layer is empty", function()
+		session(false, function(s)
+			s.engine.native_keys[30] = true
+			helpers.assert_true(s.manager.capture_collision_inventory() ~= nil)
+		end)
+	end)
+end
+
 helpers.describe("tap-hold manager: the layer it reads (manager-layer-provenance)", reading_cases)
 helpers.describe("tap-hold manager: the layer it vouches for (manager-layer-provenance)", observed_cases)
+helpers.describe("tap-hold manager: the engine under that layer (manager-layer-provenance)", idle_cases)
