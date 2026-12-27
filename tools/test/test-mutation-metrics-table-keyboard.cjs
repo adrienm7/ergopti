@@ -99,6 +99,7 @@ const figure = page.node('kc_heatmap_container').innerHTML;
 const key = (kc) =>
 	figure.split('<g class="keyviz-key').find((part) => part.includes(`data-key-id="kc${kc}"`));
 assert.match(key(12), />Q<\/text>/, 'the cap reads the label');
+assert.match(key(12), /<text class="[^"]*keyviz-slot-single[^"]*" x="27" /, 'alone in its middle');
 assert.ok(!key(12).includes('keyviz-blank'));
 assert.ok(key(2).includes('keyviz-blank'), 'a key without a label types nothing');
 for (const style of [

@@ -272,4 +272,17 @@ run("draw_waiting('tables')");
 page.paint();
 assert.equal(page.rows().length, 1);
 
+// ── A very slow sequence keeps its speed, under one word a minute ────────────
+node('pause_threshold').value = '60000';
+draw('bg', { bg: { ab: entry(10, { time: 300000 }) } });
+const slow = page.rowOf('ab');
+assert.equal(slow.wpm, `0,8 ${t('ui_typing.unit_mpm')}`);
+assert.match(slow.html, /<strong style="color:color-mix\([^"]*">0,8 /, 'and its speed color');
+assert.equal(page.text('col_global_wpm'), '~ 0,8 MPM');
+node('pause_threshold').value = '2000';
+
+// A record without a count leaves the accuracy of the others on the column.
+draw('bg', { bg: { ab: entry(10), cd: {} } });
+assert.equal(page.text('col_global_acc'), '~ 100 %');
+
 console.log('test-mutation-metrics-table-projection: PASS');

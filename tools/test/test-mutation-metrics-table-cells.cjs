@@ -197,6 +197,21 @@ run("app_state.sort_col = 'count'; app_state.sort_asc = false");
 draw('w', { w: { a: entry(2, { synth_hs: 1, synth_llm: 1 }) } });
 assert.match(page.rows()[0].count, /^2 \(1 HS, 1 /);
 
+// A name already in the sequence is not written a second time.
+assert.equal(found('sc', { left: entry(1) }, 'left'), 1);
+assert.equal(found('sc', { left: entry(1) }, 'left left'), 0);
+assert.equal(found('bg', { 'a[left]': entry(1) }, '] left'), 0);
+
+// A shortcut logged with a marker travels like the key it names.
+draw('sc', { sc: { '[return]': entry(1000), '[space]': entry(1000) } });
+assert.equal(page.rowOf('[return]').km, '0,105 km');
+assert.equal(page.rowOf('[space]').km, '0 km', 'the space bar is at rest, not unknown');
+// So does a key the user's layout writes like a marker the board has no key for.
+page.context.window.keycode_layout = { 12: '[Home]' };
+draw('sc', { sc: { '[home]': entry(1000) } });
+assert.equal(page.rows()[0].km, '0,029 km');
+page.context.window.keycode_layout = {};
+
 // With the case toggle, every alias keeps its capitals.
 node('btn_case_sensitive').classList.add('active');
 assert.equal(found('c', chars, 'Retour'), 1);
