@@ -483,6 +483,188 @@
 			"replacement": "+",
 			"occurrence": 2,
 			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/bench/metrics-windows.cjs",
+			"source": "const file = path.join(root, name.replace(/^\\/demo\\//, '/'));",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "path.join gives the same file either way, and the root address is a 404 in both."
+		},
+		{
+			"file": "{tools}/bench/metrics-windows.cjs",
+			"source": "if (worse) slower++;",
+			"original": "++",
+			"replacement": "--",
+			"reason": "The count is only read as zero or not."
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-report.cjs",
+			"source": "const lost = lostSoFar(lines.map((line) => line.trim().split(' ')[0]));",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "Every line kind is one letter, so the first character is the first word."
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
+			"source": "let best = new Map([[0, { cost: 0, lost: null }]]);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One starting cost shifts every pairing by the same amount."
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
+			"source": "for (let drift = -MAX_DRIFT; drift < MAX_DRIFT; drift += 1)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra drift is refused by the maximum drift check."
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
+			"source": ".map((name) => fs.readFileSync(path.join(folder, name), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The buffers are joined into a string, which decodes them as UTF-8."
+		},
+		{
+			"file": "{tools}/dev/ahk/bench-ahk-reload.cjs",
+			"source": ".map((name) => fs.readFileSync(path.join(logDir, name), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The buffers are joined into a string, which decodes them as UTF-8."
+		},
+		{
+			"file": "{tools}/dev/coordinator/renumber-suite-ordinals.cjs",
+			"source": "JSON.parse(fs.readFileSync(file, 'utf8')).checks.forEach((check) => {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse decodes the buffer the same way."
+		},
+		{
+			"file": "{tools}/dev/lib/ahk-used-config.cjs",
+			"source": "let section = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither value matches any section test."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (char !== null)",
+			"original": "char !== null",
+			"replacement": "true",
+			"reason": "A null character adds nothing to the lookup that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (let k = 0; k < row.length; k++) if (row[k] === char) row[k] = null;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra pass reads past the end and adds nothing."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"original": "7",
+			"replacement": "8",
+			"reason": "An extra finger line is never compared."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "let out = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither string matches what follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra pass reads past the end and changes no total."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"original": "'{'",
+			"replacement": "''",
+			"reason": "No input reaches a different result at this boundary of the table parser."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No input reaches a different result at this boundary of the table parser."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra column or row is empty and compared with nothing."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The extra column or row is empty and compared with nothing."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (const line of lines.slice(header + 1)) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A table row never has exactly this many cells where it matters."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "const cells = line.replace(/\"[^\"]*\"/g, '').split(',');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A missing cell and this text are both refused by the next test."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"original": "cells[1] === 'Weight' || cells[1] === ''",
+			"replacement": "false",
+			"reason": "A header row is refused by the number test that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A header row is refused by the number test that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"original": "'Weight'",
+			"replacement": "''",
+			"reason": "A header row is refused by the number test that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A header row is refused by the number test that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (cells[1] === 'Weight' || cells[1] === '') continue;",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "A header row is refused by the number test that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (i >= 3) row[name] = Number(cells[i]);",
+			"original": "i >= 3",
+			"replacement": "true",
+			"reason": "Earlier cells are never numbers, so the extra condition changes nothing."
 		}
 	]
 }

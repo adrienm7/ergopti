@@ -6,10 +6,10 @@ Developer, benchmark, locale and audit scripts. Branch
 
 ## State (2026-12-27, Paris time)
 
-Tests are written for the six tasks of the lot. Python files were measured with
-the tool; JavaScript ones partly by hand, and with the Node lane repair of
-`mutation/tools-maintainer-mutation-tests` (`72b1049e93`), whose survivors are
-provisional for files a test runs with `vm`.
+Tests are written for the six tasks of the lot. The JavaScript files of the
+configuration were measured with the repaired Node lane (`b2d562b1ef`): 3,514
+mutants, 100 % with 26 equivalents listed there. Python files were measured per
+task.
 
 | Files                                            | Result                              |
 | ------------------------------------------------ | ----------------------------------- |
@@ -18,8 +18,8 @@ provisional for files a test runs with `vm`.
 | CI and host helpers (8, python)                  | 99.0 %, 19 survivors                |
 | locales and flags (3)                            | 100 %, 29 equivalents in the config |
 | session bench, full catalogue, macOS metrics run | 99.2 to 99.6 %, 9 equivalent        |
-| analyzer scores, demo data, graded costs (node)  | survivors found equivalent by hand  |
-| AutoHotkey tools and keystroke bench (15, node)  | 99.45 %, 8 equivalent               |
+| analyzer scores, demo data, graded costs (node)  | 100 % of the configured files       |
+| AutoHotkey tools and keystroke bench (15, node)  | 100 %, equivalents listed           |
 
 ## Bugs fixed
 
@@ -35,9 +35,8 @@ Each with a test seen red first.
 
 ## What is left
 
-- Only the locale equivalents are in the configuration. The other survivors were
-  judged equivalent by reading; record them after a full run of the lot with the
-  repaired Node lane.
+- The Python survivors are judged equivalent by reading and are not in the
+  configuration yet, but the locale ones: record them after one full Python run.
 - Lua benches (`tools/bench/*.lua`, `tools/lib/*.lua`), `macos-metrics/init.lua`,
   `doctor.cjs` and `measure-issue-url-limits.cjs`: not measured.
 - `prepare_windows_key_combination_cohort_inputs.py` pins a hash its committed
