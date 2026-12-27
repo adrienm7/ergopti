@@ -613,6 +613,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_settings.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_admission.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_delivery.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_direct.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_files.ahk"] := true
@@ -2311,6 +2312,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_settings.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_admission.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_delivery.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_direct.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_files.ahk
