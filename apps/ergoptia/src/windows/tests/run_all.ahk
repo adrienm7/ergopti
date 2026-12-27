@@ -2437,6 +2437,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_lifecycle_tray.ahk
 #Include unit/core/lifecycle/engine/test_master_gates_projection.ahk
 #Include unit/core/lifecycle/engine/steps/test_master_gates_edges.ahk
+#Include unit/core/lifecycle/engine/steps/test_master_gates_logger.ahk
 #Include unit/core/lifecycle/engine/test_transition_admission.ahk
 #Include unit/core/lifecycle/engine/test_value_check_limits.ahk
 #Include unit/core/lifecycle/test_driver_control_native.ahk
@@ -2525,6 +2526,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/test_session_refusal_queries.ahk
 #Include unit/core/text/test_tail_scalar_words.ahk
 #Include unit/core/text/test_source_text_bounds.ahk
+#Include unit/core/text/test_scan_bounds.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
