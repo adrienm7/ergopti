@@ -251,6 +251,17 @@ const earlierMinute = bounds({
 });
 assert.equal(earlierMinute.first.str, '08:59');
 assert.equal(earlierMinute.last.str, '09:02');
+// A few minutes apart within one hour, whichever application comes first.
+for (const [first, second] of [
+	['10:00', '10:05'],
+	['10:05', '10:00']
+]) {
+	const close = bounds({
+		'2026-12-21': { A: typed(first, first), B: typed(second, second) }
+	});
+	assert.equal(close.first.str, '10:00');
+	assert.equal(close.last.str, '10:05');
+}
 // The newest day is walked first: an older day takes the first place only.
 const twoDays = bounds({
 	'2026-12-21': { A: typed('01:00', '02:00') },
