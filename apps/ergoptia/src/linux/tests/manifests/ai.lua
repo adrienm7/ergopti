@@ -286,4 +286,8 @@ return {
 	"tests.unit.ai.engine.settings.choices.test_profile_delete_keeps_unreadable",
 	"tests.unit.ai.ui.test_ai_menu_exclusion_refusals",
 	"tests.unit.ai.engine.agent.test_connectors_stop_while_starting",
+	"tests.unit.ai.engine.settings.entries.test_api_key_migration_stop_points",
+	"tests.unit.ai.engine.settings.entries.test_api_entries_receipt_refusals",
+	"tests.unit.ai.engine.settings.entries.test_profiles_storage_refusals",
+	"tests.unit.ai.engine.settings.entries.test_api_token_store_environment_lost",
 }
