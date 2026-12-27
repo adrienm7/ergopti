@@ -138,14 +138,14 @@ erased the key and « Paste » was off after copying an empty key; level names n
 refused « Add a layer » changed the layer shown; « Compare » showed « nothing » for an OS override; the source and
 level of « Fill » and the text typed in the key editor were lost on a redraw.
 
-Seen, not fixed: « Add » in « Dead keys » with an existing id overwrites its terminator and drops its name (data
-loss, fix first); text typed in other panels is lost on a redraw; « Compare » names a saved version's dead keys
+Also fixed: « Add » in « Dead keys » with an existing id erased its name, and its terminator when the field was empty.
+
+Seen, not fixed: text typed in other panels is lost on a redraw; « Compare » names a saved version's dead keys
 from the current layout.
 
 Left to do:
 
-1. Fix the « Add » overwrite above.
-2. Once the node lane repair is on `dev`, measure file by file (the measure tool is on
+1. Once the node lane repair is on `dev`, measure file by file (the measure tool is on
    `origin/mutation/measure-web`; do not commit it), then kill the survivors:
 
 ```sh
