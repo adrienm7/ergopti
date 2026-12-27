@@ -19,9 +19,11 @@ final class Capitals {
 	 * @param before The line before the cursor.
 	 * @param android What the application answered.
 	 * @param sentences Whether the field wants a capital at the start of a sentence.
+	 * @param shortened What a dot shortens, in lower case and without its last dot (Predictor.shortened).
 	 */
-	boolean opens(String before, boolean android, boolean sentences) {
-		boolean up = !before.equals(refused) && (android ? !midway(before) : sentences && quoted(before));
+	boolean opens(String before, boolean android, boolean sentences, String[] shortened) {
+		boolean up =
+			!before.equals(refused) && (android ? !midway(before, shortened) : sentences && quoted(before, shortened));
 		raised = up ? before : null;
 		return up;
 	}
@@ -34,31 +36,33 @@ final class Capitals {
 	}
 
 	/** Whether the dot before is not the end of a sentence: « etc. », « p. ex. », or dots that leave it open. */
-	static boolean midway(String before) {
+	static boolean midway(String before, String[] shortened) {
 		String text = trimmed(before);
 		if (text.endsWith("…") || text.endsWith("...")) return true;
 		if (!text.endsWith(".")) return false;
 		String body = Hotstrings.lower(text.substring(0, text.length() - 1));
-		for (String s : Shared.Typing.MIDWAY) {
+		if (ends(body, Shared.Typing.TITLES)) return false;
+		return ends(body, shortened);
+	}
+
+	/** Whether a text ends with one of these, as a word of its own. */
+	private static boolean ends(String body, String[] words) {
+		for (String s : words) {
 			int at = body.length() - s.length();
-			if (
-				at >= 0 &&
-				body.endsWith(Hotstrings.lower(s)) &&
-				(at == 0 || !Character.isLetterOrDigit(body.codePointBefore(at)))
-			) return true;
+			if (body.endsWith(s) && (at == 0 || !Character.isLetterOrDigit(body.codePointBefore(at)))) return true;
 		}
 		return false;
 	}
 
 	/** Whether a quote has just been opened at the start of a sentence, where Android does not know the French one. */
-	private static boolean quoted(String before) {
+	private static boolean quoted(String before, String[] shortened) {
 		String text = trimmed(before);
 		if (!text.endsWith("«")) return false;
 		String rest = text.substring(0, text.length() - 1),
 			left = trimmed(rest);
 		return (
 			left.isEmpty() ||
-			(left.length() < rest.length() && ".!?:".indexOf(left.charAt(left.length() - 1)) >= 0 && !midway(left))
+			(left.length() < rest.length() && ".!?:".indexOf(left.charAt(left.length() - 1)) >= 0 && !midway(left, shortened))
 		);
 	}
 

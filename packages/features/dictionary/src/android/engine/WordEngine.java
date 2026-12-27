@@ -211,12 +211,37 @@ public final class WordEngine {
 
 	/**
 	 * The words that are never offered nor the result of a correction: those of never_suggested.txt, unless the user wants
-	 * them like any other (then an empty list). Typed as they are, they stay: they are words.
+	 * them like any other (then an empty map). Typed as they are, they stay: they are words. One that another language of
+	 * the user has too, and uses more, is an everyday word there: « con » is « with » in Spanish.
 	 *
-	 * @param words In lower case.
+	 * @param words In lower case, by language.
 	 */
-	public void setCoarse(Collection<String> words) {
-		coarse = Collections.unmodifiableSet(new HashSet<String>(words));
+	public void setCoarse(Map<String, ? extends Collection<String>> words) {
+		Set<String> held = new HashSet<String>();
+		for (Map.Entry<String, ? extends Collection<String>> list : words.entrySet())
+			for (String word : list.getValue())
+				if (!isUsualElsewhere(word, list.getKey(), words)) held.add(word);
+		coarse = Collections.unmodifiableSet(held);
+	}
+
+	private boolean isUsualElsewhere(String word, String language, Map<String, ? extends Collection<String>> coarser) {
+		int own = NEVER;
+		int elsewhere = NEVER;
+		for (Vocabulary vocabulary : languages) {
+			int place = vocabulary.placeOf(word);
+			if (place < 0) continue;
+			Collection<String> held = coarser.get(vocabulary.language);
+			if (vocabulary.language.equals(language)) own = vocabulary.alone(place);
+			else if (held == null || !held.contains(word)) elsewhere = Math.max(elsewhere, vocabulary.alone(place));
+		}
+		return elsewhere > own;
+	}
+
+	/** Whether the last words are certainly not in this language: they say as much against it as they ever can. */
+	public boolean isForeign(String language, Context context) {
+		for (Vocabulary vocabulary : languages)
+			if (vocabulary.language.equals(language)) return behind(vocabulary, context) >= maxForeign;
+		return false;
 	}
 
 	/** The language the last words are in, or null when they do not tell one from the others. */
@@ -231,10 +256,21 @@ public final class WordEngine {
 		return context.earlier.isEmpty() || isTied ? null : best;
 	}
 
-	/** Whether a word may be offered or written by a correction. */
-	private boolean isOffered(String shown) {
+	/** Whether a word may be offered or written by a correction of what was typed. */
+	private boolean isOffered(String shown, String typed) {
 		String lower = letters.toLower(shown);
-		return lower == null || !coarse.contains(lower);
+		return lower == null || !coarse.contains(lower) || isRepeating(letters.toLower(typed), lower);
+	}
+
+	/** Whether what was typed is this word with a letter held too long: nobody else's word, the user wrote it. */
+	private static boolean isRepeating(String typed, String word) {
+		if (typed == null || typed.length() <= word.length()) return false;
+		int at = 0;
+		for (int i = 0; i < typed.length(); i++) {
+			if (at < word.length() && typed.charAt(i) == word.charAt(at)) at++;
+			else if (at == 0 || typed.charAt(i) != word.charAt(at - 1)) return false;
+		}
+		return at == word.length();
 	}
 
 	/** The layout or its shape changed. */
@@ -550,7 +586,7 @@ public final class WordEngine {
 		for (Map.Entry<String, Suggestion> entry : offers.ranked()) {
 			Suggestion offer = entry.getValue();
 			if (chosen.size() == count || offer.score < least) break;
-			if (isOffered(offer.text)) chosen.add(new Suggestion(letters.write(offer.text, shape), offer.score));
+			if (isOffered(offer.text, context.typed)) chosen.add(new Suggestion(letters.write(offer.text, shape), offer.score));
 		}
 		return chosen;
 	}
@@ -1002,7 +1038,7 @@ public final class WordEngine {
 				Suggestion offer = entry.getValue();
 				String text = letters.write(offer.text, shape);
 				if (chosen.size() == count || (listing == mistakes && offer.score < minScore)) break;
-				if (!text.equals(context.typed) && !chosen.contains(text) && isOffered(text)) chosen.add(text);
+				if (!text.equals(context.typed) && !chosen.contains(text) && isOffered(text, context.typed)) chosen.add(text);
 			}
 		}
 		return chosen;
@@ -1045,7 +1081,7 @@ public final class WordEngine {
 	public Correction correct(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
 			List<Stray> strays) {
 		Correction made = judged(context, next, beyond, strength, touches, strays);
-		return made == null || isOffered(made.text) ? made : null;
+		return made == null || isOffered(made.text, context.typed) ? made : null;
 	}
 
 	private Correction judged(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
@@ -1138,7 +1174,7 @@ public final class WordEngine {
 	 */
 	public Correction join(Context context, String next, Rules.Strength strength) {
 		Correction made = joinAny(context, next, strength);
-		return made == null || isOffered(made.text) ? made : null;
+		return made == null || isOffered(made.text, context.typed) ? made : null;
 	}
 
 	private Correction joinAny(Context context, String next, Rules.Strength strength) {
@@ -1195,7 +1231,7 @@ public final class WordEngine {
 	 */
 	public Correction mend(String before, String next, Rules.Strength strength, float[] touches) {
 		Correction made = mendAny(before, next, strength, touches);
-		return made == null || isOffered(made.text) ? made : null;
+		return made == null || isOffered(made.text, "") ? made : null;
 	}
 
 	private Correction mendAny(String before, String next, Rules.Strength strength, float[] touches) {

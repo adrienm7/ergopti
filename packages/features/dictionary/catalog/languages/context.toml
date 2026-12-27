@@ -283,7 +283,7 @@ subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "qui
 # What may stand between them.
 between = ["pas", "très", "si", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
-shortened = ["m", "mm", "mme", "mlle", "p. ex", "p.ex", "c.-à-d", "c.à.d", "c-à-d", "av", "bd", "env", "tél", "réf", "janv", "févr", "juil", "sept", "oct", "nov", "déc"]
+shortened = ["m", "mm", "mme", "mlle", "p. ex", "p.ex", "c.-à-d", "c.à.d", "c-à-d", "av", "bd", "env", "tél", "réf", "janv", "févr", "juil", "sept", "oct", "nov", "déc", "incl", "excl", "resp", "chap", "fig", "pp", "par ex"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
 sounds = ["o au", "o eau", "au eau", "f ph", "s ss", "ss c", "s c", "k qu", "c qu", "c k", "an en", "am em", "in ain", "in ein", "ain ein", "e ai", "ai ei", "g j", "g gu", "z s", "i y", "t th", "sion tion", "x cs", "r rh", "eu oeu", "ill y", "ou ew", "ch sh"]
@@ -300,7 +300,7 @@ vocabulary = { forgotten = ["a"] }
 chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]
 ligature = false
 elisions = []
-shortened = ["ms", "jr", "sr", "inc", "ltd", "dept", "jan", "feb", "aug", "sept", "oct", "nov", "dec", "a.m", "p.m"]
+shortened = ["ms", "jr", "sr", "inc", "ltd", "dept", "jan", "feb", "aug", "sept", "oct", "nov", "dec", "a.m", "p.m", "eg", "ie", "incl", "excl", "fig", "pp"]
 margin_homophone = { quiet = 69, normal = 53, eager = 40 }
 margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
@@ -372,7 +372,7 @@ vocabulary = { refuse_bare = true }
 chatty = ["io", "mi", "mio", "mia", "tu", "ti", "tuo", "tua", "ci", "noi", "vi", "voi", "sì", "no", "grazie", "ciao", "buongiorno", "scusa", "ok"]
 ligature = false
 elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
-shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "pag", "ca"]
+shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "ad es", "pag", "ca"]
 homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
 silent_endings = ["a à", "o ò", "o a", "i e"]
 sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]

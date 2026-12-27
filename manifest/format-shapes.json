@@ -5930,8 +5930,8 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
-				"midway": ["list"],
-				"midway[]": ["string"],
+				"titles": ["list"],
+				"titles[]": ["string"],
 				"units": ["list"],
 				"units[]": ["string"]
 			}

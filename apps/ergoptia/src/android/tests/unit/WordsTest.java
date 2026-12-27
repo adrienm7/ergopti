@@ -535,6 +535,30 @@ public class WordsTest extends Bench {
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
 	}
 
+	/** Coarse words are typed freely, and only offered or written on request. */
+	@Test
+	public void coarseWordsWaitToBeAsked() throws Exception {
+		start(1170);
+		ready();
+		Predictor p = (Predictor) f(k, "words");
+		Assert.assertFalse(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertNull("typed as it is, it stays", p.correct("oh putain", " "));
+		words(k, "es");
+		chosen(Predictor.LANGUAGE + "es", p, "voy co", "con");
+		Assert.assertFalse("still held in French", p.suggest("oh puta", 8).contains("putain"));
+		chosen(Predictor.COARSE, p, "oh puta", "putain");
+	}
+
+	/** Turns a setting on, then waits until the words read again offer this one. */
+	private void chosen(String setting, Predictor p, String before, String word) throws Exception {
+		Store.prefs(k).edit().putBoolean(setting, true).commit();
+		for (int i = 0; i < 400 && !p.suggest(before, 8).contains(word); i++) {
+			Thread.sleep(50);
+			ShadowLooper.idleMainLooper();
+		}
+		Assert.assertTrue(p.suggest(before, 8).toString(), p.suggest(before, 8).contains(word));
+	}
+
 	/** « qu » by itself, on every layout, from the shared hotstrings; its family stays off. */
 	@Test
 	public void quByItself() throws Exception {

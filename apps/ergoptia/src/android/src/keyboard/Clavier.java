@@ -1001,7 +1001,7 @@ public class Clavier
 				return true;
 			}
 		}
-		if (!p.getBoolean(Extras.FRENCH, false) || !Predictor.uses(this, "fr")) return false;
+		if (!p.getBoolean(Extras.FRENCH, false) || !words.french(before())) return false;
 		char tie = Extras.tie(before(), ch);
 		if (tie == 0) return false;
 		if (ch.equals(" ")) {
@@ -1038,7 +1038,7 @@ public class Clavier
 				last = null;
 				return true;
 			}
-			if (Apart.takes(ch, spaced, Predictor.uses(this, "fr"))) {
+			if (Apart.takes(ch, spaced, words.french(spaced))) {
 				put(1, "");
 				faced = Apart.faced(before(), ch);
 			}
@@ -2809,7 +2809,8 @@ public class Clavier
 			capitals.opens(
 				before(),
 				c.getCursorCapsMode(a.inputType) != 0,
-				(a.inputType & InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0
+				(a.inputType & InputType.TYPE_TEXT_FLAG_CAP_SENTENCES) != 0,
+				words.shortened()
 			);
 		view.shift = wanted && item(c, up) ? 1 : 0;
 	}
