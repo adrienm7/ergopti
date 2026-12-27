@@ -102,7 +102,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - Node lane alert: `web-packages`, `web-hotstring-editor`, `settings` not touched. `tools-build-node`: the coordinator judges a sample of its kills again once `7b62b022` is on GitHub.
 - `keyboard-macos-runtime`: `caef18b858` on GitHub, `c10738186d` (delay rounded, AI switch) in its checks; final measure left. **Its commit on the AI switch never goes to dev without the seven lines of `init.lua` it adds once `keyboard-macos-engine` is on dev** (`relayed_actions.follow_ai_switch`, `key_binding.whole_ms`).
 - `ai-linux`: first measure running (`mutation/ai-linux-end`). Priority there: mask the secrets a provider may repeat in its error before it is logged, on the three systems (`access_tokens.lua`, `token_exchange.ahk`); third batch.
-- `tools-dev-bench`: Node verdicts hold (300 of 3,514 judged again on a fresh install, 0 survived). `sync:ahk` correction in its push checks.
+- `tools-dev-bench`: Node verdicts hold (300 of 3,514 judged again on a fresh install, 0 survived). `sync:ahk` correction on GitHub, read and accepted: `72a1c3c897`; third batch with the rest of the lot.
 - `actions-workflows-lua`: final push running (`887e3c001c`), SHA to come, third batch.
 - `keyboard-macos-engine`: `aba2373e52` on GitHub; `init.lua` final, last judgment running since 06:35 (about 2 h 30). Four of seven new equivalents were false, now killed; 89 older ones with the same argument are being tried again.
 
@@ -143,7 +143,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-build-node-tests` | 27/12 04:31 | 29 | `aa89fb714e` | docs(repo): close the tools-build-node mutation lot |
 | `mutation/tools-build-python-a-tests` | 27/12 03:16 | 62 | `6253845f92` | test(tools): check the remap packaging refusals, messages and retirement |
 | `mutation/tools-build-python-b-tests` | 27/12 02:03 | 49 | `ba55f27837` | test(tools): record what the repository URL check reads at the end of the lot |
-| `mutation/tools-dev-bench-tests` | 27/12 05:26 | 37 | `8025af4b97` | test(tools): list the equivalent mutants of the dev and bench scripts |
+| `mutation/tools-dev-bench-tests` | 27/12 05:42 | 38 | `72a1c3c897` | fix(tools): refuse the AHK sync without a certain personal section |
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 05:47 | 49 | `07369547ee` | docs(mutation): note where the diagnostics lot stands, with its test counts |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 06:00 | 100 | `09722c964d` | fix(mutation): keep and serve a script imported under a query |
