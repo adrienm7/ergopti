@@ -68,7 +68,7 @@ end
 --- @return string|nil path Dotted path of the setting, nil when none is left.
 function M.missed_delete(edited, operations)
 	for _, op in ipairs(operations) do
-		local node = op.op == "delete" and op.section ~= M.META_SECTION and edited or nil
+		local node = op.section ~= M.META_SECTION and edited or nil
 		for segment in op.section:gmatch("[^%.]+") do node = type(node) == "table" and node[segment] or nil end
 		if type(node) == "table" and node[op.key] ~= nil then return op.section .. "." .. op.key end
 	end
