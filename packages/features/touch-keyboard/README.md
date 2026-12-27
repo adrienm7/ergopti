@@ -60,6 +60,7 @@ keys and their codes stay here: only the applications read them.
 - `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
   the other words that find it, without accents nor capitals.
 - `emoji/license.txt`: the license of both, which each application carries.
+- `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
 - `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs
   of the ?123 page, and where a letters-only keyboard puts the keys of its edges.
 - `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows

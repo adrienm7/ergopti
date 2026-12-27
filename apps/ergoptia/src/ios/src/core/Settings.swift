@@ -33,8 +33,12 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	public enum Kind: String, Decodable, Sendable {
 		case `switch`, choice, slider, text
+		/// « #6cb6ff », or an empty text for the one the theme gives.
+		case color
 		/// A button, which holds nothing.
 		case action
+		/// What only code can draw, for instance a list of colors: the page calls it by its id.
+		case slot
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -52,8 +56,6 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let type: Kind
 		/// Nil for a button.
 		public let `default`: Value?
-		/// The setting whose value this one takes until the user chooses.
-		let follows: String?
 		/// The settings a button puts back.
 		public let restores: [String]?
 		public let label: String
@@ -67,6 +69,17 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let unit: String?
 		public let needs: [String]?
 		public let when: Condition?
+		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
+		public let perMode: Bool?
+		/// Whether a narrow and a wide screen each have a value of their own, the wide one that of the narrow one at first.
+		public let perScreen: Bool?
+		/// Whether it can also be changed over the keys.
+		let byKeys: Bool?
+		/// What a wide screen has while the user chose for neither.
+		let wideDefault: Value?
+		/// The setting whose value this one has until the user changes it, that of the same mode when `followsMode`.
+		public let follows: String?
+		let followsMode: Bool?
 
 		/// The values to choose from, each with its name.
 		public var choices: [(value: Value, name: String)] { Array(zip(values ?? [], names ?? [])) }
@@ -76,6 +89,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text): return true
 			case (.choice, _): return values?.contains(value) ?? false
+			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
 			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
 			default: return false
 			}
@@ -87,6 +101,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let title: String
 		public let symbol: String
 		public let rows: [Row]
+		/// Whether its settings are chosen elsewhere than on a page of their own.
+		public let isHidden: Bool?
 	}
 
 	/// A family of hotstrings, and whether it is on until the user chooses.
@@ -97,9 +113,44 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let on: Bool
 	}
 
+	/// A color to try as the accent.
+	public struct Accent: Decodable, Hashable, Sendable {
+		public let color: String
+		public let name: String
+	}
+
+	/// Three colors that go together: background, keys and accent.
+	public struct ColorSet: Decodable, Hashable, Sendable {
+		public let back, key, accent: String
+	}
+
 	public let pages: [Page]
+	public let accents: [Accent]
+	public let sets: [ColorSet]
 
 	public init(json: Data) throws { self = try JSONDecoder().decode(SettingsCatalog.self, from: json) }
+}
+
+/// The three ways to show the keyboard, each with sizes of its own: a narrow screen, then two for a wide one. Their
+/// names end the names of these settings, as on Android.
+public enum Mode: String, CaseIterable, Sendable {
+	case narrow = "Fold"
+	case split = "Open"
+	case whole = "Whole"
+
+	public var isWide: Bool { self != .narrow }
+
+	/// How the pages of settings call it.
+	public var title: String {
+		switch self {
+		case .narrow: return "Écran étroit"
+		case .split: return "Deux mains"
+		case .whole: return "Fusionné"
+		}
+	}
+
+	/// The one that holds what both ways of a wide screen share.
+	var screen: Mode { isWide ? .split : .narrow }
 }
 
 /// The settings in force: what the user chose, else the defaults of the catalog.
@@ -108,13 +159,21 @@ public struct Settings: Sendable {
 	public static let usualLayout = "ergopti"
 	private static let mostRecent = 10
 
-	private struct Saved: Codable {
+	private static let layoutName = "layout"
+
+	struct Saved: Codable, Sendable {
 		var layout: String?
 		var values: [String: SettingsCatalog.Value]
 		var families: [String: Bool]
 		var hotstrings: [Own]?
+		/// When the user asked to forget the words learned.
 		var forgotten: Date?
+		/// How many times the app gave a value to each setting that the keyboard may change too.
+		var turns: [String: Int]?
+		/// The layouts used last, the last one first.
 		var recent: [String]?
+		/// What a file of Android gave and iOS has no use for, which the next file gives back.
+		var foreign: [String: SettingsCatalog.Value]?
 	}
 
 	/// A hotstring of the user's own.
@@ -128,13 +187,26 @@ public struct Settings: Sendable {
 		}
 	}
 
+	/// Every setting by the name it is saved under: one for each mode when each has its own.
 	private let rows: [String: SettingsCatalog.Row]
-	private var saved: Saved
+	/// What each setting has until the user changes it, when that is another setting and not its default.
+	private let followed: [String: String]
+	var saved: Saved
 
 	/// - Parameter json: What `encoded()` gave, or nil before the first change.
 	public init(_ catalog: SettingsCatalog, json: Data? = nil) throws {
-		let rows = Dictionary(uniqueKeysWithValues: catalog.pages.flatMap(\.rows).map { ($0.id, $0) })
-		self.rows = rows
+		var rows: [String: SettingsCatalog.Row] = [:]
+		var followed: [String: String] = [:]
+		for row in catalog.pages.flatMap(\.rows) where row.type != .slot && row.type != .action {
+			for name in Set(Mode.allCases.map { Settings.name(row, $0) }) { rows[name] = row }
+			// The margin at the sides follows the space between two keys, which every mode shares.
+			for mode in Mode.allCases {
+				guard let other = row.follows else { continue }
+				followed[Settings.name(row, mode)] = row.followsMode == true ? other + mode.rawValue : other
+			}
+			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
+		}
+		(self.rows, self.followed) = (rows, followed)
 		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
 		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
 		self.saved = saved
@@ -146,18 +218,73 @@ public struct Settings: Sendable {
 	public subscript(_ id: String) -> SettingsCatalog.Value {
 		get {
 			guard let row = rows[id], let usual = row.default else { preconditionFailure("no setting \(id)") }
-			return saved.values[id] ?? row.follows.map { self[$0] } ?? usual
+			if let own = saved.values[id] { return own }
+			guard let other = followed[id] else { return usual }
+			if let wide = row.wideDefault, !isChosen(other) { return wide }
+			return self[other]
 		}
 		set {
 			guard let row = rows[id], row.accepts(newValue) else { preconditionFailure("setting \(id): \(newValue)") }
-			saved.values[id] = newValue == row.default && row.follows == nil ? nil : newValue
+			// One that follows another is kept even at its default: it no longer follows.
+			saved.values[id] = newValue == row.default && followed[id] == nil ? nil : newValue
+			turned(id)
 		}
 	}
 
+	/// The name a row is saved under, for a mode.
+	public static func name(_ row: SettingsCatalog.Row, _ mode: Mode) -> String {
+		row.perMode == true ? row.id + mode.rawValue : row.perScreen == true ? row.id + mode.screen.rawValue : row.id
+	}
+
+	// ======= Choices made over the keys =======
+
+	private mutating func turned(_ id: String) {
+		if id == Settings.layoutName || rows[id]?.byKeys == true { saved.turns = (saved.turns ?? [:]).merging([id: 1], uniquingKeysWith: +) }
+	}
+
+	/// What the user chose over the keys. iOS lets a keyboard without full access write nowhere but in its own folder: the
+	/// app never sees these, and one of them ends when the app gives its setting a value again.
+	public struct Choices: Codable, Sendable {
+		fileprivate struct Choice: Codable, Sendable {
+			let value: SettingsCatalog.Value
+			/// How many values the app had given then.
+			let turn: Int
+		}
+
+		fileprivate var made: [String: Choice] = [:]
+
+		public init() {}
+	}
+
+	/// Follows what the user chose over the keys.
+	public mutating func follow(_ choices: Choices) {
+		for (id, choice) in choices.made where choice.turn == saved.turns?[id] ?? 0 { write(choice.value, to: id) }
+	}
+
+	/// Changes a setting over the keys, and notes it.
+	public mutating func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Choices) {
+		choices.made[id] = .init(value: value, turn: saved.turns?[id] ?? 0)
+		write(value, to: id)
+	}
+
+	private mutating func write(_ value: SettingsCatalog.Value, to id: String) {
+		if id == Settings.layoutName, case .text(let layout) = value { use(layout) } else if rows[id]?.accepts(value) == true {
+			saved.values[id] = value
+		}
+	}
+
+	/// Whether a setting of this name may have this value.
+	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
+
+	/// Whether the user gave this setting a value.
+	public func isChosen(_ id: String) -> Bool { saved.values[id] != nil }
+
 	/// Puts a setting back as it was at first.
-	public mutating func restore(_ id: String) {
-		precondition(rows[id] != nil, "no setting \(id)")
-		saved.values[id] = nil
+	/// - Parameter mode: The one whose value goes, when each has its own.
+	public mutating func restore(_ id: String, _ mode: Mode = .narrow) {
+		let names = [id, id + mode.rawValue, id + mode.screen.rawValue].filter { rows[$0] != nil }
+		precondition(!names.isEmpty, "no setting \(id)")
+		for name in names { saved.values[name] = nil }
 	}
 
 	/// Whether a row says something with the other settings as they are.
@@ -187,13 +314,21 @@ public struct Settings: Sendable {
 	public var layout: String {
 		get { saved.layout ?? Settings.usualLayout }
 		set {
-			saved.recent = [newValue] + recentLayouts.filter { $0 != newValue }.prefix(Settings.mostRecent - 1)
-			saved.layout = newValue
+			use(newValue)
+			turned(Settings.layoutName)
 		}
 	}
 
+	private mutating func use(_ layout: String) {
+		saved.recent = [layout] + recentLayouts.filter { $0 != layout }.prefix(Settings.mostRecent - 1)
+		saved.layout = layout
+	}
+
 	/// The layouts used, the last one first.
-	public var recentLayouts: [String] { saved.recent ?? [layout] }
+	public internal(set) var recentLayouts: [String] {
+		get { saved.recent ?? [saved.layout ?? Settings.usualLayout] }
+		set { saved.recent = newValue }
+	}
 
 	public var hotstrings: [Own] {
 		get { saved.hotstrings ?? [] }
@@ -205,6 +340,13 @@ public struct Settings: Sendable {
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 
+	/// Takes the three colors of a set, and leaves the others to them.
+	public mutating func take(_ set: SettingsCatalog.ColorSet) {
+		self["theme"] = .text(Palette.Theme.custom.rawValue)
+		for (id, color) in [("cBack", set.back), ("cKey", set.key), ("cHot", set.accent)] { self[id] = .text(color) }
+		for id in ["cFn", "cText", "cEnter"] { restore(id) }
+	}
+
 	/// When the user asked to forget the words learned. Only the keyboard holds them: it forgets what is older.
 	public var forgotten: Date? {
 		get { saved.forgotten }
@@ -212,5 +354,8 @@ public struct Settings: Sendable {
 	}
 
 	/// Everything as it was at first; the words forgotten stay so.
-	public mutating func reset() { saved = Saved(values: [:], families: [:], forgotten: saved.forgotten) }
+	public mutating func reset() {
+		saved = Saved(values: [:], families: [:], forgotten: saved.forgotten, turns: saved.turns)
+		for id in [Settings.layoutName] + rows.keys { turned(id) }
+	}
 }

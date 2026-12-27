@@ -5,24 +5,31 @@ import KeyboardCore
 import UIKit
 
 /// The keyboard as iOS starts it: gives the model the text of the app, and the screen what the model says.
-final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate {
-	private static let mostClips = 50
-
+final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate, PageHost {
 	/// The field of the app, as the model writes in it.
 	/// iOS calls a keyboard on its main thread alone, which the shared code cannot know.
 	private final class Target: TextTarget, @unchecked Sendable {
 		private let proxy: @MainActor () -> UITextDocumentProxy
+		/// The search of a page, which takes the keys while it is open.
+		var search: SearchText?
 
 		init(_ proxy: @escaping @MainActor () -> UITextDocumentProxy) { self.proxy = proxy }
 
-		var before: String { MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
-		var after: String { MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
-		var selected: String? { MainActor.assumeIsolated { proxy().selectedText } }
-		func insert(_ text: String) { MainActor.assumeIsolated { proxy().insertText(text) } }
+		var before: String { search?.before ?? MainActor.assumeIsolated { proxy().documentContextBeforeInput ?? "" } }
+		var after: String { search?.after ?? MainActor.assumeIsolated { proxy().documentContextAfterInput ?? "" } }
+		var selected: String? { search == nil ? MainActor.assumeIsolated { proxy().selectedText } : nil }
+		func insert(_ text: String) {
+			if let search { return search.insert(text) }
+			MainActor.assumeIsolated { proxy().insertText(text) }
+		}
 		func move(_ characters: Int) {
+			if let search { return search.move(characters) }
 			MainActor.assumeIsolated { proxy().adjustTextPosition(byCharacterOffset: characters) }
 		}
-		func deleteBackward() { MainActor.assumeIsolated { proxy().deleteBackward() } }
+		func deleteBackward() {
+			if let search { return search.deleteBackward() }
+			MainActor.assumeIsolated { proxy().deleteBackward() }
+		}
 	}
 
 	/// What to take apart once this controller ends. iOS keeps the view of a closed keyboard, and with it all that
@@ -37,11 +44,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private var words: WordService!
 	private var keys: KeyboardView!
 	private var bar: TipsBar!
-	private var pageView: UIView?
+	private var pageView: PageView?
+	/// What holds the page: over the keys, or over the bar while the keys write in its search.
+	private var pagePlace: [NSLayoutConstraint] = []
+	private let feedback = Feedback()
+	private let strip = HandStrip()
 	private var height: NSLayoutConstraint!
 	private var keysHeight: NSLayoutConstraint!
-	/// The bar begins and ends where the keys do.
-	private var barEdges: [NSLayoutConstraint] = []
+	private var barHeight: NSLayoutConstraint!
+	/// How far the bar, then the keys, stand from both sides of the screen.
+	private var insets: (left: [NSLayoutConstraint], right: [NSLayoutConstraint]) = ([], [])
 	private var settingsDate: Date?
 	private var likely: [String: Float] = [:]
 	private var emojis: Emojis?
@@ -67,12 +79,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		let started = ProcessInfo.processInfo.systemUptime
 		Memory.log("at start")
 		do {
-			let settings = try Store.settings(Store.catalog())
+			var settings = try Store.settings(Store.catalog())
+			choices = try Store.choices()
+			settings.follow(choices)
 			settingsDate = Store.settingsDate
 			words = try Store.words(settings)
 			let typist = Typist(
 				layout: try Store.layout(settings.layout), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
-				words: words, target: target)
+				words: words, wraps: try Store.wraps(), target: target)
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
@@ -110,7 +124,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		do {
 			let started = ProcessInfo.processInfo.systemUptime
 			Memory.log("before the emojis")
-			let every = try Emojis(list: Store.text("emoji-list.txt"), words: Store.text("emoji-words.txt"))
+			let every = try Store.emojis()
 			Memory.log("with the emojis")
 			let all = every.keeping(EmojiFont().draws)
 			Memory.log("with those iOS draws")
@@ -124,11 +138,52 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		}
 	}
 
-	private var look: Look { Look(model.settings, isDark: traitCollection.userInterfaceStyle == .dark) }
+	/// What the user chose over the keys, which iOS lets the keyboard keep in its own folder alone.
+	private var choices = Settings.Choices()
+
+	private var look: Look {
+		let screen = UIScreen.main.bounds
+		let sizes = Sizes(model.settings, model.mode, isLying: screen.width > screen.height)
+		return Look(model.settings, sizes: sizes, isDark: traitCollection.userInterfaceStyle == .dark)
+	}
+
+	private var screenWidth: CGFloat { view.safeAreaLayoutGuide.layoutFrame.width }
+	private var stand: Stand { Stand(model.settings, screen: screenWidth) }
+
+	/// Gives the views the colors and the sizes of the settings, for the screen as it is held.
+	private func dress() {
+		let look = look
+		(keys.look, bar.look) = (look, look)
+		view.backgroundColor = UIColor(look.palette.back)
+		strip.show(stand.side, look.palette)
+		// A page is drawn once for all: it comes back with the new colors.
+		guard pageView != nil else { return }
+		if target.search != nil { model.start(field) }
+		closePage()
+		showPage()
+	}
+
+	/// Puts the keyboard at a side, or across the screen, and remembers it.
+	private func put(_ side: Stand.Side) {
+		choose(.text(side.rawValue), for: stand.id)
+		fit()
+		dress()
+		changed()
+	}
+
+	private func choose(_ value: SettingsCatalog.Value, for id: String) {
+		model.choose(value, for: id, in: &choices)
+		do { try Store.save(choices) } catch { Store.log.error("a choice is not kept: \(error)") }
+	}
 
 	private func build() {
 		for view in view.subviews { view.removeFromSuperview() }
 		pageView = nil
+		target.search = nil
+		pagePlace = []
+		read = nil
+		// A new model knows nothing of the screen yet.
+		(wasWide, placed) = (false, nil)
 		let look = look
 		keys = KeyboardView(model: model, look: look)
 		keys.delegate = self
@@ -145,13 +200,18 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		for part in [bar!, keys!] {
 			part.translatesAutoresizingMaskIntoConstraints = false
 			view.addSubview(part)
-			let edges = [
-				part.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
-				part.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor)
-			]
-			NSLayoutConstraint.activate(edges)
-			if part === bar { barEdges = edges }
 		}
+		// The left and the right of the screen, whatever the direction of the language.
+		let safe = view.safeAreaLayoutGuide
+		insets = (
+			[bar!, keys!].map { $0.leftAnchor.constraint(equalTo: safe.leftAnchor) },
+			[bar!, keys!].map { safe.rightAnchor.constraint(equalTo: $0.rightAnchor) }
+		)
+		NSLayoutConstraint.activate(insets.left + insets.right)
+		strip.onStand = { [weak self] in self?.put($0) }
+		view.addSubview(strip)
+		strip.show(stand.side, look.palette)
+		barHeight = bar.heightAnchor.constraint(equalToConstant: look.barHeight)
 		height = view.heightAnchor.constraint(equalToConstant: look.barHeight + keys.idealHeight)
 		// The system holds its own height for an instant while the keyboard appears.
 		height.priority = .required - 1
@@ -160,7 +220,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		// iOS first gives a keyboard the whole screen: keys that followed it were drawn that large, for 12 MB a picture.
 		keysHeight = keys.heightAnchor.constraint(equalToConstant: keys.idealHeight)
 		NSLayoutConstraint.activate([
-			height, keysHeight, bar.heightAnchor.constraint(equalToConstant: look.barHeight),
+			height, keysHeight, barHeight,
 			lower.topAnchor.constraint(equalTo: upper.bottomAnchor), lower.bottomAnchor.constraint(equalTo: view.bottomAnchor)
 		])
 	}
@@ -177,6 +237,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		Pace.log()
 		do {
 			// The user may have asked to forget them while this keyboard was open.
 			guard try Store.settings(Store.catalog()).forgotten == model.settings.forgotten else { return }
@@ -186,13 +247,36 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	override func viewWillLayoutSubviews() {
 		super.viewWillLayoutSubviews()
-		let isWide = view.bounds.width >= KeyboardModel.wide
-		if isWide != wasWide {
-			wasWide = isWide
-			model.setWide(isWide)
-			changed()
+		fit()
+		if keys.look.sizes != look.sizes || strip.side != stand.side {
+			dress()
+			fit()
 		}
 		fitHeight()
+	}
+
+	/// Gives the keyboard its place across the screen: a wide one may be cut in two, one for a hand is narrow again.
+	private func fit() {
+		let screen = Double(screenWidth)
+		let panel = stand.panel(in: screen)
+		let isWide = panel.width >= KeyboardModel.wide
+		if screen > 0, isWide != wasWide {
+			wasWide = isWide
+			model.setWide(isWide)
+			return changed()
+		}
+		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
+		let sizes = keys.look.sizes
+		let ground = sizes.keys(in: panel.width, isPad: false)
+		let isWhole = model.page == .numbers || pageView != nil
+		func inset(_ free: Double) -> Double { isWhole ? 0 : max(0, free + sizes.space / 2 - TipsBar.inset) }
+		let right = screen - panel.left - panel.width
+		(insets.left[0].constant, insets.left[1].constant) = (panel.left + inset(ground.left), panel.left)
+		(insets.right[0].constant, insets.right[1].constant) = (right + inset(panel.width - ground.left - ground.width), right)
+		// The buttons stand beside the keys: a wide screen leaves a room where no thumb goes.
+		let left = view.safeAreaLayoutGuide.layoutFrame.minX
+		strip.frame = CGRect(
+			x: left + (panel.left > 0 ? panel.left - Stand.beside : panel.width), y: 0, width: Stand.beside, height: view.bounds.height)
 	}
 
 	private var wasWide = false
@@ -200,9 +284,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	override func traitCollectionDidChange(_ previous: UITraitCollection?) {
 		super.traitCollectionDidChange(previous)
 		guard model != nil, previous?.userInterfaceStyle != traitCollection.userInterfaceStyle else { return }
-		let look = look
-		(keys.look, bar.look) = (look, look)
-		view.backgroundColor = UIColor(look.palette.back)
+		dress()
 		changed()
 	}
 
@@ -230,13 +312,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func start() {
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
-		model.start(field)
+		model.start(field, isCode: textDocumentProxy.autocorrectionType == .no)
 		changed()
 	}
 
 	override func textDidChange(_ textInput: UITextInput?) {
 		super.textDidChange(textInput)
-		guard isViewLoaded, model != nil else { return }
+		guard isViewLoaded, model != nil, target.search == nil else { return }
 		if field != model.field { return start() }
 		model.capitalize()
 		changed()
@@ -246,39 +328,43 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	private func changed() {
 		likely = model.typist.nextLetters()
 		bar.keysHaveEmojis = model.keysHaveEmojis
+		bar.layoutName = model.settings.flag("barName") ? model.typist.layout.name : nil
 		switch model.page {
 		case .letters: bar.show(model.typist.tips())
 		case .signs: bar.show(model.typist.sum().map { [$0] } ?? [])
 		case .numbers: bar.show([])
-		case .emojis, .clips: bar.showPageButtons()
+		case .emojis, .clips, .layouts: bar.showPageButtons()
 		}
 		placeWords()
 		keys.refresh()
 		showPage()
+		fit()
 		fitHeight()
 		keys.ready(model.page == .letters && model.typist.isStarReady)
+		if let text = saying { bar.say(text) }
+		saying = nil
 	}
+
+	/// What the bar says until the next key.
+	private var saying: String?
 
 	/// The keys, then the keyboard, as high as the settings and the screen as it is held let them be.
 	private func fitHeight() {
-		keysHeight.constant = keys.idealHeight
-		height.constant = keys.look.barHeight + keys.idealHeight
-		placeBar()
+		let isSearching = target.search != nil
+		// A hidden view draws nothing, however high a list makes it.
+		keysHeight.constant = isSearching ? keys.idealHeight : max(keys.idealHeight, pageView?.leastHeight ?? 0)
+		let (page, look) = (pageView, keys.look)
+		barHeight.constant = isSearching ? page?.searchHeight ?? 0 : page == nil ? look.barHeight : look.sizes.barHeight
+		height.constant = barHeight.constant + keysHeight.constant
 	}
 
-	private func placeBar() {
-		let isPage = model.page == .emojis || model.page == .clips
-		let width = view.bounds.inset(by: view.safeAreaInsets).width
-		let area = KeysRoom(model.settings, isWhole: isPage || model.page == .numbers).frame(width: width, height: 0)
-		// The bar leaves a margin of its own before its first and its last button.
-		let inset = keys.look.space / 2 - TipsBar.inset
-		barEdges[0].constant = area.minX + inset
-		barEdges[1].constant = area.maxX - width - inset
-	}
+	/// The board whose letters the engine knows.
+	private var placed: Int?
 
 	/// Tells the engine where the letters are, for the mistakes a finger makes.
 	private func placeWords() {
-		guard model.page == .letters else { return }
+		guard model.page == .letters, placed != model.boardVersion else { return }
+		placed = model.boardVersion
 		words.place(model.board.keys.compactMap { key in
 			let letter = key.kind == .space ? " " : key.code.flatMap { model.typist.layout.value($0, []) }
 			guard let letter, letter.utf16.count == 1 else { return nil }
@@ -291,14 +377,24 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	func likelyLetters() -> [String: Float] { likely }
 
 	func keyboardView(_ view: KeyboardView, movesCursorBy characters: Int) {
-		textDocumentProxy.adjustTextPosition(byCharacterOffset: characters)
-		model.typist.moved()
+		move(characters)
+	}
+
+	func keyboardView(_ view: KeyboardView, erasesWords count: Int?) {
+		if let count { model.eraseWords(count) } else { model.endErasing() }
+		changed()
 	}
 
 	func keyboardView(_ view: KeyboardView, pressed key: Key, on level: Layout.Level?, touch: (x: Float, y: Float)?) {
 		if let action = model.press(key, on: level, touch: touch, time: ProcessInfo.processInfo.systemUptime) {
 			run(action)
-			if action == .settings || action == .layouts { return }
+		}
+		// A key led to another list: the search ends, and the keys write in the application again.
+		if target.search != nil, model.page.isList {
+			let page = model.page
+			closePage()
+			model.start(field)
+			model.show(page)
 		}
 		changed()
 	}
@@ -329,10 +425,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		case .nextKeyboard: advanceToNextInputMode()
 		case .hide: dismissKeyboard()
 		// Apple forbids a keyboard to open an app other than the system settings.
-		case .settings, .layouts: bar.say("Les réglages sont dans l’application du clavier")
+		case .settings: saying = "Les réglages sont dans l’application du clavier"
+		case .stand: put(stand.side == .full ? .right : .full)
+		case .copy where !hasFullAccess, .cut where !hasFullAccess, .paste where !hasFullAccess: saying = Self.askAccess
 		case .copy: copySelection()
 		case .cut: if copySelection() { proxy.deleteBackward() }
-		case .paste: if hasFullAccess, let text = UIPasteboard.general.string { model.write(text) }
+		case .paste: if let text = UIPasteboard.general.string { model.write(text) }
 		case .move(let by): move(by)
 		case .moveLine(let by): move(lineLength(by))
 		case .deleteForward: deleteForward(1)
@@ -341,7 +439,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 	}
 
 	private func move(_ by: Int) {
-		textDocumentProxy.adjustTextPosition(byCharacterOffset: by)
+		target.move(by)
 		model.typist.moved()
 	}
 
@@ -363,7 +461,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 		let count = min(count, target.after.count)
 		guard count > 0 else { return }
 		move(count)
-		for _ in 0..<count { textDocumentProxy.deleteBackward() }
+		for _ in 0..<count { target.deleteBackward() }
 	}
 
 	@discardableResult
@@ -376,68 +474,176 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate 
 
 	// ======= Pages =======
 
+	/// What full access is for, said where it is missing: typing never needs it.
+	private static let askAccess = "iOS demande l’accès complet pour copier et coller"
+
 	private func showPage() {
-		let isPage = model.page == .emojis || model.page == .clips
-		keys.isHidden = isPage
-		bar.isBesideKeys = !isPage
-		if !isPage || pageView?.tag != model.page.tag {
-			pageView?.removeFromSuperview()
-			pageView = nil
+		let page = model.page
+		let isSearching = target.search != nil
+		if !isSearching, !page.isList || pageView?.tag != page.tag { closePage() }
+		if pageView == nil, page.isList {
+			let view = makePage(page)
+			view.tag = page.tag
+			view.host = self
+			view.translatesAutoresizingMaskIntoConstraints = false
+			self.view.addSubview(view)
+			pageView = view
+			place()
+			DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("on a page") }
 		}
-		guard isPage, pageView == nil else { return }
-		let page = model.page == .emojis ? emojiPage() : clipPage()
-		page.tag = model.page.tag
-		page.frame = keys.frame
-		page.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-		view.addSubview(page)
-		pageView = page
-		DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("on a page") }
+		keys.isHidden = pageView != nil && !isSearching
+		bar.isHidden = isSearching || (pageView == nil && !keys.look.sizes.hasBar)
+		bar.isBesideKeys = pageView == nil
 	}
 
-	private func emojiPage() -> UIView {
-		let page = EmojiPage(emojis: allEmojis(), uses: (try? Store.emojiUses()) ?? [:])
-		page.onEmoji = { [weak self] in self?.write(emoji: $0) }
-		return page
+	private func closePage() {
+		target.search = nil
+		pageView?.removeFromSuperview()
+		pageView = nil
 	}
 
-	private func write(emoji: String) {
-		model.write(emoji)
+	/// Puts the page over the keys, or over the bar while the keys write in its search.
+	private func place() {
+		guard let page = pageView else { return }
+		NSLayoutConstraint.deactivate(pagePlace)
+		let under: UIView = target.search == nil ? keys : bar
+		pagePlace = [
+			page.leftAnchor.constraint(equalTo: under.leftAnchor), page.rightAnchor.constraint(equalTo: under.rightAnchor),
+			page.topAnchor.constraint(equalTo: under.topAnchor), page.bottomAnchor.constraint(equalTo: under.bottomAnchor)
+		]
+		NSLayoutConstraint.activate(pagePlace)
+	}
+
+	func pageSearches(_ page: PageView, _ text: SearchText?) {
+		let shown = model.page
+		target.search = text
+		if text != nil { model.start(.address) } else {
+			model.start(field)
+			// Closing the search goes back to the list it was opened from.
+			if let list = [Page.emojis, .clips, .layouts].first(where: { $0.tag == page.tag }), !shown.isList { model.show(list) }
+		}
+		place()
+		changed()
+	}
+
+	func pageResized(_ page: PageView) { fitHeight() }
+
+	private func makePage(_ page: Page) -> PageView {
+		switch page {
+		case .emojis: return emojiPage()
+		case .layouts: return layoutPage()
+		default: return clipPage()
+		}
+	}
+
+	private func emojiPage() -> PageView {
+		do {
+			let page = EmojiPage(
+				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: try Store.emojiUses(), tones: try Store.emojiTones(), look: look)
+			page.onEmoji = { [weak self] in self?.write($0, as: $1) }
+			page.onTone = { emoji, written in
+				do {
+					var tones = try Store.emojiTones()
+					tones[emoji.id] = written == emoji.id ? nil : written
+					try Store.save(emojiTones: tones)
+				} catch {
+					Store.log.error("skin tone not kept: \(error)")
+				}
+			}
+			return page
+		} catch {
+			fatalError("the page of emojis cannot be read: \(error)")
+		}
+	}
+
+	private func write(_ emoji: Emojis.Emoji, as written: String) {
+		// The emoji goes to the application, even while the keys write in the search.
+		textDocumentProxy.insertText(written)
+		if target.search == nil { model.typist.moved() }
 		do {
 			var uses = try Store.emojiUses()
-			Emojis.use(emoji, in: &uses, now: Date().timeIntervalSinceReferenceDate)
+			Emojis.use(emoji.id, in: &uses, now: Date().timeIntervalSinceReferenceDate)
 			try Store.save(emojiUses: uses)
 		} catch {
 			Store.log.error("emoji not counted: \(error)")
 		}
 	}
 
-	private func clipPage() -> UIView {
-		let notice = hasFullAccess
-			? "Rien de copié pour l’instant" : "iOS demande l’accès complet pour lire les textes copiés : Réglages, Clavier, Claviers"
-		let page = ClipPage(clips: clips, notice: notice, look: look)
-		page.onClip = { [weak self] text in
-			self?.model.write(text)
-			self?.model.show(.letters)
-			self?.changed()
+	private func layoutPage() -> PageView {
+		do {
+			let page = LayoutPage(
+				items: try Store.layouts(), scores: try Store.scores(), current: model.typist.layout.id, settings: model.settings, look: look)
+			page.onChoice = { [weak self] in self?.choose(.number($1), for: $0) }
+			page.onLayout = { [weak self] id in
+				guard let self else { return }
+				do {
+					let layout = try Store.layout(id)
+					closePage()
+					choose(.text(id), for: "layout")
+					model.start(field)
+					model.use(layout)
+				} catch {
+					Store.log.error("layout \(id) not read: \(error)")
+				}
+				changed()
+			}
+			return page
+		} catch {
+			fatalError("the layouts cannot be read: \(error)")
 		}
-		page.onForget = { [weak self] index in self?.clips.remove(at: index) }
+	}
+
+	// ======= Copied texts =======
+
+	private func clipPage() -> PageView {
+		let notice = !hasFullAccess
+			? "iOS ne laisse un clavier lire les textes copiés qu’avec l’accès complet : Réglages, Apps, \(Bundle.appName), Claviers. Taper n’en a jamais besoin."
+			: clips.isOn ? "Rien de copié pour l’instant" : "Les textes copiés ne sont pas gardés : réglages du clavier, Presse-papiers"
+		let page = ClipPage(clips: clips, style: model.settings.text("clipStyle"), notice: notice, look: look)
+		page.onClip = { [weak self] text in
+			guard let self else { return }
+			closePage()
+			model.start(field)
+			model.write(text)
+			changed()
+		}
+		page.onChange = { [weak self] in self?.keep($0) }
 		return page
 	}
 
-	private lazy var clips: [String] = (try? Store.clips()) ?? [] {
-		didSet {
-			do { try Store.save(clips: clips) } catch { Store.log.error("copied texts not kept: \(error)") }
+	/// Read when they are first needed, and again after the settings changed.
+	private var read: Clips?
+
+	private var clips: Clips {
+		if let read { return read }
+		do {
+			let clips = try Store.clips(days: model.settings.number("clipDays"))
+			read = clips
+			return clips
+		} catch {
+			fatalError("the copied texts cannot be read: \(error)")
 		}
+	}
+
+	private func keep(_ clips: Clips) {
+		read = clips
+		do { try Store.save(clips) } catch { Store.log.error("copied texts not kept: \(error)") }
 	}
 
 	private var clipCount = 0
 
 	/// Keeps the text copied last. iOS tells the user that the keyboard read it, so it is read once per copy.
 	private func keepClip() {
-		guard model.settings.flag("clips"), hasFullAccess, UIPasteboard.general.changeCount != clipCount else { return }
+		guard hasFullAccess, clips.isOn, UIPasteboard.general.changeCount != clipCount else { return }
 		clipCount = UIPasteboard.general.changeCount
-		guard UIPasteboard.general.hasStrings, let text = UIPasteboard.general.string, !text.isEmpty else { return }
-		clips = Array(([text] + clips.filter { $0 != text }).prefix(KeyboardViewController.mostClips))
+		guard UIPasteboard.general.hasStrings, let text = UIPasteboard.general.string else { return }
+		var all = clips
+		all.add(text, now: Date().timeIntervalSinceReferenceDate)
+		if all.all != clips.all { keep(all) }
+	}
+
+	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {
+		feedback.give(touch, sounds: model.settings.flag("sound"), vibrates: hasFullAccess && model.settings.flag("vibrate"))
 	}
 }
 
@@ -450,6 +656,7 @@ extension Page {
 		case .numbers: return 3
 		case .emojis: return 4
 		case .clips: return 5
+		case .layouts: return 6
 		}
 	}
 }

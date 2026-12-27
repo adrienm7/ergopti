@@ -38,7 +38,7 @@ struct HomeView: View {
 					Text("Disposition").aroundRows()
 				}
 				Section {
-					ForEach(model.catalog.pages) { page in
+					ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
 						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
 							.accessibilityIdentifier("page-\(page.id)")
 					}
@@ -48,6 +48,8 @@ struct HomeView: View {
 					Text("Réglages").aroundRows()
 				}
 				Section {
+					NavigationLink { BackupView() } label: { Label("Sauvegarde", systemImage: "square.and.arrow.up.on.square") }
+						.accessibilityIdentifier("page-backup")
 					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
 				}
 			}
@@ -68,6 +70,8 @@ struct HomeView: View {
 /// The keyboard as the settings make it, drawn by the code of the real one.
 struct PreviewView: UIViewRepresentable {
 	let settings: Settings
+	/// The way to show the keyboard whose sizes the page changes.
+	let mode: Mode
 	@Environment(\.colorScheme) private var scheme
 
 	func makeCoordinator() -> Coordinator { Coordinator() }
@@ -86,12 +90,16 @@ struct PreviewView: UIViewRepresentable {
 
 	private func keys(_ target: TextTarget) -> KeyboardView {
 		do {
+			var settings = settings
+			settings["split"] = .flag(mode == .split)
 			let typist = Typist(
 				layout: try Store.layout(settings.layout), hotstrings: Hotstrings(), spaces: try Store.spaces(), words: nil,
 				target: target)
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
-			model.setWide(UIScreen.main.bounds.width >= KeyboardModel.wide)
-			return KeyboardView(model: model, look: Look(settings, isDark: scheme == .dark))
+			model.setWide(mode.isWide)
+			let screen = UIScreen.main.bounds
+			let sizes = Sizes(settings, mode, isLying: screen.width > screen.height)
+			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {
 			fatalError("the preview cannot read its data: \(error)")
 		}

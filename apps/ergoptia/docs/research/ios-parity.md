@@ -1,0 +1,120 @@
+<!-- apps/ergoptia/docs/research/ios-parity.md -->
+
+# The iOS keyboard beside the Android one
+
+Every feature of the Android keyboard (its sources and the pages of settings both phones share), and what iOS does
+of it. **Has**: the same, from the same data. **Apple's**: iOS does it by itself. **Missing**: possible, not written yet.
+**Impossible**: iOS gives no means, with the source. What iOS allows is studied in [ios-keyboard.md](ios-keyboard.md).
+
+Each setting of the shared pages is either on iOS or named with its reason in
+[`data/settings.toml`](../../src/ios/data/settings.toml): the build stops at one that is in neither place, so this table
+tells the features and that file the settings.
+
+## Keys and layers
+
+| Android                                                          | iOS        | How, or why not                                                        |
+| ---------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------- |
+| Layouts of the library, dead keys, layers, `★`                   | has        | the files of the Android build                                         |
+| Shapes: compact, ISO, ANSI, column keyboards                     | has        |                                                                        |
+| Row of digits, last column, middle key, digits under the letters | has        |                                                                        |
+| Side columns, the key of the layout left of 1                    | has        | `before`, « La touche à gauche du 1… »                                 |
+| Bottom row and keys between the hands of the user's choice       | has        | the bottom row is typed as a text: no editor by touch yet              |
+| Page of signs, number pad, order of its digits, its size         | has        | telephone fields get Apple's pad ([Apple][interface])                  |
+| Shapes and letters of the number pad                             | has        |                                                                        |
+| Tools beside the number pad                                      | missing    |                                                                        |
+| Settings of the shape apart for a wide screen                    | missing    | the sizes are apart; the shape is one for all screens, the split aside |
+| Layer kept while its key is held                                 | has        |                                                                        |
+| Backspace that deletes forward on Shift                          | missing    |                                                                        |
+| Changing one key of a layout, importing a layout                 | missing    | a backup of Android brings its imported layouts, which then work       |
+| Row of Ctrl, Alt and Escape                                      | impossible | a keyboard inserts text, it sends no key ([Apple][text])               |
+| Keys of a Bluetooth or USB keyboard                              | impossible | they never reach a keyboard extension ([Apple][controller])            |
+| Learning where the fingers fall                                  | missing    | the likely letter already widens the areas                             |
+
+## Size and place
+
+| Android                                                 | iOS     | How, or why not                                                                    |
+| ------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------- |
+| Height, width, position, margins, gaps, size of letters | has     | a value for each way of showing it: narrow, two hands, whole                       |
+| The same apart on a screen on its side                  | has     | each follows the upright one until it is changed                                   |
+| One hand, at the left or at the right                   | has     | the strip beside the keys has its own touches; the `stand` key opens and closes it |
+| Floating keyboard                                       | Apple's | pinch the keyboard of an iPad; ours then gets a narrow width. None on an iPhone    |
+| Keyboard cut in two, its gap                            | has     |                                                                                    |
+| Margins of the keys between the hands                   | missing |                                                                                    |
+| Bar under the letters, height of the bar                | has     |                                                                                    |
+| No bar at all, name of the layout in it                 | has     | a page over the keys keeps the bar, which leads back to the letters                |
+| Choosing the buttons of the bar                         | missing |                                                                                    |
+
+## Look
+
+| Android                                     | iOS        | How, or why not                                                       |
+| ------------------------------------------- | ---------- | --------------------------------------------------------------------- |
+| Themes, light, dark, following the system   | has        |                                                                       |
+| Own colors, ready sets, accents             | has        | a text the user made unreadable moves to the nearest shade that reads |
+| Colors of the wallpaper                     | impossible | iOS tells no application the colors of its wallpaper                  |
+| Styles, edges, relief, corners, star, Enter | has        |                                                                       |
+| Font of the keys                            | has        | the nearest of iOS for each name                                      |
+| Picture behind the keys                     | missing    | its memory must be measured first                                     |
+
+## Writing
+
+| Android                                                  | iOS        | How, or why not                                                                              |
+| -------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------- |
+| Hotstrings, own ones, Backspace that takes them back     | has        | the cases of the web engine                                                                  |
+| Space after `★` and after a suggestion                   | has        | the shared cases, on at first                                                                |
+| Two spaces for a period, capital of a sentence           | has        |                                                                                              |
+| Case of a word with Shift                                | has        |                                                                                              |
+| A sign around the selection                              | has        | the shared cases; the text cannot stay selected ([Apple][text])                              |
+| Other changes of a selection, `★` that makes a hotstring | missing    |                                                                                              |
+| Select a word, a line, everything                        | impossible | a keyboard moves the cursor and cannot select ([guide][guide])                               |
+| Suggestions, correction, next letter, emojis of a word   | has        | French and English                                                                           |
+| German, Spanish, Italian, Portuguese, Dutch              | missing    | the size of the application                                                                  |
+| Result of a sum                                          | has        |                                                                                              |
+| Words drawn with a finger                                | has        |                                                                                              |
+| Learned words, the next word, `★` or Space to take one   | has        | the application asks to forget them, the keyboard does it when it opens; no list of them yet |
+| Names of the contacts                                    | has        | given by iOS without access to the contacts                                                  |
+| Names of the applications, settings for one application  | impossible | iOS tells a keyboard neither ([Apple][controller])                                           |
+| Addresses recognized and offered                         | missing    | an address field gets no capital nor correction already                                      |
+| Undo                                                     | has        | the last replacement; Redo is missing                                                        |
+| Prediction by a model                                    | missing    | memory                                                                                       |
+| Spell checker for the other applications                 | impossible | iOS has its own and lets none be added                                                       |
+| Password fields, codes from messages                     | Apple's    | the system keyboard takes over ([Apple][interface])                                          |
+
+## Pages over the keys
+
+| Android                                                   | iOS        | How, or why not                                                               |
+| --------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------- |
+| Emojis: groups, search, most used, skin tones             | has        | the search and its order are the same                                         |
+| Layouts: search, filter, sort by the analysis             | has        | over the keys and in the application                                          |
+| Copied texts: search, pins, days kept, three ways to show | has        | with full access only ([Apple][open]); a copy is seen when the keyboard opens |
+| Application a text was copied from                        | impossible | iOS does not tell ([Apple][clipboard])                                        |
+| Screenshots, GIFs                                         | impossible | a keyboard inserts text only ([guide][guide])                                 |
+| Settings opened from the keyboard                         | impossible | it may open no application but the system settings ([Apple][review])          |
+
+## Touches, voice, access
+
+| Android                                     | iOS     | How, or why not                                                                 |
+| ------------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| Slides on a key, long press, slide on Space | has     |                                                                                 |
+| Slide on Backspace                          | has     | Android has none: it repeats, and « Effacer un mot » is a key                   |
+| Gestures of several fingers                 | missing |                                                                                 |
+| Sound of the keys                           | has     | Apple's click, when iOS has it on ([Apple][click])                              |
+| Vibration                                   | has     | with full access only, as developers report: to feel on a real iPhone           |
+| Dictation                                   | Apple's | no microphone for a keyboard ([Apple][open]); the key of iOS stays              |
+| Reading aloud                               | missing |                                                                                 |
+| Screen reader                               | has     | each key, its layer and its state; the pages say their titles and their actions |
+| Backup                                      | has     | one file for both phones: what one lacks is kept for the other                  |
+
+## Full access
+
+Nothing that types needs it. It gives the copied texts, Copy, Cut and Paste, and the vibration. Without it iOS lets the
+keyboard write only in its own folder: what is chosen over the keys (the layout, the hand, the skin tones) stays there, so
+the application does not show it and a backup does not hold it.
+
+[interface]: https://developer.apple.com/documentation/uikit/configuring-a-custom-keyboard-interface
+[text]: https://developer.apple.com/documentation/uikit/handling-text-interactions-in-custom-keyboards
+[open]: https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard
+[guide]: https://developer.apple.com/library/archive/documentation/General/Conceptual/ExtensibilityPG/CustomKeyboard.html
+[review]: https://developer.apple.com/app-store/review/guidelines/#extensions
+[clipboard]: https://developer.apple.com/documentation/uikit/uipasteboard
+[controller]: https://developer.apple.com/documentation/uikit/uiinputviewcontroller
+[click]: https://developer.apple.com/documentation/uikit/uidevice/1620050-playinputclick

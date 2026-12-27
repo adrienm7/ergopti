@@ -83,6 +83,10 @@ public final class Typist {
 		public var hasSpaceAfterTip = true
 		/// Whether a space follows a hotstring that the star wrote.
 		public var hasSpaceAfterStar = true
+		/// Whether a space may be written by itself in this field.
+		public var takesSpaces = true
+		/// The groups of signs that go around a selected text instead of replacing it.
+		public var wraps = Set<String>()
 		public var pointsOnDoubleSpace = true
 		public var undoes = true
 		public var learns = true
@@ -158,6 +162,8 @@ public final class Typist {
 	private let hotstrings: Hotstrings
 	private let words: WordService?
 	private weak var target: TextTarget?
+	/// The signs that go around a selection.
+	let wraps: Wraps
 	private var last: Change?
 	private let spaces: AutomaticSpace
 	/// Whether the space before the cursor was written by itself: the next key decides whether it stays.
@@ -179,7 +185,10 @@ public final class Typist {
 	/// The names of the contacts, none while the user does not want them.
 	public var names = Names()
 
-	public init(layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, words: WordService?, target: TextTarget) {
+	public init(
+		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, words: WordService?, wraps: Wraps = Wraps(), target: TextTarget
+	) {
+		self.wraps = wraps
 		self.layout = layout
 		self.hotstrings = hotstrings
 		self.spaces = spaces
@@ -278,7 +287,18 @@ public final class Typist {
 			deadKey = name
 			return
 		}
+		if wrap(with: value) { return }
 		for scalar in value.unicodeScalars { type(one: String(scalar)) }
+	}
+
+	/// Puts a sign on both sides of the selected text. iOS lets no keyboard select it again: the cursor stays after it.
+	private func wrap(with sign: String) -> Bool {
+		guard !options.wraps.isEmpty, let text = target?.selected, text.utf16.count <= Typist.mostRecased,
+			let wrapped = wraps.wrap(text, with: sign, groups: options.wraps)
+		else { return false }
+		moved()
+		put(0, wrapped)
+		return true
 	}
 
 	private func type(one key: String) {
@@ -335,7 +355,7 @@ public final class Typist {
 
 	/// Writes the space that follows a hotstring or a word of the bar, where one is missing.
 	private func putOwnSpace() {
-		guard let target, spaces.follows(line, before: target.after) else { return }
+		guard let target, options.takesSpaces, spaces.follows(line, before: target.after) else { return }
 		put(0, " ")
 		hasOwnSpace = true
 	}
@@ -393,16 +413,24 @@ public final class Typist {
 	}
 
 	/// Removes the word before the cursor.
-	public func backWord() {
+	/// - Returns: What was removed.
+	@discardableResult
+	public func backWord() -> String {
 		moved()
 		let scalars = Array(line.unicodeScalars)
-		guard !scalars.isEmpty else { return put(1, "") }
+		guard !scalars.isEmpty else {
+			let end = target?.before.last.map(String.init) ?? ""
+			put(1, "")
+			return end
+		}
 		var from = scalars.count
 		while from > 0, scalars[from - 1].isWhitespace { from -= 1 }
 		let end = from
 		while from > 0, scalars[from - 1].isLetterOrDigit { from -= 1 }
 		if from == end { while from > 0, !scalars[from - 1].isLetterOrDigit, !scalars[from - 1].isWhitespace { from -= 1 } }
-		put(scalars[from...].reduce(0) { $0 + UTF16.width($1) }, "")
+		let removed = String(String.UnicodeScalarView(scalars[from...]))
+		put(removed.utf16.count, "")
+		return removed
 	}
 
 	// ======= Names =======

@@ -5739,6 +5739,19 @@
 				"signs[].text": ["string"]
 			}
 		},
+		"touch-keyboard-emoji": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"groups": ["list"],
+				"groups[]": ["table"],
+				"groups[].id": ["string"],
+				"groups[].name": ["string"],
+				"tones": ["list"],
+				"tones[]": ["string"],
+				"usual": ["string"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {

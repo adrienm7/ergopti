@@ -25,18 +25,31 @@ final class Emojis extends Page implements EmojiTones.Host {
 		void erase();
 	}
 
-	/** How the groups of Unicode are called and drawn here, in its order. */
-	private static final String[][] GROUPS = {
-		{ "Smileys & Emotion", "Smileys et émotions", Icons.EMOJI },
-		{ "People & Body", "Personnes et corps", Icons.PERSON },
-		{ "Animals & Nature", "Animaux et nature", Icons.LEAF },
-		{ "Food & Drink", "Nourriture et boissons", Icons.CUP },
-		{ "Travel & Places", "Voyages et lieux", Icons.CAR },
-		{ "Activities", "Activités", Icons.BALL },
-		{ "Objects", "Objets", Icons.BULB },
-		{ "Symbols", "Symboles", Icons.HEART },
-		{ "Flags", "Drapeaux", Icons.FLAG },
+	/** How each group of Unicode is drawn here, in its order. */
+	private static final String[] ICONS = {
+		Icons.EMOJI,
+		Icons.PERSON,
+		Icons.LEAF,
+		Icons.CUP,
+		Icons.CAR,
+		Icons.BALL,
+		Icons.BULB,
+		Icons.HEART,
+		Icons.FLAG,
 	};
+	/** The groups of Unicode: their name there, how they are called here, and their icon. */
+	private static final String[][] GROUPS = groups();
+
+	private static String[][] groups() {
+		String[][] l = new String[ICONS.length][];
+		for (int i = 0; i < l.length; i++) l[i] = new String[] {
+			Shared.Emoji.GROUPS_ID[i],
+			Shared.Emoji.GROUPS_NAME[i],
+			ICONS[i],
+		};
+		return l;
+	}
+
 	private static final String MOST = "Les plus utilisés";
 	/** Rows of the most used emojis, and of the results above the keys. */
 	private static final int MOST_ROWS = 3,

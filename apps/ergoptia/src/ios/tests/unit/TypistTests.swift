@@ -165,7 +165,7 @@ final class TypistTests: XCTestCase {
 
 	func testAWordOffersTheEmojiItNames() throws {
 		let typist = try typist()
-		let emojis = try Emojis(list: Fixtures.text("emoji-list.txt"), words: Fixtures.text("emoji-words.txt"))
+		let emojis = try Emojis(list: Fixtures.text("emoji-list.txt"), words: Data(Fixtures.text("emoji-words.txt").utf8))
 		let first = emojis.groups[0].emojis[0].id
 		XCTAssertEqual(emojis.keeping { $0 == first }.groups.map { $0.emojis.map(\.id) }, [[first]])
 		typist.emojisNamed = { emojis.named($0, uses: [:], max: $1) }

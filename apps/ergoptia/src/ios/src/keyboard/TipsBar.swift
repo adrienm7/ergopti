@@ -13,15 +13,21 @@ final class TipsBar: UIView {
 	private static let hideWidth: CGFloat = 54
 	/// The width at the right of the bar, over the button that hides, whose edge belongs to the keys.
 	static let lentWidth = hideWidth + inset
+	/// The arrow that brings the buttons back over the offers, narrow since the offers need the room.
+	private static let arrowWidth: CGFloat = 34
 	/// The globe comes last, beside the button that hides.
-	private static let buttons: [KeyKind] = [.emoji, .clips, .undo]
+	private static let buttons: [KeyKind] = [.emoji, .clips, .layouts, .undo]
 	/// Under a page of emojis or of copied texts, the keys are away: what is still needed stands here.
-	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .space, .back]
+	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .layouts, .space, .back]
 
 	/// Whether the button of the emojis stays beside the offers.
 	private let keepsEmojis: Bool
 	/// Whether an offer recalls the abbreviation it comes from.
 	private let recalls: Bool
+	/// What the button of the layouts says, or nil without that button.
+	var layoutName: String? {
+		didSet { if layoutName != oldValue { shown = nil } }
+	}
 	/// Whether the button that changes the keyboard stands here too, for the pages without that key.
 	var hasGlobe = false
 	/// Whether the keys are above the bar.
@@ -40,6 +46,11 @@ final class TipsBar: UIView {
 	private let always = UIStackView()
 	private lazy var alwaysWidth = always.widthAnchor.constraint(equalToConstant: 0)
 	private var shown: [Tip]?
+	/// At the far left while there are offers: it shows the buttons in their place, then the offers again.
+	private let arrow = UIStackView()
+	private lazy var arrowPlace = arrow.widthAnchor.constraint(equalToConstant: 0)
+	/// Whether the buttons were asked for over these offers.
+	private var showsButtons = false
 	/// At the far right, whatever the bar shows.
 	private let hide = UIView()
 	/// The most width the first offers may take, set once the bar has its own.
@@ -62,6 +73,8 @@ final class TipsBar: UIView {
 		addSubview(scroll)
 		addSubview(always)
 		always.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(arrow)
+		arrow.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(hide)
 		hide.translatesAutoresizingMaskIntoConstraints = false
 		fillAlways()
@@ -72,7 +85,9 @@ final class TipsBar: UIView {
 		let content = scroll.contentLayoutGuide
 		let frame = scroll.frameLayoutGuide
 		NSLayoutConstraint.activate([
-			scroll.leadingAnchor.constraint(equalTo: leadingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
+			arrow.leadingAnchor.constraint(equalTo: leadingAnchor), arrowPlace, arrow.bottomAnchor.constraint(equalTo: bottomAnchor),
+			arrow.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
+			scroll.leadingAnchor.constraint(equalTo: arrow.trailingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
 			alwaysWidth, always.trailingAnchor.constraint(equalTo: hide.leadingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
 			always.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
 			hide.widthAnchor.constraint(equalToConstant: TipsBar.hideWidth),
@@ -94,16 +109,44 @@ final class TipsBar: UIView {
 	func show(_ tips: [Tip]) {
 		if tips == shown { return }
 		shown = tips
-		let buttons = TipsBar.buttons.filter { $0 != .emoji || !keysHaveEmojis }
-		fill(tips.isEmpty ? withGlobe(buttons) : tips.map(button), besideAlways: !tips.isEmpty)
+		showsButtons = false
+		fillLetters()
+	}
+
+	/// What stands beside the keys: the offers, or the buttons when there are none or when they were asked for.
+	private func fillLetters() {
+		let tips = shown ?? []
+		let buttons = TipsBar.buttons.filter { ($0 != .emoji || !keysHaveEmojis) && ($0 != .layouts || layoutName != nil) }
+		let hasOffers = !tips.isEmpty && !showsButtons
+		fill(hasOffers ? tips.map(button) : withGlobe(buttons), besideAlways: hasOffers, hasArrow: !tips.isEmpty)
+	}
+
+	private func fillArrow(_ isShown: Bool) {
+		arrowPlace.constant = isShown ? TipsBar.arrowWidth : 0
+		arrow.isHidden = !isShown
+		for view in arrow.arrangedSubviews { view.removeFromSuperview() }
+		if !isShown { return }
+		var configuration = UIButton.Configuration.plain()
+		configuration.image = UIImage(systemName: showsButtons ? "chevron.left" : "chevron.right")
+		configuration.contentInsets = .zero
+		configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
+		let button = UIButton(
+			configuration: configuration,
+			primaryAction: UIAction { [weak self] _ in
+				self?.showsButtons.toggle()
+				self?.fillLetters()
+			})
+		button.accessibilityLabel = showsButtons ? "Revenir aux suggestions" : "Boutons du clavier"
+		button.accessibilityIdentifier = "bar-more"
+		arrow.addArrangedSubview(button)
 	}
 
 	func showPageButtons() {
 		shown = nil
-		fill(withGlobe(TipsBar.pageButtons))
+		fill((TipsBar.pageButtons + (hasGlobe ? [.globe] : [])).map { button($0, isShort: true) })
 	}
 
-	private func withGlobe(_ kinds: [KeyKind]) -> [UIView] { (kinds + (hasGlobe ? [.globe] : [])).map(button) }
+	private func withGlobe(_ kinds: [KeyKind]) -> [UIView] { (kinds + (hasGlobe ? [.globe] : [])).map { button($0) } }
 
 	/// Says something in place of the offers, until the next key.
 	func say(_ text: String) {
@@ -164,7 +207,8 @@ final class TipsBar: UIView {
 		NSLayoutConstraint.activate(caps)
 	}
 
-	private func fill(_ views: [UIView], besideAlways: Bool = false) {
+	private func fill(_ views: [UIView], besideAlways: Bool = false, hasArrow: Bool = false) {
+		fillArrow(hasArrow)
 		let showsEmojis = besideAlways && keepsEmojis && !keysHaveEmojis
 		always.isHidden = !showsEmojis
 		// Without a width of its own, the empty place of the button took a third of the bar.
@@ -177,9 +221,17 @@ final class TipsBar: UIView {
 		cap()
 	}
 
-	private func button(_ kind: KeyKind) -> UIButton {
+	/// - Parameter isShort: Whether many buttons share the bar: a name would push the last ones out of sight.
+	private func button(_ kind: KeyKind, isShort: Bool = false) -> UIButton {
 		var configuration = UIButton.Configuration.plain()
-		if let name = KeySign.symbol(kind, isActive: false, isLocked: false) {
+		if isShort { configuration.contentInsets = .zero }
+		if kind == .space, isShort {
+			configuration.title = "␣"
+		} else if kind == .layouts, !isShort, let layoutName {
+			configuration.title = layoutName
+			configuration.titleLineBreakMode = .byTruncatingTail
+			configuration.contentInsets = .zero
+		} else if let name = KeySign.symbol(kind, isActive: false, isLocked: false) {
 			configuration.image = UIImage(systemName: name)
 		} else {
 			configuration.title = KeySign.text(kind, .emojis) ?? KeySign.name(kind)
@@ -187,6 +239,7 @@ final class TipsBar: UIView {
 		configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
 		let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onButton?(kind) })
 		button.accessibilityLabel = KeySign.name(kind)
+		if kind == .layouts { button.accessibilityValue = layoutName }
 		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
 		return button
 	}

@@ -4,15 +4,18 @@ A keyboard extension in Swift, without any dependency. It types with any layout
 of the repository's library, expands the shipped hotstrings, suggests and
 corrects words, offline. What iOS allows and refuses, and why the engine is a
 port, is in
-[docs/research/ios-keyboard.md](../../docs/research/ios-keyboard.md).
+[docs/research/ios-keyboard.md](../../docs/research/ios-keyboard.md); what it has of the Android keyboard is in
+[docs/research/ios-parity.md](../../docs/research/ios-parity.md).
 
 - `src/core/`: everything the keyboard decides, without UIKit, so that it is tested
   on Linux too. `KeyboardModel` is the state between two touches, `Typist` turns
   keys into text, `Hotstrings` is the engine, `Board` places the keys, `Palette`
-  derives every color, `Settings` reads what the user chose.
+  derives every color, `Settings` reads what the user chose, `Sizes` says where the keys stand on each screen, `Backup`
+  writes the file both phones read.
 - `src/shared/`: what the app and the keyboard both use: `KeyboardView` draws and
   follows the fingers, `Store` holds the files.
-- `src/keyboard/`: the extension: its controller, the bar, the emojis, the copied texts.
+- `src/keyboard/`: the extension: its controller, the bar, the strip beside a keyboard for one hand, and the pages over
+  the keys (`PageView`: the emojis, the layouts, the copied texts), whose search our own keys write in (`SearchText`).
 - `src/app/`: the app: a place to try the keyboard, the layouts, the settings.
 - `data/settings.toml`: the pages of settings. Most rows are an id of the data both
   phones share (`packages/features/touch-keyboard`), where their label, their

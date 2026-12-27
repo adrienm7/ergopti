@@ -42,6 +42,27 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(field.before, "ONo")
 	}
 
+	/// Held, a layer lasts until its key is let go; only pressed, it is for one letter as always.
+	func testALayerLastsWhileItsKeyIsHeld() throws {
+		let model = try model {
+			$0["momentary"] = .flag(true)
+			$0["caps"] = .flag(false)
+		}
+		model.start(.text)
+		let shift = try key(model, .shift)
+		XCTAssertTrue(model.isHeld(shift))
+		model.hold(.shift)
+		for letter in ["o", "n"] { _ = model.press(try key(model, letter), time: 0) }
+		XCTAssertTrue(model.release(.shift))
+		_ = model.press(try key(model, "o"), time: 0)
+		XCTAssertEqual(field.before, "ONo")
+		model.hold(.shift)
+		XCTAssertFalse(model.release(.shift))
+		_ = model.press(shift, time: 5)
+		for letter in ["n", "o"] { _ = model.press(try key(model, letter), time: 6) }
+		XCTAssertEqual(field.before, "ONoNo")
+	}
+
 	func testAFieldOfNumbersGetsThePad() throws {
 		let model = try model()
 		model.start(.numbers(sign: ","))
@@ -132,6 +153,26 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertFalse(model.board.keys.contains { $0.kind == .globe })
 		model.setNeedsGlobe(true)
 		XCTAssertEqual(model.press(try key(model, .globe), time: 0), .nextKeyboard)
+	}
+
+	/// A finger that slides on Backspace removes words, and gives them back when it comes back.
+	func testASlideOnBackspaceRemovesWordsAndGivesThemBack() throws {
+		let model = try model()
+		field.before = "un deux, trois 👍 "
+		model.eraseWords(1)
+		XCTAssertEqual(field.before, "un deux, trois ")
+		model.eraseWords(3)
+		XCTAssertEqual(field.before, "un deux")
+		model.eraseWords(1)
+		XCTAssertEqual(field.before, "un deux, trois ")
+		model.eraseWords(9)
+		XCTAssertEqual(field.before, "")
+		model.eraseWords(0)
+		XCTAssertEqual(field.before, "un deux, trois 👍 ")
+		model.eraseWords(1)
+		model.endErasing()
+		model.eraseWords(0)
+		XCTAssertEqual(field.before, "un deux, trois ", "once the finger left, nothing comes back")
 	}
 
 	func testMovesByWord() throws {

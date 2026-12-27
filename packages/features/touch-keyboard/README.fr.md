@@ -36,6 +36,7 @@ claviers à grandes touches et leurs codes restent ici : seules les applications
 - `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les
   autres mots qui le trouvent, sans accents ni majuscules.
 - `emoji/license.txt` : la licence des deux, que chaque application emporte.
+- `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.
 - `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).
   Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.
 - `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les
