@@ -23,7 +23,7 @@
 _TWRC_World() {
 	World := { Effects: [], Dones: [], Timers: [], Canceled: [], Ends: [], Lines: [], OnPerform: 0,
 		OnStep: 0, OnCancel: 0,
-		Runner: 0 }
+		OnStop: 0, Runner: 0 }
 	World.Runner := WorkflowRunner(Map("catalogue", WorkflowCatalogue(),
 		"timeouts", Map("step_timeout_ms", 10, "screen_step_timeout_ms", 20, "shell_timeout_ms", 30,
 			"wait_for_poll_ms", 5),
@@ -39,7 +39,7 @@ _TWRC_World() {
 _TWRC_After(World, Ms, Fn) {
 	Timer := { Fn: Fn, Stops: 0 }
 	World.Timers.Push(Timer)
-	return () => Timer.Stops += 1
+	return () => (Timer.Stops += 1, IsObject(World.OnStop) ? World.OnStop.Call() : 0)
 }
 
 _TWRC_Perform(World, Effect, Done, Workflow) {
@@ -277,6 +277,20 @@ _TWRC_AbortWithoutEffect(World) {
 	AssertFalse(World.Runner.IsRunning())
 }
 _TWRC_Test("an abort of a run without an effect cancels nothing", _TWRC_AbortWithoutEffect)
+
+; An abort from inside the timer port, then the cancel port answering: the answer
+; given a moment before must not count again.
+_TWRC_AbortFromTimerStop(World) {
+	World.OnStop := () => (World.OnStop := 0, World.Runner.Abort("w"))
+	World.OnCancel := (Effect) => World.Dones[1].Call(Map("ok", true))
+	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a"), _TWRC_Set("b")]))
+	World.Dones[1].Call(Map("ok", true))
+	AssertEqual(1, World.Effects.Length, "no step follows an abort")
+	AssertEqual(1, World.Ends.Length)
+	AssertEqual("aborted", World.Ends[1]["op"])
+	AssertFalse(World.Runner.IsRunning())
+}
+_TWRC_Test("an answer repeated while an abort cancels is ignored", _TWRC_AbortFromTimerStop)
 
 _TWRC_AbortEverything(World) {
 	World.Runner.Start(_TWRC_Workflow([_TWRC_Set("a")], "one"))
