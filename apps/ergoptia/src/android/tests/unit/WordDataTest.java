@@ -357,7 +357,7 @@ public class WordDataTest {
 		// A letter held too long: the user wrote the word.
 		Assert.assertEquals("putain", corrected(french, "fr", "oh puttain", "il"));
 		// Any other letter too many is a mistake, and its correction would be a coarse word nobody wrote.
-		for (String typed : new String[] { "xputain", "putaxin", "putainx" })
+		for (String typed : new String[] { "xputain", "putaxin", "putainx", "ppputai", "putainnx", "puutainx" })
 			Assert.assertNull(typed, corrected(french, "fr", "oh " + typed, "il"));
 		Assert.assertNull(joined(french, "bon jour"));
 		Assert.assertNull(mended(french, "bon,our", null, null));
@@ -369,6 +369,11 @@ public class WordDataTest {
 		);
 		french.setCoarse(Collections.<String, List<String>>emptyMap());
 		Assert.assertEquals("putain", corrected(french, "fr", "oh putian", "il"));
+	}
+
+	private static boolean offers(WordEngine engine, Context at, String word) {
+		for (WordEngine.Suggestion s : engine.suggest(at, Rules.Strength.NORMAL, 20)) if (s.text.equals(word)) return true;
+		return false;
 	}
 
 	/** The language of a sentence, as its last words tell it. */
@@ -400,6 +405,16 @@ public class WordDataTest {
 		Assert.assertEquals("en", two.languageOf(Context.of("I think that we will ", rules.elisions("en"), letters)));
 		Assert.assertNull(two.languageOf(Context.of("", rules.elisions("fr"), letters)));
 		Assert.assertNull(two.languageOf(Context.of("zzz ", rules.elisions("fr"), letters)));
+		// A word of both languages is hidden only when it is coarse in the one where it is usual.
+		Context table = Context.of("the tabl", rules.elisions("en"), letters);
+		two.setCoarse(Collections.singletonMap("fr", java.util.Arrays.asList("table")));
+		boolean usual = offers(two, table, "table");
+		java.util.Map<String, List<String>> all = new java.util.HashMap<>();
+		all.put("fr", java.util.Arrays.asList("table"));
+		all.put("en", java.util.Arrays.asList("table"));
+		two.setCoarse(all);
+		Assert.assertFalse(offers(two, table, "table"));
+		Assert.assertTrue(usual);
 	}
 
 	/** What the user types often may still be a mistake, unless its correction was taken back. */

@@ -90,6 +90,8 @@ public class SecretsTest extends Bench {
 
 	/** Every byte this application wrote on the phone, as text. */
 	private String disk() throws Exception {
+		// The words are unpacked aside, through a file that goes away once they are read.
+		quieted();
 		written();
 		StringBuilder b = new StringBuilder();
 		Deque<File> todo = new ArrayDeque<>(Collections.singletonList(k.getFilesDir().getParentFile()));

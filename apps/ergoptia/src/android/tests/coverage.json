@@ -8,8 +8,8 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 97.3,
-	"branches": 92.3,
+	"lines": 97.4,
+	"branches": 92.4,
 	"classes": {
 		"Act": {
 			"lines": 100,
@@ -25,7 +25,11 @@
 		},
 		"Apart": {
 			"lines": 100,
-			"branches": 92.9
+			"branches": 100
+		},
+		"AppColor": {
+			"lines": 100,
+			"branches": 83.3
 		},
 		"Autofills": {
 			"lines": 83.3,
@@ -40,7 +44,7 @@
 			"branches": 94.5
 		},
 		"Board": {
-			"lines": 98.3,
+			"lines": 98.4,
 			"branches": 95.8
 		},
 		"BoardPicture": {
@@ -54,6 +58,10 @@
 		"Braille": {
 			"lines": 100,
 			"branches": 86.8
+		},
+		"Capitals": {
+			"lines": 100,
+			"branches": 100
 		},
 		"Captures": {
 			"lines": 100,
@@ -72,7 +80,7 @@
 			"branches": 83.3
 		},
 		"Clavier": {
-			"lines": 99,
+			"lines": 99.2,
 			"branches": 92.5
 		},
 		"ClipApps": {
@@ -207,6 +215,14 @@
 			"lines": 100,
 			"branches": 93.3
 		},
+		"Enter": {
+			"lines": 100,
+			"branches": 89.5
+		},
+		"Extras": {
+			"lines": 96.7,
+			"branches": 87.1
+		},
 		"Fit": {
 			"lines": 100,
 			"branches": 83.3
@@ -243,6 +259,10 @@
 			"lines": 100,
 			"branches": 89.3
 		},
+		"HeldUses": {
+			"lines": 100,
+			"branches": 100
+		},
 		"History": {
 			"lines": 100,
 			"branches": 89.3
@@ -253,7 +273,7 @@
 		},
 		"Hotstrings": {
 			"lines": 100,
-			"branches": 94.8
+			"branches": 95.4
 		},
 		"Icons": {
 			"lines": 98.2,
@@ -333,7 +353,7 @@
 		},
 		"Mails": {
 			"lines": 100,
-			"branches": 90.3
+			"branches": 90.4
 		},
 		"Memes": {
 			"lines": 94.7,
@@ -411,6 +431,10 @@
 			"lines": 100,
 			"branches": 100
 		},
+		"Region": {
+			"lines": 100,
+			"branches": 96.7
+		},
 		"Reglages": {
 			"lines": 97.2,
 			"branches": 91.4
@@ -457,11 +481,11 @@
 		},
 		"Spoken": {
 			"lines": 100,
-			"branches": 88.3
+			"branches": 90.3
 		},
 		"Stage": {
 			"lines": 98.6,
-			"branches": 93
+			"branches": 93.1
 		},
 		"Stand": {
 			"lines": 100,
@@ -492,6 +516,10 @@
 			"branches": 96.5
 		},
 		"Tip": {
+			"lines": 100,
+			"branches": 100
+		},
+		"Token": {
 			"lines": 100,
 			"branches": 100
 		},
@@ -534,6 +562,10 @@
 		"Words": {
 			"lines": 100,
 			"branches": 97.7
+		},
+		"Wrap": {
+			"lines": 100,
+			"branches": 93.8
 		}
 	}
 }
