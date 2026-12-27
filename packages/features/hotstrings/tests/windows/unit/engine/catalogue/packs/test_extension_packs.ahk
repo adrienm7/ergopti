@@ -149,14 +149,6 @@ _EXP_Scan() {
 }
 Test("extension packs: the folders give their packs, files and sections (extension-packs)", _EXP_Scan)
 
-; The class of what Work raises, "" when it raises nothing.
-_EXP_ErrorType(Work) {
-	try Work.Call()
-	catch as Err
-		return Type(Err)
-	return ""
-}
-
 _EXP_DamagedPacks() {
 	Binding := '[extension.hotstring_bindings.gone]`ncategory = "rolls"`nfeature_section = "hotstrings.rolls"`nsource = "common"`n'
 	Files := Map("a\alpha\manifest.toml", "", "a\alpha\hotstrings\words.toml", '[[near]]`n"a" = "b"`n', "b\beta\manifest.toml", Binding,
@@ -168,8 +160,8 @@ _EXP_DamagedPacks() {
 		AssertEqual("Error: Extension manifest read did not commit.", Unreadable("manifest.toml"))
 		AssertEqual("Error: Extension hotstring read did not commit.", Unreadable("words.toml"))
 		AssertEqual("TypeError: Extension metadata must be a table.", _EXP_Answer(() => HotstringExtensions_Scan([Folder . "c"])))
-		AssertEqual("ValueError", _EXP_ErrorType(() => HotstringExtensions_Scan([Folder . "d"])),
-			"a manifest that cannot be decoded refuses its pack, as on macOS and Linux")
+		AssertEqual("ValueError: manifest.toml, line 5: Duplicate or closed TOML table namespace",
+			_EXP_Answer(() => HotstringExtensions_Scan([Folder . "d"])), "a manifest that cannot be decoded refuses its pack, by line")
 		AssertEqual("Error: Bound extension hotstring file is missing.",
 			_EXP_Answer(() => HotstringExtensions_Scan([Folder . "b"])))
 		Counts := Map("_meta", 4, "_meta.sections", 5, "_metal", 2, "near", 1)

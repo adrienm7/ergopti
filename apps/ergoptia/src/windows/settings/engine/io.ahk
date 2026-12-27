@@ -3096,10 +3096,13 @@ KeyboardShortcutsFollowBroker(RestartFn := 0) {
 		; publishes its snapshot. Only a started broker claims from the file.
 		if StarSlotState()["initialized"] {
 				; The boot's own decoding, so a dotted or inline spelling stores the same slots.
-				try Stored := ConfigTomlDecodeSnapshotShared(FileExist(ConfigurationFile) ? FSReadStrict(ConfigurationFile) : "")
-				catch as Err {
+				Source := unset
+				try {
+						Source := FileExist(ConfigurationFile) ? FSReadStrict(ConfigurationFile) : ""
+						Stored := ConfigTomlDecodeSnapshotShared(Source)
+				} catch as Err {
 						try LoggerError("KeyboardShortcuts", "The Win slots of '{1}' cannot be read: {2}. The broker keeps the ones it serves.",
-								ConfigurationFile, Err.Message)
+								ConfigurationFile, IsSet(Source) ? TOML_DocumentFault(Source, Err) : Err.Message)
 						return false
 				}
 				if (Stored.Cache.Get(ConfigKey.SHORTCUTS_KEYBOARD, 0) is Map)

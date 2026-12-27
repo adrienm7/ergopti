@@ -82,9 +82,13 @@ class HomeRowHost {
 HomeRowReadFile(Path) {
 	if !FileExist(Path)
 		return Map()
-	try return HomeRowSections(TOML_ParseDocument(FSReadStrict(Path)))
-	catch as Err {
-		try LoggerError("HomeRow", "Cannot read the home row of '{1}': {2}. It stays off.", Path, Err.Message)
+	Source := unset
+	try {
+		Source := FSReadStrict(Path)
+		return HomeRowSections(TOML_ParseDocument(Source))
+	} catch as Err {
+		try LoggerError("HomeRow", "Cannot read the home row of '{1}': {2}. It stays off.", Path,
+			IsSet(Source) ? TOML_DocumentFault(Source, Err) : Err.Message)
 		return Map()
 	}
 }

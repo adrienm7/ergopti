@@ -261,7 +261,10 @@ _HotstringExtensions_PackDir(Root) {
 ; is decoded as a document: every spelling of a table is the same table, as in the
 ; Lua scanner, and one that cannot be decoded refuses its pack.
 _HotstringExtensions_Metadata(ManifestPath) {
-	Document := TOML_ParseDocument(ReadTomlFile(ManifestPath))
+	Source := ReadTomlFile(ManifestPath)
+	try Document := TOML_ParseDocument(Source)
+	catch as Err
+		throw ValueError("manifest.toml, " . TOML_DocumentFault(Source, Err))
 	if TOML_UnreadableFile(ManifestPath)
 		throw Error("Extension manifest read did not commit.")
 	Extension := Document.Get("extension", Map())

@@ -177,9 +177,20 @@ _THRW_DottedFile(TargetPath) {
 		AssertEqual(300, Settings["hold_ms"])
 		AssertEqual(1, Settings["keys"].Count)
 		AssertEqual("alt", Settings["keys"]["KeyF"])
-		FileOpen(TargetPath, "w").Write("[home_row]`nenabled = true`nkeys..KeyF = 3`n")
-		HomeRowLoad(TargetPath)
-		AssertFalse(HomeRowIsOn(), "a file that cannot be decoded has no home row, as on the other systems")
+		Damaged := "[home_row]`nenabled = true`nkeys..KeyF = 3 # my own words`n"
+		FileOpen(TargetPath, "w").Write(Damaged)
+		Scope := _MNU_Scope(), Logged := []
+		Scope.Stub(LoggerError, (Tag, Text, Values*) => Logged.Push(Format(Text, Values*)))
+		try {
+			HomeRowLoad(TargetPath)
+			AssertFalse(HomeRowIsOn(), "a file that cannot be decoded has no home row, as on the other systems")
+			AssertEqual(1, Logged.Length)
+			AssertTrue(InStr(Logged[1], TargetPath) && InStr(Logged[1], "line 3: "), "the log names the file and the line")
+			AssertFalse(InStr(Logged[1], "KeyF") || InStr(Logged[1], "my own words"), "but not what the line holds")
+			AssertFalse(_HomeRowWindowWrite(HomeRowWindowSections(Map("enabled", 1))), "the window cannot save it")
+			AssertFalse(_TH_CommitTapHoldMutation("damaged", (Candidate) => 1) == 1, "nor can the tap-hold menu")
+			AssertEqual(Damaged, FileRead(TargetPath), "a refused file keeps its bytes")
+		} finally Scope.Restore()
 	} finally {
 		HomeRowInstall("")
 		DirDelete(Folder, true)
