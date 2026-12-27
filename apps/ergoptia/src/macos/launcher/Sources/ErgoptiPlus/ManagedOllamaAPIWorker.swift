@@ -167,7 +167,9 @@ final class ManagedOllamaConnection {
 				let value = Data(buffered[..<end.lowerBound]); buffered.removeSubrange(..<end.upperBound)
 				return value
 			}
-			guard buffered.count <= limit, let next = try receive() else { throw ManagedOllamaFailure.protocolError }
+			// A read may stop between CR and LF: that CR is past the line, not part of it.
+			let fits = buffered.count <= limit || (buffered.count == limit + 1 && buffered.last == 13)
+			guard fits, let next = try receive() else { throw ManagedOllamaFailure.protocolError }
 			buffered.append(next)
 		}
 	}
