@@ -36,25 +36,42 @@ const { HotstringMatcher } = await import(feature('hotstrings/web/src/web/matche
 const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholders.ts'));
 
 /**
- * How many layouts share a file. Alone they weigh 543 KB once compressed, by 16 217 KB, by 64 185 KB; choosing one
- * reads its whole pack, at most 104 KB by 16 and 212 KB by 64.
+ * The packs of layouts, one for each first letter of their names, « id, tab, JSON » to a line. Alone they weigh 543 KB
+ * once compressed, so 193 KB: neighbors by name are variants of one another. The name tells its file, without a list.
+ * Reading ends at the layout sought: those of the systems and ours, which nearly everyone types with, come first.
  */
-const PACK = 16;
-
-/** The packs of layouts, « id, tab, JSON » to a line, with the first id of each, in the order Java compares them. */
-function pack(texts) {
-	const ids = [...texts.keys()].sort((a, b) => (a < b ? -1 : 1));
-	const write = (name, lines) =>
-		fs.writeFileSync(path.join(ASSETS, 'layouts', `${name}.txt`), `${lines.join('\n')}\n`);
-	const firsts = [];
-	for (let at = 0; at < ids.length; at += PACK) {
-		write(
-			firsts.length,
-			ids.slice(at, at + PACK).map((id) => `${id}\t${texts.get(id)}`)
+function pack(texts, usual) {
+	const ids = [...texts.keys()].sort();
+	const ordered = [...ids.filter((id) => usual.has(id)), ...ids.filter((id) => !usual.has(id))];
+	const packs = Map.groupBy(ordered, (id) => id[0]);
+	for (const [letter, ids] of packs) {
+		// A phone and a computer do not agree on whether « A » and « a » name one file.
+		if (!/[a-z0-9]/.test(letter)) throw new Error(`layout id: ${ids[0]}`);
+		fs.writeFileSync(
+			path.join(ASSETS, 'layouts', `${letter}.txt`),
+			ids.map((id) => `${id}\t${texts.get(id)}\n`).join('')
 		);
-		firsts.push(ids[at]);
 	}
-	write('packs', firsts);
+}
+
+/** One layout as Layout.carried() reads it: signs no text holds stand between its values, its lists and its parts. */
+function flat({ name, language, rows, dead }) {
+	const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
+	const LEVELS = 4;
+	const checked = (text) => {
+		// The mark of a dead key is the one sign of this kind a value may hold.
+		if ([...text].some((c) => c < ' ' && c !== DEAD))
+			throw new Error(`${name}: a sign that parts values`);
+		return text;
+	};
+	const list = (values) => values.map((v) => (v === null ? NOTHING : checked(v))).join(VALUE);
+	const keys = Object.entries(rows).map(([code, levels]) =>
+		list([code, ...Array.from({ length: LEVELS }, (_, i) => levels[i] ?? null)])
+	);
+	const tables = Object.entries(dead).map(([key, table]) =>
+		list([key, ...Object.entries(table).flat()])
+	);
+	return [checked(name), checked(language), keys.join(LIST), tables.join(LIST)].join(PART);
 }
 
 /** The packs, and the index the lists read. */
@@ -68,6 +85,7 @@ function layouts() {
 	const { data } = context;
 	const value = (v) => (v && typeof v === 'object' ? (v.dead ? DEAD + v.dead : null) : (v ?? null));
 	const texts = new Map();
+	const usual = new Set();
 	const index = data.layouts.map((layout) => {
 		if (!/^[\w.-]+$/.test(layout.id)) throw new Error(`layout id: ${layout.id}`);
 		const rows = {};
@@ -86,13 +104,11 @@ function layouts() {
 			: layout.origin === 'reference'
 				? 'Référence système'
 				: 'Ergopti';
-		texts.set(
-			layout.id,
-			JSON.stringify({ name: layout.name, language: layout.language, source, rows, dead })
-		);
+		if (!from) usual.add(layout.id);
+		texts.set(layout.id, flat({ name: layout.name, language: layout.language ?? '', rows, dead }));
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
-	pack(texts);
+	pack(texts, usual);
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
 	boards(data.boards);
 	return index.length;
