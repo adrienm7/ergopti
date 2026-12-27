@@ -69,8 +69,15 @@ final class OwnedRuntimeInstallTreeStampTests: XCTestCase {
 		var limit = rlimit()
 		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &limit), 0)
 		let scanned = Int32(clamping: min(limit.rlim_cur, 65_536))
-		let before = (0..<scanned).filter { fcntl($0, F_GETFD) != -1 }.count
-		let reported = OwnedRuntimeDescriptorBudget.errnoDetail(EMFILE)
+		func opened() -> Int { (0..<scanned).filter { fcntl($0, F_GETFD) != -1 }.count }
+		// Another thread of the process may open or close one meanwhile: only a still moment is judged.
+		var before = 0, reported = "", after = -1
+		for _ in 0..<100 where before != after {
+			before = opened()
+			reported = OwnedRuntimeDescriptorBudget.errnoDetail(EMFILE)
+			after = opened()
+		}
+		XCTAssertEqual(before, after)
 		XCTAssertEqual(reported, "errno-\(EMFILE)-fds-\(before)-of-\(limit.rlim_cur)")
 		XCTAssertGreaterThan(before, 0)
 	}

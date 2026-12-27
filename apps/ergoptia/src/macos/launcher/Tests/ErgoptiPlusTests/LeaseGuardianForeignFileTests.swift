@@ -151,16 +151,28 @@ final class LeaseGuardianForeignFileTests: XCTestCase {
 		}
 	}
 
+	/// How many descriptors of this process are open on the file now under a path.
+	private func descriptors(on path: String) -> Int {
+		var named = stat()
+		XCTAssertEqual(lstat(path, &named), 0)
+		return (0..<1024).filter { descriptor in
+			var open = stat()
+			return fstat(Int32(descriptor), &open) == 0 && open.st_dev == named.st_dev && open.st_ino == named.st_ino
+		}.count
+	}
+
 	func testAStaleAnswerNeverOpensAPlaceOverTheLimit() throws {
 		owners.append(try fixture.own(fixture.record()))
 		let stale = LeaseGuardianRecord(token: fixture.token, nonce: other, ownerPID: 1, state: .live)
 		try put(try XCTUnwrap(stale.acknowledgement(guardianGeneration: other)),
 			at: fixture.paths.acknowledgementPath(token: fixture.token))
-		let files = openFileCount()
+		let path = fixture.paths.recordPath(token: fixture.token)
+		// Counted by file, not in all: the first pass of a process opens descriptors it keeps.
+		let held = descriptors(on: path)
 		let running = guardian(cap: 0)
 		XCTAssertTrue(running.processRecordsOnceForTesting())
 		XCTAssertEqual(answered, [])
-		XCTAssertEqual(openFileCount(), files + 2, "a refused record is closed again")
+		XCTAssertEqual(descriptors(on: path), held, "a refused record is closed again")
 	}
 
 	/// A damaged record must not take the only free place from the session that follows it.
