@@ -97,13 +97,41 @@ helpers.describe("api_remote probes: a key test beside other requests", function
 		end)
 	end)
 
-	helpers.it("takes nothing but a function for the authorization of a test", function()
+end)
+
+helpers.describe("api_remote probes: what may authorize a key test", function()
+
+	helpers.it("neither calls nor obeys an authorization that is no function", function()
+		local called = 0
+		local callable = setmetatable({}, { __call = function() called = called + 1; return true end })
 		World.run(function(remote, world)
-			local callable = setmetatable({}, { __call = function() return true end })
+			local on_done, done = World.sink()
 			for _, entry in ipairs({ OPENAI, JEV }) do
-				helpers.assert_eq(remote.test(entry, function() end, callable), false)
+				helpers.assert_eq(remote.test(entry, on_done, callable), false)
 			end
+			remote.test_request_spec = function() return nil end
+			helpers.assert_eq(remote.test(OPENAI, on_done, callable), false)
 			helpers.assert_eq(#world.posts, 0)
+			helpers.assert_eq(#done, 0, "an invalid list is not told to a refused caller")
+		end)
+		helpers.assert_eq(called, 0)
+	end)
+
+	helpers.it("gives way to a newer decision test started while its provider is read", function()
+		World.run(function(remote, world)
+			local on_new, new = World.sink()
+			local on_old, old = World.sink()
+			local provider = remote.provider
+			remote.provider = function(id)
+				remote.provider = provider
+				remote.test(JEV, on_new)
+				return provider(id)
+			end
+			helpers.assert_eq(remote.test(JEV, on_old, function() return true end), false)
+			helpers.assert_eq(#world.cancels, 0)
+			World.answer(world.posts[1], { answers = { q = true } })
+			helpers.assert_eq(#old, 0)
+			helpers.assert_eq(#new, 1)
 		end)
 	end)
 
