@@ -164,3 +164,45 @@ test('a field being typed in is committed before its tab turns into a name field
 	page.click('[data-tab="1"]');
 	assert.equal(page.doc().layout.name, 'Typed');
 });
+
+// ============================================
+// ======= 3/ Scopes and names ================
+// ============================================
+
+const DEAD = [
+	'[[dead_keys]]\nid = "acute"\nname = "Acute"\nterminator = "´"\n',
+	'rules = [{ input = "a", text = "á" }]\n'
+].join('');
+const WITH_DEAD = layer(
+	'base',
+	[],
+	'KeyA = { text = "a" }, KeyS = { text = "s" }, KeyD = { dead_key = "acute" }'
+);
+
+test('a move names a dead key by its accent', async () => {
+	const page = await mounted(HEAD + DEAD + WITH_DEAD);
+	page.swap(['KeyA', 'KeyD']);
+	assert.equal(page.step(), 'Undo: move a ↔ ´');
+});
+
+test('a move at one system’s scope overrides there and names what that system types', async () => {
+	const page = await mounted(HEAD + BASE + SHIFT);
+	page.choose('#le-scope', 'windows');
+	page.swap(['KeyA', 'KeyS']);
+	const base = () => page.run('__editor.current().layers').find((each) => each.id === 'base');
+	assert.equal(base().keys.KeyA.text, 'a');
+	assert.equal(base().platform_keys.windows.KeyA.text, 's');
+	page.swap(['KeyA', 'KeyS']);
+	assert.equal(page.step(), 'Undo: move s ↔ a');
+});
+
+test('a document opened by the host leaves a field outside the editor focused', async () => {
+	const page = await boot();
+	const outside = page.document.createElement('input');
+	page.document.body.append(outside);
+	outside.focus();
+	page.editor.open('bench.toml', HEAD + BASE);
+	await page.settle();
+	assert.equal(page.doc().layout.id, 'bench');
+	assert.equal(page.active, outside);
+});
