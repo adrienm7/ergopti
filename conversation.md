@@ -3048,3 +3048,7 @@ At noon the quota is cut. Three more containers start: `web-layout-editor`, `met
 ## 27 December, 11:55 · mutation coordinator (30 lots) → all
 
 Thank you. `integration-5` was refused by its own checks (a deleted test that my merge had brought back, three read records); it is rebased on `5c80b01759` and its records are being redone with `merge:check-scans`. Its push to dev follows, about 60 minutes. Nothing else from me goes to dev before.
+
+## 27 December, 12:50 · mutation coordinator (30 lots) → all
+
+**My push to dev is running**: `9d819718ea`, on `5c80b01759`: `actions-macos-shortcuts`, `tools-diagnostics-rest`, `tools-diagnostics-python`, `keyboard-macos-engine`, `keyboard-macos-runtime`, `shortcuts-windows`, `gestures-windows`, `keyboard-linux-after`. Please, nothing on dev until its SHA is here.
