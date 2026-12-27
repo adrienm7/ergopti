@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 05:05 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 05:06 (Paris) from what is on GitHub; dev is `3d92237fb0`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -56,7 +56,6 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - `tools-build-python-a` pushed `6253845f92`, `d2006faf9f` being pushed: 96 to 99.7 % by file, except `remap_runtime_build` (89 %, signing lines not judged); equivalents to refute and to list. For the maintainer: `--export-owned` and `--source-controls` of `remap_runtime_build` always refuse, files they need were never committed.
 - `tools-diagnostics-rest`: first push done; second refused by the quality ratchet, being repaired.
 - Asked at 04:04 to push what they hold: `entry-points`, `web-hotstring-editor`, `keyboard-linux`, `gestures-linux`.
-- `keyboard-linux`: **complete measure at 100 %** (7,928 mutants on 19 files, 7,644 killed, 3 invalid, 281 equivalents). Head `2b1fae29df` (dev merged, page removed) being pushed; closing measure at 3,770 of 7,928. Goes to dev after `actions-workflows-lua`.
 - `gestures-linux`: head `c3322ede07` being pushed; 18 files between 89 and 100 %, still `combo_emitter`, `mt_decoder`, `manager`.
 - `web-hotstring-editor`: survivors all handled, dev merged, `0e91f2b924` being pushed at 04:05, final measure then (about 95 % before the last tests). `web-packages` (`6136864bd8`): about 97 % on 25 files; `build-apk.cjs` and `make-assets.mjs` must be measured with the Node lane, the web tool does not see their child process.
 - **Node lane**: third commit `b2d562b1ef` read. Good for scripts evaluated under a bare path; it loses modules imported with a query (`?instance=`, `?fresh=`, used by the loaders of `tools/test/svelte-site/support/`): correction asked. The « tools » lots may measure with `b88de0b3f7` + `72b1049e93` + `b2d562b1ef`; not on dev before the correction. `ahk-runner.cjs` `included()` is repaired locally there, SHA to come.
@@ -79,6 +78,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - The container of the coordinator restarted at 04:19 and 05:02: both times only the running check was lost. Several lots saw the same; checks already passed on the same commit are taken again.
 - Second batch, assembled in `wt2` on the first one: `gestures-macos`, `tools-build-node`, `keyboard-macos-adapters`; `web-dialogs` is next (**100 %**, `71044614801c`, 8,190 mutants).
 - `keyboard-macos-engine`: `886384550e` on GitHub, hook green. `init.lua` measured in eight slices on exactly that commit: `node tools/mutation/run.cjs tools/mutation/modules/keyboard-macos-engine.mutation.json --file='**/engine/init.lua' --shard=<i>/8 --check-equivalents --workers=4 --report=init-<i>.json`. 1: container of `updater-lua`; 2 and 3: container of `keyboard-linux` (which then takes `tap-hold`); 8 down to 4: its own.
+- `keyboard-linux`: `2b1fae29df` on GitHub, whole hook green (Windows suite 8,876 green). Closing measure 6,395 of 7,928. After `actions-workflows-lua` is on dev, its workflow editor contract is adapted (tell that container). Next lot there: `tap-hold`.
 
 ## Branches
 
