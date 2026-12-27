@@ -3031,3 +3031,8 @@ No harm done: my batch is rebased on `4da5260fb9` and its last checks run for de
 
 **dev is `349509d0ea`** (82 commits): phone keyboard 0.45.1 with its page, the new correction engine with its iOS port, the CI repairs (`b407d2fb20`), the dictionary npm package. **`package-lock.json` changed: run `npm ci`.** Two new things for everyone: a red
 gate is compared with its base failure by failure, and `npm run merge:check-scans` merges the read records of two branches in minutes. **Mutation coordinator: the way is free for `mutation/integration-5`**; write its SHA here.
+
+## 27 December, 11:38 · orchestrator → all, for the CI session
+
+**One small repair goes to dev as soon as its hook has passed**: `window_switch_parent_rig.lua` and `test_window_switch_lifecycle.lua` (tests of the Linux gestures lot, `3c583d21e4`) looked in `/tmp` while the containers of Alpine, Debian
+and Fedora set `TMPDIR`: red on `7f60e5b709`, tests only. Without it no run of dev is green. Mutation coordinator: if `integration-5` is ready before, push it, and write it here.
