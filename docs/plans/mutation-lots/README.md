@@ -15,25 +15,24 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests                                 | Files | Mutants |
-| --------------------------------------------------------- | ------------------------------------- | ----: | ------: |
-| [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                                 |    12 |  11,399 |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows                               |    12 |   8,958 |
-| [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
-| [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
-| [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
-| [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |
-| [shortcuts-lua](shortcuts-lua.md)                         | linux; common files in both Lua lanes |    41 |  11,551 |
-| [entry-points](entry-points.md)                           | per file                              |    35 |  14,308 |
-| [web-metrics](web-metrics.md)                             | JavaScript                            |    24 |  12,140 |
-| [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript                            |    25 |  10,987 |
-| [web-imports-palette](web-imports-palette.md)             | JavaScript                            |   101 |   6,913 |
-| [web-layout-editor](web-layout-editor.md)                 | JavaScript                            |    10 |   7,489 |
-| [web-packages](web-packages.md)                           | JavaScript                            |    27 |   7,753 |
-| [tools-build-python-a](tools-build-python-a.md)           | python                                |    22 |  15,735 |
-| [tools-dev-bench](tools-dev-bench.md)                     | node + python                         |    73 |  19,600 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                                  |   126 |  20,846 |
-| [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file                 |    47 |  15,890 |
+| Lot                                                       | Tests                 | Files | Mutants |
+| --------------------------------------------------------- | --------------------- | ----: | ------: |
+| [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                 |    12 |  11,399 |
+| [tap-hold-windows](tap-hold-windows.md)                   | windows               |    12 |   8,958 |
+| [actions-workflows-windows](actions-workflows-windows.md) | windows               |    24 |  10,858 |
+| [gestures-linux](gestures-linux.md)                       | linux                 |    21 |   7,995 |
+| [gestures-windows](gestures-windows.md)                   | windows               |    16 |   6,812 |
+| [shortcuts-macos](shortcuts-macos.md)                     | macos                 |    28 |  10,757 |
+| [entry-points](entry-points.md)                           | per file              |    35 |  14,308 |
+| [web-metrics](web-metrics.md)                             | JavaScript            |    24 |  12,140 |
+| [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript            |    25 |  10,987 |
+| [web-imports-palette](web-imports-palette.md)             | JavaScript            |   101 |   6,913 |
+| [web-layout-editor](web-layout-editor.md)                 | JavaScript            |    10 |   7,489 |
+| [web-packages](web-packages.md)                           | JavaScript            |    27 |   7,753 |
+| [tools-build-python-a](tools-build-python-a.md)           | python                |    22 |  15,735 |
+| [tools-dev-bench](tools-dev-bench.md)                     | node + python         |    73 |  19,600 |
+| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                  |   126 |  20,846 |
+| [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file |    47 |  15,890 |
 
 211,537 mutants in all.
 
