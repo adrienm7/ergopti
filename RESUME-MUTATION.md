@@ -1,6 +1,6 @@
 # Resuming the mutation campaign
 
-Written 27 December, 07:34 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
+Written 27 December, 07:38 (Paris) from what is on GitHub; dev is `97bbb845ee`. A successor reads: `docs/plans/mutation-lots/README.md` on dev, this file,
 the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is newer than the one on dev). Work not proven is on `mutation/<lot>-wip`.
 
 ## Notes
@@ -114,13 +114,14 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 - **Tool**: `6eb8649e` (`tools-maintainer-mutation`) holds the Node and Lua repairs; `9111a20c` the Windows one. To verify still: `judgeStage`.
 - `tools-build-node`: a sample of 400 kills to judge again with `6eb8649e`, asked of `tools-diagnostics-rest`. `settings-windows` is being written on `mutation/keyboard-macos-runtime-tests`.
 - `tools-diagnostics-rest`: main part finished, `716b89788d` on GitHub, to read for the next batch. Left: `hs274-helper-environment.lua`, `apple_shortcuts_*`, the ahk files; then its container takes `layouts-windows` (the last lot without a container).
+- `ai-windows-engine`: from `79943b3e3a` on `mutation/keyboard-windows-tests`, pushing: the reason of a refused Ollama start was lost (`e106ac9ca2`), a layer switched off while its first key was still held (Windows and macOS `generator.lua`).
 
 ## Branches
 
 | Branch | Last push | Commits not on dev | Head | Last subject |
 | --- | --- | ---: | --- | --- |
 | `mutation/actions-macos-engine-tests` | 27/12 05:07 | 83 | `07dedb00f2` | docs(mutation): close the actions-macos-engine lot |
-| `mutation/actions-macos-shortcuts-tests` | 27/12 06:33 | 113 | `d2bbda5c46` | chore(mutation): drop two equivalents that a test now kills |
+| `mutation/actions-macos-shortcuts-tests` | 27/12 07:34 | 114 | `0f1372a558` | docs(actions): close the macOS shortcut actions mutation lot |
 | `mutation/actions-workflows-lua-tests` | 27/12 06:27 | 90 | `887e3c001c` | refactor(actions): drop the redundant unspecified address case |
 | `mutation/actions-workflows-windows-tests` | 27/12 05:35 | 91 | `cfabbfbd14` | test(actions): cover the pointer and monitor queries the system refuses |
 | `mutation/ai-linux-end` | 27/12 03:53 | 0 | `3d92237fb0` | fix(updater): let go of a download file that is already deleted |
@@ -156,7 +157,7 @@ the end of `conversation.md`, then the page of each lot ON ITS BRANCH (it is new
 | `mutation/tools-diagnostics-python-tests` | 27/12 05:47 | 44 | `48ee5bf46f` | docs(mutation): record the measured score of the diagnostics Python lot |
 | `mutation/tools-diagnostics-rest-tests` | 27/12 07:23 | 62 | `716b89788d` | chore(site): regenerate the test counts at the end of the diagnostics lot |
 | `mutation/tools-maintainer-mutation-tests` | 27/12 07:03 | 104 | `6eb8649ea6` | test(tools): record what the Lua lane tests read |
-| `mutation/updater-lua-end` | 27/12 06:44 | 24 | `af44ae64af` | test(updater): cover installer signals, ports and the backup core |
+| `mutation/updater-lua-end` | 27/12 06:55 | 26 | `25e60fd1ef` | test(updater): settle the installer child and signal mutants |
 | `mutation/web-dialogs-tests` | 27/12 04:18 | 57 | `7104461480` | fix(ui): keep the info class on the update check status line |
 | `mutation/web-hotstring-editor-tests` | 27/12 05:26 | 70 | `2e7244f2ff` | test(editor): register the final line break check |
 | `mutation/web-imports-palette-tests` | 27/12 02:28 | 73 | `968f8ba146` | test(tools): record what the palette search test reads |
