@@ -172,6 +172,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/api/test_remote_fixtures.ahk"] := true
 		Names["unit/ai/api/test_remote_formats.ahk"] := true
 		Names["unit/ai/api/test_remote_formats_malformed_answers.ahk"] := true
+		Names["unit/ai/api/test_remote_long_answers.ahk"] := true
 		Names["unit/ai/api/test_remote_managed_dispatch.ahk"] := true
 		Names["unit/ai/api/test_remote_model_listing.ahk"] := true
 		Names["unit/ai/api/test_remote_poll_outcomes.ahk"] := true
@@ -1893,6 +1894,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_fixtures.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_formats.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_formats_malformed_answers.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_long_answers.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_managed_dispatch.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_model_listing.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/api/test_remote_poll_outcomes.ahk
