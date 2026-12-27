@@ -92,11 +92,16 @@ extension InstalledPhysicalSourceBoundaryTests {
 		try Data((0..<lines).map { _ in filler + "\n" }.joined().utf8).write(to: folder.appendingPathComponent("flood"))
 	}
 
+	/// A reader that reads nothing for this many turns of the tests' poll.
+	private func stayAway(polls: Int) {
+		for _ in 0..<polls { usleep(LauncherTimings.testPoll.microseconds) }
+	}
+
 	func testAReaderThatIsSlowLosesNothing() throws {
 		try flood(72)
 		var slept = false
 		let (said, exit) = try run("\(say(prepared)); cat flood; \(say(retired))", react: { _ in
-			if !slept { slept = true; usleep(500_000) }
+			if !slept { slept = true; self.stayAway(polls: 50) }
 			return nil
 		})
 		XCTAssertEqual(exit, 0)
@@ -108,7 +113,7 @@ extension InstalledPhysicalSourceBoundaryTests {
 		try flood(400)
 		var slept = false
 		let (said, exit) = try run("trap '' TERM\n\(say(prepared)); cat flood; \(say(retired))", react: { _ in
-			if !slept { slept = true; sleep(2) }
+			if !slept { slept = true; self.stayAway(polls: 200) }
 			return nil
 		})
 		XCTAssertEqual(exit, 70)
