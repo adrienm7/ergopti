@@ -494,6 +494,11 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Gestures, metrics and UI
 
+- [ ] **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
+      put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
+      nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
+      (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
+      down, the release must check the button and keep its owner, as it does when `Click` raises.
 - [ ] <!-- field-point: incremental_swipes --> **Windows incremental swipes (raw touchpad reader):** on a Precision Touchpad, after « Configurer
       automatiquement » so the slots are routed to Ergopti: 1. The log at start has
       `Touchpad raw reports registered`, and at the first touch `Touchpad <handle>: N finger(s), X x Y units per mm`

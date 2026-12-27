@@ -283,11 +283,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ### Windows
 
-- [ ] **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
-      put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
-      nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
-      (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
-      down, the release must check the button and keep its owner, as it does when `Click` raises.
 - [ ] **A stopped digit-producer test leaves `apps/ergoptia/src/windows/tests/.digit_producer_*.tmp`** (seen 2026-12-23,
       three gate runs under Wine). `_DDP_Run` (`test_number_row_native_hkl.ahk`) writes its child beside the tests and
       moves it away only once the child ended, so a runner stopped or retried before that leaves it. The tree then reads
