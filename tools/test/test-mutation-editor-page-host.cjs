@@ -138,6 +138,11 @@ for (const intent of [
 	assert.deepEqual(p.read('[autoClose, defaultSec]'), [true, 'b']);
 	p.win.updatePreferences({ trigger_char: '?' });
 	assert.equal(p.byId('magic-btn').textContent, '★ (?)');
+	// The open form says which key now expands at once, before any box is touched.
+	assert.ok(p.byId('desc-auto').textContent.includes('★ (?)'), p.byId('desc-auto').textContent);
+	p.win.updateData(p.read(`(${JSON.stringify(payload(library(), { trigger_char: 'ç' }))})`));
+	assert.ok(p.byId('desc-auto').textContent.includes('★ (ç)'), p.byId('desc-auto').textContent);
+	assert.equal(p.byId('e-trig').textContent, 'typed');
 	assert.equal(p.byId('compact-btn').textContent, p.strings['editor.hotstrings.btn_view_compact']);
 	assert.deepEqual(p.read('[autoClose, defaultSec, compactView]'), [false, null, false]);
 }

@@ -402,7 +402,6 @@ function clearSecErrors() {
  */
 function updateCbDescs() {
 	const w = document.getElementById('cb-word').checked;
-	const a = document.getElementById('cb-auto').checked;
 	const c = document.getElementById('cb-case').checked;
 	const f = document.getElementById('cb-final').checked;
 
@@ -412,13 +411,7 @@ function updateCbDescs() {
 		: _t('editor.hotstrings.desc_word_off') ||
 			'Triggers anywhere, even inside a word.<br>Ex: will trigger inside <em>hotel</em>';
 
-	document.getElementById('desc-auto').innerHTML = a
-		? (
-				_t('editor.hotstrings.desc_auto_on') ||
-				'Expands immediately (ideal for triggers ending with %s).'
-			).replace('%s', escapeHtml(magicKeyDisplay(TRIGGER_CHAR)))
-		: _t('editor.hotstrings.desc_auto_off') ||
-			'Requires Space or Enter to expand (recommended for autocorrect).';
+	updateAutoDesc();
 
 	document.getElementById('desc-case').innerHTML = c
 		? _t('editor.hotstrings.desc_case_on') ||
@@ -436,12 +429,25 @@ function updateCbDescs() {
 			'The result can trigger other hotstrings in a chain.';
 }
 
+/** Says how the entry expands, naming the magic key when it expands at once. */
+function updateAutoDesc() {
+	document.getElementById('desc-auto').innerHTML = document.getElementById('cb-auto').checked
+		? (
+				_t('editor.hotstrings.desc_auto_on') ||
+				'Expands immediately (ideal for triggers ending with %s).'
+			).replace('%s', escapeHtml(magicKeyDisplay(TRIGGER_CHAR)))
+		: _t('editor.hotstrings.desc_auto_off') ||
+			'Requires Space or Enter to expand (recommended for autocorrect).';
+}
+
 /**
- * Shows the configured magic key on the button that inserts it.
+ * Shows the configured magic key on the button that inserts it and in the
+ * description of the form, since the host may change it while the form is open.
  */
 function updateHints() {
 	const mb = document.getElementById('magic-btn');
 	if (mb) mb.textContent = magicKeyDisplay(TRIGGER_CHAR);
+	updateAutoDesc();
 }
 
 function updateCompactBtn() {
