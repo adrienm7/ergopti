@@ -17,6 +17,9 @@ has none.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
+- `SystemLayouts`: the name under which Android finds the layouts of `data/system-layouts.json` for its own settings,
+  written as key character maps by `tools/make-system-layouts.cjs`. They serve a game, a terminal or the locked screen,
+  where no keyboard application writes; one character for each key, and no layout whose accents wait behind a « 1dk ».
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
   per key, stays on the device and in no backup, and learns nothing in a password. `AimsPicture` shows it in the settings.

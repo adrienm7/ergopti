@@ -12,17 +12,16 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import vm from 'node:vm';
 import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import makeData from './make-data.cjs';
+import systemLayouts from './make-system-layouts.cjs';
 import wordFiles from './word-files.cjs';
 import products from '#products';
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
-const shared = (...p) => repoPaths.abs('ergoptia.shared', ...p);
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
 // A value that starts with this character names a dead key (Layout.java isDead).
@@ -37,13 +36,7 @@ const { expandOutput } = await import(feature('hotstrings/web/src/web/placeholde
 
 /** One file per layout, and the index the lists read. */
 function layouts() {
-	const context = {};
-	vm.createContext(context);
-	vm.runInContext(
-		`${read(shared('ui/layout_analysis/_generated/analysis_data.js'))}; this.data = LAYOUT_ANALYSIS_DATA`,
-		context
-	);
-	const { data } = context;
+	const data = systemLayouts.library();
 	const value = (v) => (v && typeof v === 'object' ? (v.dead ? DEAD + v.dead : null) : (v ?? null));
 	const index = data.layouts.map((layout) => {
 		if (!/^[\w.-]+$/.test(layout.id)) throw new Error(`layout id: ${layout.id}`);
@@ -65,7 +58,10 @@ function layouts() {
 				: 'Ergopti';
 		fs.writeFileSync(
 			path.join(ASSETS, 'layouts', `${layout.id}.json`),
-			JSON.stringify({ name: layout.name, language: layout.language, source, rows, dead })
+			JSON.stringify({
+				...{ name: layout.name, language: layout.language, source, rows, dead },
+				...(layout.geometry === 'ansi' ? { ansi: true } : {})
+			})
 		);
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
