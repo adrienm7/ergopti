@@ -167,6 +167,31 @@ helpers.describe("bindings: what counts as a hotkey", function()
 	end)
 end)
 
+helpers.describe("bindings: the listing order", function()
+	helpers.it("lists the same order however the registry table iterates", function()
+		Desk.with_bindings(nil, function(bindings)
+			local iterate = pairs
+			local listed
+			-- Walks string keys from last to first, the worst order for the listing.
+			_G.pairs = function(source)
+				local keys = {}
+				for key in iterate(source) do keys[#keys + 1] = key end
+				table.sort(keys, function(x, y) return tostring(x) > tostring(y) end)
+				local index = 0
+				return function()
+					index = index + 1
+					if keys[index] ~= nil then return keys[index], source[keys[index]] end
+				end
+			end
+			local ok, detail = pcall(function() listed = bindings.list_shortcuts() end)
+			_G.pairs = iterate
+			helpers.assert_true(ok, tostring(detail))
+			helpers.assert_eq(listed[1].id, "tap_keys")
+			helpers.assert_eq(listed[2].id, WRAP)
+		end)
+	end)
+end)
+
 helpers.describe("bindings: preferences and the conversation address", function()
 	helpers.it("records a disable of a hotkey it does not hold", function()
 		Desk.with_bindings(nil, function(bindings)
