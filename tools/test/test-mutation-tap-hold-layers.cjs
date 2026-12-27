@@ -28,6 +28,28 @@ test('a key the layer maps stays the layer key until its release', async () => {
 	assert.equal(play(engine, '+KeyA@80 -KeyA@90'), '+KeyA -KeyA');
 });
 
+test('no layer map is read while no layer is held', async () => {
+	const engine = await engineOf(LAYER, { layerMaps: () => true });
+	assert.equal(play(engine, '+KeyA@0 -KeyA@10'), '+KeyA -KeyA');
+});
+
+test('a released hold leaves nothing for releaseAll', async () => {
+	const engine = await engineOf({ caps_lock: { hold: 'ctrl+shift' }, tab: { hold: 'alt' } });
+	play(engine, '+caps_lock@0 -caps_lock@900');
+	assert.equal(spell(engine.releaseAll()), '');
+	const two = await engineOf({ caps_lock: { hold: 'ctrl' }, win: { hold: 'alt' } });
+	play(two, '+caps_lock@0 +win@10 -caps_lock@900');
+	assert.equal(spell(two.releaseAll()), '-left_alt');
+});
+
+test('a repeated physical modifier stays held', async () => {
+	const engine = await engineOf({ tab: { hold: 'alt', tap: 'none' } });
+	assert.equal(
+		play(engine, '+left_shift@0 ~left_shift@10 +tab@20'),
+		'+left_shift ~left_shift +tab'
+	);
+});
+
 test('a layer map that does not answer true maps nothing', async () => {
 	for (const layerMaps of [() => 'yes', undefined]) {
 		const engine = await engineOf(LAYER, { layerMaps });

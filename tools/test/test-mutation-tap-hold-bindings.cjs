@@ -63,6 +63,8 @@ test('the one-shot Shift rules of LAlt and RCtrl', async () => {
 	const tap = { tap: 'one_shot_shift' };
 	assert.deepEqual(await pressed('left_alt', tap, options), ['+left_shift arm', '-left_shift']);
 	assert.deepEqual(await pressed('right_ctrl', tap, options), ['', 'arm']);
+	const held = await engineOf({ right_ctrl: { ...tap, hold: 'shift' } }, options);
+	assert.equal(play(held, '+right_ctrl@0 -right_ctrl@300'), '+left_shift -left_shift');
 });
 
 test('a key with its own hold takes no rule of the tables', async () => {

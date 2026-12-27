@@ -55,7 +55,8 @@ test('keys outside the lone modifier rule keep their threshold', async () => {
 		['left_alt', { tap: 'backspace', hold_layer: 'nav' }, 'in:nav out:nav'],
 		['tab', { tap: 'enter', hold: 'ctrl' }, '+left_ctrl -left_ctrl'],
 		['tab', { tap: 'alt_tab_monitor' }, '+left_alt mask -left_alt'],
-		['right_ctrl', { tap: 'tab' }, '+right_ctrl -right_ctrl']
+		['right_ctrl', { tap: 'tab' }, '+right_ctrl -right_ctrl'],
+		['left_alt', { tap: 'alt_tab_monitor' }, '+left_alt mask -left_alt']
 	];
 	for (const [id, binding, out] of cases)
 		assert.equal((await tapsAt({ [id]: binding }, id, 201)).out, out, `${id} ${binding.tap}`);
@@ -109,6 +110,31 @@ test('the order of the releases decides a rolled typing key', async () => {
 
 test('a roll held alone past the threshold without a tick still types its key', async () => {
 	assert.equal(play(await engineOf(TAB), '+tab@0 -tab@5000'), '+tab -tab');
+});
+
+test('a second key struck over a typing key decides its tap at once', async () => {
+	const engine = await engineOf(TAB);
+	assert.equal(play(engine, '+tab@0 +KeyA@20'), '');
+	assert.equal(play(engine, '+KeyB@30'), '+tab -tab +KeyA +KeyB');
+});
+
+test('a tapped typing key can be typed again', async () => {
+	const engine = await engineOf(TAB);
+	assert.equal(play(engine, '+tab@0 -tab@60 +tab@70 -tab@90'), '+tab -tab +tab -tab');
+});
+
+test('a key released no longer blocks a tap', async () => {
+	const bindings = { left_ctrl: { tap: 'enter', hold: 'ctrl' } };
+	const engine = await engineOf(bindings);
+	play(engine, '+caps_lock@0 -caps_lock@5');
+	assert.equal(play(engine, '+left_ctrl@10 -left_ctrl@100'), TAPPED);
+});
+
+test('a second press of a key already held changes nothing', async () => {
+	const bindings = { caps_lock: { hold: 'ctrl' }, win: { hold: 'alt', tap: 'enter' } };
+	const engine = await engineOf(bindings);
+	play(engine, '+caps_lock@0 +win@10 +caps_lock@20');
+	assert.equal(play(engine, '-win@100'), 'mask -left_alt +enter -enter');
 });
 
 test('a click while a typing key is undecided cancels its tap', async () => {

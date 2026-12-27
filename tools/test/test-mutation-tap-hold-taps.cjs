@@ -127,6 +127,7 @@ test('RCtrl Backspace deletes forward under LShift or the one-shot LAlt', async 
 	const oneShotAlt = { right_ctrl: erase, left_alt: { tap: 'one_shot_shift' } };
 	const cases = [
 		[{ right_ctrl: erase }, '+left_shift@0', '-left_shift( +delete -delete +left_shift)'],
+		[{ right_ctrl: erase }, '+left_shift@0 -left_shift@0', '+backspace -backspace'],
 		[{ right_ctrl: erase }, '+KeyA@0', '+backspace -backspace'],
 		[{ right_ctrl: erase }, '+right_shift@0', '+backspace -backspace'],
 		[{ right_ctrl: erase }, '+left_alt@0', '+backspace -backspace'],
@@ -135,12 +136,20 @@ test('RCtrl Backspace deletes forward under LShift or the one-shot LAlt', async 
 	for (const [bindings, before, out] of cases) {
 		const engine = await engineOf(bindings, await layout());
 		play(engine, before);
-		const typed = play(engine, '+right_ctrl@1');
-		assert.ok(typed.includes(out), `${before}: ${typed}`);
+		assert.equal(play(engine, '+right_ctrl@1'), out, before);
 	}
 	const engine = await engineOf(oneShotAlt, await layout());
 	play(engine, '+left_alt@0');
 	assert.match(play(engine, '+right_ctrl@1'), /\+ArrowRight -ArrowRight \+backspace -backspace/);
+});
+
+test('a Ctrl held by a key that sends another modifier is pressed for the chord', async () => {
+	const engine = await engineOf({ left_alt: ERASE, left_ctrl: { hold: 'win', tap: 'none' } });
+	play(engine, '+left_ctrl@0 +left_alt@10');
+	assert.equal(
+		play(engine, '-left_alt@100'),
+		'out:nav -win( +left_ctrl +backspace -backspace -left_ctrl +win)'
+	);
 });
 
 test('LAlt Tab under the one-shot RCtrl is Shift+Tab', async () => {
@@ -164,6 +173,21 @@ test('LAlt Tab under the one-shot RCtrl is Shift+Tab', async () => {
 	assert.equal(play(held, '-left_alt@100'), `mask -left_alt ${shiftTab}`);
 	const other = await engineOf({ ...bindings, left_alt: { tap: 'enter' } }, await layout());
 	assert.equal(play(other, '+right_ctrl@0 +left_alt@10'), '+enter -enter');
+});
+
+test('Shift+Tab keeps a letter the one-shot Shift still wraps', async () => {
+	const rctrl = { tap: 'one_shot_shift' };
+	const arm = { context_menu: { tap: 'one_shot_shift' }, right_ctrl: rctrl };
+	const script = '+context_menu@0 -context_menu@1 +right_ctrl@2 +KeyA@3';
+	const alt = await engineOf({ ...arm, left_alt: { tap: 'tab' } }, await layout());
+	play(alt, script);
+	assert.equal(
+		play(alt, '+left_alt@10'),
+		'-left_shift( +left_shift +tab -tab -left_shift +left_shift)'
+	);
+	const caps = await engineOf({ ...arm, caps_lock: { tap: 'tab' } }, await layout());
+	play(caps, script);
+	assert.equal(play(caps, '+caps_lock@10'), '-left_shift +tab -tab');
 });
 
 test('RCtrl with another tap changes nothing to the thumb keys', async () => {
@@ -192,6 +216,11 @@ test('a catalogue action names its key, unless it is not armed now', async () =>
 	assert.equal(play(blocked, '+caps_lock@0'), '+caps_lock -caps_lock');
 	const truthy = await engineOf(bindings, { tapBlocked: () => 'yes' });
 	assert.equal(play(truthy, '+caps_lock@0'), '!copy');
+	const none = await engineOf(
+		{ caps_lock: { hold: 'ctrl', tap: 'none' } },
+		{ tapBlocked: () => true }
+	);
+	assert.equal(play(none, '+caps_lock@0 -caps_lock@100'), '+left_ctrl -left_ctrl');
 	const key = await engineOf({ caps_lock: { tap: 'enter' } }, { tapBlocked: () => true });
 	assert.equal(play(key, '+caps_lock@0'), '+enter -enter');
 });
@@ -216,7 +245,11 @@ test('the reader spells the keystrokes an application receives', async () => {
 	]);
 	assert.deepEqual(first.map(spellStroke), ['ctrl+shift+KeyA']);
 	assert.deepEqual(reader.down(), ['left_shift', 'right_ctrl']);
-	const next = reader.read([event('up', 'left_shift'), event('down', 'KeyB')]);
+	const next = reader.read([
+		event('repeat', 'right_ctrl'),
+		event('up', 'left_shift'),
+		event('down', 'KeyB')
+	]);
 	assert.deepEqual(next, [{ key: 'KeyB', mods: ['ctrl'] }]);
 	assert.throws(() => reader.read(event('down', 'KeyA')), /takes the events/);
 });

@@ -29,7 +29,11 @@ async function armed(over = {}, options = {}, bindings = ARM) {
 test('the next letter is shifted once, until its release', async () => {
 	const engine = await armed();
 	assert.equal(play(engine, '+KeyA@10'), SHIFTED_A);
-	assert.equal(play(engine, '~KeyA@20 -KeyA@30'), '~KeyA -KeyA -left_shift');
+	assert.equal(play(engine, '+KeyA@15'), '');
+	const held = await armed();
+	play(held, '+KeyA@10');
+	assert.equal(play(held, '~KeyA@20 -KeyA@30'), '~KeyA -KeyA -left_shift');
+	assert.equal(play(engine, '-KeyA@30'), '-left_shift');
 	assert.equal(play(engine, '+KeyB@40 -KeyB@50'), '+KeyB -KeyB');
 });
 
@@ -38,6 +42,13 @@ test('a second letter struck over it is not shifted', async () => {
 	play(engine, '+KeyA@10');
 	assert.equal(play(engine, '+KeyB@20'), '-left_shift +KeyB');
 	assert.equal(play(engine, '-KeyA@30 -KeyB@40'), '-KeyA -KeyB');
+});
+
+test('a Shift hold taken after the letters is not dropped by a later key', async () => {
+	const engine = await armed({}, {}, { ...ARM, tab: { hold: 'shift', tap: 'none' } });
+	play(engine, '+KeyA@10 +KeyB@20');
+	assert.equal(play(engine, '+tab@30 ?@400'), '+left_shift');
+	assert.equal(play(engine, '+F5@410'), '+F5');
 });
 
 test('a modifier or a bound key under the shifted letter', async () => {
@@ -225,5 +236,5 @@ test('LAlt skips while RCtrl waits for its threshold', async () => {
 		{ left_alt: { tap: 'one_shot_shift' }, right_ctrl: { tap: 'one_shot_shift' } },
 		await layout()
 	);
-	assert.equal(play(engine, '+right_ctrl@0 +left_alt@10 -left_alt@20 -right_ctrl@30'), '');
+	assert.equal(play(engine, '+right_ctrl@0 +left_alt@10 -left_alt@20 -right_ctrl@100'), '');
 });
