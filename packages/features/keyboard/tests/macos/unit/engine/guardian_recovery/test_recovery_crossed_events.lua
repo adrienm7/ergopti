@@ -337,7 +337,50 @@ helpers.describe("a switch that could not be saved, turned on again from its ans
 				calls.deliver_guardian_probe("unavailable")
 				helpers.assert_eq(answers[2], "again:true")
 				helpers.assert_eq(remap.get_enabled(), true)
+				probe.fire(3.0)
+				calls.deliver_guardian_probe("ready")
+				helpers.assert_eq(calls.builds, 1, "its rules deploy once the guardian is ready")
 			end)
 		end)
 	end
+end)
+
+helpers.describe("a switch-off that failed after a lost lease", function()
+	--- Fails to turn the switch off, then fails to get a lease for the way back.
+	local function fail_switch_off(remap, calls)
+		local answers = {}
+		calls.disable_persist_failures_remaining = 1
+		calls.token_failures_remaining = 1
+		remap.set_enabled(false, function(ok) answers[#answers + 1] = ok end)
+		helpers.assert_eq(#answers, 1)
+		helpers.assert_eq(answers[1], false)
+		helpers.assert_eq(remap.get_enabled(), true)
+	end
+
+	for _, unnamed in ipairs({ "none", "", 7, false }) do
+		helpers.it("still gets the remap back (then an unnamed loss: " .. tostring(unnamed) .. ")", function()
+			fixture.with_remap({}, function(remap, calls)
+				local probe = RecoveryProbe.attach()
+				calls.publish_failed(TOKENS[1])
+				if unnamed ~= "none" then calls.publish_phase("failed", unnamed or nil) end
+				probe.take()
+				fail_switch_off(remap, calls)
+				probe.expect("cancel:1.0", "arm:1.0")
+			end)
+		end)
+	end
+
+	helpers.it("does not bring back a lease the user stopped since", function()
+		fixture.with_remap({}, function(remap, calls)
+			local probe = RecoveryProbe.attach()
+			calls.publish_failed(TOKENS[1])
+			calls.recovery_timers[1]:fire()
+			calls.deliver_ready()
+			calls.deliver_resumed()
+			remap.stop_lease()
+			probe.take()
+			fail_switch_off(remap, calls)
+			probe.expect()
+		end)
+	end)
 end)
