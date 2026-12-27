@@ -62,7 +62,7 @@ public class Bench {
 	}
 
 	/** The field of an application; each question to it crosses to its process on a phone. */
-	private static final class Field extends BaseInputConnection {
+	static final class Field extends BaseInputConnection {
 
 		private final Editable text = Editable.Factory.getInstance().newEditable("");
 		int asked;
@@ -138,7 +138,7 @@ public class Bench {
 		}
 	}
 
-	private static final class Service extends Clavier {
+	static final class Service extends Clavier {
 
 		Field text;
 		final EditorInfo info = new EditorInfo();
@@ -160,9 +160,12 @@ public class Bench {
 			return info;
 		}
 
+		/** Whether the keys are on the screen. */
+		boolean shown = true;
+
 		@Override
 		public boolean isInputViewShown() {
-			return true;
+			return shown;
 		}
 	}
 

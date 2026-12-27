@@ -80,10 +80,37 @@ libraries of `tools/libraries.json` once. CI runs the same command
 the build reads.
 
 `npm run bench:android` measures what the keyboard costs (`tests/bench/Bench.java`): its start, its first
-display, a key, a layer, its drawing, its memory and each part of the APK. Save a run with `-- --save=<file>`,
+display, a key, a layer, its drawing, its memory and each part of the APK; and, in `Pages.java`, its pages, a word drawn
+over the keys, an hour of typing and what it does once hidden. `-- --where` also tells which lines allocate and which
+take the time, step by step. Save a run with `-- --save=<file>`,
 change one thing, then compare with `-- --against=<file>`. The times are those of the computer and only compare two
 versions; the bytes and the questions asked to the application are the same on a phone, where each question
 waits for another process.
+
+### What it costs
+
+Measured on 2026-12-27 on the four cores of a cloud machine, before and after the pass that removed the work done twice.
+The bytes, the questions and the wake-ups are those of a phone, and `tests/budgets.json` holds them; the times only
+compare two versions, and a slow phone takes several times more.
+
+| Step                                      | Bytes before | Bytes now |  Median |    95th |   Worst |
+| ----------------------------------------- | -----------: | --------: | ------: | ------: | ------: |
+| A key, from the finger to the suggestions |     66.5 KiB |  49.6 KiB | 0.90 ms | 3.99 ms | 13.6 ms |
+| A key, from the finger to its letter      |              |           | 0.14 ms | 1.17 ms |  6.0 ms |
+| Space, with its correction                |              |           | 0.63 ms | 4.72 ms |  6.0 ms |
+| The drawing after a key                   |      4.5 KiB |   1.6 KiB | 0.55 ms | 3.36 ms | 85.6 ms |
+| A frame where nothing changed             |      2.9 KiB |   0.8 KiB | 0.20 ms | 0.71 ms |  5.2 ms |
+| Another layer, drawn                      |      4.9 KiB |   2.5 KiB | 0.15 ms | 0.28 ms | 0.31 ms |
+| A word drawn over the keys, to its text   |    439.1 KiB |  55.6 KiB | 5.07 ms | 9.40 ms | 12.3 ms |
+| The keyboard shown again                  |     54.5 KiB |  24.8 KiB | 0.97 ms | 1.62 ms |  6.1 ms |
+| The keyboard hidden                       |      0.4 KiB |   0.3 KiB | 0.30 ms | 0.65 ms |  1.9 ms |
+| One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
+
+Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When
+Android lacks memory it gives back 6 MiB that can be read again (`Clavier.onTrimMemory`). The words of two
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 1.3 MiB, of which the layouts are 0.5 and the code 0.3.
+The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
+their change means something. The settings used to make their first page twice and now make it once.
 
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;
