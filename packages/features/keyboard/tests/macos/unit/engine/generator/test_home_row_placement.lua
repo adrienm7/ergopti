@@ -99,6 +99,38 @@ local function build_cases()
 		helpers.assert_eq({ held.on_layer, held.typing, held.keys ~= nil }, { nil, nil, true })
 	end)
 
+	helpers.it("writes what Karabiner takes: basic manipulators and whole numbers", function()
+		local function whole(entry)
+			if type(entry) ~= "table" then return end
+			if entry.type == "variable_if" or entry.type == "variable_unless" then
+				helpers.assert_eq(math.type(entry.value), "integer", entry.name)
+			end
+			for _, inner in pairs(entry) do whole(inner) end
+		end
+		for _, opposite in ipairs({ true, false }) do
+			local all = Rules.build(settings({ one_shot = { f = true }, opposite_hand = opposite }), "layer_active")
+			for _, name in ipairs({ "on_layer", "keys", "typing" }) do
+				for _, manipulator in ipairs(all[name].manipulators) do
+					helpers.assert_eq(manipulator.type, "basic")
+					whole(manipulator)
+				end
+			end
+		end
+	end)
+
+	helpers.it("arms nothing for a one-shot key without a modifier: Escape stands alone", function()
+		local all = Rules.build(settings({ one_shot = { q = true }, tap_hold = false }), "layer_active")
+		local taken = {}
+		for index, manipulator in ipairs(all.on_layer.manipulators) do taken[index] = manipulator.from.key_code end
+		helpers.assert_eq(taken, { "escape" })
+	end)
+
+	helpers.it("waits for a one-shot's tap as long as it takes", function()
+		local all = Rules.build(settings({ one_shot = { f = true } }), "layer_active")
+		helpers.assert_eq(all.on_layer.manipulators[2].parameters, { ["basic.to_if_alone_timeout_milliseconds"] =
+			require("core.timing.engine.timings").ms("tap_hold", "karabiner_unlimited_ms") })
+	end)
+
 	helpers.it("refuses a home row key that belongs to no hand, naming it", function()
 		local ok, err = pcall(Rules.build, settings({ hands = { q = "left" } }), "layer_active")
 		helpers.assert_true(not ok and tostring(err):find("f has no hand", 1, true) ~= nil, tostring(err))
