@@ -81,7 +81,7 @@
 		},
 		{
 			"file": "{ergoptia.linux}/core/fs/engine/common_folder.lua",
-			"line": "M\\.PACKAGE = |linux, _shared, bin",
+			"line": "package = \"|linux, _shared, bin",
 			"reason": "The package name of the shared tree, which the 1.x updaters require."
 		},
 		{

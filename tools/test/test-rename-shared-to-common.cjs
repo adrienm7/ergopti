@@ -114,7 +114,7 @@ const shell = fs.readFileSync(
 	'utf8'
 );
 assert.equal(
-	/^M\.CHECKOUT = "([^"]+)"$/m.exec(lua)?.[1],
+	/^\tcheckout = "([^"]+)",$/m.exec(lua)?.[1],
 	checkoutName,
 	'common_folder.lua CHECKOUT'
 );
@@ -123,7 +123,7 @@ assert.equal(
 	checkoutName,
 	'common_folder.sh CHECKOUT'
 );
-assert.equal(/^M\.PACKAGE = "([^"]+)"$/m.exec(lua)?.[1], '_shared', 'common_folder.lua PACKAGE');
+assert.equal(/^\tpackage = "([^"]+)",$/m.exec(lua)?.[1], '_shared', 'common_folder.lua PACKAGE');
 assert.equal(
 	/^ERGOPTI_COMMON_PACKAGE='([^']+)'$/m.exec(shell)?.[1],
 	'_shared',
@@ -133,11 +133,11 @@ const renamed = result.rewrites.filter((r) => /common_folder\.(lua|sh)$/.test(r.
 assert.equal(renamed.length, 2, 'the rename rewrites both common_folder files');
 for (const r of renamed) {
 	assert.ok(
-		/(CHECKOUT = "common"|CHECKOUT='common')/.test(r.text),
+		/(checkout = "common"|CHECKOUT='common')/.test(r.text),
 		`${r.file}: the checkout name is renamed`
 	);
 	assert.ok(
-		/(PACKAGE = "_shared"|PACKAGE='_shared')/.test(r.text),
+		/(package = "_shared"|PACKAGE='_shared')/.test(r.text),
 		`${r.file}: the package name stays`
 	);
 }
