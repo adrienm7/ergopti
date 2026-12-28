@@ -534,6 +534,7 @@ InstallSendNoOps()
 #Include unit/platform/system/test_accessibility_native.ahk
 #Include unit/platform/system/test_notifier_notices.ahk
 #Include unit/platform/input/test_probe_native.ahk
+#Include unit/platform/input/test_probe_native_refusals.ahk
 #Include unit/platform/input/test_keyboard_hook_port.ahk
 #Include unit/platform/system/test_region_select.ahk
 #Include unit/platform/input/test_key_names.ahk
