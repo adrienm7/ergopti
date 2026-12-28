@@ -405,3 +405,38 @@ _MSC_DefaultKeyIsWindowsOwn() {
 	} finally _TrayMenuStyle := Saved
 }
 Test("menu style calls: the theme is read from Windows' own personalization key", _MSC_DefaultKeyIsWindowsOwn)
+
+_MSC_InitFollowsTheDarkTheme(Count, Key) {
+	RegWrite(0, "REG_DWORD", Key, "AppsUseLightTheme")
+	Before := DllCall("uxtheme\GetThemeAppProperties", "uint")
+	try _MWS_WithEntries("SetThemeAppProperties", "IsThemeActive", () => _MSC_Fresh(_Body))
+	finally DllCall("uxtheme\SetThemeAppProperties", "uint", Before)
+	_Body() {
+		TrayMenuStyle_Init("10.0.19045")
+		AssertTrue(TrayMenuStyle_IsDark(), "the apps' dark theme is read at initialization")
+		TrayMenuStyle_Shutdown()
+	}
+}
+Test("menu style calls: initialization reads the apps' dark theme", (*) => _TMST_With(_MSC_InitFollowsTheDarkTheme))
+
+_MSC_DarkRowsAskTheDarkClass() {
+	global _TrayMenuStyle, _TrayMenuFont
+	SavedStyle := _TrayMenuStyle, SavedFont := _TrayMenuFont
+	_TrayMenuStyle := { Dark: true }
+	_TrayMenuFont := { Theme: 0, ThemeOpened: false, ThemeDark: false, DarkRefused: false }
+	Active := _MSC_Target("uxtheme", "IsThemeActive"), Open := _MSC_Target("uxtheme", "OpenThemeData")
+	Classes := []
+	Answer(Args) {
+		if _MSC_Is(Args, Active)
+			return { Value: 1 }
+		if _MSC_Is(Args, Open)
+			return (Classes.Push(Args[5]), { Value: 0 })
+		return 0
+	}
+	try _MSC_Recorded(DllCall, _TrayMenuFont_Theme, Answer)
+	finally _TrayMenuStyle := SavedStyle, _TrayMenuFont := SavedFont
+	AssertEqual(2, Classes.Length, "the dark class is asked, then MENU after its refusal")
+	AssertEqual("DarkMode_ImmersiveStart::Menu", Classes[1], "the dark popup menu's own class")
+	AssertEqual("MENU", Classes[2])
+}
+Test("menu style calls: dark reading-font rows ask the dark popup menu's theme class", _MSC_DarkRowsAskTheDarkClass)
