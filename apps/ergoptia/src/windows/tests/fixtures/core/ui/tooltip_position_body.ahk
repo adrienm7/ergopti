@@ -13,6 +13,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 #Include ..\stand_ins\tooltip_style.ahk
 global UIASW_START_DEADLINE_MS := 5000, Timers := [], Physical := false, Screens := [], TopWindow := "win", Control := "edit", Epoch := 7, Typed := 3
@@ -71,6 +72,7 @@ MonitorGetWorkArea(Index, &L, &T, &R, &B) {
 	S := Screens[Index], L := S.L + 1, T := S.T + 2, R := S.R - 3, B := S.B - 40
 }
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	global Physical
 	switch Name := RegExReplace(Name, ".*\\") {
 		case "SetThreadDpiAwarenessContext":

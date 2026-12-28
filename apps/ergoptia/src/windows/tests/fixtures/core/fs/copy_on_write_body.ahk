@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
+#Include ..\stand_ins\references.ahk
 
 class COW {
 	static Fail := "", Size := 0, Trace := "", Counts := Map(), Logs := "", File := 9, Answer := 0
@@ -34,6 +35,7 @@ LoggerError(Source, Text, Args*) => COW.Logs .= " E[" . Source . "] " . Format(T
 LoggerWarn(Source, Text, Args*) => COW.Logs .= " W[" . Source . "] " . Format(Text, Args*)
 
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := RegExReplace(Target, "^.*\\"), Items := [], Text := ""
 	if Name == "GetCurrentProcessId"
 		return ProcessExist()

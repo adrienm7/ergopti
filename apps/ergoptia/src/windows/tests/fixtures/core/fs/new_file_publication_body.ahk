@@ -12,6 +12,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
+#Include ..\stand_ins\references.ahk
 
 class NFP {
 	static Fail := "", Length := 0, Trace := "", Faults := "", Open := Map(), Next := 40, Copied := 0, Opens := 0, Names := [], Other := ""
@@ -66,6 +67,7 @@ FSHandleSnapshot(Handle) {
 	return Snapshot
 }
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := RegExReplace(Target, "^.*\\"), Items := []
 	if Name == "GetCurrentProcessId"
 		return ProcessExist()

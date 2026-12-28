@@ -109,8 +109,6 @@ _TooltipMeasureGdiRelease(Receipt, Native := _TooltipMeasureGdiNative) {
 _TooltipMeasureSettleGdiReceipt(Receipt,
 		Native := _TooltipMeasureGdiNative) {
 	global _TooltipMeasureGdiCleanupDebt
-	if !(Receipt is Map)
-		return true
 	PreviousCritical := Critical("On")
 	try {
 		if _TooltipMeasureGdiRelease(Receipt, Native)

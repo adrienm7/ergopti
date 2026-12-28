@@ -727,6 +727,13 @@ Each names the default kept meanwhile; an answer moves into the item or into
       2026-12-27). To confirm by the maintainer: macOS now rounds the global delay to the nearest whole millisecond (301 ms),
       like a key's own delay and like Linux and Windows, and leaves the file as written; it used to refuse it and run the
       default delay. The other option is to refuse such a delay on the three systems.
+- [ ] **Terminal output on Windows: connect it or remove it** (found on 2026-12-27 by the mutation lot
+      `core-windows-b`). Nothing in the Windows driver calls `terminal_output_custody.ahk`, `terminal_output_preview.ahk`
+      or `terminal_output_sendinput.ahk` (`core/ui/adapters/`): `Ergoptia.ahk` includes them, and only their tests build
+      `TerminalOutputConsumer` and `TerminalOutputPacketConsumer`. This bears on « One SendInput call stays in the
+      Windows app » (2026-12-24): that call, `_LLM_TerminalOutputPacketNative`, was kept because it types an accepted
+      prediction in a terminal, which it does not do today. Removed, the compiled script would name SendInput nowhere.
+      Kept meanwhile, with their tests.
 
 ## Maintainer's own tasks
 

@@ -126,7 +126,7 @@ _LoggerFileStep_Flushes() {
 ; One append, a debt before it, and a file kept within a size.
 _LoggerFileStep_Appends() {
 	P := LoggerFileStepPiece
-	return ["append of a file in use", "1" . P.Settled . P.Ready . P.OpenMain . "^" . P.MainText . " close(L:\all_2026-01-02.log)",
+	return ["append of a file in use", "1 wait [] [] last owner |" . P.Ready . P.OpenMain . "^" . P.MainText . " close(L:\all_2026-01-02.log)",
 		"append", "1" . P.Settled . P.Ready . P.OpenX . "^~text¦,0) close(L:\x.log)",
 		"append without prepare1", "1" . P.Settled . P.OpenX . "^~text¦,0) close(L:\x.log)",
 		"append without open1", "0 wait [] [] last open |",
@@ -187,7 +187,7 @@ _LoggerFileStep_Appends() {
 		"append after a debt without close2 raising", "00 wait [] [] last flush |" . P.CutX,
 		"append beside a debt", "01 wait [] [] debts 1 last none |" . P.Ready . P.OpenX . "^~text¦,0) close(L:\x.log)",
 		"debt already there", "01 wait [] [] debts 1 last none |",
-		"append during a repair", "1" . P.Settled . P.Ready . P.Owed . P.OpenX . "^~text¦,0) close(L:\x.log)"]
+		"append during a repair", "1 wait [] [] last owner |" . P.Ready . P.Owed . P.OpenX . "^~text¦,0) close(L:\x.log)"]
 }
 
 ; A file kept within a size.
