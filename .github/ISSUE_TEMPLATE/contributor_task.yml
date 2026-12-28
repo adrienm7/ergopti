@@ -28,6 +28,7 @@ body:
         - dictionary
         - editor
         - emulator
+        - ergopti-core
         - ergotype
         - ergotype-engine
         - format
