@@ -12,6 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 class Clocks {
@@ -23,6 +24,7 @@ LoggerDebug(Owner, Text, Values*) => Story.Say("D<" . Format(Text, Values*) . ">
 Moment(Tick) => Tick == 0 ? "never" : Abs(A_TickCount - Tick) < 5000 ? "now" : A_TickCount - Tick < 60000 ? "before" : "long ago"
 TickElapsed(From, To) => (Story.Say("since(" . Moment(From) . "," . Moment(To) . ")"), 7)
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := RegExReplace(Name, ".*\\"), Answer := Story.Ask(Name, 1)
 	if Name == "GetProcessTimes"
 		NumPut("Int64", Clocks.Created, Parts[4])

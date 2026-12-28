@@ -697,7 +697,6 @@ _LoggerFinishAppendDebt(Path, Debt, Repaired) {
 }
 
 _LoggerRepairAppendDebt(Path, FlushFn, TruncateFn) {
-	Debt := 0
 	Claim := _LoggerClaimAppendDebt(Path, &Debt)
 	if (Claim = 0)
 		return true
@@ -731,7 +730,6 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	ResolvedTruncate := HasMethod(TruncateFn, "Call")
 		? TruncateFn : _LoggerTruncateAppend
 	FileObject := 0
-	Boundary := 0
 	RollbackSucceeded := false
 	Stage := "owner"
 	; Native sharing protects file identity, but a replacement can reuse its path.
@@ -740,7 +738,7 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	PreviousCritical := Critical("On")
 	try {
 		if _LOGGER_APPEND_OWNERS.Has(Key)
-			return false
+			return _LoggerRefuseAppend(Stage)
 		_LOGGER_APPEND_OWNERS[Key] := true
 	} finally Critical(PreviousCritical)
 	try {
@@ -776,11 +774,14 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 		return !MaxBytes || FileGetSize(Path) <= MaxBytes
 	} catch {
 		_LoggerRefuseAppend(Stage)
-		if IsObject(FileObject)
+		; Without a known end nothing was written: there is nothing to take back, and
+		; a guessed boundary would erase the lines the file already holds.
+		if IsObject(FileObject) && IsSet(Boundary) {
 			try RollbackSucceeded := ResolvedTruncate.Call(FileObject, Boundary,
 				ResolvedFlush) == true
-		if IsObject(FileObject) && !RollbackSucceeded
-			_LoggerRememberAppendDebt(Path, Boundary, &FileObject)
+			if !RollbackSucceeded
+				_LoggerRememberAppendDebt(Path, Boundary, &FileObject)
+		}
 		return false
 	} finally {
 		if IsObject(FileObject)
@@ -833,7 +834,6 @@ _LoggerFlush(ForceFlush := false) {
 		Critical(PreviousCritical)
 	}
 
-	ReplayForced := false
 	try {
 		_LoggerFlushOwned(ForceFlush)
 		return true
@@ -1066,7 +1066,7 @@ _LoggerShutdownRefusalSnapshot(Phase) {
 ; Called only by the serialized owner above. When ``ForceFlush`` is true, both
 ; the exact byte count and the FlushFileBuffers receipt must succeed before the
 ; batch is acknowledged. Failure restores the pre-append boundary.
-_LoggerFlushOwned(ForceFlush := false) {
+_LoggerFlushOwned(ForceFlush) {
 	global _LOGGER_PENDING, _LOGGER_PENDING_ERRORS, LOGGER_LOG_PATH, LOGGER_ERRORS_LOG_PATH
 	global _LOGGER_PATH_DATE, LOGGER_RETENTION_DAYS
 

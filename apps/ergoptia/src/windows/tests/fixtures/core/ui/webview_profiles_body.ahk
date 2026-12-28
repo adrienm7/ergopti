@@ -12,10 +12,12 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 ; The identity of a new profile is « {0123…} »; the process is number 44.
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	switch RegExReplace(Target, "^.*\\") {
 		case "CoCreateGuid": return Story.Ask("guid", 0, Parts[2].Size)
 		case "StringFromGUID2":

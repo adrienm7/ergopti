@@ -13,11 +13,13 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 global Timers := [], Drawn := {Left: 1, Top: 2, Right: 40, Bottom: 20}, _TOOLTIP_FONT_NAME := "Font", _TooltipMeasureFontCache := Map(), UI_LLM_ACTIVE_PREFIX := "> ", UI_LLM_SLOT_PLACEHOLDER := "...", _VendorDir := "V:"
 SetTimer(Fn, Period := "") => (Timers.Push(Fn), Story.Ask("timer", 1, Fn.Name . "," . Period))
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	static Usual := Map("GetDC", "screen", "CreateFontW", "font", "GetDeviceCaps", 96, "SelectObject", "old", "DwmSetWindowAttribute", 0, "SetWindowTheme", 0, "GetStockObject", "stock", "GetObjectW", 92)
 	Name := RegExReplace(Name, ".*\\"), Given := ""
 	; The theme class is given by its address, which changes per run: its text is told instead.

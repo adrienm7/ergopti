@@ -12,6 +12,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
+#Include stand_ins\references.ahk
 
 class FakeWindows {
 	static Fail := "", Values := Map(), Handles := Map(), Counts := Map(), Next := 100
@@ -143,6 +144,7 @@ class FakeWindows {
 
 ; Stands for the built-in function in the whole script, the adapter included.
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := RegExReplace(Target, "^.*\\"), Items := []
 	; The mutation coverage reports from here as well.
 	if Name == "GetCurrentProcessId"

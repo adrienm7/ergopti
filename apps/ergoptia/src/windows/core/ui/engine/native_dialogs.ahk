@@ -34,7 +34,7 @@ Ui_MsgBox(Text := "", Title := "", Options := "") {
  * @returns {object} The native Result and Value receipt.
  */
 Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {
-	static Open := false, OpenCaption := ""
+	static Open := false, OpenCaption
 	if Open {
 		if Hwnd := WinExist(OpenCaption . " ahk_pid " . DllCall("GetCurrentProcessId", "UInt"))
 			WinActivate(Hwnd)
@@ -43,7 +43,7 @@ Ui_InputBox(Prompt := "", Title := "", Options := "", Default := "") {
 	Caption := WindowTitle(Title)
 	Open := true, OpenCaption := Caption
 	try return InputBox(Prompt, Caption, Options, Default)
-	finally Open := false, OpenCaption := ""
+	finally Open := false
 }
 
 /**

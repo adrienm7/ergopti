@@ -32,8 +32,7 @@ _TooltipOnCaretPush(Push, FocusFn := _TooltipFocusNow) {
 	Focus := FocusFn.Call()
 	if (Focus.Hwnd != Push["Hwnd"] || Focus.Control != Push["Control"])
 		return false
-	Rect := Push["Text"] == "" ? 0
-		: _TooltipParseUiaBounds("ok", Push)
+	Rect := _TooltipParseUiaBounds("ok", Push)
 	Anchor := IsObject(Rect) ? _TooltipAnchorFromUiaBounds(Rect) : 0
 	if !IsObject(Anchor) || Anchor.Type != "caret" {
 		_TooltipForgetFedPosition()
