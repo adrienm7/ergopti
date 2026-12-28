@@ -630,6 +630,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/engine/test_test_progress.ahk
 #Include unit/diagnostics/engine/reports/test_redact_edges.ahk
 #Include unit/diagnostics/engine/reports/test_report_texts_edges.ahk
+#Include unit/diagnostics/engine/reports/test_redact_value_bounds.ahk
 #Include unit/core/ui/tooltip/test_tint_contract.ahk
 #Include unit/core/ui/tooltip/test_border_alpha.ahk
 #Include unit/core/ui/tooltip/test_border_pool.ahk
