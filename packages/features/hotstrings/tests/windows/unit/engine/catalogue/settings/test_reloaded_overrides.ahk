@@ -182,6 +182,7 @@ _ORD_DefaultsStartEmpty() {
 		Found := [], Position := 1
 		while Position := RegExMatch(Source, "m)^global " . Name . " := (.*)$", &Match, Position)
 			Found.Push(Match[1]), Position += Match.Len
+		AssertExact(1, Found.Length, Name . " has one declaration")
 		return _HUI_Join(Found, " ")
 	}
 	for Name in ["GLOBAL_DEFAULT_DELAY", "GLOBAL_DEFAULT_COLOR", "DYN_HOTSTRINGS_DEFAULT_DELAY"]

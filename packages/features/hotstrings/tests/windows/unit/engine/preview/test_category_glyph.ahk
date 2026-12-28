@@ -366,6 +366,7 @@ _HCG_DefaultsStartEmpty() {
 		Found := [], Position := 1
 		while Position := RegExMatch(Source, "m)^global " . Name . " := (.*)$", &Declared, Position)
 			Found.Push(Declared[1]), Position += Declared.Len
+		AssertExact(1, Found.Length, Name . " has one declaration")
 		AssertExact('""', _HUI_Join(Found, " "), Name . " is declared once, empty")
 	}
 }
