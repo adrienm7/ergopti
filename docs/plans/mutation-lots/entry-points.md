@@ -2,18 +2,20 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Drop generated files when their header says so. Branch `mutation/entry-points`. Tests: per file. Rules: [README.md](README.md).
 
-## State (27 December, 09:25, stopped)
+## State (28 December, 12:30, stopped)
 
-Branch `mutation/entry-points-tests`.
+Branch `mutation/entry-points-end`, rebased on `dev`. Every Lua file measured with `--check-equivalents`, one group
+at a time (the reports were written outside the checkout):
 
-| Files                                                                                | Score                                 | Left                                                                            |
-| ------------------------------------------------------------------------------------ | ------------------------------------- | ------------------------------------------------------------------------------- |
-| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`                                       | 100 % (872 of 872, 16 equivalents)    | the `--check-equivalents` run                                                   |
-| `{apps.package}/src/linux/encryptor.lua`                                             | 100 % (144 of 144)                    | nothing                                                                         |
-| `encryptor_core.lua`                                                                 | 99.86 % (718 mutants, 20 equivalents) | one survivor, a `file:close()` removed (line 59); the `--check-equivalents` run |
-| demo `menu.lua`                                                                      | 100 % (18 of 18)                      | nothing                                                                         |
-| `{ergoptia.macos}/tap_hold/ui/*.lua`, `shared_file.lua`, `file_head.lua`, `init.lua` | never measured                        | measure                                                                         |
-| the Windows entry file and the eight shared `.ahk` files, demo `menu.ahk`            | never measured                        | measure                                                                         |
+| Files                                                                     | Score                                          | Left                                                          |
+| ------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`                            | 100 % (872, 16 equivalent)                     | nothing                                                       |
+| `{apps.package}/src/linux/encryptor.lua`, `encryptor_core.lua`            | 100 % (862, 17 equivalent, 2 timeouts)         | nothing                                                       |
+| demo `menu.lua`                                                           | 100 % (18)                                     | nothing                                                       |
+| `{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua`           | 85.71 % each; both survivors killed since      | the official run again                                        |
+| `{ergoptia.macos}/tap_hold/ui/*.lua`                                      | 1,546 killed, 141 survivors of 1,687           | `menu_tap_holds.lua` 117, `tap_holds_status.lua` 14, five 1-3 |
+| `{ergoptia.macos}/init.lua`                                               | 90.45 % (2,131 killed, 225 survivors of 2,356) | the survivors                                                 |
+| the Windows entry file and the eight shared `.ahk` files, demo `menu.ahk` | never measured                                 | measure (about a minute a mutant under Wine)                  |
 
 - Tests exist for every file above except `caps_word_auto_off_policy.ahk`, which only has the earlier ones.
 - In `menu_tap_holds.lua` of macOS the guardian, legacy rules, close-other-Karabiner and owned runtime rows have no
