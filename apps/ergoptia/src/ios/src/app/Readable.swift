@@ -49,7 +49,7 @@ private struct PageFrame: ViewModifier {
 				}
 			}
 			.safeAreaInset(edge: .bottom, spacing: 0) {
-				if showsPreview { PreviewView(settings: model.settings) }
+				if showsPreview { PreviewView(settings: model.settings, mode: model.mode) }
 			}
 	}
 }

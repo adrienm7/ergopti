@@ -14,31 +14,32 @@ final class SettingsTests: XCTestCase {
 	}
 
 	private func frame(isWhole: Bool = false, _ change: (inout Settings) -> Void) throws -> [Double] {
-		let frame = try KeysRoom(settings(change), isWhole: isWhole).frame(width: 400, height: 200)
-		return [frame.minX, frame.minY, frame.maxX, frame.maxY].map { Double($0) }
+		let sizes = Sizes(try settings(change), .narrow, isLying: false)
+		let keys = sizes.keys(in: 400, isPad: isWhole)
+		return [keys.left, 0, keys.left + keys.width, 200 - sizes.below]
 	}
 
 	func testTheSideFollowsTheSpaceUntilItIsChosen() throws {
 		var settings = try settings { $0["space"] = .number(10) }
-		XCTAssertEqual(settings.number("side"), 10)
+		XCTAssertEqual(settings.number("sideFold"), 10)
 		// The shared default is a choice like another: it no longer follows.
-		settings["side"] = .number(4)
-		XCTAssertEqual(settings.number("side"), 4)
-		settings.restore("side")
-		XCTAssertEqual(settings.number("side"), 10)
+		settings["sideFold"] = .number(4)
+		XCTAssertEqual(settings.number("sideFold"), 4)
+		settings.restore("sideFold")
+		XCTAssertEqual(settings.number("sideFold"), 10)
 	}
 
 	func testTheKeysKeepTheirMargins() throws {
 		// Half the space already lies around each key: with four points, two are left to add.
 		XCTAssertEqual(try frame { _ in }, [2, 0, 398, 196])
-		XCTAssertEqual(try frame { ($0["side"], $0["below"]) = (.number(42), .number(0)) }, [40, 0, 360, 200])
-		XCTAssertEqual(try frame { ($0["side"], $0["space"]) = (.number(0), .number(8)) }, [0, 0, 400, 196], "never outside")
+		XCTAssertEqual(try frame { ($0["sideFold"], $0["belowFold"]) = (.number(42), .number(0)) }, [40, 0, 360, 200])
+		XCTAssertEqual(try frame { ($0["sideFold"], $0["space"]) = (.number(0), .number(8)) }, [0, 0, 400, 196], "never outside")
 	}
 
 	func testANarrowKeyboardStandsOnTheSideChosen() throws {
 		for (hand, left, right) in [(0, 80.0, 320.0), (1, 0, 240), (2, 160, 400)] {
 			func narrow(_ settings: inout Settings) {
-				(settings["side"], settings["width"], settings["hand"]) = (.number(0), .number(60), .number(hand))
+				(settings["sideFold"], settings["widthFold"], settings["handFold"]) = (.number(0), .number(60), .number(hand))
 			}
 			let found = try frame(narrow)
 			XCTAssertEqual(found[0], left, accuracy: 0.001, "hand \(hand)")
@@ -48,11 +49,11 @@ final class SettingsTests: XCTestCase {
 	}
 
 	func testTheWordsForgottenStaySoAfterAReset() throws {
-		var settings = try settings { $0["height"] = .number(60) }
+		var settings = try settings { $0["heightFold"] = .number(60) }
 		let now = Date()
 		settings.forgotten = now
 		settings.reset()
-		XCTAssertEqual(settings.number("height"), 54)
+		XCTAssertEqual(settings.number("heightFold"), 54)
 		XCTAssertEqual(settings.forgotten, now)
 		let again = try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)), json: settings.encoded())
 		XCTAssertEqual(try XCTUnwrap(again.forgotten).timeIntervalSince(now), 0, accuracy: 0.001)

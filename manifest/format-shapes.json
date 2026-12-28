@@ -2410,6 +2410,10 @@
 				"correction.accent_before_margin.eager": ["number"],
 				"correction.accent_before_margin.normal": ["number"],
 				"correction.accent_before_margin.quiet": ["number"],
+				"correction.accent_brief_alone_margin": ["table"],
+				"correction.accent_brief_alone_margin.eager": ["number"],
+				"correction.accent_brief_alone_margin.normal": ["number"],
+				"correction.accent_brief_alone_margin.quiet": ["number"],
 				"correction.accent_foreign": ["number"],
 				"correction.accent_margin": ["table"],
 				"correction.accent_margin.eager": ["number"],
@@ -2541,6 +2545,10 @@
 				"languages.*.accent_before_margin.eager": ["number"],
 				"languages.*.accent_before_margin.normal": ["number"],
 				"languages.*.accent_before_margin.quiet": ["number"],
+				"languages.*.accent_brief_alone_margin": ["table"],
+				"languages.*.accent_brief_alone_margin.eager": ["number"],
+				"languages.*.accent_brief_alone_margin.normal": ["number"],
+				"languages.*.accent_brief_alone_margin.quiet": ["number"],
 				"languages.*.accent_seldom_brief": ["number"],
 				"languages.*.agreed_by": ["list"],
 				"languages.*.agreed_by[]": ["string"],
@@ -5826,6 +5834,41 @@
 				"signs[].text": ["string"]
 			}
 		},
+		"touch-keyboard-emoji": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"groups": ["list"],
+				"groups[]": ["table"],
+				"groups[].id": ["string"],
+				"groups[].name": ["string"],
+				"tones": ["list"],
+				"tones[]": ["string"],
+				"usual": ["string"]
+			}
+		},
+		"touch-keyboard-gestures": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"actions": ["list"],
+				"actions[]": ["table"],
+				"actions[].id": ["string"],
+				"actions[].name": ["string"],
+				"androidOnly": ["list"],
+				"androidOnly[]": ["string"],
+				"layers": ["list"],
+				"layers[]": ["table"],
+				"layers[].alt": ["string"],
+				"layers[].id": ["string"],
+				"layers[].shift": ["string"],
+				"moves": ["list"],
+				"moves[]": ["table"],
+				"moves[].id": ["string"],
+				"moves[].name": ["string"],
+				"moves[].two": ["string"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {
@@ -5874,6 +5917,16 @@
 				"themes[]": ["table"],
 				"themes[].id": ["string"],
 				"themes[].name": ["string"]
+			}
+		},
+		"touch-keyboard-mail": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"domains": ["list"],
+				"domains[]": ["string"],
+				"most": ["number"],
+				"shortest": ["number"]
 			}
 		},
 		"touch-keyboard-morse": {
