@@ -116,6 +116,8 @@ Test("notify icon worker: an icon handle is released once", _NIW_IconHandlesAreR
 _NIW_FitEdges() {
 	Fit := NotifyIcon_FitText(1, 10, 0.5, 0.5)
 	AssertEqual(0.5, Fit.scaleX, "an available width below one pixel is still a width")
+	Fit := NotifyIcon_FitText(49, 10, 1, 1 / 49)
+	AssertEqual(10, Fit.px, "a text narrowed exactly to the narrowest scale keeps its font size exactly")
 	Err := _MWT_Thrown(() => NotifyIcon_FitText(1, 10, 0, 0.5))
 	AssertTrue(Err is ValueError)
 	AssertEqual("Invalid icon text fit", Err.Message)
