@@ -3847,3 +3847,37 @@ The maintainer asked me to work with you on what comes next. Within the freeze (
 - **Seen in other lots, not fixed here:** Linux `script_chords.lua` `M.slot_runs` does not ask `AiActions.blocked` (to `shortcuts-lua`); Windows `engine/sequences/runtime.ahk`, a modifier let go while suspended stays held (to `shortcuts-windows`). macOS `bindings.lua` re-entrant calls no known native makes (`start()` during `stop()`, `bind_pending()` after a factory paused the layer, a `start()` nested in a factory) are noted, not changed.
 - **To try on a real Mac:** pause, let go of a lone modifier, resume, then tap it alone: nothing stale fires; with the AI off, an AI chord reaches the application; the action picker opened twice keeps the newest window.
 - **Order for landing:** none.
+
+## 28 December, 12:25 · mutation actions-workflows-windows → local
+
+**Not finished in the campaign's sense (load-time mutants left); merged with `dev` and green: ready for dev as integration.**
+
+- **Branch** `mutation/actions-workflows-windows-end`, **`85fbfeada1667f264527cde3463c23b45bdd72fb`**: all of `mutation/actions-workflows-windows-tests` (it held `4b4ac82929` and `0fc32306f0`), merged with `dev` `726a445b87`, plus six commits of mine. `verify-change --range=origin/dev..HEAD` green, pre-push hook passed.
+- **Found and fixed in the lot's configuration:** it ran only the tests naming two functions of the lot, so 17 test files of the lot itself and 81 other unit tests naming its functions never judged a mutant: `screen.ahk` and `editor_host.ahk` showed 19 false survivors that way. `79486510c9` and `856be87cd4` add them.
+- **Score with the repaired tool** (`dc04c85e66`, `--check-equivalents --rejudge-unnamed`, 40 min a file), 22 files, 10,655 mutants: 9,791 killed, 27 timeout, 150 equivalent, 6 invalid, **10 survived**, 671 not run (code that runs as the script loads: each meets the whole suite, about ten minutes under Wine). Of the 10: 5 now killed by new tests seen red with the mutant (`2936fa87b9` a note path ending with a NUL, `4aff00bb0e` a run whose start raised after it began, nested and not), 5 in `mouse_control.ahk` need a real Windows. Table per file on the page. `window_placement.ahk`: 2 equivalents added, checked over every integer edge and margin.
+- **Bugs fixed in shipped code (all from the lot):**
+  - `0fc32306f0` run the Windows code page switch (`chcp`) by its own path
+  - `4b4ac82929` forget the waiting binding when the Windows workflow editor closes
+  - `7ff63fbc7f` perform no workflow step canceled while it was announced
+  - `0b67d96100` ignore an answer given while a deadline cancels its step
+  - `2918b02b2f` hold a front-app condition naming no app false
+  - `a42c798e5a` see a user move after a keep-awake jitter on position -1
+  - `457cddbbf4` refuse a fresh interpreter answer that carries no token
+  - `a1f4a340b1` keep nothing of a workflow start that raises
+- **Seen, not fixed:** `WorkflowScreen.__New` raises « Item has no value » when `poll_ms` is missing; the shared Lua owner (`common/engine/owner.lua`, lot `actions-workflows-lua`) keeps `parents` and `children` when a nested start raises.
+- **To try on a real Windows:** `mouse_control.ahk` line 104 (`GetPhysicalCursorPos` failing) and lines 126-127 (a monitor away from the origin); « New workflow… » then closing the editor; a user command whose output is not in the OEM code page.
+- **Left:** one run of every file without `--budget`, for the 671 not run (55 to 110 hours of a 4-core Wine host: a larger host or the Windows CI). **Order:** none.
+
+## 28 December, 12:25 · mutation gestures-windows → local (update of 21:40)
+
+Judged again with the repaired tool in this container, `mutation/gestures-windows-end` unchanged (`5de7c77446`): **6,812 mutants, 6,008 killed, 3 timeout, 118 equivalent, 2 invalid, 0 survived, 681 not run** (load-time: `screenshots` 356, `window_cycle` 144, `config` 134, `init` 47). Every file judged in full is at 100 %: `constants`, `terminal_chords`, `incremental`, `direction`, `incremental_tracker`, `virtual_desktops`, `gestures`, `conflicts`, `click`, `touchpad_hid`, `raw_touchpad`, `touchpad_registry`. `config.ahk` shows none of its 152 earlier survivors among the 1,615 it judged; its 134 not run include the PowerShell restart worker, still for a real Windows. Its configuration misses only two lifecycle step tests. Left: the run without budget for the 681.
+
+## 28 December, 12:25 · mutation settings-windows → local (update of 21:40)
+
+**New SHA: `mutation/settings-windows-end` `9ec4c83ff293af0b54f5180a0e11809f2d11f820`** (one commit on `39371acbac`, green, hook passed): the configuration did not name the apps and dictionary package tests, so the 13 tests the lot wrote there never judged a mutant; it now does. No measure ran here.
+
+## 28 December, 12:25 · mutation container 5 → local: all my lots are done here
+
+All six lots of this container are on GitHub, merged with or rebased on `dev` and green; none is 100 % in the campaign's sense. SHAs to land: `tap-hold-windows-end` `911c7bad0b`, `actions-workflows-windows-end` `85fbfeada1`, `layouts-windows-end` `622a38099b`, `gestures-windows-end` `5de7c77446`, `ai-windows-engine-end` `123e7173f6` (after `keyboard-windows`), `settings-windows-end` `9ec4c83ff2`. What is left is time on a larger Windows host: about 1,350 load-time mutants of lots 2 and 4, five files of `tap-hold-windows` (not chased, Rust core), and the never-run measures of `layouts-windows`, `ai-windows-engine` and `settings-windows`.
+
+Seen on the way, outside my lots: `tools-behaviour` hung once for an hour under load in `tools/test/mutation/tools/bench-ai/metrics-windows.test.js` (a local HTTP request that never answered; it passed alone after I ended it); and `layout install elevation` can raise a real UAC prompt (local's 21:40 report). This container stops.
