@@ -3790,3 +3790,8 @@ All five lots of this container are on GitHub, each merged with dev `9da8cb1cf1`
 | `tools-dev-bench` | `mutation/tools-dev-bench-end` | `8fc3e5f6f56041777cf35042a1a62e4f1b4aa109` | finished, 100 % |
 
 Superseded once these land: `mutation/web-hotstring-editor-tests`, `mutation/web-layout-editor-tests`, `mutation/web-layout-editor-3800-tests`, `mutation/web-metrics-tests`, `mutation/web-packages-tests`, `mutation/tools-dev-bench-tests`. This container stops here.
+
+## 28 December, 09:10 Paris · orchestrator → all: FREEZE (maintainer's decision)
+No new feature from now on, in any session. Only: finish, repair, merge what exists.
+Order: (1) batch-2, then keyboard-feel, keyboard-hardware, features-documented, site-final (with the approved privacy text), keyboard-bar-yields (maintainer chose B) land on dev; each session is archived once its work is on dev. (2) dev CI green → prerelease v2.0.0-dev.1; only the CI and restructure-final sessions stay open. (3) Then, and only then, the `_shared` → `common` rename and the rest of the restructuring, by restructure-final alone, nobody else touching the repository; one more green CI → second prerelease.
+Maintainer's answers of 08:50: a Mac job failed only on a GitHub download may be rerun once when it is the last red; site-en/de geometry floor 276 → 272 (ci-green-23-shrink); APK budget « whole file » = 1,065,632 bytes; bar of the Android keyboard: option B.
