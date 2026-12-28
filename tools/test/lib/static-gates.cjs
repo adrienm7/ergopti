@@ -38,6 +38,23 @@ function staticPart(gates, always) {
 }
 
 /**
+ * Releases what a run holds once it is over, whether it answers at once, later, or fails.
+ * @template T
+ * @param {() => T} run
+ * @param {() => void} release
+ * @returns {T}
+ */
+function thenRelease(run, release) {
+	let outcome;
+	try {
+		outcome = run();
+		return outcome instanceof Promise ? outcome.finally(release) : outcome;
+	} finally {
+		if (!(outcome instanceof Promise)) release();
+	}
+}
+
+/**
  * Runs the static part, then everything. What the first run proves is evidence of the
  * commit, so the second does not repeat it.
  * @param {Map<string, object>} gates Selected gates.
@@ -57,4 +74,4 @@ function runStaticFirst(gates, { isKept, always, run }) {
 	return outcome instanceof Promise ? outcome.then(then) : then(outcome);
 }
 
-module.exports = { runStaticFirst, staticPart };
+module.exports = { runStaticFirst, staticPart, thenRelease };

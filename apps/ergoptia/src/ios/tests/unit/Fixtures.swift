@@ -26,6 +26,20 @@ enum Fixtures {
 		return hotstrings
 	}
 
+	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
+
+	/// A keyboard with its own settings, a few of them changed.
+	static func model(_ field: Field, _ words: WordService, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
+		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
+		change(&settings)
+		let typist = Typist(
+			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]), spaces: try spaces(),
+			words: words, target: field)
+		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
+		return KeyboardModel(
+			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field)
+	}
+
 	static func families() throws -> [SettingsCatalog.Family] {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: Data(text("families.json").utf8))
 	}
@@ -34,11 +48,26 @@ enum Fixtures {
 		try families().filter(\.on).map(\.id)
 	}
 
-	static func words(learned: String = "") throws -> WordService {
+	/// A file of the public traces that both phones are measured on (futo-license.txt).
+	static func traces(_ name: String) throws -> [[String]] {
+		let folder = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("android/tests/data")
+		return try String(contentsOf: folder.appendingPathComponent(name), encoding: .utf8).split(separator: "\n")
+			.filter { !$0.hasPrefix("#") }.map { $0.split(separator: "\t", omittingEmptySubsequences: false).map(String.init) }
+	}
+
+	/// Cases that every system replays.
+	static func sharedCases(_ name: String) throws -> Data {
+		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus/hotstrings")
+		return try Data(contentsOf: shared.appendingPathComponent(name))
+	}
+
+	/// - Parameter drawn: The languages whose words may be drawn.
+	static func words(learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = []) throws -> WordService {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
-			offered: ["fr"], strength: .normal, learnedAfter: 2, learned: learned)
+			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
+			offered: offered, strength: .normal, learnedAfter: 2, learned: learned)
 	}
 }
 
@@ -46,8 +75,12 @@ enum Fixtures {
 final class Field: TextTarget {
 	var before = ""
 	var after = ""
+	var selected: String?
 
-	func insert(_ text: String) { before += text }
+	func insert(_ text: String) {
+		selected = nil
+		before += text
+	}
 	func deleteBackward() { _ = before.popLast() }
 
 	func move(_ characters: Int) {

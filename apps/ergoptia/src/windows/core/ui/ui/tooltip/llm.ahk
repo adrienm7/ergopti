@@ -96,11 +96,8 @@ _LLM_TooltipScheduleMetricDrain() {
 
 _LLM_TooltipDrainMetricQueue() {
 	global _LLM_TooltipMetricQueue
-	Batch := []
 	PreviousCritical := Critical("On")
 	try {
-		if (_LLM_TooltipMetricQueue.Length == 0)
-			return
 		Batch := _LLM_TooltipMetricQueue
 		_LLM_TooltipMetricQueue := []
 	} finally {
@@ -204,9 +201,10 @@ _LLM_TooltipCommitSurfaceState(slots, active_idx, RenderGeneration,
 	if !IsObject(Lifecycle) {
 		Lifecycle := {
 			OfferId: OfferId,
-			AcceptSource: _LLM_TooltipCloneAcceptSource(
-				Meta.Get("accept_source", "")),
-			AppName: Meta.Get("app_name", ""),
+			; The source and the application are published below, once nothing
+			; can refuse the candidate any more.
+			AcceptSource: Map(),
+			AppName: "",
 			Slots: slots.Clone(),
 			Suggested: false,
 			Outcome: "",
@@ -325,7 +323,6 @@ _LLM_TooltipCommitLoadingState(PresentationMeta, SurfaceToken,
 _LLM_TooltipScheduleReservationDeadlineRetry(ExpectedSurface,
 		ScheduleFn := 0) {
 	global _TooltipActiveSurface, _TOOLTIP_OWNER_RETRY_MS
-	StillOwnsPixels := false
 	PreviousCritical := Critical("On")
 	try {
 		StillOwnsPixels := IsObject(ExpectedSurface)
@@ -446,8 +443,6 @@ LLM_TooltipShow(payload, active := 1, is_final := false,
 	}
 
 	if is_final {
-		while (slots.Length > 0 and _LLM_SlotIsEmpty(slots[slots.Length]))
-			slots.Pop()
 		filtered := []
 		for _, s in slots {
 			if !_LLM_SlotIsEmpty(s)
@@ -465,18 +460,10 @@ LLM_TooltipShow(payload, active := 1, is_final := false,
 	; (DispatchBatch / variant reveal) used to swap in the full LLM chrome with
 	; footer + info-bar width reservation, which stretched a short label across
 	; the whole tooltip frame on Windows 11.
-	if (!is_final) {
-		all_placeholder := true
-		for _, s in slots {
-			if !_LLM_SlotIsPlaceholder(s) {
-				all_placeholder := false
-				break
-			}
-		}
-		if all_placeholder {
-			LLM_TooltipShowLoading(PresentationMeta)
-			return false
-		}
+	; A final prediction keeps no placeholder, so it never waits here.
+	if _LLM_AllSlotsPlaceholder(slots) {
+		LLM_TooltipShowLoading(PresentationMeta)
+		return false
 	}
 	active_idx := Max(1, Min(Integer(active), slots.Length))
 	Meta := Map()
@@ -552,7 +539,6 @@ _LLM_TooltipLifetimeMs(Sec) {
 	global UI_TIMEOUT_DECREMENT_SEC, UI_TIMEOUT_FLOOR_SEC
 	if !IsNumber(Sec) || Number(Sec) < 0
 		throw ValueError("A prediction lifetime must be a non-negative number of seconds.", -1, Sec)
-	Sec := Number(Sec)
 	if Sec == 0
 		return 0
 	return Round(Max(UI_TIMEOUT_FLOOR_SEC, Sec - UI_TIMEOUT_DECREMENT_SEC) * 1000)
@@ -614,7 +600,6 @@ LLM_TooltipShowLoading(PresentationMeta := 0) {
 ; Revoke input ownership before the keyboard callback returns. The captured
 ; surface still owns its pixels; only its later exact hide may dispose them.
 LLM_TooltipWithdrawExact(ExpectedRecord, Accepted := false) {
-	Record := 0
 	PreviousCritical := Critical("On")
 	try {
 		Presentation := _LLM_TooltipGetCurrentPresentation()
@@ -660,7 +645,6 @@ LLM_TooltipHide(accepted := false, ExpectedGeneration := unset,
 	WasLoading := WasVisible and Record.Kind == "loading"
 	if (accepted and WasVisible)
 		LLM_TooltipFinalizeAcceptance(Record.Lifecycle, true)
-	Hidden := false
 	if IsObject(ExpectedRecord) {
 		Hidden := TooltipHide("LLM", true, Record.Generation,
 			Presentation.Surface)
@@ -1034,8 +1018,7 @@ _LLM_SlotGetText(slot) {
 }
 
 _LLM_RepeatChar(ch, count) {
-	if (count <= 0)
-		return ""
+	; A count of zero or below runs no turn.
 	out := ""
 	loop count
 		out .= ch
@@ -1059,14 +1042,10 @@ _LLM_RepeatChar(ch, count) {
 ; @returns {Object} { Selected, Unselected }
 _LLM_LinePrefixes(Indent, LineCount, Mark, Align) {
 	static ALIGNED_FROM := -3
-	Selected := (LineCount >= 2 and Indent > 0) ? _LLM_RepeatChar(" ", Indent) . Mark : Mark
-	Unselected := ""
-	if (Indent < 0 and Indent > ALIGNED_FROM)
-		Unselected := _LLM_RepeatChar(" ", -Indent)
-	else if (Indent <= ALIGNED_FROM)
-		Unselected := Selected . _LLM_RepeatChar(" ", ALIGNED_FROM - Indent)
-	if (Indent > ALIGNED_FROM)
-		Unselected .= Align
+	; The indentation pushes one side only: a negative count of spaces is none.
+	Selected := LineCount >= 2 ? _LLM_RepeatChar(" ", Indent) . Mark : Mark
+	Unselected := Indent > ALIGNED_FROM ? _LLM_RepeatChar(" ", -Indent) . Align
+		: Selected . _LLM_RepeatChar(" ", ALIGNED_FROM - Indent)
 	return { Selected: Selected, Unselected: Unselected }
 }
 
@@ -1132,7 +1111,7 @@ _LLM_SlotSegments(slot, IsSelected := true) {
 	NextWords := (IsObject(slot) and slot.HasOwnProp("NextWords")) ? slot.NextWords : ""
 	if (Segments.Length == 0 and NextWords == "")
 		NextWords := _LLM_SlotGetText(slot)
-	if (!LeadingDropped and NextWords != "")
+	if !LeadingDropped
 		NextWords := RegExReplace(NextWords, "^" . SPACING . "+")
 	if (NextWords != "") {
 		if (LastChar != "" and !(LastChar ~= SPACING) and !(NextWords ~= "^" . SPACING))
@@ -1192,8 +1171,7 @@ _LLM_PredictionShortcutLabel(Idx, ValMods) {
 	Present := Map()
 	Present.CaseSense := false
 	for Part in StrSplit(ValMods, "+", " `t")
-		if (Part != "")
-			Present[Part] := true
+		Present[Part] := true
 	Out := ""
 	for Name in StrSplit(UI_LLM_SHORTCUT_ORDER, ",")
 		if Present.Has(Name)
@@ -1307,8 +1285,6 @@ _LLM_FormatInfoLine(modelInfo, ttftMs := "", ttltMs := "", forSizing := false) {
 		if !hasTtlt
 			ttltMs := 9999, hasTtlt := true
 	}
-	if (!hasModel and !hasTtft and !hasTtlt)
-		return ""
 	pieces := []
 	if hasModel
 		pieces.Push(modelInfo)
@@ -1365,8 +1341,6 @@ _LLM_BuildNavHint(slotCount, navMods := "") {
 ; @returns {String}
 _LLM_HintEither(First, Second) {
 	Template := t("llm.tooltip.hint_or")
-	if (Template == "llm.tooltip.hint_or")
-		return Template
 	return StrReplace(StrReplace(Template, "{1}", First), "{2}", Second)
 }
 
@@ -1380,7 +1354,7 @@ _LLM_TooltipFooterTexts() {
 	if _LLM_Tooltip_ShowInfoBar {
 		Texts.Info := _LLM_FormatInfoLine(_LLM_Tooltip_InfoModel,
 			_LLM_Tooltip_Chain.TtftMs, _LLM_Tooltip_Chain.TtltMs, false)
-		Texts.InfoSizing := _LLM_FormatInfoLine(_LLM_Tooltip_InfoModel, 9999, 9999, true)
+		Texts.InfoSizing := _LLM_FormatInfoLine(_LLM_Tooltip_InfoModel, , , true)
 	}
 	return Texts
 }
@@ -1458,12 +1432,10 @@ _LLM_TooltipSharedHotstringItems() {
 		if IsObject(Item) && Item.HasOwnProp("FireDecision")
 			Rows.Push(Item)
 	}
-	if (Rows.Length == 0)
-		return Rows
 	Rows := _TooltipFilterUnexpiredDeadlineItems(Rows)
 	Current := false
 	try Current := _TooltipDecisionItemsStillCurrent(Rows)
-	return (Current && Rows.Length > 0) ? Rows : []
+	return Current ? Rows : []
 }
 
 ; Milliseconds until the first shared hotstring row expires, or 0 when none of
@@ -1607,7 +1579,7 @@ _LLM_TooltipLayout(PredRows, Footer, Style) {
 		ContentW := Max(PredsW, HintW, InfoSizingW)
 	}
 
-	L := { W: ContentW + 2 * Style.PadX, H: 0, ContentW: ContentW, ZoneW: Column.ZoneW, RowY: [],
+	L := { W: ContentW + 2 * Style.PadX, ContentW: ContentW, ZoneW: Column.ZoneW, RowY: [],
 		SepY: 0, Mode: "none", CombinedY: 0, HintY: 0, InfoY: 0 }
 	Y := Style.PadY
 	for , Row in PredRows {
@@ -1794,7 +1766,8 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 	Shortcuts := []
 	RowSegments := []
 	RowSpanSizes := []
-	SuffixSize := 0
+	SuffixSize := _LLM_TooltipMeasureOptional(LLM_TOOLTIP_TAB_SUFFIX, _TOOLTIP_FONT_SIZE)
+	SuffixW := IsObject(SuffixSize) ? SuffixSize.W : 0
 	ActivePrefixSize := _TooltipMeasureText(activePrefix)
 	InactivePrefixSize := _TooltipMeasureText(inactivePrefix)
 	; The shortcut column: every real row shows the chord that inserts it,
@@ -1823,7 +1796,7 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 		}
 		Bodies.Push(Body)
 		RowSegments.Push(Segments)
-		SpanSizes := { Shortcut: ShortcutSizes[i], Body: 0, Pieces: [] }
+		SpanSizes := { Shortcut: ShortcutSizes[i], Pieces: [] }
 		RowSpanSizes.Push(SpanSizes)
 		if (all_placeholder and i > 1) {
 			PredRows.Push({ W: 0, H: 0 })
@@ -1832,9 +1805,6 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 		if (Segments.Length > 0) {
 			; A real line is drawn piece by piece after its prefix, so it is
 			; measured the same way.
-			if !IsObject(SuffixSize)
-				SuffixSize := _LLM_TooltipMeasureOptional(LLM_TOOLTIP_TAB_SUFFIX, _TOOLTIP_FONT_SIZE)
-			SuffixW := IsObject(SuffixSize) ? SuffixSize.W : 0
 			MeasuredRow := _LLM_TooltipMeasurePredictionRow(slot,
 				ActivePrefixSize, InactivePrefixSize, SuffixW)
 			SpanSizes.Pieces := i == active_idx
@@ -1844,7 +1814,6 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 		}
 		Active := _TooltipMeasureText(activePrefix . Body)
 		Inactive := _TooltipMeasureText(inactivePrefix . Body)
-		SpanSizes.Body := _LLM_TooltipMeasureOptional(Body, _TOOLTIP_FONT_SIZE)
 		PredRows.Push({ W: Max(Active.W, Inactive.W), H: Max(Active.H, Inactive.H) })
 	}
 	; The all-placeholder panel is the macOS loading panel: label only, no footer.
@@ -1881,7 +1850,7 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 		if all_placeholder {
 			if (Idx == 1)
 				_LLM_TooltipDrawText(G, X, RowY, RowH, _TOOLTIP_LOADING_TEXT_HEX,
-					_TOOLTIP_FONT_SIZE, Bodies[1], "norm italic", SpanSizes.Body)
+					_TOOLTIP_FONT_SIZE, Bodies[1], "norm italic")
 			continue
 		}
 		is_active := (Idx == active_idx)
@@ -1889,8 +1858,8 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 		Placement := _LLM_TooltipColumnPlacement(Layout.ContentW, Layout.ZoneW, ShortcutW, PredRows[Idx].W)
 		if _LLM_SlotIsEmpty(slot) {
 			X += InactivePrefixSize.W
-			X += _LLM_TooltipDrawText(G, X, RowY, RowH, UI_LLM_LOADING_HEX,
-				_TOOLTIP_FONT_SIZE, Bodies[Idx], "norm italic", SpanSizes.Body)
+			_LLM_TooltipDrawText(G, X, RowY, RowH, UI_LLM_LOADING_HEX,
+				_TOOLTIP_FONT_SIZE, Bodies[Idx], "norm italic")
 		} else {
 			; The mark is drawn on the selected line only; on the others the
 			; prefix is spacing, of the width its characters would take.
@@ -1903,15 +1872,14 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
 				RowSegments[Idx], is_active, SpanSizes.Pieces,
 				Placement.Truncated ? _TOOLTIP_PADDING_X + Placement.LineLimit - X : 0)
 			if is_active
-				X += _LLM_TooltipDrawText(G, X, RowY, RowH, UI_LLM_NW_SEL_HEX,
+				_LLM_TooltipDrawText(G, X, RowY, RowH, UI_LLM_NW_SEL_HEX,
 					_TOOLTIP_FONT_SIZE, LLM_TOOLTIP_TAB_SUFFIX, "norm", SuffixSize)
 		}
 		; Right-aligned against the inner edge, bottom-aligned at the smaller hint
 		; size, muted on every row.
-		if IsObject(SpanSizes.Shortcut)
-			_LLM_TooltipDrawText(G, _TOOLTIP_PADDING_X + Placement.LabelX,
-				RowY, RowH, UI_LLM_CMD_DIM_HEX, _TOOLTIP_LABEL_FONT_SIZE, Shortcuts[Idx],
-				"norm", SpanSizes.Shortcut)
+		_LLM_TooltipDrawText(G, _TOOLTIP_PADDING_X + Placement.LabelX,
+			RowY, RowH, UI_LLM_CMD_DIM_HEX, _TOOLTIP_LABEL_FONT_SIZE, Shortcuts[Idx],
+			"norm", SpanSizes.Shortcut)
 	}
 	_LLM_TooltipDrawFooter(G, Layout, Texts, Footer)
 	TotalW := Layout.W
@@ -1945,7 +1913,6 @@ _TooltipBuildGuiLlm(slots, active_idx, RenderGeneration,
     ; attribution here is also what stops _TooltipPresentStack's marks leaking
     ; into whichever segment happens to be measured next.
     _hpLlmPresent := HotPath_Now()
-	Presented := false
 	CandidateHandedOff := true
 	; The direct rich renderer shares the same final owner/deadline/oracle commit
 	; as ordinary and destack renders. Empty decision items retire a hotstring

@@ -28,13 +28,7 @@ const SCRIPT = path.join(repoPaths.abs('tools.ci'), 'runner', HELPER);
 // Reads that keep one command of their own, by the file and what tells the line.
 const OWN = [
 	// Its own three attempts, which also ask between them what the clone still lacks.
-	['ci.yml', 'git fetch --prune --filter=blob:none "${unshallow[@]}" --tags origin'],
-	// The text of this file is part of what lets a run take the Apple silicon Ollama of
-	// an earlier one: to be wrapped with the next change that builds it again anyway.
-	[
-		'build-managed-ollama/action.yml',
-		'git -C "$ERGOPTI_OLLAMA_SOURCE" fetch --depth=1 --no-tags origin'
-	]
+	['ci.yml', 'git fetch --prune --filter=blob:none "${unshallow[@]}" --tags origin']
 ];
 const READS = /\bgit\s(?:-C\s+(?:"[^"]*"|\S+)\s+)?(?:fetch|clone|pull|ls-remote)\s/;
 

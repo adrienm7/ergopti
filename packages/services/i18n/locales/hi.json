@@ -3529,6 +3529,7 @@
 	"menu.hotstrings.personal_header": "मेरे hotstrings",
 	"menu.hotstrings.preview_bubbles": "बबल का पूर्वावलोकन करें",
 	"menu.hotstrings.repeat_key_toggle": "★ कुंजी अंतिम कीस्ट्रोक दोहराती है",
+	"menu.hotstrings.magic_key_space_enabled": "★ से हुए विस्तार के बाद स्पेस जोड़ें",
 	"menu.hotstrings.backspace_restore_enabled": "बैकस्पेस अंतिम विस्तार को पूर्ववत करता है",
 	"menu.hotstrings.backspace_restore_window": "बैकस्पेस से पूर्ववत करने की अवधि",
 	"menu.hotstrings.backspace_restore_window_custom": "अन्य मान…",

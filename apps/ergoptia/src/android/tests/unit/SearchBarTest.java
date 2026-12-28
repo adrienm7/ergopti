@@ -188,10 +188,9 @@ public class SearchBarTest extends Bench {
 		eq("un livre de 12 bonjour ");
 		k.list();
 		lay();
-		Assert.assertEquals(
-			(int) v.keysTop,
-			((android.widget.FrameLayout.LayoutParams) fr.getChildAt(2).getLayoutParams()).topMargin
-		);
+		android.view.View list = fr.getChildAt(2);
+		Assert.assertEquals("the list has no bar below it", fr.getHeight(), list.getBottom());
+		Assert.assertTrue(list.getTop() == 0 && list.getHeight() > v.high());
 	}
 
 	private float[] middle(String boxes) throws Exception {

@@ -290,6 +290,24 @@ _HTTP_CurlRetryDeferredAborts(*) {
 		Request.Abort()
 }
 
+/**
+ * The steps a managed worker noted before it ended, on one line.
+ * @param {String} Path Its private file: a fixed word and a time on each line.
+ * @returns {String} "started 10:00:00.120, loaded 10:00:00.480"; "" without a file, or
+ *   when it holds anything else, which must not reach a log.
+ */
+_HTTP_CurlReadSteps(Path) {
+	try {
+		if !FileExist(Path)
+			return ""
+		Steps := RTrim(FileRead(Path, "UTF-8-RAW"), "`n")
+	} catch {
+		return ""
+	}
+	return RegExMatch(Steps, "^[a-z_]+ \d\d:\d\d:\d\d\.\d{3}(?:\n[a-z_]+ \d\d:\d\d:\d\d\.\d{3})*\z")
+		? StrReplace(Steps, "`n", ", ") : ""
+}
+
 _HTTP_CurlParseHeaders(RawHeaders) {
 	Result := Map("status", 0, "headers", Map())
 	Normalized := StrReplace(RawHeaders, "`r`n", "`n")
@@ -342,6 +360,9 @@ class CurlAsyncRequest {
 		; A consumer polling after resume still needs the actual revocation cause.
 		this.ManagedPauseRevoked := false
 		this.NativeReceipt := Map()
+		; The steps its worker noted, with their times: what a request that was ended
+		; at its deadline has left to say. Fixed words, never an address or a text.
+		this.ManagedSteps := ""
 		this.RevocationBestEffort := true
 		this.SendStarted := false
 		this.DeadlineStart := 0
@@ -460,6 +481,7 @@ class CurlAsyncRequest {
 		Input .= ',"body":"","headers":[],"request_id":' . JsonStringLiteral(this.CleanupDebtId)
 		Input .= ',"response_path":' . JsonStringLiteral(this.OutputPath != "" ? this.OutputPath : this.BodyPath)
 		Input .= ',"header_path":' . JsonStringLiteral(this.HeaderPath)
+		Input .= ',"progress_path":' . JsonStringLiteral(Directory . "progress.txt")
 		Input .= ',"policy_path":' . JsonStringLiteral(_SharedDir . "\core\network\data\proxy_policy.json")
 		Input .= ',"defaults_path":' . JsonStringLiteral(_SharedDir . "\updater\data\defaults.json")
 		Input .= ',"route_path":' . JsonStringLiteral(_VendorDir . "\ergopti_network_routes.ps1")
@@ -648,7 +670,9 @@ class CurlAsyncRequest {
 		if !(this.ManagedCapture is Map)
 			return true
 		Directory := this.ManagedCapture["CaptureDir"]
-		for Name in ["admission.pending", "admission.json", "transport.pending", "transport.json"]
+		if this.ManagedSteps == ""
+			this.ManagedSteps := _HTTP_CurlReadSteps(Directory . "progress.txt")
+		for Name in ["admission.pending", "admission.json", "transport.pending", "transport.json", "progress.txt"]
 			if !FSDelete(Directory . Name)
 				return false
 		if _SR_CaptureRemove(this.ManagedCapture) != 0
@@ -799,7 +823,6 @@ class CurlAsyncRequest {
 			return true
 		}
 		if !Succeeded {
-			this.Handle := Handle
 			_HTTP_CurlRetainAbortDebt(this)
 			return false
 		}
@@ -999,8 +1022,6 @@ SystemProxy_ParseProxyList(List, Scheme) {
 	Socks := ""
 	for Entry in StrSplit(Trim(List), [";", " "]) {
 		Entry := Trim(Entry)
-		if (Entry == "")
-			continue
 		if RegExMatch(Entry, "^([A-Za-z]+)=(.+)$", &M) {
 			Key := StrLower(M[1])
 			if (Key == Scheme)

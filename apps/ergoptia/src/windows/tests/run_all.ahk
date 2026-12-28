@@ -544,9 +544,11 @@ InstallSendNoOps()
 #Include unit/platform/input/test_clipboard_plain_recovery.ahk
 #Include unit/platform/input/test_native_editor_admission.ahk
 #Include unit/platform/input/test_native_editor_shipped_port.ahk
+#Include unit/platform/clipboard/test_native_editor_receipts.ahk
 #Include unit/platform/input/test_clipboard_plain_protocol.ahk
 #Include unit/platform/input/test_clipboard_restore_debt_log.ahk
 #Include unit/platform/input/test_clipboard_receipt_refusals.ahk
+#Include unit/platform/clipboard/test_clipboard_adapter_answers.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
@@ -575,6 +577,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_pause_greys_features.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher_native.ahk
+#Include unit/platform/input/dispatch/test_hook_dispatcher_counters.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
 #Include unit/core/logger/test_exit_stable_flush.ahk
@@ -869,8 +872,10 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/ui/field_check/test_field_report_files.ahk
 #Include unit/diagnostics/ui/field_check/test_field_report_progress.ahk
 #Include unit/diagnostics/ui/field_check/test_field_report_command.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_window_edges.ahk
 #Include unit/diagnostics/ui/field_check/test_network_check_edges.ahk
 #Include unit/diagnostics/ui/field_check/test_network_check_polls.ahk
+#Include unit/diagnostics/ui/field_check/test_network_check_request_edges.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_declaration.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_documents.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
@@ -883,6 +888,7 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_protocol_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_session_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_leftover_behaviour.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_reload_edges.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
 ; which let a crash in its Levenshtein helper survive — include it + its tests.
 #Include ../ai/engine/api/parser_overlap.ahk
@@ -1242,6 +1248,7 @@ global _AhkSubDir := ""
 #Include unit/core/fs/sqlite/test_clone_page_size.ahk
 #Include meta/metrics/engine/metrics/test_committed_ingest_signal.ahk
 #Include unit/core/fs/sqlite/test_query_failure.ahk
+#Include unit/core/fs/sqlite/test_missing_connection.ahk
 #Include unit/core/lifecycle/test_single_instance_gate.ahk
 #Include unit/platform/system/test_worker_tray_icon_hidden.ahk
 #Include unit/platform/system/test_accessibility.ahk
@@ -1546,6 +1553,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_owner_guards_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_extension_recipe_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_replacement_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_template_refusals_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_row_identity_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_build_edges_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_parent_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
@@ -1556,6 +1572,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_population_edges_behaviour.ahk
 #Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
+#Include unit/menu/engine/test_reload_replay_answers_behaviour.ahk
 #Include unit/menu/engine/test_item_ref_run_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_click_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
@@ -1623,9 +1640,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_modifier_keys.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_identity.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_lifecycle.ahk
+#Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_answers.ahk
 #Include unit/platform/input/test_key_state_probes.ahk
+#Include unit/platform/input/dispatch/test_key_state_refusals.ahk
 #Include unit/platform/input/test_text_sender_output_guards.ahk
+#Include unit/platform/input/test_text_sender_paste_endings.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
+#Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
 #Include ../shortcuts/engine/sequences/runtime.ahk
@@ -2136,6 +2157,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/test_diag_snapshot_line.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_resident.ahk
 #Include unit/diagnostics/engine/test_error_net_lines.ahk
+#Include unit/diagnostics/engine/test_error_net_snapshot_edges.ahk
+#Include unit/diagnostics/engine/test_report_and_export_edges.ahk
 #Include unit/diagnostics/ui/test_log_openers_commands.ahk
 #Include unit/diagnostics/ui/test_report_shortcut_window.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
@@ -2192,6 +2215,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_collection_session_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_completion_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_exact_report_values_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_probe_dispatch.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collection_worker_signals.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_window_new_host.ahk
+#Include unit/diagnostics/ui/healthcheck/test_report_boundaries.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
 ; Guards the _HsEdWeb_Reset() idempotency fix for the live-log access-violation
@@ -2366,6 +2393,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_attempt_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_rules.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_ownership_edges.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
@@ -2409,6 +2437,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/sqlite/test_wrapper_refusals.ahk
 #Include unit/core/fs/test_file_content_operations.ahk
 #Include unit/core/fs/test_owned_publication.ahk
+#Include unit/core/fs/test_refusal_receipts.ahk
 #Include unit/core/fs/test_storage_envelopes_and_private_store.ahk
 #Include unit/core/i18n/test_locale_loading_rules.ahk
 #Include unit/core/i18n/test_locale_selection_rules.ahk
@@ -2426,8 +2455,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_ownership.ahk
 #Include unit/core/lifecycle/engine/test_boot_hotkey_window_states.ahk
 #Include unit/core/lifecycle/engine/test_bundle_paths_and_sweep.ahk
+#Include unit/core/lifecycle/engine/steps/test_bundle_stamps.ahk
 #Include unit/core/lifecycle/engine/test_dev_source_bounds.ahk
 #Include unit/core/lifecycle/engine/test_driver_control_refusals.ahk
+#Include unit/core/lifecycle/engine/steps/test_first_calls.ahk
+#Include unit/core/lifecycle/test_non_text_requests.ahk
 #Include unit/core/lifecycle/engine/test_legacy_exe_rename_steps.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_gates.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_exit_retries.ahk
@@ -2436,6 +2468,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/test_lifecycle_reload.ahk
 #Include unit/core/lifecycle/engine/test_lifecycle_tray.ahk
 #Include unit/core/lifecycle/engine/test_master_gates_projection.ahk
+#Include unit/core/lifecycle/engine/steps/test_master_gates_edges.ahk
+#Include unit/core/lifecycle/engine/steps/test_master_gates_logger.ahk
 #Include unit/core/lifecycle/engine/test_transition_admission.ahk
 #Include unit/core/lifecycle/engine/test_value_check_limits.ahk
 #Include unit/core/lifecycle/test_driver_control_native.ahk
@@ -2456,6 +2490,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_json_member_selection.ahk
 #Include unit/core/text/test_json_refusals.ahk
 #Include unit/core/text/test_number_domains.ahk
+#Include unit/core/text/test_decoding_edges.ahk
 #Include unit/core/text/test_source_text_decoding.ahk
 #Include unit/core/text/test_uri_and_send_escaping.ahk
 #Include unit/core/text/toml/read_write_rules/test_batch_write_admission.ahk
@@ -2487,9 +2522,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/webview/page_hosting/test_reading_choice_edges.ahk
 #Include unit/core/ui/webview/page_hosting/test_runtime_availability_reasons.ahk
 #Include unit/core/ui/windows/editor_settings/test_setting_commits.ahk
+#Include unit/core/ui/windows/editor_settings/test_capture_protection.ahk
 #Include unit/core/ui/windows/terminal_output/test_attempt_and_packet_refusals.ahk
 #Include unit/core/ui/windows/terminal_output/test_route_and_record_refusals.ahk
 #Include unit/core/ui/windows/test_caret_geometry_boundaries.ahk
+#Include unit/core/ui/windows/steps/test_caret_geometry_ties.ahk
 #Include unit/core/ui/windows/test_layered_window_renderer.ahk
 #Include unit/core/ui/windows/test_native_font_sizes.ahk
 #Include unit/core/ui/windows/test_native_text_scans.ahk
@@ -2524,6 +2561,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/refusals/test_new_file_publication_steps.ahk
 #Include unit/core/fs/refusals/test_private_handoff_steps.ahk
 #Include unit/core/fs/refusals/test_storage_and_folder_refusals.ahk
+#Include unit/core/text/toml/test_session_refusal_queries.ahk
+#Include unit/core/text/test_tail_scalar_words.ahk
+#Include unit/core/text/test_source_text_bounds.ahk
+#Include unit/core/text/test_scan_bounds.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
@@ -2547,10 +2588,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/webview/page_hosting/test_host_build_contract.ahk
 #Include unit/core/ui/webview/page_hosting/test_host_native_seams.ahk
 #Include unit/core/ui/webview/page_hosting/test_page_appearance_watch.ahk
+#Include unit/core/ui/windows/editor_settings/test_setting_answers.ahk
 #Include unit/core/ui/windows/editor_settings/test_setting_dialogs.ahk
 #Include unit/core/ui/windows/test_choice_question.ahk
 #Include unit/core/ui/windows/test_folder_picker_receipts.ahk
 #Include unit/core/ui/windows/test_spotlight_session_states.ahk
+#Include unit/core/ui/windows/steps/test_spotlight_silent_natives.ahk
+#Include unit/core/ui/windows/steps/test_spotlight_drain_protection.ahk
 #Include unit/core/ui/windows/test_tooltip_renderer_port.ahk
 #Include unit/core/ui/windows/test_tooltip_style_values.ahk
 #Include unit/core/ui/windows/steps/test_setting_editors_steps.ahk
@@ -2571,13 +2615,22 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/steps/test_driver_start_steps.ahk
 #Include unit/core/lifecycle/engine/steps/test_gates_and_receipts_steps.ahk
 #Include unit/core/lifecycle/engine/steps/test_lifecycle_alone_steps.ahk
+#Include unit/core/lifecycle/engine/steps/test_lifecycle_moments.ahk
+#Include unit/core/lifecycle/engine/steps/test_lifecycle_words.ahk
 #Include unit/core/lifecycle/engine/steps/test_lifecycle_neighbours_steps.ahk
 #Include unit/core/lifecycle/engine/steps/test_waiting_steps.ahk
 #Include unit/core/logger/test_logger_first_lines_steps.ahk
 #Include unit/core/logger/test_refusals_name_their_function.ahk
+#Include unit/core/logger/edges/test_append_refusals.ahk
+#Include unit/core/logger/edges/test_queue_and_sweep_edges.ahk
+#Include unit/core/logger/edges/test_streak_date_edge.ahk
+#Include unit/core/logger/edges/test_text_without_values.ahk
+#Include unit/core/network/refusals/test_exact_inputs_and_refused_child.ahk
 #Include unit/core/network/refusals/test_failure_host_openers.ahk
+#Include unit/core/network/refusals/test_interrupted_end_and_references.ahk
 #Include unit/core/network/refusals/test_network_information_over_windows.ahk
 #Include unit/core/network/refusals/test_proxy_override_steps.ahk
+#Include unit/core/network/refusals/test_request_and_lookup_reentry.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_edges.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_refusals.ahk
 #Include unit/core/network/refusals/test_request_over_failing_windows.ahk
@@ -2600,13 +2653,35 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/tooltip/test_bubble_alone_steps.ahk
 #Include unit/core/ui/tooltip/test_bubble_edges_steps.ahk
 #Include unit/core/ui/tooltip/test_prediction_lines_steps.ahk
+#Include unit/core/ui/tooltip/edges/test_places_windows_does_not_tell.ahk
+#Include unit/core/ui/tooltip/edges/test_prediction_answers_at_the_edges.ahk
+#Include unit/core/ui/tooltip/edges/test_prediction_early_answers.ahk
+#Include unit/core/ui/tooltip/edges/test_render_answers_at_the_edges.ahk
+#Include unit/core/ui/tooltip/edges/test_request_answers_at_the_edges.ahk
 #Include unit/core/ui/tooltip/test_tooltip_position_steps.ahk
 #Include unit/core/ui/webview/page_hosting/test_page_host_steps.ahk
+#Include unit/core/ui/webview/page_hosting/test_host_early_and_late.ahk
+#Include unit/core/ui/webview/page_hosting/test_page_host_untouched.ahk
+#Include unit/core/ui/webview/page_hosting/test_warmup_holdings.ahk
+#Include unit/core/ui/webview/page_hosting/test_late_close_and_odd_values.ahk
+#Include unit/core/ui/webview/page_hosting/test_reopen_while_closing.ahk
+#Include unit/core/ui/windows/steps/test_folder_picker_reentry.ahk
 #Include unit/core/ui/windows/steps/test_native_dialogs_steps.ahk
 #Include unit/core/ui/windows/steps/test_small_windows_steps.ahk
 #Include unit/core/ui/windows/steps/test_spotlight_steps.ahk
+#Include unit/core/ui/windows/steps/test_window_factory_edges.ahk
 #Include unit/core/ui/windows/terminal_output/test_terminal_custody_steps.ahk
 #Include unit/core/ui/windows/terminal_output/test_terminal_sender_steps.ahk
+#Include unit/core/ui/windows/steps/test_adapter_edges_steps.ahk
+#Include unit/core/ui/windows/terminal_output/test_preview_identity.ahk
+#Include unit/core/ui/windows/terminal_output/test_sender_doubles_steps.ahk
+#Include unit/core/ui/windows/terminal_output/test_terminal_doubles_steps.ahk
+#Include unit/core/ui/windows/terminal_output/test_terminal_native_steps.ahk
+#Include unit/core/ui/windows/terminal_output/test_terminal_text_failures.ahk
+#Include unit/core/ui/windows/terminal_output/test_terminal_measures.ahk
+#Include unit/core/ui/windows/steps/test_adapter_ports.ahk
+#Include unit/core/ui/windows/steps/test_layered_window_receipts.ahk
+#Include unit/core/ui/windows/steps/test_new_frame_pixels.ahk
 #Include unit/core/text/toml/steps/test_config_guards.ahk
 #Include unit/core/lifecycle/engine/reload/test_handoff_owners.ahk
 
@@ -2614,6 +2689,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include support/module_test_files.ahk
 #Include support/module_tests.ahk
 
+#Include unit/platform/system/test_raw_input_signatures.ahk
+#Include unit/platform/focus/test_window_manager_calls.ahk
+#Include unit/platform/system/test_system_control_calls.ahk
+#Include unit/platform/system/test_system_control_file_calls.ahk
+#Include unit/platform/focus/test_secure_field_detector_verdicts.ahk
+#Include unit/platform/focus/test_secure_field_detector_workers.ahk
+#Include unit/platform/system/test_platform_refusal_words.ahk
+#Include unit/platform/system/test_accessibility_signatures.ahk
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
 ; or a blocking dialog in a headless CI context). The current corpus normally

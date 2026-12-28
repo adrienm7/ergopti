@@ -3529,6 +3529,7 @@
 	"menu.hotstrings.personal_header": "Meine hotstrings",
 	"menu.hotstrings.preview_bubbles": "Vorschau-Blasen",
 	"menu.hotstrings.repeat_key_toggle": "★-Taste wiederholt letzten Tastendruck",
+	"menu.hotstrings.magic_key_space_enabled": "Leerzeichen nach einer Ersetzung mit ★ einfügen",
 	"menu.hotstrings.backspace_restore_enabled": "Rücktaste macht die letzte Ersetzung rückgängig",
 	"menu.hotstrings.backspace_restore_window": "Zeitfenster für das Rückgängigmachen per Rücktaste",
 	"menu.hotstrings.backspace_restore_window_custom": "Anderer Wert…",

@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include references.ahk
 
 class FakeWindows {
 	; What is refused, what raises (call name and rank), and the answers that differ from the usual ones.
@@ -58,6 +59,8 @@ class FakeWindows {
 			return this.Fault("freed what was not lent")
 		this.Memory.Delete(Pointer)
 	}
+	; Windows gives no memory below: a smaller number is one of these stand-ins'.
+	static LowestAddress := 0x10000
 	; One argument: the first letter of its type, then what it is worth reading of its value.
 	static Show(Type, Value) {
 		static Letters := Map("Ptr", "p", "UInt", "u", "Int", "i", "Int64", "l", "UPtr", "q", "Str", "s", "WStr", "w", "AStr", "a",
@@ -73,7 +76,7 @@ class FakeWindows {
 			return Letter . this.Handles[Value]
 		if this.Memory.Has(Value)
 			return Letter . this.Memory[Value].name
-		if Letter == "p" && Value > 0x100000
+		if Letter == "p" && Value >= this.LowestAddress
 			return "p*"
 		return Letter . (Value > 255 ? Format("0x{:X}", Value) : Value)
 	}
@@ -98,7 +101,7 @@ class FakeWindows {
 	}
 }
 
-DllCall(Target, Parts*) => FakeWindows.Call(Target, Parts)
+DllCall(Target, Parts*) => (DllCallRefuseUnsetReferences(Parts), FakeWindows.Call(Target, Parts))
 
 ; The answer of each call, by its name.
 class FakeWindowsCalls {

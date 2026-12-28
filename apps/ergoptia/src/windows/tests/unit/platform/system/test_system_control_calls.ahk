@@ -1,0 +1,193 @@
+﻿; tests/unit/platform/system/test_system_control_calls.ahk
+
+; ==============================================================================
+; MODULE: SystemControl Program, Process And Window Calls
+; DESCRIPTION:
+; What platform/system/control.ahk asks Windows and answers for programs,
+; messages, process capabilities, registry probes, the microphone and windows,
+; refusals included: the exact values are what the system actions rely on. The
+; calls are recorded in a child process
+; (fixtures/platform_child_system_control_calls.ahk).
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\support\platform_child.ahk
+
+_SCC_Programs() {
+	PlatformChildExpect("system_control_calls.ahk", "programs", "Run(prog.exe   &)", "-> <1234>",
+		"Run(prog.exe C:\work Hide &)", "-> <1234>",
+		"ValueError in SystemControl.Prototype.Launch Shell launch arguments cannot contain an embedded NUL.",
+		"ValueError in SystemControl.Prototype.Launch Shell launch arguments cannot contain an embedded NUL.",
+		"ValueError in SystemControl.Prototype.Launch Shell launch arguments cannot contain an embedded NUL.",
+		"ValueError in SystemControl.Prototype.Launch Shell launch arguments cannot contain an embedded NUL.",
+		"ShellRunner_Spawn(C:\worker.exe 2 object)", "-> <1>", "ShellRunner_Spawn(C:\worker.exe 0 object)", "-> <0>",
+		"PostMessageW(Ptr 65535 UInt 16 UPtr 2 Ptr 3 Int)", "-> <1>",
+		"PostMessageW(Ptr 600 UInt 16 UPtr 0 Ptr 0 Int)", "-> <1>",
+		"PostMessageW(Ptr 600 UInt 274 UPtr 61472 Ptr 0 Int)", "-> <1>",
+		"PostMessageW(Ptr 65535 UInt 16 UPtr 2 Ptr 3 Int)", "-> <0>",
+		"PostMessageW(Ptr 600 UInt 16 UPtr 0 Ptr 0 Int)", "-> <0>",
+		"PostMessageW(Ptr 600 UInt 274 UPtr 61472 Ptr 0 Int)", "-> <0>",
+		"SendMessageTimeoutW(Ptr 65535 UInt 26 UPtr 0 Str ImmersiveColorSet UInt 2 UInt 1000 UPtr* & Ptr)", "-> <1>",
+		"SendMessageTimeoutW(Ptr 65535 UInt 26 UPtr 0 Str ImmersiveColorSet UInt 2 UInt 1000 UPtr* & Ptr)", "-> <0>",
+		"RegRead(HKCU\Key Name )", "-> <7>", "RegWrite(5 REG_DWORD HKCU\Key Name)", "ProcessClose(31)", "-> <1>",
+		"ProcessClose(31)", "-> <0>", "DriveGetList(REMOVABLE)", "-> <EF>", "CB_Write(<>)", "-> <1>", "CB_Write(<>)",
+		"-> <0>", "SetTimer(-1)", "SetTimer(-250)", "NotifierSend(done 0)",
+		"Ui_MsgBox(Delete? Title OKCancel Icon! Default2)", "-> <Cancel>", "GetPwrCapabilities(Ptr buffer76 Char)",
+		"-> ModernStandby=0 Standby=0", "GetPwrCapabilities(Ptr buffer76 Char)", "-> ModernStandby=0 Standby=0",
+		"GetPwrCapabilities(Ptr buffer76 Char)", "-> ModernStandby=0 Standby=1",
+		"GetPwrCapabilities(Ptr buffer76 Char)", "-> ModernStandby=0 Standby=1",
+		"GetPwrCapabilities(Ptr buffer76 Char)", "-> ModernStandby=0 Standby=1",
+		"GetPwrCapabilities(Ptr buffer76 Char)", "-> ModernStandby=1 Standby=0",
+		"GetPwrCapabilities(Ptr buffer76 Char)",
+		"OSError 5 in SystemControl.Prototype.SleepCapabilities GetPwrCapabilities",
+		"SetSuspendState(Char 0 Char 0 Char 0 Char)", "-> <1>", "SetSuspendState(Char 0 Char 0 Char 0 Char)",
+		"-> <0>")
+}
+Test("system control: programs and messages pass their arguments and report refusals (system-control-calls)",
+	_SCC_Programs)
+
+_SCC_Microphone() {
+	PlatformChildExpect("system_control_calls.ahk", "microphone",
+		"ComObject({BCDE0395-E52F-467C-8E3D-C4579291692E} {A95664D2-9614-4F35-A746-DE8DB63617E6})",
+		"ComCall 4(Int 1 Int 0 Ptr* &)",
+		"CLSIDFromString(Str {5CDF2C82-841E-4546-9722-0CF74078229A} Ptr buffer16 HRESULT)",
+		"ComCall 3(Ptr buffer16 UInt 23 Ptr 0 Ptr* &)", "ComCall 15(Int* &)", "-> <1>",
+		"ComObject({BCDE0395-E52F-467C-8E3D-C4579291692E} {A95664D2-9614-4F35-A746-DE8DB63617E6})",
+		"ComCall 4(Int 1 Int 0 Ptr* &)",
+		"CLSIDFromString(Str {5CDF2C82-841E-4546-9722-0CF74078229A} Ptr buffer16 HRESULT)",
+		"ComCall 3(Ptr buffer16 UInt 23 Ptr 0 Ptr* &)", "ComCall 15(Int* &)", "-> <0>",
+		"ComObject(Shell.Application)", "-> <enumerator>", "ComCall 14(Int 1 Ptr 0)",
+		"ComObject({BCDE0395-E52F-467C-8E3D-C4579291692E} {A95664D2-9614-4F35-A746-DE8DB63617E6})",
+		"ComCall 4(Int 1 Int 0 Ptr* &)",
+		"CLSIDFromString(Str {5CDF2C82-841E-4546-9722-0CF74078229A} Ptr buffer16 HRESULT)",
+		"ComCall 3(Ptr buffer16 UInt 23 Ptr 0 Ptr* &)", "ComCall 14(Int 0 Ptr 0)",
+		"ComObject({BCDE0395-E52F-467C-8E3D-C4579291692E} {A95664D2-9614-4F35-A746-DE8DB63617E6})",
+		"ComCall 4(Int 1 Int 0 Ptr* &)",
+		"CLSIDFromString(Str {5CDF2C82-841E-4546-9722-0CF74078229A} Ptr buffer16 HRESULT)",
+		"ComCall 3(Ptr buffer16 UInt 23 Ptr 0 Ptr* &)", "ComCall 14(Int 1 Ptr 0)",
+		"ComObject({BCDE0395-E52F-467C-8E3D-C4579291692E} {A95664D2-9614-4F35-A746-DE8DB63617E6})",
+		"ComCall 4(Int 1 Int 0 Ptr* &)",
+		"CLSIDFromString(Str {5CDF2C82-841E-4546-9722-0CF74078229A} Ptr buffer16 HRESULT)",
+		"ComCall 3(Ptr buffer16 UInt 23 Ptr 0 Ptr* &)", "ComCall 15(Int* &)", "Error in NoDevice No capture device.",
+		"ComObject({BCDE0395-E52F-467C-8E3D-C4579291692E} {A95664D2-9614-4F35-A746-DE8DB63617E6})",
+		"ComCall 4(Int 1 Int 0 Ptr* &)",
+		"CLSIDFromString(Str {5CDF2C82-841E-4546-9722-0CF74078229A} Ptr buffer16 HRESULT)",
+		"ComCall 3(Ptr buffer16 UInt 23 Ptr 0 Ptr* &)", "ComCall 14(Int 1 Ptr 0)")
+}
+Test("system control: a mute toggle forgets the endpoint it wrote or failed to read (system-control-calls)",
+	_SCC_Microphone)
+
+_SCC_Processes() {
+	PlatformChildExpect("system_control_calls.ahk", "processes",
+		"TypeError in SystemControl.Prototype.AcquireProcessTarget A process target requires a positive DWORD PID.",
+		"TypeError in SystemControl.Prototype.AcquireProcessTarget A process target requires a positive DWORD PID.",
+		"TypeError in SystemControl.Prototype.AcquireProcessTarget A process target requires a positive DWORD PID.",
+		"TypeError in SystemControl.Prototype.AcquireProcessTarget A process target requires a positive DWORD PID.",
+		"TypeError in SystemControl.Prototype.AcquireProcessTarget A process target requires a positive DWORD PID.",
+		"OpenProcess(UInt 1052673 Int 0 UInt 1 Ptr)", "-> Handle=900 Pid=1",
+		"OpenProcess(UInt 1052673 Int 0 UInt 4294967295 Ptr)", "-> Handle=900 Pid=4294967295",
+		"OpenProcess(UInt 1052673 Int 0 UInt 31 Ptr)",
+		"OSError 5 in SystemControl.Prototype.AcquireProcessTarget OpenProcess target", "-> <0>",
+		"ValueError in SystemControl.Prototype.TerminateProcessTarget The process target has already been released.",
+		"-> <0>",
+		"ValueError in SystemControl.Prototype.TerminateProcessTarget The process target has already been released.",
+		"-> <0>",
+		"ValueError in SystemControl.Prototype.TerminateProcessTarget The process target has already been released.",
+		"WaitForSingleObject(Ptr 900 UInt 0 UInt)", "-> <1>", "WaitForSingleObject(Ptr 900 UInt 0 UInt)", "-> <0>",
+		"WaitForSingleObject(Ptr 900 UInt 0 UInt)",
+		"OSError 5 in SystemControl.Prototype.ProcessTargetIsLive WaitForSingleObject target",
+		"TerminateProcess(Ptr 900 UInt 1 Int)", "-> <1>", "TerminateProcess(Ptr 900 UInt 1 Int)", "-> <0>",
+		"read handle, critical on", "read handle, critical on", "write handle, critical on",
+		"CloseHandle(Ptr 900 Int)", "handle 0 critical 0", "CloseHandle(Ptr 901 Int)", "still critical 1",
+		"CloseHandle(Ptr 902 Int)",
+		"OSError 5 in SystemControl.Prototype.ReleaseProcessTarget CloseHandle process target",
+		"GetCurrentProcessId(UInt)", "-> <77>", "GetCurrentProcessId(UInt)", "ProcessIdToSessionId(UInt 77 UInt* &)",
+		"-> <3>", "GetCurrentProcessId(UInt)", "ProcessIdToSessionId(UInt 77 UInt* &)",
+		"OSError 5 in SystemControl.Prototype.SessionId ProcessIdToSessionId",
+		"RegOpenKeyExW(Ptr 2147483649 WStr Software\Fixture UInt 0 UInt 1 PtrP & UInt)", "RegCloseKey(Ptr 640 UInt)",
+		"-> <1>", "RegOpenKeyExW(Ptr 2147483649 WStr Software\Fixture UInt 0 UInt 1 PtrP & UInt)", "-> <0>",
+		"RegOpenKeyExW(Ptr 2147483649 WStr Software\Fixture UInt 0 UInt 1 PtrP & UInt)", "-> <0>",
+		"RegOpenKeyExW(Ptr 2147483649 WStr Software\Fixture UInt 0 UInt 1 PtrP & UInt)",
+		"OSError 5 in SystemControl.Prototype.CurrentUserKeyExists HKEY_CURRENT_USER\Software\Fixture could not be opened.")
+}
+Test("system control: a process capability is checked, released once and names refusals (system-control-calls)",
+	_SCC_Processes)
+
+_SCC_Windows() {
+	PlatformChildExpect("system_control_calls.ahk", "windows", "WinExist(A)", "WinGetPID(600)", "WinGetClass(600)",
+		"-> Class=Fixture Hwnd=600 Pid=4242", "WinExist(A)", "WinGetPID(600)", "WinGetClass(600)", "-> <>",
+		"WinExist(A)", "-> <>", "WinExist(ahk_id 600)", "-> <0>", "WinExist(ahk_id 600)", "WinActivate(ahk_id 600)",
+		"WinWaitActive(ahk_id 600 1)", "-> <1>", "WinExist(ahk_id 600)", "WinActivate(ahk_id 600)",
+		"WinWaitActive(ahk_id 600 1)", "-> <0>",
+		"TypeError in SystemControl.Prototype.WindowSnapshot A window snapshot requires an integer HWND.", "-> <>",
+		"IsWindow(Ptr 600 Int)", "DetectHiddenWindows(1)", "WinGetPID(ahk_id 600)", "WinGetClass(ahk_id 600)",
+		"IsWindow(Ptr 600 Int)", "DetectHiddenWindows(0)", "-> Class=Fixture Hwnd=600 Pid=4242",
+		"IsWindow(Ptr 600 Int)", "-> <>", "IsWindow(Ptr 600 Int)", "DetectHiddenWindows(1)", "WinGetPID(ahk_id 600)",
+		"WinGetClass(ahk_id 600)", "IsWindow(Ptr 600 Int)", "DetectHiddenWindows(0)", "-> <>",
+		"IsWindow(Ptr 600 Int)", "DetectHiddenWindows(1)", "WinGetPID(ahk_id 600)", "DetectHiddenWindows(0)",
+		"-> <>", "GetShellWindow(Ptr)", "GetWindowThreadProcessId(Ptr 500 UInt* & UInt)", "-> <11>",
+		"GetShellWindow(Ptr)", "-> <0>", "GetWindowThreadProcessId(Ptr 700 UInt* & UInt)",
+		"WinGetControlsHwnd(ahk_id 700)", "GetWindowThreadProcessId(Ptr 11 UInt* & UInt)",
+		"GetWindowThreadProcessId(Ptr 12 UInt* & UInt)", "GetWindowThreadProcessId(Ptr 13 UInt* & UInt)", "-> <200>",
+		"GetWindowThreadProcessId(Ptr 700 UInt* & UInt)", "WinGetControlsHwnd(ahk_id 700)",
+		"GetWindowThreadProcessId(Ptr 11 UInt* & UInt)", "GetWindowThreadProcessId(Ptr 12 UInt* & UInt)", "-> <0>",
+		"GetWindowThreadProcessId(Ptr 700 UInt* & UInt)", "WinGetControlsHwnd(ahk_id 700)",
+		"GetWindowThreadProcessId(Ptr 11 UInt* & UInt)", "-> <0>", "WinGetList(ahk_pid 9)", "-> array 2",
+		"ControlGetHwnd(ShellTabWindowClass1 700)", "-> <808>", "ControlGetHwnd(ShellTabWindowClass1 700)", "-> <0>",
+		"ComObjQuery({000214E2-0000-0000-C000-000000000046} {000214E2-0000-0000-C000-000000000046})",
+		"ComCall 3(Ptr* &)", "-> <321>", "GetWindowLongW(Ptr 600 Int -20 UInt)", "-> <1>",
+		"GetWindowLongW(Ptr 600 Int -20 UInt)", "-> <1>", "GetWindowLongW(Ptr 600 Int -20 UInt)", "-> <0>",
+		"GetWindowLongW(Ptr 600 Int -20 UInt)", "-> <0>", "GetWindowLongW(Ptr 600 Int -20 UInt)", "-> <0>",
+		"SetWindowPos(Ptr 600 Ptr -1 Int 0 Int 0 Int 0 Int 0 UInt 16403 Int)", "-> <1>",
+		"SetWindowPos(Ptr 600 Ptr -2 Int 0 Int 0 Int 0 Int 0 UInt 16403 Int)", "-> <1>",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"SetWindowPos(Ptr 600 Ptr 0 Int 96 Int 88 Int 310 Int 210 UInt 16404 Int)",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "-> <1>",
+		"SetWindowPos(Ptr 600 Ptr -1 Int 0 Int 0 Int 0 Int 0 UInt 16403 Int)", "-> <0>",
+		"SetWindowPos(Ptr 600 Ptr -2 Int 0 Int 0 Int 0 Int 0 UInt 16403 Int)", "-> <0>",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"SetWindowPos(Ptr 600 Ptr 0 Int 96 Int 88 Int 310 Int 210 UInt 16404 Int)",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "-> <0>", "CoordMode(Mouse Screen)", "MouseGetPos()",
+		"-> X=15 Y=25", "CoordMode(Mouse Screen)", "MouseMove(31 41 0)")
+}
+Test("system control: a window that vanished answers empty, never an error (system-control-calls)",
+	_SCC_Windows)
+
+_SCC_Placement() {
+	PlatformChildExpect("system_control_calls.ahk", "placement", "IsHungAppWindow(Ptr 600 Int)",
+		"WinGetMinMax(ahk_id 600)", "SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"GetWindowRect(Ptr 600 Ptr buffer16 Int)", "DwmGetWindowAttribute(Ptr 600 UInt 9 Ptr buffer16 UInt 16 Int)",
+		"MonitorFromWindow(Ptr 600 UInt 2 Ptr)", "GetMonitorInfoW(Ptr 33 Ptr buffer40 Int)", "monitor info size 40",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "Area 10 40 1900 1020", "Frame 107 201 786 589",
+		"Border 7 1 7 10", "IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)", "GetWindowRect(Ptr 600 Ptr buffer16 Int)",
+		"DwmGetWindowAttribute(Ptr 600 UInt 9 Ptr buffer16 UInt 16 Int)", "MonitorFromWindow(Ptr 600 UInt 2 Ptr)",
+		"GetMonitorInfoW(Ptr 33 Ptr buffer40 Int)", "monitor info size 40",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "Area 10 40 1900 1020", "Frame 100 200 800 600", "Border 0 0 0 0",
+		"IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)", "WinRestore(ahk_id 600)",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)", "GetWindowRect(Ptr 600 Ptr buffer16 Int)",
+		"DwmGetWindowAttribute(Ptr 600 UInt 9 Ptr buffer16 UInt 16 Int)", "MonitorFromWindow(Ptr 600 UInt 2 Ptr)",
+		"GetMonitorInfoW(Ptr 33 Ptr buffer40 Int)", "monitor info size 40",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "Area 10 40 1900 1020", "Frame 100 200 800 600", "Border 0 0 0 0",
+		"IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)", "WinRestore(ahk_id 600)",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)", "GetWindowRect(Ptr 600 Ptr buffer16 Int)",
+		"DwmGetWindowAttribute(Ptr 600 UInt 9 Ptr buffer16 UInt 16 Int)", "MonitorFromWindow(Ptr 600 UInt 2 Ptr)",
+		"GetMonitorInfoW(Ptr 33 Ptr buffer40 Int)", "monitor info size 40",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "Area 10 40 1900 1020", "Frame 100 200 800 600", "Border 0 0 0 0",
+		"IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)", "-> <>", "IsHungAppWindow(Ptr 600 Int)", "-> <>",
+		"IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)", "SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"GetWindowRect(Ptr 600 Ptr buffer16 Int)", "SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "-> <>",
+		"IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)", "SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"GetWindowRect(Ptr 600 Ptr buffer16 Int)", "DwmGetWindowAttribute(Ptr 600 UInt 9 Ptr buffer16 UInt 16 Int)",
+		"MonitorFromWindow(Ptr 600 UInt 2 Ptr)", "SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "-> <>",
+		"IsHungAppWindow(Ptr 600 Int)", "WinGetMinMax(ahk_id 600)", "SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"GetWindowRect(Ptr 600 Ptr buffer16 Int)", "DwmGetWindowAttribute(Ptr 600 UInt 9 Ptr buffer16 UInt 16 Int)",
+		"MonitorFromWindow(Ptr 600 UInt 2 Ptr)", "GetMonitorInfoW(Ptr 33 Ptr buffer40 Int)", "monitor info size 40",
+		"SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "-> <>", "SetThreadDpiAwarenessContext(Ptr -3 Ptr)", "-> <9>",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)", "SetThreadDpiAwarenessContext(Ptr 5 Ptr)", "-> <9>",
+		"SetThreadDpiAwarenessContext(Ptr -3 Ptr)", "SetThreadDpiAwarenessContext(Ptr 5 Ptr)",
+		"IndexError in Array.Prototype.__Item.Get Invalid index.", "SetThreadDpiAwarenessContext(Ptr -3 Ptr)",
+		"-> <9>")
+}
+Test("system control: a window is measured in physical pixels, or not at all (system-control-calls)",
+	_SCC_Placement)

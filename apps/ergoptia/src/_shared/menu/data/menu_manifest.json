@@ -3672,6 +3672,14 @@
 		},
 		{
 			"type": "check",
+			"id": "magic_key_space",
+			"i18n": "menu.hotstrings.magic_key_space_enabled",
+			"checked_when": [
+				"hotstrings_magic_key_space_enabled"
+			]
+		},
+		{
+			"type": "check",
 			"id": "backspace_restore",
 			"i18n": "menu.hotstrings.backspace_restore_enabled",
 			"checked_when": [

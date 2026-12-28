@@ -246,8 +246,6 @@ _GRDrawBitmapRun(Handle, DrawFn, Native := _GRBitmapNative) {
 	if !_GRBitmapDrainDebt(Native)
 		return false
 	Receipt := _GRBitmapNewReceipt()
-	Succeeded := false
-	Released := false
 	try {
 		Rect := Buffer(16, 0)
 		if !Native.GetClientRect(Handle, Rect)
@@ -264,13 +262,13 @@ _GRDrawBitmapRun(Handle, DrawFn, Native := _GRBitmapNative) {
 		if !Receipt["memory_dc"]
 			return false
 
+		; The fields left at 0 say an uncompressed bitmap (BI_RGB).
 		BitmapInfo := Buffer(40, 0)
 		NumPut("UInt", 40, BitmapInfo, 0)
 		NumPut("Int", W, BitmapInfo, 4)
 		NumPut("Int", -H, BitmapInfo, 8)
 		NumPut("UShort", 1, BitmapInfo, 12)
 		NumPut("UShort", 32, BitmapInfo, 14)
-		NumPut("UInt", 0, BitmapInfo, 16)
 		Pixels := 0
 		Receipt["bitmap"] := Native.CreateBitmap(Receipt["screen_dc"],
 			BitmapInfo, &Pixels)
@@ -295,9 +293,8 @@ _GRDrawBitmapRun(Handle, DrawFn, Native := _GRBitmapNative) {
 		NumPut("Int", W, Size, 0)
 		NumPut("Int", H, Size, 4)
 		Source := Buffer(8, 0)
+		; The first two bytes stay 0: AC_SRC_OVER, and no flag.
 		Blend := Buffer(4, 0)
-		NumPut("UChar", 0, Blend, 0)
-		NumPut("UChar", 0, Blend, 1)
 		NumPut("UChar", 255, Blend, 2)
 		NumPut("UChar", 1, Blend, 3)
 		Succeeded := Native.UpdateLayeredWindow(Handle, Dest, Size,

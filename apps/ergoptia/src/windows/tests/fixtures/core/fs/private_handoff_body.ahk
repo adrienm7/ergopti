@@ -109,6 +109,7 @@ for Rank in [1, 2] {
 	PrivateHandoffWith("twice the user" . Rank, "", "rule0 who" . Rank, 7)
 	PrivateHandoffWith("twice the system" . Rank, "", "rule1 who" . Rank, 18)
 }
+FileAppend("memory at the lowest address: " . FakeWindows.Show("Ptr", 0x10000) . "`n", A_Args[1], "UTF-8-RAW")
 FileAppend("unprotected is enough when not asked: " . HandoffUnprotected() . "`n", A_Args[1], "UTF-8-RAW")
 HandoffUnprotected() {
 	FakeWindows.Reset(, , Map("control1", 0x8005))

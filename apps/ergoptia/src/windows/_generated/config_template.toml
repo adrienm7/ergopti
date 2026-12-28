@@ -67,6 +67,7 @@ enabled = false
 [hotstrings]
 trigger_char = "★"
 repeat_key_enabled = false
+magic_key_space_enabled = false
 backspace_restore_enabled = true
 backspace_restore_window_ms = 500
 idle_reset_seconds = 3

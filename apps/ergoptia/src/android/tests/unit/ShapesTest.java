@@ -88,7 +88,7 @@ public class ShapesTest extends Bench {
 		eq("k!");
 	}
 
-	/** The bar starts and ends with the keys, and its last button stands over the last column. */
+	/** The bar starts and ends with the keys, and the button that hides the keyboard ends it, with words or not. */
 	private void barEnds(String name) throws Exception {
 		Board b = (Board) g("board");
 		RectF first = new RectF(),
@@ -108,13 +108,17 @@ public class ShapesTest extends Bench {
 		Assert.assertEquals(gap, first.left, 1);
 		Assert.assertEquals(gap, v.getWidth() - last.right, 1);
 		Assert.assertEquals(first.left, ((RectF) g("nameBox")).left, 1);
-		Assert.assertEquals(last.centerX(), ((RectF) g("gearBox")).centerX(), 1);
+		// The button that hides the keyboard is always the last one, and ends where the keys end.
+		float end = ((RectF) g("hideBox")).right;
+		Assert.assertEquals(last.right, end, 1);
+		Assert.assertTrue(((RectF) g("gearBox")).right <= ((RectF) g("hideBox")).left);
 		ready();
 		after("je suis tr");
 		lay();
 		shot(fr, name + "_words");
-		Assert.assertEquals(last.centerX(), ((RectF) g("emojiBox")).centerX(), 1);
-		Assert.assertEquals(first.centerX(), ((RectF) g("moreBox")).centerX(), 1);
+		Assert.assertEquals("it does not move under the words", end, ((RectF) g("hideBox")).right, 0);
+		Assert.assertTrue(((RectF) g("emojiBox")).right <= ((RectF) g("hideBox")).left);
+		Assert.assertEquals(first.left, ((RectF) g("moreBox")).left, 1);
 	}
 
 	@Test

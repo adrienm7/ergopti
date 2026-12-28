@@ -14,6 +14,17 @@ function Test-ErgoptiManagedInt32 {
         $Value -ge [int]::MinValue -and $Value -le [int]::MaxValue)
 }
 
+# One line for each step: a fixed word and the time, never an address or a text of the
+# user. A worker its parent ended says nothing more: this file alone tells where it stood.
+function Write-ErgoptiStep {
+    param([string]$Step)
+    if ($InputValue.progress_path -isnot [string]) { return }
+    try {
+        [IO.File]::AppendAllText($InputValue.progress_path, $Step + ' ' +
+            [DateTime]::UtcNow.ToString('HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture) + "`n")
+    } catch { }
+}
+
 function Get-RemainingBudget { return $AttemptEngine.GetRemainingBudget() }
 
 try {
@@ -42,10 +53,12 @@ try {
         }
     }
     $Directory = [IO.Path]::GetDirectoryName($InputPath)
+    Write-ErgoptiStep 'started'
     . $InputValue.route_path
     . (Join-Path $PSScriptRoot 'ergopti_winhttp_transport.ps1')
     $AttemptEngine = New-ErgoptiWinHttpAttemptEngine $InputValue $Answer
     $null = Get-RemainingBudget
+    Write-ErgoptiStep 'loaded'
     $Policy = Get-ErgoptiNetworkPolicy $InputValue.policy_path
     $Destination = Get-ErgoptiDestination $InputValue.url
     function Resolve-ErgoptiManagedFreshSelection {
@@ -96,6 +109,7 @@ try {
     while ($true) {
         $Answer.receipt = @{ backend = 'winhttp'; stage = 'proxy_resolve'; failure_provenance = 'unknown' }
         $Selection = Resolve-ErgoptiManagedFreshSelection $Destination
+        Write-ErgoptiStep 'route_found'
         $Metrics = $null
         if ($null -eq $Capability) {
             # The system HTTP stack and the installed security providers are
@@ -117,6 +131,7 @@ try {
             $AckPath = Join-Path $Directory 'admission.json'
             [IO.File]::WriteAllText($AckStaged, ($Ack | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))
             [IO.File]::Move($AckStaged, $AckPath)
+            Write-ErgoptiStep 'waits_for_request'
             $TransportPath = Join-Path $Directory 'transport.json'
             while (-not [IO.File]::Exists($TransportPath)) {
                 $null = Get-RemainingBudget
@@ -136,6 +151,7 @@ try {
             $InputValue.body = $TransportInput.body
             $InputValue.headers = $TransportInput.headers
             $TransportAdmitted = $true
+            Write-ErgoptiStep 'request_read'
             # Consent and filesystem publication can outlast a settings change.
             # Route the exact complete URL again before the first transport.
             if ($InputValue.fixed_proxy -isnot [string]) { continue }

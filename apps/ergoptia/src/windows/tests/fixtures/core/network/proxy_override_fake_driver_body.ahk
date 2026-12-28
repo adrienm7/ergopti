@@ -12,6 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn All, Off
+#Include ..\stand_ins\references.ahk
 
 class PoStore {
 	static Trace := "", Logs := "", Declared := "", Exact := "", Snapshot := 0, Value := "", Answer := 0
@@ -40,6 +41,7 @@ PoCopy(To, From, Size) {
 }
 ; Stands for the built-in function in the whole script, the adapters included.
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	switch RegExReplace(Target, "^.*\\") {
 		case "GetCurrentProcessId": return ProcessExist()
 		case "CryptProtectData", "CryptUnprotectData": return PoStore.Seal(Parts[2], Parts[14])

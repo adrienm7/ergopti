@@ -17,7 +17,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { WINDOWS } = require('../../browser/app-windows-fixtures.cjs');
-const { AUDITED_ROUTES } = require('../../browser/site-accessibility.playwright.cjs');
+const { AUDITED_ROUTES, pageIn } = require('../../browser/site-accessibility.playwright.cjs');
 const { APP_SERVE_ROOT, serveStatic } = require('../app-window-host.cjs');
 const { sizeOf, statesOf, withFilledWindow } = require('../app-window-visit.cjs');
 const {
@@ -355,6 +355,19 @@ async function walkApp({ browser, languages, only, workers }, look) {
 }
 
 /**
+ * The addresses walked in one language. Pages are walked in one language only, so
+ * that walk opens every address of a route, the English page's and the French one's;
+ * the others look at the frames alone, which one address of each route shows.
+ * @param {string} site - The built site.
+ * @param {string} language - A key of LANGUAGES.
+ * @returns {string[]}
+ */
+const addressesIn = (site, language) =>
+	language === PAGE_LANGUAGE
+		? [...new Set(AUDITED_ROUTES.flatMap((route) => [route, pageIn(site, language, route)]))]
+		: [...AUDITED_ROUTES];
+
+/**
  * Walks the built site's pages.
  * @param {{browser: object, languages: string[], only: string[]|null, workers: number,
  *   site: string, basePath: string}} plan
@@ -362,10 +375,11 @@ async function walkApp({ browser, languages, only, workers }, look) {
  * @returns {Promise<Array<{job: string, ms: number}>>} How long each job took.
  */
 async function walkSite({ browser, languages, only, workers, site, basePath }, look) {
-	const routes = AUDITED_ROUTES.filter((route) => !only || only.includes(route));
+	const routesIn = (language) =>
+		addressesIn(site, language).filter((route) => !only || only.includes(route));
 	const opened = new Map();
 	const jobs = languages.flatMap((language) =>
-		routes.flatMap((route) =>
+		routesIn(language).flatMap((route) =>
 			Array.from({ length: sharesOf(route) }, (_, part) => ({
 				route,
 				language,
@@ -386,4 +400,4 @@ async function walkSite({ browser, languages, only, workers, site, basePath }, l
 	);
 }
 
-module.exports = { together, walkApp, walkSite };
+module.exports = { addressesIn, together, walkApp, walkSite };

@@ -25,8 +25,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       are repaired on `ci-green-3`; a job that ran and failed is never run again.
 - [ ] **Languages of the phone keyboard downloaded when chosen** (`keyboard-word-downloads`, after this batch), then the
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
-- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `android-real-systems`
-      (Android 8, 14, 15 and 16 in CI, App Bundle), `packages-wave-2`, `site-phone-2`, `ci-green-3`.
+- [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
+      `site-phone-2`, `ci-green-3`.
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand):
+      the pictures of the store page, light and dark, in French and English (2 to 8 of the phone, an icon of 512 × 512, a
+      banner of 1024 × 500), and a public privacy policy. An emulated phone sometimes freezes while the App Bundle is
+      installed (15 and 16); the cause is not known.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
@@ -53,13 +57,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         `git checkout dc04c85e66 -- tools/mutation ':!tools/mutation/modules'`.
   - [ ] **3. Judge again the equivalents that cover several mutants**: 2,070 Lua entries on `dev` cover 8,010 places
         where a real survivor can hide (`ai-macos-models`, `platform-lua`, `ai-macos-api`, `hotstrings-macos`,
-        `diagnostics`, `hotstrings-linux`); 109 in `core-windows`, 111 in `hotstrings-windows`.
+        `diagnostics`, `hotstrings-linux`); 109 in `core-windows`.
   - [ ] **4. Judge again the Windows lots called finished** with `--rejudge-unnamed`: the old tool could count a kill
         that never happened. `keyboard-windows`, `tap-hold-windows` (11 files), `shortcuts-windows`, `gestures-windows`
         (measure stopped at 1,923 of 6,812).
-  - [ ] **5. Finish the lots under way**:
+  - [ ] **5. Finish the lots under way** (`hotstrings-windows` is finished: 99.93 %, its 30 survivors justified on
+        [its page](docs/plans/mutation-lots/hotstrings-windows.md); one Windows check left there):
     - [ ] Windows: `core-windows`, `core-windows-b` (tests written, about 23,600 mutants never judged officially),
-          `hotstrings-windows` (541 open, and 45 files on `hotstrings-windows-b-end`), `menu-windows`,
+          `menu-windows`,
           `metrics-windows` (about 9,000 never judged), `actions-workflows-windows` (22 files), `ai-windows-engine`,
           `ai-windows-ui` (not started), `settings-windows`, `diagnostics-windows`, `layouts-windows`, `updater-windows`.
     - [ ] macOS: `keyboard-macos-engine` (half of `init.lua`), `shortcuts-macos` (15 files to confirm), `metrics-macos`
@@ -722,6 +727,13 @@ Each names the default kept meanwhile; an answer moves into the item or into
       2026-12-27). To confirm by the maintainer: macOS now rounds the global delay to the nearest whole millisecond (301 ms),
       like a key's own delay and like Linux and Windows, and leaves the file as written; it used to refuse it and run the
       default delay. The other option is to refuse such a delay on the three systems.
+- [ ] **Terminal output on Windows: connect it or remove it** (found on 2026-12-27 by the mutation lot
+      `core-windows-b`). Nothing in the Windows driver calls `terminal_output_custody.ahk`, `terminal_output_preview.ahk`
+      or `terminal_output_sendinput.ahk` (`core/ui/adapters/`): `Ergoptia.ahk` includes them, and only their tests build
+      `TerminalOutputConsumer` and `TerminalOutputPacketConsumer`. This bears on « One SendInput call stays in the
+      Windows app » (2026-12-24): that call, `_LLM_TerminalOutputPacketNative`, was kept because it types an accepted
+      prediction in a terminal, which it does not do today. Removed, the compiled script would name SendInput nowhere.
+      Kept meanwhile, with their tests.
 
 ## Maintainer's own tasks
 
@@ -731,9 +743,9 @@ Each names the default kept meanwhile; an answer moves into the item or into
       (decided on 2026-12-23, in place of `keyviz` alone), with the steps of
       [Publish a package](docs/howto/publish-a-package.md#the-first-version-of-a-package). They are prepared; their
       `private` flags go in one last commit, just before the maintainer publishes each first version.
-- [ ] **Phone keyboard on Google Play:** decide whether to publish there. A new application must come as an App Bundle
-      ([Android](https://developer.android.com/guide/app-bundle)), which our build does not make yet; the access to the
-      photos may be refused; the Data safety form has to name the words sent by the search of GIFs.
+- [ ] **Phone keyboard on Google Play:** decide whether to publish there. The App Bundle is built and proven; the steps, the
+      forms and two choices are in [Publish on Google Play](docs/howto/publish-on-google-play.md): a version without the
+      access to the photos, which Google may refuse, and our signing key given to Google before the first release.
 - [ ] **Terms of GIPHY:** read them before publication, since their page refused to open from the cloud. Is « Powered By
       GIPHY » in letters enough, or is the official mark needed? May each user bring a key?
 - [ ] **Phone keyboard on Android 15 or 16:** try it with the gestures and with the three buttons, upright and on its side:

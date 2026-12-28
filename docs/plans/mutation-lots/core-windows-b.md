@@ -1,11 +1,85 @@
 # Mutation lot core-windows-b: handover
 
-Branch `mutation/core-windows-b`. Scope: `{ergoptia.windows}/core/` in the folders
+Branch `mutation/core-windows-b-end`. Scope: `{ergoptia.windows}/core/` in the folders
 `crypto`, `events`, `i18n`, `timing`, `logger`, `network` and `ui`. The other core
 folders belong to `mutation/core-windows`. Lane `windows`, configuration
 `tools/mutation/modules/core-windows.mutation.json`, shared with that branch.
 
-## State
+## Work of 27 December
+
+Branch `mutation/core-windows-b-end`, from `dev` at 0e16aa80. Stopped because the quota ran out,
+before the official run. **There is no official score.**
+
+- **Tests.** The 44 files of `network` and `ui` have their tests, and the 17 open mutants of
+  `logger` a test each, or two entries. In the private runs of the writers, limited to the near
+  tests, no mutant was left alive but the listed equivalents; 28 of `ui/ui/tooltip` were left to
+  the official run.
+- **Equivalents.** Those of `network`, `ui` and `logger` were read a second time by someone who had
+  not proposed them, who tried to tell each mutant apart; those of `crypto`, `events`, `i18n` and
+  `timing` were not. `core-windows.mutation.json` holds 732 entries for these seven folders; each
+  names one mutant.
+- **Bugs repaired.** `logger.ahk`: an undo emptied the log when the position of the file could not
+  be read, and the refusal of a path in use was not recorded. `webview/utils.ahk`: a window closed
+  while its page was being created, then asked for again, did not open. The terminal output, which
+  nothing calls (see `TODO.md`), let a value thrown that is no error escape.
+- **Seen, not repaired.** Three tests of the TOML engine are red, here and on 0e16aa80:
+  `test_config_file_steps`, `test_toml_canonical_steps`, `test_toml_editing_steps`.
+
+### To resume
+
+1.  Take the tool as repaired at 56288bac93 or later (`tools/mutation/*.cjs`, not `modules/`): before
+    it one red run was enough for a kill, tests could be left out, and survivors could be false.
+2.  One run for the seven folders measures the coverage once (about half an hour), then judges about
+    23,600 mutants. It resumes from `.mutation-cache/`:
+
+        node tools/mutation/run.cjs tools/mutation/modules/core-windows.mutation.json \
+          --file='apps/ergoptia/src/windows/core/{crypto,events,i18n,timing,logger,network,ui}/**/*.ahk' \
+          --check-equivalents --workers=4 --report=core-windows-b.json
+
+3.  Judge what is alive. Expect the mutants of the 32 entries below: each entry named several
+    mutants, which can hide a survivor, so they left the list. For each place, write a test, or an
+    entry with its `occurrence`.
+4.  Remove this page, its TSV (written before these tests) and its line in the README.
+
+Four test folders are full (40 entries): `core/network/adapters`, `core/ui/tooltip`,
+`core/ui/webview`, `core/ui/windows`. New files go in their subfolders.
+
+| File under `core/`                     | Source line                                                                  | Change                                               | Mutants |
+| -------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- | ------- |
+| `crypto/crypto.ahk`                    | `Discarded := 0, ObjectLength := 0, DigestLength := 0`                       | `0` → `1`                                            | 3       |
+| `crypto/crypto.ahk`                    | `DllCall("RtlMoveMemory", "Ptr", ivWork.Ptr, "Ptr", ivBuf.Ptr, "UPtr...`     | `DllCall("RtlMoveMemory", "Ptr", ivWor...` → removed | 2       |
+| `crypto/crypto.ahk`                    | `if (required <= 0)`                                                         | `0` → `1`                                            | 2       |
+| `crypto/crypto.ahk`                    | `objLen := 0, discarded := 0`                                                | `0` → `1`                                            | 2       |
+| `crypto/crypto.ahk`                    | `required := 0`                                                              | `0` → `1`                                            | 2       |
+| `events/boot_clock.ahk`                | `Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)`      | `0` → `1`                                            | 3       |
+| `events/timer_scheduler.ahk`           | `Failure := 0, CleanupFailure := 0`                                          | `0` → `1`                                            | 2       |
+| `events/timer_scheduler.ahk`           | `Failure := 0, RollbackFailure := 0`                                         | `0` → `1`                                            | 2       |
+| `events/timer_scheduler.ahk`           | `Handle := Map("Fn", 0, "Interval", 0, "Fired", false,`                      | `0` → `1`                                            | 4       |
+| `events/timer_scheduler.ahk`           | `PreviousCritical := Critical("On")`                                         | `"On"` → `""`                                        | 5       |
+| `events/timer_scheduler.ahk`           | `if BoundHandle.Get("Priority", 0) == 0`                                     | `0` → `1`                                            | 2       |
+| `events/timer_scheduler.ahk`           | `if IsObject(Failure)`                                                       | `IsObject(Failure)` → `(true)`                       | 3       |
+| `i18n/engine/i18n.ahk`                 | `I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {`          | `0` → `1`                                            | 3       |
+| `i18n/engine/locale.ahk`               | `if !_I18nCacheLoaded`                                                       | `!_I18nCacheLoaded` → `(true)`                       | 4       |
+| `i18n/engine/locale.ahk`               | `if (StrLen(RawJson) && Ord(SubStr(RawJson, 1, 1)) = 0xFEFF)`                | `1` → `2`                                            | 2       |
+| `i18n/engine/locale.ahk`               | `return FileGetTime(TsvPath, "M") > FileGetTime(JsonPath, "M")`              | `"M"` → `""`                                         | 2       |
+| `i18n/engine/locale.ahk`               | `\|\| !IsSet(_I18nCacheEnLoaded) \|\| !IsSet(_I18nCacheFr)`                  | `\|\|` → `&&`                                        | 2       |
+| `i18n/engine/locale.ahk`               | `\|\| !IsSet(_I18nFallbacksWarmed) \|\| !IsSet(_I18nCacheEn)`                | `\|\|` → `&&`                                        | 2       |
+| `logger/engine/logger.ahk`             | `FirstStamp: "", LastStamp: "", LastBody: ""}`                               | `""` → `"mutated"`                                   | 3       |
+| `logger/engine/logger.ahk`             | `FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, Ma...`     | `0` → `1`                                            | 5       |
+| `logger/engine/logger.ahk`             | `Key := Level . Chr(31) . Tag . Chr(31) . Text`                              | `31` → `32`                                          | 2       |
+| `logger/engine/logger.ahk`             | `PreviousCritical := Critical("On")`                                         | `"On"` → `""`                                        | 16      |
+| `logger/engine/logger.ahk`             | `PreviousCritical := Critical("On")`                                         | `PreviousCritical := Critical("On")` → removed       | 16      |
+| `logger/engine/logger.ahk`             | `_LoggerRepeatForget()`                                                      | `_LoggerRepeatForget()` → removed                    | 2       |
+| `logger/engine/logger.ahk`             | `if _LOGGER_TEST_SINK != 0 {`                                                | `0` → `1`                                            | 4       |
+| `logger/engine/logger.ahk`             | `if _LOGGER_TEST_SINK != 0 {`                                                | `_LOGGER_TEST_SINK != 0` → `(true)`                  | 4       |
+| `logger/engine/logger.ahk`             | `0, 0, 0, 0, 0, MaxBytes)`                                                   | `0` → `1`                                            | 5       |
+| `network/adapters/failure_host.ahk`    | `Cause := Report.Get("cause", ""), Key := Report.Get("message_key", ...`     | `""` → `"mutated"`                                   | 3       |
+| `network/adapters/failure_host.ahk`    | `if !(Action is Map) \|\| !(Action.Get("id", 0) is String) \|\| !(Action...` | `0` → `1`                                            | 2       |
+| `network/adapters/failure_host.ahk`    | `if !(Report is Map) \|\| !(Report.Get("actions", 0) is Array)`              | `0` → `1`                                            | 2       |
+| `network/adapters/proxy_override.ahk`  | `\|\| !(Data.Get("storage_key", 0) is String) \|\| !(Data.Get("direct", ...` | `0` → `1`                                            | 2       |
+| `logger/engine/file_read_activity.ahk` | `PreviousCritical := Critical("On")`                                         | `"On"` → `""`                                        | 4       |
+
+## State before 27 December
 
 - 14 of 58 files measured: `crypto`, `events`, `i18n`, `timing` and `logger`,
   5,183 mutants. No survivor in the last run, but no final score either.
@@ -38,18 +112,11 @@ Two runs are crossed, on the same sources:
 
 A kill counts whichever run gave it. The tests of 0e5de398 came after both.
 
-## Next steps
-
-1. Run the logger folder again: it says whether the 16 new tests kill their mutants.
-2. Judge `network`, then `ui/engine`, `ui/adapters` and `ui/ui`.
-3. Run each folder without budget and with `--check-equivalents`.
-
 ## Decisions taken
 
 - Shipped code removed: `CaretGeomMemory.Order` only (8f2e8b9e). The one owner of that
   class hands the learned source to the UIA worker, which orders the sources itself.
 - No guard of data, privacy or typing was removed.
-- No product bug was found in these five folders.
 - An equivalent that stands beside a look-alike names its place with `occurrence`.
 
 ## Pitfalls

@@ -9,6 +9,7 @@ public struct Context: Sendable {
 	public static let `break` = Units("#".utf16)
 	private static let sentenceEnds = Set(".!?…:;\n".utf16)
 	private static let breaks = Set(",()«»\"“”–—".utf16)
+	private static let dot: UInt16 = 0x2E
 	private static let straightApostrophe: UInt16 = 0x27
 
 	/// The word before the first one, in lower case; empty when unknown.
@@ -30,10 +31,27 @@ public struct Context: Sendable {
 		self.earlier = earlier
 	}
 
+	/// What the languages written say about the signs inside a text.
+	public struct Signs: Sendable {
+		/// What stands before an apostrophe as a word of its own.
+		let elisions: Set<Units>
+		/// What a dot shortens without ending the sentence, in lower case and without its last dot: « etc », « p. ex ».
+		let shortened: Set<Units>
+
+		/// Whether the dot at a place only shortens what stands before it.
+		func isShortened(_ text: Units, at dot: Int) -> Bool {
+			shortened.contains { head in
+				let start = dot - head.count
+				guard start >= 0, start == 0 || !Context.isLetterOrDigit(text[start - 1]) else { return false }
+				return String(decoding: text[start..<dot], as: UTF16.self).lowercased().utf16.elementsEqual(head)
+			}
+		}
+	}
+
 	/// - Parameters:
 	///   - before: The text before the cursor; its last hundred characters are enough.
-	///   - elisions: What stands before an apostrophe as a word of its own.
-	public init(before: String, elisions: Set<Units>, letters: Letters) {
+	///   - signs: How the languages written use an apostrophe and a dot (`Rules.signs`).
+	public init(before: String, signs: Signs, letters: Letters) {
 		let text = Units(before.utf16)
 		var earlier: [Units] = []
 		var oldest = Units()
@@ -48,7 +66,7 @@ public struct Context: Sendable {
 				var word = text[i..<end].map { $0 == Context.straightApostrophe ? Letters.apostrophe : $0 }
 				i = end
 				while let mark = word.firstIndex(of: Letters.apostrophe), mark > 0 {
-					guard let head = letters.toLower(Units(word[..<mark])), elisions.contains(head) else { break }
+					guard let head = letters.toLower(Units(word[..<mark])), signs.elisions.contains(head) else { break }
 					oldest = older
 					older = previous
 					previous = head + [Letters.apostrophe]
@@ -69,7 +87,7 @@ public struct Context: Sendable {
 			}
 			if Context.sentenceEnds.contains(c) {
 				older = []
-				previous = Context.start
+				previous = c == Context.dot && signs.isShortened(text, at: i) ? Context.break : Context.start
 			} else if Context.isDigit(c) || Context.breaks.contains(c) {
 				older = []
 				previous = Context.break
@@ -85,7 +103,7 @@ public struct Context: Sendable {
 		self.init(first, previous, typed, earlier, third: first.isEmpty ? [] : Context.known(oldest, first))
 	}
 
-	private static func isLetter(_ c: UInt16) -> Bool {
+	static func isLetter(_ c: UInt16) -> Bool {
 		guard let scalar = Unicode.Scalar(c) else { return false }
 		switch scalar.properties.generalCategory {
 		case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter: return true
@@ -96,6 +114,8 @@ public struct Context: Sendable {
 	private static func isDigit(_ c: UInt16) -> Bool {
 		Unicode.Scalar(c)?.properties.generalCategory == .decimalNumber
 	}
+
+	private static func isLetterOrDigit(_ c: UInt16) -> Bool { isLetter(c) || isDigit(c) }
 
 	private static func isInWord(_ c: UInt16) -> Bool {
 		isLetter(c) || c == straightApostrophe || c == Letters.apostrophe

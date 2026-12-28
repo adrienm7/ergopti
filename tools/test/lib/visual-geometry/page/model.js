@@ -202,15 +202,25 @@
 	/** The visible children laid out in the flow. */
 	const flow = kept((element) => children(element).filter(inFlow));
 
+	/** Whether an element's first line starts with a mark its text does not hold: an arrow, a quote. */
+	const isMarked = (element) =>
+		element.matches('q') || (element.matches('summary') && style(element).display === 'list-item');
+
 	/** What a block draws: its own box when it has one, else its text and its children. */
 	const ink = kept((element) => {
 		if (!visible(element)) return null;
 		if (painted(element)) return rect(element);
 		const parts = flow(element).map(ink).filter(Boolean);
 		const held = union([...ownLines(element), ...parts]);
-		// A disclosure's arrow stands before its text, at the edge of its box.
-		if (!held || !element.matches('summary') || style(element).display !== 'list-item') return held;
-		return { ...held, left: rect(element).left };
+		if (!held) return held;
+		const box = rect(element);
+		// What a box scrolls or cuts is not seen past its sides.
+		const cut = style(element).display !== 'inline' && style(element).overflowX !== 'visible';
+		return {
+			...held,
+			left: isMarked(element) ? box.left : cut ? Math.max(held.left, box.left) : held.left,
+			right: cut ? Math.min(held.right, box.right) : held.right
+		};
 	});
 
 	/** What a block holds, its own box left out. */

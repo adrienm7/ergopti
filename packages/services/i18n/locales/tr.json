@@ -3529,6 +3529,7 @@
 	"menu.hotstrings.personal_header": "Hotstrings'lerim",
 	"menu.hotstrings.preview_bubbles": "Önizleme baloncukları",
 	"menu.hotstrings.repeat_key_toggle": "★ tuşu son tuş vuruşunu tekrarlar",
+	"menu.hotstrings.magic_key_space_enabled": "★ ile genişletmeden sonra boşluk ekle",
 	"menu.hotstrings.backspace_restore_enabled": "Geri tuşu son genişletmeyi geri alır",
 	"menu.hotstrings.backspace_restore_window": "Geri tuşuyla geri alma süresi",
 	"menu.hotstrings.backspace_restore_window_custom": "Başka bir değer…",

@@ -12,6 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 WindowTitle(Text) => "[" . Text . "]"
@@ -25,6 +26,7 @@ class Dialog {
 	static Play := 0, Lease := Map(), Info := 0, Process := 41, Thread := 42, Root := 500, Cookie := 0, Back := 0, Open := false, Stays := false
 }
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := RegExReplace(Name, ".*\\")
 	switch Name {
 		case "GetCurrentProcessId": return Story.Ask("process", 41)

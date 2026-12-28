@@ -11,7 +11,9 @@ final class Bottom {
 	/** The same while the keys between the hands already erase: what they leave free goes to emojis and dictation. */
 	static final String HANDS_FREE = Shared.Arrangements.ROWS_HANDS_FREE;
 	/** The column at the left edge of a wide keyboard, from top to bottom. */
-	static final String SIDE = Shared.Arrangements.ROWS_SIDE;
+	/** The column at the left of a wide keyboard: under the key that a computer has before its 1, or under the copied texts. */
+	static final String SIDE = Shared.Arrangements.ROWS_SIDE_KEY,
+		SIDE_CLIPS = Shared.Arrangements.ROWS_SIDE;
 	/** One keyboard across a wide screen: what removes after the cursor on the right, the arrows on the left. */
 	static final String WIDE = Shared.Arrangements.ROWS_WIDE;
 	static final String COMPACT = Shared.Arrangements.ROWS_COMPACT;

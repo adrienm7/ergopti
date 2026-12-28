@@ -3529,6 +3529,7 @@
 	"menu.hotstrings.personal_header": "Mis hotstrings",
 	"menu.hotstrings.preview_bubbles": "Burbujas de vista previa",
 	"menu.hotstrings.repeat_key_toggle": "La tecla ★ repite la última pulsación",
+	"menu.hotstrings.magic_key_space_enabled": "Añadir un espacio después de una expansión con ★",
 	"menu.hotstrings.backspace_restore_enabled": "Retroceso deshace la última expansión",
 	"menu.hotstrings.backspace_restore_window": "Plazo para deshacer con Retroceso",
 	"menu.hotstrings.backspace_restore_window_custom": "Otro valor…",
