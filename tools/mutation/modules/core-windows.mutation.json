@@ -1703,7 +1703,8 @@
 			"source": "if !(Digits is Integer) || Digits <= 0 || Mod(Digits, 2) != 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "One digit is an odd count, which the last condition of the line refuses the same way. The other 0 of the line, spelled the same, is killed."
+			"reason": "One digit is an odd count, which the last condition of the line refuses the same way. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1724,7 +1725,8 @@
 			"source": "ParentDir := SubStr(BundleDir, 1, InStr(BundleDir, \"\\\", , -1) - 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The path of the bundle never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+			"reason": "The path of the bundle never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1791,17 +1793,11 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
-			"source": "or !(Row[3] is String) or !RegExMatch(Row[3], \"^[0-9a-f]{64}$\")",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A row this lets through names a digest or a size no file has, so the comparison below refuses it with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
 			"source": "return SubStr(Path, InStr(Path, \"\\\", , -1) + 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1851,13 +1847,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A driver that does not run from its source has no development root, whatever the value says."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
-			"source": "_DevSourceWatcher := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every reader asks whether the watcher is a Map: neither number is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1948,7 +1937,8 @@
 			"source": "if !(Folder is Map) || !(Folder.Get(\"base\", \"\") is String) || Folder.Get(\"base\", \"\") == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed."
+			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1959,24 +1949,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
-			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"]",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "An empty text and a number are no JSON object: the reader of the next lines refuses them with the same empty answer. The other « || » of the line, spelled the same, is killed by the size limit."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"] {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty text is no JSON: the reader of the next lines refuses it with the same empty answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
-			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"] {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "An empty text and a number are no JSON object: the reader of the next lines refuses them with the same empty answer. The other « || » of the line, spelled the same, is killed by the size limit."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -2011,14 +1987,16 @@
 			"source": "this.Handled := 0, this.PendingReport := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed."
+			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "this.PendingReport := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one."
+			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -2032,7 +2010,8 @@
 			"source": "|| !(Folder.Get(\"segments\", 0) is Array) || Folder[\"segments\"].Length == 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed."
+			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -2270,21 +2249,24 @@
 			"source": "if !(Record is Map)",
 			"original": "!(Record is Map)",
 			"replacement": "(false)",
-			"reason": "ReloadTerminalHandoffRefuse asks the same question first and refuses what is no record with the same answer."
+			"reason": "ReloadTerminalHandoffRefuse asks the same question first and refuses what is no record with the same answer.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return false » of the file, spelled the same, is killed."
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers when its compensation failed is read by nobody: its only caller in the driver answers true whatever it says. Its first « return false », which a test reads, and every other one of the file are killed.",
+			"occurrence": 52
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return true » of the file, spelled the same, is killed."
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers for an abandoned reload is read by nobody: its only caller in the driver answers true whatever it says. Every other « return true » of the file is killed.",
+			"occurrence": 16
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
@@ -2347,14 +2329,8 @@
 			"source": "Owned := Folder = Root || InStr(Folder . \"\\\", Root . \"\\\") == 1",
 			"original": "\"\\\"",
 			"replacement": "\"\"",
-			"reason": "The folder that equals the root is owned by the first condition; any other one below the root holds « root\\ » with or without the added backslash. The other backslash of the line, spelled the same, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
-			"source": "Owner := Map(\"Phase\", \"Confirming\")",
-			"original": "\"Phase\"",
-			"replacement": "\"\"",
-			"reason": "The phase is only compared with \"Ready\": a removal without one is refused as one that is being confirmed."
+			"reason": "The folder that equals the root is owned by the first condition; any other one below the root holds « root\\ » with or without the added backslash. The other backslash of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
