@@ -3679,6 +3679,38 @@
 			"reason": "An empty buffer has no byte to fill. The other zero, its size, is killed."
 		},
 		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "objLen := 0, discarded := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value Windows writes here is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "DllCall(\"RtlMoveMemory\", \"Ptr\", ivWork.Ptr, \"Ptr\", ivBuf.Ptr, \"UPtr\", ivBuf.Size)",
+			"original": "DllCall(\"RtlMoveMemory\", \"Ptr\", ivWork.Ptr, \"Ptr\", ivBuf.Ptr, \"UPtr\", ivBuf.Size)",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The sizing call reads only lengths, not the vector; the copy made again before the second call gives that call the vector."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "if (required <= 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A size of 1 holds only the terminating NUL: the text read from it is empty, as the early return answers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "required := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "When the sizing call fails it leaves this value; the copy that follows then fails the same way on the same text and also answers an empty buffer."
+		},
+		{
 			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
 			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
 			"original": "0",
