@@ -5,6 +5,50 @@ and what `apps/ergoptia/src/windows/hotstrings/ui` holds that is no mounted copy
 Lane `windows` (AutoHotkey under Wine), configuration
 `tools/mutation/modules/hotstrings-windows.mutation.json`.
 
+## Finished (28 December, 22:21 Paris)
+
+**Take this part first**; the sections below are the history of the lot.
+
+- **Final run** on `e7f0c50308` (dev `726a445b87` merged), configuration whole, `--check-equivalents`, no budget,
+  tool of `dc04c85e66` (`tools/mutation` restored uncommitted): **99.93 % over 43,935 mutants: 42,768 killed, 194 timeouts, 926 equivalent, 17 invalid, 30 survived, none left out**. No stale, refused or broad
+  equivalent is left: every entry names one mutant by its `occurrence`.
+- **Equivalents read twice:** the 147 entries split out of broad ones and the 94 written after the tests of
+  28 December were each read by a second reader who had not proposed them, to refute them. 13 were refuted:
+  4 got a test (`test_registry_rules`, `test_info_combo_resolver`, `test_language_index` twice), the others are
+  survivors below.
+- **Tests added on 28 December:** about 190 mutants killed, each test seen red with the mutant applied to the
+  package source and its mounted copy, then green. No shipped line changed in this lot.
+- **The survivors that are left, each with its reason** (none can be shown by a test of this lane):
+  - Thread order only (a thread interrupting at one precise moment): `menu/hotstrings.ahk` 84, `cache.ahk` 772, 778
+    and 837, `dispatch.ahk` 1064 (`Critical` of the Notepad undo route), `inputhook.ahk` 1639 (`!= ""` to
+    `(true)` and to `"mutated"`) and 1640 (only during a registry transition or rebuild).
+  - Values set at load and replaced by the boot load before any reader (`category_glyph.ahk` 24 to 26,
+    `catalogue/config.ahk` 21, 22, 34, 72 twice): only a test reading the declarations could tell, and the
+    source-read ratchet refuses one.
+  - `catalogue/config.ahk` 101: the unit harness never loads `feature_state.ahk`; a child harness would be needed.
+  - `registry.ahk` 185 (`0x400` to `1025`): refuses a read-only folder, but Wine keeps no read-only bit on a
+    folder. To try on a real Windows: a personal folder marked read-only must still be read.
+  - `builder.ahk` 443 and 444 (six mutants): killed by `test_engine_match.ahk` (« HSE comma-shift case variants »,
+    seen red), which the tool never runs against them: `_BuildUppercasedSymbols` runs once through a `static`
+    initializer, and the coverage credits only the first test. Reported to `tools-maintainer-mutation`.
+  - `hotstring_choice.ahk` 22, `hotstring_palette.ahk` 116: only the first opaque session token sent to the page
+    changes (`…-2` for `…-1`); nothing compares it but itself.
+  - `cache.ahk` 645: the staging counter's start only matters with a leftover stage file of a crashed run that
+    had the same window handle.
+  - `personal_toml_editor.ahk` 75: `priority.json` is ASCII by contract; only a file holding a non-ASCII
+    `personal` text would be read otherwise.
+  - `magic_key_rules.ahk` 95: the shipped families name no extended key (SC1xx); only an edited
+    `magic_key.json` would tell.
+  - `terminator_records.ahk` 428: see the bug below; the strict parse refuses what the loose one admits.
+- **Seen, not fixed (shipped code):** a `config.toml` key written `"x."<TAB>.<TAB>".y" = 1`, valid for the
+  strict document reader, makes every delimiter edit of that file fail: the physical row drops the outer quotes
+  and the strict reparse refuses a control character. It fails safe (nothing is written).
+- **Tool gap for `tools-maintainer-mutation`:** a function reached only through a `static` initializer is
+  credited to the first test that runs it, so its other killers never judge its mutants (`builder.ahk` 443 and 444).
+- **Dotted key** `keys.KeyF` under `[home_row]`: already one table on Windows here (`home_row_settings.ahk`
+  reads the document; `home_row/settings.json` holds it on the three systems). `ParseTomlFile` in
+  `core/text/engine/toml/helpers.ahk` stays flat; this lot's configuration does not list that file.
+
 ## Resumed (27 December, 12:40 Paris)
 
 **Take this part first**; « Stopped here » below gives the figures from before.
