@@ -84,13 +84,6 @@
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
 			"source": "PreviousCritical := 0, InCritical := false",
 			"original": "0",
 			"replacement": "1",
@@ -109,13 +102,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "DeleteObject on 1 fails without effect, as on 0."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "An empty Critical argument turns Critical on with the same value as \"On\"."
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
@@ -1274,14 +1260,6 @@
 			"replacement": "1025",
 			"occurrence": 2,
 			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "GetMenuStringW writes the caption and its terminating zero, which StrGet stops at: the initial fill is never read."
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
