@@ -575,6 +575,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_pause_greys_features.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher_native.ahk
+#Include unit/platform/input/dispatch/test_hook_dispatcher_counters.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
 #Include unit/core/logger/test_exit_stable_flush.ahk
@@ -869,8 +870,10 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/ui/field_check/test_field_report_files.ahk
 #Include unit/diagnostics/ui/field_check/test_field_report_progress.ahk
 #Include unit/diagnostics/ui/field_check/test_field_report_command.ahk
+#Include unit/diagnostics/ui/field_check/test_field_report_window_edges.ahk
 #Include unit/diagnostics/ui/field_check/test_network_check_edges.ahk
 #Include unit/diagnostics/ui/field_check/test_network_check_polls.ahk
+#Include unit/diagnostics/ui/field_check/test_network_check_request_edges.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_declaration.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_documents.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_session.ahk
@@ -883,6 +886,7 @@ _LLM_Deps_State := "ready"
 #Include unit/diagnostics/engine/field_run/test_field_run_protocol_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_session_behaviour.ahk
 #Include unit/diagnostics/engine/field_run/test_field_run_leftover_behaviour.ahk
+#Include unit/diagnostics/engine/field_run/test_field_run_reload_edges.ahk
 ; parser.ahk (the AHK semantic-diff parser) was previously exercised by no suite,
 ; which let a crash in its Levenshtein helper survive — include it + its tests.
 #Include ../ai/engine/api/parser_overlap.ahk
@@ -1624,9 +1628,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_modifier_keys.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_identity.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_lifecycle.ahk
+#Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_answers.ahk
 #Include unit/platform/input/test_key_state_probes.ahk
+#Include unit/platform/input/dispatch/test_key_state_refusals.ahk
 #Include unit/platform/input/test_text_sender_output_guards.ahk
+#Include unit/platform/input/test_text_sender_paste_endings.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
+#Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk
 #Include ../shortcuts/engine/sequences/runtime.ahk
@@ -2137,6 +2145,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/test_diag_snapshot_line.ahk
 #Include unit/diagnostics/engine/test_diag_snapshot_resident.ahk
 #Include unit/diagnostics/engine/test_error_net_lines.ahk
+#Include unit/diagnostics/engine/test_error_net_snapshot_edges.ahk
+#Include unit/diagnostics/engine/test_report_and_export_edges.ahk
 #Include unit/diagnostics/ui/test_log_openers_commands.ahk
 #Include unit/diagnostics/ui/test_report_shortcut_window.ahk
 #Include unit/core/ui/webview/test_reading_preferences.ahk
@@ -2193,6 +2203,10 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/test_collection_session_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_completion_behaviour.ahk
 #Include unit/diagnostics/ui/healthcheck/test_exact_report_values_behaviour.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_probe_dispatch.ahk
+#Include unit/diagnostics/ui/healthcheck/test_collection_worker_signals.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_window_new_host.ahk
+#Include unit/diagnostics/ui/healthcheck/test_report_boundaries.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
 ; Guards the _HsEdWeb_Reset() idempotency fix for the live-log access-violation
@@ -2367,6 +2381,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_attempt_ownership.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_rules.ahk
+#Include unit/diagnostics/adapters/crash_report/test_crash_worker_ownership_edges.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
@@ -2662,6 +2677,14 @@ _LogBootProgress("keystats modules + tests included")
 #Include support/module_test_files.ahk
 #Include support/module_tests.ahk
 
+#Include unit/platform/system/test_raw_input_signatures.ahk
+#Include unit/platform/focus/test_window_manager_calls.ahk
+#Include unit/platform/system/test_system_control_calls.ahk
+#Include unit/platform/system/test_system_control_file_calls.ahk
+#Include unit/platform/focus/test_secure_field_detector_verdicts.ahk
+#Include unit/platform/focus/test_secure_field_detector_workers.ahk
+#Include unit/platform/system/test_platform_refusal_words.ahk
+#Include unit/platform/system/test_accessibility_signatures.ahk
 ; Watchdog: kill the process if RunTests() never returns (e.g. a corpus
 ; consumer blocks on a synchronous HTTP call, an InputHook with no timeout,
 ; or a blocking dialog in a headless CI context). The current corpus normally
