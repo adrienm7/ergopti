@@ -1378,6 +1378,30 @@
 			"reason": "The callee asks whether the bundle is an object: neither number is one."
 		},
 		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
 			"source": "AfterHash := R.Ok ? _I18nSourceHash(FilePath) : \"\"",
 			"original": "\"\"",
