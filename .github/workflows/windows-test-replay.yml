@@ -58,6 +58,12 @@ jobs:
           node tools/test/test-compact-data-sql.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # The C# the shipped PowerShell workers load, built instead of compiled at run time.
+      - name: Build the script assemblies
+        id: script_assemblies
+        shell: pwsh
+        run: ./tools/build/build_windows_script_assemblies.ps1
+
       - name: Receive native Windows model environment controls
         shell: pwsh
         run: |
@@ -90,12 +96,6 @@ jobs:
         id: screen_vision
         shell: pwsh
         run: ./tools/build/build_windows_screen_vision.ps1
-
-      # The C# the shipped PowerShell workers load, built instead of compiled at run time.
-      - name: Build the script assemblies
-        id: script_assemblies
-        shell: pwsh
-        run: ./tools/build/build_windows_script_assemblies.ps1
 
       - name: Prepare the production entry and E2E inputs
         id: entry_inputs
