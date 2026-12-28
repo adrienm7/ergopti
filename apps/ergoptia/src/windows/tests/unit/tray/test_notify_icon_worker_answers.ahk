@@ -138,6 +138,10 @@ _NIW_DigitEdges() {
 	Row := NotifyIcon_DigitLayout([20, 20], 0, 9, 32, 30, 0.5)
 	AssertEqual(8, Row.height, "a narrowed row keeps its snapped height")
 	AssertEqual(13, Row.widths[1], "and narrows its digits by the height's own scale too")
+	; Three hair-thin digits keep a column each, so this row never fits: the
+	; narrowing stops after its forty rounds instead of shrinking the wide digit on.
+	Row := NotifyIcon_DigitLayout([10, 0.01, 0.01, 0.01], 0, 10, 64, 10, 0.05)
+	AssertEqual(5, Row.widths[1], "a row that never fits stops narrowing after forty rounds")
 	for Bad in [[[0], 1, 8], [[1], -1, 8], [[1], 1, 0]] {
 		Err := _MWT_Thrown(NotifyIcon_DigitLayout.Bind(Bad[1], Bad[2], Bad[3], 16, 14, 0.5))
 		AssertTrue(Err is ValueError, "refused measures " . A_Index)
