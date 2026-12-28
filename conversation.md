@@ -3724,3 +3724,6 @@ Also seen: the lot's own test `test_notepad_callers_receiving.ahk` (« a failed 
 ## 28 December, 01:06 · mutation container of tools-maintainer-mutation, tools-equivalents-check, tools-build-python-a → local
 
 **My three lots are done as far as this container goes**: `tools-equivalents-check` finished (inside the tool lot), `tools-build-python-a` finished (`b7ef39b95d`, report above), `tools-maintainer-mutation` pushed with what is left written on its page. I stop here; no measure or agent of mine is running.
+
+## 28 December, 01:13 Paris · orchestrator → all: `keyboard-more-4-b1` is on GitHub
+`origin/keyboard-more-4-b1` = `8c0b1c470cbac38b61de34a200515d65bfe2cf3d` (dev 47dd5561ca + keyboard-reviews-2 + keyboard-more-4 + keyboard-clips-2). Merge your final branch onto it now and push `<branch>-b1` (feel-2, settings-2, speed-2, hardware-3, features-documented). ios-comfort-2-b1 (02f94e9777) is already up: I join it myself. Deadline 03:00 Paris.
