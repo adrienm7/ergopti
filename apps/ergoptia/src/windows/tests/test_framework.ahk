@@ -1189,14 +1189,22 @@ _TestResultsNativeWrite(Opened, Bytes, Count) {
 ; Persist each observation before optional console output. A refused disk write
 ; must stop the runner instead of publishing a successful but incomplete receipt.
 ; Throwaway: says after which test Windows swallows « g », and after which it gives it back.
-_TestProbeMachine(Index) {
-	static Last := ""
-	if Index < 484
+_TestProbeMachine(Index, Name) {
+	if !InStr(Name, "an action's shortcut reaches the keyboard") && !InStr(Name, "a stuck carrier modifier is released")
 		return
-	Now := _TestProbeKey("g") . " " . _TestProbeKey("m")
-	if Now != Last {
-		_TestPrint("# machine after " . Index . ": " . Now)
-		Last := Now
+	Letters := ""
+	for Letter in StrSplit("abcdefghijklmnopqrstuvwxyz0123456789")
+		if !InStr(_TestProbeKey(Letter), "=passes")
+			Letters .= Letter
+	_TestPrint("# machine after " . Index . ": lost <" . Letters . ">")
+	if Letters == ""
+		return
+	for Modifier in ["RShift", "LShift", "RCtrl", "LCtrl", "RAlt", "LAlt", "LWin", "RWin"] {
+		SendEvent("{" . Modifier . " down}{vkE8}{" . Modifier . " up}")
+		Now := _TestProbeKey(SubStr(Letters, 1, 1))
+		_TestPrint("# machine after " . Index . ": press " . Modifier . " then " . Now)
+		if InStr(Now, "=passes")
+			return
 	}
 }
 _TestProbeKey(Letter) {
@@ -1377,7 +1385,7 @@ RunTests(PlanModuleOf := 0) {
 		_TestPrint((Status == "not executed" ? "ok" : Status) . " " . Index . " - " . TestEntry.name . Detail)
 		_TestPrint("# duration_ms " . Index . " " . Format("{:.3f}", DurationMs))
 		if _AHK_LIST_ORDER
-			_TestProbeMachine(Index)
+			_TestProbeMachine(Index, TestEntry.name)
 		; Preserve the actual owner's supported selection, including isolated runners.
 		if (Status == "not ok")
 			_TestPrint("#   replay: " . ReplayCommand)

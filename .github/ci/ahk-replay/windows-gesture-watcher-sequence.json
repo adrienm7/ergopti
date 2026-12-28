@@ -11,10 +11,41 @@
 		{
 			"from": 0
 		},
-		{},
 		{
-			"from": 0
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_VARIANT": "bare"
+			}
 		},
-		{}
+		{
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_VARIANT": "twice"
+			}
+		},
+		{
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_VARIANT": "blind"
+			}
+		},
+		{
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_VARIANT": "none"
+			}
+		},
+		{
+			"from": 321
+		},
+		{
+			"from": 400
+		},
+		{
+			"from": 480
+		},
+		{
+			"from": 495
+		}
 	]
 }

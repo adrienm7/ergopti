@@ -71,6 +71,25 @@ Test("gesture keys: an action's shortcut reaches the keyboard", _GCS_SendShortcu
 
 ; The logical-only Shift a touchpad shortcut can leave behind is released first.
 _GCS_SendShortcutReleasesTheCarrier() {
+	Variant := EnvGet("ERGOPTI_PROBE_VARIANT")
+	if Variant == "bare" {
+		SendEvent("{LShift down}")
+		SendEvent("{LShift up}")
+		return
+	}
+	if Variant == "twice" {
+		SendEvent("{LShift down}")
+		SendEvent("{LShift up}")
+		SendEvent("{LShift up}")
+		return
+	}
+	if Variant == "none"
+		return
+	if Variant == "blind" {
+		SendEvent("{LShift down}")
+		GestureReleaseOwnedCarrierModifiers()
+		return
+	}
 	SendEvent("{LShift down}")
 	try {
 		AssertTrue(GetKeyState("LShift") && !GetKeyState("LShift", "P"), "a modifier held by software alone")
