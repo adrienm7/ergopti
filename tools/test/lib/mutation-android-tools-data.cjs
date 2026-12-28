@@ -38,6 +38,7 @@ const SHARED = {
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
 	chords: { least: 2 },
+	dictation: { languages: [{ language: 'fr' }] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
