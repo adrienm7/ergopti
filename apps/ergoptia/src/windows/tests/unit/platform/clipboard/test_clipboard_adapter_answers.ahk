@@ -271,6 +271,30 @@ _CBA_UnpublishedBitmapIsDeleted() {
 }
 Test("clipboard answers: an unpublished bitmap is deleted (clipboard-answers)", _CBA_UnpublishedBitmapIsDeleted)
 
+_CBA_ProbeBitmapDeletion() {
+	Path := _MWR_Bitmap()
+	Notes := "", Bad := 0
+	try {
+		loop 300 {
+			Handle := DllCall("User32\LoadImageW", "Ptr", 0, "Str", Path, "UInt", 0, "Int", 0, "Int", 0, "UInt", 0x10, "Ptr")
+			Before := DllCall("User32\GetGuiResources", "Ptr", -1, "UInt", 0, "UInt")
+			Deleted := DllCall("Gdi32\DeleteObject", "Ptr", Handle, "Int")
+			After := DllCall("User32\GetGuiResources", "Ptr", -1, "UInt", 0, "UInt")
+			Kind := DllCall("Gdi32\GetObjectType", "Ptr", Handle, "UInt")
+			Info := Buffer(32, 0)
+			Size := DllCall("Gdi32\GetObjectW", "Ptr", Handle, "Int", 32, "Ptr", Info, "Int")
+			Again := DllCall("Gdi32\DeleteObject", "Ptr", Handle, "Int")
+			if A_Index <= 3 || Kind != 0 {
+				Bad += Kind != 0
+				if Bad < 12
+					Notes .= Format("#{} h={:X} del={} gdi={}>{} type={} obj={} w={} again={} | ", A_Index, Handle, Deleted, Before, After, Kind, Size, NumGet(Info, 4, "Int"), Again)
+			}
+		}
+	} finally FileDelete(Path)
+	AssertEqual("none", "bad=" . Bad . " " . Notes, "probe (clipboard-answers)")
+}
+Test("clipboard answers: probe of bitmap deletion (clipboard-answers)", _CBA_ProbeBitmapDeletion)
+
 _CBA_CloseKeepsCriticalOfItsCaller() {
 	_CBT_WithClipboard(_Body)
 	_Body() {

@@ -1,0 +1,10 @@
+{
+	"expected_count": 19,
+	"native_hotstring_e2e": false,
+	"filters": [
+		{
+			"contains": "(clipboard-answers)",
+			"expected_count": 19
+		}
+	]
+}
