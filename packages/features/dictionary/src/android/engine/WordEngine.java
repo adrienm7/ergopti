@@ -108,6 +108,8 @@ public final class WordEngine {
 	private final int minPartLength;
 	private final Homophones homophones;
 	private final Conjugations conjugations;
+	/** For each language, the words that written alone are always another one: « u » is « you ». */
+	private final Map<String, Map<String, String>> shorthands = new HashMap<String, Map<String, String>>();
 	/** Whether the words are made to agree with each other: on unless the user turns it off. */
 	private volatile boolean grammar = true;
 	private final int minWordLength;
@@ -158,6 +160,14 @@ public final class WordEngine {
 		names.addAll(Arrays.asList(rules.list("correction.abbreviations")));
 		homophones = new Homophones(rules, languages);
 		conjugations = new Conjugations(rules, languages, letters);
+		for (Vocabulary vocabulary : languages) {
+			Map<String, String> whole = new HashMap<String, String>();
+			for (String pair : rules.texts("languages." + vocabulary.language + ".shorthands")) {
+				String[] two = pair.split(" ");
+				whole.put(two[0], two[1]);
+			}
+			shorthands.put(vocabulary.language, whole);
+		}
 		for (int i = 0; i < likelihood.length; i++) likelihood[i] = Math.pow(10, (i - CERTAIN_SCORE) / 10.0);
 		int nouns = 0;
 		for (Vocabulary vocabulary : languages) nouns = Math.max(nouns, rules.numberIfAny("languages." + vocabulary.language + ".capital_nouns"));
@@ -1114,6 +1124,8 @@ public final class WordEngine {
 		if (touches != null && touches.length != 2 * typed.length()) {
 			throw new IllegalArgumentException(touches.length / 2 + " touches for " + typed.length() + " letters");
 		}
+		Correction whole = shorthand(context, typed, shape);
+		if (whole != null) return whole;
 		// « A » alone starts a sentence more often than it is an initial.
 		if (typed.length() == 1 && next == null) return null;
 		// A capital inside a sentence is a name, but in a language that writes every noun with one.
@@ -1172,6 +1184,20 @@ public final class WordEngine {
 		}
 		if (!isCapital(contest.shown, inside)) return null;
 		return new Correction(letters.write(contest.shown, shape) + lostComma(typed, contest.word, next), contest.kind);
+	}
+
+	/** The word a short one written alone always stands for, with its capital at the start of a sentence: « u » is « you ». */
+	private Correction shorthand(Context context, String typed, Letters.Shape shape) {
+		if (shape == Letters.Shape.MIXED || user.isKept(typed)) return null;
+		for (Vocabulary vocabulary : languages) {
+			String whole = shorthands.get(vocabulary.language).get(typed);
+			// Only while the text is in that language: « u » means nothing in French, but it is no « you ».
+			if (whole == null || (languages.size() > 1 && behind(vocabulary, context) > 0)) continue;
+			boolean isCapital = shape != Letters.Shape.LOWER || context.startsSentence();
+			String written = isCapital ? letters.write(whole, Letters.Shape.TITLE) : whole;
+			return written.equals(context.typed) ? null : new Correction(written, Kind.EDIT);
+		}
+		return null;
 	}
 
 	/**

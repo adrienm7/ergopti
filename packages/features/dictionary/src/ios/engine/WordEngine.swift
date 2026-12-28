@@ -125,6 +125,8 @@ public final class WordEngine {
 
 	private let homophones: Homophones
 	private let conjugations: Conjugations
+	/// For each language, the words that written alone are always another one: « u » is « you ».
+	private let shorthands: [String: [Units: Units]]
 	/// Whether the words are made to agree with each other: the verb with its subject, and the endings that the word
 	/// before allows alone (« vous avez mangé », « des voitures »). On unless the user turns it off.
 	public var grammar = true
@@ -182,6 +184,10 @@ public final class WordEngine {
 		names = Set((try known + rules.list("correction.abbreviations")).map { Units($0.utf16) })
 		homophones = try Homophones(rules, languages)
 		conjugations = try Conjugations(rules, languages, letters)
+		shorthands = try languages.reduce(into: [:]) { found, vocabulary in
+			let pairs = try rules.sets("languages.\(vocabulary.language).shorthands")
+			found[vocabulary.language] = Dictionary(uniqueKeysWithValues: pairs.map { ($0[0], $0[1]) })
+		}
 		func sets(_ name: String) throws -> [String: [[Units]]] {
 			try guards.reduce(into: [:]) { $0[$1.language] = try rules.sets("languages.\($1.language).\(name)") }
 		}
@@ -818,6 +824,7 @@ public final class WordEngine {
 		let shape = letters.shape(context.typed)
 		guard let typed = letters.toLower(context.typed), !typed.isEmpty else { return nil }
 		precondition(touches.map { $0.count == typed.count } ?? true, "one touch for each letter")
+		if let whole = shorthand(context, typed, shape) { return whole }
 		// « A » alone starts a sentence more often than it is an initial.
 		if typed.count == 1, next == nil { return nil }
 		// A capital inside a sentence is a name, but in a language that writes every noun with one.
@@ -882,6 +889,20 @@ public final class WordEngine {
 		guard let best = contest.best, let kind = best.kind, isCapital(best.shown, isInside) else { return nil }
 		let made = made(best.shown, kind)
 		return losesComma(typed, best.word, next) ? Correction(text: made.text + ",", kind: kind) : made
+	}
+
+	/// The word a short one written alone always stands for, with its capital at the start of a sentence: « u » is
+	/// « you ». Only while the text is in that language: « u » means nothing in French, but it is no « you ».
+	private func shorthand(_ context: Context, _ typed: Units, _ shape: Shape) -> Correction? {
+		if shape == .mixed || user.isKept(typed) { return nil }
+		for vocabulary in languages {
+			guard let whole = shorthands[vocabulary.language]?[typed],
+				languages.count < 2 || behind(vocabulary, context) <= 0
+			else { continue }
+			let written = shape != .lower || context.startsSentence ? letters.write(whole, .title) : whole
+			return written == context.typed ? nil : Correction(text: WordEngine.text(written), kind: .edit)
+		}
+		return nil
 	}
 
 	/// Whether the last letter is the comma a finger missed: « ouik je » is « oui, je » where « k » is beside « , ». A

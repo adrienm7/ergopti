@@ -39,6 +39,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       a fait quoi » becomes « tu as fait quoi »; the subjunctive after « que », « nous » and « vous » as subjects, and the
       past participle by the subject's gender; teach the mistake generator person slips (« tu a », « il as », « he go »)
       so the floors measure them.
+- [ ] **English shorthands, what is left** (branch `grammar-default`): check on a real phone and on each computer that « u »
+      becomes « you » and « i » becomes « I » in English, with a capital at the start of a sentence, and that a French
+      text never changes; other shorthands only from measured messages (`shorthands` in `context.toml`).
 - [ ] **Grammar correction for every other language** (German, Spanish, Italian, Portuguese, Dutch): their
       `conjugation_` lines in `context.toml`, shared cases, and floors that only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings

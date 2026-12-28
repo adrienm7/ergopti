@@ -3435,6 +3435,103 @@
 			"before": "He beat",
 			"next": "her",
 			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i",
+			"answer": ["edit", "I"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "so i",
+			"next": "think",
+			"answer": ["edit", "I"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "u",
+			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "see u",
+			"next": "later",
+			"answer": ["edit", "you"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Thanks. u",
+			"next": "are",
+			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "U",
+			"next": "are",
+			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I",
+			"next": "am",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i.e",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "u",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "i",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu as vu u",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je pense que u",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "I will see u",
+			"answer": ["edit", "you"]
 		}
 	],
 	"join": [
@@ -3933,6 +4030,32 @@
 						"before": "vous avez manger",
 						"next": "^",
 						"answer": ["edit", "mangé"]
+					}
+				}
+			]
+		},
+		{
+			"name": "a shorthand taken back stays as typed",
+			"steps": [
+				{
+					"correct": {
+						"languages": ["en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "see u",
+						"answer": ["edit", "you"]
+					}
+				},
+				{
+					"keep": "u"
+				},
+				{
+					"correct": {
+						"languages": ["en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "see u",
+						"answer": []
 					}
 				}
 			]

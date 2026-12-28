@@ -91,6 +91,12 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	for _, name in ipairs(rules:list("correction.abbreviations")) do self.names[name] = true end
 	self.homophones = Homophones.new(rules, languages, length)
 	self.conjugations = Conjugations.new(rules, languages, letters)
+	self.shorthands = {}
+	for _, vocabulary in ipairs(languages) do
+		local whole = {}
+		for _, pair in ipairs(pairs_of(rules, "languages." .. vocabulary.language .. ".shorthands")) do whole[pair[1]] = pair[2] end
+		self.shorthands[vocabulary.language] = whole
+	end
 	for i = 0, CERTAIN_SCORE do self.likelihood[i] = 10 ^ ((i - CERTAIN_SCORE) / 10.0) end
 	local nouns = 0
 	for _, vocabulary in ipairs(languages) do
@@ -232,6 +238,8 @@ local function read_typed(self, context, next_word, beyond, touches)
 	if touches ~= nil and #touches ~= 2 * typed_length then
 		error(math.floor(#touches / 2) .. " touches for " .. typed_length .. " letters", 3)
 	end
+	local whole = self:shorthand(context, typed, shape)
+	if whole ~= nil then return nil, whole end
 	-- « A » alone starts a sentence more often than it is an initial.
 	if typed_length == 1 and next_word == nil then return nil end
 	-- A capital inside a sentence is a name, but in a language that writes every noun with one.
@@ -363,8 +371,8 @@ end
 
 --- What the words around say of a word, before its verb is made to agree with its subject.
 function Engine:judged_alone(context, next_word, beyond, strength, touches, strays)
-	local asked = read_typed(self, context, next_word, beyond, touches)
-	if asked == nil then return nil end
+	local asked, whole = read_typed(self, context, next_word, beyond, touches)
+	if asked == nil then return whole end
 	local letters, typed, shape = self.letters, asked.typed, asked.shape
 	local places, is_listed = places_of(self, context, asked)
 	asked.known = self:knows(typed)

@@ -2557,6 +2557,8 @@
 				"languages.*.regions[]": ["string"],
 				"languages.*.shortened": ["list"],
 				"languages.*.shortened[]": ["string"],
+				"languages.*.shorthands": ["list"],
+				"languages.*.shorthands[]": ["string"],
 				"languages.*.silent_endings": ["list"],
 				"languages.*.silent_endings[]": ["string"],
 				"languages.*.sounds": ["list"],

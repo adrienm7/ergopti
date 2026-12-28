@@ -353,6 +353,9 @@ margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
 homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
 silent_endings = ["- s", "- d"]
+# Written alone, these are always another word, whatever stands around: « u » is
+# « you », « i » is « I ». Only while the text is in this language.
+shorthands = ["u you", "i I"]
 # Conjugation, as for French. « it » is a subject only where a sentence starts:
 # « make it go ». After a helping verb the subject is part of a question: « does
 # he like », « if he were » is right too.
