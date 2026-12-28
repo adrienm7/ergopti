@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_key_names_refusal_table.ahk
+﻿; tests/unit/platform/input/refusals/test_key_names_refusal_table.ahk
 
 ; ==============================================================================
 ; MODULE: Key Names Refusal Table

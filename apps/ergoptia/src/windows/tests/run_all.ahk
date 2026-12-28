@@ -534,11 +534,11 @@ InstallSendNoOps()
 #Include unit/platform/system/test_accessibility_native.ahk
 #Include unit/platform/system/test_notifier_notices.ahk
 #Include unit/platform/input/test_probe_native.ahk
-#Include unit/platform/input/test_probe_native_refusals.ahk
+#Include unit/platform/input/refusals/test_probe_native_refusals.ahk
 #Include unit/platform/input/test_keyboard_hook_port.ahk
 #Include unit/platform/system/test_region_select.ahk
 #Include unit/platform/input/test_key_names.ahk
-#Include unit/platform/input/test_key_names_refusal_table.ahk
+#Include unit/platform/input/refusals/test_key_names_refusal_table.ahk
 #Include unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
 #Include unit/platform/input/test_clipboard_registry.ahk
 #Include unit/platform/input/test_clipboard_restore_retry.ahk
@@ -554,7 +554,7 @@ InstallSendNoOps()
 #Include unit/platform/clipboard/test_clipboard_adapter_answers.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
-#Include unit/platform/input/test_recording_field_transitions.ahk
+#Include unit/platform/input/refusals/test_recording_field_transitions.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
 ; Runs startup/siho_boot_window_smoke.ahk as a child process. That harness is
 ; deliberately NOT included here: it must observe the state before the module's
