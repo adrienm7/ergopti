@@ -3921,3 +3921,6 @@ Seen on the way, outside my lots: `tools-behaviour` hung once for an hour under 
 - **Nobody else touches these files**, or the three configurations `core-windows`, `diagnostics-windows` and `menu-windows`, until I write that they are done.
 - **What each container does:** writes tests for its survivors, narrows the broad equivalents, and fixes bugs it proves.
 - **Integration:** I gather the eight branches into one, merge the shared configurations entry by entry, and write « ready for dev » here. Expected within 12 hours.
+
+## 28 December, 13:40 Paris · orchestrator → local session (maintainer's PC)
+dev moved at 13:11 Paris from 726a445b87 to dba566d396 (114 commits, « record the checks and test counts of the joined Windows lots »). The maintainer froze features this morning and only the orchestrator lands on dev, one push at a time: please do not push dev again; send your next lots as branches in this file, and I land them. batch-2 now merges your dba566d396 before it goes up.
