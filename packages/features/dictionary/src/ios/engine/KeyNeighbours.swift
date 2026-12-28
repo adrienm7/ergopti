@@ -57,6 +57,8 @@ public struct KeyNeighbours: Sendable {
 
 	/// The share of a key its edge may be away from another, or must overlap it by.
 	private static let slack: Float = 0.25
+	/// How far from the edge of the space bar a finger that misses it falls, in key widths.
+	private static let near: Float = 0.4
 	private static let space: UInt16 = 0x20
 
 	/// What the keys beside each one type alone, but for the space bar, in the order they are drawn.
@@ -95,6 +97,14 @@ public struct KeyNeighbours: Sendable {
 	}
 
 	/// The square of the distance from a point to where a finger falls for a letter, or nil without such a key.
+	/// Whether a finger that fell here may have missed the space bar, whose middle tells nothing: it is long. Above it,
+	/// the letters answer.
+	func isBesideSpaceBar(_ x: Float, _ y: Float) -> Bool {
+		guard let bar = keys[KeyNeighbours.space] else { return false }
+		let near = KeyNeighbours.near
+		return x > bar.left - near && x < bar.left + bar.width + near && y > bar.top && y < bar.top + bar.height + near
+	}
+
 	public func square(from letter: UInt16, _ x: Float, _ y: Float) -> Float? {
 		guard let key = keys[letter] else { return nil }
 		let dx = x - key.aimX

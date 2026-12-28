@@ -26,6 +26,12 @@ struct Homophones {
 	private let between: [String: [Units]]
 	/// The subjects that a question puts after such a word: « as-tu mangé ».
 	private let subjects: [String: [Units]]
+	/// The articles that are pronouns too: « les voitures », « je les mange ».
+	private let articles: [String: [Units]]
+	/// Joins two words that bind together: « elle_est ».
+	private static let pair: Units = [0x5F]
+	/// The endings of a plural; that ending alone is one too many where no ending is allowed.
+	private static let plurals = [Units("s".utf16), Units("x".utf16)]
 	/// How a set writes an ending of no letter.
 	private static let none = Units("-".utf16)
 	/// The letters a word keeps when its ending changes.
@@ -58,6 +64,7 @@ struct Homophones {
 		self.bonds = bonds
 		between = try sets("between").mapValues { $0.flatMap { $0 } }
 		subjects = try sets("subjects").mapValues { $0.flatMap { $0 } }
+		articles = try sets("articles").mapValues { $0.flatMap { $0 } }
 	}
 
 	/// The words of a vocabulary that the language names as mixed up with this one: « sa » and « ça ».
@@ -75,19 +82,42 @@ struct Homophones {
 
 	/// The words that sound like this one with the only ending the word before allows: « vous avez manger » is « mangé ».
 	func after(_ context: Context, _ group: Binding, _ vocabulary: Vocabulary, _ word: Units) -> Set<Units> {
-		let small = between[vocabulary.language]!
+		let language = vocabulary.language
+		let small = between[language]!
 		// « on les dé… »: a word that stands between them is not the bound one.
 		if small.contains(word) { return [] }
-		var binder = small.contains(context.second) ? context.first : context.second
-		let helps = bonds[.bound]![vocabulary.language]!.contains { $0.words.contains(context.first) }
-		if helps, subjects[vocabulary.language]!.contains(context.second) {
+		let isParted = small.contains(context.second)
+		var binder = isParted ? context.first : context.second
+		var older = isParted ? context.third : context.first
+		// « les voitures », but « je les mange »: after a subject, « ne » or « qui » it is a pronoun.
+		if articles[language]!.contains(context.second), !small.contains(context.first),
+			!subjects[language]!.contains(context.first) {
+			binder = context.second
+			older = []
+		}
+		func isNamed(_ group: Binding, _ word: Units) -> Bool { bonds[group]![language]!.contains { $0.words.contains(word) } }
+		if subjects[language]!.contains(context.second), isNamed(.bound, context.first) {
 			if group == .agreed { return [] }
 			binder = context.first
 		}
-		func ends(_ word: Units, _ bond: Bond) -> Bool { bond.endings.contains { word.suffix($0.count).elementsEqual($0) } }
+		// « elle est parti » tells more than « est » alone, gender too.
+		let pair = older + Homophones.pair + binder
+		let isPair = isNamed(group, pair)
+		if group == .agreed, isNamed(.bound, pair) { return [] }
+		var alike = endings(vocabulary, word)
+		if isPair { alike.formUnion(chosen(vocabulary, word)) }
+		func ends(_ word: Units, _ endings: [Units]) -> Bool {
+			endings.contains { word.count >= $0.count && word.suffix($0.count).elementsEqual($0) }
+		}
 		var found: Set<Units> = []
-		for bond in bonds[group]![vocabulary.language]! where bond.words.contains(binder) && !ends(word, bond) {
-			found.formUnion(endings(vocabulary, word).filter { ends($0, bond) })
+		for bond in bonds[group]![language]! where bond.words.contains(isPair ? pair : binder) {
+			if bond.endings.contains([]) {
+				// « un chiens »: the ending is one too many, and nothing takes its place.
+				guard ends(word, Homophones.plurals) else { continue }
+				found.formUnion(alike.filter { word.starts(with: $0) && !ends($0, Homophones.plurals) })
+			} else if !ends(word, bond.endings) {
+				found.formUnion(alike.filter { ends($0, bond.endings) })
+			}
 		}
 		return found
 	}
