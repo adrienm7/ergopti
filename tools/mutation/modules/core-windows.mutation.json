@@ -268,7 +268,8 @@
 			"source": "Disposition := Buffer(1, 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A buffer of two bytes: Windows is told that one counts. The change of the byte itself, spelled the same, is killed."
+			"reason": "The size of the buffer: Windows is told that one byte counts, and the second one is never read.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
@@ -282,7 +283,8 @@
 			"source": "LengthOffset := A_PtrSize == 8 ? 16 : 8",
 			"original": "8",
 			"replacement": "9",
-			"reason": "This is the offset of a 32-bit process, which no build of the driver is. The other 8 of the line, spelled the same, is killed."
+			"reason": "The last 8 is the offset of a 32-bit process, which no build of the driver is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
@@ -429,7 +431,16 @@
 			"source": "Closed := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+			"reason": "Set before the reading starts: its finally gives Closed a value on every path before it is read, and an earlier return skips the reading altogether.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Set before the reading starts: its finally gives Closed a value on every path before it is read, and an earlier return skips the reading altogether.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -443,7 +454,16 @@
 			"source": "Content := false",
 			"original": "Content := false",
 			"replacement": "",
-			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+			"reason": "In the catch of the reading: what raises there comes before Content is given the bytes, so it still holds the false of the start.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := false",
+			"original": "Content := false",
+			"replacement": "",
+			"reason": "In the catch of the reading: what raises there comes before Content is given the bytes, so it still holds the false of the start.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -464,14 +484,16 @@
 			"source": "Detail := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The publication empties it before anything reads it."
+			"reason": "FSWriteUtf8ReplaceStrict hands Detail to FSWriteReplaceOwned, whose first line empties it before anything reads it.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "Detail := \"\"",
 			"original": "Detail := \"\"",
 			"replacement": "",
-			"reason": "The publication empties it before anything reads it."
+			"reason": "FSWriteUtf8ReplaceStrict hands Detail to FSWriteReplaceOwned, whose first line empties it before anything reads it.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -632,7 +654,16 @@
 			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+			"reason": "GetFileInformationByHandleEx writes the whole FILE_BASIC_INFO before it is read, and a refused read throws before any byte is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetFileInformationByHandleEx writes the whole FILE_BASIC_INFO before it is read, and a refused read throws before any byte is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -653,21 +684,24 @@
 			"source": "NativeError := 0",
 			"original": "NativeError := 0",
 			"replacement": "",
-			"reason": "The number is only written after the move answered: when the move raises it still holds the 0 of the start."
+			"reason": "In the catch of the move: the number is only written after the move answered, so when it raises it still holds the 0 of the first line.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "NativeOpenError := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The reading replaces it before anything reads it."
+			"reason": "FSReadWithStatus hands it to FSConfigReadUtf8Exact, whose first line sets it to 0 before anything reads it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "NativeOpenError := 0",
 			"original": "NativeOpenError := 0",
 			"replacement": "",
-			"reason": "The reading replaces it before anything reads it."
+			"reason": "FSReadWithStatus hands it to FSConfigReadUtf8Exact, whose first line sets it to 0 before anything reads it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -814,7 +848,24 @@
 			"source": "if !IsObject(FH)",
 			"original": "!IsObject(FH)",
 			"replacement": "(false)",
-			"reason": "Windows answers a file object or raises; and what the next line does with anything else raises inside the same try, whose catch gives the same answer."
+			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises, here inside the try whose catch gives the same false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "The opener answers a file object or raises; with anything else the write or the Close of the next lines raises in the same try, whose catch gives the same false.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises: the refusal of this line is never taken.",
+			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -835,14 +886,16 @@
 			"source": "if !Written || Written >= Size",
 			"original": ">=",
 			"replacement": ">",
-			"reason": "A path that fits is counted without its end and one that does not with it: the size given is never the answer."
+			"reason": "GetFullPathNameW answers the length without its end when the path fits and the size with its end when it does not: never the size given.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "if (AdmissionFn is Integer) && AdmissionFn == 0",
 			"original": "(AdmissionFn is Integer) && AdmissionFn == 0",
 			"replacement": "(false)",
-			"reason": "The admitted rename takes 0 as a yes and renames in the same way."
+			"reason": "In FSWriteReplaceOwned: FSConfigHeldRename takes the admission 0 as a yes and renames the held stage in the same way.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -870,7 +923,8 @@
 			"source": "if Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -919,7 +973,8 @@
 			"source": "if FSWriteReplaceOwned(Path, Content, Suffix, &Detail, 0, 0, FinalAdmission,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The first 0 stands for no stage of its own: HasMethod refuses any number. The second one is killed."
+			"reason": "The first 0 stands for no stage of its own: HasMethod refuses any number. The second one is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -961,14 +1016,16 @@
 			"source": "if Move != FSAtomicMoveCreate || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "if Move != FSAtomicMoveReplace || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1024,7 +1081,24 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "This line follows the comparison of a function name with itself, which is never different. The other lines with this text are killed."
+			"reason": "In FSRead: FileOpen of AutoHotkey v2 answers a file object or raises, so the refusal above this line is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
+			"occurrence": 70
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
+			"occurrence": 73
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1073,14 +1147,16 @@
 			"source": "|| Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "|| Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The second || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1185,7 +1261,16 @@
 			"source": "if !db",
 			"original": "!db",
 			"replacement": "(false)",
-			"reason": "The next call refuses a missing database by itself, with the same answer."
+			"reason": "In SQLite_Close: no overlay is kept under 0, and sqlite3_close_v2 of a null pointer is a no-op; the function answers nothing either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !db",
+			"original": "!db",
+			"replacement": "(false)",
+			"reason": "In SQLite_OpenPrivateDisk: SQLite_Exec and then SQLite_Close refuse the missing connection by themselves, and 0 is answered the same.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
@@ -2521,7 +2606,8 @@
 			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The empty alternative it adds only leaves an empty key to the exact walk."
+			"reason": "The first one, in the comparison: the empty alternative it adds to the guard only leaves an empty key to the exact walk, which reads the same members.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -2654,7 +2740,8 @@
 			"source": "val := _JsonParseValue(&text, &pos, 0, 0, true)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them. The depth, spelled the same, is killed."
+			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
