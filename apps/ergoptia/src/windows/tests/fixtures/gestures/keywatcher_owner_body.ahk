@@ -268,6 +268,11 @@ _GKO_NativeRetry() {
 				_GKO_Observe("native-key-observed-" . StrLen(Typed))
 			_GKO_Require(_GKO.Refused > Before || CompletedAtLimit,
 				"each sent key must reach its native notification or complete the exact three-character capture")
+			; Awaited one by one, a key that something takes on its way is named.
+			Started := A_TickCount
+			while Editor.Value != Typed && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS") / 3
+				Sleep(5)
+			_GKO_Require(Editor.Value == Typed, "the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »")
 			if CompletedAtLimit
 				break
 		}
