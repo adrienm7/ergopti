@@ -130,4 +130,49 @@ public class TurnedTest extends Bench {
 		// Without a turn the keys are made as ever.
 		Assert.assertNotSame(f(k, "frame"), k.onCreateInputView());
 	}
+
+	private android.content.res.Configuration side(boolean yes) {
+		android.content.res.Configuration c = new android.content.res.Configuration(k.getResources().getConfiguration());
+		c.orientation = yes
+			? android.content.res.Configuration.ORIENTATION_LANDSCAPE
+			: android.content.res.Configuration.ORIENTATION_PORTRAIT;
+		return c;
+	}
+
+	/** From its version 12 on, Android keeps the window: the keys see by themselves that the screen has another shape. */
+	@Test
+	public void theWindowIsKept() throws Exception {
+		start(1170);
+		ready();
+		k.f = new Counted("je v");
+		android.view.View frame = (android.view.View) f(k, "frame");
+		k.onConfigurationChanged(side(false));
+		Assert.assertFalse("the same shape", frame.getViewTreeObserver().dispatchOnPreDraw());
+		Assert.assertSame(frame, f(k, "frame"));
+		asked = 0;
+		k.onConfigurationChanged(side(true));
+		Assert.assertSame("measured first", frame, f(k, "frame"));
+		Assert.assertTrue("not drawn", frame.getViewTreeObserver().dispatchOnPreDraw());
+		Assert.assertNotSame("the keys of the new shape", frame, f(k, "frame"));
+		Assert.assertEquals("the page is not asked yet", 0, asked);
+		ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+		StringBuilder offered = new StringBuilder();
+		for (Tip t : ((KeyboardView) f(k, "view")).tips) offered.append(t.label).append(' ');
+		Assert.assertTrue("" + offered, offered.indexOf("veux") >= 0 || offered.indexOf("vais") >= 0);
+	}
+
+	/** Nobody sees the keys: they are made again when a field opens them. */
+	@Test
+	public void theHiddenKeysWait() throws Exception {
+		start(1170);
+		ready();
+		Object frame = f(k, "frame");
+		k.shown = false;
+		k.onConfigurationChanged(side(true));
+		ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+		Assert.assertSame(frame, f(k, "frame"));
+		k.shown = true;
+		k.onStartInputView(k.i, false);
+		Assert.assertNotSame(frame, f(k, "frame"));
+	}
 }

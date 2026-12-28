@@ -481,6 +481,8 @@ public class Clavier
 			if (frame.getParent() != null) ((ViewGroup) frame.getParent()).removeView(frame);
 			return frame;
 		}
+		former = false;
+		shape = shape(getResources().getConfiguration());
 		expected();
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
@@ -576,15 +578,30 @@ public class Clavier
 			hand.removeCallbacks(turned);
 			hand.postDelayed(turned, CALM_MS);
 		}
-		if (!former) {
-			renew();
-			return;
-		}
+		if (!shape(c).equals(shape) && !former && frame != null) kept();
+		if (!former || !isInputViewShown()) return;
 		// Their height is told before the first drawing, which waits for the new ones.
 		frame.getViewTreeObserver().removeOnPreDrawListener(measured);
 		frame.getViewTreeObserver().addOnPreDrawListener(measured);
 		hand.postDelayed(renewal, CALM_MS);
 	}
+
+	/** Android kept the window as we ask it to: the keys in it are those of the former shape. */
+	private void kept() {
+		former = true;
+		if (!isInputViewShown()) return;
+		started = getCurrentInputEditorInfo();
+		hand.removeCallbacks(unseen);
+		hand.removeCallbacks(unwanted);
+		hand.postDelayed(unwanted, TURNED_MS);
+	}
+
+	/** The shape of the screen, which the keys are made for. */
+	private static String shape(android.content.res.Configuration c) {
+		return c.orientation + " " + c.screenWidthDp + " " + c.screenHeightDp + " " + c.smallestScreenWidthDp;
+	}
+
+	private String shape;
 
 	private final android.view.ViewTreeObserver.OnPreDrawListener measured =
 		new android.view.ViewTreeObserver.OnPreDrawListener() {
@@ -603,12 +620,10 @@ public class Clavier
 
 	/** Puts the keys of the new shape in the place of the former ones. */
 	private void renew() {
-		if (former) {
-			former = false;
-			hand.removeCallbacks(renewal);
-			frame.getViewTreeObserver().removeOnPreDrawListener(measured);
-			setInputView(onCreateInputView());
-		}
+		if (!former) return;
+		hand.removeCallbacks(renewal);
+		frame.getViewTreeObserver().removeOnPreDrawListener(measured);
+		setInputView(onCreateInputView());
 		EditorInfo a = started;
 		started = null;
 		if (a == null) return;
@@ -756,7 +771,7 @@ public class Clavier
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		super.onStartInputView(a, restarting);
-		if (turning) {
+		if (turning && former) {
 			started = a;
 			return;
 		}
@@ -897,7 +912,8 @@ public class Clavier
 	/**
 	 * Whether Android shows the keyboard again for another shape of the screen. Meanwhile it makes the page anew, with what
 	 * the keyboard still covers: the keys of the upright screen are nearly as high as a page on its side, whose field then
-	 * has no height, loses the cursor, and closes the keyboard. So the new height is told as soon as may be: the former keys
+	 * has no height, loses the cursor, and closes the keyboard. So the new height is told as soon as may be: from its version
+	 * 12 on, Android leaves the window as it is when asked in method.xml, before that it makes it again; the former keys
 	 * measure themselves for the new shape, and the new ones, longer to make, take their place before anything is drawn. A
 	 * question to the page would make all of it wait.
 	 */

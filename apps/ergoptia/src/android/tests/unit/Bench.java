@@ -106,8 +106,10 @@ public abstract class Bench {
 			return i;
 		}
 
+		boolean shown = true;
+
 		public boolean isInputViewShown() {
-			return true;
+			return shown;
 		}
 
 		public void sendDownUpKeyEvents(int c) {
