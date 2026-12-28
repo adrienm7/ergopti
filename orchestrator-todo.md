@@ -9,6 +9,8 @@ Updated: 28 December 2026, 10:05 Paris. Mirrors the section « Maintainer's requ
 - [ ] dev CI green → prerelease v2.0.0-dev.1. Open blockers: Windows « g » key lost in keymap-gestures (CI session); Mac capacity. Maintainer's yes: one rerun of a Mac job failed only on a GitHub download when it is the last red.
 - [ ] Paste TODO.md's night section (/tmp/w/todo-section.md content, 132+ lines) into TODO.md with the landing.
 - [ ] Then, alone in the repository: `_shared` → `common` rename and the rest of the restructuring (restructure-final session; blockers in docs/plans/restructure-final.md §5), one more green CI → second prerelease.
+- [ ] Grammar, spelling and conjugation correction ON BY DEFAULT on the phones (Android, iOS) and the computers (Windows, macOS, Linux), same answers everywhere (« tu a fait » → « tu as fait »): French and English now (session « grammar correction », branch `grammar-default` from corrector-computers; lands after the prerelease); rules as data per language.
+- [ ] Grammar correction for every other language (German, Spanish, Italian, Portuguese, Dutch, …), from the same per-language rule data.
 - [ ] Keep every restructuring script: rename-shared-to-common.cjs becomes tools/maintainer/rename-folder.cjs (anchor or path + new name, keep rules as data per move), beside move-folder.cjs and move-to-package.cjs, test on planted trees, drill script kept, documented in tools/maintainer/README and a skill; the structure-plan tools (tools/audit/structure/*) are kept and fixed, the 2026-11 rules moved out as data.
 - [ ] No repository path written in code: every path from manifest/paths.json (readers exist for JS, Python, shell, Lua, AutoHotkey; missing: Swift, Java/Kotlin, Go, workflows); repo-path-literals ratchet 9,494 literals in 2,162 files → 0, lowered in each commit, then a hard gate. Plan in docs/plans/restructure-final.md §5.
 - [ ] Archive each session once its work is on dev; at the end only main, dev, gh-pages, sparkle-appcasts, coordination branches remain (delete only branches checked as landed).
@@ -17,5 +19,5 @@ Updated: 28 December 2026, 10:05 Paris. Mirrors the section « Maintainer's requ
 ## Decisions of the maintainer (28 Dec 08:50)
 Mac rerun on download failure: yes. Geometry floor site-en/de 276 → 272: yes. APK budget « whole file » 1,065,632: yes. Android bar: option B (« Laisser mon texte tranquille » gives way when room is short). Privacy text of the phone keyboard: approved (per the site session).
 
-## Open sessions (8)
-CI, restructure-final, corrector-computers, site, keyboard-more (bar B), keyboard-feel, keyboard-hardware, self-doc.
+## Open sessions
+CI, restructure-final, site, keyboard-more (Android 14 turn repair), keyboard-feel, keyboard-hardware, self-doc, grammar correction (new, lands after the prerelease).
