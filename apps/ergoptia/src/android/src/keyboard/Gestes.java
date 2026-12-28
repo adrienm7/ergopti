@@ -12,91 +12,11 @@ final class Gestes {
 		RIGHT = "right",
 		UP = "up",
 		DOWN = "down";
-	static final String[] MOVES = { TAP, LEFT, RIGHT, UP, DOWN },
-		MOVE_NAMES = { "Appui", "Glisser à gauche", "Glisser à droite", "Glisser vers le haut", "Glisser vers le bas" };
-	/** The actions of the keyboard itself; those it shares with the computers follow, then a text of the user. */
-	private static final String[] OWN_IDS = {
-		NONE,
-		"undo",
-		"redo",
-		"copy",
-		"cut",
-		"paste",
-		"all",
-		"back",
-		"delete",
-		"word",
-		"deleteword",
-		"enter",
-		"tab",
-		"left",
-		"right",
-		"wordleft",
-		"wordright",
-		"start",
-		"end",
-		"lock",
-		"emoji",
-		"clips",
-		"voice",
-		"speak",
-		"layouts",
-		"lastlayout",
-		"globe",
-		"hands",
-		"stand",
-		"settings",
-		"hide",
-		"newline",
-		"backtab",
-		"selectleft",
-		"selectright",
-		"selectup",
-		"selectdown",
-		"selectword",
-	};
-	private static final String[] OWN_NAMES = {
-		"Rien",
-		"Annuler",
-		"Rétablir",
-		"Copier",
-		"Couper",
-		"Coller",
-		"Tout sélectionner",
-		"Effacer",
-		"Supprimer après le curseur",
-		"Effacer un mot",
-		"Supprimer le mot suivant",
-		"Entrée",
-		"Tabulation",
-		"Curseur à gauche",
-		"Curseur à droite",
-		"Mot précédent",
-		"Mot suivant",
-		"Début de ligne",
-		"Fin de ligne",
-		"Bloquer les majuscules",
-		"Emojis",
-		"Presse-papiers",
-		"Dictée",
-		"Lire à voix haute",
-		"Choisir la disposition",
-		"Disposition précédente",
-		"Changer de clavier",
-		"Deux mains ou fusionné",
-		"À une main ou flottant",
-		"Réglages du clavier",
-		"Fermer le clavier",
-		"Aller à la ligne",
-		"Champ précédent",
-		"Sélectionner à gauche",
-		"Sélectionner à droite",
-		"Sélectionner vers le haut",
-		"Sélectionner vers le bas",
-		"Sélectionner le mot, puis la phrase",
-	};
-	static final String[] IDS = joined(OWN_IDS, Actions.IDS, Bottom.TEXT),
-		NAMES = joined(OWN_NAMES, Actions.NAMES, "Écrire un texte…");
+	static final String[] MOVES = Shared.Gestures.MOVES_ID,
+		MOVE_NAMES = Shared.Gestures.MOVES_NAME;
+	/** The actions of the phone keyboards, those shared with the computers before their last one, a text of the user. */
+	static final String[] IDS = joined(Shared.Gestures.ACTIONS_ID, Actions.IDS),
+		NAMES = joined(Shared.Gestures.ACTIONS_NAME, Actions.NAMES);
 	/** One finger that slides from a letter, whose moves do nothing until the user chooses; several fingers together. */
 	static final int ALONE = 1,
 		FEWEST = 2,
@@ -104,10 +24,11 @@ final class Gestes {
 
 	private Gestes() {}
 
-	private static String[] joined(String[] own, String[] shared, String last) {
-		String[] all = Arrays.copyOf(own, own.length + shared.length + 1);
-		System.arraycopy(shared, 0, all, own.length, shared.length);
-		all[all.length - 1] = last;
+	/** The phone's own actions, then the shared ones, then the phone's last one, the text of the user. */
+	private static String[] joined(String[] own, String[] shared) {
+		String[] all = Arrays.copyOf(own, own.length + shared.length);
+		System.arraycopy(shared, 0, all, own.length - 1, shared.length);
+		all[all.length - 1] = own[own.length - 1];
 		return all;
 	}
 
@@ -119,15 +40,7 @@ final class Gestes {
 	static String action(SharedPreferences p, int fingers, String move) {
 		return p.getString(
 			key(fingers, move),
-			fingers != FEWEST || move.equals(TAP)
-				? NONE
-				: move.equals(LEFT)
-					? "word"
-					: move.equals(RIGHT)
-						? "undo"
-						: move.equals(UP)
-							? "clips"
-							: "hide"
+			fingers == FEWEST ? Shared.Gestures.MOVES_TWO[Arrays.asList(MOVES).indexOf(move)] : NONE
 		);
 	}
 

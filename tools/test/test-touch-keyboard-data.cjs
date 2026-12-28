@@ -70,7 +70,16 @@ assert.ok(
 assert.match(data('emoji', 'license.txt'), /UNICODE LICENSE V3/, 'the data keeps its license');
 
 /** The choices of a file must be told apart, and a phone stores their ids. */
-for (const file of ['shapes', 'arrangements', 'look', 'themes', 'hotstrings'])
+for (const file of [
+	'shapes',
+	'arrangements',
+	'look',
+	'themes',
+	'hotstrings',
+	'emoji',
+	'mail',
+	'gestures'
+])
 	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
 		if (!Array.isArray(value) || value[0]?.id === undefined) continue;
 		const ids = value.map(({ id }) => id);

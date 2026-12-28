@@ -1,5 +1,6 @@
 // apps/ergoptia/src/ios/src/core/KeyboardModel.swift
 
+import ErgoptiDictionary
 import Foundation
 
 /// A layer the user opens for one key, or keeps.
@@ -11,27 +12,38 @@ public enum LayerState: Sendable {
 
 /// What the screen shows.
 public enum Page: Sendable {
-	case letters, signs, numbers, emojis, clips
+	case letters, signs, numbers, emojis, clips, layouts
+
+	/// Whether a list takes the place of the keys.
+	public var isList: Bool { self == .emojis || self == .clips || self == .layouts }
 }
 
 /// What a field asks of the keyboard.
 public enum FieldKind: Equatable, Sendable {
 	case text
-	/// An address: no capital, no word of the dictionary.
+	/// The address of a site, or a search of ours: no capital, no word of the dictionary.
 	case address
+	/// An e-mail address: the same, and those typed before are offered.
+	case mail
 	/// Digits only, with the sign the field takes besides.
 	case numbers(sign: String?)
 }
 
 /// What a key asks of the screen, when it does more than write.
 public enum KeyAction: Equatable, Sendable {
-	case nextKeyboard, hide, settings, layouts, copy, cut, paste
+	case nextKeyboard, hide, settings, copy, cut, paste
+	/// Reads the text aloud.
+	case speak
+	/// Puts the keyboard at one side for one hand, or back across the screen.
+	case stand
 	/// Moves the cursor by characters.
 	case move(Int)
 	/// Moves the cursor by a line.
 	case moveLine(Int)
 	case deleteForward
 	case deleteWordForward
+	/// Types with the layout used before this one.
+	case lastLayout
 }
 
 /// The state of the keyboard between two touches: its page, its layers, its
@@ -45,7 +57,11 @@ public final class KeyboardModel {
 
 	public private(set) var settings: Settings
 	public let typist: Typist
-	public private(set) var board: Board
+	public private(set) var board: Board {
+		didSet { boardVersion += 1 }
+	}
+	/// Changes with the board: who follows its keys need not look at each of them after each letter.
+	public private(set) var boardVersion = 0
 	/// Whether a key leads to the emojis, so that the bar need not.
 	public var keysHaveEmojis: Bool { board.keys.contains { $0.kind == .emoji } }
 	public private(set) var page = Page.letters
@@ -55,6 +71,9 @@ public final class KeyboardModel {
 	private let boards: [String: [Board.Column]]
 	private weak var target: TextTarget?
 	private var isSplit = false
+	private var isWide = false
+	/// The way the keyboard is shown, which says what sizes it has.
+	public var mode: Mode { isSplit ? .split : isWide ? .whole : .narrow }
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 
@@ -74,13 +93,22 @@ public final class KeyboardModel {
 		typist.options.tips = settings.number("tips")
 		typist.options.hasSpaceAfterTip = settings.flag("tipSpace")
 		typist.options.hasSpaceAfterStar = settings.flag("starSpace")
+		typist.options.wraps = settings.flag("wrap") ? typist.wraps.groups.filter { settings.flag("wrap_\($0)") } : []
+		typist.options.correctsBeforeEnter = settings.flag("correctSend")
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
+		typist.options.erasesDrawn = settings.flag("glideBack")
 		typist.options.learns = settings.flag("learn")
 		typist.options.offersNext = settings.flag("learnNext")
 		typist.options.taker = settings.choice("learnTake")
 		typist.options.sums = settings.flag("sums")
 		typist.options.recases = settings.flag("shiftCase")
+		(typist.options.knowsAddresses, typist.options.learnsAddresses) = (settings.flag("mail"), settings.flag("mailLearn"))
+	}
+
+	/// Changes a setting over the keys, and notes it among those the keyboard keeps for itself.
+	public func choose(_ value: SettingsCatalog.Value, for id: String, in choices: inout Settings.Choices) {
+		settings.choose(value, for: id, in: &choices)
 	}
 
 	// ======= Places =======
@@ -90,8 +118,12 @@ public final class KeyboardModel {
 		switch page {
 		case .signs: board = Board.signs()
 		case .numbers:
-			if case .numbers(let sign) = field { board = Board.numberPad(sign: sign, isCalculator: settings.text("padOrder") == "calculator") }
-		case .letters, .emojis, .clips:
+			guard case .numbers(let sign) = field else { return }
+			var pad = Board.Pad()
+			(pad.sign, pad.sides, pad.needsGlobe) = (sign, settings.choice("padSides"), needsGlobe)
+			pad.isCalculator = settings.text("padOrder") == "calculator"
+			board = Board.numberPad(pad)
+		case .letters, .emojis, .clips, .layouts:
 			board = letters()
 			if settings.flag("digitsBelow") { board.sinkDigits() }
 		}
@@ -99,18 +131,20 @@ public final class KeyboardModel {
 
 	private func letters() -> Board {
 		var shape = Board.Shape()
-		shape.hasDigits = settings.flag("digits")
-		shape.last = settings.choice("last")
-		shape.middle = settings.choice("middle")
-		shape.before = settings.text("before")
-		shape.beyond = settings.text("beyond")
-		shape.zero = settings.text("zero")
+		/// The name of a setting that each way to show the keyboard has for itself.
+		func own(_ id: String) -> String { id + mode.rawValue }
+		shape.hasDigits = settings.flag(own("digits"))
+		shape.last = settings.choice(own("last"))
+		shape.middle = settings.choice(own("middle"))
+		shape.before = settings.text(own("before"))
+		shape.beyond = settings.text(own("beyond"))
+		shape.zero = settings.text(own("zero"))
 		shape.center = settings.text("center")
 		shape.needsGlobe = needsGlobe
-		shape.row = settings.text(isSplit ? "split_row" : "row")
+		shape.row = settings.text(isSplit ? "split_row" : isWide ? "whole_row" : "row")
 		func drawn(_ gap: Float) -> Board {
 			shape.gap = gap
-			switch settings.text("shape") {
+			switch settings.text(own("shape")) {
 			case "compact": return Board.compact(typist.layout, shape)
 			case "iso": return Board.full(typist.layout, shape, isAnsi: false)
 			case "ansi": return Board.full(typist.layout, shape, isAnsi: true)
@@ -120,6 +154,16 @@ public final class KeyboardModel {
 			}
 		}
 		guard isSplit else { return drawn(0) }
+		let center = Board.centerWidth(shape.center)
+		if center > 0 {
+			// The margins of these keys are a length, whatever the width of the screen: the first board tells how many keys share
+			// the rest. On a narrower screen they give way before the keys get too small.
+			let width = Double(drawn(center).width)
+			let apart = min(centerMargin, max(0, (keysWidth - width * KeyboardModel.leastKey) / 2))
+			if apart <= 0 { return drawn(center) }
+			shape.centerMargin = Float(apart * width / (keysWidth - 2 * apart))
+			return drawn(center + 2 * shape.centerMargin)
+		}
 		// The setting is the share of the width left free: the keys then stand on what remains.
 		let share = Float(settings.number("split_gap")) / 100
 		return drawn(drawn(0).width * share / (1 - share))
@@ -127,11 +171,23 @@ public final class KeyboardModel {
 
 	/// The screen became wide or narrow: a wide one may cut the keyboard in two.
 	public func setWide(_ isWide: Bool) {
-		let isSplit = isWide && settings.flag("split")
-		if isSplit != self.isSplit {
-			self.isSplit = isSplit
-			place()
-		}
+		let before = mode
+		self.isWide = isWide
+		isSplit = isWide && settings.flag("split")
+		if mode != before { place() }
+	}
+
+	/// The least width of a key before the margins of those between the hands give way, in points.
+	private static let leastKey = 26.0
+	/// The width of all the keys, and what stays free beside those between the hands, in points.
+	private var keysWidth = 0.0
+	private var centerMargin = 0.0
+
+	/// Tells the width of all the keys and the margins of those between the hands, in points.
+	public func setWidth(_ width: Double, centerMargin margin: Double) {
+		guard (width, margin) != (keysWidth, centerMargin) else { return }
+		(keysWidth, centerMargin) = (width, margin)
+		if isSplit { place() }
 	}
 
 	/// Whether the user can change keyboards only through a key of ours.
@@ -141,10 +197,23 @@ public final class KeyboardModel {
 		place()
 	}
 
+	/// Types with another layout from now on.
+	public func use(_ layout: Layout) {
+		typist.layout = layout
+		(shift, altgr) = (.off, .off)
+		show(.letters)
+		capitalize()
+	}
+
 	/// Another field: its page, and what may be written there.
-	public func start(_ field: FieldKind) {
+	/// - Parameter isCode: Whether it asks for no correction: a space of ours would be wrong there.
+	public func start(_ field: FieldKind, isCode: Bool = false) {
 		self.field = field
-		if case .numbers = field { page = .numbers } else { page = .letters }
+		// What the field before held is settled by what that one was.
+		typist.leave()
+		typist.options.takesSpaces = field == .text && !isCode
+		typist.options.isAddress = field == .mail
+		if case .numbers = field, settings.flag("pad") { page = .numbers } else { page = .letters }
 		typist.options.takesWords = field == .text
 		typist.startField()
 		(shift, altgr) = (.off, .off)
@@ -168,6 +237,7 @@ public final class KeyboardModel {
 
 	/// Opens Shift at the start of a sentence, unless the user chose a layer.
 	public func capitalize() {
+		defer { isShiftAsked = false }
 		guard shift != .locked, !altgr.isOn, typist.deadKey == nil else { return }
 		let isStart = settings.flag("caps") && field == .text && KeyboardModel.startsSentence(target?.before ?? "")
 		shift = isStart ? .once : .off
@@ -181,7 +251,34 @@ public final class KeyboardModel {
 		return text.count < before.count && ".!?…".contains(last)
 	}
 
+	/// Whether the user asked for Shift, rather than the start of a sentence.
+	private var isShiftAsked = false
+
+	/// The layer whose key is held now, what it was before, and whether a key was typed on it.
+	private var held: (kind: KeyKind, before: LayerState, isUsed: Bool)?
+
+	/// Whether the layer of a key lasts while that key is held, instead of one letter.
+	public func isHeld(_ key: Key) -> Bool { settings.flag("momentary") && (key.kind == .shift || key.kind == .alt) }
+
+	/// A finger went down on the key of a layer: it is open until the finger leaves.
+	public func hold(_ kind: KeyKind) {
+		held = (kind, kind == .shift ? shift : altgr, false)
+		if kind == .shift { shift = .locked } else { altgr = .locked }
+	}
+
+	/// The finger left the key of a layer.
+	/// - Returns: Whether something was typed meanwhile. If not, the key was only pressed, and does what it does then.
+	public func release(_ kind: KeyKind) -> Bool {
+		guard let held, held.kind == kind else { return false }
+		self.held = nil
+		let state = held.isUsed ? .off : held.before
+		if kind == .shift { shift = state } else { altgr = state }
+		if held.isUsed { capitalize() }
+		return held.isUsed
+	}
+
 	private func used() {
+		held?.isUsed = true
 		if shift == .once { shift = .off }
 		if altgr == .once { altgr = .off }
 		capitalize()
@@ -204,6 +301,35 @@ public final class KeyboardModel {
 
 	// ======= Touches =======
 
+	/// The height of a row for the width of a key, as drawn: distances are measured in widths.
+	public var ratio: Float = 1
+	/// The part of a key, from its middle, that a finger aiming at it seldom leaves.
+	private static let aimed: Float = 0.3
+
+	private func scaled(_ touch: (x: Float, y: Float)) -> (x: Float, y: Float) { (touch.x, touch.y * ratio) }
+
+	/// Where a finger fell when it was near the edge of a key, and may have been for the one beside.
+	private func edge(_ key: Key, _ touch: (x: Float, y: Float)?) -> (x: Float, y: Float)? {
+		guard let touch else { return nil }
+		let isAimed = abs(touch.x - key.x - key.width / 2) <= KeyboardModel.aimed * key.width
+			&& abs(touch.y - key.y - key.height / 2) <= KeyboardModel.aimed * key.height
+		return isAimed ? nil : scaled(touch)
+	}
+
+	/// The keys that write one character, in key widths, for what is measured from them.
+	public var neighbours: [KeyNeighbours.Key] {
+		func single(_ value: String?) -> UInt16? { value?.utf16.count == 1 ? value!.utf16.first : nil }
+		return board.keys.compactMap { key in
+			let value = key.kind == .space ? " " : key.text ?? key.code.flatMap { typist.layout.value($0, []) }
+			guard let letter = single(value) else { return nil }
+			// « ; » after its space, on the key of « , ».
+			let shifted = key.code.flatMap { typist.layout.value($0, .shift) }
+			let sign = shifted.flatMap { Layout.deadKey($0) == nil ? $0.unicodeScalars.last : nil }.flatMap { $0.isLetter ? nil : single(String($0)) }
+			return KeyNeighbours.Key(letter: letter, left: key.x, top: key.y * ratio, width: key.width, height: key.height * ratio)
+				.typing(sign.map { [$0] } ?? [])
+		}
+	}
+
 	/// A key was pressed.
 	/// - Parameters:
 	///   - level: The layer a slide or a long press opened for this key.
@@ -211,22 +337,87 @@ public final class KeyboardModel {
 	///   - time: In seconds, to tell a double press.
 	/// - Returns: What the screen has left to do.
 	public func press(_ key: Key, on level: Layout.Level? = nil, touch: (x: Float, y: Float)? = nil, time: Double) -> KeyAction? {
+		guard let action = instead(key) else { return work(key, on: level, touch: touch, time: time) }
+		// The layer stays open until something is written: several characters may go, one press after the other.
+		held?.isUsed = true
+		let layers = (shift, altgr, isShiftAsked)
+		let left = act(action, time: time)
+		if !KeyboardModel.writing.contains(action) { (shift, altgr, isShiftAsked) = layers }
+		return left
+	}
+
+	// ======= Actions =======
+
+	/// The actions that end a layer, as a letter does.
+	private static let writing = Set(["enter", "newline", "tab", "lock"])
+	static let nothing = "none"
+
+	/// What a key that writes nothing does on the layer that is open, instead of its usual work; or nil.
+	private func instead(_ key: Key) -> String? {
+		guard !page.isList, typist.deadKey == nil, key.kind != .character, key.kind != .text else { return nil }
+		let isShifted = held?.kind == .shift || (shift == .once && isShiftAsked) || (shift == .locked && held == nil && settings.flag("layersLocked"))
+		guard altgr.isOn || isShifted else { return nil }
+		let id = "on_\(altgr.isOn ? "alt" : "shift")_\(key.kind.rawValue)"
+		guard settings.has(id), settings.text(id) != KeyboardModel.nothing else { return nil }
+		return settings.text(id)
+	}
+
+	/// The key whose sign a key shows now.
+	public func shown(_ key: Key) -> KeyKind { instead(key).flatMap(KeyboardModel.kind) ?? key.kind }
+
+	/// The key that does an action, or nil for those without a key.
+	private static func kind(_ action: String) -> KeyKind? {
+		switch action {
+		case "newline": return .enter
+		case "lock": return .caps
+		default: return KeyKind(rawValue: action)
+		}
+	}
+
+	/// What a move of one or several fingers does, or nil.
+	public func action(_ move: Move, fingers: Int) -> String? {
+		let id = "gesture_\(fingers)_\(move.rawValue)"
+		guard settings.has(id), settings.text(id) != KeyboardModel.nothing else { return nil }
+		return settings.text(id)
+	}
+
+	/// Whether two fingers or more do something together: the keys then wait to know what they are.
+	public private(set) lazy var hasGestures = (2...3).contains { fingers in Move.allCases.contains { action($0, fingers: fingers) != nil } }
+
+	/// Does an action of a gesture or of a layer.
+	/// - Returns: What the screen has left to do.
+	public func act(_ action: String, time: Double) -> KeyAction? {
+		switch action {
+		case "start": return .move(-(target?.before.reversed().prefix { $0 != "\n" }.count ?? 0))
+		case "end": return .move(target?.after.prefix { $0 != "\n" }.count ?? 0)
+		case "lastlayout": return .lastLayout
+		default:
+			guard let kind = KeyboardModel.kind(action) else { preconditionFailure("no action \(action)") }
+			return work(Key(kind: kind), time: time)
+		}
+	}
+
+	/// The usual work of a key.
+	private func work(_ key: Key, on level: Layout.Level? = nil, touch: (x: Float, y: Float)? = nil, time: Double) -> KeyAction? {
 		switch key.kind {
 		case .character, .text:
 			guard let value = key.text ?? key.code.flatMap({ typist.layout.value($0, level ?? self.level) }) else { return nil }
-			// Only a letter as the key shows it says where the finger aimed.
-			typist.type(value, touch: value == key.code.flatMap { typist.layout.value($0, []) } ? touch : nil)
+			// Only what the key writes alone or with Shift says where the finger aimed.
+			let isOwn = [[], .shift].contains(level ?? self.level)
+			typist.type(value, touch: isOwn ? touch.map(scaled) : nil)
 		case .space: typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")
 		case .star: typist.type(Hotstrings.magic)
 		case .tab: typist.type("\t")
 		case .enter: typist.enter()
-		case .back: typist.back()
+		case .back: typist.back(edge: edge(key, touch))
 		case .word: typist.backWord()
 		case .shift:
 			if shift == .off, typist.recase(isHeld: false) { return nil }
+			if let edge = edge(key, touch) { typist.slip(x: edge.x, y: edge.y) }
 			let isDouble = shiftPressed.map { time - $0 < KeyboardModel.lockSeconds } ?? false
 			shift = shift == .locked ? .off : isDouble ? .locked : shift == .once ? .off : .once
 			shiftPressed = time
+			isShiftAsked = shift == .once
 			return nil
 		case .caps:
 			shift = shift == .locked ? .off : .locked
@@ -249,10 +440,16 @@ public final class KeyboardModel {
 			return nil
 		case .undo:
 			typist.undo()
+		case .redo:
+			typist.redo()
+		case .speak: return .speak
 		case .globe: return .nextKeyboard
 		case .hide: return .hide
 		case .settings: return .settings
-		case .layouts: return .layouts
+		case .stand: return .stand
+		case .layouts:
+			show(page == .layouts ? .letters : .layouts)
+			return nil
 		case .copy: return .copy
 		case .cut: return .cut
 		case .paste: return .paste
@@ -279,7 +476,41 @@ public final class KeyboardModel {
 	/// The characters to remove after the cursor for a word.
 	public var nextWord: Int { wordLength(Array(target?.after ?? "")) }
 
+	/// The words a finger that slides on Backspace removed, the last one last.
+	private var erased: [String] = []
+
+	/// A finger slides on Backspace: to the left each step removes a word, back to the right it gives the words back.
+	/// - Parameter count: How many words its place stands for, counted from where it fell.
+	public func eraseWords(_ count: Int) {
+		while erased.count < count {
+			let word = typist.backWord()
+			if word.isEmpty { return }
+			erased.append(word)
+		}
+		while erased.count > max(0, count) { target?.insert(erased.removeLast()) }
+	}
+
+	/// The finger left Backspace: what it removed is gone.
+	public func endErasing() {
+		erased = []
+		capitalize()
+	}
+
+	/// What a field of numbers is offered: the way back to its digits, and the number just copied, out of its message.
+	/// - Parameter copied: The text just copied, or nil.
+	public func numberTips(copied: String?) -> [Tip] {
+		guard case .numbers = field else { return [] }
+		var tips: [Tip] = []
+		if page != .numbers, settings.flag("pad") { tips.append(Tip(label: "Pavé numérique", kind: .pad, removed: "")) }
+		if let number = copied.flatMap({ Clips.code(in: $0) ?? Clips.number($0) }) { tips.append(Tip(label: number, kind: .copied(number), removed: "")) }
+		return tips
+	}
+
+	/// Whether a word is being written: what was copied is offered only between two words.
+	public var isInWord: Bool { target?.before.last.map { !$0.isWhitespace } ?? false }
+
 	public func take(_ tip: Tip) {
+		if tip.kind == .pad { return show(.numbers) }
 		typist.take(tip)
 		used()
 	}

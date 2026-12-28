@@ -30,6 +30,12 @@ const TOUCH = path.join(
 	'catalog',
 	'common'
 );
+/** The cases every phone keyboard answers. */
+const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
+/** The layouts whose file of macOS the tests read. */
+const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
+/** What learned words and addresses do, on every system. */
+const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -68,6 +74,44 @@ function leaveBigKeysOut() {
 	fs.writeFileSync(index, JSON.stringify(kept));
 }
 
+/**
+ * Gives every layout a file of its own again: Android carries them several to a file, with signs
+ * no text holds between their parts (« flat » in make-assets.mjs), which only its own reader takes.
+ */
+function unpackLayouts() {
+	const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
+	const folder = path.join(RESOURCES, 'layouts');
+	const lists = (text) =>
+		text
+			.split(LIST)
+			.filter(Boolean)
+			.map((list) => list.split(VALUE).map((value) => (value === NOTHING ? null : value)));
+	const layout = (text) => {
+		const parts = text.split(PART);
+		if (parts.length !== 4) throw new Error(`a layout has ${parts.length} parts, not 4`);
+		const [name, language, rows, dead] = parts;
+		const table = (pairs) =>
+			Object.fromEntries(pairs.flatMap((sign, i) => (i % 2 ? [] : [[sign, pairs[i + 1]]])));
+		return JSON.stringify({
+			name,
+			language,
+			rows: Object.fromEntries(lists(rows).map(([code, ...levels]) => [code, levels])),
+			dead: Object.fromEntries(lists(dead).map(([key, ...pairs]) => [key, table(pairs)]))
+		});
+	};
+	for (const pack of fs.readdirSync(folder)) {
+		for (const line of fs.readFileSync(path.join(folder, pack), 'utf8').split('\n')) {
+			if (!line) continue;
+			const tab = line.indexOf('\t');
+			const text = line.slice(tab + 1);
+			// The boards of big keys stay JSON: they hold more than a layout.
+			const json = text.startsWith('{') ? text : layout(text);
+			fs.writeFileSync(path.join(folder, `${line.slice(0, tab)}.json`), json);
+		}
+		fs.rmSync(path.join(folder, pack));
+	}
+}
+
 /** Takes what the Android build prepares, and the cases its engine is held to. */
 function shared() {
 	run('node', [path.join(ANDROID, 'tools', 'make-assets.mjs')]);
@@ -75,6 +119,7 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
+	unpackLayouts();
 	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
@@ -111,10 +156,25 @@ function words() {
 
 /** A file of the data both phones share. */
 const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.json`), 'utf8'));
+/** The clipboard history both phones share, whose choices are numbers. */
+const clipboard = JSON.parse(
+	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
+);
+/** What the lists over the keys say, given to the keyboard as it is. */
+const TEXTS = ['emoji', 'mail'];
 const FILES = {
+	clipboard: Object.fromEntries(
+		Object.entries(clipboard).map(([name, list]) => [
+			name,
+			Array.isArray(list) && list[0]?.count !== undefined
+				? list.map(({ count, name }) => ({ id: count, name }))
+				: list
+		])
+	),
 	look: common('look'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
+	gestures: common('gestures'),
 	choices: common('settings/choices')
 };
 
@@ -124,6 +184,9 @@ function named(name) {
 	if (found === undefined) throw new Error(`settings.toml: the shared data has no ${name}`);
 	return found;
 }
+
+/** Put before a row of keys, it gives them one width, as both phones do until the user says otherwise. */
+const EVEN = 'even,';
 
 /** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
 const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
@@ -153,27 +216,123 @@ function checkSkipped(shared, used, skipped) {
 	if (wrong.length) throw new Error(`settings.toml:\n  ${wrong.join('\n  ')}`);
 }
 
+/** The pairs of signs that go around a selection, which the computers share. */
+const WRAPS = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('keyboard.package', 'catalog/common/wrap_symbols/wrap_symbols.json'),
+		'utf8'
+	)
+).groups;
+/** What the name of a group of pairs begins with in the catalog. */
+const WRAP_TEXT = 'menu.shortcuts.wrap_group_';
+
+/** Writes the pairs for the keyboard. */
+function wraps() {
+	const groups = WRAPS.map(({ i18n, pairs }) => ({
+		name: i18n.slice(WRAP_TEXT.length),
+		pairs: pairs.map(({ left, right }) => [left, right])
+	}));
+	fs.writeFileSync(path.join(RESOURCES, 'wraps.json'), JSON.stringify({ groups }));
+}
+
+/** A choice of what a gesture or a key does, without what iOS lets no keyboard do. */
+function action(id, usual, label, nothing) {
+	const { actions, androidOnly } = FILES.gestures;
+	// A text of the user's own is a key of the last row here, not an action.
+	const list = actions.filter((action) => ![...androidOnly, 'text'].includes(action.id));
+	return {
+		id,
+		type: 'choice',
+		default: list.some((action) => action.id === usual) ? usual : 'none',
+		values: list.map((action) => action.id),
+		names: list.map((action) => (action.id === 'none' ? nothing : action.name)),
+		label
+	};
+}
+
+/** The name of a key that writes nothing. */
+const keyName = (id) => FILES.arrangements.actions.find((action) => action.id === id).name;
+
+/** What « each » stands for, under the names that Android gives the settings. */
+const EACH = {
+	/** Two fingers, three, then one that slides from a letter: its tap writes the letter. */
+	gestures: () =>
+		[
+			[2, 'Deux doigts'],
+			[3, 'Trois doigts'],
+			[1, 'Un doigt, sur une lettre']
+		].flatMap(([fingers, title]) =>
+			FILES.gestures.moves
+				.filter(({ id }) => fingers > 1 || id !== 'tap')
+				.map(({ id, name, two }) =>
+					action(
+						`gesture_${fingers}_${id}`,
+						fingers === 2 ? two : 'none',
+						`${title} : ${name.toLowerCase()}`,
+						'Rien'
+					)
+				)
+		),
+	layers: () =>
+		[
+			['shift', 'Majuscule'],
+			['alt', 'AltGr']
+		].flatMap(([layer, title]) =>
+			FILES.gestures.layers.map((key) =>
+				action(
+					`on_${layer}_${key.id}`,
+					key[layer],
+					`${keyName(key.id)} avec ${title}`,
+					'Comme d’habitude'
+				)
+			)
+		)
+};
+
+/** The rows that « each » stands for. */
+function each(row) {
+	if (!row.each) return [row];
+	if (!EACH[row.each]) throw new Error(`settings.toml: nothing is called ${row.each}`);
+	return EACH[row.each]();
+}
+
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
 	const { default_of: source, without = [], ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		const extra = Object.keys(own).filter((key) => key !== 'id' && key !== 'help');
+		const extra = Object.keys(own).filter(
+			(key) => !['id', 'help', 'needs', 'byKeys'].includes(key)
+		);
 		if (extra.length)
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
 	}
-	const { choices, when, id, type, label, help, min, max, step, unit, ...row } = {
+	const {
+		choices,
+		when,
+		id: _id,
+		type,
+		label,
+		help,
+		min,
+		max,
+		step,
+		unit,
+		...row
+	} = {
 		...(isShared ? shared.get(own.id) : {}),
 		...rest
 	};
-	if (source) row.default = named(source);
+	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
+	// What only code draws has its own texts there.
+	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
 	if (choices) {
 		const list = named(choices).filter((choice) => !without.includes(choice.id));
 		row.values = list.map((choice) => choice.id ?? choice.keys);
 		row.names = list.map((choice) => choice.name);
 	}
-	return { id, type, label, help, min, max, step, unit, when, ...row };
+	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
 
 /** The pages of settings, checked once here rather than on each phone. */
@@ -182,7 +341,8 @@ function checkedPages() {
 		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
 	);
 	const shared = sharedRows();
-	for (const page of pages) page.rows = page.rows.map((row) => completed(row, shared));
+	for (const page of pages)
+		page.rows = page.rows.flatMap(each).map((row) => completed(row, shared));
 	const rows = pages.flatMap((page) => page.rows);
 	const ids = new Set(rows.map((row) => row.id));
 	if (ids.size !== rows.length) throw new Error('settings.toml: two rows have the same id');
@@ -190,11 +350,20 @@ function checkedPages() {
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
 		if (row.when && !ids.has(row.when.id)) delete row.when;
+		if (row.follows && !ids.has(row.follows))
+			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		const isSound = {
+			slot: () => row.id.startsWith('slot:'),
+			color: () => row.default === '',
 			switch: () => typeof row.default === 'boolean',
 			text: () => typeof row.default === 'string',
+			row: () => row.default.startsWith(EVEN),
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
-			action: () => row.default === undefined && (row.restores ?? []).every((id) => ids.has(id)),
+			action: () =>
+				row.default === undefined &&
+				(row.restores
+					? row.restores.every((id) => ids.has(id))
+					: ['words', 'addresses', 'copies'].includes(row.forgets)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
@@ -205,11 +374,32 @@ function checkedPages() {
 /** Writes the settings and what the tests compare them with; gives how many there are. */
 function settings() {
 	const pages = checkedPages();
-	fs.writeFileSync(path.join(RESOURCES, 'settings.json'), JSON.stringify({ pages }));
+	const { accents, sets } = FILES.look;
+	const { actions, androidOnly, bottom } = FILES.arrangements;
+	fs.writeFileSync(
+		path.join(RESOURCES, 'settings.json'),
+		JSON.stringify({
+			pages,
+			accents,
+			sets,
+			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
+			rows: bottom
+		})
+	);
 	const { families } = common('hotstrings');
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
+	for (const name of TEXTS)
+		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
+	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
+	for (const id of KEYLAYOUTS)
+		fs.copyFileSync(
+			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
+			path.join(OUT, 'cases', `${id}.keylayout`)
+		);
+	fs.copyFileSync(LEARNED_CASES, path.join(OUT, 'cases', path.basename(LEARNED_CASES)));
 	return countOf(pages);
 }
 
@@ -220,6 +410,7 @@ function everything() {
 	fs.rmSync(RESOURCES, { recursive: true, force: true });
 	fs.mkdirSync(RESOURCES, { recursive: true });
 	const count = settings();
+	wraps();
 	shared();
 	words();
 	console.log(`${count} settings, ${Object.keys(LANGUAGES).length} vocabularies.`);

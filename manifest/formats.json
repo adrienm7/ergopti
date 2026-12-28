@@ -684,6 +684,16 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-emoji",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-gestures",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/gestures.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-hotstrings",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
 			"version": 1
@@ -696,6 +706,11 @@
 		{
 			"id": "touch-keyboard-loops",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/loops.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-mail",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/mail.json"],
 			"version": 1
 		},
 		{

@@ -14,6 +14,13 @@ final class KeyboardUITests: XCTestCase {
 	override func setUp() async throws {
 		continueAfterFailure = false
 		KeyboardUITests.keepTheScreenKeyboard()
+		launch()
+	}
+
+	/// Starts the app with these settings and no others, so that no test depends on the one before.
+	/// - Parameter values: « "id": value », as a file of settings holds them.
+	private func launch(_ values: String = "") {
+		app.launchArguments = ["-settings", "{\"values\": {\(values)}, \"families\": {}}"]
 		app.launch()
 	}
 
@@ -94,7 +101,77 @@ final class KeyboardUITests: XCTestCase {
 		picture("emojis")
 		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden from a page")
 		app.buttons["bar-clips"].tap()
+		XCTAssertTrue(app.collectionViews["clips"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("clipboard")
+		for name in ["page", "emoji", "clips", "layouts", "space", "back"] {
+			XCTAssertTrue(app.buttons["bar-\(name)"].isHittable, "\(name) is out of sight")
+		}
+	}
+
+	/// Opens a page from the bar, or from the key that takes its place there.
+	private func openPage(_ name: String) {
+		let (inBar, inKeys, more) = (app.buttons["bar-\(name)"], key(name), app.buttons["bar-more"])
+		// The offers take the place of the buttons, which the arrow brings back.
+		if !inBar.exists, more.exists, name == "layouts" || !inKeys.exists { more.tap() }
+		(inBar.exists ? inBar : inKeys).tap()
+	}
+
+	/// The keys write in the search of the page, then in the application again.
+	func testFindsAnEmojiByItsName() {
+		let field = open("try")
+		openPage("emoji")
+		app.buttons["page-search"].tap()
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience), "the keys come back under the search")
+		// « cat » on Ergopti, by the places of its keys, which the test of the layout holds.
+		for letter in ["c", "a", "t"] { app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", letter)).firstMatch.tap() }
+		picture("emoji-search")
+		press("enter")
+		app.buttons["page-search-close"].tap()
+		openPage("page")
+		XCTAssertEqual(text(field), "🐈")
+	}
+
+	func testChoosesALayoutOverTheKeys() {
+		_ = open("try")
+		openPage("layouts")
+		XCTAssertTrue(app.tables["layouts"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("layouts")
+		app.buttons["layout-order"].tap()
+		picture("layouts-orders")
+		app.cells["choice-2"].tap()
+		picture("layouts-sorted")
+		app.buttons["layout-all"].tap()
+		app.cells["pick-azerty"].tap()
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+		XCTAssertEqual(key("KeyQ").label.lowercased(), "a", "the keys are those of the layout chosen")
+		picture("azerty")
+	}
+
+	/// A slide to the left of Backspace removes words, and gives them back on its way back.
+	func testSlidesOnBackspace() {
+		let field = open("try")
+		press("KeyT", "space", "KeyT", "space", "KeyT", "space")
+		let back = key("back").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -70, dy: 0)))
+		XCTAssertLessThanOrEqual(text(field).count, 2, "two words and the space went: \(text(field))")
+		XCTAssertTrue(text(field).hasPrefix("B"), "the first word stays")
+	}
+
+	func testDrawsTheSizesAndTheBackup() {
+		openSettings("size")
+		XCTAssertTrue(app.segmentedControls["mode"].waitForExistence(timeout: KeyboardUITests.patience))
+		sleep(1)
+		picture("size")
+		app.navigationBars.buttons.firstMatch.tap()
+		openSettings("backup")
+		XCTAssertTrue(app.buttons["backup-write"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("backup")
+	}
+
+	private func openSettings(_ page: String) {
+		let row = app.descendants(matching: .any).matching(identifier: "page-\(page)").firstMatch
+		for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+		row.tap()
 	}
 
 	func testGivesANumberFieldItsPad() {
@@ -112,11 +189,80 @@ final class KeyboardUITests: XCTestCase {
 		XCUIDevice.shared.orientation = .portrait
 	}
 
+	/// One hand reaches every key, and the strip beside them moves the keyboard or gives it the whole width.
+	func testStandsAtOneSideForOneHand() {
+		launch("\"standFold\": \"right\", \"standOpen\": \"right\"")
+		let field = open("try")
+		picture("one-hand")
+		XCTAssertLessThan(key("space").frame.width, app.frame.width * 0.6)
+		let right = key("back").frame.midX
+		app.buttons["stand-other"].tap()
+		XCTAssertLessThan(key("back").frame.midX, right, "the keyboard went to the other side")
+		press("KeyT")
+		XCTAssertEqual(text(field), "B")
+		let narrow = key("space").frame.width
+		app.buttons["stand-full"].tap()
+		XCTAssertGreaterThan(key("space").frame.width, narrow)
+		XCTAssertFalse(app.buttons["stand-other"].exists)
+	}
+
+	func testDressesTheKeyboardInTheUsersOwnColors() {
+		launch(
+			"""
+			"theme": "custom", "cBack": "#fdf6e3", "cKey": "#eee8d5", "cHot": "#268bd2", "space": 8, "sideFold": 20,
+			"belowFold": 24, "text": 130, "digitsFold": true, "beforeFold": "layout=Backquote,cut,copy,paste"
+			""".replacingOccurrences(of: "\n", with: " "))
+		_ = open("try")
+		XCTAssertTrue(key("Backquote").exists, "the key of the layout before the 1")
+		picture("own-colors")
+	}
+
+	func testStandsOverThePictureOfTheUser() {
+		launch("\"back\": \"image\", \"solid\": 60, \"veil\": 25")
+		_ = open("try")
+		press("KeyT", "KeyE")
+		picture("behind")
+	}
+
+	/// The key that writes an offer in each of its ways, with the buttons that stay beside the offers.
+	func testDrawsTheKeyOfAnOffer() {
+		for key in ["part", "light_part", "light_key", "light"] {
+			launch("\"tipKey\": \"\(key)\", \"barStay\": \(key == "part")")
+			_ = open("try")
+			press("KeyT", "KeyC", "Semicolon")
+			XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+			XCTAssertNotEqual(app.buttons["bar-more"].exists, key == "part", "the arrow brings back only what is away")
+			picture("offer-\(key)")
+		}
+	}
+
+	func testForgetsAnOfferThatIsHeld() {
+		_ = open("try")
+		press("KeyT", "KeyE")
+		let offer = app.buttons.matching(identifier: "tip").element(boundBy: 0)
+		XCTAssertTrue(offer.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
+		let word = offer.label
+		offer.press(forDuration: 1)
+		let forget = app.buttons["tip-forget"]
+		XCTAssertTrue(forget.waitForExistence(timeout: KeyboardUITests.patience), "\(word) was held")
+		picture("forget")
+		forget.tap()
+		let same = app.buttons.matching(NSPredicate(format: "identifier == 'tip' AND label == %@", word)).firstMatch
+		XCTAssertFalse(same.exists, "\(word) is gone")
+	}
+
+	func testGivesATurnedScreenItsOwnSizes() {
+		launch("\"sizesApart\": true, \"height_flatOpen\": 34, \"text_flat\": 80, \"side_flatOpen\": 40")
+		_ = open("try")
+		XCUIDevice.shared.orientation = .landscapeLeft
+		XCTAssertTrue(key("back").waitForExistence(timeout: KeyboardUITests.patience))
+		picture("landscape-apart")
+		XCUIDevice.shared.orientation = .portrait
+	}
+
 	func testDrawsTheSettings() {
 		picture("home")
-		let page = app.descendants(matching: .any).matching(identifier: "page-look").firstMatch
-		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
-		page.tap()
+		openSettings("look")
 		XCTAssertTrue(app.navigationBars["Thème et touches"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("look")
 		app.buttons["preview"].tap()
@@ -157,6 +303,21 @@ final class KeyboardUITests: XCTestCase {
 		picture("sorted")
 		reset.tap()
 		XCTAssertTrue(reset.waitForNonExistence(timeout: KeyboardUITests.patience))
+	}
+
+	func testChangesAKey() {
+		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		layouts.tap()
+		let keys = app.descendants(matching: .any).matching(identifier: "layout-keys").firstMatch
+		XCTAssertTrue(keys.waitForExistence(timeout: KeyboardUITests.patience))
+		keys.tap()
+		let row = app.descendants(matching: .any).matching(identifier: "change-KeyA").firstMatch
+		for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+		picture("keys")
+		row.tap()
+		XCTAssertTrue(app.buttons["key-save"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("key")
 	}
 
 	func testChangesTheLayout() {

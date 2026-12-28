@@ -1,0 +1,265 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What a gesture of several fingers, and a key that writes nothing under Shift or AltGr, may do. two gives what each move of two fingers does until the user chooses; one finger and three do nothing. androidOnly names the actions iOS does not let a keyboard do.",
+	"actions": [
+		{
+			"id": "none",
+			"name": "Rien"
+		},
+		{
+			"id": "undo",
+			"name": "Annuler"
+		},
+		{
+			"id": "redo",
+			"name": "Rétablir"
+		},
+		{
+			"id": "copy",
+			"name": "Copier"
+		},
+		{
+			"id": "cut",
+			"name": "Couper"
+		},
+		{
+			"id": "paste",
+			"name": "Coller"
+		},
+		{
+			"id": "all",
+			"name": "Tout sélectionner"
+		},
+		{
+			"id": "back",
+			"name": "Effacer"
+		},
+		{
+			"id": "delete",
+			"name": "Supprimer après le curseur"
+		},
+		{
+			"id": "word",
+			"name": "Effacer un mot"
+		},
+		{
+			"id": "deleteword",
+			"name": "Supprimer le mot suivant"
+		},
+		{
+			"id": "enter",
+			"name": "Entrée"
+		},
+		{
+			"id": "tab",
+			"name": "Tabulation"
+		},
+		{
+			"id": "left",
+			"name": "Curseur à gauche"
+		},
+		{
+			"id": "right",
+			"name": "Curseur à droite"
+		},
+		{
+			"id": "wordleft",
+			"name": "Mot précédent"
+		},
+		{
+			"id": "wordright",
+			"name": "Mot suivant"
+		},
+		{
+			"id": "start",
+			"name": "Début de ligne"
+		},
+		{
+			"id": "end",
+			"name": "Fin de ligne"
+		},
+		{
+			"id": "lock",
+			"name": "Bloquer les majuscules"
+		},
+		{
+			"id": "emoji",
+			"name": "Emojis"
+		},
+		{
+			"id": "clips",
+			"name": "Presse-papiers"
+		},
+		{
+			"id": "voice",
+			"name": "Dictée"
+		},
+		{
+			"id": "speak",
+			"name": "Lire à voix haute"
+		},
+		{
+			"id": "layouts",
+			"name": "Choisir la disposition"
+		},
+		{
+			"id": "lastlayout",
+			"name": "Disposition précédente"
+		},
+		{
+			"id": "globe",
+			"name": "Changer de clavier"
+		},
+		{
+			"id": "hands",
+			"name": "Deux mains ou fusionné"
+		},
+		{
+			"id": "stand",
+			"name": "À une main ou flottant"
+		},
+		{
+			"id": "settings",
+			"name": "Réglages du clavier"
+		},
+		{
+			"id": "hide",
+			"name": "Fermer le clavier"
+		},
+		{
+			"id": "newline",
+			"name": "Aller à la ligne"
+		},
+		{
+			"id": "backtab",
+			"name": "Champ précédent"
+		},
+		{
+			"id": "selectleft",
+			"name": "Sélectionner à gauche"
+		},
+		{
+			"id": "selectright",
+			"name": "Sélectionner à droite"
+		},
+		{
+			"id": "selectup",
+			"name": "Sélectionner vers le haut"
+		},
+		{
+			"id": "selectdown",
+			"name": "Sélectionner vers le bas"
+		},
+		{
+			"id": "selectword",
+			"name": "Sélectionner le mot, puis la phrase"
+		},
+		{
+			"id": "text",
+			"name": "Écrire un texte…"
+		}
+	],
+	"moves": [
+		{
+			"id": "tap",
+			"name": "Appui",
+			"two": "none"
+		},
+		{
+			"id": "left",
+			"name": "Glisser à gauche",
+			"two": "word"
+		},
+		{
+			"id": "right",
+			"name": "Glisser à droite",
+			"two": "undo"
+		},
+		{
+			"id": "up",
+			"name": "Glisser vers le haut",
+			"two": "clips"
+		},
+		{
+			"id": "down",
+			"name": "Glisser vers le bas",
+			"two": "hide"
+		}
+	],
+	"layers": [
+		{
+			"id": "back",
+			"shift": "delete",
+			"alt": "none"
+		},
+		{
+			"id": "word",
+			"shift": "deleteword",
+			"alt": "none"
+		},
+		{
+			"id": "delete",
+			"shift": "none",
+			"alt": "none"
+		},
+		{
+			"id": "deleteword",
+			"shift": "none",
+			"alt": "none"
+		},
+		{
+			"id": "enter",
+			"shift": "newline",
+			"alt": "none"
+		},
+		{
+			"id": "tab",
+			"shift": "backtab",
+			"alt": "none"
+		},
+		{
+			"id": "left",
+			"shift": "selectleft",
+			"alt": "wordleft"
+		},
+		{
+			"id": "right",
+			"shift": "selectright",
+			"alt": "wordright"
+		},
+		{
+			"id": "up",
+			"shift": "selectup",
+			"alt": "none"
+		},
+		{
+			"id": "down",
+			"shift": "selectdown",
+			"alt": "none"
+		},
+		{
+			"id": "undo",
+			"shift": "redo",
+			"alt": "none"
+		},
+		{
+			"id": "copy",
+			"shift": "cut",
+			"alt": "none"
+		},
+		{
+			"id": "paste",
+			"shift": "clips",
+			"alt": "none"
+		}
+	],
+	"androidOnly": [
+		"all",
+		"voice",
+		"backtab",
+		"selectleft",
+		"selectright",
+		"selectup",
+		"selectdown",
+		"selectword"
+	]
+}

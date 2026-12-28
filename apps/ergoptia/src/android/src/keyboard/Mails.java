@@ -18,18 +18,9 @@ final class Mails {
 	static final String ON = "mail",
 		LEARN = "mailLearn",
 		KNOWN = "mails";
-	private static final int MOST = 30,
-		SHORTEST = 2;
-	private static final List<String> DOMAINS = Arrays.asList(
-		"gmail.com",
-		"outlook.fr",
-		"hotmail.fr",
-		"orange.fr",
-		"free.fr",
-		"laposte.net",
-		"icloud.com",
-		"yahoo.fr"
-	);
+	private static final int MOST = Shared.Mail.MOST,
+		SHORTEST = Shared.Mail.SHORTEST;
+	private static final List<String> DOMAINS = Arrays.asList(Shared.Mail.DOMAINS);
 
 	private Mails() {}
 

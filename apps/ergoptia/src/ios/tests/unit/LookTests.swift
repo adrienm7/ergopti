@@ -13,7 +13,9 @@ final class LookTests: XCTestCase {
 			for style in Palette.Style.allCases {
 				for accent in accents {
 					for isDark in [false, true] {
-						let palette = Palette(theme, style, accent: accent, isDark: isDark)
+						var own = Palette.Own()
+						(own.accent, own.back, own.key, own.special, own.ink, own.enter) = (accent, accent, nil, accent, accent, accent)
+						let palette = Palette(theme, style, own: own, isDark: isDark)
 						for kind in KeyKind.allCases {
 							for (place, isActive) in [(0.0, false), (1.0, false), (0.5, true)] {
 								let dress = palette.dress(kind, at: place, isActive: isActive)
@@ -86,6 +88,8 @@ final class LookTests: XCTestCase {
 		XCTAssertEqual(try values("starStyle"), Palette.Star.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("enterColor"), Palette.Enter.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("edge"), Palette.Edge.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("tipKey"), BarChoices.TipKey.allCases.map(\.rawValue))
+		XCTAssertEqual(try values("padSides"), Board.PadSides.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("last"), Board.LastColumn.allCases.map(\.rawValue))
 		XCTAssertEqual(try values("middle"), Board.MiddleKey.allCases.map(\.rawValue))
 		XCTAssertEqual(try Set(values("shape")).subtracting(["iso", "ansi", "compact"]), try boards())
@@ -100,6 +104,7 @@ final class LookTests: XCTestCase {
 				let contrast: [String: Double]
 				let hues: [[Double]]
 				let themes: [Named]
+				let sets: [[String: String]]
 			}
 			struct Shapes: Decodable {
 				let rows: [String: [String]]
@@ -113,6 +118,7 @@ final class LookTests: XCTestCase {
 		let look = shared.look
 		XCTAssertEqual(
 			[look.accent, look.neutral, look.gold], [Palette.usualAccent, Palette.neutral, Palette.gold].map(\.hex))
+		XCTAssertEqual([look.sets[0]["back"], look.sets[0]["key"]], [Palette.ownBack, Palette.ownKey].map(\.hex))
 		XCTAssertEqual(
 			look.contrast, ["text": Palette.textContrast, "sign": Palette.signContrast, "edge": Palette.edgeContrast])
 		let hues = look.themes.prefix(look.hues.count).map { theme in

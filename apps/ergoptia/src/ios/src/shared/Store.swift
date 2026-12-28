@@ -5,6 +5,11 @@ import Foundation
 import KeyboardCore
 import os
 
+extension Bundle {
+	/// The name of the app and of its keyboard, as the phone shows it.
+	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
+}
+
 /// The files of the app and of the keyboard. The app writes the settings, the
 /// keyboard reads them; what the keyboard learns stays in its own folder,
 /// since iOS lets it write nowhere else without full access.
@@ -29,11 +34,18 @@ enum Store {
 	}()
 
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
+	/// The picture behind the keys, which the app writes.
+	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
-	private static var clipsFile: URL { ownFolder.appendingPathComponent("clips.json") }
+	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
+	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
+	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
+	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
-	private static let ownFolder: URL = {
+	private static var emojiTonesFile: URL { ownFolder.appendingPathComponent("tones.json") }
+
+	static let ownFolder: URL = {
 		let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
 		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		return folder
@@ -46,7 +58,7 @@ enum Store {
 	static func data(_ path: String) throws -> Data { try Data(contentsOf: resources.appendingPathComponent(path)) }
 
 	/// A file that may not exist yet.
-	private static func optional(_ file: URL) throws -> Data? {
+	static func optional(_ file: URL) throws -> Data? {
 		FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
 	}
 
@@ -60,20 +72,67 @@ enum Store {
 
 	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
 
+	/// Keeps the picture behind the keys, or removes it.
+	static func save(picture: Data?) throws {
+		if let picture { return try picture.write(to: pictureFile, options: .atomic) }
+		if FileManager.default.fileExists(atPath: pictureFile.path) { try FileManager.default.removeItem(at: pictureFile) }
+	}
+
+	/// What the user chose over the keys.
+	static func choices() throws -> Settings.Choices {
+		try optional(choicesFile).map { try JSONDecoder().decode(Settings.Choices.self, from: $0) } ?? Settings.Choices()
+	}
+
+	static func save(_ choices: Settings.Choices) throws { try JSONEncoder().encode(choices).write(to: choicesFile, options: .atomic) }
+
 	/// When the settings changed last, so that the keyboard reads them again only then.
 	static var settingsDate: Date? { date(settingsFile) }
 
-	private static func date(_ file: URL) -> Date? {
+	static func date(_ file: URL) -> Date? {
 		try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
 	}
 
 	// ======= Layouts =======
 
-	static func layout(_ id: String) throws -> Layout { try Layout(id: id, json: data("layouts/\(id).json")) }
+	/// The layouts the user imported, which the app writes and the keyboard reads.
+	private static var ownLayouts: URL { shared.appendingPathComponent("layouts") }
 
+	static func isOwn(_ id: String) -> Bool { id.hasPrefix(Backup.ownLayout) }
+
+	/// - Parameter settings: Those that hold the keys the user changed in it.
+	static func layout(_ id: String, _ settings: Settings) throws -> Layout { try layout(id).changed(settings.ownKeys(id)) }
+
+	/// A layout as its file has it.
+	static func layout(_ id: String) throws -> Layout {
+		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
+		return try Layout(id: id, json: json)
+	}
+
+	static func remove(layout id: String) throws {
+		precondition(isOwn(id), "\(id) is of the library")
+		try FileManager.default.removeItem(at: ownLayouts.appendingPathComponent("\(id).json"))
+	}
+
+	/// The files of the imported layouts, by name.
+	static func importedLayouts() throws -> [String: Data] {
+		guard FileManager.default.fileExists(atPath: ownLayouts.path) else { return [:] }
+		let files = try FileManager.default.contentsOfDirectory(at: ownLayouts, includingPropertiesForKeys: nil)
+		return try Dictionary(
+			uniqueKeysWithValues: files.filter { $0.pathExtension == "json" }.map { ($0.deletingPathExtension().lastPathComponent, try Data(contentsOf: $0)) })
+	}
+
+	static func save(layouts: [String: Data]) throws {
+		try FileManager.default.createDirectory(at: ownLayouts, withIntermediateDirectories: true)
+		for (id, file) in layouts { try file.write(to: ownLayouts.appendingPathComponent("\(id).json"), options: .atomic) }
+	}
+
+	/// The layouts of the library, then those the user imported, which count as French ones as on Android.
 	static func layouts() throws -> [LayoutItem] {
-		try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
+		let library = try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
+		}
+		return try library + importedLayouts().sorted { $0.key < $1.key }.map { id, file in
+			LayoutItem(id: id, name: try Layout(id: id, json: file).name, language: "fr", source: "Importée")
 		}
 	}
 
@@ -105,6 +164,9 @@ enum Store {
 		return hotstrings
 	}
 
+	/// The signs that go around a selection.
+	static func wraps() throws -> Wraps { try Wraps(json: data("wraps.json")) }
+
 	/// The characters that decide of the space after a hotstring or a word of the bar.
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
 
@@ -112,12 +174,14 @@ enum Store {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }
 		let drawn = settings.flag("glideWords") ? offered : []
-		return try WordService(
+		let words = try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"),
 			learnedAfter: settings.number("learnTimes"),
 			learned: learned(settings))
+		for word in unlearned(settings, addresses: false) { words.ban(word) }
+		return words
 	}
 
 	/// The words learned, but for those the user asked to forget since they were written.
@@ -132,13 +196,54 @@ enum Store {
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
 
-	// ======= Pages =======
-
-	static func clips() throws -> [String] {
-		try optional(clipsFile).map { try JSONDecoder().decode([String].self, from: $0) } ?? []
+	/// Forgets one by one what the user asked to since a file was written.
+	static func unlearned(_ settings: Settings, addresses isAddress: Bool) -> [String] {
+		let written = date(isAddress ? addressesFile : learnedFile) ?? .distantPast
+		return settings.unlearned.filter { $0.value >= written && Addresses.isAddress($0.key) == isAddress }.map(\.key)
 	}
 
-	static func save(clips: [String]) throws { try JSONEncoder().encode(clips).write(to: clipsFile, options: .atomic) }
+	static func addresses(_ settings: Settings) throws -> Addresses {
+		let isForgotten = settings.forgottenAddresses.map { date in self.date(addressesFile).map { $0 <= date } ?? false } ?? false
+		let kept = isForgotten ? nil : try optional(addressesFile).map { try JSONDecoder().decode([String].self, from: $0) }
+		var addresses = try Addresses(kept ?? [], rules: Addresses.Rules(json: data("mail.json")))
+		for address in unlearned(settings, addresses: true) { addresses.forget(address) }
+		return addresses
+	}
+
+	static func save(_ addresses: Addresses) throws { try JSONEncoder().encode(addresses.all).write(to: addressesFile, options: .atomic) }
+
+	/// What the keyboard learned from the user.
+	struct Known: Codable {
+		var words: [String] = []
+		var addresses: [String] = []
+	}
+
+	static func save(_ known: Known) throws { try JSONEncoder().encode(known).write(to: knownFile, options: .atomic) }
+
+	/// What the keyboard wrote last for the app, and when; nil when it never could.
+	static func known() throws -> (known: Known, date: Date)? {
+		guard let data = try optional(knownFile), let written = date(knownFile) else { return nil }
+		return (try JSONDecoder().decode(Known.self, from: data), written)
+	}
+
+	// ======= Pages =======
+
+	/// Every emoji, its words left in their file.
+	static func emojis() throws -> Emojis {
+		try Emojis(
+			list: text("emoji-list.txt"), words: Data(contentsOf: resources.appendingPathComponent("emoji-words.txt"), options: .alwaysMapped))
+	}
+
+	static func emojiTexts() throws -> Emojis.Texts { try Emojis.Texts(json: data("emoji.json")) }
+
+	/// The skin tone last chosen for each emoji.
+	static func emojiTones() throws -> [String: String] {
+		try optional(emojiTonesFile).map { try JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+	}
+
+	static func save(emojiTones: [String: String]) throws {
+		try JSONEncoder().encode(emojiTones).write(to: emojiTonesFile, options: .atomic)
+	}
 
 	static func emojiUses() throws -> [String: Double] {
 		try optional(emojiUsesFile).map { try JSONDecoder().decode([String: Double].self, from: $0) } ?? [:]

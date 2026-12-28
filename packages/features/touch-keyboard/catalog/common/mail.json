@@ -1,0 +1,15 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The e-mail addresses typed, offered again: how many are kept, from how many letters one is offered in a text, and the domains offered after an @, the most used in France first.",
+	"most": 30,
+	"shortest": 2,
+	"domains": [
+		"gmail.com",
+		"outlook.fr",
+		"hotmail.fr",
+		"orange.fr",
+		"free.fr",
+		"laposte.net",
+		"icloud.com",
+		"yahoo.fr"
+	]
+}
