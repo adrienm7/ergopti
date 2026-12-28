@@ -2692,9 +2692,10 @@ function render_rhythm_kpi() {
 	});
 
 	const mean_delay = inter_count > 0 ? inter_sum / inter_count : 0;
-	// Variance = E[X²] − (E[X])². Numerically stable enough for our scales.
+	// Variance = E[X²] − (E[X])². One delay has none, though the drivers round its sum and its
+	// square apart and would give it one.
 	const variance =
-		inter_count > 0 ? Math.max(0, inter_sumsq / inter_count - mean_delay * mean_delay) : 0;
+		inter_count > 1 ? Math.max(0, inter_sumsq / inter_count - mean_delay * mean_delay) : 0;
 	const std_delay = Math.sqrt(variance);
 	const cv = mean_delay > 0 ? std_delay / mean_delay : 0;
 

@@ -79,6 +79,16 @@ test('with one delay the regularity is that of a metronome', () => {
 	assert.deepEqual(shown(page, 'rhythm_mean_delay', 'rhythm_cv'), ['150 ms', '0,00']);
 });
 
+test('one delay has no spread, though the drivers round its sum and its square apart', () => {
+	// One delay of 150.5 ms: Linux and macOS store a sum of 150 and a square of 22,650.
+	const page = rhythm({
+		burst_inter_delay_count: 1,
+		burst_inter_delay_sum: 150,
+		burst_inter_delay_sumsq: 22650
+	});
+	assert.deepEqual(shown(page, 'rhythm_mean_delay', 'rhythm_cv'), ['150 ms', '0,00']);
+});
+
 test('a rounding below zero or null delays leave the regularity at zero', () => {
 	for (const [sum, sumsq] of [
 		[300, 1],
