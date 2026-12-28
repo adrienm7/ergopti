@@ -381,6 +381,12 @@
 			"not_testable": "Needs a person at the PC: Word, Edge, Notepad, a chat and Windows Terminal typed into."
 		},
 		{
+			"id": "typed_sums",
+			"title": "Result after « = »: typed after a sum, undone by Backspace, none for a date or a version",
+			"checks": [],
+			"not_testable": "A field run types no text: a person types sums in a real editor, a browser and a chat, and reads the result, the decimal sign and what Backspace leaves."
+		},
+		{
 			"id": "one_shot_modifiers",
 			"title": "One-shot modifiers",
 			"checks": [],

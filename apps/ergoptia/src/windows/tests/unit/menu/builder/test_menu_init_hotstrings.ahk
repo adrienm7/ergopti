@@ -135,6 +135,7 @@ _TMIH_Checks(Records, Child, Fixture) {
 		"menu.hotstrings.repeat_key_toggle",
 			() => ReadFeatureStateV2(ConfigKey.HOTSTRINGS_REPEAT_KEY_ENABLED).Get("enabled", false),
 		"menu.hotstrings.magic_key_space_enabled", () => HSE_MagicKeySpaceEnabledCurrent(),
+		"menu.hotstrings.typed_sums_enabled", () => HSE_TypedSumsEnabledCurrent(),
 		"menu.hotstrings.backspace_restore_enabled", () => HSE_BackspaceRestoreEnabledCurrent(),
 		"menu.hotstrings.click_resets_word", () => HSE_ClickResetsWordCurrent(),
 		"menu.hotstrings.arrow_resets_word", () => HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD),

@@ -407,6 +407,12 @@
 			"not_testable": "A field run types no hotstring: a person expands a magic-key trigger in a real editor, a browser and a chat, and reads what a comma, Space, Backspace and Enter leave."
 		},
 		{
+			"id": "typed_sums",
+			"title": "Result after « = »: typed after a sum, undone by Backspace, none for a date or a version",
+			"checks": [],
+			"not_testable": "A field run types no text: a person types sums in a real editor, a browser and a chat, and reads the result, the decimal sign and what Backspace leaves."
+		},
+		{
 			"id": "small_native_units",
 			"title": "Daily note refusals logged and the Windows-only note settings’ reason (SNU-08, SNU-09)",
 			"checks": [],

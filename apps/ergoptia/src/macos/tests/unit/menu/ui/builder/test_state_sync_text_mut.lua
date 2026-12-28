@@ -275,6 +275,7 @@ local TEXT_OPTIONS = {
 	{ "set_reminder_mode", "reminder_mode" },
 	{ "set_click_resets_word", "click_resets_word" },
 	{ "set_magic_key_space_enabled", "magic_key_space_enabled" },
+	{ "set_typed_sums_enabled", "typed_sums_enabled" },
 	{ "set_backspace_restore_enabled", "backspace_restore_enabled" },
 	{ "set_backspace_restore_window_ms", "backspace_restore_window_ms" },
 	{ "set_arrow_resets_word", "arrow_resets_word" },

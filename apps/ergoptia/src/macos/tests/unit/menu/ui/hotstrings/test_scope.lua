@@ -143,7 +143,7 @@ local function fake_keymap(controls)
 	local km = { DELAY_KEY_TO_CATEGORY = { autocorrection = "autocorrection", rolls = "rolls" },
 		delays = {}, chosen = {}, previews = {}, reloads = {}, repeat_enabled = false, base = 0.9, trigger = "§",
 		idle_reset = 5, cascade = 2, reminder = "strict", click_resets = false, arrow_resets = false, shortcut_resets = false, tap_hold_resets = false,
-		magic_key_space = true, backspace_restore = false, backspace_restore_window = 2000, projected = {} }
+		magic_key_space = true, typed_sums = true, backspace_restore = false, backspace_restore_window = 2000, projected = {} }
 	km.get_terminator_defs = Terminators.get_terminator_defs
 	km.is_terminator_enabled = Terminators.is_terminator_enabled
 	km.add_custom_terminator = Terminators.add_custom_terminator
@@ -238,6 +238,8 @@ local function fake_keymap(controls)
 	function km.set_click_resets_word(value) km.click_resets = value; return true end
 	function km.is_magic_key_space_enabled() return km.magic_key_space end
 	function km.set_magic_key_space_enabled(value) km.magic_key_space = value; return true end
+	function km.is_typed_sums_enabled() return km.typed_sums end
+	function km.set_typed_sums_enabled(value) km.typed_sums = value; return true end
 	function km.is_backspace_restore_enabled() return km.backspace_restore end
 	function km.set_backspace_restore_enabled(value) km.backspace_restore = value; return true end
 	function km.get_backspace_restore_window_ms() return km.backspace_restore_window end
@@ -583,6 +585,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.reminder, "off", "restore applies the recommended reminder mode")
 		helpers.assert_eq(f.km.click_resets, true, "restore applies the recommended click reset")
 		helpers.assert_eq(f.km.magic_key_space, false, "restore takes the space after the magic key away")
+		helpers.assert_eq(f.km.typed_sums, false, "restore takes the typed sums away")
 		helpers.assert_eq(f.km.backspace_restore, true, "restore applies the recommended Backspace undo")
 		helpers.assert_eq(f.km.backspace_restore_window, 500, "restore applies the recommended Backspace undo window")
 		helpers.assert_eq(f.km.arrow_resets, true, "restore applies the recommended arrow reset")
@@ -751,6 +754,7 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.km.reminder, "strict", "revert restores the reminder mode")
 		helpers.assert_eq(f.km.click_resets, false, "revert restores the click reset")
 		helpers.assert_eq(f.km.magic_key_space, true, "revert restores the space after the magic key")
+		helpers.assert_eq(f.km.typed_sums, true, "revert restores the typed sums")
 		helpers.assert_eq(f.km.backspace_restore, false, "revert restores the Backspace undo")
 		helpers.assert_eq(f.km.backspace_restore_window, 2000, "revert restores the Backspace undo window")
 		helpers.assert_eq(f.km.arrow_resets, false, "revert restores the arrow reset")

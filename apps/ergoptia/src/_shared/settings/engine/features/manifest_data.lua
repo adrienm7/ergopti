@@ -109,6 +109,9 @@ M.features = {
 		path = "hotstrings.magic_key_space_enabled", id = "magic_key_space_enabled", section = "hotstrings", default = false, type = "boolean", description_key = "menu.hotstrings.magic_key_space_enabled", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
+		path = "hotstrings.typed_sums_enabled", id = "typed_sums_enabled", section = "hotstrings", default = false, type = "boolean", description_key = "menu.hotstrings.typed_sums_enabled", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
+	},
+	{
 		path = "hotstrings.backspace_restore_enabled", id = "backspace_restore_enabled", section = "hotstrings", default = true, type = "boolean", description_key = "menu.hotstrings.backspace_restore_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{

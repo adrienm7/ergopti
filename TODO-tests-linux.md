@@ -354,6 +354,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       and a space; a comma right after gives `Facebook,`; Space right after adds none; Backspace removes the space alone,
       a second one at once gives `fb` back; Enter right after sends without the space, once; nothing in a terminal; off,
       no space.
+- [ ] <!-- field-point: typed_sums --> **Result after « = »** (`hotstrings.typed_sums_enabled`, off by default,
+      menu Hotstrings > Parameters), in a GTK editor, a browser field and a chat, X11 and Wayland: `12 + 30 =` gives
+      `12 + 30 = 42`, `10/4=` gives `10/4=2,5` (typography French) or `2.5` (English); Backspace right after gives
+      `12 + 30 =` back; `1.2.3 + 1 =` and `f(2)+3 =` give nothing more; nothing in a password field; off, nothing.
 - [ ] <!-- field-point: preview_announcements --> Screen-reader switch of the previews (2026-11-21): with Orca
       on, Hotstrings > Preview bubbles > « Read previews to the screen reader » ticked by default: a preview and a
       finished AI prediction are said; uncheck it: both still draw and nothing is said; check it again: said again,

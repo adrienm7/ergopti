@@ -137,6 +137,7 @@ local KEY_MAP = {
 	typography_dashes                    = { sec = "hotstrings", path = "typography", key = "dashes"           },
 	typography_language                  = { sec = "hotstrings", path = "typography", key = "language"         },
 	magic_key_space_enabled              = { sec = "hotstrings"                                        },
+	typed_sums_enabled                   = { sec = "hotstrings"                                        },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },

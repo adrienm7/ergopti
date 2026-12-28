@@ -14792,6 +14792,39 @@
 					}
 				},
 				{
+					"path": "hotstrings.typed_sums_enabled",
+					"id": "typed_sums_enabled",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Write the result of a sum after =",
+					"label_key": "menu.hotstrings.typed_sums_enabled",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
 					"path": "hotstrings.backspace_restore_enabled",
 					"id": "backspace_restore_enabled",
 					"family": "setting",
@@ -52833,11 +52866,11 @@
 			"macos": 299,
 			"linux": 280
 		},
-		"settings": 408,
+		"settings": 409,
 		"settings_per_os": {
-			"windows": 295,
-			"macos": 371,
-			"linux": 351
+			"windows": 296,
+			"macos": 372,
+			"linux": 352
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -52870,9 +52903,9 @@
 		],
 		"tests": {
 			"js_checks": 1320,
-			"windows_ahk_files": 3701,
-			"macos_lua_files": 5191,
-			"linux_lua_files": 3118,
+			"windows_ahk_files": 3702,
+			"macos_lua_files": 5193,
+			"linux_lua_files": 3120,
 			"shared_lua_files": 4
 		}
 	},

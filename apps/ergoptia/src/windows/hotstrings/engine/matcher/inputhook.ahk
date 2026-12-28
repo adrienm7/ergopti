@@ -520,8 +520,9 @@ _HSE_QueueFireLog(Trigger, Replacement, HType, Category, Section, IsPrivate := f
 	; InputHook callbacks and timers survive native Suspend. A fire reaching this
 	; funnel after the lifecycle boundary is not owned by the active generation
 	; and must not create deferred work for a paused driver.
-	; A space taken back is no hotstring use (magic_key_space.ahk).
-	if A_IsSuspended or Category == MenuCommand.MAGIC_KEY_SPACE
+	; A space taken back is no hotstring use (magic_key_space.ahk), nor is the
+	; result of a typed sum (typed_sum.ahk).
+	if A_IsSuspended or Category == MenuCommand.MAGIC_KEY_SPACE or Category == MenuCommand.TYPED_SUMS
 		return false
 	; Dynamic hotstrings (dt, date, the phone/SSN/IBAN prefixes…) store a
 	; CALLABLE in Spec.Replacement and resolve it at fire time. HSE_DispatchMatch
@@ -1636,6 +1637,12 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			; it back.
 			if (HSEMatch == "" and AfterMagicSpace) {
 				HSEMatch := MagicKeySpace_Spec(Char)
+				if (HSEMatch != "")
+					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
+			}
+			; Then the result of a sum, after its « = » (hotstrings.typed_sums_enabled).
+			if (HSEMatch == "") {
+				HSEMatch := TypedSum_Spec(Char)
 				if (HSEMatch != "")
 					HSE_LastEndChar := "", HSE_TypoNbspStripped := false
 			}

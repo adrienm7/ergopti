@@ -3100,6 +3100,15 @@
 				"word_goes_on": ["string"]
 			}
 		},
+		"hotstrings-typed-sum": {
+			"version": 1,
+			"shape": {
+				"decimal_comma_languages": ["list"],
+				"decimal_comma_languages[]": ["string"],
+				"description": ["string"],
+				"schema_version": ["number"]
+			}
+		},
 		"hotstrings-personal-info-defaults": {
 			"version": 1,
 			"shape": {

@@ -24,6 +24,7 @@ local SETTINGS = {
 	{ "reminder", "get_reminder_mode", "set_reminder_mode", "strict" },
 	{ "restore_window", "get_backspace_restore_window_ms", "set_backspace_restore_window_ms", 2000 },
 	{ "magic_key_space", "is_magic_key_space_enabled", "set_magic_key_space_enabled", false },
+	{ "typed_sums", "is_typed_sums_enabled", "set_typed_sums_enabled", false },
 	{ "restore", "is_backspace_restore_enabled", "set_backspace_restore_enabled", false },
 	{ "click", "is_click_resets_word_enabled", "set_click_resets_word", false },
 	{ "arrow", "is_arrow_resets_word_enabled", "set_arrow_resets_word", false },

@@ -175,6 +175,53 @@ function M.new(options)
 	return w
 end
 
+--- One code point at the end of a text, as one Backspace deletes it in the cases.
+local LAST_CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*$"
+
+--- The Backspace key code.
+M.KEYCODE_BACKSPACE = 51
+
+--- The text without its last `count` code points.
+--- @param text string
+--- @param count number
+--- @return string
+function M.drop_last(text, count)
+	for _ = 1, count do text = text:gsub(LAST_CODEPOINT, "") end
+	return text
+end
+
+--- A small screen over a world: it applies every key the tap lets through and every
+--- edit the keymap sends, so a case reads what the application shows.
+--- @param w table A world from M.new.
+--- @return table screen { apply(consumed, typed), type(text), backspace(), text(), set(text) }
+function M.screen(w)
+	local shown, seen = "", 0
+	local screen = {}
+	--- Applies a key: `typed(shown)` when the tap let it through, then the new edits.
+	function screen.apply(consumed, typed)
+		if consumed ~= true then shown = typed(shown) end
+		for index = seen + 1, #w.effects.emitted do
+			local edit = w.effects.emitted[index]
+			-- The keymap writes a line break as the Return it types.
+			shown = M.drop_last(shown, edit.deletes) .. edit.text:gsub("\r", "\n")
+		end
+		seen = #w.effects.emitted
+		return shown
+	end
+	function screen.type(text)
+		for char in text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+			screen.apply(w.press(char), function(before) return before .. char end)
+		end
+		return shown
+	end
+	function screen.backspace()
+		return screen.apply(w.press("\b", M.KEYCODE_BACKSPACE), function(before) return M.drop_last(before, 1) end)
+	end
+	function screen.text() return shown end
+	function screen.set(text) shown = text end
+	return screen
+end
+
 --- Runs a case body in a fresh world and always restores the patched collaborators.
 --- @param options table M.new's options.
 --- @param body function(world)

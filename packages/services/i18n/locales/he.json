@@ -3528,6 +3528,7 @@
 	"menu.hotstrings.preview_bubbles": "תצוגה מקדימה של בועות",
 	"menu.hotstrings.repeat_key_toggle": "מקש ★ חוזר על הקשה האחרונה",
 	"menu.hotstrings.magic_key_space_enabled": "הוספת רווח אחרי הרחבה עם ★",
+	"menu.hotstrings.typed_sums_enabled": "לכתוב את תוצאת החישוב אחרי =",
 	"menu.hotstrings.backspace_restore_enabled": "מקש Backspace מבטל את ההרחבה האחרונה",
 	"menu.hotstrings.backspace_restore_window": "חלון הביטול במקש Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "ערך אחר…",

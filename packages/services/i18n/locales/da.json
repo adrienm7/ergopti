@@ -3528,6 +3528,7 @@
 	"menu.hotstrings.preview_bubbles": "Forhåndsvis bobler",
 	"menu.hotstrings.repeat_key_toggle": "★-tasten gentager det seneste tastetryk",
 	"menu.hotstrings.magic_key_space_enabled": "Tilføj et mellemrum efter en udvidelse med ★",
+	"menu.hotstrings.typed_sums_enabled": "Skriv resultatet af en udregning efter =",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace fortryder den seneste udvidelse",
 	"menu.hotstrings.backspace_restore_window": "Tidsrum for fortryd med Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "Anden værdi…",

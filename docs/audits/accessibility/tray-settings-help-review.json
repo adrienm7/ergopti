@@ -203,6 +203,10 @@
 			"verdict": "self_explained",
 			"why": "says what is added and after which key"
 		},
+		"hotstrings_params_group.typed_sums": {
+			"verdict": "self_explained",
+			"why": "says what is written and after which sign"
+		},
 		"hotstrings_params_group.repeat_key": {
 			"verdict": "self_explained",
 			"why": "says what the key does"

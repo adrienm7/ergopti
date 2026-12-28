@@ -854,6 +854,11 @@ function M.build_management(ctx)
 		return commit_word_reset(ConfigKeys.LEAF.MAGIC_KEY_SPACE_ENABLED, "set_magic_key_space_enabled",
 			not magic_key_space)
 	end
+	local typed_sums = ctx.keymap and type(ctx.keymap.is_typed_sums_enabled) == "function"
+		and ctx.keymap.is_typed_sums_enabled()
+	params_ctx.commands[ConfigKeys.COMMAND.TYPED_SUMS] = function()
+		return commit_word_reset(ConfigKeys.LEAF.TYPED_SUMS_ENABLED, "set_typed_sums_enabled", not typed_sums)
+	end
 	-- The Backspace undo and its window, plumbed as the click reset and the idle
 	-- reset: the window is a fixed choice plus a free entry checked by the shared
 	-- value check, which names the declared range in its refusal.
@@ -922,6 +927,7 @@ function M.build_management(ctx)
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = current_cascade_max_arrows
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE] = current_reminder_mode
 	params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = function() return magic_key_space == true end
+	params_ctx.state_getters["hotstrings_typed_sums_enabled"] = function() return typed_sums == true end
 	params_ctx.state_getters["hotstrings_backspace_restore_enabled"] = function() return backspace_restore_enabled == true end
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS] = current_backspace_restore_window
 	params_ctx.state_getters["hotstrings_click_resets_word"] = function() return click_enabled == true end

@@ -19,6 +19,8 @@ local TOGGLES = {
 		state = "repeat_key_enabled", getter = "is_repeat_feature_enabled" },
 	{ caption = "magic_key_space_enabled", value = "magic_key_space", setter = "set_magic_key_space_enabled",
 		state = "magic_key_space_enabled", getter = "is_magic_key_space_enabled" },
+	{ caption = "typed_sums_enabled", value = "typed_sums", setter = "set_typed_sums_enabled",
+		state = "typed_sums_enabled", getter = "is_typed_sums_enabled" },
 	{ caption = "backspace_restore_enabled", value = "restore", setter = "set_backspace_restore_enabled",
 		state = "backspace_restore_enabled", getter = "is_backspace_restore_enabled" },
 	{ caption = "click_resets_word", value = "click", setter = "set_click_resets_word",

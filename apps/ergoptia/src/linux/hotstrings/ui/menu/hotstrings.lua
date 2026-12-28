@@ -1907,6 +1907,11 @@ local function _manifest_hotstring_rows(ctx, config)
 				return word_reset_changed(WordReset.toggle_magic_key_space_enabled())
 			end
 			params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = WordReset.magic_key_space_enabled
+			-- The result written after a typed sum (hotstrings.typed_sums_enabled).
+			params_ctx.commands[COMMAND.TYPED_SUMS] = function()
+				return word_reset_changed(WordReset.toggle_typed_sums_enabled())
+			end
+			params_ctx.state_getters["hotstrings_typed_sums_enabled"] = WordReset.typed_sums_enabled
 			-- The Backspace undo of an expansion: its checkbox and its window, a
 			-- `backspace_restore_window` choice (presets plus a free entry) answered
 			-- like the idle reset's, the shared value schema owning the range.
