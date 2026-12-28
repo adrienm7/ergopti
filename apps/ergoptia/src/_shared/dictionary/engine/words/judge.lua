@@ -217,6 +217,10 @@ local function alike_answer(self, places, context, typed, group, own, own_form, 
 	return alike
 end
 
+--- The groups of words written one for another, by how much proof they need; then those that grammar leaves out.
+local ALIKE_GROUPS = { MIXED_GROUP, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }
+local UNBOUND_GROUPS = { MIXED_GROUP, ELIDED, HOMOPHONE, CHOSEN }
+
 --- A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ».
 function M:out_of_place(places, context, typed, next_word, is_late, touches, strength)
 	local own, own_form, contest = itself_and_rivals(self, places, typed, touches)
@@ -224,11 +228,10 @@ function M:out_of_place(places, context, typed, next_word, is_late, touches, str
 	local least = own
 	if contest.score ~= NEVER then least = max(own, contest.score - self.homophone_ahead) end
 	local asked = { strength = strength, is_late = is_late }
-	for _, group in ipairs({ MIXED_GROUP, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }) do
-		if self.grammar or (group ~= Homophones.BOUND and group ~= Homophones.AGREED) then
-			local alike = alike_answer(self, places, context, typed, group, own, own_form, asked)
-			if alike.kind ~= nil and alike.score >= least then return { text = alike.shown, kind = alike.kind } end
-		end
+	-- Without grammar, no word before tells which ending is the only one allowed.
+	for _, group in ipairs(self.grammar and ALIKE_GROUPS or UNBOUND_GROUPS) do
+		local alike = alike_answer(self, places, context, typed, group, own, own_form, asked)
+		if alike.kind ~= nil and alike.score >= least then return { text = alike.shown, kind = alike.kind } end
 	end
 	-- « tu es à » is a sentence cut short more often than « tu es là ».
 	if length(typed) == 1 and next_word == START then return nil end

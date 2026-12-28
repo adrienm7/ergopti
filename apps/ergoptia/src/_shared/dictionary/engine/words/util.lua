@@ -64,6 +64,17 @@ function M.starts_with(text, prefix)
 	return text:sub(1, #prefix) == prefix
 end
 
+function M.ends_with(word, ending)
+	return ending == "" or word:sub(-#ending) == ending
+end
+
+function M.ends_with_any(word, endings)
+	for _, ending in ipairs(endings) do
+		if M.ends_with(word, ending) then return true end
+	end
+	return false
+end
+
 --- An accent typed on purpose is kept; one left out is forgiven.
 --- @param letters table Letters.
 --- @param typed string

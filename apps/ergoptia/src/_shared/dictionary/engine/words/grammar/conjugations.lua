@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/conjugations.lua
+--- _shared/dictionary/engine/words/grammar/conjugations.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, A Verb And Its Subject (Shared)
@@ -14,6 +14,7 @@
 local Rules = require("dictionary.engine.words.data.rules")
 local Context = require("dictionary.engine.words.context")
 local Text = require("dictionary.engine.words.text")
+local U = require("dictionary.engine.words.util")
 
 local M = {}
 local Conjugations = {}
@@ -31,33 +32,16 @@ local STEM = "~"
 local EITHER = "|"
 
 local length = Text.length
+local contains, ends_with, ends_with_any = U.contains, U.ends_with, U.ends_with_any
 
 
 
 
 -- ===================================
 -- ===================================
--- ======= 1/ Lists ==================
+-- ======= 1/ Endings ================
 -- ===================================
 -- ===================================
-
-local function contains(list, value)
-	for i = 1, #list do
-		if list[i] == value then return true end
-	end
-	return false
-end
-
-local function ends_with(word, ending)
-	return ending == "" or word:sub(-#ending) == ending
-end
-
-local function ends_with_any(word, endings)
-	for _, ending in ipairs(endings) do
-		if ends_with(word, ending) then return true end
-	end
-	return false
-end
 
 --- The letters of an ending, « » for BARE.
 local function letters_of(form)
@@ -180,6 +164,22 @@ local function forms_of(line, person, typed, start, state)
 	return true
 end
 
+--- Calls found(ending, start) for each ending of a line the word ends with, its stem long enough, until it answers
+--- true; whether one did.
+function Conjugations:each_ending(line, word, found)
+	local word_length = length(word)
+	for _, slot in ipairs(line.slots) do
+		for _, form in ipairs(slot.forms) do
+			local stop = letters_of(form)
+			if ends_with(word, stop) and word_length - length(stop) >= self.stem
+				and found(stop, word:sub(1, #word - #stop)) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 --- Whether a word is a form of a verb the lines know: « vas » in « vas-tu », « parles » in « parles-tu ».
 function Conjugations:is_verb(language, vocabulary, word)
 	for _, line in ipairs(language.verbs) do
@@ -187,18 +187,10 @@ function Conjugations:is_verb(language, vocabulary, word)
 			if contains(slot.forms, word) then return true end
 		end
 	end
-	local word_length = length(word)
 	for _, line in ipairs(language.endings) do
-		if line.lemma ~= nil then
-			for _, slot in ipairs(line.slots) do
-				for _, form in ipairs(slot.forms) do
-					local stop = letters_of(form)
-					if ends_with(word, stop) and word_length - length(stop) >= self.stem
-						and vocabulary:place_of(word:sub(1, #word - #stop) .. line.lemma) >= 0 then
-						return true
-					end
-				end
-			end
+		if line.lemma ~= nil
+			and self:each_ending(line, word, function(_, start) return vocabulary:place_of(start .. line.lemma) >= 0 end) then
+			return true
 		end
 	end
 	return false
@@ -217,6 +209,48 @@ function Conjugations:is_elided_right(language, word, form)
 	return not language.elided_forms[word] or is_vowel
 end
 
+--- The person of the subject of the word after these, and the word before that subject; nil when there is none.
+function Conjugations:subject_of(language, vocabulary, context)
+	local back = { context.second, context.first, context.third }
+	for at = 1, #back do
+		local word = back[at]
+		local found = person_of(language, word)
+		-- At the start of the text the word before is « », as at the start of a sentence; beyond the third, unknown.
+		local before = nil
+		if at < #back then
+			before = back[at + 1]
+			if before == "" then before = Context.START end
+		end
+		if found ~= nil and self:is_subject(language, vocabulary, word, before) then return found, before end
+		if not contains(language.between, word) then return nil end
+	end
+	return nil
+end
+
+--- The forms the lines give for a person, the typed one being another person's: the whole verbs, unless another mood
+--- may stand there, else the endings.
+function Conjugations:forms_for(language, vocabulary, person, before, typed)
+	local state = { found = {}, list = {}, agrees = false }
+	local is_verb = false
+	-- « qu’elle ait »: the lines of verbs hold one mood only.
+	if before == nil or not contains(language.moods, before) then
+		for _, line in ipairs(language.verbs) do
+			if forms_of(line, person, typed, "", state) then is_verb = true end
+		end
+	end
+	if is_verb then return state end
+	for _, line in ipairs(language.endings) do
+		self:each_ending(line, typed, function(stop, start)
+			if (line.lemma == nil or vocabulary:place_of(start .. line.lemma) >= 0)
+				and (line.stems == nil or ends_with_any(start, line.stems)) then
+				forms_of(line, person, stop, start, state)
+			end
+			return false
+		end)
+	end
+	return state
+end
+
 --- The form of the typed verb that agrees with its subject, or nil when it agrees already or nothing is sure.
 --- @param typed string The word, in lower case.
 --- @param next_word string|nil The word after it, as Engine:correct() is told it.
@@ -226,57 +260,16 @@ function Conjugations:agreeing(vocabulary, context, typed, next_word)
 	if language == nil or contains(language.kept, typed) or contains(language.between, typed) then return nil end
 	-- « a-t-il », « as-tu »: the subject comes after its verb.
 	if next_word ~= nil and contains(language.inverted, next_word) then return nil end
-	local back = { context.second, context.first, context.third }
-	local person, before = nil, nil
-	for at = 1, #back do
-		local word = back[at]
-		local found = person_of(language, word)
-		-- At the start of the text the word before is « », as at the start of a sentence; beyond the third, unknown.
-		before = nil
-		if at < #back then
-			before = back[at + 1]
-			if before == "" then before = Context.START end
-		end
-		if found ~= nil and self:is_subject(language, vocabulary, word, before) then
-			person = found
-			break
-		end
-		if not contains(language.between, word) then return nil end
-	end
+	local person, before = self:subject_of(language, vocabulary, context)
 	if person == nil then return nil end
-	local state = { found = {}, list = {}, agrees = false }
-	local is_verb = false
-	-- « qu’elle ait »: the lines of verbs hold one mood only.
-	if before == nil or not contains(language.moods, before) then
-		for _, line in ipairs(language.verbs) do
-			if forms_of(line, person, typed, "", state) then is_verb = true end
-		end
-	end
-	if not is_verb then
-		local typed_length = length(typed)
-		for _, line in ipairs(language.endings) do
-			for _, slot in ipairs(line.slots) do
-				for _, form in ipairs(slot.forms) do
-					local stop = letters_of(form)
-					if ends_with(typed, stop) and typed_length - length(stop) >= self.stem then
-						local start = typed:sub(1, #typed - #stop)
-						if (line.lemma == nil or vocabulary:place_of(start .. line.lemma) >= 0)
-							and (line.stems == nil or ends_with_any(start, line.stems)) then
-							forms_of(line, person, stop, start, state)
-						end
-					end
-				end
-			end
-		end
-	end
+	local state = self:forms_for(language, vocabulary, person, before, typed)
 	if state.agrees then return nil end
 	local known = {}
 	for _, form in ipairs(state.list) do
 		if vocabulary:place_of(form) >= 0 then known[#known + 1] = form end
 	end
-	if #known ~= 1 then return nil end
-	if self:is_elided_right(language, back[1], known[1]) then return known[1] end
-	return nil
+	if #known ~= 1 or not self:is_elided_right(language, context.second, known[1]) then return nil end
+	return known[1]
 end
 
 return M

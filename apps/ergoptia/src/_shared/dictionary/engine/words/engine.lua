@@ -10,14 +10,14 @@
 --- ranking serves the three: the score of a word in its context, minus what
 --- the mistakes between it and the typed letters cost. Places of words count
 --- from 0, as in Java. Its parts are methods of one engine: suggest.lua,
---- edits.lua, splits.lua, judge.lua and mend.lua.
+--- edits.lua, splits.lua, judge.lua, mend.lua and grammar/agree.lua.
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
-local Conjugations = require("dictionary.engine.words.conjugations")
+local Conjugations = require("dictionary.engine.words.grammar.conjugations")
 local Rules = require("dictionary.engine.words.data.rules")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
@@ -35,7 +35,7 @@ M.JOIN = U.JOIN
 M.GRAMMAR = U.GRAMMAR
 
 -- The parts of the engine, each a set of its methods; no two give one name.
-for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend" }) do
+for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend", "grammar.agree" }) do
 	for name, method in pairs(require("dictionary.engine.words." .. part)) do
 		assert(Engine[name] == nil, "two parts of the word engine name " .. name)
 		Engine[name] = method
@@ -343,59 +343,6 @@ local function joined_unless_known(self, places, asked, strength)
 	return self:joined(places, asked.typed, asked.shape, strength)
 end
 
---- Turns on or off what makes the words agree with each other: the verb with its subject, and the endings that the
---- word before allows alone (« vous avez mangé », « des voitures »).
---- @param on boolean
-function Engine:set_grammar(on)
-	if type(on) ~= "boolean" then error("grammar is on or off: " .. tostring(on), 2) end
-	self.grammar = on
-end
-
---- Whether a word may be a verb that disagrees with its subject, before the words around are weighed: a question a
---- computer asks of the word before the last one at each end of word, which must cost next to nothing.
---- @param context table The context of that word.
---- @param next_word string The word after it, in lower case.
---- @return boolean
-function Engine:could_agree(context, next_word)
-	local typed = self.letters:to_lower(context.typed)
-	if not self.grammar or typed == nil then return false end
-	for _, vocabulary in ipairs(self.languages) do
-		if vocabulary:place_of(typed) >= 0 and self.conjugations:agreeing(vocabulary, context, typed, next_word) then
-			return true
-		end
-	end
-	return false
-end
-
---- The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
-local function agreeing(self, context, next_word, beyond, strength)
-	local letters = self.letters
-	local typed = letters:to_lower(context.typed)
-	-- Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
-	if not self.grammar or next_word == nil or typed == nil or letters:shape(context.typed) ~= Letters.LOWER
-		or self.user:is_kept(typed) then
-		return nil
-	end
-	local best, most = nil, NEVER
-	for _, vocabulary in ipairs(self.languages) do
-		local own = vocabulary:place_of(typed)
-		local form = nil
-		if own >= 0 then form = self.conjugations:agreeing(vocabulary, context, typed, next_word) end
-		if form ~= nil then
-			local place = Place.judged(self, vocabulary, context, self.user:after(context.second), next_word)
-			if beyond ~= nil then place:reaching(beyond) end
-			if self:is_listed(typed) then place:for_anyone() end
-			local word = vocabulary:place_of(form)
-			local gained = place:score(word) - place:score(own)
-			if gained >= self:margin(vocabulary, "conjugated", strength) and gained > most then
-				most = gained
-				best = { text = vocabulary:shown_of(word), kind = U.GRAMMAR }
-			end
-		end
-	end
-	return best
-end
-
 --- What a finished word should have been, or nil to leave it alone.
 --- @param context table Context.
 --- @param next_word string|nil The word after it, in lower case; START when the sentence ends there, BREAK before a
@@ -408,7 +355,7 @@ end
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
-	local agreed = agreeing(self, context, next_word, beyond, strength)
+	local agreed = self:agreeing(context, next_word, beyond, strength)
 	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
 	if agreed == nil or (alone ~= nil and agreed.text ~= self.letters:to_lower(alone.text)) then return alone end
 	return agreed
