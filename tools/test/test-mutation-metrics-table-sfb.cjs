@@ -74,6 +74,17 @@ const colours = (name) => [...rowOf(name).matchAll(/;color:([^;"]+)/g)].map((mat
 assert.notEqual(color('grey-ddd'), color('grey-555'));
 assert.deepEqual(colours('ed').slice(0, 2), [color('grey-ddd'), color('grey-ddd')]);
 assert.deepEqual(colours('ex').slice(0, 2), [color('grey-555'), color('grey-555')]);
+// Each cell's style is a complete declaration list, its color closed like the rest.
+for (const [name, grey] of [
+	['ed', 'grey-ddd'],
+	['ex', 'grey-555']
+]) {
+	assert.ok(rowOf(name).includes(`<td style="padding:1px 6px 1px 0;color:${color(grey)};">`), name);
+	assert.ok(
+		rowOf(name).includes(`<td style="padding:1px 4px;text-align:end;color:${color(grey)};">`),
+		name
+	);
+}
 
 // The paint follows the key with the most.
 assert.deepEqual(
