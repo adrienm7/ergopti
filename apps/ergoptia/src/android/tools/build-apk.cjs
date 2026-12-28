@@ -86,6 +86,23 @@ function run(name, args, cwd = ANDROID) {
 	if (result.status !== 0) throw new Error(`${name} failed (${result.status ?? result.signal})`);
 }
 
+/**
+ * Stops at a lambda or a method reference: javac makes both with a class of Java that Android has not, and dalvik-exchange
+ * leaves them as they are. The suites run them, since they run on Java; a phone stops the keyboard there.
+ */
+function refuseLambdas(classes) {
+	const wrong = fs
+		.readdirSync(classes, { recursive: true })
+		.filter((file) => file.endsWith('.class'))
+		.filter((file) =>
+			fs.readFileSync(path.join(classes, file)).includes('java/lang/invoke/LambdaMetafactory')
+		);
+	if (wrong.length > 0)
+		throw new Error(
+			`no phone runs a lambda, write an anonymous class instead: ${wrong.sort().join(', ')}`
+		);
+}
+
 /** The manifest and the strings, with the names and the version of the manifests. */
 function resources() {
 	const values = {
@@ -214,6 +231,7 @@ function main() {
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
 		...sources
 	]);
+	refuseLambdas(path.join(OUT, 'classes'));
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
 	]);

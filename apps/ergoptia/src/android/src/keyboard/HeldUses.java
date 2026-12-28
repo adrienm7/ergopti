@@ -30,7 +30,7 @@ final class HeldUses {
 	static void use(SharedPreferences p, String sign) {
 		if (!p.getBoolean(ON, false)) return;
 		Map<String, Integer> all = read(p);
-		all.merge(sign, 1, Integer::sum);
+		all.put(sign, all.getOrDefault(sign, 0) + 1);
 		boolean full = all.get(sign) >= FULL;
 		StringBuilder b = new StringBuilder();
 		for (Map.Entry<String, Integer> e : all.entrySet()) {
@@ -45,7 +45,13 @@ final class HeldUses {
 		List<String> l = new ArrayList<String>(signs);
 		if (l.size() < 2 || !p.getBoolean(ON, false)) return l;
 		final Map<String, Integer> all = read(p);
-		l.subList(1, l.size()).sort((a, b) -> score(all, b) - score(all, a));
+		l.subList(1, l.size()).sort(
+			new java.util.Comparator<String>() {
+				public int compare(String a, String b) {
+					return score(all, b) - score(all, a);
+				}
+			}
+		);
 		return l;
 	}
 
