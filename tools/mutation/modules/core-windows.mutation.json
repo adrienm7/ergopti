@@ -5481,6 +5481,20 @@
 			"reason": "The four bytes are written before anything reads them."
 		},
 		{
+			"file": "{ergoptia.windows}/core/ui/adapters/page_background.ahk",
+			"source": "_WebView_DressedWindows[Window.Hwnd] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The dressed windows are read by their handles alone (for Hwnd in): the value beside a handle is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/page_background.ahk",
+			"source": "Value := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next line writes all four bytes of the buffer with NumPut(\"int\") before Windows reads it."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_preview.ahk",
 			"source": "Output := Step.Get(\"Output\", 0)",
 			"original": "0",
@@ -6524,6 +6538,20 @@
 			"reason": "Read only for a context without a name, which _TooltipCurrentUiaContext never gives; the two texts then differ only for a process of the mutant's own word that failed to answer."
 		},
 		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "global _TooltipPositionRefinement := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every read asks IsObject or « is TooltipPreviewPositionRequest »: 0 and 1 both mean that no refinement runs."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "CaretFn := TooltipRHasNativeCaret, IdleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both read the idle time from A_TimeIdlePhysical."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_receipt.ahk",
 			"source": "Info := Buffer(40, 0)",
 			"original": "40",
@@ -7140,6 +7168,13 @@
 			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
 		},
 		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "global _TooltipBorderGdiCleanupDebt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The debt is only read through « is Map »: 0 and 1 both mean that no receipt is owed."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/measure_gdi_ownership.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -7495,6 +7530,13 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/reading_preferences.ahk",
+			"source": "global _ReadingPrefsValues := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every read asks whether the values are a Map: 0 and 1 both say that the boot has not read them yet."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
