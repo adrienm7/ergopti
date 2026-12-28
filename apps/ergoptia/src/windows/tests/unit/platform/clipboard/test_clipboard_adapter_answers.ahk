@@ -291,7 +291,7 @@ _CBA_ProbeBitmapDeletion() {
 			}
 		}
 	} finally FileDelete(Path)
-	AssertEqual("none", "bad=" . Bad . " " . Notes, "probe (clipboard-answers)")
+	AssertEqual(0, Bad, "bitmaps alive after their deletion: " . Notes)
 }
 Test("clipboard answers: probe of bitmap deletion (clipboard-answers)", _CBA_ProbeBitmapDeletion)
 
