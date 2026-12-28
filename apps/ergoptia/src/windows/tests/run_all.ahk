@@ -2568,6 +2568,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/test_tail_scalar_words.ahk
 #Include unit/core/text/test_source_text_bounds.ahk
 #Include unit/core/text/test_scan_bounds.ahk
+#Include unit/core/text/edges/test_inline_table_keys.ahk
+#Include unit/core/text/edges/test_number_input_grammar.ahk
 #Include unit/core/lifecycle/engine/reload/test_take_over_calls.ahk
 #Include unit/core/lifecycle/engine/reload/test_handover_stories.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_stories.ahk
