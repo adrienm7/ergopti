@@ -1,0 +1,25 @@
+# tools/prototypes/shared-core/layouts/Cargo.toml
+#
+# Prototype of the layout engines of the shared core (casing, the phones'
+# layout reading), kept until the crate of the shared core exists.
+# serde_json only replays the shared cases in the tests.
+
+[package]
+name = "ergopti_core_layouts"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dev-dependencies]
+serde_json = "1"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
