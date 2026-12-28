@@ -36,6 +36,7 @@ const {
 	main,
 	nativeChild,
 	numericObservations,
+	orderCulprit,
 	parsePlan,
 	reportFailure,
 	selectTests,
@@ -324,6 +325,42 @@ async function aBrokenReplayFailsWithItsEvidence(directory) {
 	}
 }
 
+/** A test red in its module only is traced to the earlier test that turns it red. */
+async function anOrderCulpritIsFound(directory) {
+	const tracked = repoPaths.rel('github', 'ci/ahk-replay/windows-gesture-watcher-order.json');
+	const asked = JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, tracked), 'utf8'));
+	const before = ['one', 'two', 'three', 'four', 'five'];
+	const others = (rows) => [
+		'core\ta.ahk\telsewhere',
+		...before.map((name) => `${asked.order_culprit_module}\ta.ahk\t${name}`),
+		...rows.map((row) => row.replace(/^core/, asked.order_culprit_module))
+	];
+	for (const [guilty, expected] of [
+		['four', ['four']],
+		['elsewhere', []]
+	]) {
+		const planted = plantedRuntime(directory, {
+			tracked,
+			plan: others,
+			discovery: (listed) => listed.replace(/^1\.\.1$/m, '1..7'),
+			receipt: (text, list) =>
+				list.includes(guilty)
+					? text.replace(`\nok ${list.length} - `, `\nnot ok ${list.length} - `)
+					: text
+		});
+		const done = await replayed(directory, planted.file, ['--selection', tracked]);
+		assert.equal(done.error, null, done.error?.stack);
+		assert.deepEqual(done.summary.order_culprit, expected);
+		assert.ok(done.lines.includes(`Order culprit: ${JSON.stringify(expected)}`));
+		assert.equal(done.summary.order_red, expected.length ? 'order-1' : undefined);
+	}
+	const plan = parsePlan('core\ta\tAlpha\n');
+	await assert.rejects(
+		orderCulprit(plan, 'core', 'Alpha', () => true),
+		/^Error: no test of core runs before Alpha$/
+	);
+}
+
 /** The workflow's --self-test starts this file and fails when it does. */
 async function theSelfTestOptionRunsThisFile() {
 	const started = [];
@@ -413,6 +450,7 @@ async function run() {
 			await aBrokenReplayFailsWithItsEvidence(directory);
 			await theCommandRefusesBeforeItRuns(directory);
 			await theEvidenceHasAHome(directory);
+			await anOrderCulpritIsFound(directory);
 			await theSelfTestOptionRunsThisFile();
 		} finally {
 			setRuntime(null);

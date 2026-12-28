@@ -10,6 +10,7 @@ const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
 const { spawnSync, execFileSync } = require('node:child_process');
 const { validateAhkSuiteManifest } = require('../../test/validate-ahk-suite-manifest.cjs');
+const { smallestCause } = require('../../test/lib/order-culprit.cjs');
 const root = path.resolve(__dirname, '../../..');
 const runner = path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk');
 const demand = (condition, message) => {
@@ -167,6 +168,26 @@ function selectTests(plan, selection) {
 		'selected total disagrees with expected_count'
 	);
 	return selected.map(({ name }) => name);
+}
+/**
+ * The tests of a module that turn the selected one red, when the selection asks for them: a
+ * test that passes alone and fails in its module answers for what an earlier one left.
+ * @param {{group: string, name: string}[]} plan The native plan, in its order.
+ * @param {string} module The module the red test runs in.
+ * @param {string} name The red test.
+ * @param {(tests: string[]) => Promise<boolean>} isRed Whether the last of these tests is red.
+ * @returns {Promise<string[]>} The smallest set found; empty when it stays green after all.
+ */
+async function orderCulprit(plan, module, name, isRed) {
+	const names = plan.filter(({ group }) => group === module).map((row) => row.name);
+	const at = names.indexOf(name);
+	demand(at > 0, `no test of ${module} runs before ${name}`);
+	const before = names.slice(0, at);
+	const redAfter = (kept) => isRed([...kept, name]);
+	if (!(await redAfter(before))) return [];
+	return smallestCause(before, redAfter, (count) =>
+		console.log(`still red after ${count} of the ${at} tests before it`)
+	);
 }
 function validateExecution(tap, expected) {
 	const manifest = validateAhkSuiteManifest(tap);
@@ -370,6 +391,28 @@ async function replay(options) {
 			reportFailure(directory, 'reverse');
 			failures.push(`reverse: ${error.message}`);
 		}
+		if (Object.hasOwn(selection, 'order_culprit_module')) {
+			demand(selected.length === 1, 'an order culprit is looked for one test at a time');
+			let searched = 0;
+			const isRed = async (tests) => {
+				const label = `order-${++searched}`;
+				const kept = path.join(directory, `${label}.list.txt`);
+				fs.writeFileSync(kept, `${tests.join('\n')}\n`, { flag: 'wx' });
+				await run(label, [`--list=${kept}`, '--list-order']).catch(() => null);
+				const said = fs.readFileSync(path.join(directory, `${label}.tap.txt`), 'utf8');
+				const red = said.includes(`\nnot ok ${tests.length} - ${selected[0]}`);
+				console.log(`${label}: ${red ? 'red' : 'green'} after ${tests.length - 1} test(s)`);
+				if (red && !summary.order_red) reportFailure(directory, (summary.order_red = label));
+				return red;
+			};
+			summary.order_culprit = await orderCulprit(
+				plan,
+				selection.order_culprit_module,
+				selected[0],
+				isRed
+			);
+			console.log(`Order culprit: ${JSON.stringify(summary.order_culprit)}`);
+		}
 		summary.failures = failures;
 		demand(failures.length === 0, failures.join('\n'));
 		summary.status = 'passed';
@@ -420,6 +463,7 @@ module.exports = {
 	main,
 	nativeChild,
 	numericObservations,
+	orderCulprit,
 	parsePlan,
 	reportFailure,
 	selectTests,
