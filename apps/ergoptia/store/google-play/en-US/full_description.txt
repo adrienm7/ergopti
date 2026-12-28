@@ -11,6 +11,7 @@ TYPING
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Keys that follow your fingers: After 200 touches, the area of each key moves to where the fingers land.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
+• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
 • Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose.
 
 WRITE FASTER
@@ -18,7 +19,8 @@ WRITE FASTER
 • Suggested words: The bar offers the end of the word, then the next one.
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
 • What was copied before: Copied texts and pictures stay at hand, to paste them again.
-• The result of a sum: After an equals sign, the bar offers the result.
+• Dates and personal details: An abbreviation can hold today’s date, a name, an address or the clipboard. The date only, once turned on.
+• The result of a sum: After an equals sign, the result comes by itself.
 • A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
 • Words it learns: A word typed several times is offered from then on.
 • Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away.
@@ -32,13 +34,11 @@ CORRECTIONS
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
 • Words and apps left alone: A word, or a whole application, can be left out of the corrections.
 • A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
-• A spell checker for the other apps: It underlines mistakes in your other apps, even with another keyboard.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • A real keyboard too: A Bluetooth or USB keyboard types with the same layout.
 • Eight shapes: From the keyboard of a computer to letters in columns.
-• One hand, or a small window: The keyboard moves to one side, or floats in a window.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.

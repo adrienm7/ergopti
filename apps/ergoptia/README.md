@@ -36,7 +36,7 @@ they share.
 | [**Themes and colors**](docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 122 features](docs/features.md), system by system.
+[All 130 features](docs/features.md), system by system.
 
 <!-- features:end -->
 

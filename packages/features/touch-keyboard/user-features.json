@@ -37,6 +37,9 @@
 					"example": "Choisir BÉPO dans les réglages : les lettres changent aussitôt de place.",
 					"keywords": ["disposition", "azerty", "bépo", "qwerty", "dvorak"]
 				}
+			},
+			"covers": {
+				"ios": ["pickFilter", "pickOrder"]
 			}
 		},
 		{
@@ -287,6 +290,46 @@
 			}
 		},
 		{
+			"id": "finger-loops",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["loopSpace", "loopRest"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "android_only"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Letters as loops around a circle",
+					"summary": "The finger leaves a circle, turns around it and comes back: a letter is written.",
+					"details": "A whole word can be written without lifting the finger. It is one of the layouts. The size of the circle can be set, and lifting the finger can write the space.",
+					"keywords": ["loops", "circle", "one finger"]
+				},
+				"fr": {
+					"name": "Des lettres en boucles autour d’un cercle",
+					"summary": "Le doigt quitte un cercle, tourne autour et revient : une lettre s’écrit.",
+					"details": "Un mot entier peut s’écrire sans lever le doigt. C’est l’une des dispositions. La taille du cercle se règle, et lever le doigt peut écrire l’espace.",
+					"keywords": ["boucles", "cercle", "un doigt"]
+				}
+			}
+		},
+		{
 			"id": "phone-hotstrings",
 			"category": "writing",
 			"importance": 1,
@@ -312,14 +355,14 @@
 				"en": {
 					"name": "Abbreviations on the phone",
 					"summary": "A few letters and the ★ key write the whole word, and the bar shows it first.",
-					"details": "Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed.",
+					"details": "Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on.",
 					"example": "bjr★ writes “bonjour”.",
 					"keywords": ["hotstring", "abbreviation", "text expansion", "snippet", "shortcut"]
 				},
 				"fr": {
 					"name": "Abréviations sur le téléphone",
 					"summary": "Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.",
-					"details": "Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé.",
+					"details": "Des listes d’accents français, d’abréviations, de marques et de symboles sont actives dès le départ. Une abréviation personnelle se développe après Espace, ou tout de suite si elle finit par ★. Retour arrière, juste après, rend ce qui était tapé. Une liste d’abréviations anglaises peut être activée.",
 					"example": "bjr★ écrit « bonjour ».",
 					"keywords": ["abréviation", "raccourci de texte", "hotstring", "remplacement", "modèle"]
 				}
@@ -405,36 +448,27 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.43.0"
 			},
 			"covers": {
-				"phone": ["sums"]
-			},
-			"systems": {
-				"windows": {
-					"reason": "phone_only"
-				},
-				"macos": {
-					"reason": "phone_only"
-				},
-				"linux": {
-					"reason": "phone_only"
-				}
+				"phone": ["sums"],
+				"settings": ["hotstrings.typed_sums_enabled"]
 			},
 			"picture": "sum",
 			"text": {
 				"en": {
 					"name": "The result of a sum",
-					"summary": "After an equals sign, the bar offers the result.",
-					"details": "It works out what is written before the sign, on the phone.",
-					"example": "12,5 × 4 = offers 50.",
+					"summary": "After an equals sign, the result comes by itself.",
+					"details": "The bar of the phone offers it, and a computer writes it. Nothing is sent. On a computer, it is off until it is turned on, and Backspace takes the result back.",
+					"example": "12.5 × 4 = gives 50.",
 					"keywords": ["sum", "calculator", "math"]
 				},
 				"fr": {
 					"name": "Le résultat d’un calcul",
-					"summary": "Après le signe égal, la barre propose le résultat.",
-					"details": "Le calcul écrit avant le signe est fait sur le téléphone.",
-					"example": "12,5 × 4 = propose 50.",
+					"summary": "Après le signe égal, le résultat vient tout seul.",
+					"details": "La barre du téléphone le propose, et un ordinateur l’écrit. Rien n’est envoyé. Sur ordinateur, c’est coupé au départ, et Retour arrière reprend le résultat.",
+					"example": "12,5 × 4 = donne 50.",
 					"keywords": ["calcul", "calculatrice", "somme"]
 				}
 			}
@@ -478,6 +512,44 @@
 			}
 		},
 		{
+			"id": "phone-caps-word",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["capsWord"]
+			},
+			"systems": {
+				"windows": {
+					"see": "caps-word"
+				},
+				"macos": {
+					"see": "caps-word"
+				},
+				"linux": {
+					"see": "caps-word"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A word in capitals on the phone",
+					"summary": "Shift, then ★, writes the word in capitals, then stops by itself.",
+					"details": "A space, a comma, a period or a pause of ten seconds ends it. A gesture can start it too.",
+					"keywords": ["capsword", "capitals", "caps lock"]
+				},
+				"fr": {
+					"name": "Un mot en capitales sur le téléphone",
+					"summary": "Majuscule, puis ★, écrit le mot en capitales, puis s’arrête de lui-même.",
+					"details": "Une espace, une virgule, un point ou une pause de dix secondes y met fin. Un geste peut aussi le lancer.",
+					"keywords": ["capsword", "capitales", "verr. maj"]
+				}
+			}
+		},
+		{
 			"id": "phone-wrap",
 			"category": "writing",
 			"importance": 2,
@@ -509,20 +581,26 @@
 					"see": "wrap-selection"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "iOS does not leave the text selected.",
+						"fr": "iOS ne laisse pas le texte sélectionné."
+					}
+				}
 			},
 			"text": {
 				"en": {
 					"name": "A sign around the selected text",
 					"summary": "A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.",
-					"details": "The text stays selected, for another sign. Letters, digits and Space still replace it. Each group of signs has its own switch, and nothing is added in an address, a password or code.",
+					"details": "On Android, the text stays selected, for another sign. Letters, digits and Space still replace it. Each group of signs has its own switch, and nothing is added in an address, a password or code.",
 					"example": "Select “word”, type (: “(word)” is written.",
 					"keywords": ["wrap", "brackets", "quotes", "selection"]
 				},
 				"fr": {
 					"name": "Un signe autour du texte sélectionné",
 					"summary": "Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer.",
-					"details": "Le texte reste sélectionné, pour un autre signe. Les lettres, les chiffres et Espace le remplacent toujours. Chaque groupe de signes a son réglage, et rien n’est ajouté dans une adresse, un mot de passe ou du code.",
+					"details": "Sur Android, le texte reste sélectionné, pour un autre signe. Les lettres, les chiffres et Espace le remplacent toujours. Chaque groupe de signes a son réglage, et rien n’est ajouté dans une adresse, un mot de passe ou du code.",
 					"example": "Sélectionner « mot », taper ( : « (mot) » s’écrit.",
 					"keywords": ["entourer", "parenthèses", "guillemets", "sélection"]
 				}
@@ -677,13 +755,13 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"android": "done",
 				"ios": "done"
@@ -823,13 +901,13 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"android": "done",
 				"ios": "done"
@@ -988,27 +1066,27 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				}
 			},
 			"text": {
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten.",
+					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": ["learn", "vocabulary", "personal"]
 				},
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié.",
+					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": ["apprentissage", "vocabulaire", "personnel"]
 				}
@@ -1107,7 +1185,8 @@
 			},
 			"switch": ["mail"],
 			"covers": {
-				"phone": ["mail", "mailLearn", "slot:addresses"]
+				"phone": ["mail", "mailLearn", "slot:addresses"],
+				"ios": ["slot:forgetAddresses"]
 			},
 			"systems": {
 				"windows": {
@@ -1241,8 +1320,7 @@
 					"clipPicturesDays",
 					"clipPicturesEach",
 					"clipPicturesTotal"
-				],
-				"ios": ["clips"]
+				]
 			},
 			"systems": {
 				"windows": {
@@ -1256,8 +1334,8 @@
 				},
 				"ios": {
 					"note": {
-						"en": "Needs full access, a setting of iOS.",
-						"fr": "Demande l’accès complet, un réglage d’iOS."
+						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.",
+						"fr": "Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller."
 					}
 				}
 			},
@@ -1293,7 +1371,8 @@
 					"slot:clipForget",
 					"typedSecrets",
 					"slot:typedForget"
-				]
+				],
+				"ios": ["slot:forgetCopies"]
 			},
 			"systems": {
 				"windows": {
@@ -1306,7 +1385,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.",
+						"fr": "Seulement les copies qu’un gestionnaire de mots de passe signale comme privées. Elles sont effacées à la première ouverture du clavier après leur heure."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -1332,7 +1417,14 @@
 			},
 			"switch": ["slot:microphone"],
 			"covers": {
-				"phone": ["slot:microphone", "dictationLanguage"]
+				"phone": [
+					"slot:microphone",
+					"dictationLanguage",
+					"dictationGoesOn",
+					"dictationSigns",
+					"dictationOrders",
+					"dictationSound"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -1352,13 +1444,13 @@
 				"en": {
 					"name": "Dictation",
 					"summary": "The microphone key writes what is said.",
-					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet.",
+					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.",
 					"keywords": ["dictation", "voice", "microphone", "speech"]
 				},
 				"fr": {
 					"name": "Dictée",
 					"summary": "La touche du micro écrit ce qui est dit.",
-					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet.",
+					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
 					"keywords": ["dictée", "voix", "micro", "parole"]
 				}
 			}
@@ -1528,6 +1620,44 @@
 			}
 		},
 		{
+			"id": "field-keys",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["fieldKeys"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "The keys an address needs",
+					"summary": "The keys of a web or e-mail address, such as “@”, “/” and the end of a site, stand beside Space in its field.",
+					"details": "A long press on “.com” gives other ends, such as “.fr” or “.org”.",
+					"keywords": ["address", "url", "email", ".com"]
+				},
+				"fr": {
+					"name": "Les touches qu’une adresse demande",
+					"summary": "Dans le champ d’une adresse Web ou e-mail, ses touches, comme « @ », « / » et la fin d’un site, sont à côté d’Espace.",
+					"details": "Un appui long sur « .com » donne d’autres fins, comme « .fr » ou « .org ».",
+					"keywords": ["adresse", "site", "e-mail", ".com"]
+				}
+			}
+		},
+		{
 			"id": "keyboard-shapes",
 			"category": "hands",
 			"importance": 2,
@@ -1572,7 +1702,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"ios": ["row"]
+				"ios": ["row", "whole_row"]
 			},
 			"systems": {
 				"windows": {
@@ -1610,7 +1740,7 @@
 			},
 			"covers": {
 				"phone": ["slot:between", "slot:betweenFlat"],
-				"ios": ["split", "split_gap", "split_row", "center"]
+				"ios": ["split", "split_gap", "split_row", "center", "apartOpen", "apart_flatOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1649,7 +1779,8 @@
 				"android": "0.36.0"
 			},
 			"covers": {
-				"phone": ["slot:stand", "hand", "width", "floatSolid"]
+				"phone": ["slot:stand", "hand", "width", "floatSolid"],
+				"ios": ["stand", "standWidth"]
 			},
 			"systems": {
 				"windows": {
@@ -1660,6 +1791,12 @@
 				},
 				"linux": {
 					"reason": "real_keys"
+				},
+				"ios": {
+					"note": {
+						"en": "On iOS, the floating window is that of the iPad.",
+						"fr": "Sur iOS, la fenêtre flottante est celle de l’iPad."
+					}
 				}
 			},
 			"picture": "side",
@@ -1801,6 +1938,56 @@
 			}
 		},
 		{
+			"id": "unfolded-screen",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": [
+					"openApart",
+					"height_open",
+					"width_open",
+					"slot:betweenUnfolded",
+					"side_open",
+					"below_open",
+					"text_open",
+					"space_open",
+					"lines_open",
+					"barHeight_open",
+					"slot:resetUnfolded"
+				]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Sizes for the open screen",
+					"summary": "The inner screen of a foldable phone can have its own height, width, margins and letters.",
+					"details": "It holds upright or on its side. What is not chosen follows the sizes of the other screens.",
+					"keywords": ["foldable", "unfolded", "size"]
+				},
+				"fr": {
+					"name": "Des tailles pour l’écran déplié",
+					"summary": "L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres.",
+					"details": "Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.",
+					"keywords": ["pliant", "déplié", "taille"]
+				}
+			}
+		},
+		{
 			"id": "keyboard-themes",
 			"category": "look",
 			"importance": 1,
@@ -1818,9 +2005,12 @@
 					"vivid",
 					"commands",
 					"enterColor",
-					"appColor"
+					"appColor",
+					"slot:readyThemes",
+					"slot:nightTheme",
+					"slot:shareTheme"
 				],
-				"ios": ["theme", "style"]
+				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
 			},
 			"systems": {
 				"windows": {
@@ -1838,13 +2028,13 @@
 				"en": {
 					"name": "Themes and colors",
 					"summary": "Ready themes, light or dark, change every color at once.",
-					"details": "Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone.",
+					"details": "Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone. On Android, the night can have a theme of its own, and a theme is shared as one line of text.",
 					"keywords": ["theme", "colors", "dark", "background"]
 				},
 				"fr": {
 					"name": "Thèmes et couleurs",
 					"summary": "Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.",
-					"details": "Chaque couleur se choisit aussi, et une image peut se placer derrière les touches. Une seule couleur d’accent suffit : les autres teintes en viennent. Le clair et le sombre suivent le téléphone.",
+					"details": "Chaque couleur se choisit aussi, et une image peut se placer derrière les touches. Une seule couleur d’accent suffit : les autres teintes en viennent. Le clair et le sombre suivent le téléphone. Sur Android, la nuit peut avoir son propre thème, et un thème se partage en une ligne de texte.",
 					"keywords": ["thème", "couleurs", "sombre", "fond"]
 				}
 			}
@@ -1910,7 +2100,9 @@
 					"bumps",
 					"cornerShift",
 					"cornerAlt",
-					"cornerBoth"
+					"cornerBoth",
+					"keyShape",
+					"keyMotion"
 				]
 			},
 			"systems": {
@@ -1928,13 +2120,13 @@
 				"en": {
 					"name": "The look of the keys",
 					"summary": "Their style, corners, border, font and letter size can be chosen.",
-					"details": "The signs of the other layers can show in the corners, and small marks can show where the index fingers rest.",
+					"details": "The signs of the other layers can show in the corners, and small marks can show where the index fingers rest. On Android, the keys can take five shapes, and move once struck.",
 					"keywords": ["keys", "font", "border", "size"]
 				},
 				"fr": {
 					"name": "L’aspect des touches",
 					"summary": "Leur style, leur arrondi, leur bordure, leur police et la taille des lettres se choisissent.",
-					"details": "Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index.",
+					"details": "Les signes des autres couches peuvent s’afficher dans les coins, et de petits repères montrer la place des index. Sur Android, les touches prennent cinq formes, et peuvent bouger après l’appui.",
 					"keywords": ["touches", "police", "bordure", "taille"]
 				}
 			}
@@ -1993,7 +2185,8 @@
 					"slot:tools",
 					"barHeight",
 					"barMore"
-				]
+				],
+				"ios": ["tool0", "tool2", "tool3", "tool4", "tool5", "tool7", "tool8", "tool10", "tool12"]
 			},
 			"systems": {
 				"windows": {
@@ -2029,7 +2222,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["reach", "hold", "heldByUse"]
+				"phone": ["reach", "hold", "heldByUse", "palm", "walk"]
 			},
 			"systems": {
 				"windows": {
@@ -2046,13 +2239,13 @@
 				"en": {
 					"name": "Help for touches that miss",
 					"summary": "Around a likely letter, a touch slightly off still counts for it.",
-					"details": "The center of a key always stays its own. The time of a long press can be set too.",
+					"details": "The center of a key always stays its own. The time of a long press can be set too. On Android, a palm that rests on the screen writes nothing.",
 					"keywords": ["accuracy", "touch", "long press"]
 				},
 				"fr": {
 					"name": "Une aide pour les appuis à côté",
 					"summary": "Autour d’une lettre probable, un appui un peu à côté compte pour elle.",
-					"details": "Le centre de chaque touche reste toujours le sien. La durée de l’appui long se règle aussi.",
+					"details": "Le centre de chaque touche reste toujours le sien. La durée de l’appui long se règle aussi. Sur Android, une paume posée sur l’écran n’écrit rien.",
 					"keywords": ["précision", "appui", "appui long"]
 				}
 			}
@@ -2134,6 +2327,86 @@
 			}
 		},
 		{
+			"id": "erase-by-words",
+			"category": "typing",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["backSpeed", "backWords", "backSlide"],
+				"ios": ["slideBack"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "On iOS, only the slide does it.",
+						"fr": "Sur iOS, seul le glissé le fait."
+					}
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Backspace erases by words",
+					"summary": "Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.",
+					"details": "Sliding back to the right gives the words back. The speed can be set.",
+					"keywords": ["backspace", "erase", "delete", "word"]
+				},
+				"fr": {
+					"name": "Effacer mot par mot",
+					"summary": "Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.",
+					"details": "Revenir vers la droite rend les mots. La vitesse se règle.",
+					"keywords": ["effacer", "retour arrière", "mot"]
+				}
+			}
+		},
+		{
+			"id": "long-press-signs",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "The signs of a long press",
+					"summary": "On each key, up to eight signs or short texts can replace those of a long press.",
+					"details": "A page lists what each key gives. The signs picked most can come first: that is off at the start, since places that move slow the hand.",
+					"keywords": ["long press", "accents", "signs"]
+				},
+				"fr": {
+					"name": "Les signes d’un appui long",
+					"summary": "Sur chaque touche, jusqu’à huit signes ou textes courts peuvent remplacer ceux de l’appui long.",
+					"details": "Une page montre ce que donne chaque touche. Les signes les plus choisis peuvent passer en premier : c’est coupé au départ, car des places qui changent ralentissent la main.",
+					"keywords": ["appui long", "accents", "signes"]
+				}
+			}
+		},
+		{
 			"id": "enter-key",
 			"category": "typing",
 			"importance": 3,
@@ -2189,21 +2462,30 @@
 					"see": "touchpad-gestures"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "Without selecting everything, which iOS lets no keyboard do.",
+						"fr": "Sans tout sélectionner, ce qu’iOS ne laisse faire à aucun clavier."
+					}
+				}
 			},
 			"text": {
 				"en": {
 					"name": "Gestures of two or three fingers",
 					"summary": "Two or three fingers together can copy, paste, undo or do what you choose.",
-					"details": "Each gesture has a list of actions.",
+					"details": "Each gesture has a list of actions. On Android, one can also start or stop the music, change the volume, or search the web for a word. A key can also do something else with Shift or AltGr.",
 					"keywords": ["gesture", "copy", "paste", "undo"]
 				},
 				"fr": {
 					"name": "Des gestes à deux ou trois doigts",
 					"summary": "Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix.",
-					"details": "Chaque geste a une liste d’actions.",
+					"details": "Chaque geste a une liste d’actions. Sur Android, un geste peut aussi lancer ou arrêter la musique, changer le volume, ou chercher un mot sur le Web. Une touche peut aussi faire autre chose avec Majuscule ou AltGr.",
 					"keywords": ["geste", "copier", "coller", "annuler"]
 				}
+			},
+			"covers": {
+				"ios": ["slot:gestures", "slot:layers", "layersLocked"]
 			}
 		},
 		{
@@ -2251,7 +2533,17 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["vibrate", "sound"]
+				"phone": [
+					"vibrate",
+					"sound",
+					"vibrateKind",
+					"vibrateForce",
+					"vibrateLength",
+					"vibrateApart",
+					"slot:feel",
+					"soundSet",
+					"soundVolume"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -2268,13 +2560,13 @@
 				"en": {
 					"name": "Vibration and sound",
 					"summary": "Each key can vibrate, click, both or neither.",
-					"details": "The two switches are separate.",
+					"details": "The two switches are separate. On Android, the strength and the length of the vibration can be set, and there are five sets of sounds with their volume. Space, Backspace and Enter can feel different.",
 					"keywords": ["vibration", "haptic", "sound"]
 				},
 				"fr": {
 					"name": "Vibration et son",
 					"summary": "Chaque touche peut vibrer, faire un son, les deux ou aucun.",
-					"details": "Les deux réglages sont séparés.",
+					"details": "Les deux réglages sont séparés. Sur Android, la force et la durée de la vibration se règlent, et cinq jeux de sons ont leur volume. Espace, Effacer et Entrée peuvent se distinguer au toucher.",
 					"keywords": ["vibration", "son", "retour"]
 				}
 			}
@@ -2473,6 +2765,46 @@
 			}
 		},
 		{
+			"id": "spoken-keys",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["spokenLift", "spokenState", "spokenSecret"]
+			},
+			"systems": {
+				"windows": {
+					"see": "readable-windows"
+				},
+				"macos": {
+					"see": "readable-windows"
+				},
+				"linux": {
+					"see": "readable-windows"
+				},
+				"android": "done",
+				"ios": {
+					"see": "phone-screen-reader"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Settings for a screen reader",
+					"summary": "The key heard is written when the finger lifts, or by a double tap.",
+					"details": "The accents of a long press and the changes of page are said too. The keys of a password are not said aloud without headphones, unless this is chosen.",
+					"keywords": ["accessibility", "talkback", "password"]
+				},
+				"fr": {
+					"name": "Des réglages pour un lecteur d’écran",
+					"summary": "La touche entendue s’écrit quand le doigt se lève, ou par deux appuis rapides.",
+					"details": "Les accents de l’appui long et les changements de page sont dits aussi. Les touches d’un mot de passe ne sont pas dites à voix haute sans casque, sauf si c’est choisi.",
+					"keywords": ["accessibilité", "talkback", "mot de passe"]
+				}
+			}
+		},
+		{
 			"id": "phone-backup",
 			"category": "comfort",
 			"importance": 3,
@@ -2490,20 +2822,55 @@
 					"see": "own-windows"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
 					"name": "A copy of the settings",
 					"summary": "The settings leave as a file, and come back on another phone.",
-					"details": "The copied texts, the e-mail addresses and the background picture are not in it.",
+					"details": "The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked.",
 					"keywords": ["backup", "export", "import"]
 				},
 				"fr": {
 					"name": "Une copie des réglages",
 					"summary": "Les réglages sortent dans un fichier, et reviennent sur un autre téléphone.",
-					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas.",
+					"details": "Les textes copiés, les adresses e-mail et l’image de fond n’y sont pas. Sur Android, les mots appris n’y entrent que sur demande.",
 					"keywords": ["sauvegarde", "export", "import"]
+				}
+			}
+		},
+		{
+			"id": "phone-settings-search",
+			"category": "comfort",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"systems": {
+				"windows": {
+					"see": "own-windows"
+				},
+				"macos": {
+					"see": "own-windows"
+				},
+				"linux": {
+					"see": "own-windows"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Settings found by a word",
+					"summary": "A search looks in every page of the settings, and forgives a slip.",
+					"details": "A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back.",
+					"keywords": ["search", "settings", "profiles", "undo"]
+				},
+				"fr": {
+					"name": "Des réglages trouvés par un mot",
+					"summary": "Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe.",
+					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.",
+					"keywords": ["recherche", "réglages", "profils", "annuler"]
 				}
 			}
 		}

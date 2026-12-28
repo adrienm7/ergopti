@@ -143,7 +143,13 @@
 				}
 			},
 			"systems": {
-				"android": "planned",
+				"android": {
+					"state": "done",
+					"note": {
+						"en": "The date only, once turned on.",
+						"fr": "La date seulement, une fois activée."
+					}
+				},
 				"ios": "planned"
 			},
 			"page": "variables",

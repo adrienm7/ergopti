@@ -57,7 +57,7 @@
 			},
 			"systems": {
 				"android": {
-					"see": "change-case"
+					"see": "phone-caps-word"
 				},
 				"ios": "planned"
 			},

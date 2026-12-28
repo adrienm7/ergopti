@@ -115,7 +115,7 @@
 			},
 			"systems": {
 				"android": {
-					"reason": "phone_actions"
+					"see": "phone-gestures"
 				},
 				"ios": {
 					"reason": "phone_actions"

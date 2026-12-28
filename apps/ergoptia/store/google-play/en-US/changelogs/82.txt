@@ -1,5 +1,4 @@
 New in this version:
-• Enter shows what it does: The Enter key shows whether it sends, searches or goes to the next field.
-• A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
-• Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away.
-• Your own pictures as memes: Pictures of the phone are found by the words given to them, on the same page as the GIFs.
+• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
+• Letters as loops around a circle: The finger leaves a circle, turns around it and comes back: a letter is written.
+• The keys an address needs: The keys of a web or e-mail address, such as “@”, “/” and the end of a site, stand beside Space in its field.

@@ -71,7 +71,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Themes and colors**](../apps/ergoptia/docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](../apps/ergoptia/docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 122 features](../apps/ergoptia/docs/features.md), system by system.
+[All 130 features](../apps/ergoptia/docs/features.md), system by system.
 
 <!-- features:end -->
 

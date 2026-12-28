@@ -6,14 +6,18 @@ TAPER
 • Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
+• Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas. Sur iOS, seul le glissé le fait.
+• Des gestes à deux ou trois doigts : Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix. Sans tout sélectionner, ce qu’iOS ne laisse faire à aucun clavier.
 
 ÉCRIRE PLUS VITE
 • Abréviations sur le téléphone : Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.
 • Mots proposés : La barre propose la fin du mot, puis le mot suivant.
 • Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
-• Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS.
-• Le résultat d’un calcul : Après le signe égal, la barre propose le résultat.
+• Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller.
+• Le résultat d’un calcul : Après le signe égal, le résultat vient tout seul.
+• Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer. iOS ne laisse pas le texte sélectionné.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
+• Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît. Seulement les copies qu’un gestionnaire de mots de passe signale comme privées. Elles sont effacées à la première ouverture du clavier après leur heure.
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
@@ -24,7 +28,7 @@ CORRECTIONS
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
-• Une main, ou une petite fenêtre : Le clavier se range d’un côté, ou flotte dans une fenêtre.
+• Une main, ou une petite fenêtre : Le clavier se range d’un côté, ou flotte dans une fenêtre. Sur iOS, la fenêtre flottante est celle de l’iPad.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.

@@ -411,10 +411,6 @@
 		"word_en": {
 			"label": "I write in English"
 		},
-		"clips": {
-			"label": "Keep the copied texts",
-			"help": "Asks for full access, in the settings of iOS"
-		},
 		"bigSlide": {
 			"label": "Length of a slide",
 			"help": "On the keyboards of big keys, as a part of the height of a key"
@@ -646,6 +642,205 @@
 		"typedSecrets": {
 			"label": "Keep the passwords typed",
 			"help": "Stays on this phone, encrypted"
+		},
+		"capsWord": {
+			"label": "Shift then ★: CapsWord",
+			"help": "The word comes in capitals until a space, a comma, a period or a pause of 10 s"
+		},
+		"loopSpace": {
+			"label": "Lifting the finger writes a space",
+			"help": "After at least one letter, when the finger is back in the circle"
+		},
+		"loopRest": {
+			"label": "Size of the circle",
+			"help": "Larger, it is found without looking; smaller, the loops are shorter"
+		},
+		"keyShape": {
+			"label": "Shape"
+		},
+		"keyMotion": {
+			"label": "Motion",
+			"help": "When the finger leaves the key. Stopped in power saving and when Android removes the animations"
+		},
+		"openApart": {
+			"label": "Sizes of their own, open screen"
+		},
+		"height_open": {
+			"label": "Height of the keys"
+		},
+		"width_open": {
+			"label": "Width of the keyboard"
+		},
+		"side_open": {
+			"label": "Margin at the sides"
+		},
+		"below_open": {
+			"label": "Margin under the keyboard"
+		},
+		"text_open": {
+			"label": "Size of the letters"
+		},
+		"space_open": {
+			"label": "Space between the keys"
+		},
+		"lines_open": {
+			"label": "Space between the rows"
+		},
+		"barHeight_open": {
+			"label": "Height of the bar"
+		},
+		"palm": {
+			"label": "Ignore the palm",
+			"help": "And the hand that holds the edge of the screen. Depends on the phone"
+		},
+		"walk": {
+			"label": "Aim wider while walking",
+			"help": "A small gain, measured on simulated touches: 10.7% of wrong letters instead of 11.6%. Reads the motion sensor and keeps nothing"
+		},
+		"backSpeed": {
+			"label": "Speed when it is held"
+		},
+		"backWords": {
+			"label": "Whole words after a while",
+			"help": "The key stays held: letters, then words"
+		},
+		"backSlide": {
+			"label": "Slide from Backspace",
+			"help": "To the left: one word less at each step. Back to the right gives them back"
+		},
+		"fieldKeys": {
+			"label": "Keys of the field",
+			"help": "“/” or “@”, and “.com”, beside Space. Long press on “.com”: .fr, .org…"
+		},
+		"vibrateKind": {
+			"label": "Strength"
+		},
+		"vibrateForce": {
+			"label": "Intensity"
+		},
+		"vibrateLength": {
+			"label": "Length"
+		},
+		"vibrateApart": {
+			"label": "Different for each kind of key",
+			"help": "Space, Backspace and Enter are told apart without looking"
+		},
+		"soundSet": {
+			"label": "Sounds"
+		},
+		"soundVolume": {
+			"label": "Volume"
+		},
+		"spokenLift": {
+			"label": "Write when the finger lifts",
+			"help": "Otherwise, two quick taps write the key heard"
+		},
+		"spokenState": {
+			"label": "Say the changes",
+			"help": "Shift, page of signs, layout"
+		},
+		"spokenSecret": {
+			"label": "Say passwords without headphones",
+			"help": "Anyone nearby can then hear them"
+		},
+		"dictationGoesOn": {
+			"label": "Go on after a pause",
+			"help": "Until another tap on the microphone, or a long silence"
+		},
+		"dictationSigns": {
+			"label": "Signs said aloud",
+			"help": "“comma”, “question mark”, “new line”…"
+		},
+		"dictationOrders": {
+			"label": "Orders said aloud",
+			"help": "Between two pauses: “delete the last word”, “delete that”, “undo”, “stop the dictation”"
+		},
+		"dictationSound": {
+			"label": "Sound at the start",
+			"help": "Says that the microphone listens"
+		},
+		"whole_row": {
+			"label": "Bottom row, wide screen joined"
+		},
+		"apartOpen": {
+			"label": "Margins of the middle keys",
+			"help": "On a wide screen, with the keyboard split"
+		},
+		"apart_flatOpen": {
+			"label": "Margins of the middle keys, screen on its side"
+		},
+		"stand": {
+			"label": "One hand",
+			"help": "A strip beside the keys changes side or gives the full width back. The floating keyboard is that of the iPad: pinch the keyboard with two fingers"
+		},
+		"standWidth": {
+			"label": "Width of the one-hand keyboard"
+		},
+		"tool8": {
+			"label": "Emojis"
+		},
+		"tool10": {
+			"label": "One hand"
+		},
+		"tool0": {
+			"label": "Undo"
+		},
+		"tool2": {
+			"label": "Copy",
+			"help": "iOS asks for full access"
+		},
+		"tool3": {
+			"label": "Paste",
+			"help": "iOS asks for full access"
+		},
+		"tool4": {
+			"label": "Clipboard"
+		},
+		"tool5": {
+			"label": "Read aloud",
+			"help": "The selected text, or the text around the cursor; a second tap stops"
+		},
+		"tool7": {
+			"label": "Two halves or joined",
+			"help": "On a wide screen"
+		},
+		"tool12": {
+			"label": "Hide the keyboard"
+		},
+		"cHot": {
+			"label": "Another accent color"
+		},
+		"cBack": {
+			"label": "Background"
+		},
+		"cKey": {
+			"label": "Keys"
+		},
+		"cFn": {
+			"label": "Special keys"
+		},
+		"cText": {
+			"label": "Letters"
+		},
+		"cEnter": {
+			"label": "Enter"
+		},
+		"slideBack": {
+			"label": "Slide on Backspace",
+			"help": "To the left, erases one word after another; back to the right gives them back"
+		},
+		"layersLocked": {
+			"label": "Also change the keys while Shift is locked",
+			"help": "Off, Backspace still corrects a slip typed in capitals. The automatic capital at the start of a sentence changes no key"
+		},
+		"back": {
+			"label": "Background picture"
+		},
+		"pickFilter": {
+			"label": "Filter of the layouts"
+		},
+		"pickOrder": {
+			"label": "Order of the layouts"
 		}
 	}
 }

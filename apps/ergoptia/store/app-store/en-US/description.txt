@@ -6,14 +6,18 @@ TYPING
 • A number pad: It opens by itself where only digits are expected.
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
+• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. On iOS, only the slide does it.
+• Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose. Without selecting everything, which iOS lets no keyboard do.
 
 WRITE FASTER
 • Abbreviations on the phone: A few letters and the ★ key write the whole word, and the bar shows it first.
 • Suggested words: The bar offers the end of the word, then the next one.
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
-• What was copied before: Copied texts and pictures stay at hand, to paste them again. Needs full access, a setting of iOS.
-• The result of a sum: After an equals sign, the bar offers the result.
+• What was copied before: Copied texts and pictures stay at hand, to paste them again. Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
+• The result of a sum: After an equals sign, the result comes by itself.
+• A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it. iOS does not leave the text selected.
 • Words it learns: A word typed several times is offered from then on.
+• Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away. Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
 
 CORRECTIONS
 • French accents and hyphens: Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.
@@ -24,7 +28,7 @@ CORRECTIONS
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.
-• One hand, or a small window: The keyboard moves to one side, or floats in a window.
+• One hand, or a small window: The keyboard moves to one side, or floats in a window. On iOS, the floating window is that of the iPad.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.

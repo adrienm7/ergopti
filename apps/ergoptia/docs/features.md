@@ -32,11 +32,15 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
 | [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
-| [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Not yet |
+| [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
+| [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |
 | [Letters drawn with a finger](#finger-writing) | No | No | No | Yes | No |
 | [Chords of eight fingers](#finger-chords) | No | No | No | Yes | No |
+| [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | No |
+| [The keys an address needs](#field-keys) | No | No | No | Yes | Not yet |
+| [The signs of a long press](#long-press-signs) | No | No | No | Yes | Not yet |
 | [Enter shows what it does](#enter-key) | No | No | No | Yes | Not yet |
-| [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Not yet |
+| [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Yes |
 | [Vibration and sound](#key-feedback) | No | No | No | Yes | Yes |
 
 <a id="phone-layouts"></a>
@@ -46,6 +50,8 @@ What Ergoptia does on each system, written from the same source as the pages of 
 The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library. The library also has a search. A layout of your own opens from a file, and any single key can be changed.
 
 For example: Choose BÉPO in the settings: the letters move at once.
+
+Settings: Filter of the layouts · Order of the layouts
 
 <a id="swipe-typing"></a>
 
@@ -129,11 +135,11 @@ Settings: Open it for digits · Order of the digits · Shape of the keys · Colu
 
 ### Help for touches that miss
 
-Around a likely letter, a touch slightly off still counts for it. The center of a key always stays its own. The time of a long press can be set too.
+Around a likely letter, a touch slightly off still counts for it. The center of a key always stays its own. The time of a long press can be set too. On Android, a palm that rests on the screen writes nothing.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Help with aiming · Time of a long press · The most used first
+Settings: Help with aiming · Time of a long press · The most used first · Ignore the palm · Aim wider while walking
 
 <a id="learned-touches"></a>
 
@@ -161,11 +167,26 @@ On at the start.
 
 Settings: Slide on a key · Slide on Space
 
+<a id="erase-by-words"></a>
+
+### Backspace erases by words
+
+Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. Sliding back to the right gives the words back. The speed can be set.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: On iOS, only the slide does it.
+
+Settings: Speed when it is held · Whole words after a while · Slide from Backspace · Slide on Backspace
+
 <a id="phone-gestures"></a>
 
 ### Gestures of two or three fingers
 
-Two or three fingers together can copy, paste, undo or do what you choose. Each gesture has a list of actions.
+Two or three fingers together can copy, paste, undo or do what you choose. Each gesture has a list of actions. On Android, one can also start or stop the music, change the volume, or search the web for a word. A key can also do something else with Shift or AltGr.
+
+- iOS: Without selecting everything, which iOS lets no keyboard do.
+
+Settings: Also change the keys while Shift is locked
 
 <a id="finger-writing"></a>
 
@@ -188,6 +209,35 @@ On an open screen, one or several fingers pressed together write a letter. One f
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.
+
+<a id="finger-loops"></a>
+
+### Letters as loops around a circle
+
+The finger leaves a circle, turns around it and comes back: a letter is written. A whole word can be written without lifting the finger. It is one of the layouts. The size of the circle can be set, and lifting the finger can write the space.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: Only in the Android keyboard for now.
+
+Settings: Lifting the finger writes a space · Size of the circle
+
+<a id="field-keys"></a>
+
+### The keys an address needs
+
+The keys of a web or e-mail address, such as “@”, “/” and the end of a site, stand beside Space in its field. A long press on “.com” gives other ends, such as “.fr” or “.org”.
+
+- Windows, macOS, Linux: Only in the phone keyboard for now.
+
+Settings: Keys of the field
+
+<a id="long-press-signs"></a>
+
+### The signs of a long press
+
+On each key, up to eight signs or short texts can replace those of a long press. A page lists what each key gives. The signs picked most can come first: that is off at the start, since places that move slow the hand.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
 <a id="enter-key"></a>
 
@@ -215,11 +265,11 @@ Settings: Layer only while the key is held · Back to the letters after a sign
 
 ### Vibration and sound
 
-Each key can vibrate, click, both or neither. The two switches are separate.
+Each key can vibrate, click, both or neither. The two switches are separate. On Android, the strength and the length of the vibration can be set, and there are five sets of sounds with their volume. Space, Backspace and Enter can feel different.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Vibration · Sound of the keys
+Settings: Vibration · Sound of the keys · Strength · Intensity · Length · Different for each kind of key · Sounds · Volume
 
 ## Write faster
 
@@ -231,14 +281,14 @@ Settings: Vibration · Sound of the keys
 | [Suggested words](#word-suggestions) | In another form | In another form | In another form | Yes | Yes |
 | [Emojis with their search](#emojis) | In another form | In another form | In another form | Yes | Yes |
 | [What was copied before](#clipboard-history) | No | No | No | Yes | Yes |
-| [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Not yet | Not yet |
+| [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Not yet |
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
-| [The result of a sum](#phone-sums) | No | No | No | Yes | Yes |
-| [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Not yet |
-| [Words it learns](#learned-words) | No | No | No | Yes | Yes |
-| [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Not yet |
+| [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
+| [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
+| [Words it learns](#learned-words) | Not yet | In another form | In another form | Yes | Yes |
+| [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Yes |
 | [Dictation](#dictation) | No | No | No | Yes | Not possible |
 | [GIFs and memes](#gif-search) | No | No | No | Yes | Not possible |
 | [A preview before the text](#expansion-preview) | Yes | Yes | Yes | In another form | In another form |
@@ -248,10 +298,11 @@ Settings: Vibration · Sound of the keys
 | [A space after ★](#space-after-star) | In another form | In another form | In another form | Yes | Yes |
 | [“qu” from one key](#write-qu) | In another form | In another form | In another form | Yes | Yes |
 | [Capitals changed at once](#change-case) | In another form | In another form | In another form | Yes | Yes |
+| [A word in capitals on the phone](#phone-caps-word) | In another form | In another form | In another form | Yes | Not yet |
 | [Capitals and periods](#automatic-capitals) | No | No | No | Yes | Yes |
 | [Names it knows](#known-names) | No | No | No | Yes | Yes |
-| [E-mail addresses](#email-addresses) | No | No | No | Yes | Not yet |
-| [Reading aloud](#reading-aloud) | In another form | In another form | In another form | Yes | Not yet |
+| [E-mail addresses](#email-addresses) | No | No | No | Yes | Yes |
+| [Reading aloud](#reading-aloud) | In another form | In another form | In another form | Yes | Yes |
 | [Your own pictures as memes](#own-pictures) | No | No | No | Yes | Not possible |
 
 <a id="text-expansion"></a>
@@ -278,7 +329,7 @@ Off until it is turned on.
 
 ### Abbreviations on the phone
 
-A few letters and the ★ key write the whole word, and the bar shows it first. Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed.
+A few letters and the ★ key write the whole word, and the bar shows it first. Lists of French accents, abbreviations, brand names and symbols are on from the start. Your own open after Space, or at once if they end with ★. Backspace, right after, gives back what you typed. A list of English abbreviations can be turned on.
 
 For example: bjr★ writes “bonjour”.
 
@@ -313,9 +364,9 @@ Copied texts and pictures stay at hand, to paste them again. Texts are kept for 
 On at the start.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
-- iOS: Needs full access, a setting of iOS.
+- iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
 
-Settings: Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures · Keep the copied texts
+Settings: Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 
@@ -324,6 +375,8 @@ Settings: Keep the copied texts · Look of the copies · Paste without formattin
 An abbreviation can hold today’s date, a name, an address or the clipboard. The value is worked out when it is typed. Details such as a phone number or an IBAN are written once in a window, stay on the computer, and complete themselves from their first characters.
 
 For example: td★ writes today’s date.
+
+- Android: The date only, once turned on.
 
 Settings: Today’s date · Today’s date in the French form · Today’s date in full in French · Typing the first characters of your IBAN auto-completes it · Typing the first digits of your phone number auto-completes it · Typing the first digits of your social security number auto-completes it · Programmable hotstrings · Personal details from one letter each
 
@@ -359,23 +412,23 @@ Settings: Typing a symbol wraps the selection · Typing a symbol wraps the selec
 
 ### The result of a sum
 
-After an equals sign, the bar offers the result. It works out what is written before the sign, on the phone.
+After an equals sign, the result comes by itself. The bar of the phone offers it, and a computer writes it. Nothing is sent. On a computer, it is off until it is turned on, and Backspace takes the result back.
 
-For example: 12,5 × 4 = offers 50.
+For example: 12.5 × 4 = gives 50.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
-
-Settings: Result of a sum
+Settings: Write the result of a sum after = · Result of a sum
 
 <a id="phone-wrap"></a>
 
 ### A sign around the selected text
 
-A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it. The text stays selected, for another sign. Letters, digits and Space still replace it. Each group of signs has its own switch, and nothing is added in an address, a password or code.
+A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it. On Android, the text stays selected, for another sign. Letters, digits and Space still replace it. Each group of signs has its own switch, and nothing is added in an address, a password or code.
 
 For example: Select “word”, type (: “(word)” is written.
 
 On at the start.
+
+- iOS: iOS does not leave the text selected.
 
 Settings: Surround with a sign · Parentheses and brackets · Quotes and apostrophes · Formatting · Dashes · Decorative brackets · Punctuation · Bars and operators · Other signs
 
@@ -383,13 +436,13 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten.
+A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
 
 For example: After typing a street name twice, its first letters are enough.
 
 On at the start.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 Settings: Learn my words · Offer a word after · Also offer the next word · Accept the first suggestion with
 
@@ -400,6 +453,7 @@ Settings: Learn my words · Offer a word after · Also offer the next word · Ac
 A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
 
 Settings: Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
 
@@ -407,12 +461,12 @@ Settings: Keep the sensitive copies · Offer them in the bar · Hide them · Als
 
 ### Dictation
 
-The microphone key writes what is said. It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet.
+The microphone key writes what is said. It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
-Settings: Language
+Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
 
 <a id="gif-search"></a>
 
@@ -495,6 +549,14 @@ For example: Hold Shift in “paris”: it becomes “Paris”, then “PARIS”
 
 Settings: Shift changes the case of the word · Act on the selected text
 
+<a id="phone-caps-word"></a>
+
+### A word in capitals on the phone
+
+Shift, then ★, writes the word in capitals, then stops by itself. A space, a comma, a period or a pause of ten seconds ends it. A gesture can start it too.
+
+Settings: Shift then ★: CapsWord
+
 <a id="automatic-capitals"></a>
 
 ### Capitals and periods
@@ -564,10 +626,10 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
 | [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
-| [Words glued or cut](#glued-words) | No | No | No | Yes | Yes |
+| [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
 | [The end of the sentence](#sentence-end) | No | No | No | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
-| [Words that sound alike](#sound-alike-words) | No | No | No | Yes | Yes |
+| [Words that sound alike](#sound-alike-words) | Not yet | In another form | In another form | Yes | Yes |
 | [No coarse word by itself](#coarse-words) | No | No | No | Yes | Not yet |
 | [The spelling of a country](#words-of-a-country) | No | No | No | Yes | Not yet |
 
@@ -575,7 +637,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 
 ### Typos corrected offline
 
-A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent.
+A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed.
 
 For example: bonjuor becomes “bonjour”.
 
@@ -693,7 +755,7 @@ Two common words typed without their space are separated, and a word cut in two 
 
 For example: “jesuis” becomes “je suis”, and “bon jour” becomes “bonjour”.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 <a id="sentence-end"></a>
 
@@ -723,7 +785,7 @@ In French, the words around tell apart those that sound the same. A word written
 
 For example: “elles on dit” becomes “elles ont dit”.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 <a id="coarse-words"></a>
 
@@ -861,7 +923,7 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |
 | [Open, search and control the computer](#system-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Workflows](#workflows) | Yes | Yes | Yes | Not possible | Not possible |
-| [Sound, music and brightness](#media-actions) | Yes | Yes | Yes | Not possible | Not possible |
+| [Sound, music and brightness](#media-actions) | Yes | Yes | Yes | In another form | Not possible |
 | [Double taps and sequences](#shortcut-sequences) | Yes | Yes | Yes | Not possible | Not possible |
 | [Keep the computer awake](#keep-awake) | Yes | Yes | Yes | Not possible | Not possible |
 
@@ -939,7 +1001,7 @@ Several steps run one after the other from a single key. Type, click, wait, open
 
 A key or a gesture changes the volume, the track or the brightness of the screen. Swipes can follow the finger, for a finer change.
 
-- Android, iOS: A phone lets no keyboard act on its other applications.
+- iOS: A phone lets no keyboard act on its other applications.
 
 <a id="shortcut-sequences"></a>
 
@@ -1134,7 +1196,8 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [The bottom row](#bottom-row) | No | No | No | Yes | Yes |
 | [Size and margins](#keyboard-size) | No | No | No | Yes | Yes |
 | [Letters near the thumbs](#letters-near-thumbs) | No | No | No | Yes | Yes |
-| [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Not yet |
+| [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Yes |
+| [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Not yet |
 
 <a id="split-keyboard"></a>
 
@@ -1144,7 +1207,7 @@ On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach e
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands
+Settings: Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands · Margins of the middle keys · Margins of the middle keys, screen on its side
 
 <a id="real-keyboard"></a>
 
@@ -1175,8 +1238,9 @@ Settings: Shape · Row of digits · Beside the 0 · Last column on the right · 
 The keyboard moves to one side, or floats in a window. The window goes where you put it, and its width can be set.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: On iOS, the floating window is that of the iPad.
 
-Settings: Position · Width of the keyboard · Opacity of the floating keyboard
+Settings: Position · Width of the keyboard · Opacity of the floating keyboard · One hand · Width of the one-hand keyboard
 
 <a id="computer-keys"></a>
 
@@ -1197,7 +1261,7 @@ Its keys can be moved, widened and added. One of them can write a text of your o
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Bottom row
+Settings: Bottom row · Bottom row, wide screen joined
 
 <a id="keyboard-size"></a>
 
@@ -1233,6 +1297,16 @@ Off until it is turned on.
 
 Settings: Sizes of its own for the screen on its side · Height of the keys, screen on its side · Width of the keyboard, screen on its side · Margin at the sides, screen on its side · Margin under the keyboard, screen on its side · Size of the letters, screen on its side · Space between the keys, screen on its side · Space between the rows, screen on its side · Height of the bar, screen on its side
 
+<a id="unfolded-screen"></a>
+
+### Sizes for the open screen
+
+The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
+
+- Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+
+Settings: Sizes of their own, open screen · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar
+
 ## Look
 
 | Feature | Windows | macOS | Linux | Android | iOS |
@@ -1247,11 +1321,11 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 
 ### Themes and colors
 
-Ready themes, light or dark, change every color at once. Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone.
+Ready themes, light or dark, change every color at once. Each color can also be chosen, and a picture can go behind the keys. One accent color is enough: the other shades follow from it. Light and dark follow the phone. On Android, the night can have a theme of its own, and a theme is shared as one line of text.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Style of the command keys
+Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture
 
 <a id="emoji-style"></a>
 
@@ -1266,11 +1340,11 @@ The keyboard draws the emojis as the phone does, in another free style, or with 
 
 ### The look of the keys
 
-Their style, corners, border, font and letter size can be chosen. The signs of the other layers can show in the corners, and small marks can show where the index fingers rest.
+Their style, corners, border, font and letter size can be chosen. The signs of the other layers can show in the corners, and small marks can show where the index fingers rest. On Android, the keys can take five shapes, and move once struck.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Style · Rounded corners · Border · Width of the border · Font · Bold letters · Always in capitals · Size of the letters · Enlarge the key being pressed · Marks under the index fingers · Signs with Shift · Signs with AltGr · Signs with Shift and AltGr
+Settings: Style · Rounded corners · Border · Width of the border · Font · Bold letters · Always in capitals · Size of the letters · Enlarge the key being pressed · Marks under the index fingers · Signs with Shift · Signs with AltGr · Signs with Shift and AltGr · Shape · Motion
 
 <a id="star-key"></a>
 
@@ -1292,7 +1366,7 @@ On at the start.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Show the bar · Button of the layout · Button of the settings · Keep the buttons while typing · Arrow and globe of Android under the keys · Height of the bar · Tools button while typing
+Settings: Show the bar · Button of the layout · Button of the settings · Keep the buttons while typing · Arrow and globe of Android under the keys · Height of the bar · Tools button while typing · Undo · Copy · Paste · Clipboard · Read aloud · Two halves or joined · Emojis · One hand · Hide the keyboard
 
 ## Small tools
 
@@ -1325,9 +1399,11 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [Screen readers](#phone-screen-reader) | In another form | In another form | In another form | Yes | Yes |
 | [Pause it with one shortcut](#pause-everything) | Yes | Yes | Yes | No | No |
 | [Windows easier to read](#readable-windows) | Yes | Yes | Yes | No | No |
-| [A low battery](#low-battery) | No | No | No | Yes | Not yet |
+| [A low battery](#low-battery) | No | No | No | Yes | Yes |
 | [Codes and passwords in the bar](#password-offers) | No | No | No | Yes | Not possible |
-| [A copy of the settings](#phone-backup) | In another form | In another form | In another form | Yes | Not yet |
+| [Settings for a screen reader](#spoken-keys) | In another form | In another form | In another form | Yes | In another form |
+| [A copy of the settings](#phone-backup) | In another form | In another form | In another form | Yes | Yes |
+| [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Not yet |
 | [Updates when you say so](#updates) | Yes | Yes | Yes | Not yet | No |
 | [Its windows from any key](#own-windows) | Yes | Yes | Yes | No | No |
 | [How the app behaves](#app-behavior) | Yes | Yes | Yes | No | No |
@@ -1392,11 +1468,25 @@ What the password manager of the phone offers shows in the bar. The keyboard onl
 - Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS offers the passwords itself, above the keyboard.
 
+<a id="spoken-keys"></a>
+
+### Settings for a screen reader
+
+The key heard is written when the finger lifts, or by a double tap. The accents of a long press and the changes of page are said too. The keys of a password are not said aloud without headphones, unless this is chosen.
+
+Settings: Write when the finger lifts · Say the changes · Say passwords without headphones
+
 <a id="phone-backup"></a>
 
 ### A copy of the settings
 
-The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it.
+The settings leave as a file, and come back on another phone. The copied texts, the e-mail addresses and the background picture are not in it. On Android, the learned words join it only when asked.
+
+<a id="phone-settings-search"></a>
+
+### Settings found by a word
+
+A search looks in every page of the settings, and forgives a slip. A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back.
 
 <a id="updates"></a>
 
@@ -1440,7 +1530,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)
@@ -1449,7 +1539,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

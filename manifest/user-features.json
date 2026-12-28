@@ -75,6 +75,11 @@
 			"en": "Only in the phone keyboard for now.",
 			"fr": "Seulement dans le clavier du téléphone pour l’instant."
 		},
+		"windows_later": {
+			"state": "planned",
+			"en": "Not on Windows yet.",
+			"fr": "Pas encore sur Windows."
+		},
 		"android_only": {
 			"state": "absent",
 			"en": "Only in the Android keyboard for now.",

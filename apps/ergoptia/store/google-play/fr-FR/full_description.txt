@@ -11,6 +11,7 @@ TAPER
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
 • Des touches qui suivent les doigts : Après 200 appuis, la zone de chaque touche se décale là où les doigts se posent.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
+• Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.
 • Des gestes à deux ou trois doigts : Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix.
 
 ÉCRIRE PLUS VITE
@@ -18,7 +19,8 @@ TAPER
 • Mots proposés : La barre propose la fin du mot, puis le mot suivant.
 • Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
 • Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau.
-• Le résultat d’un calcul : Après le signe égal, la barre propose le résultat.
+• Dates et informations personnelles : Une abréviation peut contenir la date du jour, un nom, une adresse ou le presse-papiers. La date seulement, une fois activée.
+• Le résultat d’un calcul : Après le signe égal, le résultat vient tout seul.
 • Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
 • Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.
@@ -29,13 +31,10 @@ CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En sept langues.
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
-• Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
-• Des mots et des applications laissés tels quels : Un mot, ou toute une application, peut échapper aux corrections.
 
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Un vrai clavier aussi : Un clavier Bluetooth ou USB écrit avec la même disposition.
-• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
