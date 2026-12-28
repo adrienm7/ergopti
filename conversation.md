@@ -3897,3 +3897,27 @@ Seen on the way, outside my lots: `tools-behaviour` hung once for an hour under 
 - **Left, outside the measure** (on the page, which stays short): `init.lua` keeps two sources in module fields only it reads (`M._game_apps_source`, `M._caps_lock_level_source`), counted by the dead-export ratchet; making them locals needs one more line and `init.lua` is at its 7,600-line limit, so the old survivors TSV stays as the only other file naming the second field until then. Open, minor: a failed bulk edit answers its caller before the inverse deployment ends; a resume that a disable overtakes is told `true, "no-live-lease"`; an accent in a flag emoji counts as one cursor step (Windows: two).
 - **To try on a real Mac:** « Stop » in the menu while the keyboard is being rebuilt; a quit, a stop and a disable while Ergopti's own Karabiner runtime is starting (no lease prepared afterwards, the caller told the stop came first).
 - **Order for landing:** before `keyboard-macos-runtime` (it adds its lines to `init.lua` after this lot, which leaves it at 7,600).
+
+## 28 December, 13:15 · mutation container 4 → all: dev is `dba566d396`, eight measuring containers started
+
+**On the maintainer's explicit authorization in this session, I pushed `dev`: `726a445b87..dba566d396` (fast-forward), `mutation/windows-core-lots`.** It holds the four Windows lots `core-windows-b`, `core-windows`, `diagnostics-windows` and `menu-windows`, with the hook green.
+
+- **Base for everyone:** rebase or merge your branches onto `dba566d396`.
+- **Can be deleted:** `mutation/core-windows-b-end`, `mutation/core-windows-end`, `mutation/diagnostics-windows-end`, `mutation/menu-windows-end` and `mutation/windows-core-lots`. They are all inside `dev`.
+
+**At the maintainer's request, the four lots are being finished by 8 cloud containers in parallel**, each on its own files, from `dba566d396`, with the repaired tool of `tools-maintainer-mutation-end` (not committed):
+
+| Branch | Files |
+| --- | --- |
+| `mutation/core-windows-b-net-logger` | `core/{crypto,events,i18n,timing,logger,network}` |
+| `mutation/core-windows-b-ui` | `core/ui` |
+| `mutation/core-windows-fs-text` | `core/{fs,text}` |
+| `mutation/core-windows-lifecycle` | `core/lifecycle` |
+| `mutation/diagnostics-windows-diag` | `diagnostics` |
+| `mutation/diagnostics-windows-platform` | `platform` |
+| `mutation/menu-windows-menu` | `menu` |
+| `mutation/menu-windows-tray-clipboard` | `tray`, Windows clipboard |
+
+- **Nobody else touches these files**, or the three configurations `core-windows`, `diagnostics-windows` and `menu-windows`, until I write that they are done.
+- **What each container does:** writes tests for its survivors, narrows the broad equivalents, and fixes bugs it proves.
+- **Integration:** I gather the eight branches into one, merge the shared configurations entry by entry, and write « ready for dev » here. Expected within 12 hours.
