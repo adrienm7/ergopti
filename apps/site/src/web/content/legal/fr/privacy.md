@@ -47,6 +47,39 @@ Elle utilise le réseau dans ces cas :
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+## Ce que fait le clavier {app} pour Android
+
+Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
+
+Il garde ceci sur votre téléphone seulement, dans son dossier privé :
+
+- **Les mots** que vous tapez souvent, et ceux qui les suivent.
+- **Les adresses e-mail** tapées en dernier.
+- **Les emojis :** le nombre d’usages de chacun.
+- **Les copies :** les textes et les captures pendant un mois, les images pendant une semaine, sauf autre choix.
+- **Les appuis :** l’endroit où vos doigts se posent sur chaque touche.
+
+Une copie qu’une application signale comme privée, telle qu’un mot de passe, reste une heure, chiffrée, sauf autre choix. Il en va de même pour ce que vous copiez dans une fenêtre privée. Les mots de passe que vous tapez ne sont pas gardés, sauf si vous activez cette option. Le clavier n’apprend rien dans un champ de mot de passe.
+
+Vous pouvez écrire en traçant les mots sur les touches, si vous activez cette option. Le tracé du doigt sert seulement à trouver le mot, sur le téléphone : il n’est jamais gardé ni envoyé.
+
+Vous pouvez couper l’apprentissage des mots, des adresses et des appuis. Vous pouvez aussi effacer ce qui a été appris et les textes copiés. Rien ne va dans les sauvegardes d’Android, et désinstaller l’application efface tout.
+
+Il utilise Internet dans deux cas :
+
+- **Les mots de vos langues et les emojis.** Quand vous choisissez une langue, l’application télécharge sa liste de mots depuis GitHub. Celles des langues de votre téléphone et de l’anglais sont téléchargées à la première ouverture. La demande nomme la langue, et rien de ce que vous avez tapé. GitHub voit votre adresse IP, comme pour tout téléchargement. Un style d’emojis que vous choisissez se télécharge de la même façon.
+- **La recherche de GIF et de mèmes.** Elle est coupée tant que vous ne l’activez pas. Quand vous cherchez, le site choisi, Klipy ou GIPHY, reçoit les mots cherchés, votre propre clé pour ce site, votre langue et, pour Klipy, votre pays. Il voit aussi votre adresse IP. Les derniers mots tapés, quatre au plus, sont inscrits d’avance, mais ils ne partent qu’après un appui pour chercher ou une frappe dans ce champ. Sans mot à inscrire, l’application demande les images populaires. Imgflip donne sa liste de mèmes et ne reçoit aucun mot. Chaque site applique sa propre politique de confidentialité : [Klipy](https://klipy.com/support/privacy-policy), [GIPHY](https://giphy.com/privacy), [Imgflip](https://imgflip.com/privacy).
+
+Il demande trois autorisations, seulement quand vous activez ce qui en a besoin. Vous pouvez refuser chacune :
+
+- **Le micro**, pour la dictée.
+- **Vos photos**, pour proposer la dernière capture.
+- **Vos contacts**, pour connaître leurs noms. Ces noms restent dans la mémoire du clavier tant que l’option est activée : ils ne sont écrits nulle part ni envoyés à personne.
+
+Si vous la choisissez comme correcteur d’Android, l’application reçoit le texte de vos autres applications pour souligner les fautes. Elle le juge sur le téléphone, n’en garde rien et n’en envoie rien.
+
+La dictée et la lecture à voix haute utilisent le moteur vocal que vous choisissez. Ce moteur peut appartenir à une autre application et utiliser Internet, selon ses propres règles.
+
 ## Vos droits
 
 Vous pouvez demander quelles données nous avons sur vous, et les faire corriger ou effacer. Vous pouvez aussi vous opposer à leur usage ou le faire limiter. En pratique, nous n’avons rien qui nomme un visiteur : nous ne pouvons donc souvent pas retrouver « vos » données.

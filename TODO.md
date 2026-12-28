@@ -266,11 +266,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
       `site-phone-2`, `ci-green-3`.
-- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand): a public
-      privacy policy for the store page. An emulated Android 16 sometimes misses the Home gesture or a turn of the
-      screen: Google's keyboard fails there too (`tools/compare-keyboards.cjs` of the application), so no cause in ours is
-      known. On an emulated Android 14 with three buttons, a page made anew by a turn loses its keyboard until its field
-      is touched: Android makes the page anew a second time (`34-remade`; with gestures it comes back 8 times of 8).
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand): an
+      emulated Android 16 sometimes misses the Home gesture or a turn of the screen: Google's keyboard fails there too
+      (`tools/compare-keyboards.cjs` of the application), so no cause in ours is known. On an emulated Android 14 with three
+      buttons, a page made anew by a turn loses its keyboard until its field is touched: Android makes the page anew a second
+      time (`34-remade`; with gestures it comes back 8 times of 8).
 - [ ] **Phone keyboard after 0.50.0, what is left** (`apps/ergoptia/src/android`): a letter touched in place of Enter or ★
       is not repaired as one touched in place of Backspace or the comma is (which neighbor was meant is not measured); an
       application's own « Send » button does not tell the keyboard, so only the Enter key corrects the last word; try on a
