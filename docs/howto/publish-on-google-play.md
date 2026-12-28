@@ -43,8 +43,9 @@ Console account also covers the APK of our releases: register the identifier the
 ## Data safety answers
 
 A [privacy policy](https://support.google.com/googleplay/android-developer/answer/10787469)
-with a public address is required even from an app that collects nothing. We have no such
-page for the keyboard yet: [network connections](../network-connections.md) holds the facts to write it from.
+is asked of every application. Ours is <https://ergopti.fr/legal/privacy>, whose part on the
+keyboard the maintainer approved on 28 December 2026; [network connections](../network-connections.md)
+holds the facts. A change in what the keyboard keeps, sends or asks for changes that page too.
 
 | Question                             | Answer                                                                                                                                                                                                                     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
