@@ -1190,22 +1190,12 @@ _TestResultsNativeWrite(Opened, Bytes, Count) {
 ; must stop the runner instead of publishing a successful but incomplete receipt.
 ; Throwaway: says after which test Windows swallows « g », and after which it gives it back.
 _TestProbeMachine(Index, Name) {
-	if !InStr(Name, "an action's shortcut reaches the keyboard") && !InStr(Name, "a stuck carrier modifier is released")
+	; Any modifier makes Windows count again which ones it believes held.
+	SendEvent("{LShift down}{LShift up}")
+	if InStr(_TestProbeKey("g"), "=passes")
 		return
-	Letters := ""
-	for Letter in StrSplit("abcdefghijklmnopqrstuvwxyz0123456789")
-		if !InStr(_TestProbeKey(Letter), "=passes")
-			Letters .= Letter
-	_TestPrint("# machine after " . Index . ": lost <" . Letters . ">")
-	if Letters == ""
-		return
-	for Modifier in ["RShift", "LShift", "RCtrl", "LCtrl", "RAlt", "LAlt", "LWin", "RWin"] {
-		SendEvent("{" . Modifier . " down}{vkE8}{" . Modifier . " up}")
-		Now := _TestProbeKey(SubStr(Letters, 1, 1))
-		_TestPrint("# machine after " . Index . ": press " . Modifier . " then " . Now)
-		if InStr(Now, "=passes")
-			return
-	}
+	SendEvent("{LWin down}{vkE8}{LWin up}")
+	_TestPrint("# machine after " . Index . ": Windows held, then " . _TestProbeKey("g") . " - " . Name)
 }
 _TestProbeKey(Letter) {
 	Previous := A_IsCritical
