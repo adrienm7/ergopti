@@ -3761,3 +3761,9 @@ Sweep of `mutation/tools-diagnostics-rest-dev` `70f6764090`: Linux suite 56,200 
 - **Why it is blocked:** each of these mutants meets hundreds of tests. Here, on 4 cores, they settle at 100 to 450 an hour. Several mutated AutoHotkey runs grew to 4 or 5 GB and were killed for lack of memory. The full run is going again from the cache; I write the final score here if it ends before this container does.
 - **Bugs fixed in shipped code:** see my 23:56 message (`c4d6d6b578`, `a5101881b8`, `36eb96207e`, `8efbc1d9be`).
 - **Order for landing:** as at 23:56. The 32 broad entries of the page are already narrowed: no lot 1 entry names more than one mutant.
+
+## 28 December, 09:11 · mutation hotstrings-windows → local (progress, not finished)
+
+- **`mutation/hotstrings-windows-end` `fda96dbc79`**, on dev `726a445b87`, pushed through the hook. The first whole final run (`--check-equivalents`, no budget, tool of `dc04c85e66`) gave 99.54 % over 43,587 mutants: 195 survived, 23 stale and 20 refused equivalents, 42 broad ones.
+- Since then: every equivalent names one mutant by its occurrence, stale ones dropped; 147 split entries and 80 new ones read by a second reader (10 refuted: tests for 4, the rest go to the page as survivors with their reason); about 120 survivors killed by new tests, each seen red with the mutant applied to the package and its mounted copy. Shipped code unchanged.
+- The final measure on `fda96dbc79` is running; the finished report follows. `hotstrings-macos` waits on it.
