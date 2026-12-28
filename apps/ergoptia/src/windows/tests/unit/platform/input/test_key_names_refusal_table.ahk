@@ -67,3 +67,11 @@ _KNR_EveryRefusalIsNamed() {
 }
 Test("key names: each refusal names its type, its reason, its function and what it refused (key-names-refusals)",
 	_KNR_EveryRefusalIsNamed)
+
+; A spelling that is no text names no key: the lowercasing of an object would
+; throw instead of answering that no key has that name.
+_KNR_OnlyTextNamesAKey() {
+	for Spelling in [Map("tab", 1), ["tab"], {tab: 1}]
+		AssertEqual("", KeyNameCanonical(Spelling), "a " . Type(Spelling) . " names no key")
+}
+Test("key names: a spelling that is no text names no key (key-names-refusals)", _KNR_OnlyTextNamesAKey)
