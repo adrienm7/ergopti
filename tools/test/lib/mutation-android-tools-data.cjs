@@ -83,7 +83,7 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(
 			"require('./repo-paths.cjs')",
 			// The sandbox keeps the dictionary package where the features are.
-			"{ abs: (anchor, ...parts) => require('../fake-paths.cjs').abs(...(anchor === 'dictionary.package' ? ['packages', 'features', 'dictionary'] : [anchor]), ...parts) }"
+			`{ abs: (anchor, ...parts) => require('../fake-paths.cjs').abs(...(anchor === 'dictionary.package' ? [${JSON.stringify(repoPaths.rel('dictionary.package'))}] : [anchor]), ...parts) }`
 		)
 	);
 }
