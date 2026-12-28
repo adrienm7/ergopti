@@ -32,6 +32,7 @@ const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
+const { cutByLeaving, recordFailures } = require('./site-page-failures.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
 const { MENU, visit } = newPages;
@@ -337,65 +338,6 @@ function directorySlash(targets, basePath, raw) {
 	return query === undefined ? target : target + '?' + query;
 }
 
-/** What WebKit says of a module it could not import, whatever the cause. */
-const WEBKIT_MODULE_ERROR = 'TypeError: Importing a module script failed.';
-
-/** Why a request of WebKit has no answer when its page was left. */
-const WEBKIT_CANCELED = 'Load request cancelled';
-
-/**
- * Records what a page of the walk reports as failed, with the address of the page.
- * @param {object} context - The browser context.
- * @param {string} origin - The served site's origin.
- * @param {string[]} errors - Receives the page errors and the refused resources.
- * @param {string[]} unanswered - Receives the requests that got no answer: WebKit's
- *   module error names neither the module nor why it failed.
- */
-function recordFailures(context, origin, errors, unanswered) {
-	context.on('weberror', (error) =>
-		errors.push(error.error().message + ' (on ' + error.page()?.url() + ')')
-	);
-	context.on('requestfailed', (request) =>
-		unanswered.push(request.url() + ' ' + request.failure()?.errorText)
-	);
-	context.on('console', (message) => {
-		// The page that logged it, so a failure names the address.
-		if (message.type() === 'error')
-			errors.push(message.text() + ' (' + message.location().url + ')');
-	});
-	context.on('response', (response) => {
-		if (new URL(response.url()).origin === origin && response.status() >= 400)
-			errors.push(response.url() + ' HTTP ' + response.status());
-	});
-}
-
-/**
- * Whether an error is only WebKit cutting a request of the site as its page is left. It then
- * names « access control checks », which no request to the page's own origin can fail; a file
- * the server refuses is named by its status and by the server.
- *
- * A module cut the same way is reported without its address, so the error counts as cut only
- * when every script of the site that got no answer was canceled: a module that is missing has a
- * status, and one that never arrived has another reason.
- */
-function cutByLeaving(error, origin, unanswered) {
-	if (error.startsWith(WEBKIT_MODULE_ERROR)) {
-		const reasons = unanswered.map(splitUnanswered).flatMap(([address, reason]) => {
-			const isScript = address.origin === origin && /\.m?js$/.test(address.pathname);
-			return isScript ? [reason] : [];
-		});
-		return reasons.length > 0 && reasons.every((reason) => reason === WEBKIT_CANCELED);
-	}
-	const [, path] = /\/\/?[\d.]+:\d+(\/\S+) due to access control checks/.exec(error) ?? [];
-	return path !== undefined && unanswered.some((request) => request.startsWith(origin + path));
-}
-
-/** The address and the reason of an entry recordFailures wrote. */
-function splitUnanswered(request) {
-	const end = request.indexOf(' ');
-	return [new URL(request.slice(0, end)), request.slice(end + 1)];
-}
-
 /** Serve the built site on loopback and run the structure checks in one engine. */
 async function runEngine(engine, site, basePath) {
 	const serverErrors = [];
@@ -497,7 +439,6 @@ module.exports = {
 	reachFormer,
 	directorySlash,
 	directorySlashTargets,
-	cutByLeaving,
 	runEngine,
 	main
 };
