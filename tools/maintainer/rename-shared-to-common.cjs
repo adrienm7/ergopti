@@ -346,8 +346,8 @@ function runNode(script, args) {
 }
 
 /**
- * Reseals again the receipts of the files the banner and spelling fixes changed
- * after the plan.
+ * Reseals again the receipts of the files the banner, spelling and format
+ * fixes changed after the plan.
  * @param {{receipt: string, file: string, sealed: string}[]} resealed
  */
 function resealAfterEdits(resealed) {
@@ -377,6 +377,10 @@ function applyPlan(result, gen) {
 	runNode(repoPaths.abs('tools.lint', 'lint-conventions.js'), ['--fix-banners']);
 	git(['add', '-A', '--', '.']);
 	runNode(repoPaths.abs('tools.lint', 'check-american-english.cjs'), ['--staged', '--write']);
+	// A Markdown table whose cell shrinks is realigned, in the package before its
+	// mount copies it, as the commit hook would format it.
+	git(['add', '-A', '--', '.']);
+	runNode(repoPaths.abs('tools.lint', 'format.cjs'), ['--staged']);
 	resealAfterEdits(result.resealed);
 	if (gen) runNode(repoPaths.abs('tools.build', 'gen-all.cjs'), []);
 	// Every tracked change is this rename's: the tree was clean when it started.
