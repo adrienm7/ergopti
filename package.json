@@ -1351,6 +1351,7 @@
 		"test:mutation-metrics-data-insights-bigrams": "node ./tools/test/test-mutation-metrics-data-insights-bigrams.cjs",
 		"test:mutation-metrics-data-speed": "node ./tools/test/test-mutation-metrics-data-speed.cjs",
 		"test:mutation-metrics-data-ranges": "node ./tools/test/test-mutation-metrics-data-ranges.cjs",
+		"test:mutation-metrics-data-requests": "node ./tools/test/test-mutation-metrics-data-requests.cjs",
 		"test:mutation-metrics-data-cards-projection": "node ./tools/test/test-mutation-metrics-data-cards-projection.cjs",
 		"test:mutation-screen-time-state-window": "node ./tools/test/test-mutation-screen-time-state-window.cjs",
 		"test:mutation-screen-time-state-views": "node ./tools/test/test-mutation-screen-time-state-views.cjs",

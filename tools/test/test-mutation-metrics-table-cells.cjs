@@ -129,6 +129,19 @@ assert.equal(table['aria-rowcount'], '3');
 draw('kc', { kc: { 12: entry(1000000) } });
 assert.equal(page.rows()[0].km, '29,04 km');
 
+// A key code a host names after an Object member is listed, with no known place.
+draw('kc', { kc: { constructor: entry(2), 12: entry(1) } });
+assert.deepEqual(
+	page
+		.rows()
+		.map((row) => [row.count, row.km])
+		.sort(),
+	[
+		['1', '0 km'],
+		['2', '—']
+	]
+);
+
 // ── Words that find a sequence ───────────────────────────────────────────────
 const found = (tab, data, text) => {
 	draw(tab, { [tab]: data });

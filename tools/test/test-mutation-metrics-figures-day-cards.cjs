@@ -145,6 +145,8 @@ assert.equal(text('kpi-sessions-mean'), filled('ui_apps.kpi_session_mean', 'dur'
 assert.equal(text('kpi-longest-session'), '1 ms');
 assert.equal(text('kpi-longest-session-app'), filled('ui_apps.kpi_in_app', 'name', 'Code'));
 assert.equal(text('kpi-tx-long-sessions-detail'), words('ui_apps.kpi_app_days_90'));
+focus({ sessions: { count: 0, total_active_ms: 60_000, longest_ms: 0, longest_app: '' } });
+assert.equal(text('kpi-sessions-mean'), '', 'active time with no session counted has no mean');
 focus({});
 assert.equal(text('kpi-sessions-count'), '0');
 assert.equal(text('kpi-sessions-mean'), '');

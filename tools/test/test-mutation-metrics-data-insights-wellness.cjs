@@ -218,6 +218,7 @@ test('one stroke is a load, shown even without any character', () => {
 	const page = drawn({ kc: { 0: 1, 1: undefined } });
 	assert.equal(card(page, 'wellness'), 'figures');
 	assert.equal(fingers(page)[0].cells[2], '100,0 %');
+	assert.equal(fingers(page)[0].width, 100, 'the busiest finger fills its bar');
 });
 
 test('a finger above eighteen percent of the strokes is red', () => {
