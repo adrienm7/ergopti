@@ -1282,6 +1282,7 @@ global _AhkSubDir := ""
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
 #Include unit/platform/clipboard/test_native_editor_ports.ahk
 #Include unit/platform/clipboard/test_clipboard_debt_lifecycle.ahk
+#Include unit/platform/clipboard/test_clipboard_data_owner.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
