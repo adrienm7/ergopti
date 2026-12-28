@@ -351,6 +351,22 @@ function Engine:set_grammar(on)
 	self.grammar = on
 end
 
+--- Whether a word may be a verb that disagrees with its subject, before the words around are weighed: a question a
+--- computer asks of the word before the last one at each end of word, which must cost next to nothing.
+--- @param context table The context of that word.
+--- @param next_word string The word after it, in lower case.
+--- @return boolean
+function Engine:could_agree(context, next_word)
+	local typed = self.letters:to_lower(context.typed)
+	if not self.grammar or typed == nil then return false end
+	for _, vocabulary in ipairs(self.languages) do
+		if vocabulary:place_of(typed) >= 0 and self.conjugations:agreeing(vocabulary, context, typed, next_word) then
+			return true
+		end
+	end
+	return false
+end
+
 --- The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
 local function agreeing(self, context, next_word, beyond, strength)
 	local letters = self.letters
