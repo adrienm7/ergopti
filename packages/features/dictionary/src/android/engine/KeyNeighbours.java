@@ -67,6 +67,8 @@ public final class KeyNeighbours {
 
 	/** The share of a key its edge may be away from another, or must overlap it by. */
 	private static final float SLACK = 0.25f;
+	/** How far from the edge of the space bar a finger that misses it falls, in key widths. */
+	private static final float NEAR = 0.4f;
 	private static final String SPACE = " ";
 	/** How many keys touch one, most of the time. */
 	private static final int USUAL = 8;
@@ -123,6 +125,15 @@ public final class KeyNeighbours {
 	/** Whether a lower-case letter is on a key beside the space bar. */
 	public boolean besideSpace(char letter) {
 		return touching(SPACE.charAt(0), letter);
+	}
+
+	/**
+	 * Whether a finger that fell here may have missed the space bar, whose middle tells nothing: it is long. Above it, the
+	 * letters answer.
+	 */
+	boolean isBesideSpaceBar(float x, float y) {
+		Key bar = keys.get(SPACE.charAt(0));
+		return bar != null && x > bar.left - NEAR && x < bar.left + bar.width + NEAR && y > bar.top && y < bar.top + bar.height + NEAR;
 	}
 
 	/** The square of the distance from a point to where a finger falls for a letter, or -1 without such a key. */

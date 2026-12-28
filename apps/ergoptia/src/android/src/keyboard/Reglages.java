@@ -1837,6 +1837,32 @@ public final class Reglages
 			"tool" + i,
 			KeyboardView.TOOLS_ON.contains(i)
 		);
+		ui.link(
+			"Ordre des boutons",
+			"Les premiers restent quand la place manque",
+			"",
+			new Act() {
+				void run() {
+					toolOrder();
+				}
+			}
+		);
+	}
+
+	/** The buttons in their order; it opens again after each choice, to set the next one. */
+	private void toolOrder() {
+		final List<Integer> all = KeyboardView.ordered(prefs);
+		String[] names = new String[all.size()];
+		for (int i = 0; i < names.length; i++) names[i] = KeyboardView.TOOL_NAMES[all.get(i)];
+		new AlertDialog.Builder(this)
+			.setTitle("À mettre en premier")
+			.setItems(names, (d, i) -> {
+				KeyboardView.first(prefs, all.get(i));
+				toolOrder();
+			})
+			.setNeutralButton("Ordre de départ", (d, i) -> prefs.edit().remove(KeyboardView.TOOLS_FIRST).apply())
+			.setPositiveButton("Terminé", null)
+			.show();
 	}
 
 	private void languages() {

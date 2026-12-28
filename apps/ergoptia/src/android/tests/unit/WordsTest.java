@@ -535,6 +535,29 @@ public class WordsTest extends Bench {
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
 	}
 
+	/** Coarse words are words like any other, until the user hides them; typed, they stay. */
+	@Test
+	public void coarseWordsAreHiddenOnRequest() throws Exception {
+		start(1170);
+		ready();
+		Predictor p = (Predictor) f(k, "words");
+		Assert.assertTrue(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertEquals("putain", p.correct("oh putian", "il"));
+		words(k, "es");
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "es", true)
+			.commit();
+		Store.prefs(k).edit().putBoolean(Predictor.MILD, true).commit();
+		for (int i = 0; i < 400 && p.suggest("oh puta", 8).contains("putain"); i++) {
+			Thread.sleep(50);
+			ShadowLooper.idleMainLooper();
+		}
+		Assert.assertTrue("an everyday word in Spanish", p.suggest("voy co", 8).contains("con"));
+		Assert.assertFalse(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertNull("typed as it is, it stays", p.correct("oh putain", " "));
+	}
+
 	/** « qu » by itself, on every layout, from the shared hotstrings; its family stays off. */
 	@Test
 	public void quByItself() throws Exception {

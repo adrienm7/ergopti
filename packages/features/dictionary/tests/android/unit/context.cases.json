@@ -2590,7 +2590,7 @@
 			"strength": "normal",
 			"before": "elles sont parti",
 			"next": "hier",
-			"answer": ["edit", "partis"]
+			"answer": []
 		},
 		{
 			"languages": ["fr"],
@@ -2918,6 +2918,220 @@
 			"before": "alorsk",
 			"next": "je",
 			"answer": ["edit", "alors"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les voiture",
+			"next": "son",
+			"answer": ["edit", "voitures"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "les voitures sont rouge",
+			"next": "et",
+			"answer": ["edit", "rouges"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "des enfant",
+			"next": "jouent",
+			"answer": ["edit", "enfants"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est parti",
+			"next": "hier",
+			"answer": ["edit", "partie"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la voitures",
+			"next": "rouge",
+			"answer": ["edit", "voiture"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "un chiens",
+			"next": "noir",
+			"answer": ["edit", "chien"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "on les torture",
+			"next": "avec",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ne les aide",
+			"next": "pas",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "la fois",
+			"next": "où",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "un mois",
+			"next": "plus",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je la vois",
+			"next": "souvent",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "an apples",
+			"next": "and",
+			"answer": ["edit", "apple"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "these car",
+			"next": "are",
+			"answer": ["edit", "cars"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "un niños",
+			"next": "que",
+			"answer": ["edit", "niño"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "este libros",
+			"next": "es",
+			"answer": ["edit", "libro"]
+		},
+		{
+			"languages": ["pt"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "um meninos",
+			"next": "que",
+			"answer": ["edit", "menino"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "soit",
+			"next": "was",
+			"strays": [[2, 2.8, 3.4, ""]],
+			"answer": ["split", "so it"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est très petit",
+			"next": "et",
+			"answer": ["edit", "petite"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elles sont arrivé",
+			"next": "en",
+			"answer": ["edit", "arrivées"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "elle est mort",
+			"next": "en",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "c’est a",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je ne sais pas ou",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "pomme ou",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "On en est ou",
+			"next": "^",
+			"answer": ["accent", "où"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Tu vas ou",
+			"next": "^",
+			"answer": ["accent", "où"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "oui ou",
+			"next": "non",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "toi ou",
+			"next": "moi",
+			"answer": []
 		}
 	],
 	"join": [

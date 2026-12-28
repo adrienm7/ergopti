@@ -326,6 +326,48 @@
 			"name": "Couleur d’accent"
 		}
 	],
+	"wordsEnglish": [
+		{
+			"id": "phone",
+			"name": "Comme le téléphone"
+		},
+		{
+			"id": "us",
+			"name": "États-Unis"
+		},
+		{
+			"id": "gb",
+			"name": "Royaume-Uni"
+		}
+	],
+	"wordsFrench": [
+		{
+			"id": "phone",
+			"name": "Comme le téléphone"
+		},
+		{
+			"id": "fr",
+			"name": "France, Belgique, Suisse"
+		},
+		{
+			"id": "ca",
+			"name": "Québec"
+		}
+	],
+	"wordsGerman": [
+		{
+			"id": "phone",
+			"name": "Comme le téléphone"
+		},
+		{
+			"id": "de",
+			"name": "Allemagne, Autriche"
+		},
+		{
+			"id": "ch",
+			"name": "Suisse"
+		}
+	],
 	"physicalPick": [
 		{
 			"id": "alt",

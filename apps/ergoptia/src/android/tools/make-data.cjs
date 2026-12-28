@@ -107,7 +107,21 @@ function javaClass(files, more = {}) {
 /** The JSON files of the packages. */
 const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
+/** The signs that wrap a selection, which the computers own. */
+const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
+
+/** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
+function wrapSymbols() {
+	const name = (group) => group.i18n.replace(/^menu\.shortcuts\.wrap_group_/, '');
+	const { groups } = readJson(WRAPS);
+	return {
+		groups: groups.map((group) => ({ id: name(group), usual: group.default_enabled })),
+		pairs: groups.flatMap((group) =>
+			group.pairs.map(({ left, right }) => ({ left, right, group: name(group) }))
+		)
+	};
+}
 
 /** The pages of settings, each choice with its list in place of the name of the list. */
 function settingsPages() {
@@ -158,10 +172,12 @@ function sharedClass() {
 		'practice',
 		'morse',
 		'braille',
-		'chords'
+		'chords',
+		'typing'
 	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
-		Settings: settingsTable(settingsPages())
+		Settings: settingsTable(settingsPages()),
+		WrapSymbols: wrapSymbols()
 	});
 }
 

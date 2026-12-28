@@ -95,7 +95,7 @@ npm receives `src/node/index.js` and the word lists, without the engines:
   chooses from. `context_sources.json` pins the sentences and states their license.
 - `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by
   `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.
-  `never_suggested.txt` beside it lists the words that are never offered.
+  `never_suggested.txt` beside it lists the coarse words, which an application may hide.
 
 These are not mounted in the desktop applications.
 

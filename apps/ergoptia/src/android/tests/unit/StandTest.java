@@ -260,6 +260,23 @@ public class StandTest {
 		floats("float_open");
 	}
 
+	/** The text under a floating keyboard shows through as much as the user wants; elsewhere there is nothing to see. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void aFloatingKeyboardLetsTheTextThrough() throws Exception {
+		start(1170, 2500);
+		android.content.SharedPreferences p = Store.prefs(t.k);
+		use(Stand.FLOAT);
+		View panel = stage.getChildAt(0);
+		Assert.assertEquals(1, panel.getAlpha(), 0);
+		p.edit().putInt(Stage.SOLID, 60).commit();
+		stage.refresh();
+		lay();
+		Assert.assertEquals(.6f, panel.getAlpha(), .001f);
+		use(Stand.FULL);
+		Assert.assertEquals(1, panel.getAlpha(), 0);
+	}
+
 	/** Under a finger the keyboard is one picture that slides: nothing is measured, laid out, drawn or written until it is let go. */
 	@Test
 	@Config(qualifiers = OPEN)

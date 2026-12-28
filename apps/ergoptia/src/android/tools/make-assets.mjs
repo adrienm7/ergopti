@@ -255,12 +255,17 @@ function downloads() {
 	);
 }
 
-/** The letters a word may hold, and the numbers the engine decides with. */
+/** The letters a word may hold, the numbers the engine decides with, and the coarse words some want hidden. */
 function rules() {
 	for (const file of ['common/charset.txt', 'languages/context.toml'])
 		fs.copyFileSync(
 			feature('dictionary/catalog', file),
 			path.join(ASSETS, 'words', path.basename(file))
+		);
+	for (const [language, name] of Object.entries(LANGUAGES))
+		fs.copyFileSync(
+			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),
+			path.join(ASSETS, 'words', `never_${language}.txt`)
 		);
 }
 
