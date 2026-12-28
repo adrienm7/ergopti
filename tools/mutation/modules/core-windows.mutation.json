@@ -5579,6 +5579,22 @@
 			"reason": "The reader asks whether the value is a Map: no number is one."
 		},
 		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a String."
+		},
+		{
 			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
 			"source": "global _ManagedNetworkWindowsContract := 0",
 			"original": "0",
