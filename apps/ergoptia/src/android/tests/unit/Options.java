@@ -18,8 +18,8 @@ public abstract class Options extends Bench {
 	void open(int width) {
 		start(width);
 		p = Store.prefs(k);
-		// The page of the applications lists those the keyboard was used in.
-		p.edit().putString(PerApp.SEEN, "org.mail\norg.web\n").commit();
+		// Every line is tried, those kept for later too. The page of the applications lists those the keyboard was used in.
+		p.edit().putString(PerApp.SEEN, "org.mail\norg.web\n").putBoolean(Reglages.ALL, true).commit();
 		a = page();
 		settle(a);
 	}

@@ -309,7 +309,6 @@ final class KeyboardView extends View {
 	private static final int TOOL_LEAST = 40;
 	/** The picture of a suggestion, a captured screen most often, for its height. */
 	private static final float PICTURE_WIDE = 1.5f;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
 	/** The names of their settings, made once: the bar asks for all of them at each drawing. */
 	private static final String[] TOOL_SETTINGS = new String[TOOLS.length];
 
@@ -389,7 +388,6 @@ final class KeyboardView extends View {
 		CORNER_BOTH = "cornerBoth";
 	private boolean cornerShift, cornerAlt, cornerBoth;
 	private int solid;
-	private static final String[] ACCENTS = { "aàâäæáãå", "eéèêë", "iîïíì", "oôöœóòõ", "uùûüú", "cç", "nñ", "yÿý", "sß" };
 
 	KeyboardView(Context c, Host h) {
 		super(c);
@@ -929,17 +927,19 @@ final class KeyboardView extends View {
 	private boolean stale = true;
 	private int builtFor;
 	/** Whether the screen was on its side then. */
-	private boolean lying;
+	private boolean lying, unfolded;
 
 	private void build(int w) {
 		// Each display measures and lays out several times; a preview follows the settings, which change under it.
 		boolean lies = Lying.lies(getContext());
-		if (!stale && !still && board != null && w == builtFor && lies == lying) return;
+		boolean open = Lying.unfolded(getContext());
+		if (!stale && !still && board != null && w == builtFor && lies == lying && open == unfolded) return;
 		lying = lies;
+		unfolded = open;
 		stale = false;
 		builtFor = w;
 		forgetDrawings();
-		SharedPreferences s = Lying.of(prefs(), lies);
+		SharedPreferences s = Lying.of(prefs(), lies, open);
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
@@ -998,13 +998,7 @@ final class KeyboardView extends View {
 		}
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
 		aims.at(
-			layout.id +
-				"/" +
-				mode.key +
-				"/" +
-				place +
-				(size < 1 && hand > 0 && !padded ? "-" + hand : "") +
-				(s instanceof Lying ? Lying.END : "")
+			layout.id + "/" + mode.key + "/" + place + (size < 1 && hand > 0 && !padded ? "-" + hand : "") + Lying.end(s)
 		);
 		shiftX = hand == LEFT_HAND ? 0 : hand == RIGHT_HAND ? all - used : (all - used) / 2;
 		side += shiftX;
@@ -1954,7 +1948,7 @@ final class KeyboardView extends View {
 			pass--;
 		}
 		if (!row) return;
-		for (int i : TOOL_ORDER)
+		for (int i : Tools.order(prefs()))
 			if (
 				(i != EMOJI_TOOL || !padded()) &&
 				(i != GIF_TOOL || (!padded() && Web.shown(prefs()))) &&
@@ -2919,19 +2913,10 @@ final class KeyboardView extends View {
 		String now = value(k, level());
 		// A long press is a signal of its own there.
 		if (Way.is(now)) return s;
-		if (Guess.is(now)) {
-			// Held, a group gives each of its letters for certain.
-			for (String letter : Guess.letters(now)) s.add(letter);
-			now = null;
-		}
-		if (now != null) s.add(now);
-		if (k.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 })
-			if (layout.at(k.code, l) != null && !Guess.is(layout.at(k.code, l))) s.add(layout.at(k.code, l));
-		if (now != null) for (String a : ACCENTS)
-			if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) {
-				String q = a.substring(i, i + 1);
-				s.add(now.equals(a.substring(0, 1)) ? q : Hotstrings.upper(q));
-			}
+		boolean group = Guess.is(now);
+		// Held, a group gives each of its letters for certain.
+		if (group) for (String letter : Guess.letters(now)) s.add(letter);
+		s.addAll(Held.signs(prefs(), layout, k.kind == Board.CHAR ? k.code : null, group ? null : now));
 		return s;
 	}
 

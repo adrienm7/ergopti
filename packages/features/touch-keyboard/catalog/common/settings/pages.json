@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
 	"pages": {
 		"typing": [
 			{
@@ -9,6 +9,7 @@
 					{
 						"type": "switch",
 						"id": "momentary",
+						"more": true,
 						"label": "Couche tant que la touche est maintenue",
 						"help": "Relâcher Majuscule ou AltGr en sort",
 						"default": false
@@ -36,6 +37,7 @@
 					{
 						"type": "switch",
 						"id": "shiftCase",
+						"more": true,
 						"label": "Majuscule change la casse du mot",
 						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
 						"default": true
@@ -73,6 +75,7 @@
 					{
 						"type": "switch",
 						"id": "swipe",
+						"more": true,
 						"label": "Glisser sur une touche",
 						"help": "Vers le haut : majuscule. Vers le bas : AltGr",
 						"default": false
@@ -353,6 +356,7 @@
 					{
 						"type": "slider",
 						"id": "reach",
+						"more": true,
 						"label": "Aide à la visée",
 						"unit": " %",
 						"default": 30,
@@ -402,6 +406,7 @@
 					{
 						"type": "switch",
 						"id": "undo",
+						"more": true,
 						"label": "Effacer annule un remplacement",
 						"help": "Juste après une hotstring",
 						"default": true
@@ -431,6 +436,7 @@
 					{
 						"type": "switch",
 						"id": "lowBattery",
+						"more": true,
 						"label": "Alléger quand la batterie est faible",
 						"help": "Sous 15 % hors charge, ou avec l’économiseur d’Android : ni lueur, ni fond animé, ni mots devinés. Correction et hotstrings restent.",
 						"default": false
@@ -450,6 +456,7 @@
 					{
 						"type": "switch",
 						"id": "physicalBar",
+						"more": true,
 						"label": "Barre de suggestions seule",
 						"help": "Les touches de l’écran laissent la place dès la première touche du clavier ; un bouton de la barre les ramène.",
 						"default": true,
@@ -462,6 +469,7 @@
 					{
 						"type": "choice",
 						"id": "physicalPick",
+						"more": true,
 						"label": "Choisir une suggestion avec",
 						"help": "Chaque suggestion porte son numéro.",
 						"choices": "choices.physicalPick",
@@ -504,6 +512,7 @@
 					{
 						"type": "choice",
 						"id": "edge",
+						"more": true,
 						"label": "Bordure",
 						"help": "Des touches, des suggestions et des textes copiés. Contrastée d’elle-même avec le texte à contraste élevé d’Android",
 						"choices": "choices.edge",
@@ -512,6 +521,7 @@
 					{
 						"type": "slider",
 						"id": "edgeWidth",
+						"more": true,
 						"label": "Épaisseur de la bordure",
 						"default": 1,
 						"min": 1,
@@ -537,6 +547,7 @@
 					{
 						"type": "slider",
 						"id": "lines",
+						"more": true,
 						"label": "Espace entre les lignes",
 						"default": 4,
 						"min": 0,
@@ -573,12 +584,14 @@
 					{
 						"type": "switch",
 						"id": "heavy",
+						"more": true,
 						"label": "Lettres grasses",
 						"default": false
 					},
 					{
 						"type": "switch",
 						"id": "capitals",
+						"more": true,
 						"label": "Toujours en capitales",
 						"help": "Sur le dessin seulement",
 						"default": false
@@ -602,6 +615,7 @@
 					{
 						"type": "switch",
 						"id": "bumps",
+						"more": true,
 						"label": "Repères sous les index",
 						"help": "Le petit trait des claviers d’ordinateur",
 						"default": false
@@ -629,6 +643,7 @@
 					{
 						"type": "switch",
 						"id": "cornerBoth",
+						"more": true,
 						"label": "Signes avec Majuscule et AltGr",
 						"help": "En haut à droite",
 						"default": false
@@ -652,7 +667,7 @@
 			},
 			{
 				"title": "Ses boutons",
-				"help": "Quand il n’y a rien à proposer. La place manque ? Les premiers cèdent la leur.",
+				"help": "Quand il n’y a rien à proposer. La poignée les range, en glissant ou d’un appui. La place manque ? Les premiers cèdent la leur.",
 				"when": {
 					"id": "bar",
 					"in": [true]
@@ -661,18 +676,21 @@
 					{
 						"type": "switch",
 						"id": "barName",
+						"more": true,
 						"label": "Bouton de la disposition",
 						"default": true
 					},
 					{
 						"type": "switch",
 						"id": "barGear",
+						"more": true,
 						"label": "Bouton des réglages",
 						"default": true
 					},
 					{
 						"type": "switch",
 						"id": "barStay",
+						"more": true,
 						"label": "Garder les boutons pendant la frappe",
 						"help": "Sinon, toute la barre va aux propositions ; un doigt qui glisse sur la barre les ramène",
 						"default": false
@@ -701,6 +719,7 @@
 					{
 						"type": "switch",
 						"id": "signsBelow",
+						"more": true,
 						"label": "Flèche et globe d’Android sous les touches",
 						"help": "Sinon « Masquer le clavier » et « Changer de clavier » sont dans cette barre, et le clavier prend moins de hauteur",
 						"default": false
@@ -757,6 +776,7 @@
 					{
 						"type": "choice",
 						"id": "padShape",
+						"more": true,
 						"label": "Forme des touches",
 						"choices": "choices.padShape",
 						"default": "keys",
@@ -769,6 +789,7 @@
 					{
 						"type": "choice",
 						"id": "padSides",
+						"more": true,
 						"label": "Colonnes des côtés",
 						"help": "Outils : lettres, presse-papiers, coller, tout sélectionner",
 						"choices": "choices.padSides",
@@ -782,6 +803,7 @@
 					{
 						"type": "choice",
 						"id": "padLetters",
+						"more": true,
 						"label": "Lettres sous les chiffres",
 						"help": "ABC, DEF…",
 						"choices": "choices.padLetters",
@@ -795,6 +817,7 @@
 					{
 						"type": "switch",
 						"id": "padMixed",
+						"more": true,
 						"label": "Mélanger les chiffres d’un code secret",
 						"help": "Personne ne le devine à la place des doigts ; l’ordre change à chaque fois",
 						"default": false,
@@ -824,6 +847,7 @@
 					{
 						"type": "slider",
 						"id": "padText",
+						"more": true,
 						"label": "Taille des chiffres",
 						"unit": " %",
 						"default": 115,
@@ -843,6 +867,7 @@
 					{
 						"type": "slider",
 						"id": "padWidth",
+						"more": true,
 						"label": "Largeur",
 						"unit": " %",
 						"default": 60,
@@ -853,6 +878,7 @@
 					{
 						"type": "choice",
 						"id": "padPlace",
+						"more": true,
 						"label": "Place",
 						"choices": "choices.padPlace",
 						"default": "center",
@@ -916,6 +942,7 @@
 					{
 						"type": "switch",
 						"id": "tipsFill",
+						"more": true,
 						"label": "Remplir la barre",
 						"help": "Autant de mots que la largeur le permet",
 						"default": true
@@ -957,6 +984,7 @@
 					{
 						"type": "switch",
 						"id": "starSpace",
+						"more": true,
 						"label": "Espace après la touche ★",
 						"help": "bjr★ écrit bonjour et une espace, que la ponctuation reprend",
 						"default": true
@@ -996,6 +1024,7 @@
 					{
 						"type": "switch",
 						"id": "tipInput",
+						"more": true,
 						"label": "Montrer l’abréviation",
 						"help": "bjr★ → bonjour, au lieu de bonjour seul",
 						"default": false
@@ -1009,6 +1038,7 @@
 					{
 						"type": "choice",
 						"id": "tipKey",
+						"more": true,
 						"label": "Touche qui l’écrit",
 						"help": "★ ou Espace, devant le mot",
 						"choices": "choices.tipKey",
@@ -1017,6 +1047,7 @@
 					{
 						"type": "choice",
 						"id": "tipPlace",
+						"more": true,
 						"label": "Suggestion seule",
 						"choices": "choices.tipPlace",
 						"default": "center"
@@ -1024,6 +1055,7 @@
 					{
 						"type": "switch",
 						"id": "tipAsKeys",
+						"more": true,
 						"label": "Même arrondi que les touches",
 						"default": true,
 						"redraws": true
@@ -1031,6 +1063,7 @@
 					{
 						"type": "slider",
 						"id": "tipRound",
+						"more": true,
 						"label": "Arrondi des suggestions",
 						"default": 6,
 						"min": 0,
@@ -1131,6 +1164,7 @@
 					{
 						"type": "choice",
 						"id": "learnTimes",
+						"more": true,
 						"label": "Proposer un mot après",
 						"choices": "choices.learnTimes",
 						"default": 2,
@@ -1142,6 +1176,7 @@
 					{
 						"type": "switch",
 						"id": "learnNext",
+						"more": true,
 						"label": "Proposer aussi le mot suivant",
 						"help": "D’après ce qui suit d’habitude",
 						"default": true,
@@ -1153,6 +1188,7 @@
 					{
 						"type": "choice",
 						"id": "learnTake",
+						"more": true,
 						"label": "Accepter la première proposition avec",
 						"help": "Effacer juste après rend ce qui était tapé",
 						"choices": "choices.learnTake",
@@ -1187,6 +1223,7 @@
 					{
 						"type": "switch",
 						"id": "nameApps",
+						"more": true,
 						"label": "Noms des applications",
 						"help": "Celles installées sur ce téléphone",
 						"default": false
@@ -1199,6 +1236,7 @@
 					{
 						"type": "switch",
 						"id": "mail",
+						"more": true,
 						"label": "Reconnaître une adresse",
 						"help": "Dès le @ ou dans un champ prévu pour : ni majuscule au début, ni espace après",
 						"default": true
@@ -1476,6 +1514,7 @@
 					{
 						"type": "switch",
 						"id": "voiceNetwork",
+						"more": true,
 						"label": "Voix par Internet",
 						"help": "Sinon, seules les voix du téléphone lisent",
 						"default": false
@@ -1501,6 +1540,7 @@
 					{
 						"type": "switch",
 						"id": "barBelow",
+						"more": true,
 						"label": "Suggestions sous les lettres",
 						"help": "La barre du haut passe tout en bas du clavier",
 						"default": false
@@ -1508,6 +1548,7 @@
 					{
 						"type": "switch",
 						"id": "digitsBelow",
+						"more": true,
 						"label": "Chiffres sous les lettres",
 						"help": "Leur rangée passe sous la barre d’espace",
 						"default": false
@@ -1754,6 +1795,158 @@
 						}
 					}
 				]
+			},
+			{
+				"title": "Écran déplié",
+				"help": "Des tailles à part pour l’écran intérieur d’un téléphone pliable ou celui d’une tablette, debout comme couché. Chacune suit les autres réglages tant qu’elle n’est pas changée.",
+				"wide": true,
+				"rows": [
+					{
+						"type": "switch",
+						"id": "openApart",
+						"label": "Tailles à part, écran déplié",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "height_open",
+						"label": "Hauteur des touches",
+						"default": 54,
+						"min": 34,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "height",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "width_open",
+						"label": "Largeur du clavier",
+						"unit": " %",
+						"default": 100,
+						"min": 55,
+						"max": 100,
+						"step": 1,
+						"perMode": true,
+						"follows": "width",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "betweenUnfolded",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "side_open",
+						"label": "Marge sur les côtés",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "side",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "below_open",
+						"label": "Marge sous le clavier",
+						"default": 4,
+						"min": 0,
+						"max": 80,
+						"step": 1,
+						"perMode": true,
+						"follows": "below",
+						"followsMode": true,
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "text_open",
+						"label": "Taille des lettres",
+						"unit": " %",
+						"default": 100,
+						"min": 70,
+						"max": 140,
+						"step": 1,
+						"follows": "text",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "space_open",
+						"label": "Espace entre les touches",
+						"default": 4,
+						"min": 0,
+						"max": 16,
+						"step": 1,
+						"follows": "space",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "lines_open",
+						"label": "Espace entre les lignes",
+						"default": 4,
+						"min": 0,
+						"max": 20,
+						"step": 1,
+						"follows": "lines",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "barHeight_open",
+						"label": "Hauteur de la barre",
+						"default": 48,
+						"min": 36,
+						"max": 64,
+						"step": 1,
+						"follows": "barHeight",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "resetUnfolded",
+						"when": {
+							"id": "openApart",
+							"in": [true]
+						}
+					}
+				]
 			}
 		],
 		"theme": [
@@ -1821,6 +2014,7 @@
 					{
 						"type": "choice",
 						"id": "glowWhen",
+						"more": true,
 						"label": "Quand elle luit",
 						"help": "Sans raccourci, ★ répète la dernière lettre",
 						"choices": "choices.glowWhen",
@@ -1833,6 +2027,7 @@
 					{
 						"type": "slider",
 						"id": "glowTurn",
+						"more": true,
 						"label": "Lenteur de la lueur",
 						"unit": " s",
 						"default": 8,
@@ -1847,6 +2042,7 @@
 					{
 						"type": "slider",
 						"id": "glowForce",
+						"more": true,
 						"label": "Force de la lueur",
 						"unit": " %",
 						"default": 60,
@@ -1869,6 +2065,7 @@
 					{
 						"type": "slider",
 						"id": "vivid",
+						"more": true,
 						"label": "Force de la couleur d’Entrée",
 						"unit": " %",
 						"default": 100,
@@ -1879,6 +2076,7 @@
 					{
 						"type": "slider",
 						"id": "commands",
+						"more": true,
 						"label": "Teinte des touches de commande",
 						"default": -75,
 						"min": -100,

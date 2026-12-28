@@ -6016,6 +6016,7 @@
 				"pages.*[].rows[].label": ["string"],
 				"pages.*[].rows[].max": ["number"],
 				"pages.*[].rows[].min": ["number"],
+				"pages.*[].rows[].more": ["boolean"],
 				"pages.*[].rows[].perMode": ["boolean"],
 				"pages.*[].rows[].platforms": ["list"],
 				"pages.*[].rows[].platforms[]": ["string"],
@@ -6036,7 +6037,8 @@
 				"pages.*[].when.default": ["string"],
 				"pages.*[].when.id": ["string"],
 				"pages.*[].when.in": ["list"],
-				"pages.*[].when.in[]": ["boolean", "string"]
+				"pages.*[].when.in[]": ["boolean", "string"],
+				"pages.*[].wide": ["boolean"]
 			}
 		},
 		"touch-keyboard-themes": {
