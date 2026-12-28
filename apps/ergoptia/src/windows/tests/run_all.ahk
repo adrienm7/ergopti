@@ -1280,6 +1280,7 @@ global _AhkSubDir := ""
 #Include unit/tray/test_menu_font_answers.ahk
 #Include unit/tray/test_tray_menu_frame_intrinsics.ahk
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
+#Include unit/platform/clipboard/test_native_editor_ports.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
