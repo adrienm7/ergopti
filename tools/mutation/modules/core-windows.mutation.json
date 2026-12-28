@@ -3431,6 +3431,20 @@
 			"reason": "Only Has is asked of this Map, never the value a parent is kept under."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if RegExMatch(Trimmed, \"^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z\")",
+			"original": "RegExMatch(Trimmed, \"^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it a bare dotted path goes to the element scan, which splits it at the same dots and takes each bare segment as it is, in both modes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if RegExMatch(Trimmed, '^\"[^\"\\\\\\x00-\\x1F\\x7F]*+\"\\z')",
+			"original": "RegExMatch(Trimmed, '^\"[^\"\\\\\\x00-\\x1F\\x7F]*+\"\\z')",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it one quoted segment with neither escape nor control character goes to the element scan, which finds nothing to refuse or unescape in it and gives the same text."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
 			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
 			"original": "\"\"",
