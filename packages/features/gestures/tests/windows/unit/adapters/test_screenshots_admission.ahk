@@ -181,33 +181,24 @@ _GShot_SwallowingHook(Keys) {
 	return Hook
 }
 
-; Whether Windows believes the Windows key is held, which no key state tells: a hook that
-; swallowed the key leaves only its own count of modifiers wrong, and that count decides
-; which hotkey a key press is. Of two hotkeys on one key, with and without Windows, the
-; one that answers says it.
-_GShot_WindowsKeyIsHeld() {
-	static WM_HOTKEY := 0x312, MOD_WIN := 0x8, VK_F24 := 0x87, PLAIN := 0x2F01, WITH_WINDOWS := 0x2F02
-	Answered := 0
-	Window := Gui()
-	Listen(Id, *) {
-		Answered := Id
-		return 0
-	}
-	OnMessage(WM_HOTKEY, Listen)
+; That a « g » reaches a window, as any program's would. Windows can believe the Windows
+; key held when no key state says so: a hook that swallowed it leaves Windows' own count of
+; the modifiers wrong, and « g » is then Win+G, which no window receives.
+_GShot_LetterReachesAWindow() {
+	Window := Gui("+AlwaysOnTop", "Ergopti private letter probe")
+	Field := Window.AddEdit("w120")
 	try {
-		for Id, Modifiers in Map(PLAIN, 0, WITH_WINDOWS, MOD_WIN)
-			AssertTrue(DllCall("RegisterHotKey", "Ptr", Window.Hwnd, "Int", Id, "UInt", Modifiers, "UInt", VK_F24),
-				"setup: a free key for the question")
-		; Any modifier makes Windows count again.
-		SendEvent("{LShift down}{LShift up}{F24}")
-		_GShot_WaitFor(() => Answered)
-		return Answered == WITH_WINDOWS
-	} finally {
-		OnMessage(WM_HOTKEY, Listen, 0)
-		for Id in [PLAIN, WITH_WINDOWS]
-			DllCall("UnregisterHotKey", "Ptr", Window.Hwnd, "Int", Id)
-		Window.Destroy()
-	}
+		Window.Show()
+		WinActivate("ahk_id " . Window.Hwnd)
+		_GShot_WaitFor(() => WinActive("ahk_id " . Window.Hwnd))
+		Field.Focus()
+		; Any modifier makes Windows count again which ones it believes held.
+		SendEvent("{LShift down}{LShift up}g")
+		Started := A_TickCount
+		while Field.Value == "" && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(10)
+		return Field.Value
+	} finally Window.Destroy()
 }
 
 ; The default keystroke of a saved region, read back through a keyboard hook. The
@@ -230,7 +221,7 @@ _GShot_SaveKeystroke(World) {
 		; next « g » of any test was Win+G, and no window received it (2026-12-28).
 		SendEvent("{LWin down}{" . A_MenuMaskKey . "}{LWin up}")
 	}
-	AssertFalse(_GShot_WindowsKeyIsHeld(), "the Windows key is given back")
+	AssertEqual("g", _GShot_LetterReachesAWindow(), "the Windows key is given back")
 	AssertTrue(Keys.Has("LWin"), "the Windows key")
 	AssertTrue(Keys.Has("LShift"), "with Shift")
 	AssertEqual(0, Leaked.Count, "no key opens the real tool")
