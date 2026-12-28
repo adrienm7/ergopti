@@ -31,7 +31,9 @@ const PLATFORM = '/usr/lib/android-sdk/platforms/android-23/android.jar';
 const JAVA_SOURCES = [
 	at(APP, 'src', 'keyboard', 'A.java'),
 	at('dictionary.package', 'src', 'android', 'engine', 'B.java'),
-	at('dictionary.package', '_generated', 'android', 'engine', 'C.java')
+	at('dictionary.package', '_generated', 'android', 'engine', 'C.java'),
+	at('tap_hold.package', 'src', 'android', 'engine', 'D.java'),
+	at('tap_hold.package', '_generated', 'android', 'engine', 'E.java')
 ];
 const GENERATED = ['R.java', 'Shared.java'].map((file) => at(APP, 'out', 'gen', 'keyboard', file));
 
@@ -111,6 +113,13 @@ for (const line of [
 ])
 	assert.ok(shared.includes(line), `${line}\n${shared}`);
 assert.ok(!fs.existsSync(path.join(OUT, 'res', 'old.xml')), 'stale resources are removed');
+// Android finds the layout in its list, and its keys where they are.
+const map = box.read(`${APP}/out/res/raw/layout_mine.kcm`);
+for (const line of ['type OVERLAY', 'map key 16 A', "\tbase: 'a'", "\tshift, capslock: 'A'"])
+	assert.ok(map.split('\n').includes(line), `${line}\n${map}`);
+const list = box.read(`${APP}/out/res/xml/keyboard_layouts.xml`);
+for (const said of ['android:label="A &#38; &#34;B&#34;"', '"@raw/layout_mine"', 'Locale="en"'])
+	assert.ok(list.includes(said), `${said}\n${list}`);
 
 const staged = box.build([], { STAGE: 'beta', ANDROID_JAR: '/own/android.jar' });
 assert.equal(staged.stdout, `${APP}/out/${APK}: 1.2.3-beta (45)\n`);
