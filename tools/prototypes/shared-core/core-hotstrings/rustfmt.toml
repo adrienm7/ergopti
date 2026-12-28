@@ -1,0 +1,6 @@
+# tools/prototypes/shared-core/core-hotstrings/rustfmt.toml
+#
+# Tabs, as every other source of the repository, and its line length.
+
+hard_tabs = true
+max_width = 120
