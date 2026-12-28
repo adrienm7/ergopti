@@ -382,7 +382,8 @@
 				"{shortcuts}/tests/windows/unit/ui/test_action_picker_slot.ahk",
 				"{shortcuts}/tests/windows/unit/ui/test_sequences_editor_picker.ahk",
 				"{packages}/services/ai/tests/windows/unit/actions/test_vision_capture_custody.ahk",
-				"{packages}/services/ai/tests/windows/unit/prediction/test_prompt_prediction.ahk"
+				"{packages}/services/ai/tests/windows/unit/prediction/test_prompt_prediction.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_trailing_nul.ahk"
 			]
 		}
 	],
