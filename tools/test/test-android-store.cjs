@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { STORE: storeFolder } = require('../lib/features/user-feature-outputs.cjs');
 
 /** https://support.google.com/googleplay/android-developer/answer/9859152 */
 const MOST = Object.freeze({
@@ -29,7 +30,7 @@ const MOST = Object.freeze({
 	'full_description.txt': 4000
 });
 /** The page the generator of the features writes (npm run codegen:user-features). */
-const STORE = repoPaths.abs('ergoptia', 'store', 'google-play');
+const STORE = path.join(repoPaths.REPO_ROOT, storeFolder, 'google-play');
 
 const all = fs.readdirSync(STORE).flatMap((language) =>
 	fs
