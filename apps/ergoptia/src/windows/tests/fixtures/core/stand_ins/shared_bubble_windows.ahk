@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include references.ahk
 #Include stories.ahk
 
 LoggerDebug(Owner, Text, Values*) => Story.Say("D<" . Format(Text, Values*) . ">")
@@ -42,6 +43,7 @@ Gui.DefineProp("Call", {call: (Self, Options := "") => Window(Options)})
 SetTimer(Fn, Period := "", Priority := "") => (Timers.Push({Fn: Fn, Period: Period}), Story.Say("timer(" . (Fn is BoundFunc ? "bound" : Fn is Closure ? "closure" : Fn.Name) . "," . Period . (Priority == "" ? "" : "," . Priority) . ")"))
 global Timers := []
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Answer := Story.Ask(RegExReplace(Name, ".*\\"), 1, Parts[2] . (Parts.Has(4) ? "," . Parts[4] : "")), A_LastError := 5
 	return Answer
 }

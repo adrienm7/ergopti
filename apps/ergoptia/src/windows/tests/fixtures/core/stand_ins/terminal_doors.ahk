@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include references.ahk
 #Include story.ahk
 
 KEYLAYOUT_NEUTRAL_STATE := "none"
@@ -23,6 +24,7 @@ _LLM_NavEventOwnerTerminalRouteValidate(Route) => Story.Say("route checked")
 KeylayoutEmulation_StepReplayRoute(Recipe, State) => Map("Output", "ab", "Next", "none")
 LLM_NavEventOwner_PeekTerminalRoute(Token, Offset, Port) => Story.Ask("peek", Native.Head(), Token . "," . Offset . "," . IsObject(Port))
 DllCall(Target, Values*) {
+	DllCallRefuseUnsetReferences(Values)
 	if Target ~= "RtlMoveMemory$" {
 		loop Values[6]
 			NumPut("UChar", NumGet(Values[4], A_Index - 1, "UChar"), Values[2], A_Index - 1)

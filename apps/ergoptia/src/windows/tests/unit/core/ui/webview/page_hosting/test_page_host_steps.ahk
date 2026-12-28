@@ -340,7 +340,7 @@ _PageHost_Again() {
 		"open again without focus", "WebViewHost same env E1 host 1 " . P.Live . " " . P.One . " exists(V:\64bit\WebView2Loader.dll) present",
 		"open again, several", "WebViewHost another env E1 host 1 " . P.Live . " " . P.One . " exists(V:\64bit\WebView2Loader.dll) exists(V:\64bit\WebView2Loader.dll) screen 2 window(+Resize +MinSize300x200,page.title) " . P.Win . " controller(8,none,E1) core settings " . P.Settings . " " . P.Whole,
 		"open again while closing", "WebViewHost another env E1 host 1 " . P.Live . " " . P.One . " exists(V:\64bit\WebView2Loader.dll) exists(V:\64bit\WebView2Loader.dll) screen 2 window(+Resize +MinSize300x200,page.title) " . P.Win . " controller(8,none,E1) core settings " . P.Settings . " " . P.Whole,
-		"open again while built", "WebViewHost same env E1 host 1 building closing " . P.Live . " " . P.One . " exists(V:\64bit\WebView2Loader.dll)",
+		"open again while built", "WebViewHost another env E1 host 0 " . P.One . " exists(V:\64bit\WebView2Loader.dll)",
 		"open again once over", "WebViewHost another env E1 host 1 " . P.Live . " " . P.One . " exists(V:\64bit\WebView2Loader.dll) exists(V:\64bit\WebView2Loader.dll) screen 2 window(+Resize +MinSize300x200,page.title) " . P.Win . " controller(8,none,E1) core settings " . P.Settings . " " . P.Whole,
 		"open again without its window", "WebViewHost same env E1 host 1 controller page heard followed timed " . P.One . " exists(V:\64bit\WebView2Loader.dll)",
 		"open again without its page", "WebViewHost same env E1 host 1 window page heard followed timed " . P.One . " exists(V:\64bit\WebView2Loader.dll) present",

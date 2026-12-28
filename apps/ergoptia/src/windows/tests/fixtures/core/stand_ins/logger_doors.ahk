@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include references.ahk
 #Include story.ahk
 
 global Now := 1000, Today := "2026-01-02", Sizes := Map(), Folders := Map(), _SharedDir := "V:\shared", _ConfigDir := "V:\conf", _LogsDir := "L:\logs\", ConfigurationFile := "c.toml"
@@ -26,6 +27,7 @@ _FSWriteUtf8Bytes(File, Text, WriteFn) => Story.Ask("write", 1, Told(Text) . ","
 FSFlushPath(Path) => Story.Ask("sync path", 1, Path)
 FSFlushFileBuffers(File) => Story.Ask("sync", 1, File.Path)
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	; The counter is called by its address.
 	if Name is Integer || Name == "QueryPerformanceFrequency" {
 		Place := Parts[2], %Place% := Name is Integer ? Now * 10 : 10000

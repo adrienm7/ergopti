@@ -12,6 +12,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 global Screens := [[0, 0, 800, 600], [800, 100, 1801, 701]], Timers := [], Real := Gui("", "real")
@@ -69,6 +70,7 @@ class Picture {
 	static Width := 5, Height := 7, Fonts := 0, Stock := "Stock"
 }
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	static Handled := Map("CreateWindowEx", "w", "GetDC", "screen", "CreateCompatibleDC", "memory", "CreateDIBSection", "picture", "SelectObject", "old", "GetStockObject", "stock", "GetObjectW", 92)
 	Name := RegExReplace(Name, ".*\\"), Given := ""
 	for Part in Parts
