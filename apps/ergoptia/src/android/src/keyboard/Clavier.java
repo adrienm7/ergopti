@@ -571,24 +571,52 @@ public class Clavier
 		turning = true;
 		try {
 			super.onConfigurationChanged(c);
-			// Android was told; nothing is drawn before this ends.
-			if (former) setInputView(whole());
-			if (started != null) begin(started, false);
 		} finally {
-			turning = former = false;
-			started = null;
+			turning = false;
 			hand.removeCallbacks(turned);
 			hand.postDelayed(turned, CALM_MS);
 		}
+		if (!former) {
+			renew();
+			return;
+		}
+		// Their height is told before the first drawing, which waits for the new ones.
+		frame.getViewTreeObserver().removeOnPreDrawListener(measured);
+		frame.getViewTreeObserver().addOnPreDrawListener(measured);
+		hand.postDelayed(renewal, CALM_MS);
 	}
 
-	/** The keys for the screen as it is now, even while it turns. */
-	private View whole() {
-		former = turning = false;
+	private final android.view.ViewTreeObserver.OnPreDrawListener measured =
+		new android.view.ViewTreeObserver.OnPreDrawListener() {
+			@Override
+			public boolean onPreDraw() {
+				frame.getViewTreeObserver().removeOnPreDrawListener(this);
+				renew();
+				return false;
+			}
+		};
+	private final Runnable renewal = new Runnable() {
+		public void run() {
+			renew();
+		}
+	};
+
+	/** Puts the keys of the new shape in the place of the former ones. */
+	private void renew() {
+		if (former) {
+			former = false;
+			hand.removeCallbacks(renewal);
+			frame.getViewTreeObserver().removeOnPreDrawListener(measured);
+			setInputView(onCreateInputView());
+		}
+		EditorInfo a = started;
+		started = null;
+		if (a == null) return;
+		turning = true;
 		try {
-			return onCreateInputView();
+			begin(a, false);
 		} finally {
-			turning = true;
+			turning = false;
 		}
 	}
 
@@ -728,8 +756,13 @@ public class Clavier
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		super.onStartInputView(a, restarting);
-		if (turning) started = a;
-		else begin(a, restarting);
+		if (turning) {
+			started = a;
+			return;
+		}
+		started = null;
+		renew();
+		begin(a, restarting);
 	}
 
 	/** Gets the keys ready for this field. */
@@ -862,12 +895,14 @@ public class Clavier
 	}
 
 	/**
-	 * Whether Android shows the keyboard again for another shape of the screen. It waits to hear that the keys are there:
-	 * Android 14 gives them some ten milliseconds, then forgets a page that it makes anew and closes the keyboard. So the
-	 * former keys answer, and the new ones are made next; a question to the page would wait longer still.
+	 * Whether Android shows the keyboard again for another shape of the screen. Meanwhile it makes the page anew, with what
+	 * the keyboard still covers: the keys of the upright screen are nearly as high as a page on its side, whose field then
+	 * has no height, loses the cursor, and closes the keyboard. So the new height is told as soon as may be: the former keys
+	 * measure themselves for the new shape, and the new ones, longer to make, take their place before anything is drawn. A
+	 * question to the page would make all of it wait.
 	 */
 	private boolean turning;
-	/** Whether the former keys answered, and the field that waits for the new ones, or null. */
+	/** Whether the former keys stand for the new ones, and the field that waits for these, or null. */
 	private boolean former;
 	private EditorInfo started;
 	/** The time a page that stays the same is left alone; a page made anew brings its own questions. */

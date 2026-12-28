@@ -3,7 +3,9 @@ package probe;
 import android.app.Activity;
 import android.content.BroadcastReceiver;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
+import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
@@ -23,6 +25,15 @@ public class Field extends Activity {
 		setContentView(field);
 		// A color no keyboard has: what shows it around a floating one belongs to this page.
 		getWindow().setNavigationBarColor(0xffffc107);
+		// A field without height loses the cursor, and the keyboard goes: the log tells it from a keyboard that leaves.
+		field.setOnFocusChangeListener(
+			new View.OnFocusChangeListener() {
+				@Override
+				public void onFocusChange(View v, boolean has) {
+					Log.i("Probe", action() + (has ? " has" : " loses") + " the cursor, " + v.getHeight() + " high");
+				}
+			}
+		);
 		field.requestFocus();
 		answers = Answers.on(
 			this,

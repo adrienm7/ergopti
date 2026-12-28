@@ -73,7 +73,7 @@ public class TurnedTest extends Bench {
 		Assert.assertTrue(bar(), bar().contains("veux") || bar().contains("vais"));
 	}
 
-	/** The former keys answer Android at once, and those of the new shape are there when it is done. */
+	/** The former keys tell their new height at once, and those of the new shape are there before anything is drawn. */
 	@Test
 	public void theFormerKeysAnswerFirst() throws Exception {
 		start(1170);
@@ -88,7 +88,11 @@ public class TurnedTest extends Bench {
 		k.onStartInput(k.i, false);
 		k.onStartInputView(k.i, false);
 		Assert.assertSame("nor is the bar", tips, before.tips);
+		turning(false);
+		k.setInputView((android.view.View) frame);
 		k.onConfigurationChanged(k.getResources().getConfiguration());
+		Assert.assertSame("they are measured first", before, f(k, "view"));
+		Assert.assertTrue("and are not drawn", ((android.view.View) frame).getViewTreeObserver().dispatchOnPreDraw());
 		KeyboardView now = (KeyboardView) f(k, "view");
 		Assert.assertNotSame("the keys of the new shape", before, now);
 		Assert.assertNotNull("in the window", ((android.view.View) f(k, "frame")).getParent());
@@ -98,7 +102,30 @@ public class TurnedTest extends Bench {
 		turning(true);
 		Object same = k.onCreateInputView();
 		Assert.assertSame(same, k.onCreateInputView());
+		turning(false);
+		k.setInputView((android.view.View) same);
 		k.onConfigurationChanged(k.getResources().getConfiguration());
+		Assert.assertSame(same, f(k, "frame"));
+		ShadowLooper.idleMainLooper(400, TimeUnit.MILLISECONDS);
+		Assert.assertNotSame("even when nothing is drawn", same, f(k, "frame"));
+		// Turned twice at once, it is drawn as soon as its keys are there.
+		turning(true);
+		same = k.onCreateInputView();
+		turning(false);
+		k.setInputView((android.view.View) same);
+		k.onConfigurationChanged(k.getResources().getConfiguration());
+		k.onConfigurationChanged(k.getResources().getConfiguration());
+		android.view.ViewTreeObserver drawing = ((android.view.View) same).getViewTreeObserver();
+		Assert.assertTrue(drawing.dispatchOnPreDraw());
+		Assert.assertNotSame(same, f(k, "frame"));
+		lay();
+		Assert.assertFalse("never held for good", drawing.isAlive() && drawing.dispatchOnPreDraw());
+		// A field that opens meanwhile gets its keys at once.
+		turning(true);
+		same = k.onCreateInputView();
+		turning(false);
+		k.setInputView((android.view.View) same);
+		k.onStartInputView(k.i, false);
 		Assert.assertNotSame(same, f(k, "frame"));
 		// Without a turn the keys are made as ever.
 		Assert.assertNotSame(f(k, "frame"), k.onCreateInputView());
