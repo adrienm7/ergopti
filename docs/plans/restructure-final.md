@@ -69,30 +69,34 @@ an ordered list of sources, with file entries first. A single generator
 writes that table from `mounts`, so the table and the copies can never
 disagree.
 
-### 3.1 The module roots table and the Lua searcher (_additive_)
+### 3.1 The module roots table and the Lua resolver (_additive_, done)
 
-- **Script.** A new generator, `tools/build/build-module-roots.cjs`, run by
-  the registry, writes two files from `mounts`.
-  - `apps/ergoptia/src/<driver>/_generated/module_roots_data.lua` lists the
-    dotted prefixes and the files, longest first. Paths are relative to the
-    repository root.
-  - `apps/ergoptia/src/windows/_generated/module_roots.ahk` is the same
-    table as an AutoHotkey Map, for the data reads of step 3.2.
-- **Code.** A new module, `core/lifecycle/engine/module_roots.lua` in the
-  common tree, provides `searcher(name)` and `file(relative)`. Its model is
-  the package test searcher in `_shared/tests/lua/core_lifecycle/driver_tests.lua`.
-  The searcher goes at index 2 in these places:
-  - `macos/init.lua` and `linux/ergopti_hotstrings.lua`;
-  - the two `tests/run.lua`;
-  - the 12 Linux child entry points, through the existing
-    `literal_module_loader.prepend` route.
-- **Proof.** A new gate, `test-module-roots.cjs`, requires every mounted Lua
-  module through the searcher and checks that it loads the package file
-  byte for byte. The copies still exist at this step, so a wrong entry
-  shows up as a different file, not as a missing one. The `hs` and `linux`
-  suites must stay green.
-- **Time to replay.** None: these are code commits that land like any
-  other.
+Done on branch `restructure-final` (commit « resolve mounted Lua modules to
+their package files »):
+
+- **Table.** `tools/build/build-module-roots.cjs` turns the mounts below
+  the shared, macOS and Linux trees (210 of them) into
+  `{ergoptia.shared}/_generated/module_roots_data.lua`. Each entry is a
+  path below its root, a kind (file or folder) and its ordered sources,
+  longest path first. The command of `build-module-mounts.cjs` writes it
+  from the same mounts, so the table and the copies cannot disagree.
+- **Resolver.** `core/lifecycle/engine/module_roots.lua` in the common tree
+  provides `file(repository, root, relative)`, `module_file(repository,
+roots, name)` and `searcher(repository, roots)`. It uses `io.open` only, so
+  it runs under LuaJIT, Lua 5.4 and Hammerspoon.
+- **Proof.** The gate `test-module-roots.cjs` runs the real resolver under
+  the host's Lua. All 1,007 mounted Lua files resolve, by path and by
+  module name, to the exact source their copy came from, and the 6,325
+  files the app tree owns resolve to nothing. A deliberately wrong source
+  in the table fails it.
+- **Not yet loaded.** No driver installs the searcher. The macOS and Linux
+  bundles leave the resolver and its table out (`module-roots` group of
+  each bundle manifest) until step 3.3 ships the packages they name.
+- **Next, still in step 3.1.** Install the searcher _after_ the path
+  searcher, so a driver's own file keeps its precedence once the copies
+  are gone. It goes in `macos/init.lua`, `linux/ergopti_hotstrings.lua`,
+  the two `tests/run.lua` and the 12 Linux child entry points, through
+  `literal_module_loader.prepend`.
 
 ### 3.2 Data reads through the table (_additive_)
 
@@ -186,20 +190,31 @@ per move, plus its gates.
 
 - **Script.**
   `node tools/maintainer/rename-shared-to-common.cjs [--report=<file>] [--apply]`
-  ([its documentation](../tooling/rename-shared-to-common.md)). It does the
-  following:
+  ([its documentation](../tooling/rename-shared-to-common.md)). The apply
+  runs on a clean tree and does the following:
   1. it runs `git mv` from `apps/ergoptia/src/_shared` to
      `apps/ergoptia/src/common`;
   2. it moves the `ergoptia.shared` anchor and records its old value in
      `former`;
   3. it rewrites each `_shared` token by rule: a path segment, a whole
      quoted literal, a placeholder, a name in a regular-expression
-     alternation, a word of a comment, of prose or of a string;
+     alternation, a word of a comment, of prose or of a string. On the
+     head of 2026-12-28 that is 6,981 files;
   4. it leaves code identifiers alone (75 of them, in 16 files, such as the
      Lua locals named `_shared`) and lists them;
-  5. it runs `npm run gen` and stages everything.
+  5. it reseals every sha256 pin of a file it rewrites (88 of them: the 12
+     behavior receipts and the fixed source images of tests). It stops on a
+     receipt already awaiting review;
+  6. it renews the prints of the 7 French READMEs that were current, points
+     the Markdown links of history files at the renamed folder (their prose
+     stays as written), realigns the section banners whose title lost a
+     letter, americanizes the rewritten lines, formats what it staged and
+     writes the Claude skill mirror, as the commit hook and the generators
+     would;
+  7. it runs `npm run gen` (116 generators) and stages everything.
 
-  The dry run takes 1.8 s and rewrites 6,977 files.
+  Then the replay records what the checks read (`npm run record:check-scans`,
+  about 25 minutes), adds `tools/data/check-scans.json` and commits.
 
 - **The Linux exception.** The installed 1.x Linux updaters accept only a
   tarball whose top level is exactly `linux`, `_shared`, `bin` and `install.sh`
@@ -207,26 +222,58 @@ per move, plus its gates.
   package therefore keeps the common tree under the name `_shared`, until
   updates from 1.x are no longer supported.
   [rename-shared-to-common.keep.json](../../tools/maintainer/rename-shared-to-common.keep.json)
-  lists the files that describe the package tree, 15 of them. In those
-  files, only the checkout path `src/_shared` is renamed.
-- **Prerequisite (_additive_).** Some Linux files serve both a checkout and
-  a package: `install.sh`, `install/launch.sh`, `install/start_at_login.sh`,
-  `ergopti_hotstrings.lua`, `core/fs/engine/paths.lua`,
-  `core/ui/ui/webkit_host.lua` and `hotstrings/engine/engine.lua`. In those
-  files, the name of the common tree must come from one place. It is one
-  Lua module with two constants: `CHECKOUT` (`_shared`, and `common` after
-  the rename) and `PACKAGE` (`_shared`). The shell scripts read one sourced
-  file, `install/common_folder.sh`. The rename then changes only `CHECKOUT`.
+  lists the files that describe the package tree, 15 of them, and in those
+  files only the checkout path is renamed. It also lists 3 lines that name
+  the package tree: the two package constants and the receipt rows of
+  `start_at_login.sh`. A keep rule that matches nothing stops the run.
+- **Prerequisite (_additive_, done).** Some Linux files serve both a
+  checkout and a package. They now take the two names from
+  `core/fs/engine/common_folder.lua` and the `common_folder.sh` beside it:
+  `CHECKOUT` (`_shared`, and `common` after the rename) and `PACKAGE`
+  (`_shared`). The files are the entry point, `core/fs/engine/paths.lua`,
+  `core/ui/ui/webkit_host.lua`, the hotstring engine, `install.sh` and
+  `install/launch.sh`. The rename then changes only `CHECKOUT`, and the
+  rename gate checks both files.
 - **Proof.**
-  - `--all` on the branch, then the full CI of the three operating systems
-    with the packaging lanes.
+  - A drill on the branch head: the apply, then the commit with every hook,
+    then `verify-change` over that commit, which runs every gate because
+    every file changes. After that, the full CI of the three operating
+    systems with the packaging lanes.
   - An update from each published version to a package built from the
     branch. On Linux this goes through `tests/hardware/updater/run_updater_live.sh`.
     On macOS and Windows it goes through `macos-update-proof.yml` and the
     Windows upgrade drill.
-- **Time to replay.** About 2 minutes for the script and `npm run gen`.
-  The gates take longer: every file changes, so `verify-change` runs
-  everything.
+- **Drill of 2026-12-28 (branch head `24ca536b`).** The apply took 94 s,
+  the commit with every hook 99 s and the check-scans record 15 min. Then
+  `verify-change` over the rename commit ran these suites green: the
+  AutoHotkey suite under Wine (903 s), its parse and end-to-end runs, the
+  macOS Lua suite (957 s), both end-to-end runs and the native Linux lanes
+  this host can run. Still red, so the rename is not yet replayable:
+  - 44 JS checks. Most model the Linux package tree, where `_shared`
+    stays: the `test-linux-*` packaging, install, uninstall and ownership
+    tests, and `test-package-builds-stamp-commit`. Some pin historical
+    sources through inverse projections and need a rename layer:
+    `macos_native_http_receiving_facts_test.py` (through
+    `test-managed-ollama-protocol`) and `test-menu-parity`. Others are
+    structure-plan audit tools that name the old tree on purpose:
+    `test-structure-path-forms`, `test-structure-shared-root-switch`,
+    `test-structure-run-phase2` and `test-structure-repin`. The rest need
+    a reading one by one: `test-dictionaries`, `test-tools-behaviour`,
+    `test-svelte-site-behaviour`, `test-lib-driver-roots`,
+    `test-lib-commit-scopes`, `test-config-schema` and
+    `test-hotstring-palette-limits-single-source`.
+  - 26 Linux Lua test files. They are the updater's installer and
+    ownership tests (`packages/services/updater/tests/linux/unit/engine/`),
+    the bytecode package tests, the paths and WebKit host tests, and
+    `test_policy_read_admission`. They also stage a package tree.
+
+  Next: mark the files that describe only the package tree as
+  `package-tree` keeps, give the files that mix checkout and package a
+  `common_folder` constant, and add a rename layer to the historical
+  inverse tables. Then drill again until every gate is green.
+
+- **Time to replay** (measured on 2026-12-28): about 1.5 min for the apply
+  and 1.7 min for the commit and its hooks. The gates take longer.
 
 ## 6. Step (d): colocated tests and one `module.json` per module (_replayable_)
 
