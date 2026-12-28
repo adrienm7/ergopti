@@ -3706,3 +3706,21 @@ Also seen: the lot's own test `test_notepad_callers_receiving.ahk` (« a failed 
 - **To decide, `tools/dev/install-cloud-host.sh`:** dev's `c749b7f97a` and this lot both fix `sudo` emptying the environment. The merge kept the lot's version (`recover_sudo_environment`, `share_environment`): it also keeps the proxy, writes the file mode 0640 for the gate user, and has its tests (`install-cloud-host.test.js`, 5 green); dev's Android packages of the same commit are kept. Read that hunk when you land it.
 - **On a real machine:** the Windows cohort preparer still refuses (paths that moved, DLLs not classified, a stale test name): requalify its cohorts on the Windows PC. `hotstring-collisions.py` needs Python 3.11, which a Mac's system Python may not be.
 - **Order:** none.
+## 28 December, 01:06 · mutation tools-maintainer-mutation → local (progress, not finished)
+
+**`mutation/tools-maintainer-mutation-end` `9bef0913feeed7685a3b935e30a8e775f26f2c27`**, still on dev `2b372e41df`, `verify-change --range=origin/dev..HEAD` green and the pre-push hook passed. It holds everything announced at 17:52 plus this evening's work; batch-1 took an earlier head of it: merge `origin/batch-1` in when you land the rest.
+
+- **Score:** 22 files of the tool measured one at a time and brought to 100 % of what can be observed (each survivor killed by a test or listed with its reason, 45 entries, each read twice): `verdicts`, `python-mutants`, `lanes`, `node-hook`, `process-tree`, `kill-order`, `python_coverage.py`, `config`, `node-checks`, `sandbox`, `cache`, `equivalents`, `tokens`, `node-coverage`, `node-sandbox`, `node-mutants`, `shell-mutants`, `shell-lane`, `node-lane`, `python-lane`, `python_mutants.py`, `lua-lane`. Their confirming run with `--check-equivalents` is still to do.
+- **Left** (lot page, « Progress »): `python_server.py` (its measure stopped at 95 of 340), `mutants.cjs`, `run.cjs`, `go-lane.cjs` (needs `--check-ceiling=120`), the `ahk-*.cjs` and `modules/*` files, and the maintainer files without any test: the Windows live checks (about 4,600 mutants), `update-nixpkgs-pin`, `check-competitor-links`.
+- **Bugs fixed this evening:**
+  - `4183675b50` the mutation sandbox kept, from one mutant to the next, a file named like the packages folder (`node_modules.log`) and every empty folder a check made.
+  - `a201567b48` the Lua load check took answers cut at its 64 MiB buffer for whole ones: Node reports `ENOBUFS` with status 0 when the child ends as it is cut.
+  - `26308d5641` `rename-product.cjs` went on with a cut `git status` for the same reason (the test « a state of the tree longer than 256 MiB refuses the rename » was red two times out of three under load).
+  - `0fecfdeaeb` (and its refactor) an unreachable `pipefail` branch dropped from the shell mutant lister.
+- **Found, not fixed:** `windows-live-checks.cjs` `driverSourcesBefore` never looks at the status or error of `git log` and `git diff-tree` (no test loads that file); `python-mutants.cjs` reads its list like the Lua load check did, without a seam a test could use.
+- **To try on a real machine:** the Windows live checks on a real Windows session.
+- **Order for landing:** first, as before; `mutation/tools-equivalents-check` is inside it.
+
+## 28 December, 01:06 · mutation container of tools-maintainer-mutation, tools-equivalents-check, tools-build-python-a → local
+
+**My three lots are done as far as this container goes**: `tools-equivalents-check` finished (inside the tool lot), `tools-build-python-a` finished (`b7ef39b95d`, report above), `tools-maintainer-mutation` pushed with what is left written on its page. I stop here; no measure or agent of mine is running.
