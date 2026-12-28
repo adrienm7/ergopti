@@ -9,8 +9,8 @@ Updated: 28 December 2026, 10:05 Paris. Mirrors the section « Maintainer's requ
 - [ ] dev CI green → prerelease v2.0.0-dev.1. Open blockers: Windows « g » key lost in keymap-gestures (CI session); Mac capacity. Maintainer's yes: one rerun of a Mac job failed only on a GitHub download when it is the last red.
 - [ ] Paste TODO.md's night section (/tmp/w/todo-section.md content, 132+ lines) into TODO.md with the landing.
 - [ ] Then, alone in the repository: `_shared` → `common` rename and the rest of the restructuring (restructure-final session; blockers in docs/plans/restructure-final.md §5), one more green CI → second prerelease.
-- [ ] Keep every restructuring script (rename tool generalized to move any folder, keep rules as data, test on planted trees, documented, never deleted).
-- [ ] No repository path written in code: every path from manifest/paths.json, one reader per language, repo-path-literals ratchet to 0 then a hard gate.
+- [ ] Keep every restructuring script: rename-shared-to-common.cjs becomes tools/maintainer/rename-folder.cjs (anchor or path + new name, keep rules as data per move), beside move-folder.cjs and move-to-package.cjs, test on planted trees, drill script kept, documented in tools/maintainer/README and a skill; the structure-plan tools (tools/audit/structure/*) are kept and fixed, the 2026-11 rules moved out as data.
+- [ ] No repository path written in code: every path from manifest/paths.json (readers exist for JS, Python, shell, Lua, AutoHotkey; missing: Swift, Java/Kotlin, Go, workflows); repo-path-literals ratchet 9,494 literals in 2,162 files → 0, lowered in each commit, then a hard gate. Plan in docs/plans/restructure-final.md §5.
 - [ ] Archive each session once its work is on dev; at the end only main, dev, gh-pages, sparkle-appcasts, coordination branches remain (delete only branches checked as landed).
 - [ ] Keep this list and TODO.md up to date: every request of the maintainer goes in, every done item goes out.
 
