@@ -61,6 +61,11 @@ const HOTSTRING_GENERATORS = [
 	{
 		script: 'codegen/dictionary/codegen-word-unicode.cjs',
 		outputs: ['{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua']
+	},
+	// The size and SHA-256 of the word files every release publishes, which the computers download.
+	{
+		script: 'codegen/dictionary/codegen-word-downloads.cjs',
+		outputs: ['{dictionary.package}/_generated/common/data/word_downloads.json']
 	}
 ];
 

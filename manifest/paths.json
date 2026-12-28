@@ -630,6 +630,11 @@
 			"from": ["{dictionary.package}/src/windows/engine"]
 		},
 		{
+			"to": "{ergoptia.shared}/dictionary/data/word_downloads.json",
+			"from": ["{dictionary.package}/_generated/common/data/word_downloads.json"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/dictionary/engine/words/data/unicode_classes.lua",
 			"from": ["{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua"],
 			"generated": true
