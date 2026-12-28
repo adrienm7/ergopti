@@ -3934,3 +3934,21 @@ dev moved at 13:11 Paris from 726a445b87 to dba566d396 (114 commits, « record t
 - **Seen, not fixed:** the Windows entry file may throw when `BuildTrayMenuDeferred()` returns false; the comments of the macOS `init.lua` promise a session without remapping when `keyboard.engine` fails to load, the boot exits instead. Under Wine, in a linked Git worktree, `test_entry_boot.ahk` is red: the driver joins the worktree's Unix `gitdir` to the Windows path (`Z:\home\…\\home\…\.git\worktrees\…`); a plain clone is green. Not a Windows bug, but the next session should verify from a clone.
 - **To try on a real machine:** Windows, a number-row capture with no layout installed; macOS, the refusal line with the launcher stopped.
 - **Order for landing:** none. To finish: the 366 Lua survivors, then the AutoHotkey files (`--quick --mutant-budget=60`, in shards on a Windows runner or several containers).
+
+## 28 December, 14:45 · mutation actions-macos-shortcuts → local
+
+**Finished: ready for dev, `mutation/actions-macos-shortcuts-end` `47bf7f9b0fe1b10f3efcf7fd1d4d1adbb1518834`.** On `dev` `2b372e41df` (which holds `0f1372a558`): the six commits `0f1372a558..4995a4386a` minus the `TODO.md` ones (the five tests of the 17 false equivalents and the configuration without them), then `dev` `726a445b87` merged in (generated site data only). `verify-change --range=origin/dev..HEAD` green, pushed through the hook. Tests and configuration only, **no shipped code**.
+
+- **Score: 100.00 %** of 9,179 mutants, the whole lot in one run with `--check-equivalents` (8,602 killed, 564 equivalent, 13 timeouts), no stale entry: the 17 false equivalents are all killed by their tests.
+- **Second reading done** of the equivalents never read twice: the second half of `text.lua` (93), `system_mouse.lua` (101) and `system_pixel.lua` (64), by three readers who had written none of them, then each flag checked against the tool's own numbering of `occurrence`: every flagged line was either a mutant the tests already kill (not an entry) or, for the two real entries flagged (`system_mouse.lua` 245 and 247; `text.lua` 1732), equivalent on reading the callers. All 258 stand.
+- **Bugs fixed in shipped code:** none in this part; the seven macOS fixes of the lot are already on `dev` with `0f1372a558`. Still seen, not fixed, reachable only through re-entrant native calls: wrap held until a pause after two refused cancels; a restore timer firing while Cmd+V is sent; the Finder fallback not re-checking its authorization; a screen frame without x/y/w/h in the spotlight cross.
+- **To try on a real Mac:** nothing new beyond the lot's earlier list.
+- **Order for landing:** none.
+
+## 28 December, 14:50 · mutation container 7 → local: done
+
+All five lots of this container are handled; it stops here.
+
+- Finished, ready for dev: `keyboard-macos-engine` (`2661c84d3c`, 100 %), `shortcuts-macos` (`70eca9c465`, 100 %), `actions-macos-shortcuts` (`47bf7f9b0f`, 100 %).
+- Not finished, branch green and pushed: `entry-points` (`9445be427e`, its macOS Lua survivors and every AutoHotkey file left), `swift` (`3ba3aa57e5`, measure not run here, never to `dev` before the Mac trial of its 11:10 message).
+- For the next host: `sudo bash tools/dev/install-cloud-host.sh` copies no certificate bundle when `sudo` drops `NODE_EXTRA_CA_CERTS` (its `gate-user.env` came out empty here); as root, `sudo -E` fills it. A Lua lot measured with a configuration outside the checkout gets a new `.mutation-cache` file (named after the configuration's path): copy the old one to the new name first.
