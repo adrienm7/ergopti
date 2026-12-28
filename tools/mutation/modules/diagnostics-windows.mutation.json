@@ -988,6 +988,109 @@
 			"replacement": "-",
 			"reason": "A name the text ends before its quote then runs past the end: the name and what follows it are clipped to the same text, and the next search beyond it finds nothing.",
 			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "if (Code >= 0xD800 && Code <= 0xDBFF && Index < Len) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "With the high surrogate last, the low half is read past the end: an empty string whose Ord is 0, outside the low range, so the replacement character follows as before."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Low := Ord(SubStr(Text, Index + 1, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ord reads the first code point of the two characters; they only form one when the first is a high surrogate, which is outside the low range as it is alone.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"reason": "A code point always has at least one byte, and AutoHotkey v2 appends to an unset local as to an empty string.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Query := \"\"",
+			"original": "Query := \"\"",
+			"replacement": "",
+			"reason": "The template parameter is always first, and AutoHotkey v2 appends to an unset local as to an empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "Kept := \"\"",
+			"original": "Kept := \"\"",
+			"replacement": "",
+			"reason": "At least one line is kept, and AutoHotkey v2 appends to an unset local as to an empty string.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "RegExReplace(Encoded, \"[^A-Za-z0-9\\-._~]\", \"\", &Count)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the count of replaced characters is read; the replaced text is thrown away."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "IssueLink_BuildUrl(Templates, Repository, TemplateId, Values, Notes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The notes are only read when they are a Map, which 1 is no more than 0."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "RedirectMax := HasRedirect ? Templates[\"max_redirect_bytes\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The redirect budget is only read when the templates define it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": ": 3 * UrlRoom",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Without a redirect budget a value's encoded form grows at most five thirds when encoded again, so neither three nor four times the URL room ever binds."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "PrefixBytes := Map(0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Key 1 is written at the first line before any read, and key 0 is never read: a count of 0 is skipped before its cost.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "PrefixBytes := Map(0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Key 0 is never read: a count of 0 is skipped before its cost.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "BestOpen := false",
+			"original": "BestOpen := false",
+			"replacement": "",
+			"reason": "The flag is only read once a line fits, and the same branch that sets the count sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "BestOpen := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is only read once a line fits, and the same branch that sets the count sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/issue_link.ahk",
+			"source": "if (Count < 1)",
+			"original": "(Count < 1)",
+			"replacement": "(false)",
+			"reason": "A count of 0 only occurs at the first line, while the best count is still 0: keeping 0 lines changes nothing."
 		}
 	]
 }
