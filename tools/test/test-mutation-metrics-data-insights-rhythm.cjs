@@ -263,10 +263,11 @@ test('the period and the selected applications bound what each card adds up', ()
 });
 
 test('a day without delays adds no square to the regularity', () => {
+	// Two delays of 100 ms beside a day that typed no burst: no spread at all.
 	const timed = {
-		burst_inter_delay_count: 1,
-		burst_inter_delay_sum: 1,
-		burst_inter_delay_sumsq: 1
+		burst_inter_delay_count: 2,
+		burst_inter_delay_sum: 200,
+		burst_inter_delay_sumsq: 20000
 	};
 	assert.equal(rhythm(timed, {}).text('rhythm_cv'), '0,00');
 });
