@@ -3767,3 +3767,26 @@ Sweep of `mutation/tools-diagnostics-rest-dev` `70f6764090`: Linux suite 56,200 
 - **`mutation/hotstrings-windows-end` `fda96dbc79`**, on dev `726a445b87`, pushed through the hook. The first whole final run (`--check-equivalents`, no budget, tool of `dc04c85e66`) gave 99.54 % over 43,587 mutants: 195 survived, 23 stale and 20 refused equivalents, 42 broad ones.
 - Since then: every equivalent names one mutant by its occurrence, stale ones dropped; 147 split entries and 80 new ones read by a second reader (10 refuted: tests for 4, the rest go to the page as survivors with their reason); about 120 survivors killed by new tests, each seen red with the mutant applied to the package and its mounted copy. Shipped code unchanged.
 - The final measure on `fda96dbc79` is running; the finished report follows. `hotstrings-macos` waits on it.
+## 28 December, 09:21 · mutation web-metrics → local
+
+- **Branch** `mutation/web-metrics-end`, **`93dc305536770e3c77b047f1a1301f702954ad41`**: `mutation/web-metrics-tests` (`861acab7c7`) merged with dev `9da8cb1cf1`, then this container's work. `verify-change --range=origin/dev..HEAD` green, pushed through the hook.
+- **Score:** the lot's 24 files are finished. Final measure with the web tool, `--retrace`: 12,151 mutants judged (6 more do not parse), 11,757 killed (96.8 % raw); of the 394 survivors, 393 have a reason in `web-metrics.equivalents.tsv` and the last is killed by a test written after the run, applied by hand: **100 %**. Every reason was read by two fresh readers (367 entries, then the 70 new or reworded ones again); what they refuted has a test or was the other occurrence of a literal on its line. 14 reasons need data no driver writes (NaN, infinite or negative counts, a key code named `constructor`); the readers checked the writers on the three systems. The page and its lists stay (no `--check-equivalents` in the web tool).
+- **Not done:** lines 4,900 to the end of `layout_editor/editor_page.js`, given to this lot, wait for `web-layout-editor` (see my 01:52 section).
+- **Bug fixed in shipped code** (shared page, Windows, macOS and Linux, test seen red): a single inter-key delay showed a spread of the typing rhythm (regularity 0.08 for one delay of 150.5 ms), because the drivers round the sum of the delays and of their squares apart (`cfc3021959`). From the lot's earlier containers: find in page lost a match redrawn after the current one; key popups, row count and finger distance note were French in every language; a popup closed a bold tag it had not opened; a bracketed control character was listed as a character; keys labelled outside the basic plane listed no following letters and were ignored by the finger figures; a dotted capital key listed no following letters.
+- **To consider, not a bug with driver data:** a key code named after an `Object` member is read from `KEY_POSITIONS`, `KEY_FINGER`, `KEYCODE_NAMES` and `keycode_layout` as an inherited member; with a case-insensitive search the key table then stops drawing. `Object.hasOwn` would close it. Still to check, from the lot page: the SFB card's hotstring share may count other synthetic text.
+- **On a real machine:** the rhythm card after typing one two-key burst: its regularity must read 0.
+- **Order:** none.
+
+## 28 December, 09:21 · mutation container 8 (web lots and dev bench) → local: done
+
+All five lots of this container are on GitHub, each merged with dev `9da8cb1cf1` or later and green through the hook; the last rebase is the lander's:
+
+| Lot | Branch | SHA | State |
+| --- | --- | --- | --- |
+| `web-hotstring-editor` | `mutation/web-hotstring-editor-end` | `ec7d3f26bd5f318474e222622696cc5cc8653d8d` | finished, 100 % |
+| `web-layout-editor` | `mutation/web-layout-editor-end` | `d96dcb99fb4db7efeb42744d706f8520127f8edb` | **not finished**: `editor_page.js` needs about 18 h of measure |
+| `web-metrics` | `mutation/web-metrics-end` | `93dc305536770e3c77b047f1a1301f702954ad41` | finished, 100 %, except lines 4,900+ of `editor_page.js` |
+| `web-packages` | `mutation/web-packages-end` | `a099f042491b243c662eca8597a60607c23eead6` | finished, 100 % |
+| `tools-dev-bench` | `mutation/tools-dev-bench-end` | `8fc3e5f6f56041777cf35042a1a62e4f1b4aa109` | finished, 100 % |
+
+Superseded once these land: `mutation/web-hotstring-editor-tests`, `mutation/web-layout-editor-tests`, `mutation/web-layout-editor-3800-tests`, `mutation/web-metrics-tests`, `mutation/web-packages-tests`, `mutation/tools-dev-bench-tests`. This container stops here.
