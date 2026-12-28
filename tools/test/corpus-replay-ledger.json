@@ -5,6 +5,7 @@
 			"why": "A shared page or a build tool holds this code, once for every OS, and a JS check replays it.",
 			"tables": {
 				"contract_conversion_ledger.json": ["windows", "macos", "linux"],
+				"dictionary/word_host_vectors.json": ["windows", "macos", "linux"],
 				"hotstring_palette/search_vectors.json": ["windows", "macos", "linux"],
 				"hotstrings/catalogue_regression_vectors.json": ["windows", "macos", "linux"],
 				"layout_analysis/analyser_vectors.json": ["windows", "macos", "linux"],

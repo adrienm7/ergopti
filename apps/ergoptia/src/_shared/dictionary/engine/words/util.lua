@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
-local Letters = require("dictionary.engine.words.letters")
+local Letters = require("dictionary.engine.words.data.letters")
 
 local M = {}
 

@@ -10,8 +10,8 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
-local Classes = require("dictionary.engine.words.unicode_classes")
-local Letters = require("dictionary.engine.words.letters")
+local Classes = require("dictionary.engine.words.data.unicode_classes")
+local Letters = require("dictionary.engine.words.data.letters")
 
 local M = {}
 local Context = {}

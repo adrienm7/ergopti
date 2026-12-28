@@ -38,6 +38,7 @@ const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
 const { drawnLines } = require('./lib/word-questions.cjs');
+const { replayLines } = require('./lib/word-cases.cjs');
 const { regressionLines, replayLua } = require('./lib/word-replay-lua.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
@@ -80,95 +81,6 @@ const start = (command, args) =>
 	promisify(execFile)(command, args, { encoding: 'utf8', maxBuffer: 1 << 26 }).then(
 		({ stdout }) => stdout
 	);
-
-/** A key as ReplayContextCases reads it; the characters that part its fields go by their number. */
-const keyText = (key) =>
-	key
-		.map((field) =>
-			String(field).replace(
-				/[,;]/g,
-				(sign) => `U+${sign.codePointAt(0).toString(16).padStart(4, '0')}`
-			)
-		)
-		.join(',');
-
-/**
- * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
- * @returns {{line: string, expected?: string, where: string}[]} The lines.
- */
-function replayLines() {
-	const lines = Object.entries(vectors.keyboards).map(([name, keys]) => ({
-		line: ['keyboard', name, keys.map(keyText).join(';')].join('\t'),
-		where: `keyboard ${name}`
-	}));
-	const question = (kind, c) =>
-		[
-			kind,
-			c.languages.join(','),
-			[...c.languages, ...(c.typed ?? [])].join(','),
-			c.keyboard,
-			c.strength,
-			c.before,
-			c.touches?.join(',') ?? '',
-			c.count ?? '',
-			c.next ?? '',
-			c.beyond ?? '',
-			(c.strays ?? []).map((stray) => stray.join(',')).join(';')
-		].join('\t');
-	for (const c of vectors.context) {
-		lines.push({
-			line: ['context', c.language, c.before].join('\t'),
-			expected: c.answer?.join('|'),
-			where: `context « ${c.before} »`
-		});
-	}
-	for (const c of vectors.each) {
-		lines.push({
-			line: ['each', c.language, c.words.join(',')].join('\t'),
-			expected: c.answer?.join('|'),
-			where: `each word of ${c.language}`
-		});
-	}
-	for (const [table, kind] of [
-		['suggest', 'suggest'],
-		['correct', 'correct'],
-		['mend', 'mend'],
-		['join', 'join'],
-		['next_letters', 'next-letters']
-	]) {
-		for (const c of vectors[table]) {
-			lines.push({
-				line: question(kind, c),
-				expected: c.answer?.join('|'),
-				where: `${kind} « ${c.before} »`
-			});
-		}
-	}
-	for (const story of vectors.learning) {
-		lines.push({ line: 'forget-all', where: story.name });
-		for (const step of story.steps) {
-			const [kind] = Object.keys(step);
-			const value = step[kind];
-			if (kind === 'suggest' || kind === 'correct') {
-				lines.push({
-					line: question(kind, value),
-					expected: value.answer?.join('|'),
-					where: `${story.name}: ${kind} « ${value.before} »`
-				});
-			} else if (kind === 'words') {
-				lines.push({ line: 'words', expected: value.join('|'), where: `${story.name}: words` });
-			} else if (kind === 'learn') {
-				for (let i = 0; i < value.times; i++) {
-					lines.push({
-						line: ['learn', value.language, value.before, value.word].join('\t'),
-						where: story.name
-					});
-				}
-			} else lines.push({ line: [kind, value].join('\t'), where: story.name });
-		}
-	}
-	return lines;
-}
 
 /**
  * Holds the Java learned words to the shared stories.
@@ -407,7 +319,7 @@ async function main() {
 		]);
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
-		const recorded = replayLines();
+		const recorded = replayLines(vectors);
 		const lines = [
 			...recorded,
 			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld }),

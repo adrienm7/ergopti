@@ -4,6 +4,9 @@
 		"files": 2276,
 		"total": 10678,
 		"app": 10113,
+		"files": 2275,
+		"total": 10678,
+		"app": 10111,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -6879,9 +6882,6 @@
 			"app": 1
 		},
 		"tools/test/test-windows-llm-nav-cycle.cjs": {
-			"app": 2
-		},
-		"tools/test/test-windows-lua-export-identity.cjs": {
 			"app": 2
 		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {

@@ -14,10 +14,10 @@
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
-local Letters = require("dictionary.engine.words.letters")
+local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
-local Rules = require("dictionary.engine.words.rules")
+local Rules = require("dictionary.engine.words.data.rules")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
 local U = require("dictionary.engine.words.util")
