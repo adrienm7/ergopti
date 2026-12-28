@@ -2552,7 +2552,7 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants two others without asking you: access to the Internet, and the state of the network, to wait for Wi-Fi when the data saver is on. {internet}"
+					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants three others without asking you: access to the Internet, the state of the network, and the vibration of the keys. The state of the network serves to wait for Wi-Fi when the data saver is on. {internet}"
 				},
 				"corrected": {
 					"question": "Which languages does it correct?",

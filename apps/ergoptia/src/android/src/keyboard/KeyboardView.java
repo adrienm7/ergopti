@@ -109,6 +109,13 @@ final class KeyboardView extends View {
 
 		void enter();
 		void back();
+
+		/** A finger lands on Backspace, before its first letter goes. */
+		default void lands() {}
+
+		/** It slid from there: so many words are gone since it landed. */
+		default void slides(int words) {}
+
 		void move(int by);
 		void tab();
 		void nextKeyboard();
@@ -168,6 +175,9 @@ final class KeyboardView extends View {
 		float sx, sy;
 		long at0, end;
 		int typed, swipe;
+		/** Whether it may slide from Backspace, and how many words that removed. */
+		boolean erases;
+		int words;
 		List<String> pick;
 		int at;
 		Runnable hold;
@@ -250,6 +260,7 @@ final class KeyboardView extends View {
 			Icons.STAND,
 			Icons.WORLD,
 			Icons.HIDE,
+			Icons.PASSWORDS,
 		},
 		TOOL_NAMES = {
 			"Annuler",
@@ -265,6 +276,7 @@ final class KeyboardView extends View {
 			"À une main ou flottant",
 			"Changer de clavier",
 			"Masquer le clavier",
+			"Gestionnaire de mots de passe",
 		};
 	/** The button of the copied texts in the bar. */
 	static final int CLIPS_TOOL = 4;
@@ -274,7 +286,8 @@ final class KeyboardView extends View {
 		STAND_TOOL = 10;
 	/** The two signs of Android, when they are here instead of under the keys. */
 	static final int KEYBOARDS_TOOL = 11,
-		HIDE_TOOL = 12;
+		HIDE_TOOL = 12,
+		PASSWORDS_TOOL = 13;
 	boolean signs;
 	/** Whether the field is for a password: no letter shows over the finger, for whoever looks at the screen. */
 	boolean discreet;
@@ -303,7 +316,7 @@ final class KeyboardView extends View {
 	private static final int TOOL_LEAST = 40;
 	/** The picture of a suggestion, a captured screen most often, for its height. */
 	private static final float PICTURE_WIDE = 1.5f;
-	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7 };
+	private static final int[] TOOL_ORDER = { EMOJI_TOOL, GIF_TOOL, STAND_TOOL, 0, 1, 2, 3, 4, 5, 6, 7, PASSWORDS_TOOL };
 	/** The names of their settings, made once: the bar asks for all of them at each drawing. */
 	private static final String[] TOOL_SETTINGS = new String[TOOLS.length];
 
@@ -387,6 +400,8 @@ final class KeyboardView extends View {
 		super(c);
 		host = h;
 		aims = new Aims(c);
+		feel = new Feel(this);
+		walk = new Walk(c);
 		dp = getResources().getDisplayMetrics().density;
 		setClickable(true);
 		setHapticFeedbackEnabled(true);
@@ -432,10 +447,12 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		else if (chosen() != null) return choices();
 		else for (final Board.Key k : board.keys) {
 			box(k, r);
+			Spoken.Part key;
 			all.add(
-				part(
+				(key = part(
 					said(k),
 					r,
 					new Runnable() {
@@ -447,12 +464,9 @@ final class KeyboardView extends View {
 							press(k);
 						}
 					}
-				).holding(
-					k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(),
-					value(k, level()),
-					host::picked
-				)
+				))
 			);
+			if (!still) more(k, key);
 			if (big() != null && k.kind == Board.CHAR) sides(all, k, r);
 		}
 		if (!nameBox.isEmpty()) l.add(
@@ -546,6 +560,141 @@ final class KeyboardView extends View {
 		return all;
 	}
 
+	/** The number of the finger that a screen reader holds on a key, for its accents. */
+	private static final int READER = -2;
+
+	/** What that finger holds open, or null. */
+	private Finger chosen() {
+		Finger f = fingers.get(READER);
+		return f == null || f.pick == null ? null : f;
+	}
+
+	/** What a long press on a key gives, for who cannot slide to it. */
+	private void more(final Board.Key k, Spoken.Part key) {
+		if (k.kind == Board.BACK) key.does.add(
+			new Spoken.Part(
+				"Effacer le mot",
+				key.place,
+				new Runnable() {
+					public void run() {
+						again(Board.WORD);
+					}
+				}
+			)
+		);
+		if (k.kind == Board.ENTER && enter.lineHeld) key.does.add(
+			new Spoken.Part(
+				"Aller à la ligne",
+				key.place,
+				new Runnable() {
+					public void run() {
+						host.act("newline");
+					}
+				}
+			)
+		);
+		if (k.kind == Board.SHIFT) key.hold = new Runnable() {
+			public void run() {
+				host.cased(true);
+			}
+		};
+		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return;
+		Set<String> all = held(k);
+		if (all.size() < 2) return;
+		String tapped = value(k, level());
+		// Dead keys wait for a letter, and are not told.
+		for (final String v : all)
+			if (!Layout.isDead(v) && !v.equals(tapped)) key.more.add(
+				new Spoken.Part(
+					hidden() ? HIDDEN : v,
+					key.place,
+					new Runnable() {
+						public void run() {
+							gives(k, v);
+						}
+					}
+				)
+			);
+		key.hold = new Runnable() {
+			public void run() {
+				Finger f = new Finger();
+				f.key = k;
+				hold(f);
+				if (f.pick == null) return;
+				fingers.put(READER, f);
+				announceForAccessibility(f.pick.size() + " choix");
+				invalidate();
+			}
+		};
+	}
+
+	/** The signs that a long press opened, alone until one is taken; the key itself closes them. */
+	private List<Spoken.Part> choices() {
+		final Finger f = chosen();
+		List<Spoken.Part> l = new ArrayList<Spoken.Part>();
+		float cell = f.pop.width() / f.pick.size();
+		for (int i = 0; i < f.pick.size(); i++) {
+			final int at = i;
+			RectF r = new RectF(f.pop.left + i * cell, f.pop.top, f.pop.left + (i + 1) * cell, f.pop.bottom);
+			l.add(
+				part(
+					hidden() ? HIDDEN : named(f.pick.get(i)),
+					r,
+					new Runnable() {
+						public void run() {
+							fingers.remove(READER);
+							gives(f.key, f.pick.get(at));
+							invalidate();
+						}
+					}
+				)
+			);
+		}
+		RectF r = new RectF();
+		box(f.key, r);
+		l.add(
+			part(
+				"Fermer",
+				r,
+				new Runnable() {
+					public void run() {
+						fingers.remove(READER);
+						invalidate();
+					}
+				}
+			)
+		);
+		return l;
+	}
+
+	private static final String HIDDEN = "Touche masquée";
+	/** Whether a password would be told to the whole room: asked again for each field. */
+	private Boolean loud;
+
+	private boolean hidden() {
+		if (!discreet) return false;
+		if (loud == null) loud = !Spoken.alone(getContext());
+		return loud;
+	}
+
+	/** The keyboard shows for a field: whether it hides what is typed. */
+	void discreet(boolean yes) {
+		discreet = yes;
+		loud = null;
+	}
+
+	/** What a screen reader hears of the keyboard as a whole. */
+	private void told() {
+		spoken.told();
+		spoken.state(
+			layout.name,
+			padded() ? "Chiffres" : sym ? "Signes" : "Lettres",
+			// The capital of a sentence is in the name of each key: told at each period, it would cover the text.
+			shift == 2 ? "Majuscules bloquées" : held() ? "Majuscule" : "Minuscules",
+			hidden() ? "Mot de passe : sans casque, les touches restent masquées" : ""
+		);
+	}
+
 	private Spoken.Part tool(final int t, RectF box) {
 		return part(
 			TOOL_NAMES[t],
@@ -570,7 +719,7 @@ final class KeyboardView extends View {
 				h = r.height() / 6;
 			all.add(
 				part(
-					named(v),
+					hidden() ? HIDDEN : named(v),
 					new RectF(spot[0] - w, spot[1] - h, spot[0] + w, spot[1] + h),
 					new Runnable() {
 						public void run() {
@@ -621,7 +770,7 @@ final class KeyboardView extends View {
 		if (other != null) return Gestes.name(other);
 		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
-		return named(value(k, level()));
+		return hidden() ? HIDDEN : named(value(k, level()));
 	}
 
 	/** What a screen reader says of what a key writes. */
@@ -795,6 +944,14 @@ final class KeyboardView extends View {
 		stale |= pad != null || padded;
 	}
 
+	/** What the field asks for beside Space, or null. */
+	private FieldKeys.Kind field;
+
+	void field(FieldKeys.Kind kind) {
+		stale |= kind != field;
+		field = kind;
+	}
+
 	/** Goes from the digits to the letters and back. */
 	void padOrLetters() {
 		lettered = !lettered;
@@ -922,6 +1079,7 @@ final class KeyboardView extends View {
 		recorded.clear();
 		barDrawn = null;
 		SharedPreferences s = Lying.of(prefs(), lies);
+		if (!still) feel.ready();
 		colors(s);
 		if (layout == null || w == 0) return;
 		wide = w / dp >= Store.WIDE;
@@ -976,6 +1134,7 @@ final class KeyboardView extends View {
 		if (!padded && big == null) {
 			board.free(s.getInt(BACK_GAP, 0) / 100f);
 			Modifiers.row(board, s, mode);
+			if (!sym && s.getBoolean(FieldKeys.ON, true)) FieldKeys.fit(board, field);
 			if (s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
 		}
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
@@ -1260,7 +1419,7 @@ final class KeyboardView extends View {
 		if (board == null) return;
 		if (still) drawBar(c);
 		else bar().draw(c);
-		spoken.told();
+		told();
 		if (alone) return;
 		RectF r = new RectF();
 		int lv = level();
@@ -2258,7 +2417,7 @@ final class KeyboardView extends View {
 		Board.Key middle = aims.ready() && !still ? middle(x, y) : null;
 		if (middle != null) return middle;
 		Board.Key near = nearest(x, y);
-		int reach = prefs().getInt("reach", REACH);
+		int reach = walk.reach(prefs().getInt("reach", REACH));
 		if (near == null || still || reach == 0 || near.kind != Board.CHAR || likely.isEmpty()) return near;
 		Board.Key best = near;
 		float most = Float.NEGATIVE_INFINITY,
@@ -2337,14 +2496,18 @@ final class KeyboardView extends View {
 		return d < 26 * dp * 26 * dp ? best : null;
 	}
 
+	/** What the hand and the ear get for a key. */
+	final Feel feel;
+	final Walk walk;
+
+	@Override
+	protected void onWindowVisibilityChanged(int seen) {
+		super.onWindowVisibilityChanged(seen);
+		walk.read(seen == VISIBLE && !still && prefs().getBoolean(Walk.ON, false));
+	}
+
 	void buzz(int kind) {
-		if (prefs().getBoolean("sound", false)) (
-			(android.media.AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE)
-		).playSoundEffect(android.media.AudioManager.FX_KEYPRESS_STANDARD);
-		if (prefs().getBoolean("vibrate", true)) performHapticFeedback(
-			kind,
-			HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING
-		);
+		feel.at(kind == HapticFeedbackConstants.LONG_PRESS ? Feel.Touch.HOLD : Feel.Touch.LETTER);
 	}
 
 	/** A picture of the keyboard for the app's page: a tap on a key asks to change it. */
@@ -2368,11 +2531,16 @@ final class KeyboardView extends View {
 		switch (e.getActionMasked()) {
 			case MotionEvent.ACTION_DOWN:
 			case MotionEvent.ACTION_POINTER_DOWN:
+				if (Palm.refuses(prefs(), e, i, getWidth(), getResources().getDisplayMetrics())) break;
 				down(id, e.getX(i), e.getY(i));
 				break;
 			case MotionEvent.ACTION_MOVE:
 				for (int j = 0; j < e.getPointerCount(); j++) sweep(e.getPointerId(j), e.getX(j));
-				for (int j = 0; j < e.getPointerCount(); j++) if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
+				for (int j = 0; j < e.getPointerCount(); j++) if (
+					fingers.containsKey(e.getPointerId(j)) &&
+					Palm.refuses(prefs(), e, j, getWidth(), getResources().getDisplayMetrics())
+				) drop(e.getPointerId(j));
+				else if (!draw(fingers.get(e.getPointerId(j)), e, j)) slide(
 					fingers.get(e.getPointerId(j)),
 					e.getX(j),
 					e.getY(j)
@@ -2382,6 +2550,7 @@ final class KeyboardView extends View {
 			case MotionEvent.ACTION_POINTER_UP:
 				Finger lifts = fingers.get(id);
 				if (lifts != null && lifts.stroke != null) lifts.stroke.to(e.getX(i), e.getY(i));
+				if (Palm.takenBack(e)) drop(id);
 				up(id);
 				break;
 			case MotionEvent.ACTION_CANCEL:
@@ -2392,6 +2561,23 @@ final class KeyboardView extends View {
 		}
 		invalidate();
 		return true;
+	}
+
+	/** Forgets a finger that was a palm: its key is not written. */
+	private void drop(int id) {
+		Finger f = fingers.remove(id);
+		if (f == null) return;
+		if (f.hold != null) hand.removeCallbacks(f.hold);
+		if (repeat != null) hand.removeCallbacks(repeat);
+		repeat = null;
+		if (f.inside) {
+			// The layer it held is that of before.
+			if (f.key.kind == Board.SHIFT) shift = (int) f.y;
+			else alt = (int) f.y;
+		}
+		if (group.remove(f)) flush();
+		// Those that landed after it on big keys no longer wait for it.
+		if (line.remove(f)) while (!line.isEmpty() && line.get(0).waits) fire(line.get(0));
 	}
 
 	void stop() {
@@ -2531,8 +2717,8 @@ final class KeyboardView extends View {
 			f.ty = new float[TRACE];
 			f.went(x, y);
 		}
-		buzz(HapticFeedbackConstants.KEYBOARD_TAP);
 		final int kind = f.key.kind;
+		feel.at(Feel.Touch.of(kind));
 		if (
 			(kind == Board.SHIFT || kind == Board.ALT) &&
 			prefs().getBoolean("momentary", false) &&
@@ -2569,14 +2755,18 @@ final class KeyboardView extends View {
 		} else if (repeats(kind)) {
 			f.done = true;
 			beside(f);
+			f.erases = kind == Board.BACK && prefs().getBoolean(Eraser.SLIDE, true);
+			if (f.erases) host.lands();
 			again(kind);
 			again(
 				new Runnable() {
 					int n;
 
 					public void run() {
-						again(kind);
-						hand.postDelayed(this, ++n > 12 ? 35 : 75);
+						boolean word = Eraser.words(prefs(), kind, n);
+						if (word) feel.at(Feel.Touch.STEP);
+						again(word ? Board.WORD : kind);
+						hand.postDelayed(this, Eraser.wait(prefs(), kind, ++n));
 					}
 				}
 			);
@@ -2777,6 +2967,12 @@ final class KeyboardView extends View {
 		invalidate();
 	}
 
+	/** Writes what was picked over this key: whole when the key itself writes a text. */
+	private void gives(Board.Key k, String v) {
+		if (k.label != null) host.paste(v);
+		else host.picked(v);
+	}
+
 	/** What a key writes, then what a long press on it offers. */
 	private Set<String> held(Board.Key k) {
 		Set<String> s = new LinkedHashSet<String>();
@@ -2791,6 +2987,7 @@ final class KeyboardView extends View {
 		if (now != null) s.add(now);
 		if (k.kind == Board.CHAR) for (int l : new int[] { 1, 2, 3, 0 })
 			if (layout.at(k.code, l) != null && !Guess.is(layout.at(k.code, l))) s.add(layout.at(k.code, l));
+		if (k.kind == Board.TEXT) s.addAll(FieldKeys.more(k.code, padded() ? pad : null));
 		if (now != null) for (String a : ACCENTS)
 			if (a.startsWith(Hotstrings.lower(now))) for (int i = 1; i < a.length(); i++) {
 				String q = a.substring(i, i + 1);
@@ -2837,6 +3034,7 @@ final class KeyboardView extends View {
 			0,
 			Math.min(f.pick.size() - 1, (int) ((x + f.x - f.pop.left) / (46 * dp)))
 		);
+		else if (f.erases) erase(f, x);
 		else if (f.key.kind == Board.CHAR && !f.done && alone(f, x, y)) return;
 		else if (f.key.kind == Board.CHAR && !f.done && prefs().getBoolean("swipe", false)) {
 			f.swipe = y - f.y < -rowH * .55f ? 1 : y - f.y > rowH * .55f ? 2 : 0;
@@ -2849,6 +3047,16 @@ final class KeyboardView extends View {
 				host.move(n);
 			}
 		}
+	}
+
+	/** A finger slides from Backspace: one word more or less at each step, and no more letters by themselves. */
+	private void erase(Finger f, float x) {
+		int words = Math.max(0, (int) ((f.sx - x) / (Eraser.STEP * dp)));
+		if (words == f.words) return;
+		if (repeat != null) hand.removeCallbacks(repeat);
+		f.words = words;
+		feel.at(Feel.Touch.STEP);
+		host.slides(words);
 	}
 
 	/** Follows a finger that may draw a word; whether it does. */
@@ -3004,7 +3212,7 @@ final class KeyboardView extends View {
 		if (f.pick != null) {
 			String v = f.pick.get(f.at);
 			f.pick = null;
-			host.picked(v);
+			gives(f.key, v);
 			return;
 		}
 		long t = SystemClock.uptimeMillis();

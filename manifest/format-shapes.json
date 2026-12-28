@@ -5826,6 +5826,31 @@
 				"signs[].text": ["string"]
 			}
 		},
+		"touch-keyboard-dictation": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"languages": ["list"],
+				"languages[]": ["table"],
+				"languages[].bare": ["list"],
+				"languages[].bare[]": ["string"],
+				"languages[].id": ["string"],
+				"languages[].last": ["list"],
+				"languages[].last[]": ["string"],
+				"languages[].phrase": ["list"],
+				"languages[].phrase[]": ["string"],
+				"languages[].signs": ["list"],
+				"languages[].signs[]": ["string"],
+				"languages[].stop": ["list"],
+				"languages[].stop[]": ["string"],
+				"languages[].undo": ["list"],
+				"languages[].undo[]": ["string"],
+				"languages[].word": ["list"],
+				"languages[].word[]": ["string"],
+				"languages[].words": ["list"],
+				"languages[].words[]": ["string"]
+			}
+		},
 		"touch-keyboard-hotstrings": {
 			"version": 1,
 			"shape": {
@@ -5967,6 +5992,10 @@
 				"pages.*[].rows[].type": ["string"],
 				"pages.*[].rows[].unit": ["string"],
 				"pages.*[].rows[].when": ["table"],
+				"pages.*[].rows[].when.and": ["table"],
+				"pages.*[].rows[].when.and.id": ["string"],
+				"pages.*[].rows[].when.and.in": ["list"],
+				"pages.*[].rows[].when.and.in[]": ["boolean"],
 				"pages.*[].rows[].when.default": ["string"],
 				"pages.*[].rows[].when.id": ["string"],
 				"pages.*[].rows[].when.in": ["list"],

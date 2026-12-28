@@ -385,5 +385,41 @@
 			"id": "none",
 			"name": "Aucune touche"
 		}
+	],
+	"vibrateKind": [
+		{
+			"id": "android",
+			"name": "Celle du téléphone"
+		},
+		{
+			"id": "own",
+			"name": "Réglée ici"
+		}
+	],
+	"soundSet": [
+		{
+			"id": "android",
+			"name": "Ceux du téléphone"
+		},
+		{
+			"id": "soft",
+			"name": "Feutrés"
+		},
+		{
+			"id": "click",
+			"name": "Clics"
+		},
+		{
+			"id": "wood",
+			"name": "Bois"
+		},
+		{
+			"id": "typewriter",
+			"name": "Machine à écrire"
+		},
+		{
+			"id": "drop",
+			"name": "Gouttes"
+		}
 	]
 }

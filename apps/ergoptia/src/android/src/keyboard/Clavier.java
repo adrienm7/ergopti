@@ -703,6 +703,13 @@ public class Clavier
 		typed.enter(app, password && !locked && learns);
 		if (view != null) view.dead = null;
 		hearing = false;
+		speech.field(a);
+		// What was said for a field goes to no other one, and never to a password.
+		if (dictee.on() && (!restarting || secret)) {
+			dictee.stop();
+			notice = "";
+			if (view != null) view.listening = false;
+		}
 		if (!restarting || secret) history.clear();
 	}
 
@@ -713,11 +720,12 @@ public class Clavier
 		view.stop();
 		view.shift = view.alt = 0;
 		view.byHand = false;
-		view.discreet = password;
+		view.discreet(password);
 		if (!restarting) view.fresh();
 		view.mods.clear();
 		view.aims.field(learns && !secret && Pad.of(a.inputType) == null);
 		view.pad(Pad.of(a.inputType));
+		view.field(FieldKeys.of(a));
 		numbers = Pad.of(a.inputType) != null;
 		drawable();
 		others = null;
@@ -1500,6 +1508,18 @@ public class Clavier
 		done();
 	}
 
+	private final Eraser eraser = new Eraser(this);
+
+	@Override
+	public void lands() {
+		eraser.lands(before());
+	}
+
+	@Override
+	public void slides(int words) {
+		eraser.slides(words);
+	}
+
 	@Override
 	public void word() {
 		last = null;
@@ -1513,14 +1533,7 @@ public class Clavier
 			done();
 			return;
 		}
-		while (i > 0 && Character.isWhitespace(b.charAt(i - 1))) i--;
-		int end = i;
-		while (Words.letterBefore(b, i) < i) i = Words.letterBefore(b, i);
-		if (i == end) while (
-				i > 0 && !Character.isLetterOrDigit(b.codePointBefore(i)) && !Character.isWhitespace(b.charAt(i - 1))
-			)
-			i -= Character.charCount(b.codePointBefore(i));
-		put(b.length() - i, "");
+		put(i - Eraser.start(b, i), "");
 		done();
 	}
 
@@ -1543,6 +1556,7 @@ public class Clavier
 		else if (i == 10) stands();
 		else if (i == KeyboardView.KEYBOARDS_TOOL) nextKeyboard();
 		else if (i == KeyboardView.HIDE_TOOL) hide();
+		else if (i == KeyboardView.PASSWORDS_TOOL) passwords(c);
 		else if (i == 8) emojis();
 		else if (i == 9) gifs();
 		else if (i == 4) clips();
@@ -1578,6 +1592,13 @@ public class Clavier
 		if (t == null || t.selectionEnd < 0 || t.selectionStart == t.selectionEnd) return;
 		int end = t.startOffset + Math.max(t.selectionStart, t.selectionEnd);
 		c.setSelection(end, end);
+	}
+
+	/** Asks Android to fill the field: it shows the manager the user chose, and the keyboard reads nothing of it. */
+	private void passwords(InputConnection c) {
+		android.view.autofill.AutofillManager m = getSystemService(android.view.autofill.AutofillManager.class);
+		if (m == null || !m.isEnabled()) said("Aucun gestionnaire de mots de passe choisi dans Android");
+		else c.performContextMenuAction(android.R.id.autofill);
 	}
 
 	/** Whether « Coller » leaves out bold, colors and sizes. */
@@ -2972,17 +2993,27 @@ public class Clavier
 		InputConnection c = getCurrentInputConnection();
 		if (c == null) return;
 		last = null;
-		if (!hearing) remember(History.OTHER);
+		if (!hearing) {
+			remember(History.OTHER);
+			speech.begins(before(), view.shift);
+		}
 		hearing = !end;
 		if (!end) {
-			c.setComposingText(lead(t), 1);
+			c.setComposingText(speech.text(t), 1);
 			return;
 		}
+		view.listening = dictee.on();
+		Dictated.Order order = speech.order(t);
 		if (t.isEmpty()) c.finishComposingText();
-		else c.commitText(lead(t), 1);
-		view.listening = false;
+		else c.commitText(order == null ? speech.ends(t, following()) : "", 1);
+		if (order == Dictated.Order.WORD) word();
+		else if (order == Dictated.Order.UNDO) tool(0);
+		else if (order == Dictated.Order.STOP) dictee.stop();
+		else if (order == Dictated.Order.PHRASE) put(speech.takesBack(before()), "");
 		done();
 	}
+
+	private final Speech speech = new Speech(this);
 
 	/** Whether a tap on the message opens the page that settles it. */
 	private boolean toFix;
@@ -3011,29 +3042,11 @@ public class Clavier
 		);
 	}
 
-	private boolean led;
-
-	/** A space before what was heard when it follows a word. */
-	private String lead(String t) {
-		InputConnection c = getCurrentInputConnection();
-		if (!led) {
-			CharSequence b = c.getTextBeforeCursor(1, 0);
-			space = b != null && Apart.wanted(b.toString(), "") ? " " : "";
-		}
-		led = view.listening && dictee.on();
-		return t.isEmpty() ? "" : space + t;
-	}
-
-	private String space = "";
-
 	@Override
 	public void said(String message) {
 		notice = message;
 		toFix = false;
-		if (message.isEmpty() || !dictee.on()) {
-			view.listening = false;
-			led = false;
-		}
+		if (message.isEmpty() || !dictee.on()) view.listening = false;
 		tips();
 		view.invalidate();
 		if (!message.isEmpty() && !dictee.on()) view.postDelayed(
