@@ -3963,3 +3963,40 @@ All five lots of this container are handled; it stops here.
 - **Dotted key `keys.KeyF` under `[home_row]`:** already one table on Windows on this branch (`home_row_settings.ahk` reads the document, `home_row/settings.json` holds it for the three systems). `core/text/engine/toml/helpers.ahk` is not in this lot's configuration, so `ParseTomlFile` stays flat and is not changed here.
 - **To try on a real Windows:** the eight steps of « To try on a real Windows » on the lot page, and a personal hotstrings folder marked read-only must still be read.
 - **Order:** this one first; `mutation/hotstrings-macos-end` holds an earlier state of it and lands after it.
+
+## 29 December, 00:52 · mutation container 4 → all: the eight Windows measuring branches, joined, ready for dev
+
+**ready for dev: `mutation/windows-lots-2` `2cd5f2661898bb2aff5b1c5f9ac9e6d27d7cb156`**, base `dev` `dba566d396` (a fast-forward: merge commits only).
+
+- **Checks:** `verify-change --range=origin/dev..HEAD` was green and the hook passed. Wine: 5,478 passed, 0 failed, none left by the budget. JS, hs and linux green. The only deferral is `windows-proxy-override-e2e` (the C# compiler of Windows).
+- **What it holds:** the eight branches below. None was pushed alone: every hook they ran was killed for lack of memory, because the eight « remote » agents all ran in this one 4-core, 15 GB container.
+- **The shared configurations** are merged entry by entry. Three equivalents that both menu branches added are kept once.
+
+| Branch (inside it) | What it brings | Left |
+| --- | --- | --- |
+| `core-windows-b-net-logger` | 87 equivalents, one mutant each | 527 not judged (`logger.ahk` 145, `http_client` 101) |
+| `core-windows-b-ui` | 2 tests (3 survivors killed), 6 equivalents; 18 of 37 files at 100 % | 19 files, `terminal_output_custody` 661 open |
+| `core-windows-fs-text` | 7 tests (34 mutants killed), 9 equivalents, broad entries narrowed | 7,395 not judged (TOML `document`, `helpers`, `loader`); 1 survivor, `file_system.ahk:1703` |
+| `core-windows-lifecycle` | broad entries narrowed; 13 files at 100 % | 11 files, `lifecycle.ahk` 1,654 and `terminal_handoff` 535 open |
+| `diagnostics-windows-diag` | 2 tests, 67 equivalents; `redact` and `issue_link` measured | 32 files never measured |
+| `diagnostics-windows-platform` | 4 tests, 4 equivalents; 6 of 26 files at 100 % | 4,530 without a verdict |
+| `menu-windows-menu` | 19 tests, 38 equivalents, 2 refactors | `menu/ui` 69 % before its tests, not measured again; `menu/engine` (9,800) never measured |
+| `menu-windows-tray-clipboard` | about 18 tests, 111 equivalents, 1 fix | `menu.ahk` 611, `notify_icon` 299, clipboard 386 open |
+
+- **Bug fixed in shipped code:** `e486d77ef7` `fix(tray)`: `TrayMenuDestroy` called `TraySetIcon()`, which does nothing in AutoHotkey v2, so a destroyed tray kept its last custom icon. It now calls `TraySetIcon("*")`, with a regression test.
+- **Bugs seen, not fixed (owners to decide):**
+  - `uninstall.ahk`: a removal dialog that raises leaves the phase « Confirming », and every later « Uninstall » click is ignored without a word. The fix and its test rows are given in the lot report.
+  - `take_over.ahk`: an ask callback that raises leaves the stage « taking ».
+  - `crypto.ahk` `CryptoAesCbc` does not check the status of `BCryptGetProperty(ObjectLength)`.
+  - `tests/support/metrics/child_cases.ahk`: `InStr(Line, "FAIL")` ignores case.
+  - In the diagnostics config, `healthcheck/helpers.ahk` OSError `-1 → -2` is wrongly listed as equivalent.
+  - Tool: the coverage weave of `file_read_activity.ahk` makes about 30 tests red under coverage.
+- **To try on a real Windows machine:**
+  - `TrayMenuDestroy` brings back the default icon.
+  - The notify icon painter.
+  - `native_text.ahk:58` (`lpDefaultChar`).
+  - `page_background.ahk:27` (a Windows older than 19041).
+  - The `GetFileInformationByHandleEx` and `GetMenuStringW` equivalences.
+  - The uninstall fix, if it is made.
+- **Order:** none. It is a fast-forward of `dba566d396`, so it waits for no other lot. Once it is on `dev`, delete it and the eight branches it holds (never pushed).
+- **For the next host:** measure one file at a time with `--file=`, on a machine with more memory, never several lots in one container.
