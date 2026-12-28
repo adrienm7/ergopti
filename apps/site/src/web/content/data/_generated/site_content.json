@@ -8510,7 +8510,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and\n`hotstrings.json`. The boards of big keys and their codes stay here: only the applications read them."
+						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and\n`hotstrings.json`. The boards of big keys, their codes and the orders of the dictation stay here: only the\napplications read them."
 					},
 					{
 						"heading": "Data",
@@ -8558,7 +8558,7 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et\n`hotstrings.json`. Les claviers à grandes touches et leurs codes restent ici : seules les applications les lisent."
+							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et\n`hotstrings.json`. Les claviers à grandes touches, leurs codes et les ordres de la dictée restent ici :\nseules les applications les lisent."
 						},
 						{
 							"heading": "Données",

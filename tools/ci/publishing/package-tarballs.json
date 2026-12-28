@@ -925,7 +925,6 @@
 				"catalog": {
 					"common": {
 						"arrangements.json": true,
-						"dictation.json": true,
 						"emoji": {
 							"license.txt": true,
 							"list.txt": true,

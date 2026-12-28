@@ -27,7 +27,7 @@
 		"src/node",
 		"catalog/common",
 		"!catalog/common/boards",
-		"!catalog/common/{braille,chords,loops,morse,pen,practice}.json",
+		"!catalog/common/{braille,chords,dictation,loops,morse,pen,practice}.json",
 		"types",
 		"README.md",
 		"CHANGELOG.md",
