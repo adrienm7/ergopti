@@ -997,6 +997,71 @@
 			"replacement": "1",
 			"occurrence": 1,
 			"reason": "GetMenuStringW writes the caption and its terminating zero, which StrGet stops at: the initial fill is never read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Tokens are only compared with each other and with 0: minted by ++ they start at 2 instead of 1, still nonzero and distinct."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static mutation_id := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Mutation ids are only compared with ids taken from the same counter (BeforeMutation + 1, the captured id): where they start names nothing."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static settle_hook := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hook is only called when IsObject finds one, which 1 is not, as 0 is not."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if (CBClipboardOwner.paste_transaction == Token)",
+			"original": "(CBClipboardOwner.paste_transaction == Token)",
+			"replacement": "(true)",
+			"reason": "Only one transaction is ever active, and an unknown token returns before: the paste slot, when set, is the ending token's own, and clearing an empty slot leaves it empty."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "ReleaseOwner := true, Force := false, RestoreFn := 0, SequenceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted restore port is CB_RestoreAll either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "ReleaseOwner := true, Force := false, RestoreFn := 0, SequenceFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "IsObject(1) is false like IsObject(0): an omitted sequence port is CB_GetSequenceNumber either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_RetryRestoreDebt(ExpectedDebt := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Map names an expected debt; 1 is no Map, as 0 is not, so an omitted one retries the published debt either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "NativePlain := Debt.Get(\"kind\", \"\") == \"plain_native\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A debt without a kind is compared with plain_native: neither default is that kind."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "static Formats := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The formats are registered when IsObject finds none, which 1 is not, as 0 is not."
 		}
 	]
 }
