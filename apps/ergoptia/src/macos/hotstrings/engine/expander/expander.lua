@@ -1697,6 +1697,10 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	if not replacement_ok then return false end
 	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
 		buffer_before, boundary_before)
+	-- A correction of the word engine shared with the phones taken back keeps the word typed.
+	if correction.words and _state.undoable then
+		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(word) end
+	end
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
 	return true
 end

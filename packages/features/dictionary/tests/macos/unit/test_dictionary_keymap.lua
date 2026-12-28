@@ -28,6 +28,10 @@ local HOTSTRING_OUTPUT = "HOTSTRING_WON"
 -- ============================================
 -- ============================================
 
+-- The word engine shared with the phones: silent, until a case makes it answer.
+local _words = require("tests.lua.dictionary.words_double").silent()
+local _kept = {}
+
 -- The engine load is the slow part: one layer, loaded once, serves every case.
 package.loaded[LAYER] = nil
 local Layer = require(LAYER)
@@ -48,6 +52,7 @@ Layer.init({
 	cancel = function() return true end,
 	now_ns = function() return 0 end,
 	elapsed_ms = function() return 0 end,
+	start_words = function() return _words end,
 	front = {
 		read = function() return true, "com.example.Notes", "Notes" end,
 		watch = function(callback)
@@ -182,5 +187,29 @@ helpers.describe("dictionary layer through the keymap (macOS)", function()
 			helpers.assert_eq(out.deletes, 0)
 			helpers.assert_eq(out.variant, "dictionary_completion")
 		end)
+	end)
+end)
+
+helpers.describe("word engine shared with the phones through the keymap (macOS)", function()
+	helpers.it("keeps the word typed once one Backspace takes its correction back", function()
+		local silent = { is_ready = _words.is_ready, correct = _words.correct, learn = _words.learn, keep = _words.keep }
+		_words.is_ready = function() return true end
+		_words.correct = function(before)
+			-- The keymap's buffer may begin at the last word start.
+			if before:sub(-4) == "sius" then return { text = "suis", erase = 4, kind = "edit", word = "sius" } end
+			return nil
+		end
+		_words.learn = function() end
+		_words.keep = function(word) _kept[#_kept + 1] = word end
+		local ok, err = pcall(with_world, false, function(w)
+			w.type("je sius")
+			helpers.assert_eq(w.press(" "), true, "the correction goes out")
+			helpers.assert_eq(w.effects.emitted[#w.effects.emitted].text, "suis ")
+			helpers.assert_eq(_kept, {}, "nothing is kept before the undo")
+			helpers.assert_eq(w.press("\b", KEYCODE_BACKSPACE), true, "the Backspace is the undo")
+			helpers.assert_eq(_kept, { "sius" })
+		end)
+		for name, fn in pairs(silent) do _words[name] = fn end
+		if not ok then error(err, 0) end
 	end)
 end)
