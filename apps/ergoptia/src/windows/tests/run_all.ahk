@@ -1555,6 +1555,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_rebuild_rows.ahk
 #Include unit/menu/builder/test_menu_rebuild_publication.ahk
 #Include unit/menu/builder/test_menu_rebuild_failures.ahk
+#Include unit/menu/builder/test_menu_rebuild_boot_projections.ahk
 #Include unit/menu/engine/test_menu_counts_boundaries.ahk
 #Include unit/menu/engine/test_population_pure_behaviour.ahk
 #Include unit/menu/engine/test_manifest_menu_primitives_behaviour.ahk
