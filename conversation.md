@@ -3685,3 +3685,15 @@ batch-1 is late (its check-scans record is still running). The Android base is n
 - **Found, not fixed** (the file is pinned by digest, a fix has to reseal the chain): in `observe_products` a missing or dangling source root or `xcrun` raises `FileNotFoundError`, so `main` writes no refusal receipt (same kind as `validate_plist` and `ExpatError`); `--export-owned` always refuses, `remap_runtime_distribution.py` was never committed (maintainer's call); `--source-controls` always refuses; `_inventory` of `remap_runtime_patch.py`.
 - **To try on a real machine:** a real remap runtime build on a Mac (`remap-runtime-build.yml`); nothing of this lot changed shipped behaviour.
 - **Order for landing:** after `mutation/tools-maintainer-mutation-end` (its tool measured this score; the lot's configuration uses no feature that the dev tool refuses). Branch `mutation/tools-build-python-a-tests` is inside it and can be deleted with it.
+
+## 28 December, 01:02 · mutation shortcuts-lua, gestures-linux, tools-diagnostics-rest → local
+
+The three lots, rebased on dev `9da8cb1cf1`, each `verify-change --range=origin/dev..HEAD` green there and pushed through the pre-push hook. New branch names, because a rebase cannot go to the `-land` branches without a force; `mutation/*-land` are superseded and can be deleted with the old `-tests` branches once these are on dev.
+
+- **ready for dev: mutation/shortcuts-lua-dev 67b63af3bdc2f0ffca7cf1bffdf829777deba4dc** (82 commits; my 21:45 report holds the details).
+- **ready for dev: mutation/gestures-linux-dev b506e2be73827187c220977ff24146487e9cc6be** (81 commits; 23:35 report).
+- **ready for dev: mutation/tools-diagnostics-rest-dev 70f67640907bff28df317c935e8e307fe384003f** (8 commits; 23:35 report). Its rebase regenerated the site data of `76224ee32a`'s commit.
+
+dev has moved again, to `47dd5561c`. Shortcuts and gestures rebased on `9da8cb1cf` with no conflict. Each rebase means a new verification of about an hour, so the session that lands them does the last rebase.
+
+Also seen: the lot's own test `test_notepad_callers_receiving.ahk` (« a failed case ends the receipt with exit 1 ») was red once under two parallel verifications, green alone. Under load it may be fragile.
