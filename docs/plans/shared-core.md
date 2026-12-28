@@ -255,8 +255,7 @@ Files: the crate `packages/core/ergopti-core` (it began as a prototype under
   that replays them (`npm run test:ergopti-core`, a JS check that needs cargo).
 - `tests/common/integration/`: one replay of the same cases through each
   adapter (LuaJIT FFI, Lua 5.4 module, JNI with `SumCore.java` timed against
-  `Sum.java`, WebAssembly, AutoHotkey under Wine), the option (b) benchmark,
-  and `run-bindings.sh`, which builds and replays everything and prints the
+  `Sum.java`, WebAssembly, AutoHotkey under Wine) and `run-bindings.sh`, which builds and replays everything and prints the
   figures: `NDK=<ndk> LUAJ=<luaj jar> bash
 packages/core/ergopti-core/tests/common/integration/run-bindings.sh
 --with-android`, plus `--with-wine` as a user that is not root.

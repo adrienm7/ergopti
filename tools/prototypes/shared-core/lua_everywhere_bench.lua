@@ -1,10 +1,11 @@
--- packages/core/ergopti-core/tests/common/integration/bindings/lua_everywhere_bench.lua
+-- tools/prototypes/shared-core/lua_everywhere_bench.lua
 
 --- ==============================================================================
 --- MODULE: Option (b) measure: one Lua engine run by every interpreter
 --- DESCRIPTION:
---- Times the hotstrings calculator (calc.lua, the Lua engine closest to the
---- sums) per call under whichever interpreter runs this file: LuaJIT (Linux),
+--- A measure of the shared-core study, kept beside it rather than in the Rust
+--- core it argued against. Times the hotstrings calculator (calc.lua, the Lua
+--- engine closest to the sums) per call under whichever interpreter runs this file: LuaJIT (Linux),
 --- Lua 5.4 (Hammerspoon), LuaJ (what Android would embed).
 ---
 --- USAGE: <lua> lua_everywhere_bench.lua <calc.lua of the hotstrings package>
