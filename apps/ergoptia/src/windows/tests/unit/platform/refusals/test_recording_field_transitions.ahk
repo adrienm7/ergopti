@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/refusals/test_recording_field_transitions.ahk
+﻿; tests/unit/platform/refusals/test_recording_field_transitions.ahk
 
 ; ==============================================================================
 ; MODULE: Recording Field Transitions
@@ -11,7 +11,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\log_capture.ahk
+#Include %A_LineFile%\..\..\..\..\support\log_capture.ahk
 
 ; Runs Body with no claim held and puts the claims of the suite back after it.
 _RFX_Isolated(Body) {

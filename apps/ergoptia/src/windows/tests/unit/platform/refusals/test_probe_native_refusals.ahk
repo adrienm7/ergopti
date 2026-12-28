@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/refusals/test_probe_native_refusals.ahk
+﻿; tests/unit/platform/refusals/test_probe_native_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Input Probe Native Refusals
@@ -10,7 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-#Include %A_LineFile%\..\..\..\..\..\support\platform_child.ahk
+#Include %A_LineFile%\..\..\..\..\support\platform_child.ahk
 
 _IPR_RefusalsNameTheCall() {
 	PlatformChildExpect("probe_native_refusals.ahk", "refusals", "OSError 87 SetWindowsHookExW",
