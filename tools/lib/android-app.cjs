@@ -68,6 +68,7 @@ const INPUTS = Object.freeze(
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
+		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
@@ -80,6 +81,13 @@ const INPUTS = Object.freeze(
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
 		'{packages}/features/touch-keyboard/catalog/common/',
+		'{tap_hold.package}/_generated/',
+		'{tap_hold.package}/src/android/engine/',
+		'{tap_hold.package}/src/web/',
+		'{tap_hold.package}/tests/common/unit/tap_dance/',
+		'{tap_hold.package}/tests/common/unit/tap_hold/',
+		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
+		'{tap_hold.package}/tests/web/unit/fixture.js',
 		'{packages}/features/touch-keyboard/tests/android/unit/'
 	].map(expand)
 );

@@ -32,7 +32,13 @@ final class Backup {
 
 	/** Whether a setting stays on this phone: no file holds it, and none changes it. The keys of the sites are secrets. */
 	private static boolean local(String name) {
-		return LOCAL.contains(name) || name.startsWith(Web.KEY) || name.startsWith(Turns.KEY) || Practice.local(name);
+		return (
+			LOCAL.contains(name) ||
+			name.startsWith(Web.KEY) ||
+			name.startsWith(Turns.KEY) ||
+			Practice.local(name) ||
+			Keyboards.named(name)
+		);
 	}
 
 	private Backup() {}

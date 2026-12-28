@@ -19,6 +19,8 @@ final class Layout {
 	boolean altgr;
 	/** The board of big keys this layout is made for; null for the keys of a usual keyboard. */
 	Big big;
+	/** Whether it was made for a keyboard without a key after the left Shift. */
+	boolean ansi;
 
 	/** Whether a small keyboard must find room for this key. */
 	boolean wanted(String code) {
@@ -33,6 +35,7 @@ final class Layout {
 		l.id = id;
 		l.name = o.getString("name");
 		l.lang = o.optString("language");
+		l.ansi = o.optBoolean("ansi");
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
 			JSONArray a = r.getJSONArray(k);
@@ -71,9 +74,13 @@ final class Layout {
 		l.id = id;
 		int a = text.indexOf(PART),
 			b = text.indexOf(PART, a + 1),
-			c = text.indexOf(PART, b + 1);
+			c = text.indexOf(PART, b + 1),
+			last = text.indexOf(PART, c + 1),
+			stop = last < 0 ? text.length() : last;
 		l.name = text.substring(0, a);
 		l.lang = text.substring(a + 1, b);
+		// Few have a last part: made for a keyboard without a key after the left Shift.
+		l.ansi = last >= 0;
 		for (int at = b + 1; at < c; ) {
 			int end = end(text, at, c),
 				value = text.indexOf(VALUE, at);
@@ -90,8 +97,8 @@ final class Layout {
 			l.rows.put(code, v);
 			at = end + 1;
 		}
-		for (int at = c + 1; at < text.length(); ) {
-			int end = end(text, at, text.length()),
+		for (int at = c + 1; at < stop; ) {
+			int end = end(text, at, stop),
 				value = text.indexOf(VALUE, at);
 			if (value < 0 || value > end) value = end;
 			Map<String, String> table = new HashMap<String, String>();

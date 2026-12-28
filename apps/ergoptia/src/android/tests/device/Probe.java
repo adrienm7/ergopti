@@ -2,6 +2,7 @@ package probe;
 
 import android.app.Instrumentation;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Insets;
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -16,6 +17,7 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeProvider;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -43,15 +45,33 @@ public final class Probe extends Instrumentation {
 		);
 	}
 
+	private SharedPreferences settings() {
+		return getTargetContext().getSharedPreferences("clavier", Context.MODE_PRIVATE);
+	}
+
 	private String answer(String what) throws Exception {
 		if (what.equals("write-french")) {
 			// What the page of the languages does: a phone in English has the words of English alone.
-			getTargetContext()
-				.getSharedPreferences("clavier", Context.MODE_PRIVATE)
-				.edit()
-				.putBoolean("words_fr", true)
-				.commit();
+			settings().edit().putBoolean("words_fr", true).commit();
 			return "done";
+		}
+		if (what.startsWith("turn-")) {
+			// « turn-on:roles » : what a switch of the settings does.
+			String[] f = what.split(":");
+			settings().edit().putBoolean(f[1], f[0].equals("turn-on")).commit();
+			return "done";
+		}
+		if (what.startsWith("choose:")) {
+			// « choose:physicalShortcuts:layout » : what a choice of the settings does; nothing after the colon is a value too.
+			String[] f = what.split(":", -1);
+			settings().edit().putString(f[1], f[2]).commit();
+			return "done";
+		}
+		if (what.equals("keyboards")) {
+			StringBuilder names = new StringBuilder();
+			for (Map.Entry<String, ?> e : settings().getAll().entrySet())
+				if (e.getKey().startsWith("hw_") && e.getKey().endsWith(".name")) names.append(e.getValue()).append('\n');
+			return names.toString();
 		}
 		View window = keyboard();
 		if (window == null) return "null";

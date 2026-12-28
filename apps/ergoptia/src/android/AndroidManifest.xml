@@ -35,6 +35,11 @@
     </service>
     <!-- Android calls it when a sensitive copy has had its time. -->
     <receiver android:name="keyboard.Forget" android:exported="false"/>
+    <!-- Layouts for Android's own settings of a physical keyboard: only its list is read, by Android. -->
+    <receiver android:name="keyboard.SystemLayouts" android:label="{app_label}" android:exported="true">
+      <intent-filter><action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS"/></intent-filter>
+      <meta-data android:name="android.hardware.input.metadata.KEYBOARD_LAYOUTS" android:resource="@xml/keyboard_layouts"/>
+    </receiver>
     <provider android:name="keyboard.Partage" android:authorities="{application_id}.partage" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>

@@ -35,14 +35,15 @@ const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
+const systemLayouts = require('./make-system-layouts.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine, and its part generated from the Lua the computers run. */
-const ENGINE = ['src', '_generated'].map((folder) =>
-	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
+/** The engines of the packages: the words and the tap-hold keys, each with its generated part. */
+const ENGINES = ['dictionary.package', 'tap_hold.package'].flatMap((id) =>
+	['src', '_generated'].map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
 );
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
@@ -103,6 +104,13 @@ function resources() {
 	fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), text);
 	fs.cpSync(path.join(ANDROID, 'res'), path.join(OUT, 'res'), { recursive: true });
 	icon();
+	for (const [file, text] of systemLayouts.files()) resource(file, text);
+}
+
+/** Writes one file of the resources. */
+function resource(file, text) {
+	fs.mkdirSync(path.dirname(path.join(OUT, 'res', file)), { recursive: true });
+	fs.writeFileSync(path.join(OUT, 'res', file), text);
 }
 
 /**
@@ -123,17 +131,13 @@ function icon() {
 	const around = /<g transform="(rotate[^"]+)"/.exec(svg)?.[1];
 	if (segments.length !== 5 || stars.length !== 2 || !around)
 		throw new Error(`${LOGO}: five segments and two stars were expected`);
-	const write = (file, text) => {
-		fs.mkdirSync(path.dirname(path.join(OUT, 'res', file)), { recursive: true });
-		fs.writeFileSync(path.join(OUT, 'res', file), text);
-	};
 	const star = (list) =>
 		vector(ICON.star, groups(around, list.map((p) => groups(p.moves, shape(p))).join('')));
-	write('drawable/icon_back.xml', vector(ICON.segments, segments.map(shape).join('')));
-	write('drawable/icon_star.xml', star(stars));
-	write('drawable/icon_plain.xml', star(stars.slice(-1)));
+	resource('drawable/icon_back.xml', vector(ICON.segments, segments.map(shape).join('')));
+	resource('drawable/icon_star.xml', star(stars));
+	resource('drawable/icon_plain.xml', star(stars.slice(-1)));
 	const layer = (name, drawable) => `<${name} android:drawable="@drawable/${drawable}"/>`;
-	write(
+	resource(
 		'mipmap-anydpi-v26/icon.xml',
 		`<adaptive-icon ${ANDROID_XML}>${layer('background', 'icon_back')}${layer('foreground', 'icon_star')}${layer('monochrome', 'icon_plain')}</adaptive-icon>\n`
 	);
@@ -207,7 +211,7 @@ function main() {
 	const sources = [
 		path.join(ANDROID, SOURCES),
 		path.join(OUT, 'gen', 'keyboard'),
-		...ENGINE
+		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],

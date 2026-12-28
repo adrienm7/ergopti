@@ -1435,6 +1435,7 @@
 		"test:repository-naming-readers": "node ./tools/test/test-repository-naming-readers.cjs",
 		"test:module-registry-rules": "node ./tools/test/test-module-registry-rules.cjs",
 		"test:owned-runtimes-registry": "node ./tools/test/test-owned-runtimes-registry.cjs",
+		"test:phone-parity": "node ./tools/test/test-phone-parity.cjs",
 		"test:platform-parity-rules": "node ./tools/test/test-platform-parity-rules.cjs",
 		"test:catalogue-label-and-layout-readers": "node ./tools/test/test-catalogue-label-and-layout-readers.cjs",
 		"test:menu-declaration-rules": "node ./tools/test/test-menu-declaration-rules.cjs",

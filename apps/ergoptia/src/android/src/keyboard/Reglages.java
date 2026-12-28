@@ -62,7 +62,8 @@ public final class Reglages
 		PRIVACY = 16,
 		PAD = 17,
 		GIFS = 18,
-		APPS = 19;
+		APPS = 19,
+		PHYSICAL = 20;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -84,6 +85,7 @@ public final class Reglages
 		"Pavé numérique",
 		"GIF et mèmes",
 		"Selon l’application",
+		"Clavier physique",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -106,6 +108,7 @@ public final class Reglages
 		Icons.DIALS,
 		Icons.GIF,
 		Icons.CARDS,
+		Icons.KEYS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -410,6 +413,9 @@ public final class Reglages
 			case TYPING:
 				typing();
 				break;
+			case PHYSICAL:
+				settings.draw(mode, "physical");
+				break;
 			case GESTURES:
 				gestures();
 				break;
@@ -555,6 +561,14 @@ public final class Reglages
 		int own = mine().size();
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
+		entry(
+			PHYSICAL,
+			!prefs.getBoolean(Clavier.PHYSICAL, true)
+				? "Laissé à Android"
+				: prefs.getBoolean(Roles.ON, false)
+					? "Dispositions, touches à deux rôles"
+					: "Bluetooth, USB, étui"
+		);
 		entry(PAD, prefs.getBoolean(Pad.ON, true) ? "Codes, montants, téléphone, dates" : "Désactivé");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
@@ -1842,6 +1856,10 @@ public final class Reglages
 			},
 			again
 		);
+		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
+		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
+		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
+		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 

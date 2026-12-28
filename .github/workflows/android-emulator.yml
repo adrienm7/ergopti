@@ -2,7 +2,7 @@
 
 # Types with the Android keyboard on emulated phones, from the oldest Android the
 # app accepts to the newest: with gestures and with three buttons, upright and on
-# the side, then with the APKs made from the App Bundle, then in the fields of
+# the side, with a hardware keyboard, then with the APKs made from the App Bundle, then in the fields of
 # real applications. The app carries its words, which a release downloads, so that
 # a correction is proven too. Only a person starts it, before a version for instance. It
 # holds no secret: the app is signed with a key made for the run alone.
@@ -72,7 +72,7 @@ jobs:
     name: Type on Android ${{ matrix.api }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 53
     strategy:
       # Each system answers for itself
       fail-fast: false
@@ -115,6 +115,8 @@ jobs:
           "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
+          # Before Android 12 no command plugs a keyboard: the phone has one of its own
+          if [ ${{ matrix.api }} -lt 31 ]; then echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"; fi
 
       - name: Start it
         id: phone
@@ -148,6 +150,13 @@ jobs:
         if: always() && steps.phone.outcome == 'success' && matrix.api != 26
         run: node apps/*/src/android/tools/compare-keyboards.cjs
 
+      - name: Type with a hardware keyboard
+        timeout-minutes: 8
+        if: always() && steps.phone.outcome == 'success'
+        env:
+          ANDROID_CARRY_WORDS: '1'
+        run: node apps/*/src/android/tools/type-with-keyboard.cjs
+
       - name: Install from the App Bundle and type
         timeout-minutes: 5
         if: always() && steps.phone.outcome == 'success'
@@ -170,6 +179,7 @@ jobs:
           path: |
             apps/*/src/android/out/systems/
             apps/*/src/android/out/compared/
+            apps/*/src/android/out/keyboard/
             apps/*/src/android/out/e2e/
             apps/*/src/android/out/from-bundle/
             ${{ runner.temp }}/emulator/
