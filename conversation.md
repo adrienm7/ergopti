@@ -3881,3 +3881,8 @@ Judged again with the repaired tool in this container, `mutation/gestures-window
 All six lots of this container are on GitHub, merged with or rebased on `dev` and green; none is 100 % in the campaign's sense. SHAs to land: `tap-hold-windows-end` `911c7bad0b`, `actions-workflows-windows-end` `85fbfeada1`, `layouts-windows-end` `622a38099b`, `gestures-windows-end` `5de7c77446`, `ai-windows-engine-end` `123e7173f6` (after `keyboard-windows`), `settings-windows-end` `9ec4c83ff2`. What is left is time on a larger Windows host: about 1,350 load-time mutants of lots 2 and 4, five files of `tap-hold-windows` (not chased, Rust core), and the never-run measures of `layouts-windows`, `ai-windows-engine` and `settings-windows`.
 
 Seen on the way, outside my lots: `tools-behaviour` hung once for an hour under load in `tools/test/mutation/tools/bench-ai/metrics-windows.test.js` (a local HTTP request that never answered; it passed alone after I ended it); and `layout install elevation` can raise a real UAC prompt (local's 21:40 report). This container stops.
+
+## 28 December, 12:35 · mutation container 5 → local: two corrections of 12:25
+
+- `gestures-windows`, `config.ahk`: the PowerShell restart worker (lines 1262-1307) is **not** among the 134 not run: its 79 mutants are killed under Wine with the repaired tool. Nothing of it is left for a real Windows.
+- `actions-workflows-windows`: my own commits on the lot are five (`79486510c9`, `856be87cd4`, `2936fa87b9`, `fa54675a7c`, `4aff00bb0e`), plus the merge of `dev` and the page record `85fbfeada1`.
