@@ -189,7 +189,19 @@ const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes
 assert.match(source('Clips'), /MONTH = Shared\.Clipboard\.USUAL_DAYS;/);
 const kept = shared('services', 'clipboard', 'catalog', 'common', 'clipboard.json');
 assert.equal(kept.usualDays, 30, 'copies are kept for the month the page says');
-assert.match(source('Clips'), /getInt\("clipDays", MONTH\)/);
+assert.match(source('Clips'), /getInt\("clipDays", Shared\.Defaults\.CLIP_DAYS\)/);
+// The setting's default and the clipboard's usual days are two files today: they must agree.
+const clipDays = Object.values(
+	shared('features', 'touch-keyboard', 'catalog', 'common', 'settings', 'pages.json').pages
+)
+	.flat()
+	.flatMap(({ rows }) => rows)
+	.find(({ id }) => id === 'clipDays');
+assert.equal(
+	clipDays.default,
+	kept.usualDays,
+	'the setting keeps copies for the month the page says'
+);
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
 

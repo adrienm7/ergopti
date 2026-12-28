@@ -53,7 +53,12 @@
 				"keystats/purge_rewrite_vectors.json": ["windows", "macos"],
 				"keystats/wpm_vectors.json": ["windows"],
 				"llm/ollama_pull_error_vectors.json": ["macos"],
-				"metrics/live_wpm_produced_text_vectors.json": ["macos"]
+				"metrics/live_wpm_produced_text_vectors.json": ["macos"],
+				"packages/core/ergopti-core/tests/common/unit/sum_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
 			}
 		},
 		"to_decide": {
