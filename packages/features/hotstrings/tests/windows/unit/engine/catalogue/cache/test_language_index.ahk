@@ -141,6 +141,8 @@ _LGI_Routes() {
 		AssertExact(Root . "rolls.toml", _HotstringsCacheTomlPath("rolls"), "the cache keeps the shipped files")
 		AssertExact("E:\a.toml 1", HotstringsBoundSections("French_Words")["a"] . " " . HotstringsBoundSections("french_words").Count)
 		AssertEqual(0, HotstringsBoundSections("other").Count)
+		_HotstringBoundSources["frenchwords"]["sections"]["mutated"] := "E:\m.toml"
+		AssertExact("", HotstringsBoundTomlPath("french_words"), "a category asked without a section names no section's file")
 		PersonalFileControls.owners := Map("rolls", { path: "U:\mine.toml" })
 		AssertExact("U:\mine.toml", HotstringsBundledTomlPath("rolls"), "the user's own file comes first")
 		for Wrong in [0, "x"] {
