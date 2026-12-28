@@ -89,9 +89,8 @@ TooltipRIsVisible() {
 TooltipRUpdateElement(DrawCall) {
 	if !(DrawCall is Map)
 		return
-	; Build a minimal payload so the existing subsystem can re-render.
-	Payload := Map("items", [DrawCall], "duration_sec", 0)
-	TooltipRShow(Payload)
+	; A minimal payload, without a duration: the tooltip stays until it is hidden.
+	TooltipRShow(Map("items", [DrawCall]))
 }
 
 ; Windows-only preview seams; the shared port contract stays unchanged.

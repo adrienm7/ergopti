@@ -110,9 +110,8 @@ _TCRJ_Authority() {
 	AssertFalse(_LLM_TerminalOutputBindingCurrent(Handle, Record.Clone()))
 	AssertFalse(_LLM_TerminalOutputBindingCurrent(Handle.Clone(), Record))
 	AssertFalse(_LLM_TerminalOutputBindingCurrent(0, Record))
-	AssertTrue(_LLM_TerminalOutputRequireRecord(Handle, Record) == true)
 	AssertTrue(_LLM_TerminalOutputRequireRecord(Handle, Record, Authority) == true)
-	_LLM_TerminalOutputMarkUnknown(Record)
+	_LLM_TerminalOutputMarkUnknown(Record, Authority)
 	AssertTrue(Record["unknown"] == true)
 	AssertEqual(0, _LLM_TerminalOutputUnknown, "a record still in place holds its own uncertainty")
 	Record["unknown"] := false

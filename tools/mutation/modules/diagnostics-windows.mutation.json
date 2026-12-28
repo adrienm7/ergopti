@@ -129,6 +129,518 @@
 			"original": "!IsSet(OutputHostResolve) or !IsSet(InsertionPolicyPlanText)",
 			"replacement": "(false)",
 			"reason": "the guard is for a runner without the insertion policy; every driver build defines both"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The native-spec parser answers \"< or > refused\" with a non-Map; every caller only tests \"is Map\", so true and false are read alike.",
+			"occurrence": 21
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
+			"source": "ResolvedAxis := ResolvedKey.Get(\"axis\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Default of a missing axis: both \"\" and \"mutated\" differ from the only accepted axes vk and sc, so the descriptor is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
+			"source": "ExpectedParsed[\"modifiers\"][Symbol] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The expected modifier set is read with Map.Has only; the stored value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
+			"source": "HotkeyFn := 0, ProbeFn := 0, HotIfFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default port is only tested with HasMethod(x, \"Call\"), false for 0 and for 1.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
+			"source": "if (!IsSet(handle) || Type(handle) != \"String\") {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "handle is a required parameter, so it is always set; a non-string handle then reaches Map.Has, which is false for it, and returns false as before.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
+			"source": "Guard := Map(\"port\", Port, \"tick\", 0, \"watch_tick\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Placeholder overwritten a few lines below, before the guard is published or read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
+			"source": "\"last_ms\", 0, \"counters\", 0, \"reinstall_due\", false,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Placeholder overwritten under the same Critical section before the first watchdog tick can read it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/key_state.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "Every caller of _KS_NativeKeyPress tests the answer for truth or IsObject, which treat 0 and \"\" alike.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/key_state.ahk",
+			"source": "NumPut(\"UChar\", 0x80, State, 0xA0) ; VK_LSHIFT",
+			"original": "0xA0",
+			"replacement": "161",
+			"reason": "The shift level is taken from VK_SHIFT (0x10), set on the line above; which side byte is set beside it changes no character.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/key_state.ahk",
+			"source": "if (Vk != 0) {",
+			"original": "(Vk != 0)",
+			"replacement": "(true)",
+			"reason": "With Vk 0, MapVirtualKeyExW and ToUnicodeEx answer nothing, so both levels stay empty as when the block is skipped."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/key_state.ahk",
+			"source": "if !IsObject(Observed) || !Observed.HasOwnProp(\"Count\") || !Observed.HasOwnProp(\"Text\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An observation the first condition would let through fails on reading .Count or .Text inside the same try, which also returns 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
+			"source": "SetTimer(_TextSenderStartClipboard, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A one-shot timer of 1 ms or 2 ms: both run on the next timer pass.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "Sampled := (++_keyDownSample & 7) == 0",
+			"original": "++",
+			"replacement": "--",
+			"reason": "The counter is only read as (n & 7) == 0, true on every eighth call whether it counts up or down."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if HookDispatcher._hk_ldown is Func {",
+			"original": "HookDispatcher._hk_ldown is Func",
+			"replacement": "(true)",
+			"reason": "Without bound references every Off call is inside try and names a hotkey this class never installed; the references are then reset as before."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "Device := Buffer(8 + A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the four NumPut calls write every byte of the structure"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "this._buffer := Buffer(1024, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte the adapter reads from the receive buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "this._buffer := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every byte the adapter reads from the grown buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "Data := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows fills the whole descriptor buffer at the size it reported"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "Info := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes every field read after cbSize, which is set just above"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "Caps := Buffer(64, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HidP_GetCaps writes the whole HIDP_CAPS"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "Caps := Buffer(Max(1, Count) * TouchpadHidValueCapsStride(), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only the structures HidP reports as written are decoded"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
+			"source": "this._usages := Buffer(2 * this._usage_slots, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only the usages HidP reports as written are read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetClientRect writes the whole rectangle before it is read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
+			"source": "try LoggerDebug(\"WindowManager\", \"WMGetList: skipped a window during enumeration: {1}.\", Err.Message)",
+			"original": "LoggerDebug(\"WindowManager\", \"WMGetList: skipped a window during enumeration: {1}.\", Err.Message)",
+			"replacement": "",
+			"reason": "the catch is unreachable: pushing a handle onto an array does not raise"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
+			"source": "Cloaked := 0",
+			"original": "Cloaked := 0",
+			"replacement": "",
+			"reason": "an unwritten value raises inside the try, whose catch answers the same false"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "global SYSTEM_CONTROL_PROCESS_QUERY_LIMITED_INFORMATION := 0x1000",
+			"original": "0x1000",
+			"replacement": "4097",
+			"reason": "the bit added is PROCESS_TERMINATE, already in the access mask"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "global SYSTEM_CONTROL_SYNCHRONIZE := 0x00100000",
+			"original": "0x00100000",
+			"replacement": "1048577",
+			"reason": "the bit added is PROCESS_TERMINATE, already in the access mask"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "DevicePtr := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "VolumePtr := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey reads an empty Critical setting as on"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Session := 0",
+			"original": "Session := 0",
+			"replacement": "",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Session := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Tab := 0",
+			"original": "Tab := 0",
+			"replacement": "",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Tab := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Current := Pending.Pop(), Data := Buffer(592, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FindFirstFileW writes every field read from the buffer"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "if Attributes == 0xFFFFFFFF || !(Attributes & 0x10) || (Attributes & 0x400) {",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "an invalid attribute value also carries the reparse bit, which fails the folder the same way"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "return DllCall(\"User32\\\" . Name, Args*)",
+			"original": "\"User32\\\"",
+			"replacement": "\"\"",
+			"reason": "DllCall searches user32 by default for an unqualified name"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Status := SYSTEM_CONTROL_ERROR_INSUFFICIENT_BUFFER",
+			"original": "Status := SYSTEM_CONTROL_ERROR_INSUFFICIENT_BUFFER",
+			"replacement": "",
+			"reason": "the loop assigns it on its first turn"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Counts := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetDisplayConfigBufferSizes writes both counts before they are read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Topology := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the topology is read only for the view that writes it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Targets[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the number of keys is read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Outer := Buffer(RECT_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetWindowRect writes the whole rectangle or the function returns"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Seen := Buffer(RECT_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the rectangle is read only when DWM wrote it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Info := Buffer(MONITOR_INFO_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "cbSize is set and GetMonitorInfoW writes the fields read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "static FLAGS := 0x1 | 0x2 | 0x10 | 0x4000",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "the bit added is SWP_NOSIZE, already in the flags"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "static FLAGS := 0x1 | 0x2 | 0x10 | 0x4000",
+			"original": "0x10",
+			"replacement": "17",
+			"reason": "the bit added is SWP_NOSIZE, already in the flags"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "static FLAGS := 0x1 | 0x2 | 0x10 | 0x4000",
+			"original": "0x4000",
+			"replacement": "16385",
+			"reason": "the bit added is SWP_NOSIZE, already in the flags"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Failure is only tested with IsObject, false for both numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Wide := Buffer(Bytes, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every code unit of the buffer is written before it is read (Bytes is even)."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Idle := 0, Kernel := 0, User := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetSystemTimes overwrites all three; a failed call throws before any is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Idle := 0, Kernel := 0, User := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetSystemTimes overwrites all three; a failed call throws before any is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Idle := 0, Kernel := 0, User := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetSystemTimes overwrites all three; a failed call throws before any is read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/probes.ahk",
+			"source": "Created := 0, Exited := 0, OwnKernel := 0, OwnUser := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetProcessTimes overwrites the values read; Created and Exited are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk",
+			"source": "Seen[Row[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is only queried with Has, which ignores the stored value."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Setting := Value.Get(\"setting\", 0), Kind := Value.Get(\"type\", 0), Text := Value.Get(\"value\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing member is refused by the String type check whatever the number.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Setting := Value.Get(\"setting\", 0), Kind := Value.Get(\"type\", 0), Text := Value.Get(\"value\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing member is refused by the String type check whatever the number.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Setting := Value.Get(\"setting\", 0), Kind := Value.Get(\"type\", 0), Text := Value.Get(\"value\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing member is refused by the String type check whatever the number.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Reason := Marker ? SubStr(First, Marker + StrLen(Specs[\"failure_marker\"])) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without the marker no rule of the shipped schema matches either text."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Value := Finish ? SubStr(Value, 1, Finish - 1) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text matches the integer grammar that follows."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "for Key in [\"state\", \"scope\", \"reason\", \"ms\"]",
+			"original": "\"scope\"",
+			"replacement": "\"\"",
+			"reason": "Scope is compared with the schema before projection and required after it; the enum rule keeps or drops it, never changes it."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Recent := Sections.Get(\"issues\", Map()).Get(\"recent_error_facts\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Recent is only used when it is a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_RedactionContext(Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The effects only read Overrides when it is a Map."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "Action[\"summary\"] := Document[\"summary\"]",
+			"original": "Action[\"summary\"] := Document[\"summary\"]",
+			"replacement": "",
+			"reason": "No report action reads the summary member of the action."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_DeliverWithoutWindow(Reason, Overrides := 0, VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are only used after a type or HasMethod check that 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk",
+			"source": "HealthCheck_DeliverWithoutWindow(Reason, Overrides := 0, VersionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both defaults are only used after a type or HasMethod check that 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk",
+			"source": "if (Pending < _DayLog_BlockLines() && Index < Source.Length)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only changes the block size by one line; the collected text is identical.",
+			"occurrence": 1
 		}
 	]
 }

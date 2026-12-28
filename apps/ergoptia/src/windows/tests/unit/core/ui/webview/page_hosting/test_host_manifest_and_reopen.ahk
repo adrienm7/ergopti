@@ -180,7 +180,7 @@ _HBCT_ReopenFocusesThePage(Existing) {
 		AssertEqual(1, Existing.Log.Length, "a window that never activates keeps the keyboard where it is")
 		AssertEqual(2, Presented.Length)
 		Existing.BuildActive := true, Existing.CloseRequested := true
-		AssertTrue(WebViewHost.TryOpen("private", Map()) == Existing)
+		AssertFalse(WebViewHost.TryOpen("private", Map()) == Existing, "a new window waits for the closing one")
 		AssertEqual(2, Presented.Length, "a window being closed is not brought back")
 		Existing.BuildActive := false, Existing.CloseRequested := false
 	} finally {

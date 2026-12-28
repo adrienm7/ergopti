@@ -12,6 +12,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
+#Include ..\stand_ins\references.ahk
 
 class NetOs {
 	static Trace := "", Faults := "", Refused := Map(), Counts := Map(), Held := Map(), Kept := []
@@ -143,6 +144,7 @@ class NetOs {
 
 ; Stands for the built-in function in the whole script, the adapters included.
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	if Target is Integer
 		Name := Target == 501 ? "Begin" : "Collect"
 	else

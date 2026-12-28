@@ -13,6 +13,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn All, Off
+#Include ..\stand_ins\references.ahk
 
 class HttpOs {
 	static Trace := "", Logs := "", Later := Map(), Refused := Map(), Counts := Map(), Settings := 0, Error := 0, Texts := []
@@ -62,6 +63,7 @@ class HttpOs {
 
 ; Stands for the built-in function in the whole script, the adapters included.
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Name := RegExReplace(Target, "^.*\\"), Types := ""
 	loop Parts.Length
 		Types .= Mod(A_Index, 2) ? Parts[A_Index] . " " : ""

@@ -12,11 +12,13 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 ; What each function answers when nothing says otherwise.
 global Usual := Map("GetWindowThreadProcessId", 22, "SHParseDisplayName", 0, "BCryptGenRandom", 0)
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Short := Name is Integer ? "at " . Name : RegExReplace(Name, ".*\\"), Given := RegExReplace(Name, "\\[^\\]*$")
 	for Part in Parts
 		Given .= "," . (Part is Buffer ? "<" . Part.Size . ">" : Part is VarRef ? "&" : Part)

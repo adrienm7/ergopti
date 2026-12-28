@@ -406,7 +406,7 @@ function validatePackets(source, tests, headers, loader) {
 	);
 	assert.match(
 		source,
-		/_LLM_TerminalOutputRequireRecord\(Handle, Record, Authority := 0\) \{[\s\S]*Current := _LLM_TerminalOutputRecord\(Handle\)\s*if !IsObject\(Current\) \|\| Current != Record \|\| Authority\["handle"\] != Handle/
+		/_LLM_TerminalOutputRequireRecord\(Handle, Record, Authority\) \{[\s\S]*Current := _LLM_TerminalOutputRecord\(Handle\)\s*if !IsObject\(Current\) \|\| Current != Record \|\| Authority\["handle"\] != Handle/
 	);
 	assert.match(source, /Record\["record_id"\] := ObjPtr\(Record\)/);
 	assert.match(source, /Record\["record_id"\] != ObjPtr\(Record\)/);
@@ -831,7 +831,7 @@ function validateFrozenAuthority(candidate) {
 	);
 	assert.match(capture, /"key", _LLM_TerminalOutputKey\(Record\)/);
 	const unknown = candidate.slice(
-		candidate.indexOf('_LLM_TerminalOutputMarkUnknown(Record, Authority := 0) {'),
+		candidate.indexOf('_LLM_TerminalOutputMarkUnknown(Record, Authority) {'),
 		candidate.indexOf('/** Pins the ABI mirror')
 	);
 	assert.match(unknown, /Handle := Authority\["handle"\]/);
@@ -1005,7 +1005,7 @@ function validateExplicitSender(sender, receivingTests) {
 	);
 	assert.match(
 		body,
-		/catch as Err \{[\s\S]*_LLM_TerminalOutputMarkUnknown\(Record, Authority\)\s+throw Err/
+		/catch Any as Err \{[\s\S]*_LLM_TerminalOutputMarkUnknown\(Record, Authority\)\s+throw Err/
 	);
 	assert.match(
 		sender,
