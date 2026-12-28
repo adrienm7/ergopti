@@ -1091,6 +1091,71 @@
 			"original": "(Count < 1)",
 			"replacement": "(false)",
 			"reason": "A count of 0 only occurs at the first line, while the best count is still 0: keeping 0 lines changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Code := Ord(SubStr(Text, Index, 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Two characters only change the code read when they are a surrogate pair, and both the pair's code point and its high surrogate are non-ASCII codes other than the ellipsis, which every class treats alike."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return Alphanumeric || InStr(\"._~+/=-\", Chr(Code), true) > 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The bearer symbols hold no letter, so a case-insensitive search finds the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return Alphanumeric || Code >= 0x80 || InStr(\"._%+-\", Chr(Code), true) > 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The e-mail symbols hold no letter, so a case-insensitive search finds the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Seen[Spelling] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if InStr(Text, Pass.Needle, Pass.Folded ? false : true)",
+			"original": "InStr(Text, Pass.Needle, Pass.Folded ? false : true)",
+			"replacement": "(true)",
+			"reason": "The search only skips a pass that would find nothing: replacing an absent needle returns the text unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Known[_Redact_AsciiLower(Name)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if (ConfigDir != \"\")",
+			"original": "(ConfigDir != \"\")",
+			"replacement": "(true)",
+			"reason": "An empty directory has no spelling, so adding its passes adds none.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "if (ConfigDir != \"\")",
+			"original": "(ConfigDir != \"\")",
+			"replacement": "(true)",
+			"reason": "An empty directory stays empty through the home pass and has no spelling, so adding its passes adds none.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "static Count := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only differences of the count are read: the driver adds to it and its readers compare two readings."
 		}
 	]
 }
