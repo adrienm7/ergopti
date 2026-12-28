@@ -2,6 +2,46 @@
 
 Actions and workflows. Branch `mutation/actions-workflows-windows`. Tests: windows. Rules: [README.md](README.md).
 
+## Progress (28 December, 12:00 Paris): judged again with the repaired tool
+
+Branch `mutation/actions-workflows-windows-end`, merged with `dev` `726a445b87`. Each file ran alone with the tool of
+`dc04c85e66`, `--check-equivalents --rejudge-unnamed --workers=2 --budget=2400`. The configuration first named only the
+tests that name two functions of the lot: 17 test files of the lot itself and 81 other unit tests that name its functions
+were missing, so a mutant only they kill counted as a survivor (`79486510c9`, `856be87cd4`).
+
+| File                | Mutants | Killed | Timeout | Equivalent | Not run | Left                               |
+| ------------------- | ------: | -----: | ------: | ---------: | ------: | ---------------------------------- |
+| `actions`           |     998 |    713 |       0 |          0 |     285 | 0                                  |
+| `editor_host`       |     490 |    480 |       0 |         10 |       0 | 0                                  |
+| `effects`           |     702 |    628 |       0 |          2 |      72 | 0                                  |
+| `interpreter`       |     534 |    504 |       0 |          2 |      28 | 0                                  |
+| `model`             |     903 |    860 |       0 |          2 |      41 | 0                                  |
+| `mouse_control`     |      72 |     59 |       0 |          7 |       0 | 5, a real Windows only (1 invalid) |
+| `ocr_capture`       |     150 |    149 |       0 |          1 |       0 | 0                                  |
+| `open_target`       |     880 |    859 |      14 |          6 |       0 | 0 (1 invalid)                      |
+| `power_actions`     |      57 |     54 |       0 |          2 |       0 | 0 (1 invalid)                      |
+| `program_actions`   |     533 |    440 |       0 |          2 |      91 | 0                                  |
+| `program_providers` |     878 |    838 |       5 |         35 |       0 | 0                                  |
+| `radio_actions`     |      37 |     35 |       0 |          1 |       0 | 0 (1 invalid)                      |
+| `runner`            |     703 |    663 |       5 |         31 |       0 | 4, since killed by `4aff00bb0e`    |
+| `screen`            |     348 |    334 |       0 |         14 |       0 | 0                                  |
+| `screen_brightness` |     282 |    241 |       0 |          2 |      39 | 0                                  |
+| `speech_actions`    |      56 |     53 |       0 |          3 |       0 | 0                                  |
+| `step_value`        |      22 |     21 |       0 |          1 |       0 | 0                                  |
+| `system_actions`    |     738 |    668 |       0 |          2 |      68 | 0                                  |
+| `take_note`         |     611 |    590 |       3 |         16 |       0 | 1, since killed by `2936fa87b9`    |
+| `user_actions`      |     865 |    816 |       0 |          2 |      47 | 0                                  |
+| `win`               |     651 |    646 |       0 |          5 |       0 | 0                                  |
+| `window_placement`  |     145 |    140 |       0 |          4 |       0 | 0 (1 invalid); 2 equivalents added |
+
+`brightness.ahk` and `ocr_capture_action.ahk` were not run again (100 % at the earlier final run). « Not run » are mutants
+of code that runs as the script loads: each meets the whole suite, about ten minutes under Wine, and the time budget
+left them. Of the 337 listed equivalents, the 187 this run did not judge are not in the table. `mouse_control.ahk`: line 104 (three
+mutants, `GetPhysicalCursorPos` must fail) and lines 126-127 (two, a monitor away from the origin) need a real Windows.
+
+Left: one run of every file without `--budget` (the 671 not run, 55 to 110 hours of this 4-core Wine host: a larger host
+or the Windows CI), then this page and its TSV go.
+
 ## Progress (27 December, 08:25 UTC, work stopped before the end)
 
 Branch `mutation/actions-workflows-windows-tests`. Tests written for every file, every
