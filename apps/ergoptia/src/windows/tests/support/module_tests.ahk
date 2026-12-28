@@ -789,6 +789,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_grand_total_publication.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_handler.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_conflicts.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_language_conflicts_manifest.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_packs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_live_rebuild_serialization.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_override_global_transaction.ahk"] := true
@@ -2748,6 +2749,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_grand_total_publication.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_handler.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts_manifest.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_packs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_live_rebuild_serialization.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_override_global_transaction.ahk
