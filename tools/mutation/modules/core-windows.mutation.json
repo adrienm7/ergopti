@@ -5648,6 +5648,78 @@
 			"reason": "Every reader asks whether the value can be called, which no number can; the retry itself is called only after that question made it available."
 		},
 		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A report without the field is refused either way: neither text names a cause, a message or a piece of evidence of the policy."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A report without the field is refused either way: neither text names a cause, a message or a piece of evidence of the policy."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "A report without the field is refused either way: neither text names a cause, a message or a piece of evidence of the policy."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/adapters/choice_question.ahk",
 			"source": "ChoiceQuestion_Ask(Title, Text, First, Second, Done, OwnerGui := 0) {",
 			"original": "0",
