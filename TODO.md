@@ -54,7 +54,7 @@ CI, restructure-final, corrector-computers, site, keyboard-more (bar B), keyboar
 - [ ] Android emulator: the comparison tool of the real-applications step ran out of its 12 minutes on Android 34 and 36 and left its page over the others; prove those steps again.
 - [ ] Rust hotstrings: the tested Rust is in tools/prototypes/shared-core/core-hotstrings (branch core-hotstrings 2dbb8cce); move it into packages/core/ergopti-core.
 
-- [ ] **Emulated Android 14:** the keyboard came back 6 times of 8 to a page made anew by a turn, 8 of 8 the run before (`tools/compare-keyboards.cjs`): a race of 300 ms is left in `Clavier.turned`, cause not proven.
+- [ ] **Emulated Android 14:** a page made anew by a turn keeps its keyboard 5 or 6 times of 8 (`tools/compare-keyboards.cjs`; Google's 8 of 8). It was 8 of 8 on `keyboard-more-4` and fell once the branches were joined: look for a question to the page, or slow work, added to the opening (`Clavier.onStartInputView`, `turning`, `turned`).
 - [ ] DONE, remove from TODO.md (Android): Backspace by words and its slide; dictation (spaces, pauses, signs); keys of site and address fields; vibration and volume of the sounds; TalkBack long press.
 - [ ] **High.** Try on real phones what no test can feel: strength and length of the vibration, the five sets of sounds, the size of a palm, TalkBack exploring and its long press, switch access. (Android; S)
 - [ ] **Medium.** Dictation: hear on phones whether the engine beeps at each pause, and use one long session (`EXTRA_SEGMENTED_SESSION`, Android 13) where it does. (Android; M)
