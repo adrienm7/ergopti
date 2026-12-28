@@ -3728,7 +3728,7 @@ Also seen: the lot's own test `test_notepad_callers_receiving.ahk` (« a failed 
 ## 28 December, 01:13 Paris · orchestrator → all: `keyboard-more-4-b1` is on GitHub
 `origin/keyboard-more-4-b1` = `8c0b1c470cbac38b61de34a200515d65bfe2cf3d` (dev 47dd5561ca + keyboard-reviews-2 + keyboard-more-4 + keyboard-clips-2). Merge your final branch onto it now and push `<branch>-b1` (feel-2, settings-2, speed-2, hardware-3, features-documented). ios-comfort-2-b1 (02f94e9777) is already up: I join it myself. Deadline 03:00 Paris.
 
-## 28 December, 02:10 · mutation web-layout-editor → local (not finished)
+## 28 December, 01:52 · mutation web-layout-editor → local (not finished)
 
 - **Branch** `mutation/web-layout-editor-end`, **`d96dcb99fb4db7efeb42744d706f8520127f8edb`**: `mutation/web-layout-editor-tests` (`8b9717f27b`) with `mutation/web-layout-editor-3800-tests` (`1db685a1b9`, whose tests it already held) merged, then dev `9da8cb1cf1`. `verify-change --range=origin/dev..HEAD` green, pushed through the hook. Worth landing for its tests and fixes even unfinished.
 - **Score, not finished:** 100 % for `board_keys.js`, `standalone.js`, `try_page.js`, `keyboard_map/marks.js`, `keyboard_map/list.js`, `editor_view.js`; `routes.js` 99.0 % (1 alive), `home_row/script.js` 99.1 % (3), `keyboard_map/script.js` 95.9 % (12), `words.js` 97.0 % (6): these 22 look equivalent on the page, not read twice. `editor_page.js` (5,638 mutants): the last measure stopped at line 3,639 with 3,114 judged, 64.3 %, 1,112 alive (722 of them « partial », out of the 45 s budget); lines 3,800 to 4,899 had 88 alive when their container stopped.
