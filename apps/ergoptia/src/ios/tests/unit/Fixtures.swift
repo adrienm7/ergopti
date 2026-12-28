@@ -67,7 +67,7 @@ enum Fixtures {
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
-			offered: offered, strength: .normal, learnedAfter: 2, learned: learned)
+			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned)
 	}
 }
 

@@ -47,11 +47,12 @@ public final class WordService {
 	///   - images: Every vocabulary the app carries; a language that is off still says which words exist.
 	///   - trees: The words of the languages the user writes, to draw them; none to write by touches alone.
 	///   - offered: The languages the user writes.
+	///   - grammar: Whether the words are made to agree: « tu a fait » is « tu as fait ».
 	///   - learnedAfter: How many times a word is typed before it is offered.
 	///   - learned: What `learned` gave the last time.
 	public init(
-		charset: String, rules: String, images: [WordFile], trees: [WordFile] = [], offered: Set<String>, strength: Strength, learnedAfter: Int,
-		learned: String
+		charset: String, rules: String, images: [WordFile], trees: [WordFile] = [], offered: Set<String>, strength: Strength, grammar: Bool,
+		learnedAfter: Int, learned: String
 	) throws {
 		letters = try Letters(charset)
 		let rules = try Rules(rules)
@@ -65,6 +66,7 @@ public final class WordService {
 		engine = try WordEngine(
 			letters: letters, rules: rules, languages: every.filter { offered.contains($0.language) }, guards: every,
 			neighbours: KeyNeighbours([]), user: user)
+		engine.grammar = grammar
 		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
 		self.strength = strength
 		writesFrench = offered.contains("fr")

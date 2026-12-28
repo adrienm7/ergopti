@@ -115,7 +115,7 @@ enum Store {
 		return try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"), images: images,
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
-			offered: Set(offered), strength: settings.choice("wordsBold"),
+			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
 			learnedAfter: settings.number("learnTimes"),
 			learned: learned(settings))
 	}
