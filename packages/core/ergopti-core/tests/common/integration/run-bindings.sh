@@ -31,6 +31,7 @@ path_of() { (cd "$ROOT" && node -p "require('#paths').abs(...process.argv.slice(
 SHARED_LUA="$(path_of 'ergoptia.shared')"
 CALC_LUA="$(path_of 'hotstrings' src common template calc.lua)"
 SUM_JAVA="$(path_of 'ergoptia.android' src keyboard Sum.java)"
+LUA_BENCH="$(path_of 'tools' prototypes shared-core lua_everywhere_bench.lua)"
 WINE_HOST="$(path_of 'tools.test' lib wine-host.cjs)"
 JSON_AHK="$(path_of 'ergoptia.windows' core text engine json.ahk)"
 VECTORS="$CORE/tests/common/unit/sum_vectors.json"
@@ -105,8 +106,8 @@ fi
 
 if [ -n "${LUAJ:-}" ]; then
 	echo "== Option (b): calc.lua under LuaJIT, Lua 5.4 and LuaJ"
-	luajit "$HERE/bindings/lua_everywhere_bench.lua" "$CALC_LUA"
-	lua5.4 "$HERE/bindings/lua_everywhere_bench.lua" "$CALC_LUA"
-	java -cp "$LUAJ" lua "$HERE/bindings/lua_everywhere_bench.lua" "$CALC_LUA"
+	luajit "$LUA_BENCH" "$CALC_LUA"
+	lua5.4 "$LUA_BENCH" "$CALC_LUA"
+	java -cp "$LUAJ" lua "$LUA_BENCH" "$CALC_LUA"
 fi
 echo "== every binding passed; builds in $OUT"
