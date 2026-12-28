@@ -1274,6 +1274,9 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_bootstrap_answers.ahk
 #Include unit/tray/test_tray_startup_answers.ahk
 #Include unit/tray/test_menu_style_calls.ahk
+#Include unit/tray/test_tray_menu_adapter_edges.ahk
+#Include unit/tray/test_tray_menu_destroy.ahk
+#Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
