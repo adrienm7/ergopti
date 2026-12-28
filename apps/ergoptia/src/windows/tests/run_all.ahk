@@ -2562,6 +2562,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/fs/edges/test_exact_read_close_raises.ahk
 #Include unit/core/fs/edges/test_owned_publication_detail.ahk
 #Include unit/core/fs/edges/test_refused_reads_and_moves.ahk
+#Include unit/core/fs/edges/test_file_system_tables.ahk
 #Include unit/core/fs/refusals/test_private_handoff_steps.ahk
 #Include unit/core/fs/refusals/test_storage_and_folder_refusals.ahk
 #Include unit/core/text/toml/test_session_refusal_queries.ahk
