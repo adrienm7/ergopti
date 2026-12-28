@@ -11,6 +11,7 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Off
 #NoTrayIcon
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 ; Handles of their own: 11 is the readiness event, 12 the authorization, 13 this process, 21 the worker, 22 its thread.
@@ -29,6 +30,7 @@ PLC_CreateProcessWithInheritedHandles(Program, Command, Flags, Startup, Info) {
 	NumPut("Ptr", 21, "Ptr", 22, Info)
 }
 DllCall(Target, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	Types := ""
 	loop Parts.Length
 		Types .= Mod(A_Index, 2) ? Parts[A_Index] . " " : (Parts[A_Index] is Buffer ? "[" . Parts[A_Index].Size . "]" : Parts[A_Index]) . " "
