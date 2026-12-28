@@ -1375,7 +1375,8 @@ RunTests(PlanModuleOf := 0) {
 		; the marker keeps it out of every pass count.
 		_TestPrint((Status == "not executed" ? "ok" : Status) . " " . Index . " - " . TestEntry.name . Detail)
 		_TestPrint("# duration_ms " . Index . " " . Format("{:.3f}", DurationMs))
-		_TestProbeMachine(Index)
+		if _AHK_LIST_ORDER
+			_TestProbeMachine(Index)
 		; Preserve the actual owner's supported selection, including isolated runners.
 		if (Status == "not ok")
 			_TestPrint("#   replay: " . ReplayCommand)
