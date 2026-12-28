@@ -271,6 +271,7 @@ _GKO_NativeRetry() {
 		for Key in StrSplit(Keys) {
 			Before := _GKO.Refused
 			AdmittedTarget()
+			_GKO.Logs.Push("async before " . Key . "=" . Format("{:X}", DllCall("GetAsyncKeyState", "Int", GetKeyVK(Key), "Short") & 0xFFFF) . " logical=" . GetKeyState(Key) . " physical=" . GetKeyState(Key, "P"))
 			SendEvent(Key)
 			Typed .= Key
 			Started := A_TickCount

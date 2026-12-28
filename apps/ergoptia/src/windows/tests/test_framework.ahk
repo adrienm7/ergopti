@@ -1188,6 +1188,38 @@ _TestResultsNativeWrite(Opened, Bytes, Count) {
 
 ; Persist each observation before optional console output. A refused disk write
 ; must stop the runner instead of publishing a successful but incomplete receipt.
+; Throwaway: says after which test a key stays down or a program stays open.
+_TestProbeMachine(Index) {
+	static Keys := "none seen", Programs := Map()
+	Down := ""
+	loop 254 {
+		if DllCall("GetAsyncKeyState", "Int", A_Index, "Short") & 0x8000
+			Down .= " " . Format("{:02X}", A_Index)
+	}
+	if Down != Keys {
+		_TestPrint("# machine after " . Index . ": keys down" . (Down == "" ? " none" : Down))
+		Keys := Down
+	}
+	try {
+		Now := Map()
+		for Program in ComObjGet("winmgmts:").ExecQuery("SELECT ProcessId, Name, CommandLine FROM Win32_Process WHERE SessionId=" . _TestProbeSession())
+			Now[Program.ProcessId] := Program.Name . " " . SubStr(String(Program.CommandLine), 1, 160)
+		for Pid, Name in Now
+			if !Programs.Has(Pid)
+				_TestPrint("# machine after " . Index . ": new " . Pid . " " . Name)
+		for Pid, Name in Programs
+			if !Now.Has(Pid)
+				_TestPrint("# machine after " . Index . ": gone " . Pid . " " . SubStr(Name, 1, 60))
+		Programs := Now
+	} catch as Err
+		_TestPrint("# machine after " . Index . ": " . Err.Message)
+}
+_TestProbeSession() {
+	Session := 0
+	DllCall("ProcessIdToSessionId", "UInt", DllCall("GetCurrentProcessId", "UInt"), "UInt*", &Session)
+	return Session
+}
+
 _TestPrint(Line) {
 	global TEST_RESULTS_FILE
 	_TestResultsWrite(TEST_RESULTS_FILE, Line . "`r`n")
@@ -1343,6 +1375,7 @@ RunTests(PlanModuleOf := 0) {
 		; the marker keeps it out of every pass count.
 		_TestPrint((Status == "not executed" ? "ok" : Status) . " " . Index . " - " . TestEntry.name . Detail)
 		_TestPrint("# duration_ms " . Index . " " . Format("{:.3f}", DurationMs))
+		_TestProbeMachine(Index)
 		; Preserve the actual owner's supported selection, including isolated runners.
 		if (Status == "not ok")
 			_TestPrint("#   replay: " . ReplayCommand)
