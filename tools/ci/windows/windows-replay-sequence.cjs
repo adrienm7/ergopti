@@ -1,33 +1,36 @@
 // tools/ci/windows/windows-replay-sequence.cjs
 
-/** Throwaway: a stated sequence of runs of one test on one hosted desktop. */
+/** Throwaway: names the tests that leave a hosted desktop unable to pass the red one. */
 'use strict';
 
 const fs = require('node:fs');
 const path = require('node:path');
 
-/** Throwaway: which tests run before the red one in a step. */
-function stepTests(step, module, red) {
-	if (step.first) return [...module.slice(0, step.first), red];
-	return [...(step.before ?? []), red];
-}
-/** Throwaway: the variables a step gives its process. */
-function setStepVariable(step) {
-	delete process.env.ERGOPTI_PROBE_UNHOOK;
-	if (step.env) process.env[step.env] = '1';
-}
-/** Throwaway: a stated sequence of runs on one machine. */
-async function playSequence(sequence, plan, red, directory, run) {
+async function playSequence(sweep, plan, red, directory, run) {
+	if (!sweep) return;
 	const module = plan.filter(({ group }) => group === 'keymap-gestures').map((row) => row.name);
-	for (const [index, step] of sequence.entries()) {
-		const label = `step-${index + 1}`;
+	let runs = 0;
+	const isRed = async (before, says) => {
+		const label = `sweep-${++runs}`;
 		const kept = path.join(directory, `${label}.list.txt`);
-		fs.writeFileSync(kept, `${stepTests(step, module, red).join('\n')}\n`);
-		setStepVariable(step);
-		const order = step.plain ? [] : ['--list-order'];
-		await run(label, [`--list=${kept}`, ...order]).catch(() => null);
+		fs.writeFileSync(kept, `${[...before, red].join('\n')}\n`);
+		await run(label, [`--list=${kept}`, '--list-order']).catch(() => null);
 		const said = fs.readFileSync(path.join(directory, `${label}.tap.txt`), 'utf8');
-		console.log(`SEQUENCE ${label} ${step.says}: ${/^not ok/m.test(said) ? 'RED' : 'green'}`);
+		const answer = /^not ok/m.test(said);
+		console.log(`SWEEP ${label} ${says}: ${answer ? 'RED' : 'green'}`);
+		return answer;
+	};
+	const clean = async () => {
+		await isRed([], 'alone, not cleaned');
+		return !(await isRed(module.slice(0, sweep.cleaner), 'after the cleaner'));
+	};
+	await isRed([], 'alone at first');
+	for (let from = sweep.from; from < sweep.to; from += sweep.size) {
+		const group = module.slice(from, Math.min(from + sweep.size, sweep.to));
+		if (!(await isRed(group, `tests ${from + 1} to ${from + group.length}`))) continue;
+		if (!(await clean())) return;
+		for (const [index, name] of group.entries())
+			if (await isRed([name], `test ${from + index + 1} ${name}`)) await clean();
 	}
 }
 

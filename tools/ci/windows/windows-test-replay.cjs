@@ -392,7 +392,7 @@ async function replay(options) {
 			reportFailure(directory, 'reverse');
 			failures.push(`reverse: ${error.message}`);
 		}
-		await playSequence(selection.sequence ?? [], plan, selected[0], directory, run);
+		await playSequence(selection.sweep, plan, selected[0], directory, run);
 		if (Object.hasOwn(selection, 'order_culprit_module')) {
 			demand(selected.length === 1, 'an order culprit is looked for one test at a time');
 			let searched = 0;

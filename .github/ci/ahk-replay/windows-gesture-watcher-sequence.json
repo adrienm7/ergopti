@@ -7,58 +7,10 @@
 		}
 	],
 	"native_hotstring_e2e": false,
-	"sequence": [
-		{
-			"says": "alone"
-		},
-		{
-			"says": "after TRN",
-			"before": ["touchpad registry: a restore without completion passes none on (touchpad-ports)"]
-		},
-		{
-			"says": "alone again"
-		},
-		{
-			"says": "after TRN, no hook in the parent",
-			"before": ["touchpad registry: a restore without completion passes none on (touchpad-ports)"],
-			"env": "ERGOPTI_PROBE_UNHOOK"
-		},
-		{
-			"says": "after the desktop index",
-			"before": ["desktop navigation: the index math replay the shared corpus"]
-		},
-		{
-			"says": "after test 321",
-			"before": [
-				"touchpad registry: the backup text and the factory values follow the table (touchpad-backup-text)"
-			]
-		},
-		{
-			"says": "alone, plain list",
-			"plain": true
-		},
-		{
-			"says": "after TRN, plain list",
-			"before": ["touchpad registry: a restore without completion passes none on (touchpad-ports)"],
-			"plain": true
-		},
-		{
-			"says": "after the first 321",
-			"first": 321
-		},
-		{
-			"says": "alone after them"
-		},
-		{
-			"says": "after TRN after them",
-			"before": ["touchpad registry: a restore without completion passes none on (touchpad-ports)"]
-		},
-		{
-			"says": "after the first 60",
-			"first": 60
-		},
-		{
-			"says": "alone at last"
-		}
-	]
+	"sweep": {
+		"from": 321,
+		"to": 641,
+		"size": 10,
+		"cleaner": 321
+	}
 }
