@@ -19,7 +19,7 @@ they share.
 | [**Abbreviations on the phone**](docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
 | [**Suggested words**](docs/features.md#word-suggestions)<br>The bar offers the end of the word, then the next one.                                                | In another form | In another form | In another form | Yes             | Yes             |
 | [**Emojis with their search**](docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | In another form | In another form | In another form | Yes             | Yes             |
-| [**The texts copied before**](docs/features.md#clipboard-history)<br>Copied texts stay at hand, to paste them again.                                              | No              | No              | No              | Yes             | Yes             |
+| [**What was copied before**](docs/features.md#clipboard-history)<br>Copied texts and pictures stay at hand, to paste them again.                                  | No              | No              | No              | Yes             | Yes             |
 | [**Typos corrected offline**](docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
 | [**French accents and hyphens**](docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**Correction as you type**](docs/features.md#phone-correction)<br>Space ends the word and corrects it, and the bar shows the correction first.                   | In another form | In another form | In another form | Yes             | Yes             |
@@ -36,7 +36,7 @@ they share.
 | [**Themes and colors**](docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 113 features](docs/features.md), system by system.
+[All 122 features](docs/features.md), system by system.
 
 <!-- features:end -->
 

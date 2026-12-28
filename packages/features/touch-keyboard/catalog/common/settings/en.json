@@ -447,6 +447,205 @@
 		"nameContacts": {
 			"label": "Names of the contacts",
 			"help": "Offered from their first letters, never corrected, written nowhere"
+		},
+		"barMore": {
+			"label": "Tools button while typing",
+			"help": "The arrow at the left of the suggestions; after a space it is always there"
+		},
+		"tipGapAsKeys": {
+			"label": "Margins like the space between the keys",
+			"help": "Around each suggestion, and between two"
+		},
+		"tipGap": {
+			"label": "Margins of the suggestions"
+		},
+		"correctSend": {
+			"label": "Correct the last word before it is sent",
+			"help": "With Enter; the send button of an application does not tell the keyboard"
+		},
+		"lettersBack": {
+			"label": "Back to the letters after a sign",
+			"help": "Space or the apostrophe leaves the page of digits and signs"
+		},
+		"listCase": {
+			"label": "Lists: a capital like the line before",
+			"help": "After “-”, “•” or “1.”, the first line decides for the next ones"
+		},
+		"heldByUse": {
+			"label": "The most used first",
+			"help": "The accents and signs of a long press follow their use; otherwise each keeps its place"
+		},
+		"wrap": {
+			"label": "Surround with a sign",
+			"help": "“(” or “)” on a selected word writes (word). The text stays selected, to add another sign"
+		},
+		"wrap_delimiters": {
+			"label": "Parentheses and brackets",
+			"help": "( ) [ ] { } < >"
+		},
+		"wrap_quotes": {
+			"label": "Quotes and apostrophes",
+			"help": "« » “ ” \" ' ‘ ’ „"
+		},
+		"wrap_formatting": {
+			"label": "Formatting",
+			"help": "* _ ~ `"
+		},
+		"wrap_dashes": {
+			"label": "Dashes",
+			"help": "- – —"
+		},
+		"wrap_decorative": {
+			"label": "Decorative brackets",
+			"help": "【 】 《 》 ❬ ❭"
+		},
+		"wrap_punctuation": {
+			"label": "Punctuation",
+			"help": "! ? . , ; :"
+		},
+		"wrap_operators": {
+			"label": "Bars and operators",
+			"help": "| / \\ + = ^ %"
+		},
+		"wrap_signs": {
+			"label": "Other signs",
+			"help": "@ # $ & °"
+		},
+		"glideBack": {
+			"label": "Backspace takes a drawn word back whole",
+			"help": "Otherwise, one letter at a time"
+		},
+		"enterSign": {
+			"label": "Enter shows what it does",
+			"help": "Send, search, next field… Where it sends, a long press writes a new line"
+		},
+		"languageCue": {
+			"label": "Language of the sentence on Space",
+			"help": "Its name, in a color for each language, as soon as the words tell it"
+		},
+		"quiet": {
+			"label": "“Leave my text alone” button",
+			"help": "Always visible. One tap stops corrections, capitals and added spaces; another, or closing the keyboard, gives them back"
+		},
+		"wordsEnglish": {
+			"label": "English",
+			"help": "British or American spelling"
+		},
+		"wordsFrench": {
+			"label": "French",
+			"help": "In Quebec, no space before ! ? ;"
+		},
+		"wordsGerman": {
+			"label": "German",
+			"help": "Strasse or Straße"
+		},
+		"wordsWhole": {
+			"label": "Offer two words as one",
+			"help": "“Haus tür” offers Haustür, “porte monnaie” offers porte-monnaie"
+		},
+		"wordsMild": {
+			"label": "Hide coarse words",
+			"help": "No suggestion or correction writes one; typed in full, they stay as they are"
+		},
+		"frenchSpace": {
+			"label": "No-break space before ? ! : ;",
+			"help": "In place of the space typed, in French. In a text message, one that has any can count double"
+		},
+		"unitSpace": {
+			"label": "No-break space before a unit",
+			"help": "5 km, 20 %, 10 € no longer break at the end of a line"
+		},
+		"hotCode": {
+			"label": "Hotstrings in fields without help",
+			"help": "Code, user names; ★ always works there"
+		},
+		"trustSlow": {
+			"label": "Leave words spelled slowly",
+			"help": "Nearly a second between letters: the word is meant as it is"
+		},
+		"copyDrops": {
+			"label": "Copying drops the selection",
+			"help": "The next key no longer erases what was just copied"
+		},
+		"backGap": {
+			"label": "Gap before Backspace",
+			"help": "A part of a key where a touch writes nothing and erases nothing"
+		},
+		"floatSolid": {
+			"label": "Opacity of the floating keyboard",
+			"help": "Less opaque, it shows the text below"
+		},
+		"appColor": {
+			"label": "Color of the application",
+			"help": "The accent takes the color of the icon of the application where you write"
+		},
+		"clipMost": {
+			"label": "Number of texts kept",
+			"help": "The oldest leave first; a pinned text stays"
+		},
+		"clipCodes": {
+			"label": "Time a copied code is kept",
+			"help": "A code of 4 to 8 digits is used only once"
+		},
+		"clipLongest": {
+			"label": "Longest text",
+			"help": "A longer text is not kept"
+		},
+		"clipWeight": {
+			"label": "Total length of the texts",
+			"help": "The oldest leave first. The larger it is, the more memory the keyboard takes"
+		},
+		"clipParts": {
+			"label": "Offer a part of the copy",
+			"help": "A link, address, telephone, code, date or amount found in the copied text, to paste alone from the bar"
+		},
+		"clipClean": {
+			"label": "Links without trackers",
+			"help": "Takes out of a link what only serves to follow, such as “utm_source” or “fbclid”. A long press on the copy pastes the original link"
+		},
+		"clipJoin": {
+			"label": "Copies pasted together",
+			"help": "Can also be changed while choosing several copies"
+		},
+		"clipPictures": {
+			"label": "Keep the pictures copied",
+			"help": "Those other applications copy, on the phone only. A tap gives them back to a field that takes pictures"
+		},
+		"clipPicturesMost": {
+			"label": "Number of pictures kept",
+			"help": "The oldest leave first"
+		},
+		"clipPicturesDays": {
+			"label": "Time the pictures are kept",
+			"help": "A pinned picture stays"
+		},
+		"clipPicturesEach": {
+			"label": "Size of a picture",
+			"help": "A heavier picture is not kept"
+		},
+		"clipPicturesTotal": {
+			"label": "Room for all the pictures",
+			"help": "At least 200 MB always stay free on the phone"
+		},
+		"clipSensitive": {
+			"label": "Keep the sensitive copies",
+			"help": "They leave at the end of this time, even with the keyboard closed"
+		},
+		"clipSensitiveTips": {
+			"label": "Offer them in the bar",
+			"help": "Above all in a field for a password or a code"
+		},
+		"clipSensitiveMask": {
+			"label": "Hide them",
+			"help": "Dots in place of the text; a long press shows it"
+		},
+		"clipPrivate": {
+			"label": "Also keep private windows",
+			"help": "What is copied there becomes a sensitive copy, encrypted and kept as long"
+		},
+		"typedSecrets": {
+			"label": "Keep the passwords typed",
+			"help": "Stays on this phone, encrypted"
 		}
 	}
 }

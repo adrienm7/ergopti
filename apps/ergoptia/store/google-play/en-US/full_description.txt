@@ -17,9 +17,11 @@ WRITE FASTER
 • Abbreviations on the phone: A few letters and the ★ key write the whole word, and the bar shows it first.
 • Suggested words: The bar offers the end of the word, then the next one.
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
-• The texts copied before: Copied texts stay at hand, to paste them again.
+• What was copied before: Copied texts and pictures stay at hand, to paste them again.
 • The result of a sum: After an equals sign, the bar offers the result.
+• A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
 • Words it learns: A word typed several times is offered from then on.
+• Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away.
 • Dictation: The microphone key writes what is said.
 • GIFs and memes: A search in the bar finds a GIF or a meme on the site you choose.
 
@@ -29,6 +31,7 @@ CORRECTIONS
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
 • Words and apps left alone: A word, or a whole application, can be left out of the corrections.
+• A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
 • A spell checker for the other apps: It underlines mistakes in your other apps, even with another keyboard.
 
 SHAPE AND SIZE
@@ -36,13 +39,9 @@ SHAPE AND SIZE
 • A real keyboard too: A Bluetooth or USB keyboard types with the same layout.
 • Eight shapes: From the keyboard of a computer to letters in columns.
 • One hand, or a small window: The keyboard moves to one side, or floats in a window.
-• The keys of a computer: A row can hold Esc, Tab, Ctrl, Alt and the arrows, for a terminal.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.
-
-EVERYDAY USE
-• Screen readers: Every key has a name that a screen reader says.
 
 PRIVATE BY DESIGN
 • Free and open source, under the MIT license.
@@ -50,7 +49,7 @@ PRIVATE BY DESIGN
 • No ads.
 • No subscription.
 • No tracking in the app, and no server of the project behind it.
-• The keyboard uses the Internet for two things only. It downloads the words of the languages you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
+• The keyboard uses the Internet for three things only. It downloads the words of the languages you choose, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
 
 The menus of the keyboard are in French for now.
 

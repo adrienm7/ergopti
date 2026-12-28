@@ -294,7 +294,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["undo", "tipInput"]
+				"phone": ["undo", "tipInput", "hotCode"]
 			},
 			"systems": {
 				"windows": {
@@ -344,9 +344,7 @@
 				},
 				"linux": {
 					"see": "text-expansion"
-				},
-				"android": "done",
-				"ios": "planned"
+				}
 			},
 			"text": {
 				"en": {
@@ -480,6 +478,57 @@
 			}
 		},
 		{
+			"id": "phone-wrap",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"switch": ["wrap"],
+			"covers": {
+				"phone": [
+					"wrap",
+					"wrap_delimiters",
+					"wrap_quotes",
+					"wrap_formatting",
+					"wrap_dashes",
+					"wrap_decorative",
+					"wrap_punctuation",
+					"wrap_operators",
+					"wrap_signs"
+				]
+			},
+			"systems": {
+				"windows": {
+					"see": "wrap-selection"
+				},
+				"macos": {
+					"see": "wrap-selection"
+				},
+				"linux": {
+					"see": "wrap-selection"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A sign around the selected text",
+					"summary": "A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.",
+					"details": "The text stays selected, for another sign. Letters, digits and Space still replace it. Each group of signs has its own switch, and nothing is added in an address, a password or code.",
+					"example": "Select “word”, type (: “(word)” is written.",
+					"keywords": ["wrap", "brackets", "quotes", "selection"]
+				},
+				"fr": {
+					"name": "Un signe autour du texte sélectionné",
+					"summary": "Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer.",
+					"details": "Le texte reste sélectionné, pour un autre signe. Les lettres, les chiffres et Espace le remplacent toujours. Chaque groupe de signes a son réglage, et rien n’est ajouté dans une adresse, un mot de passe ou du code.",
+					"example": "Sélectionner « mot », taper ( : « (mot) » s’écrit.",
+					"keywords": ["entourer", "parenthèses", "guillemets", "sélection"]
+				}
+			}
+		},
+		{
 			"id": "automatic-capitals",
 			"category": "writing",
 			"importance": 3,
@@ -488,7 +537,7 @@
 			},
 			"switch": ["caps"],
 			"covers": {
-				"phone": ["caps", "point"]
+				"phone": ["caps", "point", "listCase"]
 			},
 			"systems": {
 				"windows": {
@@ -519,6 +568,46 @@
 			}
 		},
 		{
+			"id": "unbroken-spaces",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["frenchSpace", "unitSpace"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Spaces that never break a line",
+					"summary": "In French, the space before a question mark, a colon or a unit can keep both on the same line.",
+					"details": "Both are off until they are turned on. In a text message, such a space can make the message count double.",
+					"example": "5 km stays whole at the end of a line.",
+					"keywords": ["no-break space", "typography", "units"]
+				},
+				"fr": {
+					"name": "Des espaces insécables",
+					"summary": "En français, l’espace devant un point d’interrogation, un deux-points ou une unité peut garder les deux sur la même ligne.",
+					"details": "Les deux réglages sont coupés au départ. Dans un SMS, une telle espace peut faire compter le message double.",
+					"example": "5 km reste entier en fin de ligne.",
+					"keywords": ["espace insécable", "typographie", "unités"]
+				}
+			}
+		},
+		{
 			"id": "phone-correction",
 			"category": "correcting",
 			"importance": 1,
@@ -527,7 +616,15 @@
 			},
 			"switch": ["correct"],
 			"covers": {
-				"phone": ["correct", "wordsBold", "slot:languages"],
+				"phone": [
+					"correct",
+					"wordsBold",
+					"slot:languages",
+					"correctSend",
+					"trustSlow",
+					"languageCue",
+					"wordsWhole"
+				],
 				"ios": ["word_fr", "word_en"]
 			},
 			"systems": {
@@ -604,6 +701,44 @@
 					"summary": "Deux mots courants tapés sans leur espace sont séparés, et un mot coupé en deux est recollé.",
 					"example": "« jesuis » devient « je suis », et « bon jour » devient « bonjour ».",
 					"keywords": ["espace oubliée", "correction"]
+				}
+			}
+		},
+		{
+			"id": "leave-my-text",
+			"category": "correcting",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["quiet"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "A button that leaves the text alone",
+					"summary": "One tap in the bar stops the corrections, the automatic capitals and the added spaces.",
+					"details": "Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.",
+					"keywords": ["pause", "no autocorrect", "stop corrections"]
+				},
+				"fr": {
+					"name": "Un bouton qui laisse le texte tranquille",
+					"summary": "Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
+					"details": "Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.",
+					"keywords": ["pause", "sans correction", "couper les corrections"]
 				}
 			}
 		},
@@ -717,6 +852,82 @@
 			}
 		},
 		{
+			"id": "coarse-words",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["wordsMild"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "No coarse word by itself",
+					"summary": "No suggestion and no correction writes a coarse word, once this is turned on.",
+					"details": "A coarse word typed in full stays as it is.",
+					"keywords": ["profanity", "filter", "family"]
+				},
+				"fr": {
+					"name": "Aucun gros mot de lui-même",
+					"summary": "Aucune suggestion ni correction n’écrit de gros mot, une fois ce réglage activé.",
+					"details": "Un gros mot tapé en entier reste tel quel.",
+					"keywords": ["grossier", "filtre", "famille"]
+				}
+			}
+		},
+		{
+			"id": "words-of-a-country",
+			"category": "correcting",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["wordsEnglish", "wordsFrench", "wordsGerman"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "The spelling of a country",
+					"summary": "The words the keyboard writes follow the country: British or American English, “Strasse” or “Straße”.",
+					"details": "It follows the phone at first, and can be chosen for English, French and German. What is typed stays as it is.",
+					"keywords": ["british", "american", "quebec", "swiss german"]
+				},
+				"fr": {
+					"name": "L’orthographe d’un pays",
+					"summary": "Les mots écrits par le clavier suivent le pays : « colour » ou « color », « Strasse » ou « Straße ».",
+					"details": "Elle suit d’abord le téléphone, et se choisit pour l’anglais, le français et l’allemand. Ce qui est tapé reste comme il est.",
+					"keywords": ["britannique", "américain", "québec", "suisse"]
+				}
+			}
+		},
+		{
 			"id": "word-suggestions",
 			"category": "writing",
 			"importance": 1,
@@ -724,7 +935,17 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["tips", "tipsFill", "tipSpace", "tipKey", "tipPlace", "tipAsKeys", "tipRound"]
+				"phone": [
+					"tips",
+					"tipsFill",
+					"tipSpace",
+					"tipKey",
+					"tipPlace",
+					"tipAsKeys",
+					"tipRound",
+					"tipGap",
+					"tipGapAsKeys"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -802,7 +1023,7 @@
 			},
 			"switch": ["glideWords"],
 			"covers": {
-				"phone": ["glideWords"]
+				"phone": ["glideWords", "glideBack"]
 			},
 			"systems": {
 				"windows": {
@@ -1001,7 +1222,26 @@
 			},
 			"switch": ["clipDays"],
 			"covers": {
-				"phone": ["clipDays", "clipStyle", "plainPaste", "slot:captures"],
+				"phone": [
+					"clipDays",
+					"clipStyle",
+					"plainPaste",
+					"slot:captures",
+					"copyDrops",
+					"clipMost",
+					"clipCodes",
+					"clipLongest",
+					"clipWeight",
+					"slot:clipStorage",
+					"clipParts",
+					"clipClean",
+					"clipJoin",
+					"clipPictures",
+					"clipPicturesMost",
+					"clipPicturesDays",
+					"clipPicturesEach",
+					"clipPicturesTotal"
+				],
 				"ios": ["clips"]
 			},
 			"systems": {
@@ -1024,16 +1264,62 @@
 			"picture": "list",
 			"text": {
 				"en": {
-					"name": "The texts copied before",
-					"summary": "Copied texts stay at hand, to paste them again.",
-					"details": "They are kept for a month, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. What Android marks as a password is not kept. The last screenshot can be offered too.",
+					"name": "What was copied before",
+					"summary": "Copied texts and pictures stay at hand, to paste them again.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
 					"keywords": ["clipboard", "copy", "paste", "history"]
 				},
 				"fr": {
-					"name": "Les textes déjà copiés",
-					"summary": "Les textes copiés restent à portée, pour être collés de nouveau.",
-					"details": "Ils sont gardés un mois, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Ce qu’Android signale comme un mot de passe n’est pas gardé. La dernière capture d’écran peut être proposée aussi.",
+					"name": "Ce qui a été copié",
+					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
 					"keywords": ["presse-papiers", "copier", "coller", "historique"]
+				}
+			}
+		},
+		{
+			"id": "sensitive-copies",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": [
+					"clipSensitive",
+					"clipSensitiveTips",
+					"clipSensitiveMask",
+					"clipPrivate",
+					"slot:clipForget",
+					"typedSecrets",
+					"slot:typedForget"
+				]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Copied passwords, for one hour",
+					"summary": "A copied password stays in the history for one hour, encrypted, then goes away.",
+					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
+					"keywords": ["password", "private", "encrypted", "clipboard"]
+				},
+				"fr": {
+					"name": "Les mots de passe copiés, pendant une heure",
+					"summary": "Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.",
+					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur le téléphone et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
+					"keywords": ["mot de passe", "privé", "chiffré", "presse-papiers"]
 				}
 			}
 		},
@@ -1150,6 +1436,46 @@
 					"summary": "Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.",
 					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.",
 					"keywords": ["gif", "mème", "recherche"]
+				}
+			}
+		},
+		{
+			"id": "own-pictures",
+			"category": "writing",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["slot:memes"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_pictures"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Your own pictures as memes",
+					"summary": "Pictures of the phone are found by the words given to them, on the same page as the GIFs.",
+					"details": "A long press makes a sticker of one. They stay on the phone, except for the application where they are inserted.",
+					"keywords": ["meme", "sticker", "pictures"]
+				},
+				"fr": {
+					"name": "Des images personnelles comme mèmes",
+					"summary": "Des images du téléphone se retrouvent par les mots choisis pour elles, dans la même page que les GIF.",
+					"details": "Un appui long fait un autocollant de l’une d’elles. Elles restent sur le téléphone, sauf pour l’application où elles sont insérées.",
+					"keywords": ["mème", "autocollant", "images"]
 				}
 			}
 		},
@@ -1323,7 +1649,7 @@
 				"android": "0.36.0"
 			},
 			"covers": {
-				"phone": ["slot:stand", "hand", "width"]
+				"phone": ["slot:stand", "hand", "width", "floatSolid"]
 			},
 			"systems": {
 				"windows": {
@@ -1360,7 +1686,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["height", "space", "lines", "side", "below", "slot:resetSize"]
+				"phone": ["height", "space", "lines", "side", "below", "slot:resetSize", "backGap"]
 			},
 			"systems": {
 				"windows": {
@@ -1491,7 +1817,8 @@
 					"solid",
 					"vivid",
 					"commands",
-					"enterColor"
+					"enterColor",
+					"appColor"
 				],
 				"ios": ["theme", "style"]
 			},
@@ -1519,6 +1846,46 @@
 					"summary": "Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.",
 					"details": "Chaque couleur se choisit aussi, et une image peut se placer derrière les touches. Une seule couleur d’accent suffit : les autres teintes en viennent. Le clair et le sombre suivent le téléphone.",
 					"keywords": ["thème", "couleurs", "sombre", "fond"]
+				}
+			}
+		},
+		{
+			"id": "emoji-style",
+			"category": "look",
+			"importance": 2,
+			"since": {
+				"android": "0.47.0"
+			},
+			"covers": {
+				"phone": ["slot:emojiStyle"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "real_keys"
+				},
+				"macos": {
+					"reason": "real_keys"
+				},
+				"linux": {
+					"reason": "real_keys"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "android_only"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "The style of the emojis",
+					"summary": "The keyboard draws the emojis as the phone does, in another free style, or with a font of your own.",
+					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
+					"keywords": ["emoji", "style", "font", "noto"]
+				},
+				"fr": {
+					"name": "Le style des emojis",
+					"summary": "Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle.",
+					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
+					"keywords": ["emoji", "style", "police", "noto"]
 				}
 			}
 		},
@@ -1617,7 +1984,16 @@
 			},
 			"switch": ["bar"],
 			"covers": {
-				"phone": ["bar", "barName", "barGear", "barStay", "signsBelow", "slot:tools", "barHeight"]
+				"phone": [
+					"bar",
+					"barName",
+					"barGear",
+					"barStay",
+					"signsBelow",
+					"slot:tools",
+					"barHeight",
+					"barMore"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -1653,7 +2029,7 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["reach", "hold"]
+				"phone": ["reach", "hold", "heldByUse"]
 			},
 			"systems": {
 				"windows": {
@@ -1758,6 +2134,44 @@
 			}
 		},
 		{
+			"id": "enter-key",
+			"category": "typing",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["enterSign"]
+			},
+			"systems": {
+				"windows": {
+					"reason": "phone_only"
+				},
+				"macos": {
+					"reason": "phone_only"
+				},
+				"linux": {
+					"reason": "phone_only"
+				},
+				"android": "done",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Enter shows what it does",
+					"summary": "The Enter key shows whether it sends, searches or goes to the next field.",
+					"details": "Where it sends, a long press writes a new line instead.",
+					"keywords": ["enter", "send", "new line"]
+				},
+				"fr": {
+					"name": "Entrée montre ce qu’elle fait",
+					"summary": "La touche Entrée montre si elle envoie, recherche ou passe au champ suivant.",
+					"details": "Là où elle envoie, un appui long va plutôt à la ligne.",
+					"keywords": ["entrée", "envoyer", "nouvelle ligne"]
+				}
+			}
+		},
+		{
 			"id": "phone-gestures",
 			"category": "typing",
 			"importance": 2,
@@ -1801,7 +2215,7 @@
 			},
 			"switch": ["momentary"],
 			"covers": {
-				"phone": ["momentary"]
+				"phone": ["momentary", "lettersBack"]
 			},
 			"systems": {
 				"windows": {
