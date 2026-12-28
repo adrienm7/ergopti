@@ -552,6 +552,7 @@ InstallSendNoOps()
 #Include unit/platform/clipboard/test_clipboard_adapter_answers.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
+#Include unit/platform/input/test_recording_field_transitions.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
 ; Runs startup/siho_boot_window_smoke.ahk as a child process. That harness is
 ; deliberately NOT included here: it must observe the state before the module's
