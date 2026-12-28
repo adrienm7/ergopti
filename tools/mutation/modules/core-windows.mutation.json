@@ -1514,6 +1514,78 @@
 			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
 		},
 		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "FileGetTime reads the modification time when the kind is empty, as with \"M\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "FileGetTime reads the modification time when the kind is empty, as with \"M\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (StrLen(RawJson) && Ord(SubStr(RawJson, 1, 1)) = 0xFEFF)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads only the first character of the text it is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_I18nEnsureActiveLoaded asks the same question first: calling it while the catalogue is loaded changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "_I18nEnsureActiveLoaded asks the same question first: calling it while the catalogue is loaded changes nothing."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/product_names.ahk",
 			"source": "if !InStr(Text, \"{@\", true)",
 			"original": "!InStr(Text, \"{@\", true)",
