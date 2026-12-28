@@ -308,7 +308,8 @@ _GKO_NativeRetry() {
 			Started := A_TickCount
 			while Editor.Value != Typed && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS") / 3
 				Sleep(5)
-			_GKO_Require(Editor.Value == Typed, "the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »: " . _GKO_WhoTakes(Key) . _GKO_TryAgain(Key, Editor))
+			if Editor.Value != Typed
+				throw Error("the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »: " . _GKO_WhoTakes(Key) . _GKO_TryAgain(Key, Editor))
 			if CompletedAtLimit
 				break
 		}
