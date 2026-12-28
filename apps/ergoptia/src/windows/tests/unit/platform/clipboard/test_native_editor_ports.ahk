@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: Native Editor Ports
 ; DESCRIPTION:
-; What the default native editor port of
-; packages/services/clipboard/src/windows/adapters/editor_replace.ahk asks of
-; the worker DLL and of Windows, recorded at the DllCall boundary: a missing
-; foreground window, the receipt a poll reads back, a refused poll, the decision
-; handed over, and the message of a refused precondition that names no reason.
+; What the default native editor port of the clipboard package's Windows
+; adapter (editor_replace.ahk) asks of the worker DLL and of Windows, recorded
+; at the DllCall boundary: a missing foreground window, the receipt a poll reads
+; back, a refused poll, the decision handed over, and the message of a refused
+; precondition that names no reason.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Clipboard Adapter Logs
 ; DESCRIPTION:
-; What packages/services/clipboard/src/windows/adapters/clipboard.ahk and
-; editor_replace.ahk tell the log when they keep the user's clipboard safe: a
-; refused snapshot or restore, a restore debt that yields or retires, a failed
-; transient publication, and a failed native editor service. A support
+; What the Windows clipboard adapter (clipboard.ahk) and its native editor
+; output (editor_replace.ahk) tell the log when they keep the user's clipboard
+; safe: a refused snapshot or restore, a restore debt that yields or retires, a
+; failed transient publication, and a failed native editor service. A support
 ; report is read from these lines alone.
 ; ==============================================================================
 
