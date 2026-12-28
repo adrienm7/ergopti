@@ -1270,6 +1270,8 @@ global _AhkSubDir := ""
 #Include unit/tray/test_menu_style_hook.ahk
 #Include unit/tray/test_notify_icon_paint.ahk
 #Include unit/tray/test_tray_startup_records.ahk
+#Include unit/tray/test_tray_state_tip_answers.ahk
+#Include unit/tray/test_tray_bootstrap_answers.ahk
 #Include ../menu/engine/command_origin.ahk
 #Include unit/menu/test_command_origin.ahk
 #Include unit/menu/test_row_order.ahk
