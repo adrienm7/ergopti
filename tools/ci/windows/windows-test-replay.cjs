@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const { spawnSync, execFileSync } = require('node:child_process');
 const { validateAhkSuiteManifest } = require('../../test/validate-ahk-suite-manifest.cjs');
 const { smallestCause } = require('../../test/lib/order-culprit.cjs');
+const { playSequence } = require('./windows-replay-sequence.cjs');
 const root = path.resolve(__dirname, '../../..');
 const runner = path.join(root, 'apps/ergoptia/src/windows/tests/run_all.ahk');
 const demand = (condition, message) => {
@@ -391,24 +392,7 @@ async function replay(options) {
 			reportFailure(directory, 'reverse');
 			failures.push(`reverse: ${error.message}`);
 		}
-		// Throwaway: a stated sequence of runs on one machine.
-		for (const [index, step] of (selection.sequence ?? []).entries()) {
-			const module = plan.filter(({ group }) => group === 'keymap-gestures').map((row) => row.name);
-			const at = module.indexOf(selected[0]);
-			const before = step.first ? module.slice(0, step.first) : (step.before ?? []);
-			const label = `step-${index + 1}`;
-			const kept = path.join(directory, `${label}.list.txt`);
-			fs.writeFileSync(kept, `${[...before, selected[0]].join('\n')}\n`);
-			for (const name of ['ERGOPTI_PROBE_UNHOOK', 'ERGOPTI_PROBE_PLAIN']) delete process.env[name];
-			if (step.env) process.env[step.env] = '1';
-			await run(label, [`--list=${kept}`, ...(step.plain ? [] : ['--list-order'])]).catch(
-				() => null
-			);
-			const said = fs.readFileSync(path.join(directory, `${label}.tap.txt`), 'utf8');
-			console.log(
-				`SEQUENCE ${label} ${step.says}: ${/^not ok/m.test(said) ? 'RED' : 'green'} (number ${at + 1})`
-			);
-		}
+		await playSequence(selection.sequence ?? [], plan, selected[0], directory, run);
 		if (Object.hasOwn(selection, 'order_culprit_module')) {
 			demand(selected.length === 1, 'an order culprit is looked for one test at a time');
 			let searched = 0;
