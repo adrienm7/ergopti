@@ -6520,7 +6520,7 @@
 			"source": "MagicKeyShownText(Text, Char, Key := \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Every caller passes Key itself (core/i18n/engine/locale.ahk, three calls, and their packages/services/i18n twins): the default is never read."
+			"reason": "Every caller passes Key itself (the three calls of the i18n locale.ahk, in the driver and in its package): the default is never read."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
