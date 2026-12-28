@@ -252,9 +252,9 @@ _CBA_UnpublishedBitmapIsDeleted() {
 	_Body() {
 		Path := _MWR_Bitmap()
 		Loaded := { Handle: 0, LiveSize: 0, Raise: false }
-		; GetObjectType is no proof: Windows Server reads the type in the handle itself and
-		; answers « bitmap » for one that is gone. GetObjectW needs the object.
-		SizeOf(Handle) => DllCall("Gdi32\GetObjectW", "Ptr", Handle, "Int", 0, "Ptr", 0, "Int")
+		; The type and the bare size are no proof: Windows Server reads both in the handle and
+		; answers them for a bitmap that is gone. Only filling a BITMAP needs the object.
+		SizeOf(Handle) => DllCall("Gdi32\GetObjectW", "Ptr", Handle, "Int", 32, "Ptr", Buffer(32, 0), "Int")
 		Keep(Self, &Handle, &Sequence, Admission) {
 			Loaded.Handle := Handle
 			Loaded.LiveSize := SizeOf(Handle)
