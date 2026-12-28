@@ -42,6 +42,9 @@ const SHARED = {
 	gestures: { androidOnly: ['a'] },
 	mail: { most: 1 },
 	chords: { least: 2 },
+	loops: { letters: ['a'] },
+	dates: { on: true },
+	caps_word: { ends: [' '] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };

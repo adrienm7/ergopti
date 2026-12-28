@@ -149,7 +149,14 @@ function assetsSandbox({ offered, presets, families, data }) {
 	const index = {
 		options: { tag: 'engine' },
 		presets,
-		families: Object.keys(families).map((id) => ({ id, file: `${id}-file.json` }))
+		// As the real catalogue: each family names its sections, those its items carry.
+		families: Object.entries(families).map(([id, items]) => ({
+			id,
+			file: `${id}-file.json`,
+			sections: [...new Set(items.map(({ section }) => section).filter(Boolean))].map(
+				(section) => ({ id: section })
+			)
+		}))
 	};
 	json(`${HOTSTRINGS}/_generated/web/catalogue/index.json`, index);
 	for (const [id, items] of Object.entries(families))
