@@ -4563,6 +4563,38 @@
 			"reason": "Without a path the key is not read."
 		},
 		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
 			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
 			"source": "WallClockTimestamp(MillisecondSeparator := \":\", CaptureFn := 0) {",
 			"original": "0",
