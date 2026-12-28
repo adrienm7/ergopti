@@ -52869,7 +52869,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1319,
+			"js_checks": 1320,
 			"windows_ahk_files": 3701,
 			"macos_lua_files": 5191,
 			"linux_lua_files": 3118,

@@ -69,6 +69,8 @@ const INPUTS = Object.freeze(
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
+		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',

@@ -1,0 +1,110 @@
+{
+	"description": "What the phone keyboards read from one layout of the library (the rows and dead JSON that make-assets.mjs writes and Android Layout.java and iOS Layout.swift read): the value of a key at a level, how a value is drawn on its key, a dead key followed by a value, which dead keys open a whole layer, whether the layout uses AltGr and which keys a small keyboard must keep. A value that starts with U+0001 names a dead key. Replayed by the Android, iOS and Rust core suites.",
+	"rules": {
+		"level": "Levels are 0 plain, 1 Shift, 2 AltGr, 3 Shift and AltGr. An empty Shift cell under a plain value that is no dead key gives the simple capital of that value: a character whose capital is longer (ß, ŉ, the ﬁ ligature) stays as it is, because one key types one character.",
+		"drawn": "Nothing draws as an empty text, a space as ␣, a no-break space (U+00A0 or U+202F) as ⍽. Other values lose the spaces, tabs and line breaks around them. A dead key draws as ★ when it opens a layer, else as what it writes before a space, else as ◌ when that is nothing or another dead key.",
+		"combined": "A dead key then a value gives their combination from the dead key's table; when the table has none, what the dead key writes alone (unless that is a dead key) then the value (unless it is a dead key). after gives the table's combination only, or null.",
+		"layer": "A dead key opens a layer when its name holds none of the names of the single marks (acute, grave, circumflex, diaeresis, tilde, cedilla, caron, breve, macron, ogonek, stroke, above, below, greek, currency) and its table gives letters at least three different combining marks, counted on the canonical decomposition of a letter followed by one non-spacing mark.",
+		"has_altgr": "A layout uses AltGr when a key other than Space has a value at level 2.",
+		"wanted": "A small keyboard keeps a key whose plain value is a letter or a dead key."
+	},
+	"layout": {
+		"name": "Vectors",
+		"rows": {
+			"KeyA": ["a", "A", null, null],
+			"KeyS": ["s", null, "ß", null],
+			"KeyD": ["\u0001acute", "\u0001grave", null, null],
+			"KeyF": ["ß", null, null, null],
+			"KeyG": ["\u0001star", null, null, null],
+			"KeyH": ["\u0001circumflex", null, null, null],
+			"KeyJ": ["\u0001lonely", null, null, null],
+			"KeyK": ["\u00a0", "\u202f", null, null],
+			"KeyL": [" à ", null, null, null],
+			"KeyQ": [null, "Q", null, null],
+			"KeyW": ["ŉ", null, null, null],
+			"KeyE": ["é", null, null, null],
+			"KeyR": ["ǆ", null, null, null],
+			"KeyT": ["ﬁ", null, null, null],
+			"KeyY": ["µ", null, null, null],
+			"Digit1": ["1", "!", null, null],
+			"Space": [" ", " ", "\u202f", null]
+		},
+		"dead": {
+			"acute": { " ": "´", "e": "é", "E": "É", "\u0001acute": "\u0001double_acute" },
+			"grave": { "e": "è" },
+			"star": { " ": "★", "e": "é", "a": "à", "o": "ô", "c": "ç" },
+			"circumflex": { " ": "^", "e": "ê", "a": "â", "o": "ö", "u": "ù" },
+			"lonely": { "a": "ā" },
+			"chained": { " ": "\u0001acute", "e": "ě" },
+			"double_acute": { "o": "ő" }
+		}
+	},
+	"values": [
+		{ "code": "KeyA", "level": 0, "expected": "a" },
+		{ "code": "KeyA", "level": 1, "expected": "A" },
+		{ "code": "KeyS", "level": 1, "expected": "S" },
+		{ "code": "KeyS", "level": 2, "expected": "ß" },
+		{ "code": "KeyS", "level": 3, "expected": null },
+		{ "code": "KeyF", "level": 1, "expected": "ß" },
+		{ "code": "KeyD", "level": 1, "expected": "\u0001grave" },
+		{ "code": "KeyJ", "level": 1, "expected": null },
+		{ "code": "KeyQ", "level": 0, "expected": null },
+		{ "code": "KeyQ", "level": 1, "expected": "Q" },
+		{ "code": "KeyZ", "level": 0, "expected": null },
+		{ "code": "KeyW", "level": 1, "expected": "ŉ" },
+		{ "code": "KeyE", "level": 1, "expected": "É" },
+		{ "code": "KeyR", "level": 1, "expected": "Ǆ" },
+		{ "code": "KeyT", "level": 1, "expected": "ﬁ" },
+		{ "code": "KeyY", "level": 1, "expected": "Μ" },
+		{ "code": "Digit1", "level": 1, "expected": "!" },
+		{ "code": "Space", "level": 2, "expected": "\u202f" }
+	],
+	"drawn": [
+		{ "value": null, "expected": "" },
+		{ "value": "a", "expected": "a" },
+		{ "value": " ", "expected": "␣" },
+		{ "value": "\u00a0", "expected": "⍽" },
+		{ "value": "\u202f", "expected": "⍽" },
+		{ "value": "a\u202fb", "expected": "a⍽b" },
+		{ "value": " à ", "expected": "à" },
+		{ "value": "\t", "expected": "" },
+		{ "value": "\u0001acute", "expected": "´" },
+		{ "value": "\u0001grave", "expected": "◌" },
+		{ "value": "\u0001star", "expected": "★" },
+		{ "value": "\u0001circumflex", "expected": "^" },
+		{ "value": "\u0001lonely", "expected": "◌" },
+		{ "value": "\u0001chained", "expected": "◌" },
+		{ "value": "\u0001unknown", "expected": "◌" }
+	],
+	"combined": [
+		{ "dead": "acute", "value": "e", "expected": "é" },
+		{ "dead": "acute", "value": "x", "expected": "´x" },
+		{ "dead": "acute", "value": "\u0001acute", "expected": "\u0001double_acute" },
+		{ "dead": "acute", "value": "\u0001grave", "expected": "´" },
+		{ "dead": "grave", "value": "x", "expected": "x" },
+		{ "dead": "chained", "value": "x", "expected": "x" },
+		{ "dead": "chained", "value": "e", "expected": "ě" },
+		{ "dead": "unknown", "value": "x", "expected": "x" }
+	],
+	"after": [
+		{ "dead": "acute", "value": "e", "expected": "é" },
+		{ "dead": "acute", "value": "x", "expected": null },
+		{ "dead": "unknown", "value": "e", "expected": null }
+	],
+	"layers": [
+		{ "dead": "star", "expected": true },
+		{ "dead": "circumflex", "expected": false },
+		{ "dead": "acute", "expected": false },
+		{ "dead": "lonely", "expected": false },
+		{ "dead": "unknown", "expected": false }
+	],
+	"has_altgr": true,
+	"wanted": [
+		{ "code": "KeyA", "expected": true },
+		{ "code": "KeyD", "expected": true },
+		{ "code": "KeyE", "expected": true },
+		{ "code": "Digit1", "expected": false },
+		{ "code": "KeyQ", "expected": false },
+		{ "code": "KeyK", "expected": false }
+	]
+}

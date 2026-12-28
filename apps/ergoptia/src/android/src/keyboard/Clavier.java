@@ -22,7 +22,6 @@ import android.widget.FrameLayout;
 import android.widget.ListView;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Future;
 
 /** The keyboard Android shows in every application. */
@@ -1354,15 +1353,10 @@ public class Clavier
 		if (way != null && !Way.is(v)) way.end();
 		if (combined(v, 0)) return;
 		if (view.dead != null) {
-			Map<String, String> t = layout.dead.get(view.dead);
-			if (t == null) t = pressed().dead.get(view.dead);
+			// The dead key comes from the layout drawn, else from the one the keys stand for.
+			Layout from = layout.dead.containsKey(view.dead) ? layout : pressed();
+			v = from.combined(view.dead, v);
 			view.dead = null;
-			String r = t == null ? null : t.get(v);
-			if (r == null) {
-				String alone = t == null ? null : t.get(" ");
-				r = (alone == null || Layout.isDead(alone) ? "" : alone) + (Layout.isDead(v) ? "" : v);
-			}
-			v = r;
 		}
 		if (Layout.isDead(v)) {
 			view.dead = v.substring(1);

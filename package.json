@@ -519,6 +519,7 @@
 		"test:paths-editor-initialization": "node ./tools/test/test-paths-editor-initialization.cjs",
 		"test:apple-shortcuts-installed-target": "node ./tools/test/test-apple-shortcuts-installed-target.cjs",
 		"test:text-case-vectors-shared": "node ./tools/test/test-text-case-vectors-shared.cjs",
+		"test:app-layout-vectors": "node ./tools/test/test-app-layout-vectors.cjs",
 		"test:desktop-navigation-vectors-shared": "node ./tools/test/test-desktop-navigation-vectors-shared.cjs",
 		"test:wrap-pair-vectors-shared": "node ./tools/test/test-wrap-pair-vectors-shared.cjs",
 		"test:wrap-symbol-catalogue-policy": "node ./tools/test/test-wrap-symbol-catalogue-policy.cjs",

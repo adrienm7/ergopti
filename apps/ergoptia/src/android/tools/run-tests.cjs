@@ -52,6 +52,8 @@ const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'feature
 const TOUCH = `-Dergopti.touch=${path.join(repoPaths.abs('packages'), 'features', 'touch-keyboard', 'tests', 'android', 'unit')}`;
 /** Tells a test where the shared packages are, whose vectors every system replays. */
 const PACKAGES = `-Dergopti.packages=${repoPaths.abs('packages')}`;
+/** Tells a test where the shared cases of layouts and casing are, which the iPhone and the shared core replay too. */
+const CORPUS = `-Dergopti.corpus=${path.join(repoPaths.abs('ergoptia.shared'), 'tests', 'corpus')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -346,6 +348,7 @@ async function runSuites(agent, engine, screens) {
 					TYPING,
 					TOUCH,
 					PACKAGES,
+					CORPUS,
 					'keyboard.Suites',
 					queue,
 					...names

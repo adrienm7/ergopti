@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "android-tools-build",
-			"ordinal": 1315,
+			"ordinal": 1316,
 			"name": "the APK is built by exact commands, and a missing tool, key or release ends the build by its name",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "android-tools-hotstrings",
-			"ordinal": 1317,
+			"ordinal": 1318,
 			"name": "each hotstring family of the phone keyboard holds its own entries, and every engine case stands alone",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "android-tools-resources",
-			"ordinal": 1318,
+			"ordinal": 1319,
 			"name": "the manifest and the launcher icon of the phone keyboard come from the product names and the logo, or the build stops",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
@@ -618,7 +618,7 @@
 		},
 		{
 			"id": "rename-shared-to-common",
-			"ordinal": 1319,
+			"ordinal": 1320,
 			"name": "the scripted rename of _shared to common keeps identifiers and the Linux package tree, and every keep rule still matches",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-shared-to-common.cjs"],
