@@ -1,0 +1,4 @@
+# The conversation of window-titles with its driver
+titles: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+titles: start
+titles: run window_titles

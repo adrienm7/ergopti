@@ -7,6 +7,7 @@ a word is after the one or two before it, minus what the mistakes between it and
 the typed letters cost. The rules are in `catalog/languages/context.toml`, the
 engine in `src/android/engine/`. Which data may be used, and what other keyboards
 do: [phone keyboards](../../../../apps/ergoptia/docs/research/touch-keyboards.md).
+The next word also has a small model of its own: [the next word](next-word-model.md).
 
 ## Data
 

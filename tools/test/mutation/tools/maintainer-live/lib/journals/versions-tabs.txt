@@ -1,0 +1,4 @@
+# The conversation of versions-tabs with its driver
+versions: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+versions: start
+versions: run versions_tabs ["stable"] t=240000

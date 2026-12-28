@@ -360,18 +360,14 @@ end
 --- only when that name changes: one AT-SPI call per new speed, none per tick.
 --- @param window userdata
 --- @param frame table
---- @return boolean named True when a new name was set.
 local function name_for_readers(window, frame)
 	if not SystemA11y.settings().screen_reader then
 		_accessible_name = ""
-		return false
+		return
 	end
 	local text = M.readout(frame)
-	if not text or text == _accessible_name then return false end
-	local g = bind()
-	if not g or not SystemA11y.name_window(window, g.Atk, nil, text) then return false end
-	_accessible_name = text
-	return true
+	if not text or text == _accessible_name then return end
+	if SystemA11y.name_window(window, bind().Atk, nil, text) then _accessible_name = text end
 end
 
 --- Shows `frame` with its top-left corner at (x, y). A drag in progress keeps

@@ -187,6 +187,14 @@ Case_Closing() {
 		Same("0 task.terminate running 1", _KLUI_CancelEdgeOwner("apps") . " " . Calls() . " " . Owner["state"] . " " . (KLUI.apps_owner == Owner), "a window that stays keeps its owner")
 	}
 	Same("error Keystats Exact Edge metrics termination for 'apps' threw: denied.", Logs())
+	; Asked again while it closes, and replaced by another window meanwhile
+	Asked := 0, Again := ""
+	Child.answers["task.terminate"] := (*) => (Asked += 1, Again := Asked = 1 ? _KLUI_CancelEdgeOwner("apps") : "ended twice", 1)
+	Same("1 0 1 0", _KLUI_CancelEdgeOwner("apps") . " " . Again . " " . Asked . " " . KLUI.apps_owner, "a window is ended once")
+	Other := Map("state", "running"), KLUI.apps_owner := Owner, Owner["state"] := "running"
+	Child.answers["task.terminate"] := (*) => (KLUI.apps_owner := Other, 1)
+	Same("1 1", _KLUI_CancelEdgeOwner("apps") . " " . (KLUI.apps_owner == Other), "the window opened meanwhile stays known")
+	KLUI.apps_owner := Owner, Owner["state"] := "running", Calls(), Logs()
 	Same("0 1 0", _KLUI_RetireEdgeOwner("apps", Map()) . " " . _KLUI_RetireEdgeOwner("apps", Owner) . " " . KLUI.apps_owner)
 	KLUI.apps_owner := Owner
 	_KLUI_OnEdgeTerminal("apps", Map("profile", "p"), 0, "", "")
@@ -203,6 +211,18 @@ Case_Closing() {
 	KeepsCritical(() => (KLUI.apps_owner := 0, KLUI_LaunchEdge("apps", "u", "T")))
 }
 
+; Whose window it is must not change between a look at it and what follows from it.
+Case_Undisturbed() {
+	Owner := 0, Looks := 0, Exposed := 0
+	KLUI.DefineProp("apps_owner", {Get: (*) => (Looks += 1, Exposed += A_IsCritical ? 0 : 1, Owner), Set: (This, Value) => Owner := Value})
+	try {
+		KLUI_LaunchEdge("apps", "u", "T")
+		Same("running 0", Owner["state"] . " " . Exposed, "a window that opens")
+		_KLUI_CancelEdgeOwner("apps")
+		Same("0 0 1", Owner . " " . Exposed . " " . (Looks > 0), "a window that closes")
+	} finally KLUI.DefineProp("apps_owner", {Value: 0})
+}
+
 Case_Toggles() {
 	for Pair in [[KLUI_ToggleTyping, "typing"], [KLUI_ToggleApps, "apps"]] {
 		Toggle := Pair[1], Which := Pair[2], Folder := "C:\config\metrics\"
@@ -216,6 +236,11 @@ Case_Toggles() {
 		Same("warn Keystats WebView dashboard open failed for '" . Which . "' — using Edge fallback.", Logs())
 		Child.answers["available"] := false, Toggle()
 		Same("cancel " . Which . " 0", Calls() . " " . KLUI.pending.Count, "asked again, it does not open")
+		KLUI.launch_edge_fn := (Asked, Url, Title) => Called("edge", Asked, Title)
+		Toggle(), Calls()
+		(Child.terminal)("ok")
+		Same("edge " . Which . " keystats_ui." . (Which == "typing" ? "typing" : "app") . "_metrics", Calls(), "the window is named after its page")
+		KLUI.launch_edge_fn := 0
 		Toggle(), Calls()
 		(Child.terminal)("ok")
 		Same("spawn msedge.exe --app=" . KLUI.%Which%_url . ", task.start", SubStr(Calls(), StrLen(Opened) + 1))
@@ -235,6 +260,11 @@ Case_CloseAll() {
 	Child.answers["task.terminate"] := 0
 	KLUI_CloseAll()
 	Same("error Keystats Could not confirm typing Edge metrics termination; ownership was retained., error Keystats Could not confirm apps Edge metrics termination; ownership was retained.", Logs())
+	Child.answers["task.terminate"] := (*) => Throw_("denied")
+	KLUI_CloseAll()
+	Text := Logs()
+	for Which in ["typing", "apps"]
+		Same(1, InStr(Text, "error Keystats Exact Edge metrics termination for '" . Which . "' threw: denied.") ? 1 : 0, Text)
 }
 
-Child_RunCases(Reset, Case_Addresses, Case_Browser, Case_Window, Case_Read, Case_Launch, Case_Partial, Case_NotStarted, Case_Closing, Case_Toggles, Case_CloseAll)
+Child_RunCases(Reset, Case_Addresses, Case_Browser, Case_Window, Case_Read, Case_Launch, Case_Partial, Case_NotStarted, Case_Closing, Case_Undisturbed, Case_Toggles, Case_CloseAll)

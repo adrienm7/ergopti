@@ -1,0 +1,16 @@
+# The conversation of handwritten-delimiters with its driver
+delimiters: seed autohotkey/config.toml "[script]\nlocale = 'en'\n# my own delimiters\n[[hotstrings.terminators]]\nkey = \"custom_cur\"\nchar = \"¤\"\nlabel = \"Currency\"\nconsume = true\n"
+delimiters: start
+delimiters: run rows [".","Expanders"]
+delimiters: run add_delimiter ["§","1","re:Hotstrings \\(","re:Hotstring settings","re:^Expanders","re:Add custom delimiter"] {"followReload":true}
+delimiters: quiesce 100
+delimiters: run click ["re:Hotstrings \\(","re:Hotstring settings","re:^Expanders","re:Currency","re:^Currency"] {"followReload":true}
+delimiters: quiesce 100
+delimiters: run rows [".","Expanders"]
+delimiters: restart
+delimiters: run info
+delimiters: run rows [".","Expanders"]
+delimiters: run click_confirming [".","re:Hotstrings \\(","re:Hotstring settings","re:^Expanders","re:Currency","re:Delete"] {"followReload":true}
+delimiters: quiesce 300
+delimiters: run rows [".","Expanders"]
+delimiters: restart

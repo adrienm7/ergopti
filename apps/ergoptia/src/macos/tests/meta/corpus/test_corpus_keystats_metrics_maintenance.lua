@@ -94,6 +94,10 @@ local function child()
 	local Timestamp = assert(upvalue(manager.request_metrics_maintenance, "Timestamp"))
 	debug.setupvalue(manager.request_metrics_maintenance, select(2, upvalue(manager.request_metrics_maintenance,
 		"Timestamp")), setmetatable({ now_epoch = function() return vectors.tombstone.epoch end }, { __index = Timestamp }))
+	-- A manager that was never initialized: the purge needs the history file's folder.
+	local _, paths = upvalue(manager.ledger_for_rewrite, "_paths")
+	debug.setupvalue(manager.ledger_for_rewrite, paths,
+		{ data_sql_path = temporary .. "/data.sql", today_log_path = temporary .. "/today.log" })
 	-- The journal is the rotation stub: what the request appends is the next batch.
 	manager.flush_buffer = function() end
 	manager.append_log = function(entry) batches[#batches + 1] = { { entry = entry } } end

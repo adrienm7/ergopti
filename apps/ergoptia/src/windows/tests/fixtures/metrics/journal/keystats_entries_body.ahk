@@ -163,6 +163,9 @@ Case_Marks() {
 	Same("1 hotstring 1 8 0", Marks(), "the source falls back to the one still typing")
 	KL_ClearSynthetic(First)
 	Same("0 none 0 9 0", Marks())
+	Held := [KL_MarkSynthetic("hotstring"), KL_MarkSynthetic("llm"), KL_MarkSynthetic("hotstring")]
+	KL_ClearSynthetic(Held[3])
+	Same("2 llm", Keystats.synth_active . " " . Keystats.synth_type, "the last one still typing")
 }
 
 Case_Session() {

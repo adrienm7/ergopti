@@ -36,19 +36,8 @@ local function with_config_dir(body)
 	if not ok then error(err, 0) end
 end
 
-local function read(path)
-	local handle = io.open(path, "rb")
-	if not handle then return nil end
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
-
-local function write(path, text)
-	local handle = assert(io.open(path, "wb"))
-	assert(handle:write(text))
-	assert(handle:close())
-end
+local CategoryWorld = require("tests.support.metrics.category_world")
+local read, write = CategoryWorld.read, CategoryWorld.write
 
 helpers.describe("app category file: access", function()
 	helpers.it("app-category-file: an absent file is an empty store and a save publishes the versioned layout", function()

@@ -171,7 +171,7 @@ function main() {
 		? { rows: parseMap(fs.readFileSync(opts.map, 'utf8')), unplaced: [] }
 		: readRange(opts.range, tracked);
 	const { places, moves, gone } = planSplit(rows, tracked);
-	const mapRel = opts.map && posix.relative(ROOT, path.resolve(opts.map).replaceAll('\\', '/'));
+	const mapRel = opts.map && path.relative(ROOT, path.resolve(opts.map)).replaceAll('\\', '/');
 
 	const { rewrites, mentions } = followReferences(tracked, moves, places, mapRel);
 	console.log(opts.apply ? 'Splitting:' : 'Dry run (add --apply to act):');
@@ -191,6 +191,12 @@ function main() {
 		? git(['status', '--porcelain', '--', ...moves.map((m) => m.from)])
 		: '';
 	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
+	// Before the first move: Git would stop on this one with the others done.
+	// A case-only rename finds its own file on macOS and Windows.
+	const taken = moves.find(
+		({ from, to }) => from.toLowerCase() !== to.toLowerCase() && fs.existsSync(path.join(ROOT, to))
+	);
+	if (taken) throw new Error(`${taken.to} already exists.`);
 	for (const { from, to } of moves) {
 		fs.mkdirSync(path.dirname(path.join(ROOT, to)), { recursive: true });
 		git(['mv', '--', from, to]);

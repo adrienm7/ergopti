@@ -1,0 +1,6 @@
+# The conversation of gestures-info-row with its driver
+gesinfo: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+gesinfo: start
+gesinfo: run rows ["^Info…( — |$)"]
+gesinfo: run click_read_window ["Windows gesture information","Tray Gestures","Info…"]
+gesinfo: run dialogs

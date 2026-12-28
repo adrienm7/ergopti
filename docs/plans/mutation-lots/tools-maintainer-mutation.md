@@ -2,6 +2,41 @@
 
 Maintainer scripts, the mutation tool itself, search-engine and preview scripts. Branch `mutation/tools-maintainer-mutation`. Tests: node. Rules: [README.md](README.md).
 
+## Progress (27 December, stopped for lack of quota)
+
+- **Tool repairs on the branch, each with its test:** node lane (scripts evaluated with `vm`, by a
+  bare path, a `sourceURL` or a `?query`; on disk only then; a truncated V8 report), `EISDIR`,
+  `EACCES`, processes left behind, linked `node_modules`, `@scope` packages a mutant could
+  empty, the Lua lane (constant tables, killers of long runs), a Python server that hung, the
+  AutoHotkey lane (`%A_ScriptDir%` includes, left-out module tests, continuation sections, red
+  files named, a kill confirmed before it counts, `--rejudge-unnamed`), and broad equivalents:
+  an entry without `occurrence` now holds only if every mutant it names survives.
+- **Still to repair in the tool:** `web-lots.measure.cjs` (branch `mutation/measure-web`) calls
+  `readNodeCoverage` without `log` and `root`; a killed AutoHotkey run leaves a locked session
+  folder; about 3,000 broad entries in 47 configurations must be narrowed
+  (`tools/mutation/broad-equivalents.cjs` lists them).
+- **Scores last measured** (tests added after most of them are not measured; the last agents
+  were stopped before their report, so these can only be low):
+
+| Task                         | Files and score                                                                                                                                                                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| scaffolds and pins           | 97.56 of 861, the 21 left judged equivalent. Done                                                                                                                                                                                 |
+| `site-seo`, `social-preview` | only mutants judged equivalent are left. Done                                                                                                                                                                                     |
+| live checks                  | tray 100, typing 100, entry 99.42, list 99.41, session 98.93, steps 98.47, use 98.46, config 96.30; only equivalents left but in `list`                                                                                           |
+| folder movers                | split 97.73 (equivalents), rename 96.26, move-folder 93.49, move-to-package 82.74                                                                                                                                                 |
+| verdicts and listers         | verdicts 100, equivalents 98.15, kill-order 96.77, node-mutants 96.09, python_mutants 95.99, config 95.65, mutants 95.28, lanes 94.44, shell-mutants 93.98, tokens 93.94, cache 88.46, python-mutants 57.14, run.cjs not finished |
+| lanes                        | node-coverage 99.10, node-hook 95.83, node-lane 91.98, node-checks 90.00, sandbox 86.96, lua-lane 83.40, node-sandbox 82.80; the others not reported                                                                              |
+
+- **Left to do:** measure every file again, one at a time; write the equivalents into the
+  configuration (none is listed yet) and judge them with `--check-equivalents`; `ahk-*.cjs`
+  and `modules/*` are not measured. The Go lane's checks need `--check-ceiling=120`.
+- **Known and not fixed:** a prepared `README.fr.md` with the wrong number of prints stops a
+  package move after the files moved; the splitter accepts `--range a...b` then fails; a
+  `../` chain ending in a slash is not re-pointed.
+- **Resume:** `node tools/mutation/run.cjs tools/mutation/modules/tools-maintainer-mutation.mutation.json --file=<path> --workers=1 --check-ceiling=30 --report=<outside the checkout>`.
+
+The paragraphs below describe the state before this work.
+
 ## Work to do
 
 Measured on 32 files: **29.9 %** (8461 mutants judged, 303 survivors, 5631 no test reaches, 151 not judged (time budget)). Survivors: [tools-maintainer-mutation.survivors.tsv](tools-maintainer-mutation.survivors.tsv).

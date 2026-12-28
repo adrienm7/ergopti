@@ -45,6 +45,18 @@ helpers.describe("local SQL append retry", function()
 			end)
 		end)
 	end
+	for _, fault in ipairs({ "write nil", "write throw", "close nil", "close throw" }) do
+		helpers.it("writes the batch at the next pass, without a restart, after " .. fault, function()
+			Fixture.with_manager(function(manager, state)
+				state.fault = fault
+				manager.ingest_once()
+				state.fault = nil
+				manager.ingest_once()
+				assert(state.outbox == "", "one refused write must not stop the export for the session")
+				assert(state.bytes() == state.prefix .. state.batch, "the batch is on disk exactly once")
+			end)
+		end)
+	end
 	helpers.it("does not append again when the SQLite clear refused", function()
 		Fixture.with_manager(function(manager, state)
 			state.clear_refused = true; manager.ingest_once()

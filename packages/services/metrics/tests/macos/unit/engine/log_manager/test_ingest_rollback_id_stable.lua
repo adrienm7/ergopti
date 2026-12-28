@@ -56,7 +56,7 @@ helpers.describe("keystats: event-id counter is restorable + restored on rollbac
 		-- Selected by a declaration unique to metrics/engine/journal/log_manager.lua rather than by
 		-- path, so moving or splitting the module cannot turn this invariant
 		-- into a path error.
-		local src = helpers.read_driver_source("local function _mark_aggregate_cache_rebuilt")
+		local src = helpers.read_driver_source("local function _keep_pre_encoding_cache")
 		helpers.assert_true(src ~= nil, "metrics/engine/journal/log_manager.lua source must be locatable")
 
 		local snapshot_pos = assert(src:find("local saved_ngram_ctx_json", 1, true),

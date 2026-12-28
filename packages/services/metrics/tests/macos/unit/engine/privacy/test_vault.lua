@@ -184,3 +184,52 @@ helpers.describe("metrics vault and a Keychain that answers late (macOS ports)",
 		os.execute("rm -rf -- '" .. folder .. "'")
 	end)
 end)
+
+--- Records what the vault logs at one level while a body runs.
+local function logged(level, body)
+	local Logger = require("core.logger.engine.logger")
+	local real, seen = Logger[level], {}
+	Logger[level] = function(_, message, ...) seen[#seen + 1] = string.format(message, ...) end
+	local ok, err = xpcall(body, debug.traceback)
+	Logger[level] = real
+	if not ok then error(err, 0) end
+	return seen
+end
+
+helpers.describe("metrics vault (macOS ports): what it says and where it looks", function()
+	helpers.it("confirms the stored device key, and warns of nothing when every write reached the disk", function()
+		local folder, keychain = temporary_folder(), fake_keychain()
+		local warnings, successes
+		warnings = logged("warn", function()
+			successes = logged("success", function()
+				local Vault = fresh(keychain, folder)
+				open(Vault, folder)
+				Vault.provision(function() end)
+				keychain.flush()
+				assert(Vault.keyring().create())
+			end)
+		end)
+		helpers.assert_eq(warnings, {})
+		local stored = 0
+		for _, message in ipairs(successes) do
+			if message:find("device key stored", 1, true) then stored = stored + 1 end
+		end
+		helpers.assert_eq(stored, 1)
+		os.execute("rm -rf -- '" .. folder .. "'")
+	end)
+
+	helpers.it("keeps its own files under an absolute home folder only", function()
+		local Vault = fresh(fake_keychain(), "/unused")
+		Vault._set_keychain_for_test(fake_keychain(), nil)
+		local real = os.getenv
+		local home = "/nonexistent-home"
+		os.getenv = function(name) if name == "HOME" then return home end return real(name) end
+		local ok_absolute, mark = pcall(Vault.read_mark)
+		home = "relative/home"
+		local ok_relative = pcall(Vault.read_mark)
+		os.getenv = real
+		helpers.assert_eq(ok_absolute, true, tostring(mark))
+		helpers.assert_nil(mark)
+		helpers.assert_eq(ok_relative, false)
+	end)
+end)

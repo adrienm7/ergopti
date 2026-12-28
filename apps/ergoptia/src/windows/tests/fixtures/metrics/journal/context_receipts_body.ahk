@@ -399,10 +399,11 @@ Case_StageUnnamed() {
 	Same("1 1 1 web.exe/News", Frame.BufferStaged . " " . Keystats._retry_snapshots.Length . " " . KLHook.context_observations.Length . " "
 		. Keystats.session_app . "/" . Keystats.session_title)
 	Same("editor.exe/Letter", Keystats._retry_snapshots[1].App . "/" . Keystats._retry_snapshots[1].Title)
-	Front(), KLHook.context_observations := []
+	Front(), KLHook.context_observations := [], Keystats._retry_snapshots := []
 	Frame := _KL_ContextNewFrame("transition", "web.exe", "News", 4000), KLHook.context_transition := Frame
 	Same("1 0 web.exe", _KL_ContextStageObserved(Frame, MetricsFocusCache.state, 5000, KLHook.capture_generation) . " "
 		. KLHook.context_observations.Length . " " . Keystats.session_app, "it is the window it was going to")
+	Same(0, Keystats._retry_snapshots.Length, "nothing was typed in the window it left")
 }
 
 

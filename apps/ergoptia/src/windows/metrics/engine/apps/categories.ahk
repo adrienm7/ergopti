@@ -243,6 +243,7 @@ KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metri
 				return false
 		}
 		path := store_dir . "\" . KLAppCatConst.FILE_NAME
+		_KLPF_ReapStaleTemps(path . ".appcat", StaleTempAgeMs())
 		cats := Map()
 		if !KL_AppCat_Load(path, &cats, ReadFn, ExistsFn, CreateFn, &Model)
 				return false

@@ -190,7 +190,7 @@ helpers.describe("keystats log manager — foreign sync failures", function()
 	end)
 
 	helpers.it("routes every production caller through one checked boundary", function()
-		local source = helpers.read_driver_source("local function _mark_aggregate_cache_rebuilt")
+		local source = helpers.read_driver_source("local function _keep_pre_encoding_cache")
 		helpers.assert_not_nil(source, "log-manager source must be discoverable")
 		local executable = strip_lua_comments(source)
 		local direct_calls = select(2, executable:gsub("Export%.sync_foreign_data_sql", ""))
@@ -200,9 +200,8 @@ helpers.describe("keystats log manager — foreign sync failures", function()
 			"local foreign_devices = _sync_foreign_data_sql(function(device_id)", 1, true) ~= nil,
 			"the recurring ingest path must consume the checked boundary result")
 		local recovery = executable:match("local function _recover_aggregate_cache%(db, replay_state%)(.-)\nend\n")
-		-- A resumed walk leaves foreign rows to ingest; a fresh one imports them here.
 		helpers.assert_true(recovery ~= nil and recovery:find(
-			"\n\tif _running_recovery_progress() == nil then _sync_foreign_data_sql() end\n", 1, true) ~= nil,
+			"\n\t_sync_foreign_data_sql()\n", 1, true) ~= nil,
 			"startup aggregate recovery must route through the checked boundary too")
 	end)
 end)

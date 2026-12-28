@@ -36,6 +36,7 @@ const RUNNER = [
 ];
 const FILES = {
 	'../code.ahk': ['Code() {', '\treturn Double()', '}'],
+	'../more.ahk': [],
 	'framework.ahk': [
 		'Test(Name, Callback) {',
 		'}',

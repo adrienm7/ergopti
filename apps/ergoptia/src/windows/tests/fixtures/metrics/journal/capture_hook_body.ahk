@@ -66,6 +66,22 @@ Case_Characters() {
 	Same(1220, KLHook.last_tick)
 }
 
+; The mask the driver taps before it releases a lone Alt or Win, or a laptop's Fn.
+Case_NoKey() {
+	Ready()
+	Key(0x41, 1040, 0x1E), Char("a", 1041), Calls()
+	Asked := 0
+	KL_Hook_OnKeyDown(Source, 0xFF, 0, , 1060, (*) => (Asked += 1, "Alt+VKFF")), Up(0xFF, 0)
+	Same("0 65 30 1041", Asked . " " . KLHook.last_vk . " " . KLHook.last_sc . " " . KLHook.last_tick, "it is no shortcut, no key and no activity")
+	Same("", Calls(), "nobody is told")
+	Char("b", 1080)
+	Same("a 41 kc65 sk30, b 39 kc65 sk30, <ab>", Shown(), "the next character is not given its code")
+	Key(0xFF, 1090, 0x7D), Up(0xFF, 0x7D)
+	Same("255 125", KLHook.last_vk . " " . KLHook.last_sc, "a key of the user's own that has this code counts")
+	Up(0x41, 0)
+	Same("speed-up 125, speed-up 0", Calls("speed-up"), "its release too, and that of a key without a place")
+}
+
 Case_NamedKeys() {
 	Ready()
 	Char("a", 1010), Char("b", 1020)
@@ -214,6 +230,12 @@ Case_ManyLostHalves() {
 	for Event in Keystats.buffer_events
 		Erased .= Event[1] == "[BS]" ? Event[3].Has("erase") : ""
 	Same("00110", Erased)
+}
+; Two in a row are one run, whatever runs there were before.
+Case_RunsOfLostHalves() {
+	Ready()
+	Char("a", 1010), Char(LOW . LOW . "b" . LOW . LOW, 1020)
+	Same("0 2, 1 2", Gaps())
 }
 ; The places of the lost halves: "position count" for each run.
 Gaps() {
@@ -489,7 +511,7 @@ Case_Activity() {
 	Same(3, KLWatch.last_authorized_tick)
 }
 
-Child_Main([Case_Characters, Case_NamedKeys, Case_Editing, Case_Echo, Case_Halves, Case_Parted, Case_LostHalves, Case_ManyLostHalves,
+Child_Main([Case_Characters, Case_NoKey, Case_NamedKeys, Case_Editing, Case_Echo, Case_Halves, Case_Parted, Case_LostHalves, Case_ManyLostHalves, Case_RunsOfLostHalves,
 	Case_LostThenKey, Case_History, Case_HistoryLimits, Case_Private, Case_BrokenFilter, Case_Generated, Case_RecordedText,
 	Case_Shortcuts, Case_Closed, Case_Revoked, Case_Hints, Case_Tab, Case_Activity])
 ExitApp(0)

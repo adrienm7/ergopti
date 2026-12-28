@@ -1515,8 +1515,8 @@ public final class WordEngine {
 		for (int k = 0; k < alphabet.length(); k++) {
 			char letter = alphabet.charAt(k);
 			// An accented letter without a key of its own is held on the plain one.
-			float square = Math.max(neighbours.squareFrom(letter, stray.x, stray.y),
-				neighbours.squareFrom(letters.fold(String.valueOf(letter)).charAt(0), stray.x, stray.y));
+			float square = neighbours.squareFrom(letter, stray.x, stray.y);
+			if (square < 0) square = neighbours.squareFrom(letters.fold(String.valueOf(letter)).charAt(0), stray.x, stray.y);
 			if (square < 0 || square > STRAY_REACH) continue;
 			String lower = letters.toLower(stray.erased);
 			int word = vocabulary.placeOf(typed.substring(0, stray.at) + lower + letter + typed.substring(stray.at));
@@ -1667,7 +1667,8 @@ public final class WordEngine {
 			// « voila » is written now and then; « voilà » is what is meant nearly every time.
 			int least = onlySeldom ? rules.numberIfAny("languages." + vocabulary.language + ".accent_seldom_brief") : seldomBare;
 			boolean seldom = typed.equals(plain) && least > 0 && common - vocabulary.alone(itself) >= least;
-			if (onlySeldom && !seldom) return null;
+			// « c’est a » is « à » at once when the words before leave no doubt, by far.
+			if (onlySeldom && !seldom) margin = number(vocabulary, "accent_brief_alone_margin", strength);
 			if (contest.score - own < (!vocabulary.knows(contest.word) ? 0 : seldom ? margin / 2 : margin) + late(vocabulary, isLate, strength)) return null;
 		}
 		return contest.shown;

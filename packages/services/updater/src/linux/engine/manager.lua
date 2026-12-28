@@ -2560,6 +2560,9 @@ function M.init(opts)
 
 	Logger.info(LOG, "Updater initialised (channel=%s, interval=%ds, version=%s).",
 		_channel, _check_interval, M.current_version())
+	local Abandoned = require("updater.engine.archive_abandoned")
+	local swept, failure = pcall(Abandoned.sweep, Abandoned.parent())
+	if not swept then Logger.warn(LOG, "Abandoned archive sweep failed: %s", tostring(failure)) end
 
 	-- A local version run from source has no installation to update: it
 	-- checks for nothing on its own, as on the other two drivers, and the

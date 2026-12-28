@@ -10,11 +10,17 @@
  * FEATURES & RATIONALE:
  * 1. A script a check copied to a temporary folder counts as the repository's
  *    own when the name and the end of the path agree, unless it is shorter.
- * 2. A script executed by a process where the module hook never saw it (read
- *    and evaluated, or started without the environment) is marked: its mutant
+ * 2. A script a process evaluated more often than the module hook gave it was
+ *    also read and evaluated (or started without the environment): its mutant
  *    must be written to the disk to be seen.
- * 3. A sandbox may compile a script with a line of its own at the end. V8 then
+ * 3. The sandbox's own file evaluated from a shorter text (a loader that drops
+ *    the first line) still counts. Its offsets no longer match the file, so
+ *    the whole file counts as executed.
+ * 4. A sandbox may compile a script with a line of its own at the end. V8 then
  *    reports a longer text, whose first ranges are still the script's.
+ * 5. A process stopped while it wrote its report leaves it cut short. What it
+ *    ran is then unknown, never nothing: the reading fails with a named error
+ *    the lane can tell from its own faults.
  * ==============================================================================
  */
 
@@ -24,7 +30,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath } = require('node:url');
 
-const PROCESS_ID = /^coverage-(\d+)-/;
+/** A V8 report that is no whole JSON text: what its process executed is unknown. */
+class TruncatedCoverage extends Error {
+	constructor(file, cause) {
+		super(`truncated coverage report ${path.basename(file)} (${cause.message})`, { cause });
+		this.name = 'TruncatedCoverage';
+	}
+}
 
 /** Marks what one script's functions executed, inner ranges last. */
 function paint(executed, functions) {
@@ -44,7 +56,10 @@ function intervals(executed) {
 	return found;
 }
 
-/** Finds the repository file an executed script is, with its length, or null. */
+/**
+ * Finds the repository file an executed script is, with its length, or null.
+ * `whole` says the offsets of the report cannot be placed in the file.
+ */
 function scriptOwner(root, files) {
 	const byName = new Map();
 	for (const file of files) {
@@ -58,55 +73,105 @@ function scriptOwner(root, files) {
 			lengths.set(file, fs.readFileSync(path.join(root, file), 'utf8').length);
 		return lengths.get(file);
 	};
-	return (script, length) => {
-		const candidates = byName.get(path.basename(script)) || [];
+	return (name, length, sandbox) => {
+		const candidates = byName.get(path.basename(name)) || [];
+		let script = name;
+		// A name from the repository says which file only when a single one ends with it.
+		if (!path.isAbsolute(name)) {
+			const named = candidates.filter((file) => file === name || file.endsWith(`/${name}`));
+			if (named.length !== 1) return null;
+			script = path.join(sandbox, named[0]);
+		}
 		const own = candidates.find((file) => path.join(root, file) === script);
 		const owner = own || candidates.find((file) => script.endsWith(`${path.sep}${file}`));
-		return owner && length >= lengthOf(owner) ? { file: owner, length: lengthOf(owner) } : null;
+		if (!owner) return null;
+		const whole = length < lengthOf(owner);
+		if (whole && script !== path.join(sandbox, owner)) return null;
+		return { file: owner, length: lengthOf(owner), whole };
 	};
 }
 
-/** The rows « process, script » the module hook wrote. */
-function hookedScripts(log) {
-	return new Set(fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n') : []);
+const PROCESS_ID = /^coverage-(\d+)-/;
+// A name that is no URL and names a script; `node:` and anonymous evaluations
+// are no file of ours.
+const SCRIPT_NAME = /^(?!node:|evalmachine\.).*\.[cm]?js$/;
+// A file URL is kept whatever follows its path: « ?instance=1 » loads it anew.
+const reported = (url) => url.startsWith('file:') || SCRIPT_NAME.test(url);
+
+/** How often the module hook gave each « process, script » its source. */
+function hookedLoads(log) {
+	const loads = new Map();
+	const rows = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n') : [];
+	for (const row of rows) loads.set(row, (loads.get(row) || 0) + 1);
+	return loads;
 }
 
 /** The scripts one process executed, as V8 reports them. */
 function scriptsOf(file) {
 	fs.chmodSync(file, 0o600);
-	return JSON.parse(fs.readFileSync(file, 'utf8')).result.filter(({ url }) =>
-		url.startsWith('file:')
-	);
+	const text = fs.readFileSync(file, 'utf8');
+	let content;
+	try {
+		content = JSON.parse(text);
+	} catch (error) {
+		throw new TruncatedCoverage(file, error);
+	}
+	return content.result.filter(({ url }) => reported(url));
+}
+
+/**
+ * The script a report names: a file URL for a loaded or `vm` script, and as it
+ * was written for one a `sourceURL` comment or a bare `vm` name gives.
+ */
+const scriptName = (url) => (url.startsWith('file:') ? fileURLToPath(url) : url);
+
+/** Adds what one report of a script executed to what is known of its file. */
+function addExecution(found, { file, length, whole }, functions) {
+	const executed = new Uint8Array(length);
+	if (whole) executed.fill(1);
+	else paint(executed, functions);
+	const entry = found.get(file) || {
+		executed: new Uint8Array(length),
+		whole: false,
+		runs: new Map()
+	};
+	executed.forEach((value, index) => (entry.executed[index] |= value));
+	entry.whole ||= whole;
+	found.set(file, entry);
+	return entry;
 }
 
 /**
  * Reads the coverage of one check.
- * @param {{folder: string, log: string, owner: Function}} options The V8 folder, the hook's log and the owner finder.
- * @returns {Record<string, {ranges: number[][], disk: boolean}>} By repository path.
+ * @param {{folder: string, log: string, owner: Function, root: string}} options The V8 folder, the hook's log, the owner finder and the sandbox the check ran in.
+ * @returns {Record<string, {ranges: number[][], disk: boolean, loaded: boolean}>} By repository path: `disk` when the hook did not give every evaluation, `loaded` when it gave any.
+ * @throws {TruncatedCoverage} When a report is cut short.
  */
-function readNodeCoverage({ folder, log, owner }) {
+function readNodeCoverage({ folder, log, owner, root }) {
 	const found = new Map();
-	const hooked = hookedScripts(log);
 	if (!fs.existsSync(folder)) return {};
+	const loads = hookedLoads(log);
+	// V8 reports resolved paths, and the temporary folder can be behind a link.
+	const sandbox = fs.realpathSync(root);
 	// A check that tightens its umask leaves reports its owner cannot read.
 	fs.chmodSync(folder, 0o700);
 	for (const name of fs.readdirSync(folder)) {
 		const [, id] = PROCESS_ID.exec(name);
 		for (const { url, functions } of scriptsOf(path.join(folder, name))) {
-			const script = owner(fileURLToPath(url), functions[0].ranges[0].endOffset);
+			const script = owner(scriptName(url), functions[0].ranges[0].endOffset, sandbox);
 			if (!script) continue;
-			const { file, length } = script;
-			const executed = new Uint8Array(length);
-			paint(executed, functions);
-			const entry = found.get(file) || { executed: new Uint8Array(length), disk: false };
-			executed.forEach((value, index) => (entry.executed[index] |= value));
-			entry.disk ||= !hooked.has(`${id}\t${url}`);
-			found.set(file, entry);
+			const { runs } = addExecution(found, script, functions);
+			const key = `${id}\t${url}`;
+			runs.set(key, (runs.get(key) || 0) + 1);
 		}
 	}
 	return Object.fromEntries(
-		[...found].map(([file, { executed, disk }]) => [file, { ranges: intervals(executed), disk }])
+		[...found].map(([file, { executed, whole, runs }]) => {
+			const beyond = [...runs].some(([key, count]) => count > (loads.get(key) || 0));
+			const loaded = [...runs.keys()].some((key) => loads.has(key));
+			return [file, { ranges: intervals(executed), disk: whole || beyond, loaded }];
+		})
 	);
 }
 
-module.exports = { readNodeCoverage, scriptOwner };
+module.exports = { readNodeCoverage, scriptOwner, TruncatedCoverage };

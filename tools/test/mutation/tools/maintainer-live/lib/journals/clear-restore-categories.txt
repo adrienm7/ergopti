@@ -1,0 +1,72 @@
+# The conversation of clear-restore-categories with its driver
+spawn reg.exe
+scopes: seed autohotkey/config.toml "[script]\nlocale = 'en'\n# a comment the user wrote\n[zz_live_unknown]\nkeep = 'unknown key'\n[llm]\ntrigger_shortcut = '^!a'\n"
+scopes: start
+scopes: quiesce 100 {"quietMs":8000}
+scopes: run rows ["^Enable tap-holds"]
+scopes: run click_confirming [".","re:Tap-Holds$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","re:Tap-Holds$","re:Clear all"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable tap-holds"]
+scopes: run click_confirming [".","re:Tap-Holds$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable shortcuts"]
+scopes: run click_confirming [".","re:Shortcuts$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","re:Shortcuts$","re:Clear all"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable shortcuts"]
+scopes: run click_confirming [".","re:Shortcuts$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable gestures"]
+scopes: run click_confirming [".","re:Gestures$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","re:Gestures$","re:Clear all"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable gestures"]
+scopes: run click_confirming [".","re:Gestures$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable the layout"]
+scopes: run click_confirming [".","t:menu.layout.title","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","t:menu.layout.title","re:Clear all"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable the layout"]
+scopes: run click_confirming [".","t:menu.layout.title","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable hotstrings"]
+scopes: run click_confirming [".","re:Hotstrings \\(","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","re:Hotstrings \\(","re:Clear all"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable hotstrings"]
+scopes: run click_confirming [".","re:Hotstrings \\(","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run rows ["^Enable metrics"]
+scopes: run click_confirming [".","re:Metrics$","re:Restore recommended"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","re:Configuration$","re:Clear all"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: run click_confirming [".","re:Configuration$","re:^↺"] {"followReload":true}
+scopes: quiesce 100
+scopes: run dialogs
+scopes: restart
+spawn reg.exe

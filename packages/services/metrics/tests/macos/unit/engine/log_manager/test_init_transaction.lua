@@ -88,6 +88,7 @@ helpers.describe("log_manager — initialization transaction", function()
 					return true
 				end,
 				get_db = function() return db_open and db or nil end,
+				get_next_event_id = function() return 9 end,
 				close_db = function()
 					db_close_calls = db_close_calls + 1
 					db_open = false

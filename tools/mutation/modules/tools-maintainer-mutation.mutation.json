@@ -92,7 +92,24 @@
 				"{tools}/mutation/modules/svelte-site/app/state.svelte.js",
 				"{tools}/mutation/modules/svelte-site/infrastructure.mjs",
 				"{tools}/mutation/modules/svelte-site/app/host.js",
-				"{tools}/mutation/modules/svelte-site/app/environment.js"
+				"{tools}/mutation/modules/svelte-site/app/environment.js",
+				"{tools}/site-seo/lib/gate.js",
+				"{tools}/site-seo/lib/site-pages.js",
+				"{tools}/site-seo/lib/html.js",
+				"{tools}/site-seo/lib/head.js",
+				"{tools}/site-seo/lib/feed.js",
+				"{tools}/site-seo/lib/sitemap.js",
+				"{tools}/site-seo/lib/share-image.js",
+				"{tools}/site-seo/lib/browser-budget.js",
+				"{tools}/site-seo/lib/csp.js",
+				"{tools}/site-seo/lib/generate.js",
+				"{tools}/site-seo/cli.js",
+				"{tools}/social-preview/board.cjs",
+				"{tools}/social-preview/misfits.js",
+				"{tools}/social-preview/published.cjs",
+				"{tools}/mutation/process-tree.cjs",
+				"{tools}/mutation/shell-lane.cjs",
+				"{tools}/mutation/shell-mutants.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
 		},
@@ -103,8 +120,326 @@
 				"{tools}/mutation/python_server.py",
 				"{tools}/mutation/python_coverage.py"
 			],
-			"tests": ["{tools.test}/test-python-mutation.cjs"]
+			"tests": [
+				"{tools.test}/test-python-mutation.cjs",
+				"{tools.test}/mutation/tools/mutation-verdicts/test_python_mutants.py"
+			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools}/mutation/python-mutants.cjs",
+			"source": "encoding: 'utf8',",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "without an encoding spawnSync returns Buffers; JSON.parse reads a Buffer as UTF-8 text and the template literal of the refusal does the same with stderr, so the list and the message are the same characters"
+		},
+		{
+			"file": "{tools}/mutation/node-hook.cjs",
+			"source": "if (served) registerHooks({ load: serve(JSON.parse(fs.readFileSync(served, 'utf8'))) });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding makes readFileSync return a Buffer, and JSON.parse reads a Buffer as UTF-8 text: the served mutant is the same object"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const paths = globs.map((glob) => (glob[0] === '!' ? `!${expand(glob.slice(1))}` : expand(glob)));",
+			"original": "glob[0] === '!'",
+			"replacement": "false",
+			"reason": "expand only rewrites {id} templates, whose pattern can contain neither '!' nor anything a leading '!' could join, so expand(glob) equals '!' + expand(glob.slice(1)) for every glob starting with '!', and a non-string glob throws the same TypeError from expand either way"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const paths = globs.map((glob) => (glob[0] === '!' ? `!${expand(glob.slice(1))}` : expand(glob)));",
+			"original": "'!'",
+			"replacement": "''",
+			"reason": "glob[0] is never the empty string, so the condition becomes always false, which gives the same paths because expand keeps a leading '!' unchanged (it only rewrites {id} templates)"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const raw = JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "with an empty encoding readFileSync returns a Buffer, and JSON.parse reads it through Buffer.toString, which decodes UTF-8 the same way, a BOM and replacement characters included"
+		},
+		{
+			"file": "{tools}/mutation/config.cjs",
+			"source": "const { occurrence = 1 } = entry;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the default only feeds the validation, which 1 and 2 both pass, and the returned entry spreads the original object, so a missing occurrence stays missing whatever the default is"
+		},
+		{
+			"file": "{tools}/mutation/node-checks.cjs",
+			"source": "const text = fs.readFileSync(path.join(root, file), 'utf8').replace(COMMENT_LINE, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "COMMENT_LINE swallows a whole line up to its terminator, so the replacement always stands between a line start and a line end; 'mutated' has no script extension and can never be followed directly by one, so namedScripts reads the same names"
+		},
+		{
+			"file": "{tools}/mutation/sandbox.cjs",
+			"source": "{ encoding: 'utf8' }",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "spawnSync decodes output only for a truthy encoding, so stdout and stderr stay Buffers; the only consumers are copy.status, unchanged, and the template literal of the refusal, where Buffer#toString decodes UTF-8 to the same text"
+		},
+		{
+			"file": "{tools}/mutation/cache.cjs",
+			"source": "const decoder = new StringDecoder('utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "StringDecoder normalizes the empty encoding name to utf8 (its encoding property reads utf8 and it still joins a character split across two reads), so the decoder is the same"
+		},
+		{
+			"file": "{tools}/mutation/equivalents.cjs",
+			"source": "if (mutant.entries.length === 0) continue;",
+			"original": "mutant.entries.length === 0",
+			"replacement": "false",
+			"reason": "for a mutant with no entries the rest of the loop does nothing: forEach adds nothing to used and says is empty, so neither the accepted nor the unproven branch changes its state; the early continue is only a shortcut"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "const options = text.slice(1).replace(/(^|\\s);.*$/, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the text stands in for the removed comment and holds no parenthesis; it only lengthens the last word or adds one, and a word's leading join is unchanged, so opensSection gives the same answer"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "for (let index = start + 1; index < source.length; index += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra pass reads source[source.length], which is undefined and matches neither the escape, the quote nor a newline, so the function still returns -1"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "source.slice(source.lastIndexOf('\\n', start - 1) + 1, start).replace('\\uFEFF', '')",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the result changes only when the character after start is a newline, which never follows '/*', and for a ';' the mutant's comment ends at that newline, skipping only the ';' that no token expression reads anyway"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "for (; counted < start; counted += 1) if (source[counted] === '\\n') line += 1;",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a token never starts on a newline, whitespace being skipped first, so also counting the character at start never adds a line"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "for (let offset = 0; offset < source.length; ) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "at offset == source.length no comment, quote, section, number, name or operator matches the undefined character, so the fallback steps past the end without pushing a token"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "if (/\\s|\\uFEFF/.test(source[offset])) {",
+			"original": "/\\s|\\uFEFF/.test(source[offset])",
+			"replacement": "false",
+			"reason": "whitespace and the byte order mark match no comment, quote, section or token expression, so the unknown-character fallback skips them one at a time with the same tokens"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "if (/\\s|\\uFEFF/.test(source[offset])) {",
+			"original": "/\\s|\\uFEFF/",
+			"replacement": "/(?!)/",
+			"reason": "as with the false mutant of this line: the unknown-character fallback skips whitespace and the byte order mark one at a time with the same tokens"
+		},
+		{
+			"file": "{tools}/mutation/tokens.cjs",
+			"source": "const section = end === null ? dialect.section(source, offset) : null;",
+			"original": "end === null",
+			"replacement": "true",
+			"reason": "end is not null only when source[offset] is a quote or a Lua '[', and then the AutoHotkey section reader returns null since the character is not '(' and the Lua one always returns null"
+		},
+		{
+			"file": "{tools}/mutation/node-coverage.cjs",
+			"source": "const text = fs.readFileSync(file, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding makes readFileSync return a Buffer, and JSON.parse reads a Buffer as UTF-8 text, the same text for a whole report and the same SyntaxError for a cut one"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "const OUTPUT_BYTES = 256 * 1024 * 1024;",
+			"original": "256",
+			"replacement": "257",
+			"reason": "it only raises the maxBuffer of the Git output read by runGit; telling 256 MiB from 257 MiB needs a Git command printing more than 256 MiB, millions of status rows no test can make, and the constant is not exported"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "const OUTPUT_BYTES = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "it only raises the maxBuffer of the Git output from 256 MiB to about 256.25 MiB; seeing it needs more than 256 MiB of Git output, which no test can make, and the constant is not exported"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "const OUTPUT_BYTES = 256 * 1024 * 1024;",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "it only raises the maxBuffer of the Git output from 256 MiB to about 256.25 MiB; seeing it needs more than 256 MiB of Git output, which no test can make, and the constant is not exported"
+		},
+		{
+			"file": "{tools}/mutation/node-sandbox.cjs",
+			"source": "encoding: 'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "with an empty encoding spawnSync still writes the string input as UTF-8, and the only output read is the template literal of stderr, where a Buffer decodes as UTF-8 to the same text; the status is unchanged"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "const last = names.at(-1) || '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "last is only tested against ERROR_NAME and compared with 'ok', and neither '' nor 'mutated' matches either"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "if (!ASSERT_NAME.test(names[0] || '')) return [];",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the assert name pattern matches neither '' nor 'mutated', so the fallback gives the same false"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "if (key === 'source' || key === 'loc' || key.endsWith('Comments')) continue;",
+			"original": "'loc'",
+			"replacement": "''",
+			"reason": "no node has a '' key, and a Babel loc has no string type, so the type filter of the next line drops it anyway"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "if (key === 'source' || key === 'loc' || key.endsWith('Comments')) continue;",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "the mutant lets comment nodes be visited, but they have no handler, no callee or arguments and no typed children, so they add no mutant and change no kept flag"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "const wording = node.arguments && node.callee ? wordingArguments(node) : [];",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "in Babel's tree a node has arguments exactly when it has a callee (call, new, optional call), so both operators agree; a scan of 13,414 JavaScript files found no node with only one of them"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "const starts = [0];",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the bisection keeps low at 0 and only reads starts[middle] with middle at least 1, so starts[0] is never read"
+		},
+		{
+			"file": "{tools}/mutation/node-mutants.cjs",
+			"source": "return mutants.sort((left, right) => left.start - right.start || right.end - left.end);",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "the visit is pre-order and a child lies inside its parent, so mutants with the same start are pushed widest first and a stable sort keeps that order with either comparator; a scan of 13,414 JavaScript files found no sorted list that differs"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "else if (stack.length > 1) stack.pop();",
+			"original": "1",
+			"replacement": "2",
+			"reason": "leaving the first unquoted $( frame on the stack only makes it act as the bottom frame does: both are unquoted and their depth decides only pops that cannot happen, while deeper frames still pop as before"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "if (ch === '\\n' && pending.length > 0) return skipHeredocs(source, i + 1, pending.splice(0));",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "with no pending here-document, skipHeredocs(source, i + 1, []) returns i + 1, the same as the normal path, and a newline is neither '<' nor a parenthesis, so the skipped branch did nothing"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "const state = { mark, stack: [{ quoted: false, depth: 0 }], pending: [] };",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the bottom frame is never popped, stack.length > 1 being false there, so its depth decides nothing"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "while (at < source.length) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the extra pass at the end reads an empty line, which never equals a here-document delimiter of at least one character, then sets at past the end, and Math.min(at, source.length) returns the same value"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "let previous = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "previous is only checked for a trailing backslash, and neither value ends with one"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "const endLine = lineAt(Math.max(start, end - 1));",
+			"original": "1",
+			"replacement": "2",
+			"reason": "no operator gives an original holding a newline, each pattern excluding one and statements being trimmed single lines, so end - 2 is either start or on the same line as end - 1"
+		},
+		{
+			"file": "{tools}/mutation/shell-mutants.cjs",
+			"source": "add('jump', at, at + match[0].length, match[1] === 'break' ? 'continue' : 'break')",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the jump pattern matches only its capture group, everything around it being lookbehind and lookahead, so match[0] equals match[1]"
+		},
+		{
+			"file": "{tools}/mutation/shell-lane.cjs",
+			"source": "const probe = spawnSync(program, args, { encoding: 'utf8' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "only probe.status and the template literal of probe.stderr are read, and a Buffer in a template literal decodes as UTF-8 as spawnSync would, so the status and the error text are the same"
+		},
+		{
+			"file": "{tools}/mutation/python-lane.cjs",
+			"source": "const made = spawnSync(python, args, { encoding: 'utf8' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding makes spawnSync return Buffers, and the only consumers, made.status and the template literal of made.stderr, get the same number and the same UTF-8 text"
+		},
+		{
+			"file": "{tools}/mutation/python-lane.cjs",
+			"source": "const able = spawnSync(this.python, ['-c', REQUIREMENT], { encoding: 'utf8' });",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "only able.status is read, and the exit status does not depend on how the output is decoded"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "TYPING_FIELDS = {\"annotation\", \"returns\", \"type_params\", \"type_comment\"}",
+			"original": "\"type_comment\"",
+			"replacement": "\"\"",
+			"reason": "the source is parsed by ast.parse without type_comments=True, so every type_comment field is None and children() never collects a node from it, skipped or not"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "self.span = (1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the first span belongs to the module root, which has no handler and gives no mutant; every mutant comes from inside a statement or match case, whose own span visit() sets first"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "self.span = (1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the first span belongs to the module root, which has no handler and gives no mutant; every mutant comes from inside a statement or match case, whose own span visit() sets first"
+		},
+		{
+			"file": "{tools}/mutation/python_mutants.py",
+			"source": "self.add(start, end, ARITHMETIC[text[:-1]] + \"=\", \"arithmetic\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "the guard of the line before still reads text[:-1], so only +=, -=, *=, /=, %= and //= get here, and for them text[:1] gives the same key, but for //= where '/' and '//' both map to '*'"
+		}
+	]
 }

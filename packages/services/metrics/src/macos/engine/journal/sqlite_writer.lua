@@ -263,6 +263,9 @@ local function _initialize_db(db, existed)
 	_exec_startup_sql(db, "PRAGMA journal_mode = DELETE;", "journal mode")
 	_exec_startup_sql(db, M.SYNCHRONOUS_PRAGMA, "synchronous mode")
 	_exec_startup_sql(db, "PRAGMA encoding = \"UTF-8\";", "encoding")
+	-- A purge, this computer's or another's, deletes through this connection: its
+	-- rows are overwritten, so no purged word stays in the pages SQLite frees
+	_exec_startup_sql(db, Migration.SECURE_DELETE_SQL, "overwriting deleted text")
 
 	if not existed or not _schema_bootstrap_completed(db) then
 		Logger.start(LOG, "Bootstrapping fresh db.sqlite at %s…", _paths.sqlite_path)

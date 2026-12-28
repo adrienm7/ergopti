@@ -132,10 +132,10 @@ local function close_fd(n, fd)
 	if fd and fd >= 0 then n.C.ergopti_sqlite_child_close(fd) end
 end
 
---- Decodes a waitpid status: the exit code, or nil and the signal.
+--- Decodes a waitpid status: the exit code, or nil for a child a signal ended.
 local function exit_code_of(status)
 	if status % 128 == 0 then return math.floor(status / 256) % 256 end
-	return nil, status % 128
+	return nil
 end
 
 --- Ends the child: kill it when asked, then reap it and close its descriptors.
@@ -278,7 +278,6 @@ local function exchange(n, child, payload, token, deadline_ms)
 			fds[count].fd, fds[count].events, fds[count].revents = child.stderr, POLLIN, 0
 			stderr_slot, count = count, count + 1
 		end
-		if count == 0 then return "eof", table.concat(out), table.concat(err) end
 		local ready = C.ergopti_sqlite_child_poll(fds, count, math.max(1, math.ceil(remaining)))
 		if ready < 0 and ffi.errno() ~= EINTR then return "deadline", table.concat(out), table.concat(err) end
 		if ready > 0 then

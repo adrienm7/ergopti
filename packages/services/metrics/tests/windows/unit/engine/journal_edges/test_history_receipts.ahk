@@ -1,4 +1,4 @@
-﻿; tests/unit/metrics/engine/journal/test_history_receipts.ahk
+﻿; tests/unit/metrics/engine/journal_edges/test_history_receipts.ahk
 
 ; ==============================================================================
 ; MODULE: History Receipt Tests

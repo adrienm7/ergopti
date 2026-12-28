@@ -1695,6 +1695,7 @@ public final class Reglages
 		);
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
+		ui.toggle(Shared.Dates.NAME, Shared.Dates.HINT, Dates.ON, Shared.Dates.ON);
 		ui.link(
 			"Chercher dans les hotstrings actives",
 			"Par abréviation ou par texte",

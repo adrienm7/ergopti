@@ -198,7 +198,7 @@ class BatchJudge {
 	 * Judges most of some mutants: first with their likeliest tests, then, those
 	 * still alive, with every test that enters their code.
 	 * @param {{mutant: object}[]} jobs The mutants.
-	 * @param {(job: object, state: string, left: number, killer: [string, string]) => void} record Told « killed »,
+	 * @param {(job: object, state: string, left: number, killer: [string, string], named: {file: string, test: string}) => void} record Told « killed »,
 	 *   « survived », or « capped » with the number of tests its time left out, and the file
 	 *   of the test that killed it with its state; a
 	 *   mutant it is told nothing of needs its own process.
@@ -208,16 +208,17 @@ class BatchJudge {
 		const every = (mutant) => this.asked(mutant);
 		const likeliest = (mutant) => this.likeliest(mutant, this.asked(mutant));
 		const alive = [];
-		const first = (job, state, _capped, killer) =>
+		const first = (job, state, _capped, killer, named) =>
 			state !== 'killed' && !this.met.has(job.mutant)
 				? alive.push(job)
-				: record(job, state, undefined, killer);
+				: record(job, state, undefined, killer, named);
 		await this.round(jobs, likeliest, first, deadline);
 		// A mutant that spent its time trying tests is judged again after the others: they are tried now.
 		const again = [];
-		const last = (job, state, capped, killer) => record(job, state, capped?.left, killer);
-		const second = (job, state, capped, killer) =>
-			capped?.tried > 0 ? again.push(job) : last(job, state, capped, killer);
+		const last = (job, state, capped, killer, named) =>
+			record(job, state, capped?.left, killer, named);
+		const second = (job, state, capped, killer, named) =>
+			capped?.tried > 0 ? again.push(job) : last(job, state, capped, killer, named);
 		await this.round(alive, every, second, deadline);
 		await this.round(again, every, last, deadline);
 		await this.probeAll([...this.met]);
@@ -336,7 +337,8 @@ class BatchJudge {
 			const judged = new Set(tests.get(job));
 			const met = (test) => judged.has(test) || !this.mayKill(job.mutant, test);
 			if (state === 'survived' && usable.every(met)) this.met.add(job.mutant);
-			record(job, state, result.capped.get(number), this.killer(result, number));
+			const killer = this.killer(result, number);
+			record(job, state, result.capped.get(number), killer?.judge, killer?.named);
 		}
 		const lists = [cloth.full, ...openMutants(cloth, result)];
 		// The same mutants again only without the test this process ended on, or once it is tried.
@@ -387,13 +389,14 @@ class BatchJudge {
 		return inRow === STUCK;
 	}
 
-	/** The file of the test that killed a mutant, with the state its failure depends on. */
+	/** The test that killed a mutant: what the verdict depends on, and what names it. */
 	killer({ killers, tests }, number) {
 		if (!killers.has(number)) return undefined;
 		const { index, by } = killers.get(number);
-		const { file } = tests[index];
+		const { file, test } = tests[index];
 		// What the runner found left behind depends on the whole of it.
-		return [file, by === 'test' ? this.killStates(file) : this.hashes.get(file)];
+		const judge = [file, by === 'test' ? this.killStates(file) : this.hashes.get(file)];
+		return { judge, named: { file, test } };
 	}
 
 	/** Runs a woven source once beside the test files it needs, and puts the source back. */

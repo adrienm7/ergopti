@@ -90,12 +90,14 @@ local function start(root, prepare, revision)
 	helpers.load_with_stubs("core.logger.engine.logger")
 	package.loaded["core.timing.engine.timings"] = { ms = function() return 1000 end, sec = function() return 1 end,
 		count = function() return 4096 end }
+	-- A created cache numbers its rows from one, an existing one goes on
+	local next_event_id
 	package.loaded["metrics.engine.journal.sqlite_writer"] = {
 		SYNCHRONOUS_PRAGMA = "PRAGMA synchronous = FULL;",
 		init = function(options) seen.opened = options.paths.sqlite_path end,
-		open_db = function() return true end, close_db = function() return true end,
+		open_db = function() next_event_id = exists(paths.cache) and 9 or 1; return true end, close_db = function() return true end,
 		get_db = function() return db end, build_inserts = function() return {} end,
-		get_next_event_id = function() return 1 end, set_next_event_id = function() end,
+		get_next_event_id = function() return next_event_id end, set_next_event_id = function() end,
 		persist_next_event_id = function() return true end,
 	}
 	package.loaded["metrics.engine.aggregator.aggregator"] = {

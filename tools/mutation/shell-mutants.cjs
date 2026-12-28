@@ -152,7 +152,8 @@ function relaxations(options) {
 		if (rest === '-') rest = '-o';
 		found.push(pipefail ? `${rest} ${pipefail}` : rest === '-o' ? '--' : rest);
 	}
-	if (pipefail) found.push(flags.replace('o', '') === '-' ? '--' : flags.replace('o', ''));
+	// The flags hold e or u, so without their o they never shrink to a bare dash.
+	if (pipefail) found.push(flags.replace('o', ''));
 	return found;
 }
 

@@ -198,3 +198,41 @@ helpers.describe("Metrics scope: putting the previous settings back", function()
 		end
 	end)
 end)
+
+
+
+
+
+helpers.describe("Metrics scope: what a refused request says", function()
+	--- The message a call raises.
+	local function raised(fn, ...)
+		local ok, message = pcall(fn, ...)
+		helpers.assert_eq(ok, false)
+		return tostring(message)
+	end
+
+	helpers.it("says consent cannot be granted, and names a setting it does not own", function()
+		with_scope(function(world)
+			world.core.enabled = false
+			world.ports.runtime.capture()
+			helpers.assert_true(raised(world.ports.runtime.apply, nil, rows({ ["metrics.enabled"] = true }))
+				:find("consent", 1, true) ~= nil)
+			local unknown = raised(world.ports.runtime.apply, nil, rows({ ["llm.enabled"] = false }))
+			helpers.assert_true(unknown:find("unexpected", 1, true) ~= nil)
+			helpers.assert_true(unknown:find("llm.enabled", 1, true) ~= nil)
+		end)
+	end)
+
+	helpers.it("names a setting that lost its preference owner", function()
+		with_scope(function(world)
+			local Preferences = require("settings.engine.preferences.preferences")
+			local real = Preferences.flat_key_for
+			Preferences.flat_key_for = function() return nil end
+			local message = raised(require("metrics.ui.menu.scope").new,
+				{ state = world.state, core = world.core })
+			Preferences.flat_key_for = real
+			helpers.assert_true(message:find("owner missing", 1, true) ~= nil)
+			helpers.assert_true(message:find("metrics.", 1, true) ~= nil)
+		end)
+	end)
+end)

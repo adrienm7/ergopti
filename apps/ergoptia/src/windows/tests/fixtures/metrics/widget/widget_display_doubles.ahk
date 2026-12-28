@@ -37,7 +37,7 @@ TooltipIsVisible() => Child.answers.Get("tooltip", false)
 LLM_TooltipIsVisible() => Child.answers.Get("suggestion", false)
 
 SetTimer(Callback, Period := 250, *) => Called("timer", Callback, Period)
-WinExist(Title := "", *) => Child.answers.Get("front", 5)
+WinExist(Title := "", *) => Title == "A" ? Child.answers.Get("front", 5) : 0
 WinSetTransparent(Alpha, Window) => Called("alpha", Alpha, Window)
 WinRedraw(Window) => Called("redraw", Window)
 MouseGetPos(&X := 0, &Y := 0, *) {

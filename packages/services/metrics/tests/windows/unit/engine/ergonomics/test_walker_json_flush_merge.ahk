@@ -366,7 +366,7 @@ _WCK_TypingReplayNul() {
 Test("walker: accepted typing replay preserves a NUL-bearing literal token (walker-composite-typing)", _WCK_TypingReplayNul)
 
 
-_WCK_ContextEnvelope() {
+_WCK_ContextOwners() {
 	Saved := KLW.ctx
 	try {
 		KLW.ctx := Map()
@@ -374,19 +374,11 @@ _WCK_ContextEnvelope() {
 		for Index, App in Apps
 			KLW_GetAppCtx(App)["codec_probe"] := Index
 		AssertEqual(Apps.Length, KLW.ctx.Count, "literal app names must own independent contexts")
-		Stored := KL_JsonDecode(KL_JsonEncode(KLW_SerializeCtx()))
-		AssertEqual(1, Stored["key_format"])
-		KLW.ctx := Map()
-		KLW_RestoreCtx(Stored)
 		for Index, App in Apps
-			AssertEqual(Index, KLW_GetAppCtx(App)["codec_probe"], "versioned context keys round trip")
-		KLW_RestoreCtx(Map("legacy-app", Map("p1", "ambiguous legacy state")))
-		AssertEqual(0, KLW.ctx.Count, "legacy derived contexts are discarded instead of reinterpreted")
-		KLW_RestoreCtx(Map("key_format", 2, "contexts", Stored["contexts"]))
-		AssertEqual(0, KLW.ctx.Count, "unknown context key formats fail closed")
+			AssertEqual(Index, KLW_GetAppCtx(App)["codec_probe"], "each finds its own again")
 	} finally KLW.ctx := Saved
 }
-Test("walker: encoded application contexts round trip and retire legacy keys (walker-composite-context)", _WCK_ContextEnvelope)
+Test("walker: applications whose names hold control characters keep their own contexts (walker-composite-context)", _WCK_ContextOwners)
 
 _WCK_CodecVectors() {
 	global _SharedDir

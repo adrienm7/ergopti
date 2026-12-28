@@ -196,27 +196,6 @@ Test("Keystats walker: a flush names the device that typed (walker-flush-device)
 ; ==============================
 ; ==============================
 
-_WTQ_ContextRoundTrip() {
-	_WKB_Type(_WKB_Keys("hel"))
-	Saved := KL_JsonDecode(KL_JsonEncode(KLW_SerializeCtx()))
-	KLW.ctx := Map(), KLW_ResetBatch()
-	KLW_RestoreCtx(Saved)
-	_WKB_Type(_WKB_Keys("lo "))
-	AssertEqual("hello 1/0/0/0", _WKB_Grams("words"), "a word survives a restart")
-	Good := Map("a.exe", KLW_GetAppCtx("a.exe"))
-	for Refused in ["", Map(), Map("contexts", Good), Map("key_format", 2, "contexts", Good), Map("key_format", 0, "contexts", Good),
-		Map("key_format", "1", "contexts", Good), Map("key_format", 1.0, "contexts", Good), Map("key_format", 1),
-		Map("key_format", 1, "contexts", "a"), Good] {
-		KLW.ctx := Map("old", 1)
-		KLW_RestoreCtx(Refused)
-		AssertEqual("{}", _WKB_Text(KLW.ctx), "an unknown context starts afresh: " . _WKB_Text(Refused))
-	}
-	KLW_RestoreCtx(Map("key_format", 1, "contexts", Good))
-	AssertTrue(KLW.ctx == Good, "the current format is taken as it is")
-}
-Test("Keystats walker: a saved context continues the word, an unknown one is dropped (walker-context-restore)",
-	_WKB_Run.Bind(_WTQ_ContextRoundTrip))
-
 _WTQ_DayRollover() {
 	_WKB_Type(_WKB_Keys("hel"))
 	KLW_DayRolloverReset()

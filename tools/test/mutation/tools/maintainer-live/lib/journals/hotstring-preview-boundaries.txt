@@ -1,0 +1,22 @@
+# The conversation of hotstring-preview-boundaries with its driver
+preview: seed autohotkey/config.toml "[script]\nlocale = 'en'\nlog_level = 'DEBUG'\n[category_enabled]\nhotstrings = true\nautocorrection = true\nfrench_magickey = true\n[hotstrings]\ntrigger_char = \"¤\"\n[hotstrings.autocorrection.acronyms_general]\nenabled = true\ntime_activation_seconds = 0\n[hotstrings.french_magickey.abbreviations_everyday]\nenabled = true\ntime_activation_seconds = 0\n[[hotstrings.terminators]]\nkey = \"custom_section\"\nchar = \"§\"\nlabel = \"Section\"\nconsume = false\n"
+preview: start
+preview: run pump ["3000"]
+preview: run edit_open
+preview: type [["mode","event"],["level","100"],["gap","120"],["text","(asa"],["wait","900"]]
+preview: run preview_state
+preview: type [["mode","event"],["level","100"],["gap","120"],["key","{SC039}"],["wait","900"]]
+preview: run edit_value
+preview: run edit_close
+preview: run edit_open
+preview: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["wait","900"]]
+preview: run preview_state
+preview: type [["mode","event"],["level","100"],["gap","120"],["text","§"],["wait","900"]]
+preview: run edit_value
+preview: run edit_close
+preview: run edit_open
+preview: type [["mode","event"],["level","100"],["gap","120"],["text","c"],["wait","900"]]
+preview: run preview_state
+preview: type [["mode","event"],["level","100"],["gap","120"],["text","¤"],["wait","900"]]
+preview: run edit_value
+preview: run edit_close

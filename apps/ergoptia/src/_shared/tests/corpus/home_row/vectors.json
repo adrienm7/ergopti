@@ -1021,6 +1021,274 @@
 				["down KeyJ", 140, "+ctrl +shift KeyJ"],
 				["up KeyJ", 160, "-KeyJ -shift -ctrl"]
 			]
+		},
+		{
+			"id": "two_letters_rolled_past_the_delay_are_both_typed",
+			"description": "Two letters of a hand rolled so slowly that both pass the delay are typed in order.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["up KeyD", 260, ""]
+			]
+		},
+		{
+			"id": "a_letter_held_first_and_rolled_slowly_into_another_is_typed",
+			"description": "The same, the second struck once the first is already its modifier.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["tick", 200, "+alt"],
+				["down KeyD", 220, ""],
+				["tick", 420, "+shift"],
+				["up KeyS", 440, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["up KeyD", 460, ""]
+			]
+		},
+		{
+			"id": "three_letters_rolled_past_the_delay_are_all_typed",
+			"description": "Three letters rolled slowly, let go in the order struck.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["down KeyF", 40, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["tick", 240, "+ctrl"],
+				["up KeyS", 260, "-alt? -shift? -ctrl? KeyS -KeyS KeyD -KeyD KeyF -KeyF"],
+				["up KeyD", 280, ""],
+				["up KeyF", 300, ""]
+			]
+		},
+		{
+			"id": "three_letters_past_the_delay_middle_one_let_go_first_are_all_typed",
+			"description": "The same, the middle one let go first: the letters keep the order they were struck in.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["down KeyF", 40, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["tick", 240, "+ctrl"],
+				["up KeyD", 260, "-alt? -shift? -ctrl? KeyS -KeyS KeyD -KeyD KeyF -KeyF"],
+				["up KeyS", 280, ""],
+				["up KeyF", 300, ""]
+			]
+		},
+		{
+			"id": "three_letters_past_the_delay_from_the_index_are_all_typed",
+			"description": "The same from the index finger.",
+			"steps": [
+				["down KeyF", 0, ""],
+				["down KeyD", 20, ""],
+				["down KeyS", 40, ""],
+				["tick", 200, "+ctrl"],
+				["tick", 220, "+shift"],
+				["tick", 240, "+alt"],
+				["up KeyD", 260, "-ctrl? -shift? -alt? KeyF -KeyF KeyD -KeyD KeyS -KeyS"],
+				["up KeyF", 280, ""],
+				["up KeyS", 300, ""]
+			]
+		},
+		{
+			"id": "a_slow_roll_then_a_key_of_the_hand_is_three_letters",
+			"description": "After a slow roll, a key of the same hand is typed after both letters.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyR", 260, "KeyR"],
+				["up KeyR", 280, "-KeyR"],
+				["up KeyD", 300, ""]
+			]
+		},
+		{
+			"id": "a_slow_roll_then_a_home_key_of_the_hand_is_three_letters",
+			"description": "The same with another home row key.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyF", 260, "KeyF"],
+				["up KeyF", 280, "-KeyF"],
+				["up KeyD", 300, ""]
+			]
+		},
+		{
+			"id": "two_letters_past_the_delay_used_by_a_key_are_a_shortcut",
+			"description": "Past the delay, a key of the other hand uses both modifiers and no letter is typed.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["down KeyJ", 240, "KeyJ"],
+				["up KeyJ", 260, "-KeyJ"],
+				["up KeyS", 280, "-alt"],
+				["up KeyD", 300, "-shift"]
+			]
+		},
+		{
+			"id": "a_slow_roll_leaves_nothing_for_the_next_letters",
+			"description": "After a slow roll, a tap is its letter and a hold its modifier alone.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["up KeyD", 260, ""],
+				["down KeyF", 560, ""],
+				["up KeyF", 580, "KeyF -KeyF"],
+				["down KeyF", 880, ""],
+				["tick", 1080, "+ctrl"],
+				["down KeyJ", 1100, "KeyJ"],
+				["up KeyJ", 1120, "-KeyJ"],
+				["up KeyF", 1140, "-ctrl"]
+			]
+		},
+		{
+			"id": "two_letters_past_the_delay_last_one_held_on_are_both_typed",
+			"description": "The first let go in time makes both letters, however long the last one stays down.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["up KeyD", 640, ""]
+			]
+		},
+		{
+			"id": "three_letters_past_the_delay_last_one_held_on_are_all_typed",
+			"description": "The same with three letters.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["down KeyF", 40, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["tick", 240, "+ctrl"],
+				["up KeyD", 260, "-alt? -shift? -ctrl? KeyS -KeyS KeyD -KeyD KeyF -KeyF"],
+				["up KeyS", 280, ""],
+				["up KeyF", 680, ""]
+			]
+		},
+		{
+			"id": "a_slow_roll_held_on_leaves_nothing_for_the_next_letter",
+			"description": "A letter struck after such a roll is typed alone.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["up KeyD", 640, ""],
+				["down KeyF", 940, ""],
+				["up KeyF", 960, "KeyF -KeyF"]
+			]
+		},
+		{
+			"id": "a_letter_let_go_past_the_lone_tap_time_is_not_typed",
+			"description": "Held past the lone tap time and used by nothing, two keys of a hand type nothing, then or later.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["tick", 200, "+alt"],
+				["down KeyD", 220, ""],
+				["tick", 420, "+shift"],
+				["up KeyS", 620, "-alt?"],
+				["up KeyD", 1020, "-shift?"],
+				["down KeyA", 1320, ""],
+				["down KeyF", 1340, ""],
+				["up KeyA", 1360, "KeyA KeyF -KeyA"],
+				["up KeyF", 1380, "-KeyF"]
+			]
+		},
+		{
+			"id": "two_letters_rolled_past_the_delay_are_both_typed_with_either_hand",
+			"description": "Without the opposite hand rule too, two letters of a hand rolled past the delay are typed in order.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["up KeyD", 260, ""]
+			]
+		},
+		{
+			"id": "a_key_of_the_other_hand_after_a_slow_roll_is_a_letter",
+			"description": "Once the first of two letters past the delay is let go, both are typed, and a key of the other hand struck while the second stays down is a letter.",
+			"macos": {
+				"strokes": ["shift+alt+j"],
+				"why": "Karabiner keeps the modifiers a held key pressed down until that key comes up. Lifting them takes a rule for every key, more than the size the home row may add."
+			},
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyJ", 260, "KeyJ"],
+				["up KeyJ", 280, "-KeyJ"],
+				["up KeyD", 300, ""]
+			]
+		},
+		{
+			"id": "a_letter_struck_after_a_slow_roll_is_typed_once",
+			"description": "After a slow roll, a letter of the hand struck while the second stays down, then let go after it, is typed once, and so are the two before it.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyF", 260, "KeyF"],
+				["up KeyD", 280, ""],
+				["up KeyF", 300, "-KeyF"]
+			]
+		},
+		{
+			"id": "a_letter_struck_after_a_slow_roll_is_typed_once_with_either_hand",
+			"description": "Without the opposite hand rule too, the three letters are typed once and none is a shortcut.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyD", 20, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+shift"],
+				["up KeyS", 240, "-alt? -shift? KeyS -KeyS KeyD -KeyD"],
+				["down KeyF", 260, "KeyF"],
+				["up KeyD", 280, ""],
+				["up KeyF", 300, "-KeyF"]
+			]
+		},
+		{
+			"id": "a_letter_of_a_slow_roll_still_down_modifies_nothing",
+			"description": "When the modifiers of a slow roll have come up, its first letter, still down, does not modify a key of the other hand.",
+			"steps": [
+				["down KeyS", 0, ""],
+				["down KeyA", 20, ""],
+				["down KeyF", 40, ""],
+				["tick", 200, "+alt"],
+				["tick", 220, "+super"],
+				["tick", 240, "+ctrl"],
+				["up KeyA", 260, "-alt? -super? -ctrl? KeyS -KeyS KeyA -KeyA KeyF -KeyF"],
+				["up KeyF", 560, ""],
+				["down KeyJ", 860, ""],
+				["up KeyJ", 880, "KeyJ -KeyJ"],
+				["up KeyS", 900, ""]
+			]
 		}
 	]
 }

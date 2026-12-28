@@ -38,6 +38,7 @@ _SQRW_With(Rows, Settings, Body) {
 	if !Table.Has("release-left_ctrl-left_shift")
 		Table["release-left_ctrl-left_shift"] := "none"
 	World := Map("sent", [], "down", Map(), "notes", [])
+	TasksBefore := _SR_ActiveTasks.Count
 	Cache := Map(ConfigKey.SHORTCUTS_SEQUENCES, Table, ConfigKey.SHORTCUTS_SEQUENCE_SETTINGS, Settings)
 	try {
 		_AHK_SendBatch := (Keys) => World["sent"].Push(Keys)
@@ -57,7 +58,18 @@ _SQRW_With(Rows, Settings, Body) {
 		_AHK_SendBatch := Saved[3], _TextSenderKeyIsDown := Saved[4]
 		NotifierSetDisplaySink(Saved[5])
 		TapHold := Saved[6]
+		_SQRW_EndCaretWorker(TasksBefore)
 	}
+}
+
+; A list shown beside the caret starts the program that finds it, which stays for the next
+; one: it ends here, or a later test counts it among the programs it started itself.
+_SQRW_EndCaretWorker(TasksBefore) {
+	UIASW_Stop()
+	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+	while _SR_ActiveTasks.Count > TasksBefore && A_TickCount < Deadline
+		Sleep(10)
+	AssertEqual(TasksBefore, _SR_ActiveTasks.Count, "a sequence test leaves no program running")
 }
 
 ; The virtual-key and scan codes of the keys the watcher is shown.

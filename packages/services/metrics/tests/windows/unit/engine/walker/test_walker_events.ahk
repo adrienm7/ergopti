@@ -184,6 +184,7 @@ _WTE_NightWakes() {
 		AssertEqual(Night, KLW_IsNightWake(Stamp), "a wake at <" . Stamp . ">")
 	_WTE_System("wake", Map("timestamp", "2026-03-04 05:59:59", "duration_ms", 5))
 	_WTE_System("unlock", Map("timestamp", "2026-03-04 05:59:59", "duration_ms", 5))
+	_WTE_System("sleep", Map("timestamp", "2026-03-04 05:59:59", "duration_ms", 7))
 	_WTE_System("wake", Map("timestamp", "2026-03-04 04:59:59", "utc_offset_min", 120, "duration_ms", 6))
 	AssertEqual("1 11", _WKB_Pick("system_day", "night_wake_count", "sleep_ms"), "only a wake before six, local time, is a night wake")
 }

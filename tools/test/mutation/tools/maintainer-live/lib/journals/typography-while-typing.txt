@@ -1,0 +1,28 @@
+# The conversation of typography-while-typing with its driver
+typography: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\n[hotstrings.typography]\nactive = true\nlanguage = \"fr\"\n"
+typography: start
+typography: quiesce 100 {"quietMs":4000}
+typography: run edit_open
+typography: type [["mode","event"],["level","100"],["gap","120"],["text","L'important, c'est le \"détail\"... Non ?"],["wait","900"]]
+typography: run edit_value
+typography: run edit_close
+typography: run edit_open
+typography: type [["mode","event"],["level","100"],["gap","120"],["text","un \"mot \"très\" beau\" ici"],["wait","900"]]
+typography: run edit_value
+typography: run edit_close
+typography: run edit_open
+typography: type [["mode","event"],["level","100"],["gap","120"],["text","Oui! Non? Si; et: voilà"],["wait","900"]]
+typography: run edit_value
+typography: run edit_close
+typography: run edit_open
+typography: type [["mode","event"],["level","100"],["gap","120"],["text","\"Quoi ?\" dit-il. \"Oui !\""],["wait","900"]]
+typography: run edit_value
+typography: run edit_close
+typography: run edit_open
+typography: type [["mode","event"],["level","100"],["gap","120"],["text","salut :) ça va :D non ;) oui :-) ok:) hop :'( fin"],["wait","900"]]
+typography: run edit_value
+typography: run edit_close
+typography: run edit_open
+typography: type [["mode","event"],["level","100"],["gap","120"],["text","l'"],["key","{Blind}{SC00E}"],["text","eau"],["wait","900"]]
+typography: run edit_value
+typography: run edit_close

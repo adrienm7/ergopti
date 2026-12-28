@@ -25,6 +25,8 @@ const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isolatedGitEnv } = require('../test/lib/isolated-git-env.cjs');
+const { stopTree } = require('./process-tree.cjs');
+const { openFolders, removeTree } = require('./sandbox.cjs');
 
 const MODULES = 'node_modules';
 const CACHE = '.cache';
@@ -37,8 +39,8 @@ const INHERITED =
 // A closed port: nothing a mutant sends leaves the host.
 const NO_NETWORK = 'http://127.0.0.1:9';
 
-/** Runs Git and returns its output; a refusal is an error. */
-function git(folder, args) {
+/** Runs Git and returns what it wrote; a refusal is an error. */
+function runGit(folder, args) {
 	const result = spawnSync('git', args, {
 		cwd: folder,
 		// A hook's GIT_DIR would send these commands to the real repository.
@@ -48,8 +50,11 @@ function git(folder, args) {
 	});
 	if (result.error) throw result.error;
 	if (result.status !== 0) throw new Error(`git ${args[0]} in ${folder}: ${result.stderr}`);
-	return result.stdout;
+	return result;
 }
+
+/** Runs Git and returns its output. */
+const git = (folder, args) => runGit(folder, args).stdout;
 
 /** Gives a copy of the checkout the commits, the branches and the index of the real one. */
 function openRepository(source, root) {
@@ -88,11 +93,24 @@ function openModules(source, root) {
 	fs.rmSync(own, { force: true, recursive: true });
 	if (!fs.existsSync(real)) return;
 	fs.mkdirSync(path.join(own, CACHE), { recursive: true });
-	for (const name of fs.readdirSync(real))
-		if (name !== CACHE) fs.symlinkSync(path.join(real, name), path.join(own, name));
+	for (const name of fs.readdirSync(real)) if (name !== CACHE) linkPackage(real, own, name);
 }
 
-/** Ends a check and everything it started. */
+/**
+ * Links one entry of the packages. A scope gets a folder of its own: what a
+ * mutant removes or writes in a linked scope would be the checkout's packages.
+ */
+function linkPackage(real, own, name) {
+	const from = path.join(real, name);
+	const to = path.join(own, name);
+	if (!name.startsWith('@')) return fs.symlinkSync(from, to);
+	fs.mkdirSync(to);
+	for (const inside of fs.readdirSync(from))
+		fs.symlinkSync(path.join(from, inside), path.join(to, inside));
+	return undefined;
+}
+
+/** Ends what an ended check left in its group. */
 function stopGroup(id) {
 	try {
 		process.kill(-id, 'SIGKILL');
@@ -148,9 +166,13 @@ class NodeSandbox {
 			let timedOut = false;
 			const timer = setTimeout(() => {
 				timedOut = true;
-				stopGroup(child.pid);
+				stopTree(child.pid);
 			}, timeoutMs);
-			child.on('error', reject);
+			// Nothing started: the time limit must not fire on a process that never was.
+			child.on('error', (error) => {
+				clearTimeout(timer);
+				reject(error);
+			});
 			child.on('exit', (status) => {
 				clearTimeout(timer);
 				stopGroup(child.pid);
@@ -162,14 +184,25 @@ class NodeSandbox {
 	/** Puts back every file a check or a mutant changed. */
 	clean() {
 		for (const folder of [this.home, this.temporary, path.join(this.root, MODULES, CACHE)]) {
-			fs.rmSync(folder, { recursive: true, force: true });
+			removeTree(folder);
 			fs.mkdirSync(folder, { recursive: true });
 		}
-		const changed = git(this.root, ['status', '--porcelain', '--ignored'])
+		const read = () => runGit(this.root, ['status', '--porcelain', '--ignored']);
+		let status = read();
+		// Git only warns about a folder it may not open, and then neither lists,
+		// restores nor removes what is inside.
+		const closed = status.stderr.includes('Permission denied');
+		if (closed) {
+			openFolders(this.root);
+			status = read();
+		}
+		// The packages folder alone is kept, not a file whose name starts like it.
+		const packages = [`!! ${MODULES}`, `!! ${MODULES}/`];
+		const changed = status.stdout
 			.split('\n')
-			.some((row) => row !== '' && !row.startsWith(`!! ${MODULES}`) && !/^[MARCD] {2}/.test(row));
-		if (!changed) return;
-		git(this.root, ['checkout-index', '-f', '-a']);
+			.some((row) => row !== '' && !packages.includes(row) && !/^[MARCD] {2}/.test(row));
+		if (changed) git(this.root, ['checkout-index', '-f', '-a']);
+		// Git status never lists an empty folder a check made: only clean removes it.
 		git(this.root, ['clean', '-ffdxq', '-e', MODULES]);
 	}
 }

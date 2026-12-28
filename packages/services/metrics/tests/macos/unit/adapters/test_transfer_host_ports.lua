@@ -49,7 +49,8 @@ local function with_host(body)
 			world.bytes = count
 			return world.random
 		end }
-		package.loaded["core.fs.engine.dir"] = { entries = function() return { "a" } end }
+		package.loaded["core.fs.engine.dir"] = { entries = function() return { "a" } end,
+			try_entries = function() return { "a" }, world.listed end }
 		package.loaded["metrics.engine.transfer.transfer_service"] = { owner = function(build)
 			world.build = build
 			return {
@@ -64,6 +65,24 @@ local function with_host(body)
 		body(world.build(function() end), world, Host)
 	end)
 end
+
+helpers.describe("work folders a killed process left", function()
+	helpers.it("are removed at the first attach, and nothing else is", function()
+		with_host(function(_, world, Host)
+			world.status = "present"
+			package.loaded["core.fs.engine.dir"].entries = function(folder)
+				helpers.assert_eq(folder, "/cache")
+				return { "transfer-00ff", "db.sqlite", "not-transfer-1" }
+			end
+			Host.attach({})
+			helpers.assert_eq(#world.commands, 1)
+			helpers.assert_true(world.commands[1]:find("/bin/rm -rf", 1, true) ~= nil)
+			helpers.assert_true(world.commands[1]:find("/cache/transfer-00ff", 1, true) ~= nil)
+			Host.attach({})
+			helpers.assert_eq(#world.commands, 1, "a folder made since then may be in use")
+		end)
+	end)
+end)
 
 helpers.describe("transfer host programs", function()
 	helpers.it("answers each step's success and names a failure's own words", function()
@@ -137,10 +156,11 @@ helpers.describe("transfer host programs", function()
 			end)
 			hs.fs.attributes = previous
 			if not ok then error(err, 0) end
-			world.status = "absent"
-			helpers.assert_eq(ports.list("/x"), {})
-			world.status = "present"
-			helpers.assert_eq(ports.list("/x"), { "a" })
+			for _, case in ipairs({ { "absent", nil, {}, true }, { "error", nil, {}, false },
+				{ "present", true, { "a" }, true }, { "present", false, { "a" }, false } }) do
+				world.status, world.listed = case[1], case[2]
+				helpers.assert_eq({ ports.list("/x") }, { case[3], case[4] }, "a refused folder is no empty one")
+			end
 		end)
 	end)
 end)

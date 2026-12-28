@@ -39,6 +39,14 @@
 						"label": "Majuscule change la casse du mot",
 						"help": "Appui long pour le mot au curseur, simple appui pour un texte sélectionné : minuscules, initiale, capitales",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "capsWord",
+						"label": "Majuscule puis ★ : CapsWord",
+						"help": "Le mot vient en capitales jusqu’à une espace, une virgule, un point ou une pause de 10 s",
+						"default": true,
+						"platforms": ["android"]
 					}
 				]
 			},
@@ -179,6 +187,37 @@
 						"min": 200,
 						"max": 3000,
 						"step": 50,
+						"platforms": ["android"]
+					}
+				]
+			},
+			{
+				"title": "Boucles autour d’un cercle",
+				"help": "Le doigt sort du cercle, tourne et revient : une lettre. Il peut rester posé d’une lettre à l’autre.",
+				"when": {
+					"id": "layout",
+					"default": "ergopti",
+					"in": ["board-loops"]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "loopSpace",
+						"label": "Lever le doigt écrit une espace",
+						"help": "Après au moins une lettre, quand le doigt est revenu dans le cercle",
+						"default": false,
+						"platforms": ["android"]
+					},
+					{
+						"type": "slider",
+						"id": "loopRest",
+						"label": "Taille du cercle",
+						"help": "Plus grand, il se retrouve sans regarder ; plus petit, les boucles sont plus courtes",
+						"unit": " %",
+						"default": 30,
+						"min": 20,
+						"max": 45,
+						"step": 1,
 						"platforms": ["android"]
 					}
 				]

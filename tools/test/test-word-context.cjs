@@ -9,9 +9,10 @@
  * 1. the committed files are the ones the builder pinned, attributed, and hold
  *    no word that must never be offered;
  * 2. the Java engine, compiled for the oldest Java the Android app accepts,
- *    gives the answer of every case (they become common cases once the
- *    desktop engines replay them too), and so does the Swift engine of iOS
- *    where a Swift toolchain is installed;
+ *    gives the answer of every case, and so do the Swift engine of iOS where a
+ *    Swift toolchain is installed and the Lua engine of the computers on Lua 5.4
+ *    (macOS) and LuaJIT (Linux), on the recorded cases and on every drawn
+ *    question alike;
  * 3. the Java generated from learned.lua answers the stories of learned words that
  *    the drivers replay (learned_vectors.json);
  * 4. on sentences the data never learned from, the quality stays at least at
@@ -37,6 +38,7 @@ const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
 const { drawnLines } = require('./lib/word-questions.cjs');
+const { regressionLines, replayLua } = require('./lib/word-replay-lua.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const CATALOG = path.join(PACKAGE, 'catalog');
@@ -406,7 +408,11 @@ async function main() {
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
 		const recorded = replayLines();
-		const lines = [...recorded, ...drawnLines({ sources, keyboards: vectors.keyboards, readHeld })];
+		const lines = [
+			...recorded,
+			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld }),
+			...regressionLines()
+		];
 		const names = sources.map(
 			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
 		);
@@ -423,6 +429,7 @@ async function main() {
 			if (expected !== undefined) assert.equal(answers[i], expected, where);
 		});
 		replaySwift(lines, names, answers);
+		await replayLua(lines, [CATALOG, ...names], answers);
 		assert.ok(lines.filter(({ expected }) => expected !== undefined).length > 80, 'cases compared');
 
 		checkLearned(jvm);

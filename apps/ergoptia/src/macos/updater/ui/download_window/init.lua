@@ -272,19 +272,6 @@ local function fmt_bytes(b)
 		return string.format("%.0f Ko", b / 1e3)
 end
 
---- Formats a raw size value properly whether it's bytes or GB.
---- @param val any The value to format.
---- @return string|nil The cleanly formatted size string.
-local function format_size(val)
-		if type(val) == "string" then return val end
-		if type(val) == "number" then
-				-- High magnitude means bytes. Low magnitude means GB
-				if val > 1e6 then return fmt_bytes(val) end
-				return string.format("%.1f Go", val)
-		end
-		return nil
-end
-
 --- Formats seconds into a human-readable time string.
 --- @param s number Seconds.
 --- @return string|nil The formatted string.

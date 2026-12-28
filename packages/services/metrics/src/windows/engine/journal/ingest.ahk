@@ -9,10 +9,13 @@
 
 #Include ../constants.ahk
 #Include maintenance.ahk
+#Include ../privacy/ledger_purge.ahk
 
 ; Reject malformed allocation/checkpoint fields before publishing any of them.
 ; Startup then recovers historical identities without trusting a partial state.
 KL_LoadState() {
+	; Until the file says otherwise, a purge may be left to finish.
+	Keystats.ledger_purge := KLLedgerPurge.UNKNOWN
 	; A file that is absent, unreadable or no JSON object throws, a missing field too.
 	try {
 		Source := FileRead(Keystats.state_json_path, "UTF-8")
@@ -43,27 +46,56 @@ KL_LoadState() {
 		if State.Has("today_log_offset")
 			Keystats.today_log_offset := State["today_log_offset"]
 		Keystats.data_sql_receipt := State.Get("data_sql_receipt", 0)
+		Keystats.ledger_purge := KL_LedgerPurge_Load(State)
 		if State.Has("today_log_date")
 			Keystats.today_log_date := State["today_log_date"]
 		Keystats.rollover_pending := State.Get("rollover_pending", 0)
-		; A state without the context of the last words is whole.
-		try KLW_RestoreCtx(State["ngram_ctx"])
 		return true
 	}
 	return false
 }
 
+; Removes from a state file the last characters typed in each application, which an older
+; version kept there in clear, and what an unfinished write of it left.
+; One that cannot be read may hold them as well. It is worth no more than a missing one,
+; whose positions are found again in the history, so it is removed.
+; @param Path {String} A state.json of this computer.
+; @returns {Boolean} True when none is left.
+; @throws {Error} When it cannot be written.
+KL_ForgetTypedState(Path) {
+	Gone := _KLPF_DropLeftWrites(Path)
+	if !FSExists(Path)
+		return Gone
+	Text := FSRead(Path)
+	if !(Text is String)
+		return false
+	State := KL_JsonDecode(Text)
+	Readable := State is Map && State.Count > 0
+	if Readable && !State.Has("ngram_ctx")
+		return Gone
+	; An open journal knows newer positions than its file.
+	if Keystats.initialized && Path = Keystats.state_json_path
+		return KL_SaveState() && Gone
+	if !Readable {
+		LoggerWarn("Keystats", "The journal state cannot be read and is removed: its positions are found again in the history.")
+		return FSDelete(Path) && Gone
+	}
+	State.Delete("ngram_ctx")
+	KL_WriteAtomic(Path, KL_JsonEncode(State))
+	LoggerInfo("Keystats", "The characters an older version kept in the journal state are removed.")
+	return Gone
+}
+
+; Holds nothing typed: the words are read again from the rows.
 KL_SaveState() {
-    ngram_ctx := Map()
-    try ngram_ctx := KLW_SerializeCtx()
     s := Map(
         "next_event_id",    Keystats.next_event_id,
         "today_log_offset", Keystats.today_log_offset,
-        "today_log_date",   Keystats.today_log_date,
-        "ngram_ctx",        ngram_ctx
+        "today_log_date",   Keystats.today_log_date
     )
     if Keystats.data_sql_receipt
         s["data_sql_receipt"] := Keystats.data_sql_receipt
+    s["ledger_purge"] := Keystats.ledger_purge
     ; Best-effort: a transient antivirus / indexer lock on state.json must
     ; not propagate up the timer stack and kill the ingest tick. The next
     ; KL_SaveState a few seconds later will retry on a fresh write.
@@ -409,6 +441,8 @@ KL_IngestOnce(force := false, rollover_owned := false, Token := 0) {
 	    old_receipt := Keystats.data_sql_receipt
 	    Keystats.today_log_offset := new_offset
 	    Keystats.data_sql_receipt := KL_DataSqlAckReceipt(Keystats.data_sql_path)
+	    ; In the same write as its row: a stop from here on leaves the cleaning to the next start.
+	    KL_LedgerPurge_AskFor(entries)
 	    if !KL_SaveState() {
 	        Keystats.today_log_offset := old_offset
 	        Keystats.data_sql_receipt := old_receipt

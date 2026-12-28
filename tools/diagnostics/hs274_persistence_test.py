@@ -61,6 +61,20 @@ def owned_path(temporary, candidate):
     return path
 
 
+def _child_report(child, started, deadline, last_step):
+    """Say how a fixture child ended, so that a red run names its cause."""
+    now = time.monotonic()
+    exit_code = child.poll()
+    if exit_code is None:
+        child.kill()
+        child.wait(timeout=5)
+    return (
+        f"exit_code={'still running' if exit_code is None else exit_code} "
+        f"deadline_reached={now >= deadline} elapsed={now - started:.1f}s "
+        f"last_step={last_step} stderr_tail={child.stderr.read()[-2000:]!r}"
+    )
+
+
 def run_fixture(lua, temporary, fixture=None):
     """Answer Lua API requests with one real connection and an owned child deadline."""
     bridge_path = ROOT / "apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py"
@@ -84,7 +98,9 @@ def run_fixture(lua, temporary, fixture=None):
         stderr=subprocess.PIPE,
         text=True,
     )
-    deadline = time.monotonic() + 90
+    started = time.monotonic()
+    deadline = started + 90
+    last_step = "start"
     receipt = None
     pending_output = b""
     selector = selectors.DefaultSelector()
@@ -94,7 +110,10 @@ def run_fixture(lua, temporary, fixture=None):
             while b"\n" not in pending_output:
                 remaining = deadline - time.monotonic()
                 if remaining <= 0 or not selector.select(remaining):
-                    raise TimeoutError("Physical release SQLite fixture timed out")
+                    raise TimeoutError(
+                        "Physical release SQLite fixture timed out: "
+                        + _child_report(child, started, deadline, last_step)
+                    )
                 chunk = os.read(child.stdout.fileno(), 65536)
                 if not chunk:
                     break
@@ -108,6 +127,7 @@ def run_fixture(lua, temporary, fixture=None):
                 break
             if request.get("kind") != "request":
                 raise ValueError("Unexpected physical persistence response")
+            last_step = str(request.get("op"))
             try:
                 operation = request["op"]
                 if operation == "stat":
@@ -163,10 +183,17 @@ def run_fixture(lua, temporary, fixture=None):
             child.stdin.write(json.dumps(response) + "\n")
             child.stdin.flush()
         child.stdin.close()
-        status = child.wait(timeout=max(0.1, deadline - time.monotonic()))
+        try:
+            status = child.wait(timeout=max(0.1, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired as error:
+            raise TimeoutError(
+                "Physical persistence fixture did not exit: "
+                + _child_report(child, started, deadline, last_step)
+            ) from error
         if status != 0 or receipt is None:
             raise AssertionError(
-                child.stderr.read() or "Physical persistence fixture did not finish"
+                "Physical persistence fixture did not finish: "
+                + _child_report(child, started, deadline, last_step)
             )
         if bridge.connections or bridge.backups:
             raise AssertionError("Physical persistence fixture retained a live SQLite capability")
@@ -183,6 +210,17 @@ def run_fixture(lua, temporary, fixture=None):
 
 class PhysicalReleasePersistenceTests(unittest.TestCase):
     """The actual Mac writer/walker/rebuild drives an adapted real SQLite API."""
+
+    def test_a_child_that_ends_badly_names_its_exit_and_last_words(self):
+        lua = os.environ.get("ERGOPTI_DIAGNOSTIC_LUA54") or shutil.which("lua5.4")
+        self.assertTrue(lua, "Selected physical persistence proof requires Lua 5.4")
+        with tempfile.TemporaryDirectory(prefix="ergopti-physical-report-") as temporary:
+            fixture = Path(temporary) / "ends_badly.lua"
+            fixture.write_text("io.stderr:write('last words'); os.exit(3)", encoding="utf-8")
+            with self.assertRaisesRegex(
+                AssertionError, "exit_code=3 deadline_reached=False .*stderr_tail='last words'"
+            ):
+                run_fixture(lua, temporary, fixture)
 
     def test_bridge_refuses_paths_outside_its_owned_temporary_directory(self):
         lua = os.environ.get("ERGOPTI_DIAGNOSTIC_LUA54") or shutil.which("lua5.4")

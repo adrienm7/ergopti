@@ -1,0 +1,3 @@
+# What train-next-word.py beside it needs, pinned: the CPU build of torch,
+# from https://download.pytorch.org/whl/cpu (BSD-3-Clause).
+torch==2.16.0+cpu

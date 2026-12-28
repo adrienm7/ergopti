@@ -1,0 +1,9 @@
+# The conversation of number-row-inert-choice with its driver
+row-digits: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[layout]\ndirect_access_digits = \"digits\"\nnumber_row_reorder_edges = true\n"
+row-digits: start
+row-digits: run rows [".","🌐 Layouts and emulation"]
+row-digits: stop
+row-symbols: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[layout]\ndirect_access_digits = \"symbols\"\nnumber_row_reorder_edges = true\n"
+row-symbols: start
+row-symbols: run rows [".","🌐 Layouts and emulation"]
+row-symbols: stop

@@ -136,6 +136,43 @@ local function decides(ctx, key, events, added, ...)
 	return extend(events, other, is("held", PENDING), is("held_by_" .. key.code, 0), ...)
 end
 
+--- The sum of what the other keys of the hand hold: zero when none is a modifier.
+local function held_by_others(ctx, key)
+	local names = {}
+	for _, other in ipairs(ctx.home[key.hand]) do
+		if other ~= key then names[#names + 1] = Events.name("held_by_" .. other.code) end
+	end
+	return #names > 0 and table.concat(names, " + ") or "0"
+end
+
+--- A letter let go within the lone tap time while a later one of its hand holds
+--- the modifiers, used by nothing: the hand was rolling, and all its letters are to
+--- be typed. The modifiers stay down until the last one that holds comes up, so its
+--- release types them, in the order struck.
+local function rolled(ctx, key, events, others)
+	local keys, name = ctx.home[key.hand], Events.name
+	-- « The hand rolled, no other key holds, and nothing struck since waits but one
+	-- letter pending under this modifier », in one condition: the rules are many, and
+	-- each event carries its own. With others waiting, released types them all.
+	local last = { type = "expression_if", expression = string.format("%s + %s >= %s + %s + 2",
+		name("rolled"), name("held"), others, name("waiting")) }
+	extend(events, type_waiting(keys), last)
+	if ctx.opposite_hand then
+		-- Nothing waits then: only what the roll left of its other letters goes.
+		for _, other in ipairs(keys) do
+			if other ~= key then extend(events, { set("rank_" .. other.code, 0), set("down_" .. other.code, 0) }, last) end
+		end
+	else
+		extend(events, decided(keys, true), last)
+		extend(events, { set("held", 0), set("real", 0) }, last)
+	end
+	events[#events + 1] = when(set("nested", 0), last)
+	events[#events + 1] = when(set("rolled", 0),
+		{ type = "expression_if", expression = string.format("%s >= %s + 1", name("held_by_" .. key.code), others) })
+	events[#events + 1] = when(set("rolled", 1), is_not("rank_" .. key.code, 0), is("waiting", 0), is("held", 1),
+		{ type = "expression_if", expression = others .. " >= 1" }, Events.before("lone_until_" .. key.code))
+end
+
 --- What a home row key's release does, whatever became of it.
 local function released(ctx, key)
 	local hand, keys = key.hand, ctx.home[key.hand]
@@ -187,10 +224,16 @@ local function released(ctx, key)
 		nothing[#nothing + 1] = own[1]
 		extend(events, { set("held", 0), set("real", 0) }, table.unpack(nothing))
 	end
+	local others = held_by_others(ctx, key)
+	rolled(ctx, key, events, others)
 	extend(events, { set("held_by_" .. key.code, 0), set("down_" .. key.code, 0) })
 	-- A modifier let go before its pending letter keeps its place: held past the
 	-- delay, that letter brings the modifier's own letter out before it.
-	decides(ctx, key, events, { set("rank_" .. key.code, 0) })
+	-- So does a letter of a roll (rolled), for the last one's release.
+	for _, over in ipairs({ is_not("waiting", 0), is_not("held", 1), Events.past("lone_until_" .. key.code),
+		{ type = "expression_if", expression = "0 >= " .. others } }) do
+		decides(ctx, key, events, { set("rank_" .. key.code, 0) }, over)
+	end
 	return events
 end
 

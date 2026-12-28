@@ -9,29 +9,10 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local with_aggregator = require("tests.support.metrics.aggregator_world")
 
 local DAY = "2026-11-04"
 local SEP = "\1"
-
---- Runs a body against a fresh, initialized aggregator.
---- @param body function Receives the aggregator, its state and the errors.
-local function with_aggregator(body)
-	helpers.with_fresh_modules({
-		"metrics.engine.aggregator.aggregator", "metrics.engine.aggregator.events",
-		"metrics.engine.aggregator.core", "metrics.engine.aggregator.state",
-		"metrics.engine.aggregator.physical", "metrics.engine.aggregator.sql",
-		"core.logger.engine.logger", "core.timing.engine.timings",
-		"metrics.engine.reader.export", "metrics.engine.journal.sqlite_writer",
-	}, function()
-		package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
-		package.loaded["metrics.engine.reader.export"] = { init = function() end,
-			get_native_app_category = function() return "Development" end }
-		package.loaded["metrics.engine.journal.sqlite_writer"] = { get_db = function() return nil end }
-		local aggregator = helpers.load_with_stubs("metrics.engine.aggregator.aggregator")
-		aggregator.init({ device_id = "probe" })
-		body(aggregator, require("metrics.engine.aggregator.state"))
-	end)
-end
 
 --- One typed character.
 --- @param char string

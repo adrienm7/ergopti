@@ -223,6 +223,24 @@ _KSS_Labels() {
 }
 Test("Session spans: a shortcut is named by the keys held with it (session-spans)", _KSS_Labels)
 
+; Windows adds a Ctrl to AltGr where the layout has one: a character, not a shortcut.
+_KSS_AltGrLabels() {
+	global TapHold
+	Hold := TapHold, TapHold := Map("keys", Map(), "layers", Map())
+	Family := _TestSetAltGrFamily(false, true)
+	try {
+		AssertEqual("", _KSS_Label(0x56, "LControl", KS_AltGrKeyName()), "AltGr types a character")
+		AssertEqual("Ctrl+Alt+V", _KSS_Label(0x56, "LControl", "LAlt", KS_AltGrKeyName()), "the left Alt makes it a shortcut")
+	} finally _TestRestoreAltGrFamily(Family)
+	Family := _TestSetAltGrFamily(false, false)
+	try AssertEqual("Alt+V", _KSS_Label(0x56, KS_AltGrKeyName()), "a right Alt that is only an Alt")
+	finally {
+		_TestRestoreAltGrFamily(Family)
+		TapHold := Hold
+	}
+}
+Test("Session spans: AltGr is no shortcut where it types (session-spans)", _KSS_AltGrLabels)
+
 _KSS_Messages() {
 	Seen := []
 	KLWatch.system_events := {Observe: (This, Action) => (Seen.Push(Action), true), Intervals: {Kind: ""}, LastFailure: "",
@@ -237,6 +255,10 @@ _KSS_Messages() {
 	KL_Watchers_OnPowerBroadcast(KLWatchConst.PBT_APMRESUMEAUTOMATIC, 0, 0, 0)
 	KL_Watchers_OnPowerBroadcast(1, 0, 0, 0)
 	AssertEqual("sleep wake wake", Say.Call())
+	KL_Watchers_OnPowerBroadcast(KLWatchConst.PBT_APMRESUMESUSPEND, 0, 0, 0)
+	AssertEqual("wake", Say.Call(), "a computer its user wakes")
+	KL_Watchers_OnPowerBroadcast(1, 0, 0, 0)
+	AssertEqual("", Say.Call(), "another message about the power is no waking")
 }
 _KSS_Join(Seen) {
 	Text := ""

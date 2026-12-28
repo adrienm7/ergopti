@@ -980,6 +980,10 @@ KL_FlushBuffer(PublishGuard := unset, &DeferredByActiveFlush := false, ClosedOnl
 ; Records is_private too: the production accumulator keys its half-life map on
 ; the trigger, so a stub narrower than the real signature would hide whether the
 ; caller ever told it which triggers must not be keyed.
+global _Stub_RoiForgotten := 0
+KL_Roi_Forget() {
+	global _Stub_RoiForgotten += 1
+}
 KL_Roi_OnHotstring(trigger, net_saved, is_private := false) {
     global _Stub_RoiHotstringCalls
     _Stub_RoiHotstringCalls.Push({ trigger: trigger, net_saved: net_saved,
@@ -1012,7 +1016,10 @@ KL_BumpMouseDistance(px) {
 
 class Keystats {
     static rollover_pending := 0
+    static state_json_path := ""
     static data_sql_receipt := 0
+    static ledger_purge := ""
+    static today_log_date := ""
     static synth_active := 0
     static synth_type   := "none"
     static synth_owners := []

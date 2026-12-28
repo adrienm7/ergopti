@@ -58,7 +58,6 @@ M.READ_STATUS_FAILED = "failed"
 local ENOENT_ERROR_CODE = 2
 
 --- Shared state injected by M.init().
-local _state = nil
 
 --- Resolved path bundle injected by M.init().
 local _paths = nil
@@ -645,7 +644,6 @@ function M.init(deps)
 	end
 	_paths = deps.paths
 	_set_aside = SetAside.new(_paths.today_log_path)
-	_state = deps.state
 	_recovery_turn_bytes = deps.recovery_turn_bytes
 	_today_log_offset = deps.today_log_offset or 0
 	_today_log_date   = deps.today_log_date   or nil

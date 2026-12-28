@@ -1,0 +1,8 @@
+# The conversation of key-chord-typing with its driver
+chord: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[mod_combos.config.space_then_tab]\ncombo = \"copy\"\n"
+chord: start
+chord: run pump ["3000"]
+chord: run edit_open ["edit"]
+chord: type [["mode","event"],["level","0"],["gap","5"],["key","{Blind}{SC010}"],["key","{Blind}{SC039}"],["key","{Blind}{SC011}"],["wait","900"]]
+chord: run edit_value
+chord: run edit_close

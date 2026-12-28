@@ -1,0 +1,9 @@
+# The conversation of tap-delay-row with its driver
+delay: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+delay: start
+delay: run rows ["^Tap delay: ","Escape"]
+delay: run answer_inputbox ["333","menu.tapholds.key_tap_delay_dialog_title","re:Tap-Holds$","re:^Escape","re:^Tap delay: "]
+delay: quiesce 100
+delay: run rows ["^Tap delay: ","Escape"]
+delay: restart
+delay: run rows ["^Tap delay: ","Escape"]

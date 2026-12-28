@@ -110,6 +110,31 @@ KL_SetAside_TakeBack(JournalPath, JournalFn) {
 	KLSetAside.settled := JournalPath
 }
 
+; Removes the rows a purge deletes. A line whose date cannot be read stays only when the
+; last dated one before it is later than the purge, as in the history itself.
+; @param Asked {String} The instant of the purge (KL_LedgerPurge_Instant).
+; @throws {Error} When the file cannot be read or written again.
+KL_SetAside_Purge(JournalPath, Asked) {
+	Lines := _KL_SetAside_Lines(JournalPath)
+	if !Lines.Length
+		return
+	Limit := StrSplit(Asked, "|")[2], Left := [], Later := false
+	for Line in Lines {
+		Entry := KL_JsonDecode(Line)
+		Ts := Entry is Map ? Entry.Get("timestamp", "") : ""
+		if KL_TimestampFields(Ts)
+			Later := StrCompare(Ts, Limit, true) > 0
+		if Later
+			Left.Push(Line)
+	}
+	if Left.Length = Lines.Length
+		return
+	if Left.Length
+		_KL_SetAside_Write(JournalPath, Left)
+	else if !FSDelete(JournalPath . KL_SET_ASIDE_SUFFIX)
+		throw Error("The sealed rows set aside cannot be removed.")
+}
+
 ; Takes these exact entries out of the pending queue.
 _KL_SetAside_Withdraw(Entries) {
 	Withdrawn := Map(), Retained := []

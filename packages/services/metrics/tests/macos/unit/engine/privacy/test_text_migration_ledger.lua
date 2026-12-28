@@ -11,7 +11,8 @@
 
 local helpers = require("tests.helpers")
 
-local OWNED = { "metrics.engine.privacy.text_migration", "core.logger.engine.logger", "core.events.timer_scheduler",
+local OWNED = { "metrics.engine.privacy.text_migration", "metrics.engine.journal.purge_ledger",
+	"core.logger.engine.logger", "core.events.timer_scheduler",
 	"metrics.engine.journal.sqlite_writer", "metrics.engine.privacy.text_cipher", "metrics.engine.privacy.vault",
 	"metrics.engine.journal.log_manager", "core.fs.adapters.ledger_rewrite_files",
 	"metrics.engine.journal.ledger_rewrite" }
@@ -19,6 +20,39 @@ local OWNED = { "metrics.engine.privacy.text_migration", "core.logger.engine.log
 local CHECKPOINT = require("core.timing.engine.timings").count("limits", "ledger_rewrite_checkpoint_bytes")
 local Json = require("core.text.engine.json")
 local MARKER = require("metrics.engine.privacy.vault_codec").MARKER
+
+--- The cache's writer over the scenario's rows, which notes each call.
+local function stub_writer(mac)
+	local function seen(name, ...) mac.calls[#mac.calls + 1] = { name, ... } end
+	package.loaded["metrics.engine.journal.sqlite_writer"] = {
+		get_db = function() return mac.db end, get_device_id = function() return "this-mac" end,
+		count_sealed_rows = function(device, name)
+			seen("count", device, name)
+			return name == "events_typing" and #mac.rows or 0
+		end,
+		fetch_sealed_batch = function(device, after, limit, name)
+			seen("fetch", device, name)
+			local batch = {}
+			for _, row in ipairs(name == "events_typing" and mac.rows or {}) do
+				if row.id > after and #batch < limit then batch[#batch + 1] = row end
+			end
+			return batch
+		end,
+		apply_sealed_updates = function(device, updates, name)
+			seen("apply", device, name)
+			for _, update in ipairs(updates) do mac.applied[#mac.applied + 1] = update end
+			return true
+		end,
+		clear_rich_text = function(device) seen("clear", device) return true end,
+		get_meta = function(key) return mac.meta[key] end,
+		set_meta = function(key, value)
+			if mac.refuse_meta == key then return false end
+			mac.meta[key] = value
+			mac.writes = (mac.writes or 0) + (key == "ledger_vault_rewrite" and value ~= "" and 1 or 0)
+			return true
+		end,
+	}
+end
 
 local function with_mac(scenario)
 	helpers.with_fresh_modules(OWNED, function()
@@ -31,35 +65,7 @@ local function with_mac(scenario)
 			now_ns = function() return 0 end, cancel = function() mac.queue = {} return true end,
 			after = function(_, fn) mac.queue[#mac.queue + 1] = fn return {}, true end,
 		}
-		local function seen(name, ...) mac.calls[#mac.calls + 1] = { name, ... } end
-		package.loaded["metrics.engine.journal.sqlite_writer"] = {
-			get_db = function() return mac.db end, get_device_id = function() return "this-mac" end,
-			count_sealed_rows = function(device, name)
-				seen("count", device, name)
-				return name == "events_typing" and #mac.rows or 0
-			end,
-			fetch_sealed_batch = function(device, after, limit, name)
-				seen("fetch", device, name)
-				local batch = {}
-				for _, row in ipairs(name == "events_typing" and mac.rows or {}) do
-					if row.id > after and #batch < limit then batch[#batch + 1] = row end
-				end
-				return batch
-			end,
-			apply_sealed_updates = function(device, updates, name)
-				seen("apply", device, name)
-				for _, update in ipairs(updates) do mac.applied[#mac.applied + 1] = update end
-				return true
-			end,
-			clear_rich_text = function(device) seen("clear", device) return true end,
-			get_meta = function(key) return mac.meta[key] end,
-			set_meta = function(key, value)
-				if mac.refuse_meta == key then return false end
-				mac.meta[key] = value
-				mac.writes = (mac.writes or 0) + (key == "ledger_vault_rewrite" and value ~= "" and 1 or 0)
-				return true
-			end,
-		}
+		stub_writer(mac)
 		package.loaded["metrics.engine.privacy.text_cipher"] = {
 			vault_state = function() return "unlocked" end, legacy_available = function() return true end,
 			encrypt = function(_, _, value) return MARKER .. ":" .. value end,
@@ -73,6 +79,8 @@ local function with_mac(scenario)
 			if not mac.ledger then return nil end
 			return { path = "/ledger", is_idle = function() return true end }
 		end }
+		-- Its own modules need the bridge, which this scenario does not play
+		package.loaded["metrics.engine.journal.purge_ledger"] = { is_running = function() return false end }
 		package.loaded["core.fs.adapters.ledger_rewrite_files"] = {
 			identity = function() return mac.file end, new = function() return {} end,
 		}
@@ -265,6 +273,17 @@ helpers.describe("a ledger copy that stops", function()
 			mac.run()
 			helpers.assert_eq(#mac.copies, 2)
 			helpers.assert_eq(mac.meta.ledger_vault_id, "vault-b")
+		end)
+	end)
+end)
+
+helpers.describe("the ledger copy's time budget", function()
+	helpers.it("is measured on a millisecond clock", function()
+		with_mac(function(mac, migration)
+			package.loaded["core.events.timer_scheduler"].now_ns = function() return 2000000000 end
+			helpers.assert_eq(migration.start(), true)
+			mac.run()
+			helpers.assert_eq(mac.copies[1].now_ms(), 2000)
 		end)
 	end)
 end)

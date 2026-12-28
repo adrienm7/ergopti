@@ -88,6 +88,10 @@ return {
 		infix = "ergopti",
 		appimage_update_suffix = "ergopti-update.part",
 	},
+	linux_archive = {
+		folder_prefix = "ergopti-transfer-",
+		abandoned_mark = "ergopti-abandoned",
+	},
 	hotstring_template = {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
