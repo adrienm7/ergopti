@@ -26,6 +26,7 @@
 			"source": "return {}, \"absent\", { status = \"absent\" }, true",
 			"original": "\"absent\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
 			"reason": "Callers compare this status only with \"error\"."
 		},
 		{
@@ -40,13 +41,55 @@
 			"source": "_state.epoch = _state.epoch + 1",
 			"original": "+",
 			"replacement": "-",
-			"reason": "Scope acquire and release also move owner_epoch, so no old capture matches again."
+			"occurrence": 1,
+			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
+			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 6,
+			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 7,
+			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
 			"source": "and (not state or (not state.operation_active and not state.recovery.has_pending()",
 			"original": "and",
 			"replacement": "or",
+			"occurrence": 2,
 			"reason": "Terminal admission blocks every way these fields could change afterwards."
 		},
 		{
@@ -68,7 +111,48 @@
 			"source": "_preview_snapshot = nil",
 			"original": "_preview_snapshot = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The snapshot is never read while _km is nil (the interceptor returns first), and the next start clears it (invalidate with no keymap, then the explicit clear after _km is set)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "_preview_snapshot = nil",
+			"original": "_preview_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "With no keymap the snapshot is already nil."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "_preview_snapshot = nil",
+			"original": "_preview_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "With a keymap present, invalidate_hotstring_preview has just revoked the visible lease, so a kept snapshot fails owns_visible_magic_action and the interceptor recomputes the same match_buffer answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "_preview_snapshot = nil",
+			"original": "_preview_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 7,
+			"reason": "A kept older snapshot is reused only when its buffer, trigger, section guard, word boundary and visible lease all still match, i.e. when the row on screen is that snapshot's; otherwise match_buffer recomputes the same answer; this line runs with a keymap, so 'no keymap' does not apply."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "_preview_snapshot = nil",
+			"original": "_preview_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 8,
+			"reason": "With no keymap the snapshot is already nil."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "_preview_snapshot = nil",
+			"original": "_preview_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 9,
+			"reason": "If the fence refused and the snapshot survives, _km is set to nil just below so the interceptor never reads it, and the next start's invalidate (no keymap) clears it."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
@@ -76,20 +160,6 @@
 			"original": "_sections = nil",
 			"replacement": "do end",
 			"reason": "The next start rebuilds the sections before reading them."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "_context_reconcile_generation = _context_reconcile_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "A canceled or settled timer never fires, so a repeated number is never compared."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
-			"source": "if text == \"\" then return 0, \"\", \"\", 0 end",
-			"original": "0, \"\", \"\", 0",
-			"replacement": "nil",
-			"reason": "The replacement function turns nil values into the same defaults."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
@@ -110,6 +180,7 @@
 			"source": "if is_noop then",
 			"original": "is_noop",
 			"replacement": "true",
+			"occurrence": 3,
 			"reason": "A match with no output is always a no-op here."
 		},
 		{
@@ -163,13 +234,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
-			"source": "if type(active) ~= \"string\" or active == \"\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The magic key is always a non-empty string, so both tests are false."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
 			"source": "local group = m.group or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -201,6 +265,15 @@
 			"source": "return InitGuard.ready(Logger, LOG, _state and _registry and _llm, func_name, \"M.init()\", \"dependencies not initialized\")",
 			"original": "and",
 			"replacement": "or",
+			"occurrence": 1,
+			"reason": "init sets the three dependencies together, so either operator agrees; asked entries before and after wiring"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return InitGuard.ready(Logger, LOG, _state and _registry and _llm, func_name, \"M.init()\", \"dependencies not initialized\")",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
 			"reason": "init sets the three dependencies together, so either operator agrees; asked entries before and after wiring"
 		},
 		{
@@ -215,6 +288,7 @@
 			"source": "if status ~= \"complete\" or _state ~= preview_state or _llm ~= preview_llm",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 2,
 			"reason": "state and bridge cannot change after wiring; ran the completion after a refused second init and a new generation"
 		},
 		{
@@ -229,6 +303,39 @@
 			"source": "if replay_owner then pcall(TerminatorReplay.cancel_prepared, replay_owner) end",
 			"original": "replay_owner",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the replay module answers false for a nil owner and does nothing; refused replacements without an end character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if replay_owner then pcall(TerminatorReplay.cancel_prepared, replay_owner) end",
+			"original": "replay_owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the replay module answers false for a nil owner and does nothing; refused replacements without an end character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if replay_owner then pcall(TerminatorReplay.cancel_prepared, replay_owner) end",
+			"original": "replay_owner",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "the replay module answers false for a nil owner and does nothing; refused replacements without an end character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if replay_owner then pcall(TerminatorReplay.cancel_prepared, replay_owner) end",
+			"original": "replay_owner",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "the replay module answers false for a nil owner and does nothing; refused replacements without an end character"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "if replay_owner then pcall(TerminatorReplay.cancel_prepared, replay_owner) end",
+			"original": "replay_owner",
+			"replacement": "true",
+			"occurrence": 5,
 			"reason": "the replay module answers false for a nil owner and does nothing; refused replacements without an end character"
 		},
 		{
@@ -236,6 +343,7 @@
 			"source": "if text == \"\" then return 0, \"\", \"\", 0 end",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 2,
 			"reason": "the order delay is read only with an end character, which an undo has none of; undid a repeat"
 		},
 		{
@@ -292,6 +400,7 @@
 			"source": "if type(mapping) ~= \"table\" or type(buffer) ~= \"string\" or type(chars) ~= \"string\" then",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 2,
 			"reason": "the buffer is always a string and no terminator matches a number, boolean or table; passed all three as characters"
 		},
 		{
@@ -299,6 +408,7 @@
 			"source": "if body_bytes > 0 and #claimed - body_bytes >= 0 and #claimed - body_bytes <= 4",
 			"original": "-",
 			"replacement": "+",
+			"occurrence": 1,
 			"reason": "an empty or too short claim never equals the typed body; tried claims of 0 to 7 bytes against short buffers"
 		},
 		{
@@ -341,6 +451,7 @@
 			"source": "covers          = mapping.tlen + text_utils.utf8_len(chars) + (extra_bs_bytes > 0 and 1 or 0),",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 1,
 			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
 		},
 		{
@@ -446,6 +557,7 @@
 			"source": "if _over or m.waited or not (m.action or m.template or m.plain_repl ~= m.repl) then return false end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "a waited entry only fires once no longer one is possible, and letters under a screen already refuse a wait; ran both"
 		},
 		{
@@ -453,7 +565,8 @@
 			"source": "trig_len    = text_utils.utf8_len(typed)",
 			"original": "trig_len    = text_utils.utf8_len(typed)",
 			"replacement": "do end",
-			"reason": "over a shorter hotstring the erase count is replaced and this length is read no further; rewrote with both paths"
+			"occurrence": 2,
+			"reason": "Over a shorter hotstring the erase count is replaced by over_erase; the length is still read by the composite-prefix test trig_len < char_len, but arbitrate admits only m.tlen >= covering > char_len, so that test is false either way."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
@@ -474,6 +587,7 @@
 			"source": "if m.action then",
 			"original": "m.action",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "without an erase choice the action plan builds the same immediate plan; fired plain and chained entries"
 		},
 		{
@@ -481,6 +595,7 @@
 			"source": "event_text = ok_event and event_start and active_buffer:sub(event_start) or \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 2,
 			"reason": "an event longer than the text is refused above unless on screen, where its text is unused; tried lengths 1 to 9"
 		},
 		{
@@ -488,7 +603,16 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 9,
 			"reason": "a match without output is always an unchanged one, so this branch is never reached; ran matches and non-matches"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "Occ 10 is the 'utf8.offset returned nil' return of try_repeat_feature: buf_len > char_len and the buffer ends with the valid char_len-codepoint event, so utf8.offset(buffer, -char_len) always finds its start and this branch is never reached."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
@@ -502,6 +626,7 @@
 			"source": "trig_len      = text_utils.utf8_len(typed_trigger)",
 			"original": "trig_len      = text_utils.utf8_len(typed_trigger)",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "over a shorter hotstring the erase count is replaced and this length is read no further; rewrote with both paths"
 		},
 		{
@@ -523,6 +648,7 @@
 			"source": "local extra_count = extra_bs_bytes > 0 and 1 or 0",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 1,
 			"reason": "the spacing byte count is 0, 2 or 3, so both bounds agree; tried ordinary and no-break spaces"
 		},
 		{
@@ -628,6 +754,7 @@
 			"source": "terminator = chars, consume_terminator = false, final_result = false,",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 2,
 			"reason": "the plan's final flag is unread, the call passes its own; sent a correction with its end character"
 		},
 		{
@@ -635,6 +762,7 @@
 			"source": "if replayed then",
 			"original": "replayed",
 			"replacement": "true",
+			"occurrence": 2,
 			"reason": "a correction never consumes its end character, so it is always replayed; sent one after a word"
 		},
 		{
@@ -698,13 +826,6 @@
 			"source": "if ok_len and type(n) == \"number\" and n > 0 then char_len = n end",
 			"original": "ok_len and type(n) == \"number\" and n > 0",
 			"replacement": "true",
-			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/expander.lua",
-			"source": "if ok_len and type(n) == \"number\" and n > 0 then char_len = n end",
-			"original": "and",
-			"replacement": "or",
 			"reason": "the count differs only for an empty string, which matches nothing; tried empty, one and many characters"
 		},
 		{
@@ -789,6 +910,7 @@
 			"source": "if generation ~= _look.generation then return end",
 			"original": "generation ~= _look.generation",
 			"replacement": "false",
+			"occurrence": 4,
 			"reason": "settle repeats the generation check. A match answered after the game left changes nothing."
 		},
 		{
@@ -880,6 +1002,31 @@
 			"source": "CoreState.llm_private_mark = \"\"",
 			"original": "CoreState.llm_private_mark = \"\"",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "TypedWordOwner.empty, called just above, already sets state.llm_private_mark to the empty string."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "CoreState.llm_private_mark = \"\"",
+			"original": "CoreState.llm_private_mark = \"\"",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "TypedWordOwner.empty, called just above, already sets state.llm_private_mark to the empty string."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "CoreState.llm_private_mark = \"\"",
+			"original": "CoreState.llm_private_mark = \"\"",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "TypedWordOwner.empty, called just above, already sets state.llm_private_mark to the empty string."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "CoreState.llm_private_mark = \"\"",
+			"original": "CoreState.llm_private_mark = \"\"",
+			"replacement": "do end",
+			"occurrence": 5,
 			"reason": "TypedWordOwner.empty, called just above, already sets state.llm_private_mark to the empty string."
 		},
 		{
@@ -894,6 +1041,15 @@
 			"source": "return \"other\"",
 			"original": "\"other\"",
 			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Every caller compares the kind with \"terminal\" or \"browser\"; nil and \"other\" answer alike (tried unreadable identity)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return \"other\"",
+			"original": "\"other\"",
+			"replacement": "nil",
+			"occurrence": 2,
 			"reason": "Every caller compares the kind with \"terminal\" or \"browser\"; nil and \"other\" answer alike (tried unreadable identity)."
 		},
 		{
@@ -901,6 +1057,15 @@
 			"source": "elseif first < 0x80 and second < 0x80 then",
 			"original": "<",
 			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "A two-byte event with a 0x80 byte and an ASCII byte is invalid UTF-8, so utf8_len falls back to 2, the same count."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
 			"reason": "A two-byte event with a 0x80 byte and an ASCII byte is invalid UTF-8, so utf8_len falls back to 2, the same count."
 		},
 		{
@@ -915,6 +1080,15 @@
 			"source": "if not timer then return false, false end",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "watchdog_is_running never receives a nil timer: a committed watchdog always holds one. Applies to both operands."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not timer then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
 			"reason": "watchdog_is_running never receives a nil timer: a committed watchdog always holds one. Applies to both operands."
 		},
 		{
@@ -922,13 +1096,6 @@
 			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
 			"original": "m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled",
 			"replacement": "false",
-			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
-			"original": "and",
-			"replacement": "or",
 			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
 		},
 		{
@@ -943,6 +1110,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 23,
 			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
 		},
 		{
@@ -950,6 +1118,15 @@
 			"source": "return \"other\"",
 			"original": "\"other\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Every caller compares the kind with \"terminal\" or \"browser\"; an empty string answers both like \"other\"."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return \"other\"",
+			"original": "\"other\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
 			"reason": "Every caller compares the kind with \"terminal\" or \"browser\"; an empty string answers both like \"other\"."
 		},
 		{
@@ -992,13 +1169,31 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 2,
 			"reason": "Keys typed around driver actions: no caller reads what the action observer returns for a current action."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 24,
+			"reason": "Occ 24 is the repeat-feature `return true` of the typed path: there star_validated is false, and try_repeat_feature refuses any event that does not match the magic key, so this return is never reached."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
 			"source": "_context_reconcile_quiet = false",
 			"original": "_context_reconcile_quiet = false",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Quiet report followed by missed keys, and the reverse: the flag is rewritten by every arm before it is read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_context_reconcile_quiet = false",
+			"original": "_context_reconcile_quiet = false",
+			"replacement": "do end",
+			"occurrence": 3,
 			"reason": "Quiet report followed by missed keys, and the reverse: the flag is rewritten by every arm before it is read."
 		},
 		{
@@ -1006,6 +1201,15 @@
 			"source": "_context_reconcile_quiet = false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Quiet report followed by missed keys, and the reverse: the flag is rewritten by every arm before it is read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_context_reconcile_quiet = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
 			"reason": "Quiet report followed by missed keys, and the reverse: the flag is rewritten by every arm before it is read."
 		},
 		{
@@ -1013,6 +1217,7 @@
 			"source": "if CoreState.processing_paused == true then return true end",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 2,
 			"reason": "Paused during a click whose deferred reset failed: no caller that runs while paused reads the answer."
 		},
 		{
@@ -1027,6 +1232,15 @@
 			"source": "_context_reconcile_generation = _context_reconcile_generation + 1",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Late callbacks of an earlier timer were fired: a step of two still differs from every earlier generation."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_context_reconcile_generation = _context_reconcile_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
 			"reason": "Late callbacks of an earlier timer were fired: a step of two still differs from every earlier generation."
 		},
 		{
@@ -1062,6 +1276,7 @@
 			"source": "CoreState.buffer = \"\"",
 			"original": "CoreState.buffer = \"\"",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "Called suppress_rescan on typed text: the state suppression empties the buffer right after."
 		},
 		{
@@ -1069,6 +1284,7 @@
 			"source": "CoreState.buffer = \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
 			"reason": "Called suppress_rescan on typed text: the state suppression empties the buffer right after."
 		},
 		{
@@ -1076,6 +1292,7 @@
 			"source": "CoreState.recompute_word_timeout()",
 			"original": "CoreState.recompute_word_timeout()",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "Changed the programmable delay: the recomputed word timeout equals the idle reset delay it already held."
 		},
 		{
@@ -1090,7 +1307,24 @@
 			"source": "return false, false",
 			"original": "false, false",
 			"replacement": "nil",
+			"occurrence": 1,
 			"reason": "Probed a tap with no state reader, quietly and not: callers only test truthiness, nil reads as false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return false, false",
+			"original": "false, false",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "Probed a tap with no state reader, quietly and not: callers only test truthiness, nil reads as false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "return false, false",
+			"original": "false, false",
+			"replacement": "nil",
+			"occurrence": 3,
+			"reason": "Occ 3 is watchdog_is_running's last return; its callers only test truthiness (stop_watchdog's `not state_ok or running`, start_watchdog's `not ...`, M.start's and-chain), so nil reads as false."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
@@ -1153,14 +1387,16 @@
 			"source": "if not ok_new or not timer or not method_ok or type(start_method) ~= \"function\" then",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "Timer creation raising, answering nil or lacking start: each still fails one of the remaining conditions."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "stop_watchdog()",
-			"original": "stop_watchdog()",
-			"replacement": "do end",
-			"reason": "Timer start that raised: the rollback stop that follows stops the same watchdog again."
+			"source": "if not ok_new or not timer or not method_ok or type(start_method) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Timer creation raising, answering nil or lacking start: each still fails one of the remaining conditions."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
@@ -1223,6 +1459,7 @@
 			"source": "if M.is_mask_reason(reason) then return false, reason end",
 			"original": "M.is_mask_reason(reason)",
 			"replacement": "true",
+			"occurrence": 2,
 			"reason": "Tried with expired and nil reasons: both answer as the closing return does."
 		},
 		{
@@ -1237,6 +1474,15 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "type(s) ~= \"string\" or s == \"\"",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "type(s) ~= \"string\" or s == \"\"",
+			"replacement": "false",
+			"occurrence": 2,
 			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
 		},
 		{
@@ -1244,6 +1490,15 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
+			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
 			"reason": "tail_codepoint and first_codepoint always receive a string, and utf8.offset never fails on a non-empty one"
 		},
 		{
@@ -1251,6 +1506,23 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "an empty string given 'mutated' finds no bucket either: bucket keys are one codepoint"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "Occ 3 changes `s == \"\"` into `s == \"mutated\"`: only a trigger or query exactly 'mutated' changes bucket (first_codepoint('') is never asked: triggers are non-empty, classify_trigger refuses ''); the only caller queries buffer..'@', which cannot be a proper prefix of a trigger 'mutated'."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
 			"reason": "an empty string given 'mutated' finds no bucket either: bucket keys are one codepoint"
 		},
 		{
@@ -1293,6 +1565,7 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "type(s) ~= \"string\" or s == \"\"",
 			"replacement": "true",
+			"occurrence": 2,
 			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
 		},
 		{
@@ -1300,6 +1573,7 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "~=",
 			"replacement": "==",
+			"occurrence": 2,
 			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
 		},
 		{
@@ -1307,6 +1581,7 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "\"string\"",
 			"replacement": "\"\"",
+			"occurrence": 2,
 			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
 		},
 		{
@@ -1314,6 +1589,7 @@
 			"source": "if type(s) ~= \"string\" or s == \"\" then return \"\" end",
 			"original": "==",
 			"replacement": "~=",
+			"occurrence": 2,
 			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
 		},
 		{
@@ -1349,6 +1625,15 @@
 			"source": "if ok and off then return s:sub(1, off - 1) end",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if ok and off then return s:sub(1, off - 1) end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
 			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
 		},
 		{
@@ -1363,6 +1648,15 @@
 			"source": "return s:sub(1, 1)",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "return s:sub(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
 			"reason": "first codepoint only picks the prefix bucket; trigger and query use one function and the match stays byte-exact"
 		},
 		{
@@ -1370,6 +1664,15 @@
 			"source": "if not _state then return end",
 			"original": "not _state",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "both rebuilds are only called once the state exists (init, rename, group callbacks)"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
+			"source": "if not _state then return end",
+			"original": "not _state",
+			"replacement": "false",
+			"occurrence": 2,
 			"reason": "both rebuilds are only called once the state exists (init, rename, group callbacks)"
 		},
 		{
@@ -1398,6 +1701,7 @@
 			"source": "local base = (ok_base and base_offset) and m.trigger:sub(1, base_offset - 1) or \"\"",
 			"original": "and",
 			"replacement": "or",
+			"occurrence": 1,
 			"reason": "utf8.offset(s,-1) succeeds on every non-empty trigger, so this fallback never runs"
 		},
 		{
@@ -1412,6 +1716,7 @@
 			"source": "Groups.note_registry_mutation()",
 			"original": "Groups.note_registry_mutation()",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "drop_classify_cache on the next line advances the publication token as well"
 		},
 		{
@@ -1517,6 +1822,7 @@
 			"source": "or #trigger < #active or trigger:sub(-#active) ~= active",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "a trigger shorter than the key also fails the suffix comparison that follows"
 		},
 		{
@@ -1535,13 +1841,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
-			"source": "if not starts_with_space and t:match(\" \") then",
-			"original": "\" \"",
-			"replacement": "\"\"",
-			"reason": "without a space the two variants are the same trigger, which only refreshes the same entry"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry.lua",
 			"source": "if not use_conform then",
 			"original": "not use_conform",
 			"replacement": "true",
@@ -1552,6 +1851,7 @@
 			"source": "local upper_suffix = case_suffix ~= \"\" and (text_utils.trig_upper(case_suffix)[1] or case_suffix) or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
 			"reason": "trig_upper of an empty suffix gives the empty string as its first form"
 		},
 		{
@@ -1559,6 +1859,7 @@
 			"source": "local first_char_src = (is_strict or is_case_sensitive) and trigger or lower_trig",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "only the first character is read, and lowering never changes a comma"
 		},
 		{
@@ -1685,6 +1986,15 @@
 			"source": "local verified, admitted = false, false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "both flags are reassigned whenever a receipt exists, and without one the plan is already refused"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_index.lua",
+			"source": "local verified, admitted = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
 			"reason": "both flags are reassigned whenever a receipt exists, and without one the plan is already refused"
 		},
 		{
@@ -1734,6 +2044,7 @@
 			"source": "if type(change) ~= \"table\" or type(change.name) ~= \"string\" or change.name == \"\"",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 2,
 			"reason": "an empty name is not a known group, so the next checks refuse it anyway"
 		},
 		{
@@ -1755,6 +2066,15 @@
 			"source": "pending._pending_next = nil",
 			"original": "pending._pending_next = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "links of a fresh or removed queue node are never read again"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "pending._pending_next = nil",
+			"original": "pending._pending_next = nil",
+			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "links of a fresh or removed queue node are never read again"
 		},
 		{
@@ -1762,7 +2082,16 @@
 			"source": "if not owns_pending(pending) then return false end",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "no caller reads the return value of remove_pending"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if not owns_pending(pending) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Occ 2 is emit_pending's guard, whose result is read; flush_if_delivered checks owns_pending before calling it and the queue walks only reach queued owners (no synchronous callback removes the next node), so the guard never refuses."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
@@ -1776,7 +2105,16 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
 			"reason": "no caller reads the return value of remove_pending"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Occ 3 is emit_pending's already-activated return; activation removes the owner from the queue in the same call, so an owned and activated owner never reaches it."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
@@ -1790,6 +2128,7 @@
 			"source": "if ok_cancel and settled_or_error == true then return true end",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 2,
 			"reason": "no caller reads the return value of cancel_owned_timer"
 		},
 		{
@@ -1797,7 +2136,16 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "no caller reads the return value of cancel_owned_timer"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 6,
+			"reason": "Occ 6 is M.arm's return after cancel_prepared; authorize_prepared returns true or raises, so this branch is dead."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
@@ -1846,6 +2194,7 @@
 			"source": "if not owns_pending(pending) then return false end",
 			"original": "not owns_pending(pending)",
 			"replacement": "false",
+			"occurrence": 2,
 			"reason": "guard or record that no caller can reach: dead code"
 		},
 		{
@@ -1867,6 +2216,7 @@
 			"source": "remove_pending(pending)",
 			"original": "remove_pending(pending)",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "guard or record that no caller can reach: dead code"
 		},
 		{
@@ -1888,6 +2238,15 @@
 			"source": "if pending.native_settled ~= true then _activated[pending] = true end",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the presence of the key is read, and a settled owner is never queued"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.native_settled ~= true then _activated[pending] = true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
 			"reason": "only the presence of the key is read, and a settled owner is never queued"
 		},
 		{
@@ -1916,6 +2275,7 @@
 			"source": "pending.watchdog = nil",
 			"original": "pending.watchdog = nil",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "guard or record that no caller can reach: dead code"
 		},
 		{
@@ -1923,6 +2283,23 @@
 			"source": "if pending.fence then cancel_owned_timer(pending.fence) end",
 			"original": "pending.fence",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "cancel_owned_timer(nil) is a no-op, so the guard changes nothing"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.fence then cancel_owned_timer(pending.fence) end",
+			"original": "pending.fence",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "cancel_owned_timer(nil) is a no-op, so the guard changes nothing"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.fence then cancel_owned_timer(pending.fence) end",
+			"original": "pending.fence",
+			"replacement": "true",
+			"occurrence": 3,
 			"reason": "cancel_owned_timer(nil) is a no-op, so the guard changes nothing"
 		},
 		{
@@ -1930,6 +2307,15 @@
 			"source": "if pending.watchdog then cancel_owned_timer(pending.watchdog) end",
 			"original": "pending.watchdog",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "cancel_owned_timer(nil) is a no-op, so the guard changes nothing"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.watchdog then cancel_owned_timer(pending.watchdog) end",
+			"original": "pending.watchdog",
+			"replacement": "true",
+			"occurrence": 2,
 			"reason": "cancel_owned_timer(nil) is a no-op, so the guard changes nothing"
 		},
 		{
@@ -1937,6 +2323,7 @@
 			"source": "if pending.min_delay > 0 then",
 			"original": ">",
 			"replacement": ">=",
+			"occurrence": 3,
 			"reason": "both branches of this condition return the same prepared owner"
 		},
 		{
@@ -1944,6 +2331,7 @@
 			"source": "if pending.min_delay > 0 then",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 3,
 			"reason": "both branches of this condition return the same prepared owner"
 		},
 		{
@@ -1951,6 +2339,7 @@
 			"source": "if pending.min_delay > 0 then",
 			"original": "pending.min_delay > 0",
 			"replacement": "true",
+			"occurrence": 3,
 			"reason": "both branches of this condition return the same prepared owner"
 		},
 		{
@@ -1958,6 +2347,7 @@
 			"source": "if pending.min_delay > 0 then",
 			"original": "pending.min_delay > 0",
 			"replacement": "false",
+			"occurrence": 3,
 			"reason": "both branches of this condition return the same prepared owner"
 		},
 		{
@@ -1993,6 +2383,15 @@
 			"source": "if pending.reservation then",
 			"original": "pending.reservation",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "every owner that reaches this line already holds its reservation"
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/terminator_replay.lua",
+			"source": "if pending.reservation then",
+			"original": "pending.reservation",
+			"replacement": "true",
+			"occurrence": 2,
 			"reason": "every owner that reaches this line already holds its reservation"
 		},
 		{
@@ -2028,6 +2427,7 @@
 			"source": "M.cancel_prepared(pending)",
 			"original": "M.cancel_prepared(pending)",
 			"replacement": "do end",
+			"occurrence": 4,
 			"reason": "authorize_prepared returns true or raises, so this branch is dead"
 		},
 		{
@@ -2126,6 +2526,7 @@
 			"source": "or (_state.group_order_counter or 0) + 1",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 2,
 			"reason": "ensure_group_order stamps every group before record_group runs: dead fallback"
 		},
 		{
@@ -2147,13 +2548,6 @@
 			"source": "or (_state.group_order_counter or 0) + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "ensure_group_order stamps every group before record_group runs: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "if not existing or not existing.group_order then",
-			"original": "not",
-			"replacement": "",
 			"reason": "ensure_group_order stamps every group before record_group runs: dead fallback"
 		},
 		{
@@ -2189,7 +2583,16 @@
 			"source": "if not _state or not name or name == \"\" then return end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "the empty or nil name is refused again by the second of the two guards"
+			"occurrence": 1,
+			"reason": "Every caller (load_file, load_toml, set_group_context) has already required the state and passes a non-empty string name, so the guard never fires."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "if not _state or not name or name == \"\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Every caller (load_file, load_toml, set_group_context) has already required the state and passes a non-empty string name, so the guard never fires."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
@@ -2208,22 +2611,8 @@
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
 			"source": "local declared = (data.sections_order and #data.sections_order > 0) and data.sections_order",
-			"original": "and",
-			"replacement": "or",
-			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "local declared = (data.sections_order and #data.sections_order > 0) and data.sections_order",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "local declared = (data.sections_order and #data.sections_order > 0) and data.sections_order",
-			"original": "0",
-			"replacement": "1",
 			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
 		},
 		{
@@ -2238,13 +2627,6 @@
 			"source": "or (type(data.meta) == \"table\" and data.meta.sections_order or {})",
 			"original": "\"table\"",
 			"replacement": "\"\"",
-			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "or (type(data.meta) == \"table\" and data.meta.sections_order or {})",
-			"original": "or",
-			"replacement": "and",
 			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
 		},
 		{
@@ -2287,6 +2669,7 @@
 			"source": "if pending.min_delay > 0 then",
 			"original": ">",
 			"replacement": "<=",
+			"occurrence": 3,
 			"reason": "Both branches return the same pending owner."
 		},
 		{
@@ -2420,13 +2803,31 @@
 			"source": "values[key] = { reason = \"unavailable\" }",
 			"original": "\"unavailable\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
 			"reason": "A preview provider answers at once and overwrites it; a refused preview line discards the reason."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/template/executor.lua",
+			"source": "values[key] = { reason = \"unavailable\" }",
+			"original": "\"unavailable\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Occ 2 is the resolve deadline; renderer.provider maps a missing value whose reason is neither listed in PROVIDER_REFUSALS ('unavailable' or '') to the same provider_unavailable refusal, and the warning text does not include the reason."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/template/executor.lua",
 			"source": "if pending_cancel then pcall(pending_cancel) end",
 			"original": "pending_cancel",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "pcall(nil) only returns false, and its result is ignored (tried a cancel with no pending process)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/template/executor.lua",
+			"source": "if pending_cancel then pcall(pending_cancel) end",
+			"original": "pending_cancel",
+			"replacement": "true",
+			"occurrence": 2,
 			"reason": "pcall(nil) only returns false, and its result is ignored (tried a cancel with no pending process)."
 		},
 		{
@@ -2497,6 +2898,39 @@
 			"source": "if not word_expanders_ready() then return false end",
 			"original": "not word_expanders_ready()",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "not word_expanders_ready()",
+			"replacement": "false",
+			"occurrence": 5,
 			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
 		},
 		{
@@ -2504,6 +2938,39 @@
 			"source": "if not word_expanders_ready() then return false end",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not word_expanders_ready() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
 			"reason": "word_expanders_ready always answers true, so neither branch of the guard can be reached."
 		},
 		{
@@ -2512,13 +2979,6 @@
 			"original": "\"add custom word expander\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
-			"source": "or type(ctx.keymap.add_custom_terminator) ~= \"function\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Without the engine method the mutant calls nil; commit_mutation catches it and refuses as before (method removed in test)."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
@@ -2539,6 +2999,15 @@
 			"source": "if not ok or not win or type(win.open) ~= \"function\" then return end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A missing or unopenable window ends in pcall(win.open) or an early return; clicking was tried with both."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not ok or not win or type(win.open) ~= \"function\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
 			"reason": "A missing or unopenable window ends in pcall(win.open) or an early return; clicking was tried with both."
 		},
 		{
@@ -2547,34 +3016,6 @@
 			"original": "\"change magic key\"",
 			"replacement": "\"\"",
 			"reason": "Diagnostic label of a keymap mutation; refused and accepted clicks give the same rows, state and notice."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
-			"source": "local restored = ctx.keymap.set_trigger_char(previous) == true",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "Only the wording of the rollback log line changes; the engine is restored by the same call."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
-			"source": "local restored = ctx.keymap.set_trigger_char(previous) == true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only the wording of the rollback log line changes; the engine is restored by the same call."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
-			"source": "restored and \"committed\" or \"FAILED\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Only the wording of the rollback log line changes."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
-			"source": "restored and \"committed\" or \"FAILED\")",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Only the wording of the rollback log line changes."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
@@ -2721,6 +3162,7 @@
 			"source": "local has_real = false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
@@ -2728,6 +3170,7 @@
 			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
 			"original": "type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
@@ -2735,6 +3178,15 @@
 			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
 			"original": "and",
 			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
@@ -2742,6 +3194,7 @@
 			"source": "if type(sec) == \"table\" and sec.name ~= \"-\" and not sec.is_module_placeholder then",
 			"original": "\"-\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
@@ -2749,13 +3202,6 @@
 			"source": "if has_real then",
 			"original": "has_real",
 			"replacement": "true",
-			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
-			"source": "if not has_real then return true end",
-			"original": "not has_real",
-			"replacement": "false",
 			"reason": "Early exit only: the loop below filters the same sections, so separator-only lists were tried with equal rows."
 		},
 		{
@@ -2778,13 +3224,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The set is walked with pairs over its keys, so a false value still visits the section."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
-			"source": "table.sort(groups, function(left, right) return left.id < right.id end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Group identities are unique keys of the inventory, so < and <= order them identically."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
@@ -2913,13 +3352,6 @@
 			"reason": "Reason text for the start diagnostic; the user notice is the same (failed start tried)."
 		},
 		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/language_rows.lua",
-			"source": "local LOG = \"hotstrings.language_rows\"",
-			"original": "\"hotstrings.language_rows\"",
-			"replacement": "\"\"",
-			"reason": "Log tag only; the rows and answers built over real inputs are identical with an empty tag."
-		},
-		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
 			"source": "local LOG = \"hotstrings.ui.menu.status\"",
 			"original": "\"hotstrings.ui.menu.status\"",
@@ -2932,13 +3364,6 @@
 			"original": "type(keymap.taps_down) == \"function\"",
 			"replacement": "true",
 			"reason": "A missing reader is pcalled and fails, adding no condition; the empty engine was tried."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
-			"source": "if not ok then",
-			"original": "not ok",
-			"replacement": "false",
-			"reason": "A failing reader leaves an error string that matches no condition; only the log line differs."
 		},
 		{
 			"file": "{ergoptia.macos}/hotstrings/ui/menu/status.lua",
@@ -2994,13 +3419,6 @@
 			"source": "if Publication.pending() then",
 			"original": "Publication.pending()",
 			"replacement": "true",
-			"reason": "Only whether the retained-inverse log line is written."
-		},
-		{
-			"file": "{ergoptia.macos}/hotstrings/ui/menu/programmatic_hotstrings.lua",
-			"source": "if Publication.pending() then",
-			"original": "Publication.pending()",
-			"replacement": "false",
 			"reason": "Only whether the retained-inverse log line is written."
 		},
 		{
@@ -3106,6 +3524,31 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 2,
+			"reason": "No caller reads this returned value, or reaches it with another outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "No caller reads this returned value, or reaches it with another outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 14,
+			"reason": "No caller reads this returned value, or reaches it with another outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 17,
 			"reason": "No caller reads this returned value, or reaches it with another outcome."
 		},
 		{
@@ -3134,6 +3577,7 @@
 			"source": "if _paste_timer_cleanup == nil or _paste_timer_cleanup == timer then",
 			"original": "==",
 			"replacement": "~=",
+			"occurrence": 2,
 			"reason": "Only one refused timer can be retained at a time, so both sides agree."
 		},
 		{
@@ -3141,20 +3585,6 @@
 			"source": "if _paste_timer_cleanup == cleanup then _paste_timer_cleanup = nil end",
 			"original": "_paste_timer_cleanup == cleanup",
 			"replacement": "true",
-			"reason": "Only one refused timer can be retained at a time, so both sides agree."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if _paste_timer_cleanup == cleanup then _paste_timer_cleanup = nil end",
-			"original": "_paste_timer_cleanup == cleanup",
-			"replacement": "false",
-			"reason": "Only one refused timer can be retained at a time, so both sides agree."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if _paste_timer_cleanup == cleanup then _paste_timer_cleanup = nil end",
-			"original": "==",
-			"replacement": "~=",
 			"reason": "Only one refused timer can be retained at a time, so both sides agree."
 		},
 		{
@@ -3162,6 +3592,23 @@
 			"source": "_paste_saved_original = nil",
 			"original": "_paste_saved_original = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The stale value is overwritten by the next snapshot before any read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_paste_saved_original = nil",
+			"original": "_paste_saved_original = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The stale value is overwritten by the next snapshot before any read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_paste_saved_original = nil",
+			"original": "_paste_saved_original = nil",
+			"replacement": "do end",
+			"occurrence": 3,
 			"reason": "The stale value is overwritten by the next snapshot before any read."
 		},
 		{
@@ -3169,6 +3616,7 @@
 			"source": "_paste_builtin_count = nil",
 			"original": "_paste_builtin_count = nil",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "The stale value is overwritten by the next snapshot before any read."
 		},
 		{
@@ -3176,6 +3624,7 @@
 			"source": "_paste_recovery_only = false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "The flag is only read while the clipboard is owned, and a new paste sets it."
 		},
 		{
@@ -3183,6 +3632,7 @@
 			"source": "_paste_recovery_only = false",
 			"original": "_paste_recovery_only = false",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "The flag is only read while the clipboard is owned, and a new paste sets it."
 		},
 		{
@@ -3190,6 +3640,15 @@
 			"source": "_paste_generation = _paste_generation + 1",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Callbacks also check ownership, and only inequality of generations matters."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_paste_generation = _paste_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
 			"reason": "Callbacks also check ownership, and only inequality of generations matters."
 		},
 		{
@@ -3197,7 +3656,8 @@
 			"source": "_paste_generation = _paste_generation + 1",
 			"original": "_paste_generation = _paste_generation + 1",
 			"replacement": "do end",
-			"reason": "Callbacks also check ownership, and only inequality of generations matters."
+			"occurrence": 1,
+			"reason": "After a release no callback of the old paste can still publish: settle_paste and both restore callbacks also check ownership; record_handoff (no ownership check) only adopts its own Cmd+V batch, handed off before the transaction can complete and hence before any release; the next ownership bumps the generation at line 588."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
@@ -3211,6 +3671,7 @@
 			"source": "if not _paste_owns_clipboard then return true, nil end",
 			"original": "not _paste_owns_clipboard",
 			"replacement": "false",
+			"occurrence": 1,
 			"reason": "A second ownership check after reconciliation answers the same when nothing is owned."
 		},
 		{
@@ -3218,6 +3679,7 @@
 			"source": "if not _paste_owns_clipboard then return true, nil end",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
 			"reason": "A second ownership check after reconciliation answers the same when nothing is owned."
 		},
 		{
@@ -3260,6 +3722,7 @@
 			"source": "if ok_defer and deferred == true and not callback_ran then return true end",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 2,
 			"reason": "No caller reads this returned value, or reaches it with another outcome."
 		},
 		{
@@ -3267,6 +3730,23 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 4,
+			"reason": "No caller reads this returned value, or reaches it with another outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 21,
+			"reason": "No caller reads this returned value, or reaches it with another outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 35,
 			"reason": "No caller reads this returned value, or reaches it with another outcome."
 		},
 		{
@@ -3302,6 +3782,15 @@
 			"source": "if not ok_write or write_result ~= true or lease.count == nil",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Every refused write makes at least two of these conditions true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if not ok_write or write_result ~= true or lease.count == nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
 			"reason": "Every refused write makes at least two of these conditions true."
 		},
 		{
@@ -3321,13 +3810,6 @@
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "if not restored then queue_paste_restore_retry(\"payload write refusal\") end",
-			"original": "not restored",
-			"replacement": "true",
-			"reason": "Queuing a retry after a successful restore returns at once: nothing is owned."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if not restored then queue_paste_restore_retry(\"cancelled paste transaction\") end",
 			"original": "not restored",
 			"replacement": "true",
 			"reason": "Queuing a retry after a successful restore returns at once: nothing is owned."
@@ -3376,13 +3858,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "tick = 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Each later paste needs its own tick, so a token is never ahead of the deadline."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "if owner.released then return true end",
 			"original": "owner.released",
 			"replacement": "false",
@@ -3425,13 +3900,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "owner.tick = owner.tick + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Each later paste needs its own tick, so a token is never ahead of the deadline."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "pending_paste = nil",
 			"original": "pending_paste = nil",
 			"replacement": "do end",
@@ -3440,22 +3908,8 @@
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "if emission.delay > deadline + 0.0000001 then break end",
-			"original": "emission.delay > deadline + 0.0000001",
-			"replacement": "false",
-			"reason": "Each later paste needs its own tick, so a token is never ahead of the deadline."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if emission.delay > deadline + 0.0000001 then break end",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Each later paste needs its own tick, so a token is never ahead of the deadline."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if emission.delay > deadline + 0.0000001 then break end",
-			"original": "0.0000001",
-			"replacement": "1.0000001",
 			"reason": "Each later paste needs its own tick, so a token is never ahead of the deadline."
 		},
 		{
@@ -3505,14 +3959,16 @@
 			"source": "clear_settled_publication_lease(owned)",
 			"original": "clear_settled_publication_lease(owned)",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "The settled query or the timer observer performs the same cleanup right after."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if owned.debt.completed ~= true and _paste_debt_transaction == owned.debt then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A completed debt is never the current one, so both conditions select the same calls."
+			"source": "clear_settled_publication_lease(owned)",
+			"original": "clear_settled_publication_lease(owned)",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The settled query or the timer observer performs the same cleanup right after."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
@@ -3526,7 +3982,8 @@
 			"source": "retry_paste_timer_cleanup()",
 			"original": "retry_paste_timer_cleanup()",
 			"replacement": "do end",
-			"reason": "The settled query or the timer observer performs the same cleanup right after."
+			"occurrence": 2,
+			"reason": "For a restored lease, line 1082 has already retried the cleanup in the same call; an unmutated lease cannot hold retained timer debt, because paste_text settles that debt (line 504) before the lease exists."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
@@ -3617,6 +4074,31 @@
 			"source": "_ignored_win_cache_value = nil",
 			"original": "_ignored_win_cache_value = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_cache_value = nil",
+			"original": "_ignored_win_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_cache_value = nil",
+			"original": "_ignored_win_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_cache_value = nil",
+			"original": "_ignored_win_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 4,
 			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
 		},
 		{
@@ -3624,6 +4106,39 @@
 			"source": "_secure_field_cache_value = nil",
 			"original": "_secure_field_cache_value = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_secure_field_cache_value = nil",
+			"original": "_secure_field_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_secure_field_cache_value = nil",
+			"original": "_secure_field_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_secure_field_cache_value = nil",
+			"original": "_secure_field_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_secure_field_cache_value = nil",
+			"original": "_secure_field_cache_value = nil",
+			"replacement": "do end",
+			"occurrence": 5,
 			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
 		},
 		{
@@ -3631,6 +4146,7 @@
 			"source": "_text_destination = nil",
 			"original": "_text_destination = nil",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "Every reader checks the dirty flag or reassigns this cache before using it."
 		},
 		{
@@ -3638,6 +4154,23 @@
 			"source": "_ignored_win_context_generation = _ignored_win_context_generation + 1",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Only the ordering and inequality of generations is observable, never the step."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_context_generation = _ignored_win_context_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "Only the ordering and inequality of generations is observable, never the step."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_context_generation = _ignored_win_context_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
 			"reason": "Only the ordering and inequality of generations is observable, never the step."
 		},
 		{
@@ -3645,6 +4178,15 @@
 			"source": "_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1",
 			"original": "+",
 			"replacement": "-",
+			"occurrence": 1,
+			"reason": "Only the ordering and inequality of generations is observable, never the step."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
 			"reason": "Only the ordering and inequality of generations is observable, never the step."
 		},
 		{
@@ -3652,6 +4194,15 @@
 			"source": "_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Only the ordering and inequality of generations is observable, never the step."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
 			"reason": "Only the ordering and inequality of generations is observable, never the step."
 		},
 		{
@@ -3659,6 +4210,39 @@
 			"source": "_ignored_win_ttl_handle = nil",
 			"original": "_ignored_win_ttl_handle = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A settled handle cancels and re-arms the same as no handle."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_ttl_handle = nil",
+			"original": "_ignored_win_ttl_handle = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "A settled handle cancels and re-arms the same as no handle."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_ttl_handle = nil",
+			"original": "_ignored_win_ttl_handle = nil",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "A settled handle cancels and re-arms the same as no handle."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_ttl_handle = nil",
+			"original": "_ignored_win_ttl_handle = nil",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "A settled handle cancels and re-arms the same as no handle."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_ttl_handle = nil",
+			"original": "_ignored_win_ttl_handle = nil",
+			"replacement": "do end",
+			"occurrence": 6,
 			"reason": "A settled handle cancels and re-arms the same as no handle."
 		},
 		{
@@ -3680,6 +4264,7 @@
 			"source": "or _ignored_win_cache_value == nil or _secure_field_cache_value == nil then",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "The dirty flag and the empty verdict are always set together."
 		},
 		{
@@ -3722,6 +4307,7 @@
 			"source": "_ignored_win_app_watcher_committed = false",
 			"original": "_ignored_win_app_watcher_committed = false",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "The flag is already false here, and the secure callback never reads it."
 		},
 		{
@@ -3820,6 +4406,7 @@
 			"source": "_ignored_win_focus_watcher_committed = false",
 			"original": "_ignored_win_focus_watcher_committed = false",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "The flag is already false here, and the secure callback never reads it."
 		},
 		{
@@ -3876,6 +4463,7 @@
 			"source": "_ignored_win_title_watcher_committed = false",
 			"original": "_ignored_win_title_watcher_committed = false",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "The flag is already false here, and the secure callback never reads it."
 		},
 		{
@@ -3908,13 +4496,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "_ignored_win_last_identity = nil",
-			"original": "_ignored_win_last_identity = nil",
-			"replacement": "do end",
-			"reason": "After an unknown verdict either half of the identity alone already reports no switch."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "_ignored_win_last_window_key = nil",
 			"original": "_ignored_win_last_window_key = nil",
 			"replacement": "do end",
@@ -3925,6 +4506,7 @@
 			"source": "_ignored_win_last_title_known = true",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
 			"reason": "After an unknown verdict either half of the identity alone already reports no switch."
 		},
 		{
@@ -3932,6 +4514,7 @@
 			"source": "_ignored_win_last_title_known = true",
 			"original": "_ignored_win_last_title_known = true",
 			"replacement": "do end",
+			"occurrence": 1,
 			"reason": "After an unknown verdict either half of the identity alone already reports no switch."
 		},
 		{
@@ -3940,13 +4523,6 @@
 			"original": "\"<no-id>\"",
 			"replacement": "\"\"",
 			"reason": "No native window id is ever the empty string or the placeholder."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "if not now then now = hs.timer.secondsSinceEpoch() end",
-			"original": "not now",
-			"replacement": "true",
-			"reason": "A passed clock is the same clock the function would read itself."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
@@ -4009,6 +4585,15 @@
 			"source": "if _ignored_win_stopped then return false end",
 			"original": "_ignored_win_stopped",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped then return false end",
+			"original": "_ignored_win_stopped",
+			"replacement": "false",
+			"occurrence": 2,
 			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
 		},
 		{
@@ -4016,6 +4601,15 @@
 			"source": "if _ignored_win_stopped then return false end",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
 			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
 		},
 		{
@@ -4030,6 +4624,15 @@
 			"source": "callback_ran = true",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The timer scheduler never delivers a callback before it commits."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "callback_ran = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
 			"reason": "The timer scheduler never delivers a callback before it commits."
 		},
 		{
@@ -4037,6 +4640,15 @@
 			"source": "callback_ran = true",
 			"original": "callback_ran = true",
 			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The timer scheduler never delivers a callback before it commits."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "callback_ran = true",
+			"original": "callback_ran = true",
+			"replacement": "do end",
+			"occurrence": 5,
 			"reason": "The timer scheduler never delivers a callback before it commits."
 		},
 		{
@@ -4044,6 +4656,31 @@
 			"source": "_ignored_win_refresh_handle = nil",
 			"original": "_ignored_win_refresh_handle = nil",
 			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Canceling a fired or refused handle is a successful no-op."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_refresh_handle = nil",
+			"original": "_ignored_win_refresh_handle = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Canceling a fired or refused handle is a successful no-op."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_refresh_handle = nil",
+			"original": "_ignored_win_refresh_handle = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Canceling a fired or refused handle is a successful no-op."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_refresh_handle = nil",
+			"original": "_ignored_win_refresh_handle = nil",
+			"replacement": "do end",
+			"occurrence": 4,
 			"reason": "Canceling a fired or refused handle is a successful no-op."
 		},
 		{
@@ -4051,6 +4688,23 @@
 			"source": "if _ignored_win_stopped then return end",
 			"original": "_ignored_win_stopped",
 			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped then return end",
+			"original": "_ignored_win_stopped",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped then return end",
+			"original": "_ignored_win_stopped",
+			"replacement": "false",
+			"occurrence": 4,
 			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
 		},
 		{
@@ -4072,6 +4726,23 @@
 			"source": "if _ignored_win_stopped then return nil, _ignored_win_context_generation end",
 			"original": "_ignored_win_stopped",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped then return nil, _ignored_win_context_generation end",
+			"original": "_ignored_win_stopped",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped then return nil, _ignored_win_context_generation end",
+			"original": "_ignored_win_stopped",
+			"replacement": "false",
+			"occurrence": 3,
 			"reason": "A stopped module is already dirty and schedules nothing, so the answer is the same."
 		},
 		{
@@ -4079,6 +4750,15 @@
 			"source": "if _ignored_win_cache_dirty or _ignored_win_cache_value == nil then",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The dirty flag and the empty verdict are always set together."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_cache_dirty or _ignored_win_cache_value == nil then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
 			"reason": "The dirty flag and the empty verdict are always set together."
 		},
 		{
@@ -4086,6 +4766,15 @@
 			"source": "if _ignored_win_stopped or _ignored_win_cache_dirty or _ignored_win_cache_value ~= false",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Ignored, stale and judged-field states each already exclude the other terms."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if _ignored_win_stopped or _ignored_win_cache_dirty or _ignored_win_cache_value ~= false",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
 			"reason": "Ignored, stale and judged-field states each already exclude the other terms."
 		},
 		{
@@ -4093,6 +4782,7 @@
 			"source": "or _secure_field_cache_value ~= nil or _automation_mode ~= \"window\" then return false end",
 			"original": "or",
 			"replacement": "and",
+			"occurrence": 1,
 			"reason": "Ignored, stale and judged-field states each already exclude the other terms."
 		},
 		{
@@ -4104,16 +4794,26 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
-			"source": "or _secure_field_cache_value ~= false or _ignored_win_cache_value ~= false then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Ignored, stale and judged-field states each already exclude the other terms."
+			"source": "_ignored_win_cache_dirty = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Start leaves both verdicts nil, and every reader treats a nil verdict exactly like a dirty cache (refresh and nil, or refusal), so a false dirty flag here changes nothing."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "_ignored_win_cache_dirty = true",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 4,
+			"reason": "While stopped every reader returns before it reads the flag (stopped checks), and start sets it to true again before reopening."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "_ignored_win_cache_dirty = true",
+			"original": "_ignored_win_cache_dirty = true",
+			"replacement": "do end",
+			"occurrence": 3,
 			"reason": "Stop or the previous invalidation already left this value before restart."
 		},
 		{
@@ -4121,13 +4821,15 @@
 			"source": "_ignored_win_cache_dirty = true",
 			"original": "_ignored_win_cache_dirty = true",
 			"replacement": "do end",
-			"reason": "Stop or the previous invalidation already left this value before restart."
+			"occurrence": 4,
+			"reason": "While stopped every reader returns before it reads the flag (stopped checks), and start sets it to true again before reopening."
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
 			"source": "_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1",
 			"original": "_ignored_win_refresh_generation = _ignored_win_refresh_generation + 1",
 			"replacement": "do end",
+			"occurrence": 2,
 			"reason": "Only the ordering and inequality of generations is observable, never the step."
 		},
 		{
