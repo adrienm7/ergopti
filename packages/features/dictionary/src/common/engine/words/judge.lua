@@ -81,7 +81,10 @@ local function keeps_without(self, places, typed, plain, found, common, asked)
 		least = self.rules:number_if_any("languages." .. vocabulary.language .. ".accent_seldom_brief")
 	end
 	local seldom = typed == plain and least > 0 and common - vocabulary:alone_of(itself) >= least
-	if asked.only_seldom and not seldom then return true end
+	-- « c’est a » is « à » at once when the words before leave no doubt, by far.
+	if asked.only_seldom and not seldom then
+		wanted = number_of(self, vocabulary, "accent_brief_alone_margin", asked.strength)
+	end
 	local needed = wanted
 	if not vocabulary:knows(found.word) then needed = 0 elseif seldom then needed = idiv(wanted, 2) end
 	return found.score - own < needed + late(self, vocabulary, asked.is_late, asked.strength)
@@ -256,7 +259,7 @@ function M:mistaken(places, context, typed, shape, touches, strays, is_alone)
 	for _, place in ipairs(places) do
 		if is_alone then contest.refused = plain else self:compare_same_letters(place, plain, contest) end
 		self:compare_edits(place, typed, shape ~= Letters.LOWER, touches, contest)
-		for _, stray in ipairs(strays) do self:compare_stray(place, typed, stray, contest) end
+		for _, stray in ipairs(strays) do self:compare_stray(place, context, typed, stray, contest) end
 		if not is_brief then self:compare_sounds(place, plain, shape ~= Letters.LOWER, contest) end
 		self:compare_splits(place, context, typed, false, contest)
 		if not is_brief or is_alone then self:compare_unfinished(place, typed, contest) end

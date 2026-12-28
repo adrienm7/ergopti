@@ -226,8 +226,8 @@ function M:compare_distant(place, typed, touches, mistakes, contest)
 	end
 end
 
---- The words with one more letter where a finger touched a key that writes none.
-function M:compare_stray(place, typed, stray, contest)
+--- The words with one more letter, or a space, where a finger touched a key that writes none.
+function M:compare_stray(place, context, typed, stray, contest)
 	local list = chars(typed)
 	if stray.at > #list then return end
 	local vocabulary = place.vocabulary
@@ -235,10 +235,16 @@ function M:compare_stray(place, typed, stray, contest)
 	local near = self.neighbors
 	local lower = letters:to_lower(stray.erased) or "null"
 	local head, tail = slice(list, 1, stray.at), slice(list, stray.at + 1, #list)
+	if near:is_beside_space_bar(stray.x, stray.y) then
+		local first, second = vocabulary:place_of(head), vocabulary:place_of(tail)
+		if first >= 0 and second >= 0 then self:split_at(place, context, first, second, " ", true, self.gain_stray, contest) end
+	end
 	for _, letter in ipairs(vocabulary.alphabet) do
 		-- An accented letter without a key of its own is held on the plain one.
-		local plain = letters:fold(letter):match("^[^\128-\191][\128-\191]*")
-		local square = math.max(near:square_from(letter, stray.x, stray.y), near:square_from(plain, stray.x, stray.y))
+		local square = near:square_from(letter, stray.x, stray.y)
+		if square < 0 then
+			square = near:square_from(letters:fold(letter):match("^[^\128-\191][\128-\191]*"), stray.x, stray.y)
+		end
 		if square >= 0 and square <= STRAY_REACH then
 			local word = vocabulary:place_of(head .. lower .. letter .. tail)
 			if word >= 0 and not vocabulary:is_only_name(vocabulary:word(word)) then

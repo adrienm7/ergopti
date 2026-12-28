@@ -20,6 +20,8 @@ Keys.__index = Keys
 local f = Text.fround
 --- The share of a key its edge may be away from another, or must overlap it by.
 local SLACK = f(0.25)
+--- How far from the edge of the space bar a finger that misses it falls, in key widths.
+local NEAR = f(0.4)
 local SPACE = " "
 
 local function min(a, b) return a < b and a or b end
@@ -116,6 +118,15 @@ end
 --- Whether a lower-case letter is on a key beside the space bar.
 function Keys:beside_space(letter)
 	return self:touching(SPACE, letter)
+end
+
+--- Whether a finger that fell here may have missed the space bar, whose middle tells nothing: it is long. Above it,
+--- the letters answer.
+function Keys:is_beside_space_bar(x, y)
+	local bar = self.keys[SPACE]
+	if not bar then return false end
+	return x > f(bar.left - NEAR) and x < f(f(bar.left + bar.width) + NEAR) and y > bar.top
+		and y < f(f(bar.top + bar.height) + NEAR)
 end
 
 --- The square of the distance from a point to where a finger falls for a letter, or -1 without such a key.
