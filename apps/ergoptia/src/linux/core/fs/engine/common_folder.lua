@@ -18,13 +18,14 @@
 ---    package.path holds the shared tree.
 --- ==============================================================================
 
-local M = {}
+-- The folder's name in the repository checkout, and in every Linux package,
+-- beside or inside the driver. It cannot live in the shared tree it names.
+local NAMES = {
+	checkout = "_shared",
+	package = "_shared",
+}
 
--- The folder's name in the repository checkout.
-M.CHECKOUT = "_shared"
-
--- The folder's name in every Linux package, beside or inside the driver.
-M.PACKAGE = "_shared"
+local M = { CHECKOUT = NAMES.checkout, PACKAGE = NAMES.package }
 
 --- The folders a driver root may find the shared tree in, in probe order: the
 --- sibling of a checkout, the sibling of a release tarball, then the child the
