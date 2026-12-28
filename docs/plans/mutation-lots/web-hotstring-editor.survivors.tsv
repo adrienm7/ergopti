@@ -33,114 +33,114 @@ file	line	state	operator	original	replacement
 {lab.ui}/hotstring_editor/script.js	369	survived	logic	&&	||
 {lab.ui}/hotstring_editor/script.js	378	survived	condition	field	true
 {lab.ui}/hotstring_editor/script.js	379	survived	condition	err	true
-{lab.ui}/hotstring_editor/script.js	449	survived	condition	mb	true
-{lab.ui}/hotstring_editor/script.js	455	survived	condition	b	true
-{lab.ui}/hotstring_editor/script.js	506	survived	condition	!text	false
-{lab.ui}/hotstring_editor/script.js	518	survived	condition	n.nodeType === 3	false
-{lab.ui}/hotstring_editor/script.js	518	survived	number	3	4
-{lab.ui}/hotstring_editor/script.js	541	survived	condition	part	true
-{lab.ui}/hotstring_editor/script.js	543	survived	condition	nodes.length > 0	true
-{lab.ui}/hotstring_editor/script.js	543	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	543	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	549	survived	condition	m.index > last	true
-{lab.ui}/hotstring_editor/script.js	549	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	555	survived	condition	last < text.length	true
-{lab.ui}/hotstring_editor/script.js	555	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	567	survived	string	'token-chip'	''
-{lab.ui}/hotstring_editor/script.js	576	survived	condition	n.nodeType === 3	false
-{lab.ui}/hotstring_editor/script.js	576	survived	number	3	4
-{lab.ui}/hotstring_editor/script.js	648	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	650	survived	condition	sel	true
-{lab.ui}/hotstring_editor/script.js	680	survived	condition	sel	true
-{lab.ui}/hotstring_editor/script.js	714	survived	condition	!br.nextSibling	false
-{lab.ui}/hotstring_editor/script.js	714	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
-{lab.ui}/hotstring_editor/script.js	714	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	720	survived	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	731	survived	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	736	survived	condition	_ejecting	false
-{lab.ui}/hotstring_editor/script.js	743	survived	boolean	true	false
-{lab.ui}/hotstring_editor/script.js	746	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	760	survived-partial	number	0	1
-{lab.ui}/hotstring_editor/script.js	781	survived	condition	!sel || !sel.rangeCount	false
-{lab.ui}/hotstring_editor/script.js	781	survived	logic	||	&&
-{lab.ui}/hotstring_editor/script.js	782	survived	statement	hideAc()	void 0
-{lab.ui}/hotstring_editor/script.js	843	survived	condition	!br.nextSibling	false
-{lab.ui}/hotstring_editor/script.js	843	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
-{lab.ui}/hotstring_editor/script.js	843	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	861	survived	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	907	survived	condition	c	true
-{lab.ui}/hotstring_editor/script.js	936	survived	condition	handle	true
-{lab.ui}/hotstring_editor/script.js	988	survived	string	'</kbd>'	''
-{lab.ui}/hotstring_editor/script.js	997	survived	condition	!s	false
-{lab.ui}/hotstring_editor/script.js	1004	survived-partial	condition	!s	false
-{lab.ui}/hotstring_editor/script.js	1025	survived-partial	number	0	1
-{lab.ui}/hotstring_editor/script.js	1026	survived-partial	number	0	1
-{lab.ui}/hotstring_editor/script.js	1098	survived-partial	condition	!searchQuery	false
-{lab.ui}/hotstring_editor/script.js	1115	survived	condition	clr	true
-{lab.ui}/hotstring_editor/script.js	1127	survived	number	0	1
-{lab.ui}/hotstring_editor/script.js	1133	survived	condition	inp	true
-{lab.ui}/hotstring_editor/script.js	1136	survived	condition	clr	true
-{lab.ui}/hotstring_editor/script.js	1151	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	1183	survived-partial	arithmetic	++	--
-{lab.ui}/hotstring_editor/script.js	1186	survived-partial	condition	noRes	true
-{lab.ui}/hotstring_editor/script.js	1214	survived-partial	arithmetic	++	--
-{lab.ui}/hotstring_editor/script.js	1240	survived-partial	condition	searching	true
-{lab.ui}/hotstring_editor/script.js	1253	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	1271	survived	condition	noRes	true
-{lab.ui}/hotstring_editor/script.js	1280	survived	condition	narrowed	false
-{lab.ui}/hotstring_editor/script.js	1284	survived	condition	!handle || !card	false
-{lab.ui}/hotstring_editor/script.js	1284	survived	logic	||	&&
-{lab.ui}/hotstring_editor/script.js	1316	survived	statement	clearSecErrors()	void 0
-{lab.ui}/hotstring_editor/script.js	1331	survived	statement	clearSecErrors()	void 0
-{lab.ui}/hotstring_editor/script.js	1339	survived	statement	clearSecErrors()	void 0
-{lab.ui}/hotstring_editor/script.js	1406	survived	condition	raw == null	false
-{lab.ui}/hotstring_editor/script.js	1406	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1407	survived	condition	s === ''	false
-{lab.ui}/hotstring_editor/script.js	1407	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1472	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1498	survived-partial	boolean	false	true
-{lab.ui}/hotstring_editor/script.js	1510	survived-partial	statement	updateHints()	void 0
-{lab.ui}/hotstring_editor/script.js	1512	survived-partial	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	1535	survived-partial	statement	EDITOR_STORE.formOpened()	void 0
-{lab.ui}/hotstring_editor/script.js	1612	survived	string	'</option>'	''
-{lab.ui}/hotstring_editor/script.js	1615	survived	string	'</option>'	''
-{lab.ui}/hotstring_editor/script.js	1636	survived	condition	a.si !== b.si	false
-{lab.ui}/hotstring_editor/script.js	1636	survived	arithmetic	-	+
-{lab.ui}/hotstring_editor/script.js	1660	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	1832	survived	statement	updateHints()	void 0
-{lab.ui}/hotstring_editor/script.js	1833	survived	statement	checkPh()	void 0
-{lab.ui}/hotstring_editor/script.js	1878	survived-partial	condition	pe	true
-{lab.ui}/hotstring_editor/script.js	1904	survived-partial	condition	!tplEngineCache	true
-{lab.ui}/hotstring_editor/script.js	1910	survived-partial	condition	!tplModelCache	true
-{lab.ui}/hotstring_editor/script.js	1949	survived-partial	condition	disabled	true
-{lab.ui}/hotstring_editor/script.js	2023	survived	statement	updateCbDescs()	void 0
-{lab.ui}/hotstring_editor/script.js	2142	survived-partial	condition	entry.reason	true
-{lab.ui}/hotstring_editor/script.js	2142	survived	string	''	'mutated'
-{lab.ui}/hotstring_editor/script.js	2243	survived-partial	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true
-{lab.ui}/hotstring_editor/script.js	2243	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2377	survived	string	'Enter'	''
-{lab.ui}/hotstring_editor/script.js	2413	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2435	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
-{lab.ui}/hotstring_editor/script.js	2435	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2435	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	2441	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2448	survived	condition	node.nodeType === 1 && offset > 0	true
-{lab.ui}/hotstring_editor/script.js	2448	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2448	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2453	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2477	survived	condition	refNode	true
-{lab.ui}/hotstring_editor/script.js	2510	survived	statement	sel.removeAllRanges()	void 0
-{lab.ui}/hotstring_editor/script.js	2584	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2608	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
-{lab.ui}/hotstring_editor/script.js	2608	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2608	survived	comparison	<	<=
-{lab.ui}/hotstring_editor/script.js	2614	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2621	survived	condition	node.nodeType === 1 && offset > 0	true
-{lab.ui}/hotstring_editor/script.js	2621	survived	logic	&&	||
-{lab.ui}/hotstring_editor/script.js	2621	survived	comparison	>	>=
-{lab.ui}/hotstring_editor/script.js	2626	survived	statement	nr.collapse(true)	void 0
-{lab.ui}/hotstring_editor/script.js	2673	survived	statement	sel.removeAllRanges()	void 0
-{lab.ui}/hotstring_editor/script.js	2687	survived	condition	!pe	false
+{lab.ui}/hotstring_editor/script.js	435	survived	condition	mb	true
+{lab.ui}/hotstring_editor/script.js	441	survived	condition	b	true
+{lab.ui}/hotstring_editor/script.js	492	survived	condition	!text	false
+{lab.ui}/hotstring_editor/script.js	504	survived	condition	n.nodeType === 3	false
+{lab.ui}/hotstring_editor/script.js	504	survived	number	3	4
+{lab.ui}/hotstring_editor/script.js	527	survived	condition	part	true
+{lab.ui}/hotstring_editor/script.js	529	survived	condition	nodes.length > 0	true
+{lab.ui}/hotstring_editor/script.js	529	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	529	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	535	survived	condition	m.index > last	true
+{lab.ui}/hotstring_editor/script.js	535	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	541	survived	condition	last < text.length	true
+{lab.ui}/hotstring_editor/script.js	541	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	553	survived	string	'token-chip'	''
+{lab.ui}/hotstring_editor/script.js	562	survived	condition	n.nodeType === 3	false
+{lab.ui}/hotstring_editor/script.js	562	survived	number	3	4
+{lab.ui}/hotstring_editor/script.js	634	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	636	survived	condition	sel	true
+{lab.ui}/hotstring_editor/script.js	666	survived	condition	sel	true
+{lab.ui}/hotstring_editor/script.js	700	survived	condition	!br.nextSibling	false
+{lab.ui}/hotstring_editor/script.js	700	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
+{lab.ui}/hotstring_editor/script.js	700	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	706	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	717	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	722	survived	condition	_ejecting	false
+{lab.ui}/hotstring_editor/script.js	729	survived	boolean	true	false
+{lab.ui}/hotstring_editor/script.js	732	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	746	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	767	survived	condition	!sel || !sel.rangeCount	false
+{lab.ui}/hotstring_editor/script.js	767	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	768	survived	statement	hideAc()	void 0
+{lab.ui}/hotstring_editor/script.js	829	survived	condition	!br.nextSibling	false
+{lab.ui}/hotstring_editor/script.js	829	survived	statement	br.parentNode.appendChild(document.createTextNode(''))	void 0
+{lab.ui}/hotstring_editor/script.js	829	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	847	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	893	survived	condition	c	true
+{lab.ui}/hotstring_editor/script.js	922	survived	condition	handle	true
+{lab.ui}/hotstring_editor/script.js	974	survived	string	'</kbd>'	''
+{lab.ui}/hotstring_editor/script.js	983	survived	condition	!s	false
+{lab.ui}/hotstring_editor/script.js	990	survived-partial	condition	!s	false
+{lab.ui}/hotstring_editor/script.js	1011	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	1012	survived-partial	number	0	1
+{lab.ui}/hotstring_editor/script.js	1084	survived-partial	condition	!searchQuery	false
+{lab.ui}/hotstring_editor/script.js	1101	survived	condition	clr	true
+{lab.ui}/hotstring_editor/script.js	1113	survived	number	0	1
+{lab.ui}/hotstring_editor/script.js	1119	survived	condition	inp	true
+{lab.ui}/hotstring_editor/script.js	1122	survived	condition	clr	true
+{lab.ui}/hotstring_editor/script.js	1137	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	1169	survived-partial	arithmetic	++	--
+{lab.ui}/hotstring_editor/script.js	1172	survived-partial	condition	noRes	true
+{lab.ui}/hotstring_editor/script.js	1200	survived-partial	arithmetic	++	--
+{lab.ui}/hotstring_editor/script.js	1226	survived-partial	condition	searching	true
+{lab.ui}/hotstring_editor/script.js	1239	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	1257	survived	condition	noRes	true
+{lab.ui}/hotstring_editor/script.js	1266	survived	condition	narrowed	false
+{lab.ui}/hotstring_editor/script.js	1270	survived	condition	!handle || !card	false
+{lab.ui}/hotstring_editor/script.js	1270	survived	logic	||	&&
+{lab.ui}/hotstring_editor/script.js	1302	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	1317	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	1325	survived	statement	clearSecErrors()	void 0
+{lab.ui}/hotstring_editor/script.js	1392	survived	condition	raw == null	false
+{lab.ui}/hotstring_editor/script.js	1392	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1393	survived	condition	s === ''	false
+{lab.ui}/hotstring_editor/script.js	1393	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1458	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1484	survived-partial	boolean	false	true
+{lab.ui}/hotstring_editor/script.js	1496	survived-partial	statement	updateHints()	void 0
+{lab.ui}/hotstring_editor/script.js	1498	survived-partial	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	1521	survived-partial	statement	EDITOR_STORE.formOpened()	void 0
+{lab.ui}/hotstring_editor/script.js	1598	survived	string	'</option>'	''
+{lab.ui}/hotstring_editor/script.js	1601	survived	string	'</option>'	''
+{lab.ui}/hotstring_editor/script.js	1622	survived	condition	a.si !== b.si	false
+{lab.ui}/hotstring_editor/script.js	1622	survived	arithmetic	-	+
+{lab.ui}/hotstring_editor/script.js	1646	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	1818	survived	statement	updateHints()	void 0
+{lab.ui}/hotstring_editor/script.js	1819	survived	statement	checkPh()	void 0
+{lab.ui}/hotstring_editor/script.js	1864	survived-partial	condition	pe	true
+{lab.ui}/hotstring_editor/script.js	1890	survived-partial	condition	!tplEngineCache	true
+{lab.ui}/hotstring_editor/script.js	1896	survived-partial	condition	!tplModelCache	true
+{lab.ui}/hotstring_editor/script.js	1935	survived-partial	condition	disabled	true
+{lab.ui}/hotstring_editor/script.js	2009	survived	statement	updateCbDescs()	void 0
+{lab.ui}/hotstring_editor/script.js	2128	survived-partial	condition	entry.reason	true
+{lab.ui}/hotstring_editor/script.js	2128	survived	string	''	'mutated'
+{lab.ui}/hotstring_editor/script.js	2229	survived-partial	condition	e.target && e.target.id === TRIGGER_FIELD_ID	true
+{lab.ui}/hotstring_editor/script.js	2229	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2363	survived	string	'Enter'	''
+{lab.ui}/hotstring_editor/script.js	2399	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2421	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
+{lab.ui}/hotstring_editor/script.js	2421	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2421	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	2427	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2434	survived	condition	node.nodeType === 1 && offset > 0	true
+{lab.ui}/hotstring_editor/script.js	2434	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2434	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2439	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2463	survived	condition	refNode	true
+{lab.ui}/hotstring_editor/script.js	2496	survived	statement	sel.removeAllRanges()	void 0
+{lab.ui}/hotstring_editor/script.js	2570	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2594	survived	condition	node.nodeType === 1 && offset < node.childNodes.length	true
+{lab.ui}/hotstring_editor/script.js	2594	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2594	survived	comparison	<	<=
+{lab.ui}/hotstring_editor/script.js	2600	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2607	survived	condition	node.nodeType === 1 && offset > 0	true
+{lab.ui}/hotstring_editor/script.js	2607	survived	logic	&&	||
+{lab.ui}/hotstring_editor/script.js	2607	survived	comparison	>	>=
+{lab.ui}/hotstring_editor/script.js	2612	survived	statement	nr.collapse(true)	void 0
+{lab.ui}/hotstring_editor/script.js	2659	survived	statement	sel.removeAllRanges()	void 0
+{lab.ui}/hotstring_editor/script.js	2673	survived	condition	!pe	false
 {lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
 {lab.ui}/hotstring_editor/editor_store.js	133	survived	number	1	2
 {lab.ui}/hotstring_editor/editor_store.js	178	survived	number	1	2

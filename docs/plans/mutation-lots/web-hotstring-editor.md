@@ -10,6 +10,12 @@ used with dev's `node-*.cjs` as they are): 11,071 mutants judged, 10,739 killed 
 in [web-hotstring-editor.survivors.tsv](web-hotstring-editor.survivors.tsv), 316 match a reason of
 [web-hotstring-editor.equivalents.tsv](web-hotstring-editor.equivalents.tsv) and 16 « survived-partial » (out of
 the tool's 45 s on a loaded host) were each applied by hand and killed by an existing check: **100 %**.
+That measure ran on `eb660a2be1`, before the merge of dev `9da8cb1cf1`. The commit that then kept `script.js`
+within its length moved the description of « expand at once » to `entry_form.js`: its 13 mutants, and those of
+the line that listens for the strings, were applied by hand and each is killed. **Tool fault, to look at:** a
+run of the web tool after that merge of dev reports about 330 more survivors in `script.js` and `entry_form.js`
+that, applied by hand, are killed (the IME guards, the chips, the moved description): its mutant no longer
+reaches the checks there.
 
 Every equivalent was read again by two fresh readers on 27 December. They refuted six: three now have a test,
 one hid a bug (fixed below) and its new reason was read twice again, which found a second bug. Two are kept with a
