@@ -202,10 +202,19 @@ _TSN_MenuLoopEndIsSaid() {
 	_TSN_WithModalState(_Body)
 	_Body() {
 		State := _TSN_Gate(true)
-		State.Gate.OnNativeMenuLoop(0, 0, 0x211, 0)
+		Before := A_TickCount
+		Lines := _MWT_Logged(() => State.Gate.OnNativeMenuLoop(0, 0, 0x211, 0))
+		AssertEqual(1, _MWT_Count(Lines, "[START] [TrayMenu]",
+			"Native menu navigation started; AHK timers are blocked."))
 		Lines := _MWT_Logged(() => State.Gate.OnNativeMenuLoop(0, 0, 0x212, 0))
 		AssertEqual(1, _MWT_Count(Lines, "[SUCCESS] [TrayMenu]", "Native menu navigation ended after",
 			"AHK timers can resume."))
+		Logged := 0
+		for Line in Lines
+			if RegExMatch(Line, "navigation ended after (\d+) ms", &Found)
+				Logged := Integer(Found[1])
+		Spent := A_TickCount - Before
+		AssertTrue(Logged <= Spent, "the loop is timed from its own start, not from the boot")
 	}
 }
 Test("tray startup answers: the end of a native menu loop is said", _TSN_MenuLoopEndIsSaid)
