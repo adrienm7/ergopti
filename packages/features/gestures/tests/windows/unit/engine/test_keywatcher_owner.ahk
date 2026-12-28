@@ -133,6 +133,8 @@ _GKO_Case(Mode) {
 	Handle := 0, Primary := 0, Retired := false
 	PreviousCritical := Critical("Off")
 	try {
+		if EnvGet("ERGOPTI_PROBE_UNHOOK") != ""
+			InstallKeybdHook(false, true)
 		Arguments := ["/ErrorStdOut=UTF-8", Script, Mode, Owners["click_owner_sha256"], Hash, RuntimeHash]
 		if InStr(Mode, "native-retry-") == 1
 			Arguments.Push("--allow-explicit-owned-edit-sendevent")
