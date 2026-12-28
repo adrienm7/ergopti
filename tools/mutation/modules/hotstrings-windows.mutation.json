@@ -6249,6 +6249,590 @@
 			"replacement": "1",
 			"occurrence": 1,
 			"reason": "This branch keeps no decimal, so the whole part has at least fifteen digits: a value from 0 to 1 has one digit, takes the other branch and never meets this sign. 0, -0.0, 0.4, 1 and the smallest double were given directly."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Table := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "\"mutated\" is neither \"languages\" nor a match of ^languages\\. , and every header line sets Table again."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Line := Trim(TOML_StripInlineComment(Trim(A_LoopField, \" `t\")), \" `t\")",
+			"original": "\" `t\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "TOML_StripInlineComment trims spaces and tabs, and _TOML_IsLiteralStart skips leading white space."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Line := Trim(TOML_StripInlineComment(Trim(A_LoopField, \" `t\")), \" `t\")",
+			"original": "\" `t\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "TOML_StripInlineComment already returns trimmed text, so the outer Trim changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"reason": "A blank or « # » line matches none of the header, order, locale or categories patterns, and an empty language table raises the same error."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A line « mutated » matches none of the patterns either."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A line cannot be empty and start with « # » at once, so the test is false as with (false), which line 160 already shows equivalent."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "No meaningful line has « # » as its second character, and such a line matches no pattern either."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Only a line equal to « # » would match, and comment stripping makes that impossible."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "\"#\"",
+			"replacement": "\"\"",
+			"reason": "True only for an empty line, which the first clause already tests."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Table := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "\"mutated\" is not \"menu\", and every header line sets Table again."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Line := Trim(TOML_StripInlineComment(Trim(A_LoopField, \" `t\")), \" `t\")",
+			"original": "\" `t\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "TOML_StripInlineComment trims spaces and tabs, and _TOML_IsLiteralStart skips leading white space."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Line := Trim(TOML_StripInlineComment(Trim(A_LoopField, \" `t\")), \" `t\")",
+			"original": "\" `t\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "TOML_StripInlineComment already returns trimmed text, so the outer Trim changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if !(Rows is Map) || !Rows.HasOwnProp(\"SourceIndex\") || !Rows.HasOwnProp(\"SourceInventory\")",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "When only one receipt property is missing, the next access throws inside the function's try and its catch returns false as before."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if !InStr(Value, \"\\\")",
+			"original": "!InStr(Value, \"\\\")",
+			"replacement": "(false)",
+			"reason": "Only a fast path: the scan copies a text without a backslash unchanged."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"reason": "In AutoHotkey 2.0.26 « .= » on an unset local appends to the empty string, which the removed line set."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "if (C == \"\\\" and I < Len) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At I == Len the next character is \"\", no escape matches, and C is appended as before."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "_HotstringsCacheBuildRows(CategoryPaths := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only « is Map » is asked of the default, and neither 0 nor 1 is a Map."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Content := Present ? FileRead(TomlPath, \"UTF-8\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text of an absent file holds no section header, so it gives no row, and its receipt hash is « - » either way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "-",
+			"replacement": "",
+			"reason": "Stage.handle is read only in VerifyStage, which FSWriteReplaceOwned calls after CreateStage has set it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Stage.handle is read only in VerifyStage, which FSWriteReplaceOwned calls after CreateStage has set it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Readback := _FSReadUtf8ExactHandle(Stage.handle, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MaxBytes is read only when Bounded is true, and it is false here."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "Rows := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only « Rows is Map » is read before Rows is assigned again."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/cache.ahk",
+			"source": "_HS_CACHE_LOADED := false",
+			"original": "_HS_CACHE_LOADED := false",
+			"replacement": "",
+			"reason": "The flag is false on entry and set true only by the last statement that can throw, so the catch always sees false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": ": \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "UserSec is read only by _HotstringsFirstSet and HasOverride, which skip what is no object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": ": \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "TomlSec is read only by _HotstringsFirstSet and HasOverride, which skip what is no object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "BoundPath, WriterFn, ReplaceFn, 0, Origin)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "RetiredLegacy is only read through IsObject(), and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "BoundPath, WriterFn, ReplaceFn, 0, Origin)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "RetiredLegacy is only read through IsObject(), and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "Authorized := false",
+			"original": "Authorized := false",
+			"replacement": "",
+			"reason": "Authorized is assigned in the try before any read, and a throw goes past every read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "Authorized := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Authorized is assigned in the try before any read, and a throw goes past every read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "Published := false",
+			"original": "Published := false",
+			"replacement": "",
+			"reason": "Published is read only when Authorized is 1, which means it was assigned."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "Published := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Published is read only when Authorized is 1, which means it was assigned."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/catalogue.ahk",
+			"source": "static Keys := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only « is Map » is asked of the static, and neither 0 nor 1 is a Map."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/helpers.ahk",
+			"source": "(EndChar := \"\", PrepareOnly := false) =>",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The lambda never reads EndChar."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/io.ahk",
+			"source": "FiniteValue := Value > 0 ? Max(Value, 10 ** -HOTSTRINGS_DELAY_DECIMALS) : Value",
+			"original": "10",
+			"replacement": "11",
+			"reason": "For every positive value below 1 ms both floors (0.001 and 0.000751) are written « 0.001 » with three decimals."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/user_code.ahk",
+			"source": "if Ready && this.stage != \"\" && DirExist(this.stage) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "With an empty stage the mutant asks DirExist(\"mutated\"), which is false like DirExist(\"\"), so the cleanup branch is skipped as before; a real stage is a temporary path, never « mutated »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/magic_key_rules.ahk",
+			"source": "static Rules := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The static is only read through IsObject(), and neither 0 nor 1 is an object, so the rules load at first use either way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/magic_key_rules.ahk",
+			"source": "MagicKeyShownText(Text, Char, Key := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller passes Key itself (core/i18n/engine/locale.ahk, three calls, and their packages/services/i18n twins): the default is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if !Owner[\"OutputOwnershipReleased\"] {",
+			"original": "!Owner[\"OutputOwnershipReleased\"]",
+			"replacement": "(true)",
+			"reason": "The flag turns true only right after the completion claim or together with CompletionClaimed := true, and _HSE_CompleteNotepadOwner returns early once that is set: the release block runs once, with the flag false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "InsertionSteps is only read as « is Array », under IsInsertion which needs an Array: neither 0 nor 1 is one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "MagicChars := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "MagicChars is only a memo key, and the same constant prefix is on both sides of the comparison."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Ord(Char) > 127",
+			"original": "Ord(Char) > 127",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "The memo key gains ASCII characters, which never change Boundaries (only characters past 127 are removed): the only effect is an identical recompute."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Ord(Char) > 127",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "It only adds Chr(127) to the memo key, which never changes Boundaries."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Known.Catalogue == HSE_Terminators && Known.Words == HSE_WORD_TERMINATORS",
+			"original": "Known.Catalogue == HSE_Terminators && Known.Words == HSE_WORD_TERMINATORS\n\t\t\t\t\t\t&& Known.Quotes == HOTSTRINGS_QUOTE_WORD_BOUNDARIES && Known.MagicChars == MagicChars",
+			"replacement": "(false)",
+			"reason": "The memo is never hit and the set is always rebuilt, a pure function of the same inputs published whole."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "Boundaries := StrReplace(Boundaries, Char, \"\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only characters past 127 reach this StrReplace, and CaseSense « Off » folds A to Z only, so true and false act the same on them."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/registry.ahk",
+			"source": "return Depth <= PersonalFileScanMaxDepth() && Attributes != 0xffffffff",
+			"original": "0xffffffff",
+			"replacement": "4294967296",
+			"reason": "INVALID_FILE_ATTRIBUTES (0xffffffff) has the reparse bit 0x400, so !(Attributes & 0x400) refuses it anyway."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "if !(Admission is Object)",
+			"original": "!(Admission is Object)",
+			"replacement": "(false)",
+			"reason": "For any value that is no Object, HasProp(Admission, \"Owner\") in the next loop is false, and the function returns false the same way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "&& (RecordEditMode != \"add\" || Entry.Enabled)",
+			"original": "\"add\"",
+			"replacement": "\"\"",
+			"reason": "In « add » mode the plan always writes States[fresh key] := true just before, so the admitted entry is Enabled and the « || Entry.Enabled » term decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "loop OccupiedKeys.Count + 1 {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "N taken keys cannot cover the N+1 distinct candidates Preferred, Preferred_1 … Preferred_N, so the loop returns within N+1 rounds and the extra round never runs."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "throw Error(\"The finite fresh terminator key proof was violated.\")",
+			"original": "\"The finite fresh terminator key proof was violated.\"",
+			"replacement": "\"\"",
+			"reason": "The throw cannot be reached: N taken keys cannot cover the N+1 distinct candidates the loop tries."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "Section := PhysicalRecordRow.Section == \"\" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "PhysicalRecordRow.Section is NativeSection, which document.ahk already parsed strictly; strict only adds refusals none of which applies to text the strict parse admitted."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != \"\" && Mod(StrLen(Compact), 4) != 0))",
+			"original": "(Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != \"\" && Mod(StrLen(Compact), 4) != 0))",
+			"replacement": "(false)",
+			"reason": "Everything this line refuses is refused later with the same bad_base64 reason: padded input whose length is no multiple of 4 fails the Padded !== Compact check, and a data length of 4k+1 ends in « === », which the round trip refuses."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != \"\" && Mod(StrLen(Compact), 4) != 0))",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Everything this line refuses is refused later with the same bad_base64 reason (Padded !== Compact and the round trip)."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Padded == \"\") {",
+			"original": "(Padded == \"\")",
+			"replacement": "(false)",
+			"reason": "\"\" goes through CryptoBase64Decode, which returns Buffer(0): StrGet gives \"\", it encodes back to \"\", and the answer is \"\" with no reason, as before."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Padded == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Padded always has a length that is a multiple of 4, so it is never « mutated »; an empty input takes the path above."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if !(Bytes is Buffer)",
+			"original": "!(Bytes is Buffer)",
+			"replacement": "(false)",
+			"reason": "CryptoBase64Decode returns a Buffer on every path, so the guard is never true."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "if !IsSet(Features)",
+			"original": "!IsSet(Features)",
+			"replacement": "(false)",
+			"reason": "The next line reads Features inside « try … catch return false », which catches the UnsetError: the answer is false either way."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk",
+			"source": "Action := Message.Get(\"action\", \"\"), Token := Message.Get(\"session\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A missing action becomes \"\" or \"mutated\", and neither is « cancel » or « insert », so both are ignored."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_choice.ahk",
+			"source": "Id := Message.Get(\"id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither \"\" nor \"mutated\" matches ^r[1-9]\\d{0,2}$, so both are ignored."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
+			"source": "Catalogue := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Before « ready » Catalogue is only read as « is Map », which 0 and 1 both fail, and it is replaced before any other read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
+			"source": "Action := Message.Get(\"action\", \"\"), Token := Message.Get(\"session\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither value is « cancel » or a known action, so both reach the last, ignored branch, and the history admitted is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
+			"source": "History := HSP_AdmittedHistory(Message.Get(\"history\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "HSP_AdmittedHistory returns \"\" for anything that is no Array."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
+			"source": "Id := Message.Get(\"id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Record ids are always « h » and a number, made only by HSP_BuildCatalogue: « mutated » is never a key."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstring_palette.ahk",
+			"source": "Minutes := Message.Get(\"minutes\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "TimedPause_Admits requires an Integer: both texts are refused."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk",
+			"source": "if DirExist(ExtRoot) {",
+			"original": "DirExist(ExtRoot)",
+			"replacement": "(true)",
+			"reason": "ExtRoot always ends with a backslash, and a loop over a missing folder runs zero times."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk",
+			"source": "if !DirExist(HsExtDir) {",
+			"original": "!DirExist(HsExtDir)",
+			"replacement": "(false)",
+			"reason": "HsExtDir ends with a backslash; with a missing folder TomlFiles stays empty and nothing after the continue runs in the loop."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk",
+			"source": "Table := \"\"  ; The header the line stands under.",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Table is only compared with « [_meta] », « [_meta.sections] » and a pattern starting with \\[ : neither \"\" nor \"mutated\" matches one."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk",
+			"source": "SectionsOrderRaw := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only quoted tokens are taken from it, and « mutated » holds no double quote."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "global HCW_REBUILD_ON_WRITE_FIELDS := Map(\"delay\", true, \"priority\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "HCW_REBUILD_ON_WRITE_FIELDS is only read with .Has(): its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "global HCW_REBUILD_ON_WRITE_FIELDS := Map(\"delay\", true, \"priority\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "HCW_REBUILD_ON_WRITE_FIELDS is only read with .Has(): its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "Field := StrLower(Field)",
+			"original": "Field := StrLower(Field)",
+			"replacement": "",
+			"reason": "_HCW_IsOverrideField already required an exact lower-case name (case-sensitive ==)."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "Sec   := StrLower(Sec)",
+			"original": "Sec   := StrLower(Sec)",
+			"replacement": "",
+			"reason": "Sec already matched the case-sensitive ^[a-z0-9_-]+$, so it is lower case already."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "FieldDone := false",
+			"original": "FieldDone := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "FieldDone is read only while InTarget is true, and InTarget turns true only on line 340, which sets FieldDone first."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "FieldDone := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "FieldDone is read only while InTarget is true, and line 340 sets it before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "FieldDone := true",
+			"original": "FieldDone := true",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "This value is never read: the same pass enters the target (line 340 sets it again) or leaves it, and FieldDone is not read before the next target header sets it."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk",
+			"source": "FieldDone := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "This value is never read: the next target header sets FieldDone before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk",
+			"source": "return _EditorPrefGet(\"close_on_add\", \"0\") == \"1\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "Only == \"1\" is asked, which \"0\" and \"\" both fail."
+		},
+		{
+			"file": "{ergoptia.windows}/hotstrings/ui/personal_toml_editor.ahk",
+			"source": "OpenPersonalEditor(DefaultSection := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_HsEdWeb_TryOpen never reads DefaultSection (documented as advisory)."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk",
+			"source": "static Cached := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "IsObject(1) is false like IsObject(0), and Cached is replaced before it is returned."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk",
+			"source": "while I > 1 && StrCompare(Copy[I - 1], Copy[I], true) > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "StrCompare(…, true) is case-sensitive, so 0 means identical texts, and swapping identical texts changes nothing; every caller passes texts."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/catalogue/language_conflicts.ahk",
+			"source": "InForce := LanguageConflicts_LanguagesFor(LanguageConflicts_Settings(), \"windows\", LanguageConflicts_WindowApp(Hwnd))",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "Platform is only compared with « macos », so \"\" acts exactly like « windows »."
 		}
 	]
 }
