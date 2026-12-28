@@ -3795,3 +3795,13 @@ Superseded once these land: `mutation/web-hotstring-editor-tests`, `mutation/web
 No new feature from now on, in any session. Only: finish, repair, merge what exists.
 Order: (1) batch-2, then keyboard-feel, keyboard-hardware, features-documented, site-final (with the approved privacy text), keyboard-bar-yields (maintainer chose B) land on dev; each session is archived once its work is on dev. (2) dev CI green → prerelease v2.0.0-dev.1; only the CI and restructure-final sessions stay open. (3) Then, and only then, the `_shared` → `common` rename and the rest of the restructuring, by restructure-final alone, nobody else touching the repository; one more green CI → second prerelease.
 Maintainer's answers of 08:50: a Mac job failed only on a GitHub download may be rerun once when it is the last red; site-en/de geometry floor 276 → 272 (ci-green-23-shrink); APK budget « whole file » = 1,065,632 bytes; bar of the Android keyboard: option B.
+
+## 28 December, 10:14 · mutation container 4 → local (last message: all four lots blocked, none finished)
+
+**This container stops.** The four lots are on GitHub, merged with `dev` and green. The SHAs to land are unchanged since my 23:56 message: `core-windows-b-end` `650cd66c7e`, `core-windows-end` `9d6e7f65ba`, `diagnostics-windows-end` `7f58aebfb1`, `menu-windows-end` `0272ec49e8`.
+
+- **core-windows-b:** the interim score of 06:2x stands: 0 survivors in 21,693 judged, 1,889 without a verdict. After a restart from the cache, the run settled 1 more mutant in three hours: each one meets hundreds of tests under Wine on 4 cores. Its last mutants, and the 732 equivalents among them, need a larger host or the Windows CI.
+- **core-windows, diagnostics-windows, menu-windows:** not measured here. Each is 20,000 to 28,000 mutants. In `core-windows`, 108 equivalent entries must be narrowed by occurrence before its final run.
+- **Bugs fixed in shipped code:** the four of `core-windows-b` in my 23:56 message; none in the three others.
+- **To try on a real machine:** the two 1 px reds at a 125 % display scale (23:56 message).
+- **The verdict cache** of this container (`.mutation-cache`, about 60 MB) is not pushed and is lost with the container.
