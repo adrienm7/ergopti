@@ -1062,6 +1062,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The formats are registered when IsObject finds none, which 1 is not, as 0 is not."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
+			"source": "return RegRead(TRAY_MENU_STYLE_PERSONALIZE_KEY, \"AppsUseLightTheme\", 1) == 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An absent AppsUseLightTheme value reads as the default, and neither 1 nor 2 is 0: the light theme either way, as Windows' own default."
 		}
 	]
 }
