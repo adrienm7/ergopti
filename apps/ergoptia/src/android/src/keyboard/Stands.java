@@ -117,7 +117,8 @@ final class Stands extends LinearLayout {
 			l.setPadding(in, in, in, in);
 			l.addView(new Stands(c, colors, false, now, host), new LinearLayout.LayoutParams(-1, -2));
 			TextView more = new TextView(c);
-			more.setText("Régler sa taille");
+			String size = "Régler sa taille";
+			more.setText(size);
 			more.setTextSize(16);
 			more.setTextColor(colors.contrastOnBack());
 			more.setGravity(Gravity.CENTER);

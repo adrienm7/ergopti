@@ -158,7 +158,8 @@ final class Chooser extends Page {
 		empty.setTextSize(16);
 		empty.setGravity(Gravity.CENTER);
 		empty.setTextColor(colors.contrastOnBack());
-		empty.setText("Aucune disposition ne correspond.");
+		String none = "Aucune disposition ne correspond.";
+		empty.setText(none);
 		body.addView(empty, new FrameLayout.LayoutParams(-1, -1));
 		fill();
 	}
@@ -339,11 +340,11 @@ final class Chooser extends Page {
 		count.setVisibility(words.isEmpty() ? GONE : VISIBLE);
 		sort.setSelected(order > 0);
 		sort.setContentDescription("Trier : " + by);
-		state.setText(
+		String said =
 			(filtered > 0 ? FILTERS[filtered] + " (" + shown.size() + ")" : "") +
-				(filtered > 0 && order > 0 ? " · " : "") +
-				(order > 0 ? "Tri : " + by.toLowerCase(java.util.Locale.FRENCH) : "")
-		);
+			(filtered > 0 && order > 0 ? " · " : "") +
+			(order > 0 ? "Tri : " + by.toLowerCase(java.util.Locale.FRENCH) : "");
+		state.setText(said);
 		// Above the keys every line is a result; the two buttons still tell that something is chosen.
 		boolean writes = clear != null && clear.getVisibility() == VISIBLE;
 		active.setVisibility((filtered > 0 || order > 0) && !writes ? VISIBLE : GONE);

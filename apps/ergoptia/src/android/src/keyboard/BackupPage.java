@@ -172,7 +172,8 @@ final class BackupPage {
 		if (plan.learned != null) {
 			words[0] = new Switch(ui.a);
 			words[0].setChecked(true);
-			words[0].setText("Ajouter les mots appris du fichier (" + plan.learned.getJSONObject("words").length() + ")");
+			String add = "Ajouter les mots appris du fichier (" + plan.learned.getJSONObject("words").length() + ")";
+			words[0].setText(add);
 			words[0].setTextColor(ui.ink);
 			words[0].setTextSize(16);
 			words[0].setMinHeight(ui.px(Ui.TARGET));

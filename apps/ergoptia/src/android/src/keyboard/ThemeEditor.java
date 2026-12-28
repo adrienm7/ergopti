@@ -107,10 +107,10 @@ final class ThemeEditor {
 		view.invalidate();
 		ground.refresh(view.colors);
 		double c = Palette.contrast(view.colors.ink, view.colors.key);
-		reads.setText(
+		String read =
 			String.format(Locale.FRENCH, "Lettres sur les touches : %.1f pour 1, ", c) +
-				(c >= 2 * Palette.TEXT ? "très lisibles" : "lisibles")
-		);
+			(c >= 2 * Palette.TEXT ? "très lisibles" : "lisibles");
+		reads.setText(read);
 	}
 
 	/** A picture: a finger on it scrolls the page, and a screen reader has the same keys below. */

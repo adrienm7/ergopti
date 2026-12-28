@@ -13,6 +13,7 @@
 'use strict';
 
 const products = require('#products');
+const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const TOUCH = `${repoPaths.rel('packages')}/features/touch-keyboard/catalog/common`;
@@ -76,6 +77,15 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
+	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
+	plant(
+		'tools.lib/published-words.cjs',
+		fs.readFileSync(repoPaths.abs('tools.lib', 'published-words.cjs'), 'utf8').replace(
+			"require('./repo-paths.cjs')",
+			// The sandbox keeps the dictionary package where the features are.
+			"{ abs: (anchor, ...parts) => require('../fake-paths.cjs').abs(...(anchor === 'dictionary.package' ? ['packages', 'features', 'dictionary'] : [anchor]), ...parts) }"
+		)
+	);
 }
 
 module.exports = { plantSharedData, TOUCH };

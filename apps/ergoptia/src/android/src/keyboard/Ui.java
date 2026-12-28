@@ -389,7 +389,8 @@ final class Ui {
 		b.setOnSeekBarChangeListener(
 			new SeekBar.OnSeekBarChangeListener() {
 				public void onProgressChanged(SeekBar x, int p, boolean user) {
-					v.setText(min + p * step + unit);
+					String shown = min + p * step + unit;
+					v.setText(shown);
 					if (user) then.chosen(min + p * step);
 				}
 
