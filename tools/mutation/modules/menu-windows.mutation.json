@@ -1069,6 +1069,48 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "An absent AppsUseLightTheme value reads as the default, and neither 1 nor 2 is 0: the light theme either way, as Windows' own default."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Stats := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "ErgoptiTrayIcon_GetStats copies its 16-byte struct and the four fields are read from the first 16 bytes: the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Stats := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ErgoptiTrayIcon_GetStats copies the whole struct (*out = g_tray_stats) before the fields are read, and a refusal raises before any read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "if Width <= Available",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A text exactly as wide as the room has a scale of exactly 1, which the next branch answers with the same font size and scale 1."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "if Mod(Side - Low, 2) != 0",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Side - Low and Side + Low have the same parity, and a negative remainder is as nonzero as a positive one."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Gap := Widths.Length > 1 ? Max(1, Floor(GapPx * Sx + 0.5)) : 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A single digit adds no gap to its row, and the gap after the last digit only moves a left edge nobody reads: the gap of a one-digit row is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Gap := Widths.Length > 1 ? Max(1, Floor(GapPx * Sx + 0.5)) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A single digit adds no gap to its row, and the gap after the last digit only moves a left edge nobody reads: the gap of a one-digit row is never used."
 		}
 	]
 }
