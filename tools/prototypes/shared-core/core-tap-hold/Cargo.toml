@@ -1,0 +1,25 @@
+# tools/prototypes/shared-core/core-tap-hold/Cargo.toml
+#
+# The shared core: every engine written once, in Rust, built as a C library
+# for every system (the shared-core plan). No runtime dependency.
+
+[package]
+name = "ergopti_core"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dev-dependencies]
+# Reads the shared JSON corpora in the tests only; never linked into a library.
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
