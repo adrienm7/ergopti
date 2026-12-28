@@ -95,6 +95,8 @@ final class Store {
 	 * every thread of the app shares.
 	 */
 	static SharedPreferences prefs(Context c) {
+		// A preview wears settings of its own, which are never those that are kept here.
+		if (c instanceof Worn) return c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
 		Context app = c.getApplicationContext();
 		Settings now = settings;
 		if (now == null || app == null || now.app.get() != app) settings = now = new Settings(

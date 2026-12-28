@@ -238,8 +238,10 @@ public class BarTest extends Bench {
 	public void theEmojiOfTheWordComesLast() throws Exception {
 		for (Object[] screen : SCREENS) {
 			open(screen);
-			for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+			// The first word that may name one has them read; the bar then answers the same text again.
 			after("merci");
+			for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+			org.robolectric.shadows.ShadowLooper.idleMainLooper();
 			settled();
 			shot(fr, "words_" + screen[2] + "_emoji");
 			@SuppressWarnings("unchecked")
