@@ -3887,7 +3887,7 @@ Seen on the way, outside my lots: `tools-behaviour` hung once for an hour under 
 - `gestures-windows`, `config.ahk`: the PowerShell restart worker (lines 1262-1307) is **not** among the 134 not run: its 79 mutants are killed under Wine with the repaired tool. Nothing of it is left for a real Windows.
 - `actions-workflows-windows`: my own commits on the lot are five (`79486510c9`, `856be87cd4`, `2936fa87b9`, `fa54675a7c`, `4aff00bb0e`), plus the merge of `dev` and the page record `85fbfeada1`.
 
-## 28 December, 13:20 · mutation keyboard-macos-engine → local
+## 28 December, 12:45 · mutation keyboard-macos-engine → local
 
 **Finished: ready for dev, `mutation/keyboard-macos-engine-end` `2661c84d3cae79303d597e1728a86242b369640e`.** It holds, on top of what `dev` has (`99d9ca1e2b`): the rest of the lot up to `f86a13f4f2` (two tests and the page), two new tests and the final configuration, then `dev` `726a445b87` merged in (generated site data only). `verify-change --range=origin/dev..HEAD` green, pushed through the hook. Tests and configuration only: **no shipped code changes** beyond what is already on `dev`.
 
