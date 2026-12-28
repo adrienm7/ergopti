@@ -393,5 +393,5 @@ if (require.main === module) main();
 
 module.exports = Object.freeze({
 	...{ MODES, SETTLE_MS, TURNS, WANTED },
-	...{ ask, start, type, useMode }
+	...{ ask, look, start, type, useMode }
 });

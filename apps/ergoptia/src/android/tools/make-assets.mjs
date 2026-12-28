@@ -12,8 +12,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import makeData from './make-data.cjs';
+import systemLayouts from './make-system-layouts.cjs';
+import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
@@ -26,7 +29,6 @@ const publishedWords = createRequire(import.meta.url)(
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
-const shared = (...p) => repoPaths.abs('ergoptia.shared', ...p);
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
 // A value that starts with this character names a dead key (Layout.java isDead).
@@ -65,7 +67,7 @@ function pack(texts, usual) {
 }
 
 /** One layout as Layout.carried() reads it: signs no text holds stand between its values, its lists and its parts. */
-function flat({ name, language, rows, dead }) {
+function flat({ name, language, rows, dead, ansi }) {
 	const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
 	const LEVELS = 4;
 	const checked = (text) => {
@@ -81,18 +83,14 @@ function flat({ name, language, rows, dead }) {
 	const tables = Object.entries(dead).map(([key, table]) =>
 		list([key, ...Object.entries(table).flat()])
 	);
-	return [checked(name), checked(language), keys.join(LIST), tables.join(LIST)].join(PART);
+	const parts = [checked(name), checked(language), keys.join(LIST), tables.join(LIST)];
+	// A last part, which few have: made for a keyboard without a key after the left Shift.
+	return [...parts, ...(ansi ? ['ansi'] : [])].join(PART);
 }
 
 /** The packs, and the index the lists read. */
 function layouts() {
-	const context = {};
-	vm.createContext(context);
-	vm.runInContext(
-		`${read(shared('ui/layout_analysis/_generated/analysis_data.js'))}; this.data = LAYOUT_ANALYSIS_DATA`,
-		context
-	);
-	const { data } = context;
+	const data = systemLayouts.library();
 	const value = (v) => (v && typeof v === 'object' ? (v.dead ? DEAD + v.dead : null) : (v ?? null));
 	const texts = new Map();
 	const usual = new Set();
@@ -115,7 +113,11 @@ function layouts() {
 				? 'Référence système'
 				: 'Ergopti';
 		if (!from) usual.add(layout.id);
-		texts.set(layout.id, flat({ name: layout.name, language: layout.language ?? '', rows, dead }));
+		const ansi = layout.geometry === 'ansi';
+		texts.set(
+			layout.id,
+			flat({ name: layout.name, language: layout.language ?? '', rows, dead, ansi })
+		);
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
 	// Their board is a description of its own, which only JSON holds.
@@ -407,4 +409,6 @@ for (const name of ['list', 'words', 'license'])
 		path.join(ASSETS, `emoji-${name}.txt`)
 	);
 styles();
+machineVectors(OUT);
+tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));
 console.log(`${layouts()} layouts, ${hotstrings()} hotstrings on by default.`);

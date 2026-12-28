@@ -79,6 +79,11 @@ public class PacksTest extends Bench {
 		Layout bare = Layout.carried("y", "Y\u001d\u001dSpace\u001f \u001f\u001c\u001f\u00a0\u001f\u001c\u001d");
 		Assert.assertFalse("Space alone makes no AltGr key", bare.altgr);
 		Assert.assertTrue(bare.dead.isEmpty());
+		Assert.assertFalse(bare.ansi);
+		// A last part tells the keyboard it was made for, and is no dead key.
+		Layout narrow = Layout.carried("z", "Z\u001d\u001dKeyA\u001fa\u001fA\u001f\u001c\u001f\u001c\u001dnone\u001dansi");
+		Assert.assertTrue(narrow.ansi);
+		Assert.assertEquals("[none]", narrow.dead.keySet().toString());
 	}
 
 	@Test

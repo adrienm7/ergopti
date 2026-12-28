@@ -1,0 +1,19 @@
+{
+	"_comment": "The layouts given to Android for a physical keyboard, beside its own (AZERTY, QWERTY, Bépo, Colemak, Dvorak, Workman). Android reads the whole list each time a keyboard is plugged: only well-known ones that its format can hold (make-system-layouts.cjs).",
+	"layouts": [
+		"ergopti",
+		"ergopti_ansi",
+		"optimot",
+		"azerty_afnor",
+		"dvorak_fr",
+		"ergaie",
+		"colemak_dh",
+		"colemak_dh_angle",
+		"gallium",
+		"graphite",
+		"canary",
+		"sturdy",
+		"semimak",
+		"halmak"
+	]
+}

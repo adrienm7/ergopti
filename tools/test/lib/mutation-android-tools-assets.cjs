@@ -88,6 +88,41 @@ const PEN = {
 	first: { bias: [0.5, 1], scales: [2, 3], weights: Buffer.from([1, 2]).toString('base64') },
 	second: { bias: [4], scales: [5], weights: Buffer.from([3]).toString('base64') }
 };
+/** How long the Shift of one letter waits for it, in the time of the played keys. */
+const ONE_SHOT_MS = 2000;
+/** An engine that answers with what it was asked, then with one event of each other kind. */
+const TAP_HOLD = `export const TAP_HOLD_DATA = {
+	catalog: [{ id: 'caps_lock' }, { id: 'space' }],
+	hold_picker: { modifiers: ['ctrl', 'shift'] },
+	timings: { one_shot_timeout_ms: ${ONE_SHOT_MS} }
+};
+export const createOneShotResult = () => null;
+export const createTapHoldEngine = () => ({
+	tick: (at) => (at > 0 ? [] : [{ type: 'mask' }]),
+	process: ({ type, key, at }) => [{ type, key: key + '@' + at }],
+	releaseAll: () => [
+		{ type: 'layer', layer: 'nav', active: false },
+		{ type: 'layer_key', layer: 'nav', key: 'KeyA', edge: 'up' },
+		{ type: 'one_shot_shift', until: Infinity },
+		{ type: 'one_shot_shift', until: 7 },
+		{ type: 'action', action: 'copy' },
+		{ type: 'text', text: 'é' }
+	]
+});
+`;
+/** Two decision vectors: the second says what Linux does otherwise. */
+const DECISIONS = {
+	vectors: [
+		{
+			...{ id: 'plain', bindings: { space: { hold: 'shift' } }, lone_tap_max_ms: 500 },
+			...{ events: [['down', 'space', 0]], expected: { strokes: ['+space'] } }
+		},
+		{
+			...{ id: 'other', bindings: {}, events: [['up', 'KeyA', 5]] },
+			...{ expected: { strokes: ['a'] }, divergences: { linux: { strokes: ['b'] } } }
+		}
+	]
+};
 /** A board of big keys with one key of each kind: a letter with slides, letters to guess, a signal, an action. */
 const BOARD = {
 	...{ id: 'big-one', name: 'Big one', hint: 'Two thumbs', languages: ['fr', 'en'] },
@@ -146,6 +181,17 @@ function assetsSandbox({ offered, presets, families, data }) {
 	json(`${TOUCH}/boards/board-one.json`, BOARD);
 	json(`${TOUCH}/boards/other.json`, { id: 'not a board' });
 
+	plant('tap_hold.package/package.json', '{"type":"module"}');
+	plant('tap_hold.package/src/web/index.js', TAP_HOLD);
+	plant(
+		'tap_hold.package/tests/web/unit/fixture.js',
+		'export const usPlan = null;\nexport const usText = null;\n'
+	);
+	const vectors = 'tap_hold.package/tests/common/unit';
+	json(`${vectors}/tap_hold/decision_vectors.json`, DECISIONS);
+	plant(`${vectors}/tap_dance/vectors.json`, 'vectors of the dances');
+	plant(`${SHARED_ID}/tests/corpus/home_row/vectors.json`, 'vectors of the home row');
+
 	const index = {
 		options: { tag: 'engine' },
 		presets,
@@ -193,4 +239,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	return { ...box, make, asset };
 }
 
-module.exports = { assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES, SHARED_ID, STYLE };
+module.exports = {
+	...{ assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES },
+	...{ ONE_SHOT_MS, SHARED_ID, STYLE }
+};

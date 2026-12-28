@@ -608,44 +608,6 @@
 				]
 			},
 			{
-				"title": "Clavier Bluetooth ou USB",
-				"rows": [
-					{
-						"type": "switch",
-						"id": "physical",
-						"label": "Même disposition sur ses touches",
-						"default": true,
-						"redraws": true
-					},
-					{
-						"type": "switch",
-						"id": "physicalBar",
-						"more": true,
-						"label": "Barre de suggestions seule",
-						"help": "Les touches de l’écran laissent la place dès la première touche du clavier ; un bouton de la barre les ramène.",
-						"default": true,
-						"redraws": true,
-						"when": {
-							"id": "physical",
-							"in": [true]
-						}
-					},
-					{
-						"type": "choice",
-						"id": "physicalPick",
-						"more": true,
-						"label": "Choisir une suggestion avec",
-						"help": "Chaque suggestion porte son numéro.",
-						"choices": "choices.physicalPick",
-						"default": "alt",
-						"when": {
-							"id": "physicalBar",
-							"in": [true]
-						}
-					}
-				]
-			},
-			{
 				"title": "Lecteur d’écran",
 				"help": "Avec TalkBack. Un doigt qui reste sur une touche ouvre ses accents ; ils sont aussi dans le menu des actions.",
 				"rows": [
@@ -2411,6 +2373,233 @@
 					{
 						"type": "slot",
 						"slot": "gifSites"
+					}
+				]
+			}
+		],
+		"physical": [
+			{
+				"title": "Bluetooth, USB ou étui",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "physical",
+						"label": "Même disposition sur ses touches",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "physicalBar",
+						"more": true,
+						"label": "Barre de suggestions seule",
+						"help": "Les touches de l’écran laissent la place dès la première touche du clavier ; un bouton de la barre les ramène.",
+						"default": true,
+						"redraws": true,
+						"when": {
+							"id": "physical",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "physicalPick",
+						"more": true,
+						"label": "Choisir une suggestion avec",
+						"help": "Chaque suggestion porte son numéro.",
+						"choices": "choices.physicalPick",
+						"default": "alt",
+						"when": {
+							"id": "physicalBar",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "physicalCaps",
+						"label": "Majuscule en début de phrase",
+						"default": false,
+						"when": {
+							"id": "physical",
+							"in": [true]
+						}
+					},
+					{
+						"type": "choice",
+						"id": "physicalShortcuts",
+						"label": "Raccourcis Ctrl et Alt",
+						"help": "Envoyés à l’application avec la lettre qu’Android donne à la touche, ou celle de notre disposition.",
+						"choices": "choices.physicalShortcuts",
+						"default": "place",
+						"when": {
+							"id": "physical",
+							"in": [true]
+						}
+					}
+				],
+				"help": "Un clavier branché à l’appareil écrit avec nos dispositions, nos hotstrings et nos corrections, dans tout champ de texte. Android garde ses propres raccourcis, comme Alt et Tab ou la touche Windows, et Verr. Maj allume toujours son voyant."
+			},
+			{
+				"title": "Mes claviers",
+				"help": "Chacun garde sa disposition et sa forme. Un clavier s’ajoute ici dès sa première touche dans un champ de texte.",
+				"when": {
+					"id": "physical",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "keyboards"
+					}
+				]
+			},
+			{
+				"title": "Touches à deux rôles",
+				"help": "Tapée, la touche fait une chose ; maintenue, une autre : Verr. Maj écrit Entrée, ou sert de Ctrl. Mêmes règles que l’application d’ordinateur.",
+				"when": {
+					"id": "physical",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "roles",
+						"label": "Activer",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "slider",
+						"id": "rolesTime",
+						"label": "Appui court jusqu’à",
+						"unit": " ms",
+						"default": 200,
+						"min": 100,
+						"max": 600,
+						"step": 10,
+						"when": {
+							"id": "roles",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "rolesOnce",
+						"label": "Majuscule pour une lettre, pendant",
+						"unit": " s",
+						"default": 2,
+						"min": 1,
+						"max": 10,
+						"step": 1,
+						"when": {
+							"id": "roles",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "roles",
+						"when": {
+							"id": "roles",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Lettres qui servent de modificateurs",
+				"help": "La rangée de repos tapée écrit ; maintenue, elle fait Ctrl, Majuscule ou Alt pour l’autre main.",
+				"when": {
+					"id": "physical",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "home",
+						"label": "Activer",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "homeOnce",
+						"label": "Pour une seule touche, dans la couche de navigation",
+						"help": "Main gauche : une tape vaut pour la touche suivante",
+						"default": false
+					},
+					{
+						"type": "choice",
+						"id": "homeOrder",
+						"label": "Ordre, de l’auriculaire à l’index",
+						"choices": "choices.homeOrder",
+						"default": "gacs",
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "homeHold",
+						"label": "Maintien à partir de",
+						"unit": " ms",
+						"default": 250,
+						"min": 100,
+						"max": 1000,
+						"step": 10,
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "homeIdle",
+						"label": "Toujours une lettre en pleine frappe, pendant",
+						"unit": " ms",
+						"default": 150,
+						"min": 0,
+						"max": 500,
+						"step": 10,
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					},
+					{
+						"type": "switch",
+						"id": "homeOpposite",
+						"label": "Seulement pour l’autre main",
+						"default": true,
+						"when": {
+							"id": "home",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Couche de navigation",
+				"help": "Tant qu’une touche à deux rôles la maintient. Chaque ligne est une touche, nommée par ce qu’elle écrit à l’écran.",
+				"when": {
+					"id": "roles",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "navigation"
+					}
+				]
+			},
+			{
+				"title": "Dispositions pour Android",
+				"help": "Quelques-unes sont aussi données à Android, pour les jeux, les terminaux et l’écran verrouillé, où aucun clavier d’application n’écrit. Ici, toutes les dispositions et les hotstrings ; là-bas, un caractère par touche.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "system"
 					}
 				]
 			}

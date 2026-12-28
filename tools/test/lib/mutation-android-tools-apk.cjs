@@ -12,14 +12,23 @@
 'use strict';
 
 const fs = require('node:fs');
+const products = require('#products');
 const { plantSharedData } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
 
 const TOOLS = ['keytool', 'node', 'aapt', 'javac', 'dalvik-exchange', 'zipalign', 'apksigner'];
 const APP = 'ergoptia.android';
+// The sandbox names its folders by path id.
+const SHARED_ID = `${products.name('app', 'slug')}.shared`;
 const LOGO = 'site_img/logo/logo_simple_square.svg';
 const MANIFEST =
 	'<manifest package="{application_id}" code="{version_code}" name="{version_name}" label="{app_label}"/>\n';
+
+/** A layout Android lacks, the only one of the list, and the place of its key. */
+const SYSTEM_LAYOUT = {
+	...{ id: 'mine', name: 'A & "B"', language: 'en' },
+	rows: { KeyQ: ['a', 'A', null, null] }
+};
 
 const segment = (color, data) => `<path fill="${color}" d="${data}"/>`;
 const LOGO_PARTS = [
@@ -89,7 +98,18 @@ function apkSandbox() {
 	plant(`${APP}/src/keyboard/A.java`, '');
 	plant('dictionary.package/src/android/engine/B.java', '');
 	plant('dictionary.package/_generated/android/engine/C.java', '');
+	plant('tap_hold.package/src/android/engine/D.java', '');
+	plant('tap_hold.package/_generated/android/engine/E.java', '');
 	plantSharedData(plant);
+	plant(`${APP}/data/system-layouts.json`, JSON.stringify({ layouts: [SYSTEM_LAYOUT.id] }));
+	plant(
+		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
+		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify({ layouts: [SYSTEM_LAYOUT] })};\n`
+	);
+	plant(
+		`${SHARED_ID}/layouts/data/keycodes/physical_keys.json`,
+		JSON.stringify({ keys: { KeyQ: { evdev: 16 } } })
+	);
 	plant(LOGO, LOGO_PARTS.join('\n'));
 	for (const name of TOOLS) plant(`bin/${name}`, fakeTool(name), 0o755);
 

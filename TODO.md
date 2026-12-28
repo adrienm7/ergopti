@@ -693,11 +693,10 @@ effort S, M or L).
 
 ### 1. The base
 
-- [ ] **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
-      settings and keys translated by the input method, which also serves imported layouts. (Android; L)
+- [ ] **Medium.** Android physical keyboard: try it on a real Bluetooth keyboard, a folding case and an Apple ISO one, and
+      run the emulator workflow, whose Android 12 and later plug a keyboard with a name. (Android; S)
 - [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
-      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. Find what
-      a physical keyboard can get (layout in the keyboard's firmware). (Hamster and azooKey run a full engine there; iOS; M)
+      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. (Hamster and azooKey run a full engine there; iOS; M)
 - [ ] **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure speed,
       memory and battery use first. (FUTO, a small model on the phone; Android; L)
 - [ ] **Low.** The rest of Ergoptia: typing statistics, tap-hold, actions. (Android; L)
