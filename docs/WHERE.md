@@ -334,6 +334,7 @@ What the phone keyboards share: the emojis and their search words, the shapes of
 - Add or change a ready-made theme of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/themes.json`](../packages/features/touch-keyboard/catalog/common/themes.json)
 - Offer a family of hotstrings on the phones: [`packages/features/touch-keyboard/catalog/common/hotstrings.json`](../packages/features/touch-keyboard/catalog/common/hotstrings.json)
 - Name what ends with a dot without ending a sentence: [`packages/features/touch-keyboard/catalog/common/typing.json`](../packages/features/touch-keyboard/catalog/common/typing.json)
+- Teach the dictation a sign or an order, in one of its languages: [`packages/features/touch-keyboard/catalog/common/dictation.json`](../packages/features/touch-keyboard/catalog/common/dictation.json)
 - Add a setting to the phone keyboards or change its default: [`packages/features/touch-keyboard/catalog/common/settings/pages.json`](../packages/features/touch-keyboard/catalog/common/settings/pages.json)
 
 ### updater

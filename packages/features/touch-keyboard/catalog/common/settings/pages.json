@@ -1,5 +1,5 @@
 {
-	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
+	"_comment": "The pages of settings the phones draw from data. A row is a switch, a slider or a choice; its id is stored on the phones, its default is what it is until the user chooses. choices names a list as « file.list »: this folder’s choices.json, or look.json and clipboard.json. wide shows a section only among the settings of a wide screen. when shows a row or a section only while another setting has one of these values, and the one its « and » names too. slot leaves a place for what only code can draw. more keeps a row under « Plus de réglages » until the user changes it. redraws draws the page again after a change. platforms, when present, lists the only systems that have the row.",
 	"pages": {
 		"typing": [
 			{
@@ -363,6 +363,20 @@
 						"min": 0,
 						"max": 60,
 						"step": 5
+					},
+					{
+						"type": "switch",
+						"id": "palm",
+						"label": "Ignorer la paume",
+						"help": "Et la main qui tient le bord de l’écran. Selon les téléphones",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "walk",
+						"label": "Viser plus large en marchant",
+						"help": "Gain faible, mesuré sur des appuis simulés : 10,7 % de lettres fausses au lieu de 11,6 %. Lit le capteur de mouvement sans rien garder",
+						"default": false
 					}
 				]
 			},
@@ -384,6 +398,47 @@
 							"id": "aims",
 							"in": [true]
 						}
+					}
+				]
+			},
+			{
+				"title": "Touche Effacer",
+				"rows": [
+					{
+						"type": "slider",
+						"id": "backSpeed",
+						"label": "Vitesse quand elle reste appuyée",
+						"unit": " %",
+						"default": 100,
+						"min": 50,
+						"max": 200,
+						"step": 10
+					},
+					{
+						"type": "switch",
+						"id": "backWords",
+						"label": "Mots entiers après un moment",
+						"help": "La touche reste appuyée : des lettres, puis des mots",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "backSlide",
+						"label": "Glisser depuis Effacer",
+						"help": "Vers la gauche : un mot de moins à chaque pas. Revenir à droite les rend",
+						"default": true
+					}
+				]
+			},
+			{
+				"title": "Champs d’adresse",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "fieldKeys",
+						"label": "Touches du champ",
+						"help": "« / » ou « @ », et « .com », à côté d’Espace. Appui long sur « .com » : .fr, .org…",
+						"default": true
 					}
 				]
 			},
@@ -414,19 +469,128 @@
 				]
 			},
 			{
-				"title": "Retour",
+				"title": "Vibration",
 				"rows": [
 					{
 						"type": "switch",
 						"id": "vibrate",
 						"label": "Vibration",
-						"default": true
+						"help": "Si rien ne bouge, voir aussi la vibration tactile dans les réglages d’Android",
+						"default": true,
+						"redraws": true
 					},
+					{
+						"type": "choice",
+						"id": "vibrateKind",
+						"label": "Force",
+						"choices": "choices.vibrateKind",
+						"default": "android",
+						"redraws": true,
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "vibrateForce",
+						"label": "Intensité",
+						"unit": " %",
+						"default": 40,
+						"min": 5,
+						"max": 100,
+						"step": 5,
+						"when": {
+							"id": "vibrateKind",
+							"in": ["own"],
+							"and": {
+								"id": "vibrate",
+								"in": [true]
+							}
+						}
+					},
+					{
+						"type": "slider",
+						"id": "vibrateLength",
+						"label": "Durée",
+						"unit": " ms",
+						"default": 16,
+						"min": 4,
+						"max": 60,
+						"step": 2,
+						"when": {
+							"id": "vibrateKind",
+							"in": ["own"],
+							"and": {
+								"id": "vibrate",
+								"in": [true]
+							}
+						}
+					},
+					{
+						"type": "switch",
+						"id": "vibrateApart",
+						"label": "Différente selon la touche",
+						"help": "Espace, Effacer et Entrée se reconnaissent sans regarder",
+						"default": true,
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "feel",
+						"when": {
+							"id": "vibrate",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Son des touches",
+				"rows": [
 					{
 						"type": "switch",
 						"id": "sound",
 						"label": "Son des touches",
-						"default": false
+						"help": "Muet quand le téléphone l’est",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "choice",
+						"id": "soundSet",
+						"label": "Sons",
+						"choices": "choices.soundSet",
+						"default": "android",
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slider",
+						"id": "soundVolume",
+						"label": "Volume",
+						"unit": " %",
+						"default": 40,
+						"min": 5,
+						"max": 100,
+						"step": 5,
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
+					},
+					{
+						"type": "slot",
+						"slot": "feel",
+						"when": {
+							"id": "sound",
+							"in": [true]
+						}
 					}
 				]
 			},
@@ -478,6 +642,33 @@
 							"id": "physicalBar",
 							"in": [true]
 						}
+					}
+				]
+			},
+			{
+				"title": "Lecteur d’écran",
+				"help": "Avec TalkBack. Un doigt qui reste sur une touche ouvre ses accents ; ils sont aussi dans le menu des actions.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "spokenLift",
+						"label": "Écrire en levant le doigt",
+						"help": "Sinon, deux appuis rapides écrivent la touche entendue",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "spokenState",
+						"label": "Dire les changements",
+						"help": "Majuscule, page de signes, disposition",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "spokenSecret",
+						"label": "Dire les mots de passe sans casque",
+						"help": "Tout le monde autour peut alors les entendre",
+						"default": false
 					}
 				]
 			}
@@ -1500,7 +1691,36 @@
 						"label": "Langue",
 						"help": "Aussi pour la lecture",
 						"choices": "choices.dictationLanguage",
-						"default": "fr-FR"
+						"default": "fr-FR",
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationGoesOn",
+						"label": "Continuer après une pause",
+						"help": "Jusqu’à un nouvel appui sur le micro, ou un long silence",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationSigns",
+						"label": "Signes dits à voix haute",
+						"help": "« virgule », « point d’interrogation », « à la ligne »…",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationOrders",
+						"label": "Ordres à voix haute",
+						"help": "Entre deux pauses : « efface le dernier mot », « efface ça », « annule », « arrête la dictée »",
+						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "dictationSound",
+						"label": "Son au départ",
+						"help": "Dit que le micro écoute",
+						"default": false
 					}
 				]
 			},

@@ -241,7 +241,7 @@ final class Palette {
 		);
 		p.enter = own ? s.getInt("cEnter", enter) : enter;
 		p.enterInk = readable(p.ink, p.enter, TEXT);
-		p.dim = readable(mix(p.ink, p.key, .4f), p.key, SIGN);
+		p.dim = readable(mix(p.ink, p.key, .4f), p.key, TEXT);
 		p.mark = readable(accent, p.key, SIGN);
 		String edge = s.getString(EDGE, EDGES[0]);
 		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);

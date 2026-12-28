@@ -163,10 +163,14 @@ final class SharedPages {
 		}
 	}
 
-	/** Whether what this asks of another setting is so. */
+	/** Whether what this asks of another setting is so, and of the one its « and » asks. */
 	private boolean shown(JSONObject it) throws JSONException {
-		JSONObject when = it.optJSONObject("when");
+		return holds(it.optJSONObject("when"));
+	}
+
+	private boolean holds(JSONObject when) throws JSONException {
 		if (when == null) return true;
+		if (!holds(when.optJSONObject("and"))) return false;
 		String key = when.getString("id");
 		Object value = prefs.getAll().get(key);
 		if (value == null) value = when.has("default") ? when.get("default") : usual(key);

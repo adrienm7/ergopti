@@ -46,6 +46,7 @@ const SHARED = {
 	loops: { letters: ['a'] },
 	dates: { on: true },
 	caps_word: { ends: [' '] },
+	dictation: { languages: [{ language: 'fr' }] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };

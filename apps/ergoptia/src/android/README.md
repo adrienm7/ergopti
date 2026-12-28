@@ -13,14 +13,15 @@ has none.
   page is `Reglages` (the menu and its pages), `Ui` (its cards and rows), `Dialogues` (its windows) and
   `Backup` (what the file of the settings holds).
 - `Palette`: every color, derived from an accent and a neutral; `Gestes`: the gestures of
-  several fingers; `Spoken`: the keys for a screen reader.
+  several fingers; `Spoken`: the keys for a screen reader or a switch: their names, the accents of a long press,
+  what is told when Shift, the page or the layout change, and nothing of a password without headphones.
+- `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
+  the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - Themes: `themes.json` of the touch-keyboard package holds the ready-made ones, six colors each, from which `Palette` derives
   the others; `ThemePages`, `ThemeTile` and `ThemeEditor` choose and change them, `ThemeText` writes one as a line of text.
   A contact sheet of them all is `out/shots/themes_sheet.png` after the tests.
 - `KeyShape`: the outline of a key; `Motion`: its short movement once struck, off until asked for, in power saving and when
   Android removes the animations.
-- `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
-  the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `WordsPage`: the learned words, seen, searched, added, corrected, forgotten, and put in or taken from a file. `UndoBar`
   takes back the last changes of the words or of the whole settings; `TryField` is the field to try at the bottom of every page.
 - `Finder`: the search of the settings; the pages tell it their lines while they are drawn (`Ui.lines`), so a new one is
@@ -30,6 +31,13 @@ has none.
   settings, so that a keyboard shows them before they are taken; `Changes` says what differs, in the words of the pages.
 - `Held`: what a long press gives, the user's own signs by key; `HeldPage` is its page, and `HeldUses` may order them by use. `Tools`: the
   order of the buttons of the bar, put in order in `Sorted`, a list with handles to drag or to press.
+- `Feel`: what the hand and the ear get for a key; `Sounds` computes our own sounds of the keys, so none is recorded nor
+  carried, and `FeelRows` tries both in the settings.
+- `FieldKeys`: « / », « @ » and « .com » beside Space where the field asks for them, and what a long press on a digit gives;
+  `Palm`: what is no finger, from the size of the touch; `Walk`: whether the user walks, to aim wider, off at first.
+- `Eraser`: Backspace held, and the finger that slides from it to remove words and give them back.
+- `Dictee`: the dictation with an engine of the phone; `Dictated` tells the signs and the orders said aloud (their names are
+  `dictation.json` of the touch-keyboard package), `Speech` puts them in the field, `Offline` says what works without the network.
 - `Lying`: the settings as a screen on its side, or an unfolded one, sees them, with sizes of its own.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means

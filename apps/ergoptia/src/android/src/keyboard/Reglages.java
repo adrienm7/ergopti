@@ -2029,6 +2029,7 @@ public final class Reglages
 			},
 			again
 		);
+		else if (slot.equals("feel")) FeelRows.tries(ui, picture.feel);
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 
@@ -2193,6 +2194,7 @@ public final class Reglages
 			say[i] = e.get(i)[1];
 		}
 		ui.choice("Moteur", "", "dictation", who, say, Dictee.engine(this), null);
+		Offline.row(this, ui);
 	}
 
 	private void readers() {
@@ -2504,6 +2506,7 @@ public final class Reglages
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
 		search.forget();
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
+		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}
 

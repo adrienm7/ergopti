@@ -684,6 +684,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-dictation",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/dictation.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-emoji",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji.json"],
 			"version": 1
