@@ -12,6 +12,7 @@
 
 'use strict';
 
+const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { plantSharedData, TOUCH } = require('./mutation-android-tools-data.cjs');
 const { sandbox, toolSource } = require('./mutation-android-tools-sandbox.cjs');
@@ -186,6 +187,12 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(
 		'tap_hold.package/tests/web/unit/fixture.js',
 		'export const usPlan = null;\nexport const usText = null;\n'
+	);
+	// The sequences are the real ones: their rules are checked on what the tool writes.
+	const drawn = 'tests/web/unit/engine_cases.js';
+	plant(
+		`tap_hold.package/${drawn}`,
+		fs.readFileSync(repoPaths.abs('tap_hold.package', drawn), 'utf8')
 	);
 	const vectors = 'tap_hold.package/tests/common/unit';
 	json(`${vectors}/tap_hold/decision_vectors.json`, DECISIONS);

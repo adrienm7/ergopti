@@ -8144,7 +8144,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a tap-hold key: add it to `[tap_hold.catalog]` with a `linux` column and to\n  the Linux engine's `KEY_CODES`, then rerun the generator.\n- How to change a rule: change the Windows and Linux engines first, add a vector to\n  `decision_vectors.json` that both Lua and this package replay, then port it:\n  what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in\n  `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in\n  `src/web/one_shot.js`. Then port it to the Java of the phones, `src/android/engine/`,\n  whose test replays the same vectors and thousands of random sequences this package\n  answered (`tap-hold-cases.mjs` of the Android app): it fails until both agree."
+						"markdown": "- How to add a tap-hold key: add it to `[tap_hold.catalog]` with a `linux` column and to\n  the Linux engine's `KEY_CODES`, then rerun the generator.\n- How to change a rule: change the Windows and Linux engines first, add a vector to\n  `decision_vectors.json` that both Lua and this package replay, then port it:\n  what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in\n  `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in\n  `src/web/one_shot.js`. Then port it to the Java of the phones, `src/android/engine/`,\n  whose test replays the same vectors and thousands of random sequences this package\n  answered (`tests/web/unit/engine_cases.js`): it fails until both agree."
 					}
 				],
 				"examples": [
@@ -8196,7 +8196,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Une touche tap-hold : l’ajouter à `[tap_hold.catalog]` avec une colonne `linux` et aux\n  `KEY_CODES` du moteur Linux, puis relancer le générateur.\n- Pour changer une règle : modifier d’abord les moteurs Windows et Linux, ajouter à\n  `decision_vectors.json` un vecteur que rejouent le Lua et ce paquet, puis porter la règle. La\n  compilation d’une association se trouve dans `src/web/bindings.js`, et le choix entre appui bref\n  et appui long, dans `src/web/events.js`. Ce que tape un appui bref est dans `src/web/taps.js`,\n  et la touche Maj rémanente, dans `src/web/one_shot.js`. La porter ensuite dans le Java des\n  téléphones, `src/android/engine/`. Son test rejoue les mêmes vecteurs, puis des milliers de suites\n  aléatoires auxquelles ce paquet a répondu (`tap-hold-cases.mjs` de l’application Android). Il échoue\n  tant que les deux ne sont pas d’accord."
+							"markdown": "- Une touche tap-hold : l’ajouter à `[tap_hold.catalog]` avec une colonne `linux` et aux\n  `KEY_CODES` du moteur Linux, puis relancer le générateur.\n- Pour changer une règle : modifier d’abord les moteurs Windows et Linux, ajouter à\n  `decision_vectors.json` un vecteur que rejouent le Lua et ce paquet, puis porter la règle. La\n  compilation d’une association se trouve dans `src/web/bindings.js`, et le choix entre appui bref\n  et appui long, dans `src/web/events.js`. Ce que tape un appui bref est dans `src/web/taps.js`,\n  et la touche Maj rémanente, dans `src/web/one_shot.js`. La porter ensuite dans le Java des\n  téléphones, `src/android/engine/`. Son test rejoue les mêmes vecteurs, puis des milliers de suites\n  aléatoires auxquelles ce paquet a répondu (`tests/web/unit/engine_cases.js`). Il échoue\n  tant que les deux ne sont pas d’accord."
 						}
 					]
 				}

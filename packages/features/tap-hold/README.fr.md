@@ -135,7 +135,7 @@ navigateur.
 
 ## Comment ajouter…
 
-<!-- translates: f272bbd6515a -->
+<!-- translates: 97eaf2d4c73e -->
 
 - Une touche tap-hold : l’ajouter à `[tap_hold.catalog]` avec une colonne `linux` et aux
   `KEY_CODES` du moteur Linux, puis relancer le générateur.
@@ -145,5 +145,5 @@ navigateur.
   et appui long, dans `src/web/events.js`. Ce que tape un appui bref est dans `src/web/taps.js`,
   et la touche Maj rémanente, dans `src/web/one_shot.js`. La porter ensuite dans le Java des
   téléphones, `src/android/engine/`. Son test rejoue les mêmes vecteurs, puis des milliers de suites
-  aléatoires auxquelles ce paquet a répondu (`tap-hold-cases.mjs` de l’application Android). Il échoue
+  aléatoires auxquelles ce paquet a répondu (`tests/web/unit/engine_cases.js`). Il échoue
   tant que les deux ne sont pas d’accord.

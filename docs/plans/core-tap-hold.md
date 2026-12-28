@@ -26,7 +26,7 @@ The Lua machines in `src/common/engine/` are the reference; the AutoHotkey and
 Java home row and tap dance are line-by-line ports of them. The web tap-hold
 engine is the port of the Linux engine, and the Java tap-hold is the port of
 the web engine (it replays the web engine's answers to 4,000 random sequences,
-`android/tools/tap-hold-cases.mjs`).
+`tap-hold/tests/web/unit/engine_cases.js`).
 
 ## 2. Shared vectors and who replays them
 

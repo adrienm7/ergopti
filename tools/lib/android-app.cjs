@@ -91,6 +91,7 @@ const INPUTS = Object.freeze(
 		'{tap_hold.package}/tests/common/unit/tap_dance/',
 		'{tap_hold.package}/tests/common/unit/tap_hold/',
 		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
+		'{tap_hold.package}/tests/web/unit/engine_cases.js',
 		'{tap_hold.package}/tests/web/unit/fixture.js',
 		'{packages}/features/touch-keyboard/tests/android/unit/'
 	].map(expand)

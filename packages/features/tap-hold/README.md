@@ -174,4 +174,4 @@ behavior.
   `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in
   `src/web/one_shot.js`. Then port it to the Java of the phones, `src/android/engine/`,
   whose test replays the same vectors and thousands of random sequences this package
-  answered (`tap-hold-cases.mjs` of the Android app): it fails until both agree.
+  answered (`tests/web/unit/engine_cases.js`): it fails until both agree.
