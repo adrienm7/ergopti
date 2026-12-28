@@ -17,8 +17,11 @@
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+const zlib = require('node:zlib');
 
+const publishedWords = require('../../lib/published-words.cjs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
@@ -124,26 +127,25 @@ async function askHost(host, lines, names) {
 }
 
 /**
- * Asks the requests of word_host_vectors.json to the Lua of each interpreter here, and to a built host when one is
- * given, and compares every answer with its record.
+ * Asks requests to the Lua of each interpreter here, and to a built host when one is given, and compares every
+ * answer with its record.
+ * @param {{ask: string, answer: string}[]} steps The requests and their answers.
+ * @param {string} data The data folder of the host.
  * @param {string|null} host The host's executable, or null.
  * @returns {Promise<string[]>} Who answered.
  */
-async function checkHostVectors(host) {
-	const vectors = JSON.parse(
-		fs.readFileSync(path.join(PACKAGE, 'tests', 'common', 'unit', 'word_host_vectors.json'), 'utf8')
-	);
-	const input = `${vectors.steps.map(({ ask }) => ask).join('\n')}\n`;
+async function askEveryone(steps, data, host) {
+	const input = `${steps.map(({ ask }) => ask).join('\n')}\n`;
 	const askers = LUA_ENGINES.map((engine) => ({ name: engine.name, command: luaCommand(engine) }))
 		.filter(({ command }) => command)
 		.map(({ name, command }) => ({
 			name,
-			run: () => startWith(command, [LUA_REPLAY, 'host', ...LUA_FOLDERS, SHARED, CATALOG], input)
+			run: () => startWith(command, [LUA_REPLAY, 'host', ...LUA_FOLDERS, SHARED, data], input)
 		}));
 	if (host)
 		askers.push({
 			name: 'the word engine host',
-			run: () => startWith(host, [SHARED, CATALOG], input)
+			run: () => startWith(host, [SHARED, data], input)
 		});
 	// Windows runs the host, macOS and Linux the interpreters: CI has them where its drivers do.
 	const interpreters = askers.length;
@@ -153,11 +155,116 @@ async function checkHostVectors(host) {
 	);
 	for (const { name, run } of askers) {
 		const answers = (await run()).split('\n');
-		vectors.steps.forEach(({ ask, answer }, i) =>
+		steps.forEach(({ ask, answer }, i) =>
 			assert.equal(answers[i], answer, `${name}: « ${ask.split('\t')[0]} », step ${i + 1}`)
 		);
 	}
 	return askers.map(({ name }) => name);
+}
+
+/** The requests of a driver and their answers (word_host_vectors.json). */
+function hostVectors() {
+	return JSON.parse(
+		fs.readFileSync(path.join(PACKAGE, 'tests', 'common', 'unit', 'word_host_vectors.json'), 'utf8')
+	).steps;
+}
+
+/**
+ * Asks the requests of word_host_vectors.json, the catalog as the data folder.
+ * @param {string|null} host The host's executable, or null.
+ * @returns {Promise<string[]>} Who answered.
+ */
+function checkHostVectors(host) {
+	return askEveryone(hostVectors(), CATALOG, host);
+}
+
+/**
+ * Asks the same requests with French loaded from the file a release publishes, as a driver downloads and unpacks
+ * it (published-words.cjs, packed.lua): every answer is the one of the catalog's files. A file cut short is refused.
+ * @param {string|null} host The host's executable, or null.
+ * @returns {Promise<string[]>} Who answered.
+ */
+async function checkPackedVectors(host) {
+	const data = fs.mkdtempSync(path.join(os.tmpdir(), 'words-packed-'));
+	try {
+		for (const file of ['common/charset.txt', 'languages/context.toml']) {
+			fs.mkdirSync(path.join(data, path.dirname(file)), { recursive: true });
+			fs.copyFileSync(path.join(CATALOG, file), path.join(data, file));
+		}
+		const packed = publishedWords.packedWords('fr');
+		const unpacked = zlib.gunzipSync(packed);
+		const name = `words-fr-${publishedWords.digestOf(packed).slice(0, 16)}.txt`;
+		fs.writeFileSync(path.join(data, name), unpacked);
+		fs.writeFileSync(path.join(data, 'words-fr-cut.txt'), unpacked.subarray(0, 4096));
+		const steps = hostVectors().flatMap((step) => {
+			if (!step.ask.startsWith('load\tfr\t')) return [step];
+			return [
+				{
+					ask: 'load-packed\tfr\twords-fr-cut.txt',
+					answer: 'refused\tthe words of fr are no words file: cut short'
+				},
+				{ ask: `load-packed\tfr\t${name}`, answer: step.answer }
+			];
+		});
+		assert.ok(
+			steps.some(({ ask }) => ask.startsWith('load-packed')),
+			'the vectors load French'
+		);
+		return await askEveryone(steps, data, host);
+	} finally {
+		fs.rmSync(data, { recursive: true, force: true });
+	}
+}
+
+/**
+ * Unpacks the file of every language a release publishes, and planted gzip files of every block kind, with the
+ * Lua of each interpreter here, and holds each to zlib's bytes (data/inflate.lua).
+ * @returns {Promise<string[]>} Who unpacked them.
+ */
+async function checkInflate() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'words-inflate-'));
+	try {
+		const repeated = Buffer.from('mots en contexte '.repeat(4000));
+		const scattered = Buffer.from(Array.from({ length: 70000 }, (_, i) => (i * 7919) % 251));
+		const files = {
+			...Object.fromEntries(
+				Object.keys(publishedWords.LANGUAGES).map((code) => [
+					code,
+					publishedWords.packedWords(code)
+				])
+			),
+			stored: zlib.gzipSync(scattered, { level: 0 }),
+			fixed: zlib.gzipSync(repeated, { strategy: zlib.constants.Z_FIXED }),
+			dynamic: zlib.gzipSync(Buffer.concat([repeated, scattered]), { level: 9 }),
+			empty: zlib.gzipSync(Buffer.alloc(0))
+		};
+		const engines = LUA_ENGINES.map((engine) => ({
+			name: engine.name,
+			command: luaCommand(engine)
+		})).filter(({ command }) => command);
+		for (const [name, packed] of Object.entries(files)) {
+			const file = path.join(folder, `${name}.gz`);
+			fs.writeFileSync(file, packed);
+			const expected = zlib.gunzipSync(packed);
+			for (const { name: engine, command } of engines) {
+				const unpacked = spawnSync(
+					command,
+					[LUA_REPLAY, 'inflate', ...LUA_FOLDERS, SHARED, CATALOG, file],
+					{
+						maxBuffer: 64 * 1024 * 1024
+					}
+				);
+				assert.equal(unpacked.status, 0, `${engine}: ${name}.gz: ${unpacked.stderr}`);
+				assert.ok(
+					unpacked.stdout.equals(expected),
+					`${engine}: ${name}.gz unpacks to zlib's bytes`
+				);
+			}
+		}
+		return engines.map(({ name }) => name);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
 }
 
 /** Holds the word engine host to Java on every line, recorded or not. */
@@ -196,4 +303,11 @@ function regressionLines() {
 	);
 }
 
-module.exports = { askHost, checkHostVectors, regressionLines, replayLua };
+module.exports = {
+	askHost,
+	checkHostVectors,
+	checkInflate,
+	checkPackedVectors,
+	regressionLines,
+	replayLua
+};

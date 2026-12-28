@@ -66,6 +66,11 @@ const HOTSTRING_GENERATORS = [
 	{
 		script: 'codegen/dictionary/codegen-word-downloads.cjs',
 		outputs: ['{dictionary.package}/_generated/common/data/word_downloads.json']
+	},
+	// Where each letter of a computer layout sits, for the corrections a key beside explains.
+	{
+		script: 'codegen/dictionary/codegen-word-keyboards.cjs',
+		outputs: ['{dictionary.package}/_generated/common/data/word_keyboards.json']
 	}
 ];
 

@@ -170,7 +170,7 @@ local function lifecycle_loads()
 		Recorder.take(state.lines)
 		run_turns(state)
 		helpers.assert_eq(state.calls, { { n = 2, "new",
-			{ data_dir = DATA_DIR, languages = { "de", "en", "fr" }, constants = { source = "constants" },
+			{ data_dir = DATA_DIR, languages = { "de", "en", "fr" }, constants = state.constants,
 				read_file = state.read_file } } })
 		helpers.assert_eq(state.lines, {
 			"start dictionary.layer Loading the dictionaries (de,en,fr)…",

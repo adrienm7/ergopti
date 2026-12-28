@@ -82,6 +82,18 @@ function M.new(drawn)
 	return self
 end
 
+--- The keys of a computer layout, as word_keyboards.json lists them: « letter, what Shift types, left, top, width,
+--- height » for each.
+--- @param rows table
+--- @return table
+function M.of_rows(rows)
+	local drawn = {}
+	for _, row in ipairs(rows) do
+		drawn[#drawn + 1] = M.key(row[1], row[3], row[4], row[5], row[6], row[2] ~= "" and row[2] or nil)
+	end
+	return M.new(drawn)
+end
+
 --- Whether two lower-case letters are on keys that touch.
 function Keys:touching(a, b)
 	local found = self.beside[a]

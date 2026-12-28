@@ -23,6 +23,7 @@ local Context = require("dictionary.engine.words.context")
 local Vocabulary = require("dictionary.engine.words.data.vocabulary")
 local UserWords = require("dictionary.engine.words.user_words")
 local Engine = require("dictionary.engine.words.engine")
+local Packed = require("dictionary.engine.words.packed")
 
 local M = {}
 local Service = {}
@@ -54,6 +55,13 @@ function Service:add_language(code, dictionary, context, step)
 	if vocabulary.language ~= code then error("words of " .. vocabulary.language .. " given for " .. code, 2) end
 	self.languages[code] = vocabulary
 	self.engine = nil
+end
+
+--- Loads one language from the unpacked file a release publishes (packed.lua).
+function Service:add_packed(code, text, step)
+	local dictionary, context = Packed.parts(text)
+	if not dictionary then error("the words of " .. code .. " are no words file: " .. context, 0) end
+	self:add_language(code, dictionary, context, step)
 end
 
 --- Forgets a language no longer written.

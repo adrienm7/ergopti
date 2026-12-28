@@ -630,8 +630,17 @@
 			"from": ["{dictionary.package}/src/windows/engine"]
 		},
 		{
+			"to": "{ergoptia.shared}/dictionary/data/context.toml",
+			"from": ["{dictionary.package}/catalog/languages/context.toml"]
+		},
+		{
 			"to": "{ergoptia.shared}/dictionary/data/word_downloads.json",
 			"from": ["{dictionary.package}/_generated/common/data/word_downloads.json"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.shared}/dictionary/data/word_keyboards.json",
+			"from": ["{dictionary.package}/_generated/common/data/word_keyboards.json"],
 			"generated": true
 		},
 		{

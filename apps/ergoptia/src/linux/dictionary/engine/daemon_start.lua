@@ -20,14 +20,43 @@ local function typed_language_lists(typed)
 	return lists
 end
 
+--- Starts the word engine shared with the phones: its words, those the user's typing taught, the keys of the layout.
+local function start_words(data_dir, defer)
+	local Words = require("dictionary.engine.word_owner")
+	local Json = require("core.text.engine.json")
+	local FileSystem = require("core.fs.adapters.file_system")
+	local Version = require("updater.engine.version")
+	local listed = Json.decode(assert(FileSystem.read(data_dir .. "/word_downloads.json"), "word_downloads.json missing"))
+	local release = Version.SOURCE == Version.SOURCE_BUILD and Version.VERSION or nil
+	Words.init({
+		shared_dir = data_dir,
+		learned_path = require("settings.engine.paths").data("dictionary/learned_words.txt"),
+		read = FileSystem.read,
+		write = FileSystem.write,
+		decode_json = Json.decode,
+		defer = defer,
+		now_ms = require("core.logger.engine.monotonic").now_ms,
+		files = function(arrived)
+			return require("dictionary.engine.word_downloads").files(listed, release, defer, arrived)
+		end,
+		-- The layout the daemon emulates; the system's own layout is not known here.
+		keyboard = function()
+			local status = require("layouts.engine.registry.emulation").status()
+			return type(status) == "table" and status.active == true and type(status.id) == "string" and status.id or nil
+		end,
+	})
+	return Words
+end
+
 --- Starts the layer over the daemon's ports.
 local function start_layer(daemon)
 	local Layer = require("dictionary.engine.dictionary_layer")
+	local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
 	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local guard = daemon.focus_guard
 	Layer.init({
-		data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
+		data_dir = data_dir,
 		dictionary = require("dictionary.engine"),
 		decode_toml = require("core.text.engine.toml_codec.codec").decode,
 		settings = require("dictionary.engine.dictionary_settings"),
@@ -43,6 +72,7 @@ local function start_layer(daemon)
 		record_completion = daemon.record_completion,
 		engine = daemon.engine,
 		dry_run = daemon.dry_run,
+		words = start_words(data_dir, daemon.defer),
 	})
 	Layer.apply_settings("startup")
 end
