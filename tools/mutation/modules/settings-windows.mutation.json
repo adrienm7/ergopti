@@ -12,7 +12,11 @@
 				"{dictionary.package}/src/windows/**/*.ahk",
 				"{i18n.package}/src/windows/**/*.ahk"
 			],
-			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{apps.package}/tests/windows/unit/**/*.ahk",
+				"{dictionary.package}/tests/windows/unit/**/*.ahk"
+			]
 		}
 	],
 	"equivalents": [
