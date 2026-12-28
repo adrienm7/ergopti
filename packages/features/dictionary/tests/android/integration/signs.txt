@@ -1,0 +1,15 @@
+# Text whose signs and digits are all meant, in several languages: nothing of it is a missed letter.
+:) ;) :D ;D :p ;p :P :o :O :s :S :/ :-) ;-) :'( :3 <3 ^^ xD x) =) =D :x :c c: d: 8) B) :b :d
+le 3D et la 4K sont en H2O, en CO2, sur un MP3, un MP4, une PS5, un A4, une clé USB3, le G20, le M1, un i5, un i7
+la v2 et la v2.0, puis v1.2.3, la b2b, le b2c, un p2p, le w3c, l'e2e, la 2e, le 1er, la 1re, le 2nd, les 3es, 4x4, x2, 2x, 10x
+à 8h, à 8h30, 14h05, 20h, 5min, 30s, 2m, 10km, 3kg, 5g, 12cm, 1,5l, 2.5km, 16/9, 24/7, 50%, 5€, 12,50€, $20, 3.99$, 1°, n°3
+à 8am, 5pm, 7:30pm, 3rd, 21st, 4th, 80s, 90s, 1k, 2k, 5k, 10k
+adrien@exemple.fr marie.dupont@exemple.com contact@site.org www.exemple.fr exemple.com site.org page.html index.js main.py app.json notes.txt photo.jpg cv.pdf
+https://exemple.fr/page http://site.com #photo #vacances @marie @paul r/france et/ou km/h m/s c/o w/o
+i++ x=1 a+b n-1 f(x) a[i] x_1 foo_bar $PATH ~/notes --help -v a.b.c p.ex. c.-à-d. e.g. i.e. etc. M. Mme. Dr. St. vs. cf.
+c'est-à-dire peut-être aujourd'hui rendez-vous week-end e-mail t-shirt porte-monnaie est-ce peut-on a-t-il vas-y celui-ci là-bas
+(le) (les) (oui) (non) « oui » "non" 'ok' [note] {ok} (cf.) (ex.) (s) élève(s) ami(e) un(e) des*
+fin,il oui,je non,mais bon;il vrai:il non.il ok,je merci,à stop.je bien,et moi,je toi,tu ça,oui
+yes,I no,but well,it ok,so end.the so,we ja,ich nein,aber sí,yo no,pero sì,io não,eu nee,ik
+monsite.fr rapportfinal.pdf youtube.com prenom.nom@ andre.martin@exemple.fr #youtube #lundi @jean /start C:\temp mon_fichier v1.2 3.5 12:30 camelCase
+etc. p. ex. cf. e.g. i.e. z.B. usw. ecc. … ... M. Dr.

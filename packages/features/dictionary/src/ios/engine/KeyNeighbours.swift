@@ -15,6 +15,8 @@ public struct KeyNeighbours: Sendable {
 		/// Where the finger falls when it means this key: its middle, unless the habit of the user is known.
 		private(set) var aimX: Float
 		private(set) var aimY: Float
+		/// What it types besides with Shift, such as « ; » on the key of « , ».
+		private(set) var others: Units = []
 
 		/// - Parameter letter: The lower-case letter it types without a modifier, or a space.
 		public init(letter: UInt16, left: Float, top: Float, width: Float, height: Float) {
@@ -36,6 +38,13 @@ public struct KeyNeighbours: Sendable {
 			return key
 		}
 
+		/// The same key when it types other characters too: a finger that misses a letter for it writes one of them.
+		public func typing(_ shifted: Units) -> Key {
+			var key = self
+			key.others = shifted
+			return key
+		}
+
 		/// Whether another key is close enough for a finger to miss one for the other.
 		func touches(_ other: Key) -> Bool {
 			let slackX = min(width, other.width) * KeyNeighbours.slack
@@ -50,14 +59,21 @@ public struct KeyNeighbours: Sendable {
 	private static let slack: Float = 0.25
 	private static let space: UInt16 = 0x20
 
-	private var beside: [UInt16: Set<UInt16>] = [:]
+	/// What the keys beside each one type alone, but for the space bar, in the order they are drawn.
+	private var beside: [UInt16: Units] = [:]
+	/// The character a key types alone, for each one it types with Shift.
+	private var alone: [UInt16: UInt16] = [:]
+	private static let straightApostrophe: UInt16 = 0x27
 	private var keys: [UInt16: Key] = [:]
 
 	public init(_ drawn: [Key]) {
 		for (i, a) in drawn.enumerated() {
 			keys[a.letter] = a
-			for (j, b) in drawn.enumerated() where i != j && a.touches(b) {
-				beside[a.letter, default: []].insert(b.letter)
+			// The keyboard may write the typographic one for this key.
+			if a.letter == KeyNeighbours.straightApostrophe { alone[Letters.apostrophe] = a.letter }
+			for other in a.others { alone[other] = a.letter }
+			for (j, b) in drawn.enumerated() where i != j && b.letter != KeyNeighbours.space && a.touches(b) {
+				beside[a.letter, default: []].append(b.letter)
 			}
 		}
 	}
@@ -66,6 +82,12 @@ public struct KeyNeighbours: Sendable {
 	public func touching(_ a: UInt16, _ b: UInt16) -> Bool {
 		beside[a]?.contains(b) ?? false
 	}
+
+	/// What the key of a character types alone: « , » for « ; »; the character itself when no key types it with Shift.
+	func plain(_ typed: UInt16) -> UInt16 { keys[typed] == nil ? alone[typed] ?? typed : typed }
+
+	/// What the keys beside the one of a character type alone.
+	func around(_ typed: UInt16) -> Units { beside[plain(typed)] ?? [] }
 
 	/// Whether a lower-case letter is on a key beside the space bar.
 	public func besideSpace(_ letter: UInt16) -> Bool {

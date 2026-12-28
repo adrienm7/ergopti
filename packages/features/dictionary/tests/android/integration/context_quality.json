@@ -1,5 +1,5 @@
 {
-	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. mistakes holds each kind of typing mistake (MeasureMistakes.java): how many are repaired and how many become another wrong word, when the word ends, then (_next) once the next word is known; right is the right words changed, out of 1000. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
+	"description": "The least quality of the words in context on the sentences kept aside (held_out_<language>.txt), and on speech (held_out_spoken_<language>.txt), at the normal strength, in percent; right_words_changed is a number of words. mistakes holds each kind of typing mistake (MeasureMistakes.java): how many are repaired and how many become another wrong word, when the word ends, then (_next) once the next word is known; then (_beyond) once a second word is known; right is the right words changed, out of 1000. signs holds the letters a finger missed for a sign or a digit (MeasureSigns.java), by keyboard: how many come back once the next word is known, how many pieces of right text full of signs are changed, and how many commas typed as the letter beside them come back. test-word-context.cjs measures it again. Raise a floor or lower a limit when the engine improves, never the other way.",
 	"fr": {
 		"at_least": {
 			"next_first": 21,
@@ -19,95 +19,165 @@
 				"repaired": 82.2,
 				"wrong": 3.2,
 				"repaired_next": 88.6,
-				"wrong_next": 3.1
+				"wrong_next": 3.1,
+				"repaired_beyond": 88.7,
+				"wrong_beyond": 3.1
 			},
 			"doubled": {
 				"repaired": 98.9,
 				"wrong": 0.3,
 				"repaired_next": 98.9,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 98.9,
+				"wrong_beyond": 0.4
 			},
 			"tripled": {
 				"repaired": 100,
 				"wrong": 0,
 				"repaired_next": 100,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 100,
+				"wrong_beyond": 0
 			},
 			"swapped": {
 				"repaired": 96.1,
 				"wrong": 0.3,
 				"repaired_next": 96.7,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 96.7,
+				"wrong_beyond": 0.4
 			},
 			"neighbour": {
 				"repaired": 93.9,
 				"wrong": 1.2,
 				"repaired_next": 94.9,
-				"wrong_next": 1.3
+				"wrong_next": 1.3,
+				"repaired_beyond": 94.9,
+				"wrong_beyond": 1.3
 			},
 			"extra": {
 				"repaired": 95.8,
 				"wrong": 0.5,
 				"repaired_next": 96.7,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 96.7,
+				"wrong_beyond": 0.5
 			},
 			"accents": {
 				"repaired": 70.1,
 				"wrong": 1.5,
 				"repaired_next": 87.6,
-				"wrong_next": 1.7
+				"wrong_next": 1.7,
+				"repaired_beyond": 87.9,
+				"wrong_beyond": 1.7
 			},
 			"apostrophe": {
 				"repaired": 80.5,
 				"wrong": 0.5,
 				"repaired_next": 92.4,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 92.4,
+				"wrong_beyond": 0.5
 			},
 			"glued": {
 				"repaired": 83.5,
 				"wrong": 0.9,
 				"repaired_next": 85,
-				"wrong_next": 0.7
+				"wrong_next": 0.7,
+				"repaired_beyond": 85,
+				"wrong_beyond": 0.7
 			},
 			"space": {
 				"repaired": 91.6,
 				"wrong": 1.2,
 				"repaired_next": 92.5,
-				"wrong_next": 1.7
+				"wrong_next": 1.7,
+				"repaired_beyond": 92.5,
+				"wrong_beyond": 1.7
 			},
 			"two": {
 				"repaired": 39.2,
 				"wrong": 6.2,
 				"repaired_next": 61,
-				"wrong_next": 7.6
+				"wrong_next": 7.6,
+				"repaired_beyond": 61.3,
+				"wrong_beyond": 7.7
 			},
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0.1,
-				"repaired_next": 62.1,
-				"wrong_next": 1.4
+				"repaired_next": 65.1,
+				"wrong_next": 1.4,
+				"repaired_beyond": 65.8,
+				"wrong_beyond": 1.5
 			},
 			"real": {
 				"repaired": 10.1,
 				"wrong": 0.3,
-				"repaired_next": 66.1,
-				"wrong_next": 3.2
+				"repaired_next": 66.8,
+				"wrong_next": 3,
+				"repaired_beyond": 67.8,
+				"wrong_beyond": 3.1
 			},
 			"short": {
 				"repaired": 88.4,
 				"wrong": 0.5,
 				"repaired_next": 96.4,
-				"wrong_next": 0.7
+				"wrong_next": 0.7,
+				"repaired_beyond": 96.5,
+				"wrong_beyond": 0.7
 			},
 			"sound": {
 				"repaired": 88.8,
 				"wrong": 1.8,
 				"repaired_next": 90.7,
-				"wrong_next": 2.2
+				"wrong_next": 2.2,
+				"repaired_beyond": 90.8,
+				"wrong_beyond": 2.3
 			},
 			"right": {
 				"wrong": 0.14,
-				"wrong_next": 1.83
+				"wrong_next": 1.83,
+				"wrong_beyond": 1.83
+			},
+			"spaced": {
+				"repaired": 60.9,
+				"wrong": 8.5,
+				"repaired_next": 64.3,
+				"wrong_next": 10.7,
+				"repaired_beyond": 64.3,
+				"wrong_beyond": 10.7
+			},
+			"stray": {
+				"repaired": 91.9,
+				"wrong": 1.2,
+				"repaired_next": 94.7,
+				"wrong_next": 1.3,
+				"repaired_beyond": 94.8,
+				"wrong_beyond": 1.3
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 90.5,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 34.7,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 82.2,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 50.4,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 89.3,
+				"wrong": 0.2,
+				"changed": 0,
+				"repaired_commas": 51.5,
+				"wrong_commas": 0
 			}
 		}
 	},
@@ -130,95 +200,142 @@
 				"repaired": 81.2,
 				"wrong": 3.1,
 				"repaired_next": 88.3,
-				"wrong_next": 3.8
+				"wrong_next": 3.8,
+				"repaired_beyond": 88.3,
+				"wrong_beyond": 3.8
 			},
 			"doubled": {
 				"repaired": 99.2,
 				"wrong": 0.2,
 				"repaired_next": 99.3,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 99.3,
+				"wrong_beyond": 0.3
 			},
 			"tripled": {
 				"repaired": 100,
 				"wrong": 0,
 				"repaired_next": 100,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 100,
+				"wrong_beyond": 0
 			},
 			"swapped": {
 				"repaired": 96.3,
 				"wrong": 0.5,
 				"repaired_next": 97.6,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 97.6,
+				"wrong_beyond": 0.5
 			},
 			"neighbour": {
 				"repaired": 96.1,
 				"wrong": 0.9,
 				"repaired_next": 97.2,
-				"wrong_next": 0.8
+				"wrong_next": 0.8,
+				"repaired_beyond": 97.2,
+				"wrong_beyond": 0.8
 			},
 			"extra": {
 				"repaired": 97.9,
 				"wrong": 0.2,
 				"repaired_next": 98.4,
-				"wrong_next": 0.2
+				"wrong_next": 0.2,
+				"repaired_beyond": 98.4,
+				"wrong_beyond": 0.2
 			},
 			"accents": {
 				"repaired": 63.5,
 				"wrong": 0.7,
 				"repaired_next": 86.7,
-				"wrong_next": 1.1
+				"wrong_next": 1.1,
+				"repaired_beyond": 86.9,
+				"wrong_beyond": 1.1
 			},
 			"apostrophe": {
 				"repaired": 84.8,
 				"wrong": 0.7,
 				"repaired_next": 96.7,
-				"wrong_next": 0.6
+				"wrong_next": 0.6,
+				"repaired_beyond": 96.7,
+				"wrong_beyond": 0.6
 			},
 			"glued": {
 				"repaired": 88.7,
 				"wrong": 0.8,
 				"repaired_next": 90.3,
-				"wrong_next": 0.8
+				"wrong_next": 0.8,
+				"repaired_beyond": 90.3,
+				"wrong_beyond": 0.8
 			},
 			"space": {
 				"repaired": 93.2,
 				"wrong": 0.9,
 				"repaired_next": 93.8,
-				"wrong_next": 1.1
+				"wrong_next": 1.1,
+				"repaired_beyond": 93.8,
+				"wrong_beyond": 1.1
 			},
 			"two": {
 				"repaired": 42.4,
 				"wrong": 6.5,
 				"repaired_next": 61.5,
-				"wrong_next": 7.5
+				"wrong_next": 7.5,
+				"repaired_beyond": 61.5,
+				"wrong_beyond": 7.6
 			},
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0.1,
-				"repaired_next": 66,
-				"wrong_next": 0.9
+				"repaired_next": 69,
+				"wrong_next": 0.8,
+				"repaired_beyond": 69.3,
+				"wrong_beyond": 0.8
 			},
 			"real": {
 				"repaired": 9.9,
 				"wrong": 0.2,
-				"repaired_next": 57.9,
-				"wrong_next": 3.7
+				"repaired_next": 58.4,
+				"wrong_next": 3.6,
+				"repaired_beyond": 59,
+				"wrong_beyond": 3.6
 			},
 			"short": {
 				"repaired": 81.9,
 				"wrong": 2.3,
 				"repaired_next": 93.4,
-				"wrong_next": 2.6
+				"wrong_next": 2.6,
+				"repaired_beyond": 93.6,
+				"wrong_beyond": 2.6
 			},
 			"sound": {
 				"repaired": 92.7,
 				"wrong": 1.3,
 				"repaired_next": 93.8,
-				"wrong_next": 1.5
+				"wrong_next": 1.5,
+				"repaired_beyond": 93.9,
+				"wrong_beyond": 1.5
 			},
 			"right": {
 				"wrong": 0.34,
-				"wrong_next": 2.02
+				"wrong_next": 2.02,
+				"wrong_beyond": 2.02
+			},
+			"spaced": {
+				"repaired": 59.7,
+				"wrong": 5.3,
+				"repaired_next": 60.8,
+				"wrong_next": 18.4,
+				"repaired_beyond": 60.8,
+				"wrong_beyond": 18.4
+			},
+			"stray": {
+				"repaired": 90.9,
+				"wrong": 1.3,
+				"repaired_next": 94.7,
+				"wrong_next": 1.6,
+				"repaired_beyond": 94.7,
+				"wrong_beyond": 1.6
 			}
 		}
 	},
@@ -241,89 +358,157 @@
 				"repaired": 78.9,
 				"wrong": 2.4,
 				"repaired_next": 91.6,
-				"wrong_next": 2.5
+				"wrong_next": 2.5,
+				"repaired_beyond": 92,
+				"wrong_beyond": 2.5
 			},
 			"doubled": {
 				"repaired": 99.4,
 				"wrong": 0,
 				"repaired_next": 99.7,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 99.7,
+				"wrong_beyond": 0
 			},
 			"tripled": {
 				"repaired": 99.9,
 				"wrong": 0.1,
 				"repaired_next": 99.9,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 99.9,
+				"wrong_beyond": 0.1
 			},
 			"swapped": {
 				"repaired": 97.5,
 				"wrong": 0.2,
 				"repaired_next": 97.8,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 97.9,
+				"wrong_beyond": 0.3
 			},
 			"neighbour": {
 				"repaired": 96.7,
 				"wrong": 0.5,
 				"repaired_next": 97.6,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 97.6,
+				"wrong_beyond": 0.3
 			},
 			"extra": {
 				"repaired": 98,
 				"wrong": 0.2,
 				"repaired_next": 98.2,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 98.2,
+				"wrong_beyond": 0.3
 			},
 			"apostrophe": {
 				"repaired": 61.2,
 				"wrong": 0.3,
 				"repaired_next": 98,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 98,
+				"wrong_beyond": 0
 			},
 			"glued": {
 				"repaired": 68.1,
 				"wrong": 0.6,
 				"repaired_next": 71.8,
-				"wrong_next": 0.9
+				"wrong_next": 0.9,
+				"repaired_beyond": 71.8,
+				"wrong_beyond": 0.9
 			},
 			"space": {
 				"repaired": 94.6,
 				"wrong": 0.7,
 				"repaired_next": 94.8,
-				"wrong_next": 0.9
+				"wrong_next": 0.9,
+				"repaired_beyond": 94.8,
+				"wrong_beyond": 0.9
 			},
 			"two": {
 				"repaired": 37.7,
 				"wrong": 6.3,
 				"repaired_next": 61,
-				"wrong_next": 7
+				"wrong_next": 7,
+				"repaired_beyond": 61.1,
+				"wrong_beyond": 7
 			},
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0,
 				"repaired_next": 48.3,
-				"wrong_next": 1.4
+				"wrong_next": 1.4,
+				"repaired_beyond": 49,
+				"wrong_beyond": 1.4
 			},
 			"real": {
 				"repaired": 6.8,
 				"wrong": 0,
 				"repaired_next": 59.7,
-				"wrong_next": 1
+				"wrong_next": 1,
+				"repaired_beyond": 60.5,
+				"wrong_beyond": 1
 			},
 			"short": {
 				"repaired": 76.3,
 				"wrong": 0.1,
 				"repaired_next": 86.7,
-				"wrong_next": 0.2
+				"wrong_next": 0.2,
+				"repaired_beyond": 86.9,
+				"wrong_beyond": 0.2
 			},
 			"sound": {
 				"repaired": 90.5,
 				"wrong": 0.9,
 				"repaired_next": 93.7,
-				"wrong_next": 0.9
+				"wrong_next": 0.9,
+				"repaired_beyond": 93.8,
+				"wrong_beyond": 0.9
 			},
 			"right": {
 				"wrong": 0.27,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"wrong_beyond": 0.4
+			},
+			"spaced": {
+				"repaired": 56.9,
+				"wrong": 5.3,
+				"repaired_next": 57.7,
+				"wrong_next": 8,
+				"repaired_beyond": 57.7,
+				"wrong_beyond": 8
+			},
+			"stray": {
+				"repaired": 91.3,
+				"wrong": 0.7,
+				"repaired_next": 96.0,
+				"wrong_next": 1.0,
+				"repaired_beyond": 96.0,
+				"wrong_beyond": 1.0
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 91,
+				"wrong": 0,
+				"changed": 1,
+				"repaired_commas": 42.0,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 87.6,
+				"wrong": 0,
+				"changed": 0,
+				"repaired_commas": 49.5,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 89.5,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 47.3,
+				"wrong_commas": 0
 			}
 		}
 	},
@@ -346,89 +531,157 @@
 				"repaired": 72.6,
 				"wrong": 2.7,
 				"repaired_next": 87.5,
-				"wrong_next": 3
+				"wrong_next": 3,
+				"repaired_beyond": 88,
+				"wrong_beyond": 3
 			},
 			"doubled": {
 				"repaired": 99.2,
 				"wrong": 0.1,
 				"repaired_next": 99.6,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 99.6,
+				"wrong_beyond": 0.1
 			},
 			"tripled": {
 				"repaired": 99.8,
 				"wrong": 0.2,
 				"repaired_next": 99.9,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 99.9,
+				"wrong_beyond": 0.1
 			},
 			"swapped": {
 				"repaired": 95.2,
 				"wrong": 0.5,
 				"repaired_next": 97.4,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 97.5,
+				"wrong_beyond": 0.4
 			},
 			"neighbour": {
 				"repaired": 96.5,
 				"wrong": 0.4,
 				"repaired_next": 97.3,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 97.3,
+				"wrong_beyond": 0.4
 			},
 			"extra": {
 				"repaired": 97.5,
 				"wrong": 0.2,
 				"repaired_next": 98.1,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 98.2,
+				"wrong_beyond": 0.3
 			},
 			"accents": {
 				"repaired": 81.4,
 				"wrong": 0.1,
 				"repaired_next": 85.8,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 85.9,
+				"wrong_beyond": 0.4
 			},
 			"glued": {
 				"repaired": 76.7,
 				"wrong": 0.6,
 				"repaired_next": 79,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 79,
+				"wrong_beyond": 0.4
 			},
 			"space": {
 				"repaired": 92.6,
 				"wrong": 0.8,
 				"repaired_next": 93.9,
-				"wrong_next": 0.9
+				"wrong_next": 0.9,
+				"repaired_beyond": 93.9,
+				"wrong_beyond": 0.9
 			},
 			"two": {
 				"repaired": 34.2,
 				"wrong": 9.1,
 				"repaired_next": 54.3,
-				"wrong_next": 10.2
+				"wrong_next": 10.2,
+				"repaired_beyond": 54.6,
+				"wrong_beyond": 10.3
 			},
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0.5,
-				"repaired_next": 25.4,
-				"wrong_next": 0.9
+				"repaired_next": 27.7,
+				"wrong_next": 0.8,
+				"repaired_beyond": 28.3,
+				"wrong_beyond": 0.8
 			},
 			"real": {
 				"repaired": 0.1,
 				"wrong": 0.5,
-				"repaired_next": 19.9,
-				"wrong_next": 0.8
+				"repaired_next": 20.2,
+				"wrong_next": 0.6,
+				"repaired_beyond": 20.9,
+				"wrong_beyond": 0.6
 			},
 			"short": {
 				"repaired": 83.5,
 				"wrong": 0,
 				"repaired_next": 93.5,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 93.9,
+				"wrong_beyond": 0
 			},
 			"sound": {
 				"repaired": 82,
 				"wrong": 2.5,
 				"repaired_next": 86.8,
-				"wrong_next": 2.7
+				"wrong_next": 2.7,
+				"repaired_beyond": 87.2,
+				"wrong_beyond": 2.8
 			},
 			"right": {
 				"wrong": 0.33,
-				"wrong_next": 0.47
+				"wrong_next": 0.47,
+				"wrong_beyond": 0.47
+			},
+			"spaced": {
+				"repaired": 46.4,
+				"wrong": 14.7,
+				"repaired_next": 48.2,
+				"wrong_next": 18.6,
+				"repaired_beyond": 48.2,
+				"wrong_beyond": 18.6
+			},
+			"stray": {
+				"repaired": 86.4,
+				"wrong": 1.0,
+				"repaired_next": 92.9,
+				"wrong_next": 1.3,
+				"repaired_beyond": 93.1,
+				"wrong_beyond": 1.3
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 86.2,
+				"wrong": 0.5,
+				"changed": 0,
+				"repaired_commas": 48.0,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 78.6,
+				"wrong": 0.8,
+				"changed": 0,
+				"repaired_commas": 39.6,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 85.6,
+				"wrong": 0.5,
+				"changed": 0,
+				"repaired_commas": 46.5,
+				"wrong_commas": 0
 			}
 		}
 	},
@@ -451,89 +704,157 @@
 				"repaired": 82.4,
 				"wrong": 3.5,
 				"repaired_next": 86.2,
-				"wrong_next": 3.9
+				"wrong_next": 3.9,
+				"repaired_beyond": 86.5,
+				"wrong_beyond": 4
 			},
 			"doubled": {
 				"repaired": 99.4,
 				"wrong": 0.1,
 				"repaired_next": 99.6,
-				"wrong_next": 0.2
+				"wrong_next": 0.2,
+				"repaired_beyond": 99.6,
+				"wrong_beyond": 0.2
 			},
 			"tripled": {
 				"repaired": 100,
 				"wrong": 0,
 				"repaired_next": 100,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 100,
+				"wrong_beyond": 0
 			},
 			"swapped": {
 				"repaired": 94.4,
 				"wrong": 0.4,
 				"repaired_next": 95.1,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 95.2,
+				"wrong_beyond": 0.5
 			},
 			"neighbour": {
 				"repaired": 92.2,
 				"wrong": 1.6,
 				"repaired_next": 93.8,
-				"wrong_next": 1.8
+				"wrong_next": 1.8,
+				"repaired_beyond": 93.8,
+				"wrong_beyond": 1.8
 			},
 			"extra": {
 				"repaired": 94.7,
 				"wrong": 0.3,
 				"repaired_next": 95.7,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 95.7,
+				"wrong_beyond": 0.4
 			},
 			"accents": {
 				"repaired": 65.4,
 				"wrong": 1.2,
 				"repaired_next": 77.4,
-				"wrong_next": 1.9
+				"wrong_next": 1.9,
+				"repaired_beyond": 78.1,
+				"wrong_beyond": 1.9
 			},
 			"glued": {
 				"repaired": 77.6,
 				"wrong": 0.9,
 				"repaired_next": 79.9,
-				"wrong_next": 0.9
+				"wrong_next": 0.9,
+				"repaired_beyond": 79.9,
+				"wrong_beyond": 0.9
 			},
 			"space": {
 				"repaired": 93.6,
 				"wrong": 1,
 				"repaired_next": 94,
-				"wrong_next": 1.2
+				"wrong_next": 1.2,
+				"repaired_beyond": 94,
+				"wrong_beyond": 1.2
 			},
 			"two": {
 				"repaired": 34.9,
 				"wrong": 5.8,
 				"repaired_next": 57.2,
-				"wrong_next": 6.6
+				"wrong_next": 6.6,
+				"repaired_beyond": 57.4,
+				"wrong_beyond": 6.6
 			},
 			"homophone": {
 				"repaired": 0.9,
 				"wrong": 0.1,
-				"repaired_next": 25.2,
-				"wrong_next": 0.3
+				"repaired_next": 27.9,
+				"wrong_next": 0.3,
+				"repaired_beyond": 28.4,
+				"wrong_beyond": 0.3
 			},
 			"real": {
 				"repaired": 0,
 				"wrong": 0.4,
-				"repaired_next": 20.7,
-				"wrong_next": 1.4
+				"repaired_next": 22.1,
+				"wrong_next": 1.2,
+				"repaired_beyond": 22.8,
+				"wrong_beyond": 1.2
 			},
 			"short": {
 				"repaired": 86.1,
 				"wrong": 0,
 				"repaired_next": 97,
-				"wrong_next": 1.2
+				"wrong_next": 1.2,
+				"repaired_beyond": 97.3,
+				"wrong_beyond": 1.2
 			},
 			"sound": {
 				"repaired": 86.6,
 				"wrong": 2,
 				"repaired_next": 89.6,
-				"wrong_next": 1.9
+				"wrong_next": 1.9,
+				"repaired_beyond": 89.6,
+				"wrong_beyond": 1.9
 			},
 			"right": {
 				"wrong": 0.22,
-				"wrong_next": 0.44
+				"wrong_next": 0.44,
+				"wrong_beyond": 0.44
+			},
+			"spaced": {
+				"repaired": 49.1,
+				"wrong": 4.8,
+				"repaired_next": 53,
+				"wrong_next": 5.8,
+				"repaired_beyond": 53,
+				"wrong_beyond": 5.8
+			},
+			"stray": {
+				"repaired": 91.1,
+				"wrong": 1.6,
+				"repaired_next": 92.2,
+				"wrong_next": 1.7,
+				"repaired_beyond": 92.2,
+				"wrong_beyond": 1.7
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 89.5,
+				"wrong": 0.4,
+				"changed": 0,
+				"repaired_commas": 32.8,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 82.1,
+				"wrong": 0.3,
+				"changed": 0,
+				"repaired_commas": 40.7,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 88.8,
+				"wrong": 0.4,
+				"changed": 0,
+				"repaired_commas": 37.8,
+				"wrong_commas": 0
 			}
 		}
 	},
@@ -556,95 +877,165 @@
 				"repaired": 88,
 				"wrong": 2.7,
 				"repaired_next": 90.7,
-				"wrong_next": 3
+				"wrong_next": 3,
+				"repaired_beyond": 90.8,
+				"wrong_beyond": 3
 			},
 			"doubled": {
 				"repaired": 99.6,
 				"wrong": 0.1,
 				"repaired_next": 99.7,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 99.7,
+				"wrong_beyond": 0.1
 			},
 			"tripled": {
 				"repaired": 100,
 				"wrong": 0,
 				"repaired_next": 100,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 100,
+				"wrong_beyond": 0
 			},
 			"swapped": {
 				"repaired": 96.7,
 				"wrong": 0.4,
 				"repaired_next": 97.1,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 97.1,
+				"wrong_beyond": 0.3
 			},
 			"neighbour": {
 				"repaired": 96.2,
 				"wrong": 0.4,
 				"repaired_next": 97.1,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 97.2,
+				"wrong_beyond": 0.3
 			},
 			"extra": {
 				"repaired": 97.7,
 				"wrong": 0.2,
 				"repaired_next": 98.2,
-				"wrong_next": 0.2
+				"wrong_next": 0.2,
+				"repaired_beyond": 98.2,
+				"wrong_beyond": 0.2
 			},
 			"accents": {
 				"repaired": 42.9,
 				"wrong": 0.5,
 				"repaired_next": 85.3,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 85.8,
+				"wrong_beyond": 0.5
 			},
 			"apostrophe": {
 				"repaired": 74.2,
 				"wrong": 0,
 				"repaired_next": 91.6,
-				"wrong_next": 0.6
+				"wrong_next": 0.6,
+				"repaired_beyond": 91.6,
+				"wrong_beyond": 0.6
 			},
 			"glued": {
 				"repaired": 83.7,
 				"wrong": 1,
 				"repaired_next": 85.5,
-				"wrong_next": 1.3
+				"wrong_next": 1.3,
+				"repaired_beyond": 85.5,
+				"wrong_beyond": 1.3
 			},
 			"space": {
 				"repaired": 95.2,
 				"wrong": 0.4,
 				"repaired_next": 95.8,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 95.8,
+				"wrong_beyond": 0.5
 			},
 			"two": {
 				"repaired": 42.9,
 				"wrong": 6.5,
 				"repaired_next": 63.1,
-				"wrong_next": 6.9
+				"wrong_next": 6.9,
+				"repaired_beyond": 63.5,
+				"wrong_beyond": 6.9
 			},
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0.1,
 				"repaired_next": 47.6,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 48.3,
+				"wrong_beyond": 0.1
 			},
 			"real": {
 				"repaired": 3,
 				"wrong": 0,
-				"repaired_next": 51.1,
-				"wrong_next": 2.3
+				"repaired_next": 51.8,
+				"wrong_next": 1.6,
+				"repaired_beyond": 52.5,
+				"wrong_beyond": 1.6
 			},
 			"short": {
 				"repaired": 91.5,
 				"wrong": 0.3,
 				"repaired_next": 99,
-				"wrong_next": 0.7
+				"wrong_next": 0.7,
+				"repaired_beyond": 99.1,
+				"wrong_beyond": 0.7
 			},
 			"sound": {
 				"repaired": 94.2,
 				"wrong": 0.8,
 				"repaired_next": 94.8,
-				"wrong_next": 0.7
+				"wrong_next": 0.7,
+				"repaired_beyond": 94.8,
+				"wrong_beyond": 0.7
 			},
 			"right": {
 				"wrong": 0.18,
-				"wrong_next": 0.35
+				"wrong_next": 0.35,
+				"wrong_beyond": 0.35
+			},
+			"spaced": {
+				"repaired": 55.1,
+				"wrong": 2.4,
+				"repaired_next": 59.6,
+				"wrong_next": 3.6,
+				"repaired_beyond": 59.6,
+				"wrong_beyond": 3.7
+			},
+			"stray": {
+				"repaired": 94.6,
+				"wrong": 0.9,
+				"repaired_next": 95.3,
+				"wrong_next": 1.0,
+				"repaired_beyond": 95.3,
+				"wrong_beyond": 1.0
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 91.1,
+				"wrong": 0.3,
+				"changed": 0,
+				"repaired_commas": 55.4,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 83.5,
+				"wrong": 0,
+				"changed": 0,
+				"repaired_commas": 54.7,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 89.9,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 46.0,
+				"wrong_commas": 0
 			}
 		}
 	},
@@ -667,89 +1058,157 @@
 				"repaired": 81.7,
 				"wrong": 3.2,
 				"repaired_next": 88.8,
-				"wrong_next": 3.4
+				"wrong_next": 3.4,
+				"repaired_beyond": 89,
+				"wrong_beyond": 3.4
 			},
 			"doubled": {
 				"repaired": 99.3,
 				"wrong": 0,
 				"repaired_next": 99.6,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 99.6,
+				"wrong_beyond": 0
 			},
 			"tripled": {
 				"repaired": 100,
 				"wrong": 0,
 				"repaired_next": 100,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 100,
+				"wrong_beyond": 0
 			},
 			"swapped": {
 				"repaired": 95.8,
 				"wrong": 0.4,
 				"repaired_next": 96.5,
-				"wrong_next": 0.4
+				"wrong_next": 0.4,
+				"repaired_beyond": 96.5,
+				"wrong_beyond": 0.4
 			},
 			"neighbour": {
 				"repaired": 94.7,
 				"wrong": 1.2,
 				"repaired_next": 96.2,
-				"wrong_next": 1.1
+				"wrong_next": 1.1,
+				"repaired_beyond": 96.2,
+				"wrong_beyond": 1.1
 			},
 			"extra": {
 				"repaired": 96.2,
 				"wrong": 0.4,
 				"repaired_next": 97.2,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 97.2,
+				"wrong_beyond": 0.3
 			},
 			"accents": {
 				"repaired": 70.2,
 				"wrong": 0.2,
 				"repaired_next": 91.3,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 91.3,
+				"wrong_beyond": 0.1
 			},
 			"glued": {
 				"repaired": 83.7,
 				"wrong": 0.6,
 				"repaired_next": 86.1,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 86.1,
+				"wrong_beyond": 0.5
 			},
 			"space": {
 				"repaired": 92.9,
 				"wrong": 0.9,
 				"repaired_next": 93.9,
-				"wrong_next": 1.3
+				"wrong_next": 1.3,
+				"repaired_beyond": 93.9,
+				"wrong_beyond": 1.3
 			},
 			"two": {
 				"repaired": 37.8,
 				"wrong": 6.6,
 				"repaired_next": 59.6,
-				"wrong_next": 7.7
+				"wrong_next": 7.7,
+				"repaired_beyond": 59.7,
+				"wrong_beyond": 7.7
 			},
 			"homophone": {
 				"repaired": 0.9,
 				"wrong": 0.2,
-				"repaired_next": 49,
-				"wrong_next": 0.6
+				"repaired_next": 49.8,
+				"wrong_next": 0.5,
+				"repaired_beyond": 49.8,
+				"wrong_beyond": 0.5
 			},
 			"real": {
 				"repaired": 0,
 				"wrong": 0.2,
-				"repaired_next": 42.1,
-				"wrong_next": 2.7
+				"repaired_next": 43.3,
+				"wrong_next": 1.9,
+				"repaired_beyond": 43.4,
+				"wrong_beyond": 1.9
 			},
 			"short": {
 				"repaired": 84,
 				"wrong": 0.7,
 				"repaired_next": 94.8,
-				"wrong_next": 1.1
+				"wrong_next": 1.1,
+				"repaired_beyond": 95,
+				"wrong_beyond": 1.1
 			},
 			"sound": {
 				"repaired": 92,
 				"wrong": 0.9,
 				"repaired_next": 93.5,
-				"wrong_next": 1
+				"wrong_next": 1,
+				"repaired_beyond": 93.6,
+				"wrong_beyond": 1
 			},
 			"right": {
 				"wrong": 0.49,
-				"wrong_next": 1.42
+				"wrong_next": 1.42,
+				"wrong_beyond": 1.42
+			},
+			"spaced": {
+				"repaired": 53.2,
+				"wrong": 4.2,
+				"repaired_next": 58.6,
+				"wrong_next": 8.1,
+				"repaired_beyond": 58.6,
+				"wrong_beyond": 8.1
+			},
+			"stray": {
+				"repaired": 92.5,
+				"wrong": 1.2,
+				"repaired_next": 94.9,
+				"wrong_next": 1.5,
+				"repaired_beyond": 94.9,
+				"wrong_beyond": 1.5
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 89.3,
+				"wrong": 0.2,
+				"changed": 0,
+				"repaired_commas": 37.8,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 84.8,
+				"wrong": 0.2,
+				"changed": 0,
+				"repaired_commas": 55.6,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 88.2,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 43.3,
+				"wrong_commas": 0
 			}
 		}
 	},
@@ -772,83 +1231,149 @@
 				"repaired": 84.6,
 				"wrong": 2.6,
 				"repaired_next": 88.3,
-				"wrong_next": 3.1
+				"wrong_next": 3.1,
+				"repaired_beyond": 88.4,
+				"wrong_beyond": 3.2
 			},
 			"doubled": {
 				"repaired": 99.2,
 				"wrong": 0.2,
 				"repaired_next": 99.4,
-				"wrong_next": 0.2
+				"wrong_next": 0.2,
+				"repaired_beyond": 99.4,
+				"wrong_beyond": 0.2
 			},
 			"tripled": {
 				"repaired": 99.8,
 				"wrong": 0.1,
 				"repaired_next": 99.9,
-				"wrong_next": 0.1
+				"wrong_next": 0.1,
+				"repaired_beyond": 99.9,
+				"wrong_beyond": 0.1
 			},
 			"swapped": {
 				"repaired": 96.5,
 				"wrong": 0.3,
 				"repaired_next": 97,
-				"wrong_next": 0.3
+				"wrong_next": 0.3,
+				"repaired_beyond": 97,
+				"wrong_beyond": 0.3
 			},
 			"neighbour": {
 				"repaired": 95.1,
 				"wrong": 0.6,
 				"repaired_next": 95.9,
-				"wrong_next": 0.6
+				"wrong_next": 0.6,
+				"repaired_beyond": 95.9,
+				"wrong_beyond": 0.6
 			},
 			"extra": {
 				"repaired": 97.2,
 				"wrong": 0.2,
 				"repaired_next": 97.6,
-				"wrong_next": 0.2
+				"wrong_next": 0.2,
+				"repaired_beyond": 97.6,
+				"wrong_beyond": 0.2
 			},
 			"glued": {
 				"repaired": 71.6,
 				"wrong": 0.9,
 				"repaired_next": 72.9,
-				"wrong_next": 1
+				"wrong_next": 1,
+				"repaired_beyond": 72.9,
+				"wrong_beyond": 1
 			},
 			"space": {
 				"repaired": 90.8,
 				"wrong": 0.7,
 				"repaired_next": 92.7,
-				"wrong_next": 0.9
+				"wrong_next": 0.9,
+				"repaired_beyond": 92.7,
+				"wrong_beyond": 1
 			},
 			"two": {
 				"repaired": 33.8,
 				"wrong": 7.1,
 				"repaired_next": 54.8,
-				"wrong_next": 7.5
+				"wrong_next": 7.5,
+				"repaired_beyond": 55.1,
+				"wrong_beyond": 7.5
 			},
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0,
 				"repaired_next": 34.2,
-				"wrong_next": 0.8
+				"wrong_next": 0.8,
+				"repaired_beyond": 34.9,
+				"wrong_beyond": 0.8
 			},
 			"real": {
 				"repaired": 0.1,
 				"wrong": 0.1,
 				"repaired_next": 28.6,
-				"wrong_next": 0.5
+				"wrong_next": 0.5,
+				"repaired_beyond": 30.2,
+				"wrong_beyond": 0.5
 			},
 			"short": {
 				"repaired": 79.7,
 				"wrong": 0,
 				"repaired_next": 88.6,
-				"wrong_next": 0
+				"wrong_next": 0,
+				"repaired_beyond": 88.6,
+				"wrong_beyond": 0
 			},
 			"sound": {
 				"repaired": 86.9,
 				"wrong": 2,
 				"repaired_next": 89.6,
-				"wrong_next": 2
+				"wrong_next": 2,
+				"repaired_beyond": 89.6,
+				"wrong_beyond": 2
 			},
 			"right": {
 				"wrong": 0.23,
-				"wrong_next": 0.54
+				"wrong_next": 0.54,
+				"wrong_beyond": 0.54
+			},
+			"spaced": {
+				"repaired": 63.6,
+				"wrong": 7.1,
+				"repaired_next": 68.7,
+				"wrong_next": 7.1,
+				"repaired_beyond": 68.7,
+				"wrong_beyond": 7.1
+			},
+			"stray": {
+				"repaired": 92.4,
+				"wrong": 0.7,
+				"repaired_next": 93.9,
+				"wrong_next": 0.9,
+				"repaired_beyond": 94.0,
+				"wrong_beyond": 0.9
+			}
+		},
+		"signs": {
+			"ergopti": {
+				"repaired": 84.1,
+				"wrong": 0.3,
+				"changed": 0,
+				"repaired_commas": 42.0,
+				"wrong_commas": 0
+			},
+			"azerty": {
+				"repaired": 79.5,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 27.5,
+				"wrong_commas": 0
+			},
+			"qwerty": {
+				"repaired": 85.7,
+				"wrong": 0.1,
+				"changed": 0,
+				"repaired_commas": 34.8,
+				"wrong_commas": 0
 			}
 		}
 	}

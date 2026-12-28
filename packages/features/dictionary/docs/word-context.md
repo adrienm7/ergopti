@@ -133,6 +133,15 @@ kept aside. In percent, repaired once the next word or the end of the sentence i
 engine of 2026-12-26 then by this one. The thresholds were chosen on other sentences, never learned
 from either; some were then made stricter to keep the right words of these.
 
+A finger may also miss a letter for the sign beside it: « ;e suis » is « Je suis »
+where « ; » shares its key with « , », beside « j ». `WordEngine.mend` is asked
+about all that stands since the last space when a sign or a digit is among its
+letters. It only tries the letters of the keys around that sign, and weighs the word
+against the sign itself, typed on purpose without its space (« fin,il »). Two signs
+or more (an address, a time, a version) are never touched. `MeasureSigns` measures
+it on Ergopti, AZERTY and QWERTY, with their digits, and holds what it must leave
+alone (`signs.txt`).
+
 |                               | French      | French talk | English    | German      | Spanish     | Italian    | Portuguese  | Dutch       |
 | ----------------------------- | ----------- | ----------- | ---------- | ----------- | ----------- | ---------- | ----------- | ----------- |
 | A letter left out             | 82 → 89     | 78 → 88     | 82 → 92    | 79 → 88     | 80 → 86     | 86 → 91    | 83 → 89     | 82 → 88     |

@@ -93,7 +93,7 @@ final class BoardTests: XCTestCase {
 	func testTheSideColumnsStandBesideTheLettersOfEveryShape() throws {
 		for id in ["ergopti", "azerty", "bepo", "qwerty"] {
 			let layout = try Fixtures.layout(id)
-			for column in ["keyboard", "undo,back,word,delete"] {
+			for column in ["keyboard", "layout=Backquote,cut,copy,paste", "undo,back,word,delete"] {
 				for var shape in shapes() where shape.middle == .right {
 					let bare = Board.compact(layout, shape).width
 					(shape.before, shape.beyond) = (column, column)
@@ -103,6 +103,33 @@ final class BoardTests: XCTestCase {
 				}
 			}
 		}
+	}
+
+	/// Before the 1 stands the key a computer has there, or the copied texts when it writes no new sign.
+	func testTheKeyBeforeTheOneBringsASign() throws {
+		let folder = Fixtures.resources.appendingPathComponent("layouts")
+		var own = 0, kept = 0
+		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) {
+			let layout = try Fixtures.layout(file.replacingOccurrences(of: ".json", with: ""))
+			var shape = Board.Shape()
+			(shape.before, shape.hasDigits) = ("layout=Backquote,cut,copy,paste", true)
+			let board = Board.compact(layout, shape)
+			let first = try XCTUnwrap(board.keys.first { $0.x < 0.5 && $0.y < 0.5 }, file)
+			guard first.code == "Backquote" else {
+				XCTAssertEqual(first.kind, .clips, file)
+				kept += 1
+				continue
+			}
+			own += 1
+			let sign = layout.value("Backquote", [])
+			XCTAssertEqual(board.keys.filter { $0.text == sign || $0.code.flatMap { layout.value($0, []) } == sign }.count, 1, file)
+		}
+		XCTAssertGreaterThan(own, 100)
+		XCTAssertGreaterThan(kept, 0)
+		var shape = Board.Shape()
+		(shape.before, shape.hasDigits) = ("layout=Backquote,cut,copy,paste", false)
+		let board = Board.compact(try Fixtures.layout("ergopti"), shape)
+		XCTAssertFalse(board.keys.contains { $0.code == "Backquote" }, "it stands beside the digits alone")
 	}
 
 	func testTheNumberPadHoldsEveryDigit() {
