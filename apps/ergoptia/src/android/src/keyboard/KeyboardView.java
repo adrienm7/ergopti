@@ -280,7 +280,7 @@ final class KeyboardView extends View {
 	/** The button of the copied texts in the bar. */
 	static final int CLIPS_TOOL = 4;
 	/** The tools from left to right, and those the bar shows until the user chooses. */
-	private static final int EMOJI_TOOL = 8,
+	static final int EMOJI_TOOL = 8,
 		GIF_TOOL = 9,
 		STAND_TOOL = 10;
 	/** The two signs of Android, when they are here instead of under the keys. */
@@ -1792,10 +1792,20 @@ final class KeyboardView extends View {
 		// What can be done to a selection takes the whole bar.
 		boolean changes = !tips.isEmpty() && tips.get(0).change;
 		float three = SHOWN * (TIP_LEAST + 30) * dp;
-		// Beside the words too; on the narrowest screens three of them come first, and the arrow leads to it.
-		boolean fits = all || quiet || restTo - restFrom - 2 * (button + 5 * dp) >= three;
+		boolean world = all && signs && prefs().getBoolean("tool" + KEYBOARDS_TOOL, true);
+		int ends = (world ? 1 : 0) + (geared ? 1 : 0);
+		if (row) wanted();
+		// The buttons the user chose come before it when they need its room, and so do three words on the narrowest screens;
+		// once on it stays, to be turned off.
+		float its = ICON * dp + 2 * across,
+			there = restTo - restFrom - its - 5 * dp - (named && all ? nameWidth() + 6 * dp : 0);
+		boolean fits =
+			quiet ||
+			(row
+				? parted(there, tools.size() + ends) >= (TOOL_LEAST - ICON) * dp
+				: all || restTo - restFrom - 2 * (button + 5 * dp) >= three);
 		if (fits && !changes && !padded() && !discreet && !still && prefs().getBoolean(QUIET, true)) {
-			end(quietBox, ICON * dp + 2 * across, top, bottom, first);
+			end(quietBox, its, top, bottom, first);
 			if (quiet) {
 				p.setColor(colors.accent);
 				c.drawRoundRect(quietBox, round, round, p);
@@ -1808,7 +1818,6 @@ final class KeyboardView extends View {
 			end(gearBox, button, top, bottom, first);
 			icon(c, Icons.SETTINGS, gearBox, colors.ink);
 		}
-		boolean world = all && signs && prefs().getBoolean("tool" + KEYBOARDS_TOOL, true);
 		if (world && !row) {
 			end(worldBox, button, top, bottom, first);
 			icon(c, Icons.WORLD, worldBox, look.equals("bare") || look.equals("outline") ? around : colors.ink);
@@ -1840,10 +1849,8 @@ final class KeyboardView extends View {
 		float left = restFrom,
 			limit = restTo;
 		if (named && all) {
-			p.setTypeface(bold);
-			p.setTextSize(14 * dp);
-			String n = cut(layout.name, w * .32f) + "  ▾";
-			float nw = p.measureText(n) + 22 * dp;
+			float nw = nameWidth();
+			String n = shortName();
 			nameBox.set(left, top, left + nw, bottom);
 			p.setColor(see(colors.special));
 			c.drawRoundRect(nameBox, round, round, p);
@@ -1962,14 +1969,6 @@ final class KeyboardView extends View {
 			pass--;
 		}
 		if (!row) return;
-		for (int i : Tools.order(prefs()))
-			if (
-				(i != EMOJI_TOOL || !padded()) &&
-				(i != GIF_TOOL || (!padded() && Web.shown(prefs()))) &&
-				prefs().getBoolean(TOOL_SETTINGS[i], TOOLS_ON.contains(i)) &&
-				(wide || i != HANDS_TOOL)
-			) tools.add(i);
-		int ends = (world ? 1 : 0) + (geared ? 1 : 0);
 		// On a narrow screen the last ones stay: copy and paste are in the page of copied texts and in every application.
 		while (!tools.isEmpty() && parted(limit - x, tools.size() + ends) < (TOOL_LEAST - ICON) * dp)
 			tools.remove(tools.size() > 1 && tools.get(0) == EMOJI_TOOL ? 1 : 0);
@@ -1988,6 +1987,28 @@ final class KeyboardView extends View {
 			if (r != gearBox && r != worldBox) toolBoxes.add(r);
 			at += ICON * dp + room;
 		}
+	}
+
+	/** The tools the user chose, in their order. */
+	private void wanted() {
+		for (int i : Tools.order(prefs()))
+			if (
+				(i != EMOJI_TOOL || !padded()) &&
+				(i != GIF_TOOL || (!padded() && Web.shown(prefs()))) &&
+				prefs().getBoolean(TOOL_SETTINGS[i], TOOLS_ON.contains(i)) &&
+				(wide || i != HANDS_TOOL)
+			) tools.add(i);
+	}
+
+	/** The name of the layout as its button writes it; the pencil then has its letters. */
+	private String shortName() {
+		p.setTypeface(bold);
+		p.setTextSize(14 * dp);
+		return cut(layout.name, getWidth() * .32f) + "  ▾";
+	}
+
+	private float nameWidth() {
+		return p.measureText(shortName()) + 22 * dp;
 	}
 
 	/** What is left between so many buttons, and at both ends, once each has its sign. */

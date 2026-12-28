@@ -133,6 +133,31 @@ public class BarTest extends Bench {
 		}
 	}
 
+	/** Every usual button fits an everyday phone, beside the layout, the globe, the settings; what leaves the text alone gives way. */
+	@Test
+	public void noUsualButtonIsLostOnAPhone() throws Exception {
+		for (Object[] screen : new Object[][] {
+			{ "w411dp-h914dp-port-420dpi", 1080, true },
+			{ "w390dp-h844dp-port-480dpi", 1170, false },
+		}) {
+			open(screen);
+			v.signs = (Boolean) screen[2];
+			k.f.e.clear();
+			settled();
+			shot(fr, "bar_yields_" + screen[1]);
+			Assert.assertTrue(box("quietBox").isEmpty());
+			@SuppressWarnings("unchecked")
+			List<Integer> tools = (List<Integer>) g("tools");
+			Assert.assertTrue(tools.toString(), tools.contains(KeyboardView.STAND_TOOL));
+			Assert.assertEquals(screen[2], !box("worldBox").isEmpty());
+			for (RectF r : boxes("toolBoxes")) Assert.assertTrue(r.width() >= 40 * dp && r.height() >= 38 * dp);
+			k.act(KeyboardView.QUIET);
+			settled();
+			shot(fr, "bar_yields_on_" + screen[1]);
+			Assert.assertFalse("once on, it stays to be turned off", box("quietBox").isEmpty());
+		}
+	}
+
 	/** A finger has the whole height of the bar for a word, and no point between two of them is lost. */
 	@Test
 	public void aFingerHasTheWholeHeight() throws Exception {
