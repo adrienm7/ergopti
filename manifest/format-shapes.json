@@ -2390,7 +2390,9 @@
 				"ledger.accept_label_key": ["string"],
 				"ledger.category": ["string"],
 				"ledger.completion_section": ["string"],
-				"ledger.correction_section": ["string"]
+				"ledger.correction_section": ["string"],
+				"words": ["table"],
+				"words.strength": ["string"]
 			}
 		},
 		"dictionary-context-rules": {

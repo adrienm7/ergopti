@@ -92,6 +92,11 @@ local function requests(read_data)
 			service():add_language(f[2], must(f[3]), must(f[4]))
 			return answer()
 		end,
+		-- The file a driver downloaded and unpacked (packed.lua), by its name in the data folder.
+		["load-packed"] = function(f)
+			service():add_packed(f[2], must(f[3]))
+			return answer()
+		end,
 		unload = function(f)
 			service():remove_language(f[2])
 			return answer()

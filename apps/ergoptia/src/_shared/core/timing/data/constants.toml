@@ -2280,6 +2280,11 @@ unresponsive_ax_backoff_ms = 30000
 # LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
 
+# Deadline of the download of the words of one language (about 2 MB,
+# _shared/dictionary/data/word_downloads.json), of its digest and of its unpacking.
+# HS, LX: dictionary/engine/word_downloads.lua.
+word_files_timeout_ms = 120000
+
 # Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the
 # extension's state. An enabled extension reports as soon as the name appears,

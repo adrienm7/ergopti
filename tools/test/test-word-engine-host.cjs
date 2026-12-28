@@ -15,8 +15,8 @@
  * WORDS_HOST names it and Java is there to answer them.
  *
  * USAGE: npm run test:word-engine-host [-- --host <executable>]
- * Without --host, the one the Windows build just made, else the committed one, which
- * only Windows runs; until the Windows build has made one, the interpreters answer alone.
+ * Without --host, on Windows the one its build just made, else the committed one; elsewhere
+ * the interpreters answer alone, and a host built here is named with --host.
  * ==============================================================================
  */
 
@@ -28,16 +28,24 @@ const path = require('node:path');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { replayLines } = require('./lib/word-cases.cjs');
-const { askHost, checkHostVectors } = require('./lib/word-replay-lua.cjs');
+const {
+	askHost,
+	checkHostVectors,
+	checkInflate,
+	checkPackedVectors
+} = require('./lib/word-replay-lua.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
 const CATALOG = path.join(PACKAGE, 'catalog');
 const WINDOWS = repoPaths.abs('ergoptia.windows');
-/** The host the Windows build just made, else the one committed. */
-const BUILT = [
-	path.join(WINDOWS, 'build', 'native', 'lua_export', 'words_host.exe'),
-	path.join(WINDOWS, 'vendor', 'words_host.exe')
-];
+/** The host the Windows build just made, else the one committed: Windows executables, which only Windows runs. */
+const BUILT =
+	process.platform === 'win32'
+		? [
+				path.join(WINDOWS, 'build', 'native', 'lua_export', 'words_host.exe'),
+				path.join(WINDOWS, 'vendor', 'words_host.exe')
+			]
+		: [];
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
 /** Replays the recorded cases through the host and compares each answer with its record. */
@@ -52,10 +60,16 @@ async function main() {
 	console.log(
 		`word engine host: the requests of a driver answered as recorded by ${asked.join(', ')}.`
 	);
+	await checkPackedVectors(built ? host : null);
+	console.log(
+		'word engine host: the same requests answered alike with French as a release publishes it.'
+	);
+	const unpacked = await checkInflate();
+	console.log(
+		`word engine host: every published word file unpacked as zlib does by ${unpacked.join(', ')}.`
+	);
 	if (!built) {
-		console.log(
-			'word engine host: not committed yet; the Windows build qualifies it before it is.'
-		);
+		console.log('word engine host: no host to ask here; the Windows build and CI ask theirs.');
 		return;
 	}
 	const vectors = JSON.parse(read(PACKAGE, 'tests', 'android', 'unit', 'context.cases.json'));

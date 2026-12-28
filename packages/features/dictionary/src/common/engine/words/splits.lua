@@ -20,7 +20,7 @@ local chars, length = Text.chars, Text.length
 local min, slice, has_apostrophe = U.min, U.slice, U.has_apostrophe
 
 
-function M:split_at(place, context, first, second, between, glued, contest)
+function M:split_at(place, context, first, second, between, glued, gain, contest)
 	local vocabulary = place.vocabulary
 	local head = vocabulary:word(first)
 	local tail = vocabulary:word(second)
@@ -29,14 +29,15 @@ function M:split_at(place, context, first, second, between, glued, contest)
 	if self.letters:shape(vocabulary:shown_of(second)) == Letters.UPPER and length(tail) > 1 then return end
 	local group = glued and ("languages." .. vocabulary.language .. ".glued") or "correction"
 	local rules = self.rules
-	if spaced and min(vocabulary:alone_of(first), vocabulary:alone_of(second)) < rules:number(group .. ".min_part_score") then
+	if spaced and gain == 0
+		and min(vocabulary:alone_of(first), vocabulary:alone_of(second)) < rules:number(group .. ".min_part_score") then
 		return
 	end
 	local start = place:followed_by(tail)
 	local after = place:after(context, head):score(second)
 	-- Both scores are per billion: together they count that twice.
 	local score = start:score(first) + after - CERTAIN_SCORE
-		- (spaced and rules:number(group .. ".cost_space") or self.cost_apostrophe)
+		- (spaced and rules:number(group .. ".cost_space") or self.cost_apostrophe) + gain
 	contest:add(head .. between .. tail, vocabulary:shown_of(first) .. between .. vocabulary:shown_of(second), U.SPLIT,
 		score)
 end
@@ -48,7 +49,7 @@ function M:split(place, context, head, tail, between, glued, contest)
 	local spaced = between ~= ""
 	local second = vocabulary:place_of(tail)
 	if second >= 0 and (spaced or not vocabulary:is_only_name(tail)) then
-		self:split_at(place, context, first, second, between, glued, contest)
+		self:split_at(place, context, first, second, between, glued, 0, contest)
 		return
 	end
 	if spaced then return end
@@ -58,7 +59,7 @@ function M:split(place, context, head, tail, between, glued, contest)
 	while vocabulary:fold_is(i, plain) do
 		local word = vocabulary:place_at_fold(i)
 		if U.keeps_accents(self.letters, tail, vocabulary:word(word)) then
-			self:split_at(place, context, first, word, between, glued, contest)
+			self:split_at(place, context, first, word, between, glued, 0, contest)
 		end
 		i = i + 1
 	end

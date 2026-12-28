@@ -1,0 +1,133 @@
+--- dictionary/engine/word_downloads.lua
+
+--- ==============================================================================
+--- MODULE: Word Downloads (macOS)
+--- DESCRIPTION:
+--- The effects _shared/dictionary/engine/word_files.lua asks for on a Mac, and
+--- the ports of the word engine shared with the phones: the launcher's native
+--- HTTP worker (the system proxy route and trust), hs.hash for the SHA-256;
+--- the file is unpacked in Lua. The words go to the Caches folder (macOS may purge it:
+--- they come again), what the user's typing taught to the configuration
+--- folder. A build that no release published downloads nothing.
+---
+--- FEATURES & RATIONALE:
+--- 1. The worker follows no redirect and a release file is served from
+---    another host than its address: this module follows a few, HTTPS only.
+--- 2. The size is checked on the answer before anything is written.
+--- ==============================================================================
+
+local M = {}
+
+local FileSystem = require("core.fs.adapters.file_system")
+local Logger = require("core.logger.engine.logger")
+local Packed = require("dictionary.engine.words.packed")
+local WordFiles = require("dictionary.engine.word_files")
+
+local LOG = "dictionary.word_downloads"
+
+--- How many redirects a download follows: a release address, then its storage.
+local REDIRECTS_MOST = 3
+
+--- The location of a redirect, or nil.
+local function location_of(headers)
+	for name, value in pairs(type(headers) == "table" and headers or {}) do
+		if type(name) == "string" and name:lower() == "location" and type(value) == "string" then return value end
+	end
+	return nil
+end
+
+--- Downloads a file through the launcher's worker, following HTTPS redirects, and tells done(ok, why) once.
+local function fetch(worker)
+	return function(url, path, bytes, done)
+		local function get(address, redirects)
+			local sent_ok, sent = pcall(worker.get, address, {}, function(result)
+				local location = location_of(result.headers)
+				if result.status >= 300 and result.status < 400 and location and redirects > 0 then
+					if not location:match("^https://") then done(false, "a redirect away from HTTPS") return end
+					get(location, redirects - 1)
+					return
+				end
+				if result.status ~= 200 or type(result.body) ~= "string" then
+					done(false, "HTTP " .. tostring(result.status) .. " " .. tostring(result.error or ""))
+				elseif #result.body ~= bytes then
+					done(false, string.format("the answer has %d bytes, not %d", #result.body, bytes))
+				else
+					local written, write_err = FileSystem.write(path, result.body)
+					if written == true then done(true) else done(false, tostring(write_err)) end
+				end
+			end)
+			if not sent_ok or sent ~= true then done(false, "the download was refused: " .. tostring(sent)) end
+		end
+		get(url, REDIRECTS_MOST)
+	end
+end
+
+--- The ports of the word engine shared with the phones on this Mac.
+--- @param data_dir string The shared dictionary data folder.
+--- @return table The ports word_owner.init() takes.
+function M.ports(data_dir)
+	local Json = require("core.text.engine.json")
+	local Crypto = require("core.crypto.crypto")
+	local ConfigPaths = require("settings.engine.paths")
+	local Updater = require("updater.engine")
+	local TimerScheduler = require("core.events.timer_scheduler")
+	local identity = Updater.build_identity()
+	local release = type(identity) == "table" and identity.kind == "release" and identity.version or nil
+	local listed = Json.decode(assert(FileSystem.read(data_dir .. "/word_downloads.json"), "word_downloads.json missing"))
+	local learned_dir = (ConfigPaths.get_config_dir():gsub("/+$", "")) .. "/dictionary"
+	local NetworkFailure = require("core.network.engine.failure")
+	local Paths = require("core.fs.engine.paths")
+	local contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end, FileSystem.read)
+	local worker = require("core.network.adapters.managed_http_worker").new({
+		timeout_sec = require("core.timing.engine.timings").ms("adapters", "word_files_timeout_ms") // 1000,
+		classify = function(receipt) return contract().classify(receipt, {}) end,
+	})
+	local function defer(fn)
+		local _, committed = TimerScheduler.after(0, fn)
+		if committed ~= true then Logger.error(LOG, "A slice of the words could not be scheduled.") end
+	end
+	local function files(arrived)
+		return WordFiles.new({
+			dir = ConfigPaths.cache_dir() .. "/dictionary/words",
+			offers = Packed.offers(listed, release),
+			list = function(dir)
+				if not FileSystem.exists(dir) then return nil end
+				local names = require("core.fs.engine.dir").try_entries(dir)
+				return names
+			end,
+			ensure_dir = function(dir) return ConfigPaths.ensure_dir(dir .. "/") == true end,
+			fetch = fetch(worker),
+			size = function(path)
+				local status, attributes = FileSystem.path_status(path)
+				return status == "present" and type(attributes) == "table" and attributes.size or nil
+			end,
+			sha256 = function(path, done)
+				local digest = Crypto.sha256_bytes(FileSystem.read(path) or "")
+				done(digest ~= "" and digest or nil, digest == "" and "the SHA-256 digest is unavailable" or nil)
+			end,
+			read = FileSystem.read,
+			write = FileSystem.write,
+			defer = defer,
+			rename = function(from, to) return os.rename(from, to) end,
+			delete = function(path) return not FileSystem.exists(path) or FileSystem.delete(path) end,
+			arrived = arrived,
+		})
+	end
+	return {
+		shared_dir = data_dir,
+		learned_path = learned_dir .. "/learned_words.txt",
+		read = FileSystem.read,
+		write = function(path, text)
+			if not ConfigPaths.ensure_dir(learned_dir .. "/") then return false end
+			return FileSystem.write(path, text) == true
+		end,
+		decode_json = Json.decode,
+		defer = defer,
+		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
+		files = files,
+		-- The keys of the layout in use are not known to this layer yet: no key is taken for a neighbor.
+		keyboard = function() return nil end,
+	}
+end
+
+return M

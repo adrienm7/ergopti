@@ -63,6 +63,8 @@ const INPUTS = Object.freeze(
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/platform-stages.cjs',
 		'{tools.lib}/product/products.cjs',
+		// The words of each language it publishes, the same bytes the computers download.
+		'{tools.lib}/published-words.cjs',
 		'{tools.lib}/repo-paths.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',

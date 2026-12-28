@@ -57,9 +57,20 @@ function M.of(result, context)
 			-- typed again expands at once (decision of 2026-11-20).
 			buffer_before = buffer_before(context.buffer, result.backspace_count),
 			boundary_before = context.boundary,
+			-- A correction of the dictionary layer: the word typed is kept once it is undone.
+			dictionary = result.dictionary,
 		}
 	end
 	return result.magic_key_space and MagicKeySpace.note(undo, context.destination) or undo
+end
+
+--- Tells the layers that typed the expansion it was taken back: typography
+--- leaves the text restored as it is, and the dictionary keeps the word typed.
+--- @param undo table The record of M.of().
+--- @param restored string The text typed back.
+function M.undone(undo, restored)
+	require("hotstrings.engine.dynamic.typography.layer").undone(restored)
+	require("dictionary.engine.dictionary_layer").undone(undo.dictionary)
 end
 
 return M

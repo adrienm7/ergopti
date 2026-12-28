@@ -27,7 +27,7 @@ local function is_end(ch) return ch == " " or ch == "," or ch == "." or ch == "'
 
 --- Builds the daemon callbacks over a fresh engine and, unless asked not to,
 --- a started dictionary layer.
---- @param options table { mappings, app, blocked, no_layer }
+--- @param options table { mappings, app, blocked, no_layer, words = the word engine shared with the phones }
 --- @return table world { type(text), control(name), engine, injected, state, layer }
 local function daemon(options)
 	options = options or {}
@@ -77,6 +77,7 @@ local function daemon(options)
 			inject = function(erase, text, target) return injector.inject(erase, text, false, nil, target) end,
 			record_completion = function() end,
 			engine = engine, dry_run = false,
+			words = options.words or require("tests.lua.dictionary.words_double").silent(),
 		})
 		layer.apply_settings("test")
 		for _, fn in ipairs(deferred) do fn() end
@@ -160,6 +161,29 @@ helpers.describe("dictionary layer in the daemon callbacks", function()
 		world.type("o")
 		world.type(" ")
 		helpers.assert_eq(world.state.shown, nil, "an end character withdraws it")
+		world.layer._reset_for_tests()
+	end)
+end)
+
+helpers.describe("word engine shared with the phones in the daemon callbacks", function()
+	helpers.it("dictionary daemon keeps the word typed once Backspace takes a correction of the word engine back", function()
+		local kept = {}
+		local words = require("tests.lua.dictionary.words_double").silent()
+		words.is_ready = function() return true end
+		words.correct = function(before)
+			if before == "je sius" then return { text = "suis", erase = 4, kind = "edit", word = "sius" } end
+			return nil
+		end
+		words.learn = function() end
+		words.best_ending = function() return nil end
+		words.keep = function(word) kept[#kept + 1] = word end
+		local world = daemon({ words = words })
+		world.type("je sius ")
+		helpers.assert_eq(world.injected[#world.injected].text, "suis")
+		helpers.assert_eq(kept, {}, "nothing is kept before the undo")
+		world.control("backspace")
+		helpers.assert_eq(world.injected[#world.injected].text, "sius ")
+		helpers.assert_eq(kept, { "sius" })
 		world.layer._reset_for_tests()
 	end)
 end)

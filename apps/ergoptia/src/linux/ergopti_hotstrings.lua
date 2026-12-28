@@ -2658,7 +2658,7 @@ local function main()
 				if restored_ok then
 					engine:restore(undo.buffer_before .. restored, undo.boundary_before,
 						math.floor(Monotonic.now_ms()))
-					require("hotstrings.engine.dynamic.typography.layer").undone(restored)
+					require("hotstrings.engine.expander.undo_record").undone(undo, restored)
 				else
 					engine:reset(false, nil, nil, "gone")
 				end

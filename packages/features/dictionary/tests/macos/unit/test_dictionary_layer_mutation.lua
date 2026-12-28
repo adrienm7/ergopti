@@ -45,9 +45,9 @@ local function port_starts()
 
 	helpers.it("refuses a start without each of its ports, and can still start after", function()
 		local layer, world = new_layer()
-		local needed = "dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms and front ports"
+		local needed = "dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms, start_words and front ports"
 		helpers.assert_eq(Recorder.refusal_at_caller(function() layer.init(nil) end), needed)
-		for _, name in ipairs({ "data_dir", "read_file", "after", "cancel", "now_ns", "elapsed_ms", "front" }) do
+		for _, name in ipairs({ "data_dir", "read_file", "after", "cancel", "now_ns", "elapsed_ms", "start_words", "front" }) do
 			local good = world.deps[name]
 			world.deps[name] = 5
 			helpers.assert_eq(Recorder.refusal_at_caller(function() layer.init(world.deps) end), needed, name)
@@ -194,7 +194,7 @@ local function load_scheduling()
 		helpers.assert_eq(world.calls, {
 			{ n = 2, "read_file", DATA_DIR .. "/constants.toml" },
 			{ n = 3, "available_languages", DATA_DIR, world.deps.read_file },
-			{ n = 2, "new", { data_dir = DATA_DIR, languages = { "en", "fr" }, constants = { decoded = "constants text" },
+			{ n = 2, "new", { data_dir = DATA_DIR, languages = { "en", "fr" }, constants = Fixture.decoded("constants text"),
 				read_file = world.deps.read_file } },
 			{ n = 4, "excluded_app_matcher", DATA_DIR, "macos", world.deps.read_file },
 			{ n = 2, "elapsed_ms", STARTED_NS },

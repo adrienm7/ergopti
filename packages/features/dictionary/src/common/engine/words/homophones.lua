@@ -19,6 +19,11 @@ Homophones.__index = Homophones
 --- The groups of words that allow some endings alone, as context.toml names them.
 M.BOUND = "bound"
 M.AGREED = "agreed"
+--- Joins two words that bind together: « elle_est ».
+local PAIR = "_"
+--- No ending at all; alone in its list, that of a plural is one too many.
+local NONE = "-"
+local PLURALS = { "s", "x" }
 
 
 
@@ -86,7 +91,7 @@ end
 --- @return table
 function M.new(rules, languages, length)
 	local self = setmetatable({
-		words = {}, endings = {}, chosen = {}, allowed = {}, binding = {}, between = {}, subjects = {},
+		words = {}, endings = {}, chosen = {}, allowed = {}, binding = {}, between = {}, subjects = {}, articles = {},
 		stem = rules:number("correction.min_stem"), length = length,
 	}, Homophones)
 	for _, vocabulary in ipairs(languages) do
@@ -105,6 +110,7 @@ function M.new(rules, languages, length)
 		end
 		self.between[language] = rules:texts(prefix .. "between")
 		self.subjects[language] = rules:texts(prefix .. "subjects")
+		self.articles[language] = rules:texts(prefix .. "articles")
 	end
 	return self
 end
@@ -136,10 +142,10 @@ function Homophones:ending(sets_of, vocabulary, word)
 	local word_length = length(word)
 	for _, set in ipairs(sets_of[vocabulary.language]) do
 		for _, ending in ipairs(set) do
-			local stop = ending == "-" and "" or ending
+			local stop = ending == NONE and "" or ending
 			if ends_with(word, stop) and word_length - length(stop) >= self.stem then
 				local start = word:sub(1, #word - #stop)
-				for _, other in ipairs(set) do add(found, start .. (other == "-" and "" or other)) end
+				for _, other in ipairs(set) do add(found, start .. (other == NONE and "" or other)) end
 			end
 		end
 	end
@@ -162,12 +168,53 @@ function Homophones:chosen_of(vocabulary, word)
 	return self:ending(self.chosen, vocabulary, word)
 end
 
---- Whether a word is a verb that helps another one.
-function Homophones:binds(word, vocabulary)
-	for _, set in ipairs(self.binding["languages." .. vocabulary.language .. "." .. M.BOUND]) do
+local function is_named(sets_of, word)
+	for _, set in ipairs(sets_of) do
 		if contains(set, word) then return true end
 	end
 	return false
+end
+
+--- Whether a word is a verb that helps another one.
+function Homophones:binds(word, vocabulary)
+	return is_named(self.binding["languages." .. vocabulary.language .. "." .. M.BOUND], word)
+end
+
+--- Whether the word before is « les » before a noun, and not after a subject: « je les mange ».
+function Homophones:is_article(vocabulary, context)
+	local language = vocabulary.language
+	local before = context.first
+	return contains(self.articles[language], context.second) and not contains(self.between[language], before)
+		and not contains(self.subjects[language], before)
+end
+
+--- The word that binds this one, and the one before it, which tells more with it: « elle est parti ».
+--- @return string|nil binder, string older; nil when the group has nothing to say.
+function Homophones:binders(context, group, vocabulary)
+	local language = vocabulary.language
+	local parted = contains(self.between[language], context.second)
+	local binder, older = context.second, context.first
+	if parted then binder, older = context.first, context.third end
+	if self:is_article(vocabulary, context) then binder, older = context.second, "" end
+	if contains(self.subjects[language], context.second) and self:binds(context.first, vocabulary) then
+		if group == M.AGREED then return nil, "" end
+		binder = context.first
+	end
+	return binder, older
+end
+
+--- What one set of endings the binder allows finds: « un chiens » has one ending too many.
+local function allowed_by(found, word, endings, alike)
+	if contains(endings, NONE) then
+		if not ends_with_any(word, PLURALS) then return end
+		for _, other in ipairs(alike.list) do
+			if word:sub(1, #other) == other and not ends_with_any(other, PLURALS) then add(found, other) end
+		end
+	elseif not ends_with_any(word, endings) then
+		for _, other in ipairs(alike.list) do
+			if ends_with_any(other, endings) then add(found, other) end
+		end
+	end
 end
 
 --- The words that sound like this one with the only ending the word before allows: « vous avez manger » is « mangé ».
@@ -175,23 +222,23 @@ end
 function Homophones:after(context, group, vocabulary, word)
 	local found = new_set()
 	local language = vocabulary.language
-	local small = self.between[language]
 	-- « on les dé… »: a word that stands between them is not the bound one.
-	if contains(small, word) then return found end
-	local binder = contains(small, context.second) and context.first or context.second
-	if contains(self.subjects[language], context.second) and self:binds(context.first, vocabulary) then
-		if group == M.AGREED then return found end
-		binder = context.first
-	end
+	if contains(self.between[language], word) then return found end
+	local binder, older = self:binders(context, group, vocabulary)
+	if binder == nil then return found end
 	local named = "languages." .. language .. "." .. group
 	local binding, allowed = self.binding[named], self.allowed[named]
+	-- « elle est parti » tells more than « est » alone, gender too.
+	local pair = older .. PAIR .. binder
+	local is_pair = is_named(binding, pair)
+	if group == M.AGREED and is_named(self.binding["languages." .. language .. "." .. M.BOUND], pair) then return found end
+	local alike = self:endings_of(vocabulary, word)
+	if is_pair then
+		for _, other in ipairs(self:chosen_of(vocabulary, word).list) do add(alike, other) end
+	end
+	local key = is_pair and pair or binder
 	for i = 1, #binding do
-		local endings = allowed[i]
-		if contains(binding[i], binder) and not ends_with_any(word, endings) then
-			for _, other in ipairs(self:endings_of(vocabulary, word).list) do
-				if ends_with_any(other, endings) then add(found, other) end
-			end
-		end
+		if contains(binding[i], key) then allowed_by(found, word, allowed[i], alike) end
 	end
 	return found
 end

@@ -9,15 +9,19 @@
  * ==============================================================================
  */
 
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import zlib from 'node:zlib';
 import repoPaths from '#paths';
 import makeData from './make-data.cjs';
 import wordFiles from './word-files.cjs';
 import products from '#products';
+import { createRequire } from 'node:module';
+
+/** The packed words of each language, which the computers download too. */
+const publishedWords = createRequire(import.meta.url)(
+	repoPaths.abs('tools.lib', 'published-words.cjs')
+);
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
@@ -268,36 +272,14 @@ function cases(list, options) {
 	fs.writeFileSync(path.join(OUT, 'cases.tsv'), lines.join('\n'));
 }
 
-/**
- * A dictionary without the lines of its completions, which the desktop engines read and the phone's does not: it ranks
- * its own. The two marks stay, since they end the section before.
- */
-function withoutCompletions(dictionary) {
-	const mark = '\n@completions\n';
-	const from = dictionary.indexOf(mark);
-	const to = dictionary.indexOf('\n@end\n', from);
-	if (from < 0 || to < 0) throw new Error('dictionary: its completions were not found');
-	return dictionary.slice(0, from + mark.length - 1) + dictionary.slice(to);
-}
-
 /** Where a release keeps its files, for every program of the repository. */
 const { release_download: RELEASES } = repoPaths.manifest;
-
-/** The languages, whose words the app downloads: with them it would weigh twelve times as much. */
-const LANGUAGES = {
-	fr: 'french',
-	en: 'english',
-	de: 'german',
-	es: 'spanish',
-	it: 'italian',
-	pt: 'portuguese',
-	nl: 'dutch'
-};
 
 /**
  * The files of the languages, published beside the APK, and the list the app holds of them:
  * where they are, then the name, size and SHA-256 of each. A release has a place for them (ANDROID_RELEASE_TAG), and an
- * app built by hand may carry them (word-files.cjs).
+ * app built by hand may carry them (word-files.cjs). The computers download the same files
+ * (published-words.cjs), whose sizes and digests codegen-word-downloads.cjs lists for them.
  */
 function downloads() {
 	const folder = path.join(OUT, 'languages');
@@ -305,22 +287,13 @@ function downloads() {
 	fs.mkdirSync(folder, { recursive: true });
 	const place = wordFiles.placeOf(RELEASES);
 	const carried = wordFiles.carries();
-	const lines = Object.entries(LANGUAGES).map(([language, name]) => {
-		const from = (file) => feature('dictionary/catalog/languages', name, file);
-		// The words the desktops ship too are with their files; the others stay beside their context.
-		const shipped = feature('dictionary/catalog/common/dictionaries', `${language}.txt`);
-		const words = fs.existsSync(shipped) ? shipped : from('words.txt');
-		const list = Buffer.from(withoutCompletions(read(words)));
-		const context = fs.readFileSync(from('context.txt'));
-		const packed = zlib.gzipSync(Buffer.concat([Buffer.from(`${list.length}\n`), list, context]), {
-			level: zlib.constants.Z_BEST_COMPRESSION
-		});
-		const file = `${products.name('app', 'asset_stem')}-android-words-${language}.gz`;
+	const lines = Object.keys(publishedWords.LANGUAGES).map((language) => {
+		const packed = publishedWords.packedWords(language);
+		const file = publishedWords.assetName(products.name('app', 'asset_stem'), language);
 		fs.writeFileSync(path.join(folder, file), packed);
-		const digest = crypto.createHash('sha256').update(packed).digest('hex');
 		const listed = carried ? wordFiles.carriedName(file) : file;
 		if (carried) fs.writeFileSync(path.join(ASSETS, 'words', listed), packed);
-		return [language, listed, packed.length, digest].join('\t');
+		return [language, listed, packed.length, publishedWords.digestOf(packed)].join('\t');
 	});
 	fs.writeFileSync(
 		path.join(ASSETS, 'words', 'downloads.tsv'),
@@ -351,7 +324,7 @@ function rules() {
 			feature('dictionary/catalog', file),
 			path.join(ASSETS, 'words', path.basename(file))
 		);
-	for (const [language, name] of Object.entries(LANGUAGES))
+	for (const [language, name] of Object.entries(publishedWords.LANGUAGES))
 		fs.copyFileSync(
 			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),
 			path.join(ASSETS, 'words', `never_${language}.txt`)
