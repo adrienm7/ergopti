@@ -264,6 +264,126 @@
 			"reason": "Adding or removing zero turns the same text into the same number."
 		},
 		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, RollbackFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, RollbackFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, CleanupFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, CleanupFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "The next line reads its message inside a try: without a failure it says nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "The next line reads its message inside a try: without a failure it says nothing."
+		},
+		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
 			"source": "Disposition := Buffer(1, 1)",
 			"original": "1",
