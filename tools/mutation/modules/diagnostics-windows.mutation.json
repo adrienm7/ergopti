@@ -641,6 +641,353 @@
 			"replacement": "<=",
 			"reason": "Only changes the block size by one line; the collected text is identical.",
 			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 17
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 17
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 18
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 18
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and an empty string is no more one than 0.",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An accept rule's refusal: _Redact_Replace only asks whether the answer is a Map, and 1 is no more one than 0.",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "while (Stop > Last && (SubStr(Text, Stop, 1) == \".\" || SubStr(Text, Stop, 1) == \"-\"))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Stop only reaches Last once every domain character was a dot or a dash, and the character at Last is the at sign, which ends the loop either way."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Dot := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is overwritten by the first dot, and without one both 0 and 1 are below the two a domain needs."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Escapes := SubStr(Text, Index, 1) == \"\\\" && Index < StrLen(Text)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a backslash ending the text differs: the value then reads one past the end, and both the value and what follows it are clipped to the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Quote := (First > 1) ? SubStr(Text, First - 1, 1) : \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "SubStr at position 0 returns an empty string, which is no quote, as the empty default is not."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "Quote := (First > 1) ? SubStr(Text, First - 1, 1) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The next line turns any character that is no quote into the empty string, the default included."
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/reports/redact.ahk",
+			"source": "while (Stop + 1 <= StrLen(Text) && !_Redact_CharIs(Text, Stop + 1, \"name_end_line\")",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A name the text ends before its quote then runs past the end: the name and what follows it are clipped to the same text, and the next search beyond it finds nothing.",
+			"occurrence": 1
 		}
 	]
 }
