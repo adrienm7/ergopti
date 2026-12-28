@@ -28,6 +28,9 @@ _OGD_SharedFolder() {
 		_SharedDir := Folder
 		AssertExact("Error: _shared/hotstrings/data/catalogue/defaults.toml introuvable ou vide : " . Folder . "\hotstrings\data\catalogue\defaults.toml",
 			_EXP_Answer(() => HotstringsConfigLoadSharedDefaults()))
+		_SharedDir := unset
+		AssertExact("Error: _shared/hotstrings/data/catalogue/defaults.toml introuvable ou vide : \hotstrings\data\catalogue\defaults.toml",
+			_EXP_Answer(() => HotstringsConfigLoadSharedDefaults()), "no folder is made up before the driver's is known")
 	} finally {
 		_SharedDir := Saved
 		DirDelete(Folder, true)
