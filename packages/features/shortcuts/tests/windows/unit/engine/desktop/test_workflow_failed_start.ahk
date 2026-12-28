@@ -69,3 +69,42 @@ _TWFS_NestedDropped() {
 }
 Test("workflow owner: a nested start that raises fails the step and leaves no parent (workflow-failed-start)",
 	_TWFS_NestedDropped)
+
+; A port that raises while the first step is performed: the run has begun.
+_TWFS_RaisingTyping() {
+	return Map("type_text", (Args*) => _TWFS_Raise())
+}
+
+_TWFS_Raise() {
+	throw Error("the typing port broke")
+}
+
+_TWFS_BegunRunKeepsItsListener() {
+	H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Typed("a") . "]"), _TWFS_RaisingTyping())
+	Seen := []
+	AssertThrows(() => H.Owner.Start("wf_1", _TWOR_Listener(Seen)), "the step's port raises through the start")
+	AssertTrue(H.Owner.IsRunning("wf_1"), "the run began before its port raised")
+	H.Owner.Abort("wf_1")
+	AssertContains(_TWOR_Seen(Seen), "end aborted", "the listener of a run that began hears its end")
+}
+Test("workflow owner: a start that raises once the run began keeps its listener (workflow-failed-start)",
+	_TWFS_BegunRunKeepsItsListener)
+
+_TWFS_BegunChildKeepsItsParent() {
+	H := _TWFR_Harness(_TWFR_Files("[" . _TWFR_Runs("wf_2") . "," . _TWFR_Typed("never") . "]",
+		"[" . _TWFR_Typed("b") . "]"), _TWFS_RaisingTyping())
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try
+		AssertThrows(() => H.Owner.Start("wf_1"), "the child's port raises through the parent's step")
+	finally
+		LoggerClearTestSink()
+	Logged := ""
+	for Line in Lines
+		Logged .= Line . "`n"
+	AssertFalse(InStr(Logged, "could not start from workflow"), "a child that began is no failed start")
+	AssertTrue(H.Owner.IsRunning("wf_2"), "the child runs on")
+	AssertEqual(0, H.World.Notices.Length, "the parent's step is not failed under the running child")
+}
+Test("workflow owner: a nested start that raises once the child began keeps its records (workflow-failed-start)",
+	_TWFS_BegunChildKeepsItsParent)
