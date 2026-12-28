@@ -1241,12 +1241,12 @@ _TestProbeKeyboard() {
 	Sticky := Buffer(8, 0)
 	NumPut("UInt", 8, Sticky)
 	DllCall("SystemParametersInfoW", "UInt", 0x3A, "UInt", 8, "Ptr", Sticky, "UInt", 0)
-	Class := ""
-	try Class := WinGetClass("ahk_id " . Front)
+	FrontClass := ""
+	try FrontClass := WinGetClass("ahk_id " . Front)
 	return "toggled" . Toggled . " | own layout " . Format("{:X}", DllCall("GetKeyboardLayout", "UInt", 0, "Ptr"))
 		. " | front layout " . Format("{:X}", FrontLayout) . " | default " . Format("{:X}", Default) . " | list" . Layouts
 		. " | filter " . Format("{:X}", NumGet(Filter, 4, "UInt")) . " | sticky " . Format("{:X}", NumGet(Sticky, 4, "UInt"))
-		. " | front " . Class
+		. " | front " . FrontClass
 }
 _TestProbeSession() {
 	Session := 0
