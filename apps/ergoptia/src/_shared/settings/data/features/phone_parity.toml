@@ -82,6 +82,10 @@ ios = { status = "cannot", reason = "A keyboard extension sees no physical key."
 android = { status = "partial", evidence = "android/PerApp.java#HOT", reason = "Hotstrings are turned off per application or family by family, not with one switch." }
 ios = { status = "partial", evidence = "ios/core/Settings.swift#families", reason = "Hotstrings are turned off family by family, not with one switch." }
 
+[rules."hotstrings.typed_sums_enabled"]
+android = { status = "have", evidence = "android/Sum.java#ON = \"sums\"" }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#settings.flag(\"sums\")" }
+
 [rules."hotstrings.trigger_char"]
 android = { status = "have", evidence = "android/Hotstrings.java#ENDS" }
 ios = { status = "have", evidence = "ios/core/Hotstrings.swift#ends" }
@@ -524,7 +528,7 @@ android = { status = "have", evidence = "android/Layers.java#selectleft" }
 ios = { status = "cannot", reason = "A keyboard extension moves the caret but cannot select text." }
 
 [rules."ax_actions.words_sel"]
-android = { status = "have", evidence = "android/Gestes.java#selectword" }
+android = { status = "have", evidence = "shared/gestures.json#selectword" }
 ios = { status = "cannot", reason = "A keyboard extension moves the caret but cannot select text." }
 
 [rules."ax_actions.line_arrow"]
@@ -536,7 +540,7 @@ android = { status = "have", evidence = "android/Layers.java#selectup" }
 ios = { status = "cannot", reason = "A keyboard extension moves the caret but cannot select text." }
 
 [rules."ax_actions.line_bounds"]
-android = { status = "have", evidence = "android/Gestes.java#\"start\"" }
+android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
 ios = { status = "could", reason = "The caret could jump to the start or end of the text before it." }
 
 [rules."ax_actions.document"]
@@ -656,11 +660,11 @@ android = { status = "have", evidence = "android/Board.java#ARROW_DOWN" }
 ios = { status = "cannot", reason = "A keyboard extension moves the caret only along the text, not by lines." }
 
 [rules."sg_actions.line_start"]
-android = { status = "have", evidence = "android/Gestes.java#\"start\"" }
+android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
 ios = { status = "could", reason = "The caret could jump to the start of the line before it." }
 
 [rules."sg_actions.line_end"]
-android = { status = "have", evidence = "android/Gestes.java#\"end\"" }
+android = { status = "have", evidence = "shared/gestures.json#\"end\"" }
 ios = { status = "could", reason = "The caret could jump to the end of the line after it." }
 
 [rules."sg_actions.home"]
@@ -712,15 +716,15 @@ android = { status = "have", evidence = "android/Layers.java#selectdown" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.sel_word_prev"]
-android = { status = "have", evidence = "android/Gestes.java#selectword" }
+android = { status = "have", evidence = "shared/gestures.json#selectword" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.sel_word_next"]
-android = { status = "have", evidence = "android/Gestes.java#selectword" }
+android = { status = "have", evidence = "shared/gestures.json#selectword" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.select_word"]
-android = { status = "have", evidence = "android/Gestes.java#selectword" }
+android = { status = "have", evidence = "shared/gestures.json#selectword" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.select_line"]
@@ -1084,17 +1088,17 @@ android = { status = "have", evidence = "android/Board.java#WORD_RIGHT" }
 ios = { status = "could", reason = "Moving the caret by words with a gesture on the space bar." }
 
 [rules."layers.actions.sel_word_prev"]
-android = { status = "have", evidence = "android/Gestes.java#selectword" }
+android = { status = "have", evidence = "shared/gestures.json#selectword" }
 
 [rules."layers.actions.sel_word_next"]
-android = { status = "have", evidence = "android/Gestes.java#selectword" }
+android = { status = "have", evidence = "shared/gestures.json#selectword" }
 
 [rules."layers.actions.line_start"]
-android = { status = "have", evidence = "android/Gestes.java#\"start\"" }
+android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
 ios = { status = "could", reason = "The caret could jump to the start of the line before it." }
 
 [rules."layers.actions.line_end"]
-android = { status = "have", evidence = "android/Gestes.java#\"end\"" }
+android = { status = "have", evidence = "shared/gestures.json#\"end\"" }
 ios = { status = "could", reason = "The caret could jump to the end of the line after it." }
 
 [rules."layers.actions.doc_start"]
