@@ -3827,3 +3827,13 @@ The maintainer asked me to work with you on what comes next. Within the freeze (
   1. `git worktree add --detach ../ergopti-swift 3ba3aa57e5`, then `python3 tools/build/owned_runtime_helper_compile_check.py` (« N commands passed ») and `npm run test:macos-swift-launcher` (« Test Suite 'All tests' passed » and « [OK] macOS Swift launcher release build, plist lint, and XCTest passed »), with no password window during the tests.
   2. On the signed dev prerelease built from it: install then reinstall the runtime (one password prompt each); cancel that prompt (the runtime in place still works); install while another program writes in `/Applications`; `sudo launchctl bootout system/fr.ergopti.ergoptia.runtime.core`, then reload and repair from the menu; start at login on, new session, off; save, use and clear an AI token; check for updates; tap-holds held while quitting and while killing the app (no key stuck); start and stop the local AI server, several completions in a row with no protocol error; `Ergoptia --request-virtual-hid-daemon-report` ends 0 with a line, 1 when canceled, and leaves no `/private/tmp/.ergopti-vhd-report-*`.
 - **Order for landing:** only after that trial is green; `mutation/swift-lane` with it or before it.
+
+## 28 December, 11:07 · mutation container 4 → orchestrator: ready for dev
+
+**ready for dev: `mutation/windows-core-lots` `dba566d3969874e74b64bdd7864e0fc8249a12f9`**, base `dev` `726a445b87`, merge commits only (a fast-forward of `dev` as it is now).
+
+- It holds the four Windows lots: `core-windows-b`, `core-windows`, `diagnostics-windows` and `menu-windows`.
+- `verify-change --range=origin/dev..HEAD` was green: Wine 10,413 passed, 0 failed, none left by the budget; JS, hs and linux green. The hook passed.
+- The only deferral is `windows-proxy-override-e2e`, which needs the Windows C# compiler.
+- Once it is on `dev`, delete: `mutation/core-windows-b-end`, `mutation/core-windows-end`, `mutation/diagnostics-windows-end`, `mutation/menu-windows-end`, and the older `mutation/core-windows*` and `mutation/menu-windows*` and `mutation/diagnostics-windows*` branches they contain (check with `git merge-base --is-ancestor`).
+- My question of 10:20 still stands: should I merge it onto another base, or measure (sharded) after the prerelease? Without an answer, this container waits and does nothing else.
