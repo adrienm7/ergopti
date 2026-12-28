@@ -476,6 +476,11 @@ public class Clavier
 
 	@Override
 	public View onCreateInputView() {
+		if (turning && frame != null) {
+			former = true;
+			if (frame.getParent() != null) ((ViewGroup) frame.getParent()).removeView(frame);
+			return frame;
+		}
 		expected();
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
@@ -566,10 +571,24 @@ public class Clavier
 		turning = true;
 		try {
 			super.onConfigurationChanged(c);
+			// Android was told; nothing is drawn before this ends.
+			if (former) setInputView(whole());
+			if (started != null) begin(started, false);
 		} finally {
-			turning = false;
+			turning = former = false;
+			started = null;
 			hand.removeCallbacks(turned);
 			hand.postDelayed(turned, CALM_MS);
+		}
+	}
+
+	/** The keys for the screen as it is now, even while it turns. */
+	private View whole() {
+		former = turning = false;
+		try {
+			return onCreateInputView();
+		} finally {
+			turning = true;
 		}
 	}
 
@@ -709,6 +728,12 @@ public class Clavier
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
 		super.onStartInputView(a, restarting);
+		if (turning) started = a;
+		else begin(a, restarting);
+	}
+
+	/** Gets the keys ready for this field. */
+	private void begin(EditorInfo a, boolean restarting) {
 		closeList();
 		view.stop();
 		view.shift = view.alt = 0;
@@ -837,10 +862,14 @@ public class Clavier
 	}
 
 	/**
-	 * Whether Android shows the keyboard again for another shape of the screen. It waits to hear that the keys are there: a
-	 * question to the page, which it makes anew meanwhile, held that word until Android 14 had closed the keyboard.
+	 * Whether Android shows the keyboard again for another shape of the screen. It waits to hear that the keys are there:
+	 * Android 14 gives them some ten milliseconds, then forgets a page that it makes anew and closes the keyboard. So the
+	 * former keys answer, and the new ones are made next; a question to the page would wait longer still.
 	 */
 	private boolean turning;
+	/** Whether the former keys answered, and the field that waits for the new ones, or null. */
+	private boolean former;
+	private EditorInfo started;
 	/** The time a page that stays the same is left alone; a page made anew brings its own questions. */
 	private static final int CALM_MS = 300;
 	private final Runnable turned = new Runnable() {
