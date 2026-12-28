@@ -685,8 +685,8 @@ final class KeyboardView extends View {
 
 	/** What a screen reader hears of the keyboard as a whole. */
 	private void told() {
-		spoken.told();
-		spoken.state(
+		// Asked once and first: at each redraw, nothing is named when nobody listens.
+		if (spoken.told()) spoken.state(
 			layout.name,
 			padded() ? "Chiffres" : sym ? "Signes" : "Lettres",
 			// The capital of a sentence is in the name of each key: told at each period, it would cover the text.

@@ -232,7 +232,7 @@ final class Spoken extends AccessibilityNodeProvider {
 
 	/** Tells what changed since the last time; at first, all there is to know. */
 	void state(String... now) {
-		if (!reader().isEnabled() || !prefs.getBoolean(STATE, true)) {
+		if (!prefs.getBoolean(STATE, true)) {
 			state = null;
 			return;
 		}
@@ -265,22 +265,25 @@ final class Spoken extends AccessibilityNodeProvider {
 	/** What was last there for a screen reader, or null when none listens. */
 	private String said;
 
-	/** Tells a screen reader that the keys or the suggestions are others: it keeps what it read until then. */
-	void told() {
-		if (!reader().isEnabled() || view.getParent() == null) {
+	/** Tells a screen reader that the keys or the suggestions are others: it keeps what it read until then. Says whether one listens. */
+	boolean told() {
+		boolean listens = reader().isEnabled();
+		if (!listens) state = null;
+		if (!listens || view.getParent() == null) {
 			said = null;
-			return;
+			return listens;
 		}
 		StringBuilder b = new StringBuilder();
 		for (Part p : source.parts()) b.append(p.name).append('\n').append(p.place.flattenToString()).append('\n');
 		String now = b.toString();
-		if (now.equals(said)) return;
+		if (now.equals(said)) return true;
 		said = now;
 		AccessibilityEvent e = AccessibilityEvent.obtain(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
 		e.setPackageName(view.getContext().getPackageName());
 		e.setContentChangeTypes(AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE);
 		e.setSource(view);
 		view.getParent().requestSendAccessibilityEvent(view, e);
+		return true;
 	}
 
 	private void send(int id, int type) {
