@@ -191,6 +191,19 @@ assert.equal(
 	'an app that carries its words needs no release'
 );
 
+// A phone stops there, and the suites do not see it: they run on Java.
+refused(
+	['--test-key'],
+	{ LAMBDA_IN: 'keyboard/Held.class' },
+	`no phone runs a lambda, write an anonymous class instead: ${path.join('keyboard', 'Held.class')}`,
+	['keytool', 'node', 'aapt', 'javac']
+);
+assert.equal(
+	box.build(['--test-key'], { LAMBDA_IN: 'keyboard/note.txt' }).status,
+	0,
+	'only the classes are read'
+);
+
 for (const name of TOOLS) {
 	fs.renameSync(at('bin', name), at('bin', `${name}.gone`));
 	refused(['--test-key'], {}, `${name} is not installed`);

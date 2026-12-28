@@ -450,7 +450,11 @@ final class KeyboardView extends View {
 				).holding(
 					k.kind == Board.CHAR ? held(k) : java.util.Collections.<String>emptySet(),
 					value(k, level()),
-					host::picked
+					new Spoken.Writer() {
+						public void write(String s) {
+							host.picked(s);
+						}
+					}
 				)
 			);
 			if (big() != null && k.kind == Board.CHAR) sides(all, k, r);

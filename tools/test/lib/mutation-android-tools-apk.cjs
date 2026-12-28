@@ -57,6 +57,12 @@ if (name === 'aapt' && argv.includes('-J')) {
 	fs.writeFileSync(path.join(gen, 'R.java'), '');
 }
 if (name === 'node') fs.mkdirSync(path.join(process.env.ANDROID_SANDBOX, '${APP}', 'out', 'assets'), { recursive: true });
+// javac leaves the class of Java a lambda needs in the constants of the file that holds it.
+if (name === 'javac' && process.env.LAMBDA_IN) {
+	const file = path.join(argv[argv.indexOf('-d') + 1], process.env.LAMBDA_IN);
+	fs.mkdirSync(path.dirname(file), { recursive: true });
+	fs.writeFileSync(file, 'constants java/lang/invoke/LambdaMetafactory end');
+}
 if (process.env.KILL_TOOL === name) process.kill(process.pid, 'SIGKILL');
 if (process.env.FAIL_TOOL === name) process.exit(3);
 `;
