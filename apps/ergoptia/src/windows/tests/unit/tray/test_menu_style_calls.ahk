@@ -115,7 +115,10 @@ _MSC_PopupIsAskedCornersAndBorder(Count, Key) {
 			_TrayMenuStyle.Dark := Dark
 			Styled := _TrayMenuStyle.Styled
 			Result := ""
-			Calls := _MSC_Only(_MSC_Recorded(DllCall, () => Result := TrayMenuStyle_StylePopup(Hwnd), Accept), Dwm)
+			All := _MSC_Recorded(DllCall, () => Result := TrayMenuStyle_StylePopup(Hwnd), Accept)
+			Calls := _MSC_Only(All, Dwm)
+			ClassRead := _MSC_Only(All, _MSC_Target("user32", "GetClassNameW"))[1]
+			AssertTrue(ClassRead[7] * 2 <= ClassRead[5].Size, "Windows is never let write past the class buffer")
 			AssertTrue(Result, "both attributes are applied")
 			AssertEqual(Styled + 1, _TrayMenuStyle.Styled)
 			AssertEqual(0, _TrayMenuStyle.LastResult)
@@ -307,6 +310,13 @@ _MSC_AllowDarkAnswers() {
 		AssertEqual(1, _MWT_Count(Lines, "[ERROR] [TrayMenuStyle]", "uxtheme.dll could not be loaded (error",
 			"the menus stay light."))
 		AssertEqual(0, _MWT_Count(Lines, "exports no ordinal"), "nothing is asked of a module that did not load")
+		Resolve := _MSC_Target("kernel32", "GetProcAddress")
+		Asked := []
+		for Args in _MSC_Only(_MSC_Recorded(DllCall, _TrayMenuStyle_AllowDark), Resolve)
+			Asked.Push(Args[5])
+		AssertEqual("135 136", Asked.Length == 2 ? Asked[1] . " " . Asked[2] : Asked.Length,
+			"SetPreferredAppMode and FlushMenuThemes are resolved by their ordinals")
+		_TrayMenuStyle.FlushMenuThemes := 0
 		_MWS_WithEntries("NoSuchUxthemeEntry", "IsThemeActive", () => Result := _TrayMenuStyle_AllowDark())
 		AssertFalse(Result, "a missing entry is refused")
 		Calls := []
