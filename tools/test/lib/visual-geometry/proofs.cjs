@@ -66,6 +66,20 @@ const PROOFS = Object.freeze({
 		page: (style) =>
 			`<article style="padding:0 20px"><p>The Bépo layout</p><p>Its keys at rest</p><section id="planted" style="${style}">${card('Every key')}</section></article>`
 	},
+	// A table wider than the phone, out of both margins: what it scrolls is not seen past its box.
+	'shared-edge (scrolled table)': {
+		bad: 'margin-left:-10px',
+		good: 'margin-inline:-10px',
+		page: (style) =>
+			`<article style="padding:0 20px"><p>The Bépo layout</p><p>Its keys at rest</p><div id="planted" style="overflow-x:auto;${style}"><table style="width:120%;border-spacing:0"><tbody><tr><td style="padding:0">Inward rolls</td><td style="padding:0;text-align:right">12 %</td></tr></tbody></table></div></article>`
+	},
+	// The quotation mark is drawn by the browser: a link wrapped under it starts where it does.
+	'shared-edge (quotation)': {
+		bad: 'position:relative;left:0.5em',
+		good: '',
+		page: (style) =>
+			`<ul><li><q style="display:block">to make both hands do equal work</q> <a id="planted" style="display:inline-block;${style}" href="#quote">Back to the quote</a></li></ul>`
+	},
 	'row-middle': {
 		bad: 'align-items:flex-start',
 		good: 'align-items:center',

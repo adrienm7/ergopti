@@ -109,6 +109,7 @@ local SCALARS = {
 	llm_user_profiles = "llm.user_profiles",
 	llm_val_modifiers = "llm.navigation.val_modifiers",
 	llm_while_hotstring_tooltip = "llm.trigger.while_hotstring_tooltip",
+	magic_key_space_enabled = "hotstrings.magic_key_space_enabled",
 	menubar_icon = "ui.menubar_icon",
 	personal_info = "hotstrings.modules.personal_info",
 	preview_ai_enabled = "hotstrings.preview_ai_enabled",

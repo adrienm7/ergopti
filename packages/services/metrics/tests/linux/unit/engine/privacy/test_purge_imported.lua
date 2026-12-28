@@ -16,6 +16,7 @@ local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local OTHER = "0b6f4c1e-3a2d-4f5b-9c8e-1d2e3f4a5b6c"
 local WAIT_MS = 20000
+local FIRST_SCAN_MS = 2000
 
 --- @param path string
 --- @param text string
@@ -63,15 +64,35 @@ end
 local OPEN_SESSIONS = "SELECT value FROM meta WHERE key LIKE 'open_walk%';"
 
 --- Ticks the ledger as the daemon does until `done()` or the time is spent.
-local function tick(collector, done)
+local function tick(collector, done, wait_ms)
 	local uv = require("luv")
-	local deadline = uv.hrtime() + WAIT_MS * 1000000
+	local deadline = uv.hrtime() + (wait_ms or WAIT_MS) * 1000000
 	while uv.hrtime() < deadline and not done() do
 		collector.pump_ledger()
 		uv.run("nowait")
 		uv.sleep(5)
 	end
 	return done()
+end
+
+--- Runs `body` as if two scans of the other computers were due since.
+local function at_next_scan(body)
+	local interval = require("core.timing.engine.timings").ms("keystats", "ledger_import_interval_ms")
+	local Monotonic = require("core.logger.engine.monotonic")
+	local real = Monotonic.now_ms
+	Monotonic.now_ms = function() return real() + 2 * interval end
+	local ok, result = pcall(body)
+	Monotonic.now_ms = real
+	assert(ok, result)
+	return result
+end
+
+--- The daemon reads the other computers once a minute, and tries a refused reading
+--- again a minute later. A scan made before the file came, or refused by a slow disk,
+--- therefore answers at the next one: that minute is lived at once here.
+local function arrives(collector, done)
+	return tick(collector, done, FIRST_SCAN_MS)
+		or at_next_scan(function() return tick(collector, done) end)
 end
 
 helpers.describe("a purge imported from another computer (Linux)", function()
@@ -92,19 +113,15 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			local generation = collector.purge_generation()
 
 			purge_elsewhere(metrics_dir)
-			helpers.assert_true(tick(collector, function() return not exists(saved) end), "the saved read is gone")
+			helpers.assert_true(arrives(collector, function() return not exists(saved) end), "the saved read is gone")
 			helpers.assert_true(collector.purge_generation() > generation, "readers under way start over")
 
 			-- A read saved after the purge holds nothing deleted: it stays
 			write(saved, "a later read")
-			local interval = require("core.timing.engine.timings").ms("keystats", "ledger_import_interval_ms")
-			local Monotonic = require("core.logger.engine.monotonic")
-			local real = Monotonic.now_ms
-			Monotonic.now_ms = function() return real() + 2 * interval end
 			local scans = 0
-			local ok, failure = pcall(tick, collector, function() scans = scans + 1 return scans > 40 end)
-			Monotonic.now_ms = real
-			assert(ok, failure)
+			at_next_scan(function()
+				return tick(collector, function() scans = scans + 1 return scans > 40 end)
+			end)
 			helpers.assert_true(exists(saved), "the same purge removes nothing again")
 		end)
 	end)
@@ -123,7 +140,7 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			helpers.assert_true(Store.sql(database, OPEN_SESSIONS):find("editor", 1, true) ~= nil, "a session is open")
 
 			purge_elsewhere(metrics_dir, os.date("!%Y-%m-%d %H:%M:%S.000", os.time() + 1))
-			helpers.assert_true(tick(collector, function() return collector.purge_generation() > generation end),
+			helpers.assert_true(arrives(collector, function() return collector.purge_generation() > generation end),
 				"the purge arrives")
 			helpers.assert_nil(Store.sql(database, OPEN_SESSIONS):find("editor", 1, true),
 				"a daemon killed now would count the purged session again")
@@ -142,6 +159,26 @@ helpers.describe("a purge imported from another computer (Linux)", function()
 			assert(ok, failure)
 			helpers.assert_eq(Store.value(database, "SELECT count(*) FROM events_roi WHERE kind='trigger_halflife';"), "0",
 				"a trigger used only before the purge is named again")
+		end)
+	end)
+end)
+
+helpers.describe("a purge that arrives after a scan (Linux)", function()
+	Home.it("removes it at the next scan when the last one came too early (purge-imported-late)", function()
+		Native.with(function(collector)
+			-- The cases share one home: another one's ledger is not this one's
+			local metrics_dir = Home.path("metrics-late")
+			assert(collector.init(Home.options({ sqlite_path = Home.fresh_db(), metrics_dir = metrics_dir })))
+			require("tests.support.metrics.consent_fixture").enable(collector)
+			local saved = require("metrics.engine.view.studio_ngrams").snapshot_path(Home.path("metrics.sqlite"))
+			write(saved, "a read holding the word secret")
+			require("core.events.input_activity")._reset()
+			tick(collector, function() return false end, FIRST_SCAN_MS)
+
+			purge_elsewhere(metrics_dir)
+			local gone = function() return not exists(saved) end
+			helpers.assert_eq(tick(collector, gone, 200), false, "the minute is not over")
+			helpers.assert_true(arrives(collector, gone), "the saved read is gone")
 		end)
 	end)
 end)

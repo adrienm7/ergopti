@@ -9,6 +9,7 @@ struct SettingsPageView: View {
 
 	let page: SettingsCatalog.Page
 	@EnvironmentObject private var model: AppModel
+	@State private var asksToForget = false
 
 	var body: some View {
 		List {
@@ -51,6 +52,18 @@ struct SettingsPageView: View {
 				Slider(value: number(row), in: Double(row.min ?? 0)...Double(row.max ?? 0), step: Double(row.step ?? 1)) {
 					Text(row.label)
 				}
+				.accessibilityIdentifier(row.id)
+			}
+		case .action:
+			if let restored = row.restores {
+				Button(row.label) { for id in restored { model.settings.restore(id) } }
+					.accessibilityIdentifier(row.id)
+			} else {
+				Button(row.label, role: .destructive) { asksToForget = true }
+					.confirmationDialog("\(row.label) ?", isPresented: $asksToForget, titleVisibility: .visible) {
+						Button("Tout oublier", role: .destructive) { model.settings.forgotten = Date() }
+						Button("Annuler", role: .cancel) {}
+					}
 			}
 		case .text:
 			LabeledContent(row.label) {

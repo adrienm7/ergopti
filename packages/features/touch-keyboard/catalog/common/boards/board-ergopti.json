@@ -1,0 +1,274 @@
+{
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-ergopti",
+	"name": "Ergopti en grand",
+	"hint": "La disposition Ergopti, deux lettres voisines par touche",
+	"languages": ["fr", "en"],
+	"columns": 5,
+	"rows": 4,
+	"row": 58,
+	"most": 120,
+	"keys": [
+		{
+			"x": 0,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "y",
+			"slides": {
+				"w": "è"
+			},
+			"seldom": ["w"],
+			"numbers": {
+				"tap": "(",
+				"e": ")"
+			}
+		},
+		{
+			"x": 1,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "o",
+			"slides": {
+				"n": "ù",
+				"e": "w"
+			},
+			"seldom": ["n"],
+			"numbers": {
+				"tap": "[",
+				"e": "]"
+			}
+		},
+		{
+			"x": 2,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "f",
+			"slides": {
+				"w": "b"
+			},
+			"numbers": {
+				"tap": "{",
+				"e": "}"
+			}
+		},
+		{
+			"x": 3,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "h",
+			"slides": {
+				"w": "g"
+			},
+			"numbers": {
+				"tap": "«",
+				"e": "»"
+			}
+		},
+		{
+			"x": 4,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "c",
+			"slides": {
+				"n": "z",
+				"e": "x",
+				"s": "ç"
+			},
+			"seldom": ["s"],
+			"numbers": {
+				"tap": "<",
+				"e": ">"
+			}
+		},
+		{
+			"x": 0,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "a",
+			"slides": {
+				"e": "i"
+			},
+			"numbers": {
+				"tap": "1",
+				"e": "2"
+			}
+		},
+		{
+			"x": 1,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "e",
+			"slides": {
+				"e": "u"
+			},
+			"numbers": {
+				"tap": "3",
+				"e": "4"
+			}
+		},
+		{
+			"x": 2,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": ".",
+			"slides": {
+				"e": "v"
+			},
+			"numbers": {
+				"tap": "5",
+				"e": "6"
+			}
+		},
+		{
+			"x": 3,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "s",
+			"slides": {
+				"e": "n"
+			},
+			"numbers": {
+				"tap": "7",
+				"e": "8"
+			}
+		},
+		{
+			"x": 4,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "t",
+			"slides": {
+				"n": "q",
+				"e": "r"
+			},
+			"numbers": {
+				"tap": "9",
+				"e": "0"
+			}
+		},
+		{
+			"x": 0,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "é",
+			"slides": {
+				"w": "ê"
+			},
+			"seldom": ["w"],
+			"numbers": {
+				"tap": "@",
+				"e": "#"
+			}
+		},
+		{
+			"x": 1,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "j",
+			"slides": {
+				"w": "à"
+			},
+			"numbers": {
+				"tap": "€",
+				"e": "%"
+			}
+		},
+		{
+			"x": 2,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "k",
+			"slides": {
+				"w": ","
+			},
+			"numbers": {
+				"tap": "+",
+				"e": "="
+			}
+		},
+		{
+			"x": 3,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "d",
+			"slides": {
+				"w": "m"
+			},
+			"numbers": {
+				"tap": "-",
+				"e": "_"
+			}
+		},
+		{
+			"x": 4,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "l",
+			"slides": {
+				"n": "'",
+				"e": "p"
+			},
+			"numbers": {
+				"tap": "/",
+				"e": "*"
+			}
+		},
+		{
+			"does": "shift",
+			"x": 0,
+			"y": 3,
+			"w": 0.75,
+			"h": 1
+		},
+		{
+			"does": "alt",
+			"x": 0.75,
+			"y": 3,
+			"w": 0.65,
+			"h": 1
+		},
+		{
+			"does": "star",
+			"x": 1.4,
+			"y": 3,
+			"w": 0.65,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 2.05,
+			"y": 3,
+			"w": 1.45,
+			"h": 1
+		},
+		{
+			"does": "back",
+			"x": 3.5,
+			"y": 3,
+			"w": 0.75,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 4.25,
+			"y": 3,
+			"w": 0.75,
+			"h": 1
+		}
+	]
+}

@@ -627,6 +627,17 @@ public final class Reglages
 				}
 			}
 		);
+		Big big = Store.layout(this).big;
+		if (big != null && big.teaches()) ui.link(
+			"Apprendre les gestes",
+			"Une minute pour découvrir les appuis, les glissés et les majuscules",
+			"",
+			new Act() {
+				void run() {
+					Practice.open(Reglages.this);
+				}
+			}
+		);
 		ui.link(
 			"Importer une disposition",
 			"Un fichier .keylayout, ou .json de cette application",
@@ -1041,7 +1052,7 @@ public final class Reglages
 		LinearLayout l = new LinearLayout(this);
 		l.setOrientation(LinearLayout.VERTICAL);
 		ui.put(l);
-		final List<Bottom.Cell> cells = Bottom.keys(now);
+		final List<Bottom.Cell> cells = Bottom.keys(now.equals(Bottom.SIDE) ? Bottom.SIDE_CLIPS : now);
 		ask.lines(
 			l,
 			cells,

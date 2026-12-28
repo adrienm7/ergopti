@@ -27,9 +27,13 @@ import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(1, str(ROOT))
 from repo_paths import rel  # noqa: E402  (the generated path projection)
+from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
 RUNTIME_CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
+NETWORK_RETRY = rel("tools.ci", "runner/retry-network.sh")
 IMPORT = '\tnativehttp "github.com/ollama/ollama/internal/ergoptinativehttp"\n'
 
 
@@ -437,6 +441,17 @@ def native_go_failure_summary(transcript: bytes, errors: bytes, limit: int = 40)
     return "\n".join(lines)
 
 
+def fetch_go_modules(options, repository: Path, candidate: Path, env) -> None:
+    """Brings the modules the tests and the build read, again after a network failure.
+
+    Go fetches a missing module at its first use, once: on 2026-12-28 one download that a
+    hosted Mac could not finish ended the tests before they began, and the release with them.
+    """
+    packages = ["./internal/ergoptinativehttp", "."]
+    listing = [options.go, "list", "-deps", "-test", "-mod=readonly", "-modcacherw", *packages]
+    run([bash_executable(), str(repository / NETWORK_RETRY), *listing], cwd=candidate, env=env)
+
+
 def run_native_go_tests(options, candidate, env, contract, fingerprint, architecture) -> None:
     """Cancel only this native receiving call and restore exact prior handlers."""
     with NativeGoCancellation() as cancellation:
@@ -721,6 +736,7 @@ def build(options) -> Path:
         # Do not inherit ambient flags that could change the reviewed source or ABI.
         env.pop("GOFLAGS", None)
         env.pop("GOEXPERIMENT", None)
+        fetch_go_modules(options, repository, candidate, env)
         run_native_go_tests(options, candidate, env, contract, repository_sources, architecture)
         package = candidate / "internal/ergoptinativehttp"
         for relative, expected in repository_sources.items():
@@ -811,7 +827,7 @@ def main() -> None:
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--official-archive", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--repository", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--repository", type=Path, default=ROOT)
     parser.add_argument(
         "--go", required=True, help="Absolute source-contract pinned native Go executable"
     )
