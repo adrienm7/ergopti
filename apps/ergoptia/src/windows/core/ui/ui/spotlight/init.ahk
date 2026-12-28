@@ -46,15 +46,13 @@ SpotlightMouseAt(X, Y, DurationMs) {
 
 	static RING_RADIUS    := 60     ; Matches Hammerspoon SPOTLIGHT_RADIUS_PX
 	static RING_STROKE    := 6      ; Matches SPOTLIGHT_STROKE_PX
-	static FILL_ALPHA     := 102    ; 0.40 x 255 -- matches SPOTLIGHT_FILL_ALPHA
-	static STROKE_ALPHA   := 230    ; 0.90 x 255 -- matches OVERLAY_STROKE_ALPHA
 	static PAD            := 12     ; Matches SPOTLIGHT_PADDING_PX
 	static CROSS_HALF     := 60     ; Matches CROSS_ARM_HALF_PX
 	static CROSS_WIDTH    := 14     ; Matches CROSS_ARM_WIDTH_PX
 
 	; ARGB values (pre-multiplied alpha not needed for UpdateLayeredWindow with AC_SRC_ALPHA)
-	static YELLOW_FILL    := 0x66FFDA00   ; alpha=0x66(102), R=255, G=218, B=0
-	static YELLOW_STROKE  := 0xE6FFDA00   ; alpha=0xE6(230)
+	static YELLOW_FILL    := 0x66FFDA00   ; alpha=0x66 (0.40, SPOTLIGHT_FILL_ALPHA), R=255, G=218, B=0
+	static YELLOW_STROKE  := 0xE6FFDA00   ; alpha=0xE6 (0.90, OVERLAY_STROKE_ALPHA)
 	static RED_FILL       := 0x66E61A0D   ; alpha=0x66, R=230, G=26, B=13
 	static RED_STROKE     := 0xE6E61A0D   ; alpha=0xE6
 

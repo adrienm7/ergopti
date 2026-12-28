@@ -823,7 +823,6 @@ class CurlAsyncRequest {
 			return true
 		}
 		if !Succeeded {
-			this.Handle := Handle
 			_HTTP_CurlRetainAbortDebt(this)
 			return false
 		}
@@ -1023,8 +1022,6 @@ SystemProxy_ParseProxyList(List, Scheme) {
 	Socks := ""
 	for Entry in StrSplit(Trim(List), [";", " "]) {
 		Entry := Trim(Entry)
-		if (Entry == "")
-			continue
 		if RegExMatch(Entry, "^([A-Za-z]+)=(.+)$", &M) {
 			Key := StrLower(M[1])
 			if (Key == Scheme)

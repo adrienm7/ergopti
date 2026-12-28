@@ -13,6 +13,7 @@
 #SingleInstance Off
 #NoTrayIcon
 #Warn VarUnset, Off
+#Include ..\stand_ins\references.ahk
 #Include ..\stand_ins\stories.ahk
 
 global Screens := [[0, 0, 800, 600], [800, 100, 1801, 701]], Timers := [], _GRBitmapCleanupDebt := [], Next := 0
@@ -37,6 +38,7 @@ class Handles {
 }
 ; A call of Windows: a status, 0 when it went well, or the handle asked for.
 DllCall(Name, Parts*) {
+	DllCallRefuseUnsetReferences(Parts)
 	static Usual := Map("LoadLibraryW", "module", "FreeLibrary", 1, "GdipDeleteBrush", 0, "GdipDeletePen", 0)
 	Name := RegExReplace(Name, ".*\\"), Given := ""
 	for Part in Parts
