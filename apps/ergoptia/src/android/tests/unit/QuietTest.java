@@ -1,5 +1,6 @@
 package keyboard;
 
+import android.content.SharedPreferences;
 import android.text.InputType;
 import org.junit.Assert;
 import org.junit.Test;
@@ -15,6 +16,11 @@ public class QuietTest extends Bench {
 	private void open() throws Exception {
 		start(1170);
 		ready();
+		// All the usual buttons leave it no room at rest on this phone: here one of them was taken off.
+		Store.prefs(k)
+			.edit()
+			.putBoolean("tool" + KeyboardView.STAND_TOOL, false)
+			.commit();
 		field(SENTENCES);
 		shot(fr, "quiet");
 	}
@@ -86,15 +92,41 @@ public class QuietTest extends Bench {
 		Assert.assertTrue(v.quiet);
 	}
 
-	/** On the narrowest phones three words come first: the arrow leads to the button, which stays once it is on. */
+	/** It gives way to the buttons the user chose, at rest only, and comes back beside the words. */
+	@Test
+	public void theChosenButtonsComeFirst() throws Exception {
+		open();
+		Assert.assertNotNull(button());
+		Store.prefs(k)
+			.edit()
+			.putBoolean("tool" + KeyboardView.STAND_TOOL, true)
+			.commit();
+		shot(fr, "quiet_yields");
+		Assert.assertNull(button());
+		write("bonj");
+		shot(fr, "quiet_yields_words");
+		tapped();
+		Assert.assertTrue(v.quiet);
+		k.f.e.clear();
+		field(SENTENCES);
+		shot(fr, "quiet_yields_on");
+		Assert.assertNotNull("once on, it stays to be turned off", button());
+	}
+
+	/** On the narrowest phones the buttons and three words come first; it stays once it is on. */
 	@Test
 	@Config(qualifiers = "w320dp-h640dp-port-xhdpi")
-	public void onANarrowPhoneTheArrowLeadsToIt() throws Exception {
+	public void onANarrowPhoneItWaitsForRoom() throws Exception {
 		start(640);
 		ready();
 		field(SENTENCES);
 		shot(fr, "quiet_narrow");
-		Assert.assertNotNull(button());
+		Assert.assertNull(button());
+		SharedPreferences.Editor e = Store.prefs(k).edit();
+		for (int t = 0; t < KeyboardView.TOOLS.length; t++) e.putBoolean("tool" + t, t == KeyboardView.HIDE_TOOL);
+		e.commit();
+		shot(fr, "quiet_narrow_few");
+		Assert.assertNotNull("fewer buttons leave it its room", button());
 		write("bonj");
 		shot(fr, "quiet_narrow_words");
 		Assert.assertNull(button());

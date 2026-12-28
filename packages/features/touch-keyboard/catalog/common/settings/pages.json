@@ -641,7 +641,7 @@
 						"type": "switch",
 						"id": "quiet",
 						"label": "Bouton « Laisser mon texte tranquille »",
-						"help": "Toujours visible. Un appui coupe corrections, majuscules et espaces ajoutés ; un autre, ou fermer le clavier, les rend",
+						"help": "Au repos, laisse la place aux boutons choisis. Un appui coupe corrections, majuscules et espaces ajoutés ; un autre, ou fermer le clavier, les rend",
 						"default": true
 					},
 					{
