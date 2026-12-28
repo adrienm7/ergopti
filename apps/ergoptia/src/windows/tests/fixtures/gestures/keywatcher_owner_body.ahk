@@ -233,8 +233,11 @@ _GKO_WhoTakes(Key) {
 _GKO_TryAgain(Key, Editor) {
 	Said := ""
 	for Next in [Key, Key, "m", "n", Key] {
+		Held := Editor.Value
 		SendEvent(Next)
-		Sleep(200)
+		Started := A_TickCount
+		while Editor.Value == Held && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS") / 10
+			Sleep(5)
 		Said .= " then " . Next . " gives " . Editor.Value . ","
 	}
 	return Said
