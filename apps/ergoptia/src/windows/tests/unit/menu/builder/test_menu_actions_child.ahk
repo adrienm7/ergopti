@@ -3,10 +3,11 @@
 ; ==============================================================================
 ; MODULE: Tray Actions With Their Production Ports
 ; DESCRIPTION:
-; What the personal shortcuts row, the three log rows and the two application
-; list rows do once nothing replaces their production calls: Notepad on the
-; created file, each opener's own answer, the picker on the saved list and a
-; save published to the watcher and the tray. The process of
+; What the personal shortcuts row, the three log rows, the two application
+; list rows and a disabled-entry row do once nothing replaces their production
+; calls: Notepad on the created file, each opener's own answer, the picker on
+; the saved list, and a save published to the watcher, the hotstrings and the
+; tray. The process of
 ; fixtures/menu/tray_actions_body.ahk holds recorded doubles of those calls.
 ; ==============================================================================
 
@@ -23,7 +24,7 @@ _TMACH_Cases() {
 		Lines := StrSplit(RTrim(FileRead(Report, "UTF-8"), "`n"), "`n")
 		for Line in Lines
 			AssertFalse(InStr(Line, "FAIL ", true), Line)
-		AssertEqual("8 end", Lines.Length . " " . Lines[Lines.Length], "every case ran")
+		AssertEqual("10 end", Lines.Length . " " . Lines[Lines.Length], "every case ran")
 	} finally {
 		if FileExist(Report)
 			FileDelete(Report)

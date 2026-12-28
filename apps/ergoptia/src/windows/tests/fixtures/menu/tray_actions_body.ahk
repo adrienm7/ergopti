@@ -3,8 +3,9 @@
 ; ==============================================================================
 ; MODULE: Tray Actions Child
 ; DESCRIPTION:
-; Runs the tray rows of menu/ui/builder/actions.ahk and the application list
-; rows of menu/ui/builder/hotstring_app_rows.ahk with no port given, so each
+; Runs the tray rows of menu/ui/builder/actions.ahk, the application list rows
+; of menu/ui/builder/hotstring_app_rows.ahk and the disabled-entry rows of
+; menu/ui/builder/language_rows.ahk with no port given, so each
 ; reaches the function production calls, in a process where that function is a
 ; recorded double: Notepad, the picker and the settings file are never touched.
 ; Writes one line per case to the file named on the command line.
@@ -22,6 +23,7 @@
 #Include ../../../_generated/config_keys.ahk
 #Include ../../../menu/ui/builder/actions.ahk
 #Include ../../../menu/ui/builder/hotstring_app_rows.ahk
+#Include ../../../menu/ui/builder/language_rows.ahk
 
 
 
@@ -65,6 +67,11 @@ LogOpeners_OpenTodayErrors() => Called("errors")
 WriteFeatureV2(Source, Path, List) => Called("write", Path, List.Length)
 GameChatMode_Refresh() => Called("game-chat")
 RebuildTrayMenu() => Called("rebuild")
+LanguageConflicts_DisabledWith(Settings, Key, Off) => [Key . (Off ? " off" : " on")]
+LanguageConflicts_ParseEntryKey(Key) => Map("trigger", Key, "group", "g", "section", "s")
+LanguageConflicts_Settings() => Map("languages", ["fr"], "apps", Map(), "disabled", [])
+LanguageConflicts_Publish(Section) => Called("publish", Section["disabled_entries"][1])
+RebuildHotstringsLive() => Called("hotstrings")
 AppPicker_Show(Options) {
 	global PickerOptions := Options
 	return Called("picker")
@@ -147,6 +154,26 @@ Case_PersonalOnlyPicker() {
 	Expect("write hotstrings.personal_only_apps 1", Calls(), "and nothing is published after it")
 }
 
+Case_EntryTurnedOff() {
+	Settings := Map("disabled_set", Map(), "disabled", [])
+	Rows := _HS_DisabledEntryRows(Settings, Map("key", "french/accents/cote", "trigger", "cote"))
+	Expect(true, Rows[1]["action"].Call(), "the row's click is saved")
+	Expect("write hotstrings.disabled_entries 1 | publish french/accents/cote off | info Menu hotstrings.disabled_entries updated."
+		. " | hotstrings", Calls(), "the entry is written, published, logged, and the hotstrings registered again")
+	Child.calls := [], Child.answers["hotstrings"] := "registered"
+	Expect(false, Rows[1]["action"].Call(), "only a registration that answers true is a save")
+}
+
+Case_NotALanguageSetting() {
+	try {
+		_HS_LanguageWrite("hotstrings.enabled", true)
+		Refused := ""
+	} catch ValueError as Err
+		Refused := Err.Message
+	Expect("Not a hotstring language setting: hotstrings.enabled", Refused, "another setting is refused by name")
+	Expect("", Calls(), "and nothing is written")
+}
+
 Case_NotAList() {
 	try {
 		_HS_AppListWrite(ConfigLeaf.DISABLED_APPS, Map("a.exe", true))
@@ -174,7 +201,8 @@ NoNotepad(*) {
 Child_Main() {
 	Report := ""
 	for Body in [Case_PersonalOpens, Case_PersonalLaunchFails, Case_PersonalNotCreated, Case_LogRows,
-		Case_PickerOpensOnTheList, Case_PersonalOnlyPicker, Case_NotAList] {
+		Case_PickerOpensOnTheList, Case_PersonalOnlyPicker, Case_NotAList, Case_EntryTurnedOff,
+		Case_NotALanguageSetting] {
 		Child.calls := [], Child.answers := Map()
 		try {
 			Body.Call()
