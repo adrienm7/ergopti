@@ -114,7 +114,7 @@ _MWD_UnreadableOwnershipKeepsTheDebt() {
 		AssertEqual(1, _MWT_Count(Lines, "[WARNING] [Clipboard]", "unreadable_case could not read clipboard ownership"))
 		AssertEqual(0, Restores.N)
 		AssertTrue(CBClipboardOwner.restore_debt is Map)
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "the lease is released")
+		_CBT_AssertReleased("the lease is released")
 	}
 }
 Test("clipboard debt reports: unreadable ownership keeps the debt (debt-reports)", _MWD_UnreadableOwnershipKeepsTheDebt)

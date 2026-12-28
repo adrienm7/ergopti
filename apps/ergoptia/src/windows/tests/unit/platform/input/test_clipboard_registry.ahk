@@ -35,6 +35,12 @@ _CBT_Isolate(Body) {
 	}
 }
 
+; That this process holds the clipboard no more. Another program of the desktop may
+; have it open at the same instant, and its window is then the one Windows names.
+_CBT_AssertReleased(Message) {
+	AssertTrue(DllCall("User32\GetOpenClipboardWindow", "Ptr") != A_ScriptHwnd, Message)
+}
+
 ; Publishes one restore debt whose OS boundaries are recorded, not performed.
 _CBT_Debt(State, Expected := 501, Release := true, Force := false, Token := 0) {
 	return CB_RestoreOwnedAllEventually("original", Expected, Token, "registry_case",
