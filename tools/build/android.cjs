@@ -12,7 +12,7 @@
  *   node {tools.build}/android.cjs test [--raise]     builds the app and runs its suites
  *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
  *   node {tools.build}/android.cjs pictures           draws the keyboard for the website
- *   node {tools.build}/android.cjs store              writes the texts and the pictures of the store page
+ *   node {tools.build}/android.cjs store              draws the pictures of the store page
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
  *                                                     checksum, and the App Bundle of Google
  *                                                     Play, and prints its version
@@ -59,10 +59,8 @@ if (command === 'libraries' && args.length === 0) run('libraries.cjs', []);
 else if (command === 'test') run('run-tests.cjs', args);
 else if (command === 'bench') run('bench.cjs', args);
 else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
-else if (command === 'store' && args.length === 0) {
-	run('store-texts.cjs', []);
-	run('store-pictures.cjs', []);
-} else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
+else if (command === 'store' && args.length === 0) run('store-pictures.cjs', []);
+else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
 else
 	throw new Error(
 		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | store | release <folder>'
