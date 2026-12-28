@@ -219,7 +219,6 @@ _GShot_SaveKeystroke(World) {
 		Behind.Stop()
 		; Windows still counts the swallowed Windows key as held, for every program: the
 		; next « g » of any test was Win+G, and no window received it (2026-12-28).
-		SendEvent("{LWin down}{" . A_MenuMaskKey . "}{LWin up}")
 	}
 	AssertEqual("g", _GShot_LetterReachesAWindow(), "the Windows key is given back")
 	AssertTrue(Keys.Has("LWin"), "the Windows key")
