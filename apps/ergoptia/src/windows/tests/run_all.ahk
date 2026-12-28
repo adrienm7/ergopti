@@ -2604,6 +2604,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/pages/test_prediction_choice_steps.ahk
 #Include unit/core/ui/pages/test_private_profile_steps.ahk
 #Include unit/core/ui/pages/test_reading_choices.ahk
+#Include unit/core/ui/pages/test_reading_seed_unread.ahk
 #Include unit/core/fs/test_small_doors_steps.ahk
 #Include unit/core/fs/test_stored_values_steps.ahk
 #Include unit/core/fs/test_stream_read_byte_order_mark.ahk
