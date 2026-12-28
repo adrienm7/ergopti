@@ -174,6 +174,14 @@ public final class UserWords {
 		return out
 	}
 
+	/// The learned word typed most among those that go on with a lower-case one, accents aside; or nil.
+	public func usual(from lower: Units) -> Units? {
+		startingWith(letters.fold(lower)).keys.filter { $0.count > lower.count }.max { a, b in
+			let (one, two) = (used(words[a]).times, used(words[b]).times)
+			return one == two ? b.lexicographicallyPrecedes(a) : one < two
+		}
+	}
+
 	/// The learned words that follow a word, each with what its use adds.
 	func after(_ before: Units) -> [Units: Int] {
 		pairs[before]?.compactMapValues(extra) ?? [:]

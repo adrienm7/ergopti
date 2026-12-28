@@ -1213,7 +1213,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-bindings",
-			"ordinal": 1281,
+			"ordinal": 1283,
 			"name": "behavior of the tap hold bindings",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-bindings.cjs"],
@@ -1221,7 +1221,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-layers",
-			"ordinal": 1284,
+			"ordinal": 1286,
 			"name": "behavior of the tap hold layers",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-layers.cjs"],
@@ -1229,7 +1229,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-one-shot",
-			"ordinal": 1287,
+			"ordinal": 1289,
 			"name": "behavior of the tap hold one shot",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-one-shot.cjs"],
@@ -1237,7 +1237,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-taps",
-			"ordinal": 1290,
+			"ordinal": 1292,
 			"name": "behavior of the tap hold taps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-taps.cjs"],
@@ -1245,7 +1245,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-timing",
-			"ordinal": 1293,
+			"ordinal": 1295,
 			"name": "behavior of the tap hold timing",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-timing.cjs"],
@@ -1253,7 +1253,7 @@
 		},
 		{
 			"id": "js-mutation-tap-hold-s-chords",
-			"ordinal": 1297,
+			"ordinal": 1299,
 			"name": "behavior of the tap hold s chords",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-tap-hold-s-chords.cjs"],
@@ -1261,7 +1261,7 @@
 		},
 		{
 			"id": "word-grammar",
-			"ordinal": 1298,
+			"ordinal": 1300,
 			"name": "the grammar learned from the texts: a class for each word, and tables that prefer the plural after « les » for a noun never seen there",
 			"cmd": "node",
 			"args": ["tools/test/test-word-grammar.cjs"],

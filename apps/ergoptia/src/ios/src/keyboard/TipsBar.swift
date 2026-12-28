@@ -7,9 +7,14 @@ import UIKit
 final class TipsBar: UIView {
 	/// The least Apple asks for a target.
 	private static let target: CGFloat = 44
-	private static let inset: CGFloat = 6
+	static let inset: CGFloat = 6
 	private static let textSize: CGFloat = 16
-	private static let buttons: [KeyKind] = [.emoji, .clips, .undo, .hide]
+	/// Hiding the keyboard is asked for blindly, from any page: its button is wider and never moves.
+	private static let hideWidth: CGFloat = 54
+	/// The width at the right of the bar, over the button that hides, whose edge belongs to the keys.
+	static let lentWidth = hideWidth + inset
+	/// The globe comes last, beside the button that hides.
+	private static let buttons: [KeyKind] = [.emoji, .clips, .undo]
 	/// Under a page of emojis or of copied texts, the keys are away: what is still needed stands here.
 	private static let pageButtons: [KeyKind] = [.page, .emoji, .clips, .space, .back]
 
@@ -19,6 +24,10 @@ final class TipsBar: UIView {
 	private let recalls: Bool
 	/// Whether the button that changes the keyboard stands here too, for the pages without that key.
 	var hasGlobe = false
+	/// Whether the keys are above the bar.
+	var isBelow = false
+	/// Whether letters stand beside the bar, not a page of emojis or of copied texts.
+	var isBesideKeys = true
 	/// Whether a key under the bar leads to the emojis already: the bar then gives its place to the rest.
 	var keysHaveEmojis = false {
 		didSet { if keysHaveEmojis != oldValue { shown = nil } }
@@ -31,10 +40,16 @@ final class TipsBar: UIView {
 	private let always = UIStackView()
 	private lazy var alwaysWidth = always.widthAnchor.constraint(equalToConstant: 0)
 	private var shown: [Tip]?
+	/// At the far right, whatever the bar shows.
+	private let hide = UIView()
+	/// The most width the first offers may take, set once the bar has its own.
+	private var caps: [NSLayoutConstraint] = []
+	private var cappedWidth: CGFloat = 0
 	var look: Look {
 		didSet {
 			shown = nil
 			fillAlways()
+			fillHide()
 		}
 	}
 
@@ -47,7 +62,10 @@ final class TipsBar: UIView {
 		addSubview(scroll)
 		addSubview(always)
 		always.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(hide)
+		hide.translatesAutoresizingMaskIntoConstraints = false
 		fillAlways()
+		fillHide()
 		scroll.addSubview(stack)
 		scroll.translatesAutoresizingMaskIntoConstraints = false
 		stack.translatesAutoresizingMaskIntoConstraints = false
@@ -55,8 +73,11 @@ final class TipsBar: UIView {
 		let frame = scroll.frameLayoutGuide
 		NSLayoutConstraint.activate([
 			scroll.leadingAnchor.constraint(equalTo: leadingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
-			alwaysWidth, always.trailingAnchor.constraint(equalTo: trailingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
+			alwaysWidth, always.trailingAnchor.constraint(equalTo: hide.leadingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
 			always.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
+			hide.widthAnchor.constraint(equalToConstant: TipsBar.hideWidth),
+			hide.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -TipsBar.inset),
+			hide.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset), hide.bottomAnchor.constraint(equalTo: bottomAnchor),
 			scroll.topAnchor.constraint(equalTo: topAnchor), scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: TipsBar.inset),
 			stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -TipsBar.inset),
@@ -82,7 +103,7 @@ final class TipsBar: UIView {
 		fill(withGlobe(TipsBar.pageButtons))
 	}
 
-	private func withGlobe(_ kinds: [KeyKind]) -> [UIView] { ((hasGlobe ? [.globe] : []) + kinds).map(button) }
+	private func withGlobe(_ kinds: [KeyKind]) -> [UIView] { (kinds + (hasGlobe ? [.globe] : [])).map(button) }
 
 	/// Says something in place of the offers, until the next key.
 	func say(_ text: String) {
@@ -102,6 +123,47 @@ final class TipsBar: UIView {
 		always.addArrangedSubview(emojis)
 	}
 
+	private func fillHide() {
+		for view in hide.subviews { view.removeFromSuperview() }
+		let dress = look.palette.dress(.hide)
+		let button = button(.hide)
+		var configuration = button.configuration!
+		configuration.background.backgroundColor = UIColor(dress.fill)
+		configuration.background.cornerRadius = look.corner
+		button.configuration = configuration
+		button.frame = hide.bounds
+		button.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		hide.addSubview(button)
+	}
+
+	/// A finger just past Enter, or past the last digit, still means that key: it does not hide the keyboard.
+	override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+		let edge = isBelow ? point.y : bounds.height - point.y
+		let isLent = isBesideKeys && edge < KeyboardView.reach && point.x > bounds.width - TipsBar.lentWidth
+		return !isLent && super.point(inside: point, with: event)
+	}
+
+	override func layoutSubviews() {
+		super.layoutSubviews()
+		if scroll.bounds.width != cappedWidth { cap() }
+	}
+
+	/// Keeps the first offers in sight: a long one is cut rather than the next ones pushed out.
+	private func cap() {
+		NSLayoutConstraint.deactivate(caps)
+		caps = []
+		cappedWidth = scroll.bounds.width
+		let offers = stack.arrangedSubviews.prefix(TipWidths.seen)
+		guard cappedWidth > 0, shown?.isEmpty == false, !offers.isEmpty else { return }
+		let gaps = TipsBar.inset * CGFloat(offers.count - 1) + 2 * TipsBar.inset
+		let natural = offers.map { Double($0.intrinsicContentSize.width) }
+		guard let most = TipWidths.most(natural, room: Double(cappedWidth - gaps)) else { return }
+		caps = offers.map { $0.widthAnchor.constraint(lessThanOrEqualToConstant: CGFloat(most)) }
+		// A rounding must not break them against the width of the bar.
+		for cap in caps { cap.priority = .required - 1 }
+		NSLayoutConstraint.activate(caps)
+	}
+
 	private func fill(_ views: [UIView], besideAlways: Bool = false) {
 		let showsEmojis = besideAlways && keepsEmojis && !keysHaveEmojis
 		always.isHidden = !showsEmojis
@@ -112,6 +174,7 @@ final class TipsBar: UIView {
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }
 		for view in views { stack.addArrangedSubview(view) }
 		scroll.contentOffset = .zero
+		cap()
 	}
 
 	private func button(_ kind: KeyKind) -> UIButton {

@@ -30,7 +30,10 @@
  * The pages and the reading checks are scanned in both languages of the site,
  * English and French (SCAN_LOCALES): the Ergoptia pages and the Studio frames
  * are shown in it (frameLanguage: the Lab's address asks for French), so each language has its own three
- * baselines (BASELINE_FILES) and neither can regress unseen.
+ * baselines (BASELINE_FILES) and neither can regress unseen. A page written in French has an
+ * address of its own under /fr, which the French scan opens (pageIn) and the English one
+ * leaves to it. Until 2026-12-27 both languages opened both addresses, so most pages were
+ * judged twice, and the French page of a system, of an article and of a word never was.
  * ==============================================================================
  */
 
@@ -60,10 +63,11 @@ const { compared, openSheet, openView, shownView, viewNames } = require('./compa
 // The address of the app's section holds its name.
 const APP_ROUTE = products.name('app', 'route');
 
-// Pages audited: every real page of the site, plus the pages the artifact
-// smoke list does not carry (the Optimiser tab, the page of a system, an article).
+// Pages audited: every page of the site, named by its English address, plus the pages the
+// artifact smoke list does not carry (the Optimizer tab, the page of a system, an article).
+const FRENCH_ADDRESS = /^\/fr(?:\/|$)/;
 const AUDITED_ROUTES = Object.freeze([
-	...SITE_ROUTES,
+	...SITE_ROUTES.filter((route) => !FRENCH_ADDRESS.test(route)),
 	'/lab/optimiser',
 	'/404',
 	'/download/windows',
@@ -304,6 +308,36 @@ async function scanFrame(frame, axeSource, selector = null) {
 }
 
 /**
+ * The page a language reads a route on: its own address, or the route itself where the
+ * site has one page for both.
+ * @param {string} site - The built site.
+ * @param {string} locale - A key of SCAN_LOCALES.
+ * @param {string} route - An audited route, which names the rows of both pages.
+ * @returns {string}
+ */
+function pageIn(site, locale, route) {
+	const own = `/${locale}${route === '/' ? '' : route}`;
+	return fs.existsSync(path.join(site, `${own}.html`)) ? own : route;
+}
+
+/** Opens a page and waits until it, its frames and their requests are still. */
+async function openRoute(page, address, inflight) {
+	const response = await page.goto(address, { waitUntil: 'networkidle' });
+	assert.ok(response?.ok(), 'Page refused: ' + address);
+	await page.locator('main').first().waitFor({ state: 'visible' });
+	await smoke.settleFrames(page);
+	await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+}
+
+/** The navigation regions of a page of this language; null for a page of the other one. */
+async function navigationIn(page, locale) {
+	const language = await page.evaluate(() => document.documentElement.lang);
+	return language.startsWith(locale)
+		? page.evaluate(cognitive.collectNavigation, { ...NAVIGATION_REGIONS })
+		: null;
+}
+
+/**
  * Load one route in one colour scheme and scan the page and its frames with
  * axe, then with HTML_CodeSniffer in the same documents.
  * @param {{axe: string, htmlcs: string}} sources - The two scanners' bundles.
@@ -312,15 +346,12 @@ async function scanFrame(frame, axeSource, selector = null) {
  *   scanSite once every state has been walked), and its warnings and
  *   notices (reported, not counted).
  */
-async function scanRoute(context, origin, basePath, route, scheme, inflight, sources, locale) {
+async function scanRoute(context, place, route, scheme, inflight, sources, locale) {
+	const { origin, basePath, addressOf } = place;
 	const page = await context.newPage();
 	try {
 		await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-		const response = await page.goto(origin + basePath + route, { waitUntil: 'networkidle' });
-		assert.ok(response?.ok(), 'Route refused: ' + route);
-		await page.locator('main').first().waitFor({ state: 'visible' });
-		await smoke.settleFrames(page);
-		await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+		await openRoute(page, addressOf(locale, route), inflight);
 		// A page whose folded answers are scanned open: closed, their texts
 		// are not rendered and their contrast cannot be measured on the
 		// pixels, so HTML_CodeSniffer counted them unmeasured (lib/htmlcs.cjs).
@@ -408,10 +439,7 @@ async function scanRoute(context, origin, basePath, route, scheme, inflight, sou
 					targets: timed
 				});
 		}
-		const navigation =
-			scheme === 'light'
-				? await page.evaluate(cognitive.collectNavigation, { ...NAVIGATION_REGIONS })
-				: null;
+		const navigation = scheme === 'light' ? await navigationIn(page, locale) : null;
 		// Every page carries the settings dialog, closed on load: its heading is
 		// settled by the dialog shown, in one scheme (the scan above judged it).
 		const settings = page.locator('#a11y-settings-button, .settings-button');
@@ -817,10 +845,12 @@ async function withContext(browser, origin, locale, options, visit) {
  * frame reads the same stored settings (a11y_prefs.js, same origin) and gets
  * the same style sheet; it has no site header, so « header-cover » is
  * measured in the page alone (FRAME_SKIPPED_CHECKS).
+ * @param {object} place - The served site (placeOf).
  * @param {string} locale - The browser language (a SCAN_LOCALES key).
  * @returns {Promise<Array<{locale: string, route: string, mode: string, frame: string, check: string, elements: string[]}>>}
  */
-async function scanReading(browser, origin, basePath, routes, mode, locale) {
+async function scanReading(browser, place, routes, mode, locale) {
+	const { origin, basePath, addressOf } = place;
 	const settings = reading.READING_MODES[mode];
 	const findings = [];
 	await withContext(
@@ -840,13 +870,7 @@ async function scanReading(browser, origin, basePath, routes, mode, locale) {
 				const page = await context.newPage();
 				try {
 					await page.emulateMedia({ reducedMotion: 'reduce' });
-					const response = await page.goto(origin + basePath + route, {
-						waitUntil: 'networkidle'
-					});
-					assert.ok(response?.ok(), 'Route refused: ' + route);
-					await page.locator('main').first().waitFor({ state: 'visible' });
-					await smoke.settleFrames(page);
-					await smoke.settleNetwork(inflight, { quietMs: FRAME_QUIET_MS });
+					await openRoute(page, addressOf(locale, route), inflight);
 					if (settings.preferences)
 						assert.equal(
 							await page.evaluate(() => document.documentElement.getAttribute('data-a11y-text')),
@@ -1002,14 +1026,32 @@ function shardCoverageProblems(shards, whole) {
 	return problems;
 }
 
+/** The pages of the site no language would open: its French pages are found, not listed. */
+function unopenedPages(site) {
+	const opened = new Set(
+		Object.keys(SCAN_LOCALES).flatMap((locale) =>
+			AUDITED_ROUTES.map((route) => pageIn(site, locale, route))
+		)
+	);
+	return SITE_ROUTES.filter((route) => !opened.has(route));
+}
+
+/** Where a served site is, and which page of it each language reads. */
+function placeOf(site, origin, basePath) {
+	return {
+		origin,
+		basePath,
+		addressOf: (locale, route) => origin + basePath + pageIn(site, locale, route)
+	};
+}
+
 /** Scans one page in a context of its own; what it found, in the raw result's shape. */
-function scanInContext(browser, { origin, basePath, route, scheme, sources, locale }) {
-	return withContext(browser, origin, locale, {}, async (context, inflight) => {
+function scanInContext(browser, place, { route, scheme, sources, locale }) {
+	return withContext(browser, place.origin, locale, {}, async (context, inflight) => {
 		await frameLanguage(context, locale);
 		const { navigation, ...scanned } = await scanRoute(
 			context,
-			origin,
-			basePath,
+			place,
 			route,
 			scheme,
 			inflight,
@@ -1040,10 +1082,13 @@ function exerciseSite(browser, { origin, basePath, sources }) {
  * The scenarios of some work (siteWork), for several browsers at once. What each one
  * found keeps its place in the parts, so the counts do not depend on their order.
  * @param {{scans: object[], exercise: boolean, reading: object[]}} work
- * @param {{origin: string, basePath: string, sources: object}} site
+ * @param {{origin: string, basePath: string, addressOf: Function}} place -
+ *   The served site (placeOf).
+ * @param {{axe: string, htmlcs: string}} sources - The two scanners' bundles.
  * @returns {{scenarios: Function[], parts: object[]}}
  */
-function siteScenarios(work, { origin, basePath, sources }) {
+function siteScenarios(work, place, sources) {
+	const { origin, basePath } = place;
 	const scenarios = [];
 	const parts = [];
 	const add = (name, act) => {
@@ -1061,7 +1106,7 @@ function siteScenarios(work, { origin, basePath, sources }) {
 	if (work.reading.length) add('line count', checkLineCount);
 	for (const { route, scheme, locale } of work.scans)
 		add(`${locale} ${scheme} ${route}`, (browser) =>
-			scanInContext(browser, { origin, basePath, route, scheme, sources, locale })
+			scanInContext(browser, place, { route, scheme, sources, locale })
 		);
 	if (work.exercise) {
 		add('behaviour checks', (browser) => exerciseSite(browser, { origin, basePath, sources }));
@@ -1069,7 +1114,7 @@ function siteScenarios(work, { origin, basePath, sources }) {
 	}
 	for (const { locale, mode, route } of work.reading)
 		add(`reading ${locale} ${mode} ${route}`, async (browser) => ({
-			reading: await scanReading(browser, origin, basePath, [route], mode, locale)
+			reading: await scanReading(browser, place, [route], mode, locale)
 		}));
 	return { scenarios, parts };
 }
@@ -1085,6 +1130,7 @@ function siteScenarios(work, { origin, basePath, sources }) {
  * @returns {Promise<{findings: object[], navigation: object[], htmlcsScans: object[], htmlcsOthers: object[], reading: object[]}>}
  */
 async function collectSite(site, basePath, chromium, work, progress = () => {}) {
+	assert.deepEqual(unopenedPages(site), [], 'A page of the site that no scan opens');
 	const sources = {
 		axe: fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'),
 		htmlcs: htmlcs.htmlcsSource()
@@ -1100,7 +1146,7 @@ async function collectSite(site, basePath, chromium, work, progress = () => {}) 
 	});
 	try {
 		const origin = 'http://127.0.0.1:' + server.address().port;
-		const { scenarios, parts } = siteScenarios(work, { origin, basePath, sources });
+		const { scenarios, parts } = siteScenarios(work, placeOf(site, origin, basePath), sources);
 		if (scenarios.length > 0)
 			await runScenarios(scenarios, {
 				launch: () => chromium.launch({ headless: true }),
@@ -1497,6 +1543,8 @@ async function main(args = process.argv.slice(2)) {
 
 module.exports = {
 	AUDITED_ROUTES,
+	pageIn,
+	unopenedPages,
 	COLOR_SCHEMES,
 	WCAG_TAGS,
 	TARGET_SIZE_RULE: targetSize.TARGET_SIZE_RULE,

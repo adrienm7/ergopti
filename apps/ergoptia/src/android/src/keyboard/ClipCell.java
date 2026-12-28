@@ -33,8 +33,8 @@ final class ClipCell extends LinearLayout {
 	static final int CARDS = 0,
 		LINES = 1,
 		DAYS = 2;
-	/** The height of a card and of a line, and the least of the third style. */
-	static final int[] HEIGHTS = { 104, 48, 64 };
+	/** The height of what a card and a line hold, and the least of the third style; with what is around it, a finger's at least. */
+	private static final int[] HEIGHTS = { 86, 24, 44 };
 	private static final int[] SHOWN = { 3, 1, 3 };
 	private static final int PREVIEW = 400;
 	private static final float SWIPED = 1 / 3f;
@@ -76,7 +76,8 @@ final class ClipCell extends LinearLayout {
 	private final Host host;
 	private final Clips clips;
 	private final ClipApps apps;
-	private final int style, soft;
+	private final int style, soft, gap;
+	private final float round;
 	private final Palette colors;
 	private final Paint badge = new Paint(Paint.ANTI_ALIAS_FLAG);
 	private int place;
@@ -88,7 +89,7 @@ final class ClipCell extends LinearLayout {
 	private float downX, downY;
 	private boolean swiping;
 
-	ClipCell(Context c, Palette colors, Clips clips, ClipApps apps, int style, Host host) {
+	ClipCell(Context c, Palette colors, Clips clips, ClipApps apps, int style, int gap, Host host) {
 		super(c);
 		this.host = host;
 		this.clips = clips;
@@ -98,11 +99,11 @@ final class ClipCell extends LinearLayout {
 		badge.setTextAlign(Paint.Align.CENTER);
 		dp = getResources().getDisplayMetrics().density;
 		soft = Palette.readable(colors.dim, colors.key, Palette.TEXT);
-		setBackground(colors.edged(colors.key, 10 * dp, dp));
-		setMinimumHeight((int) (HEIGHTS[style] * dp));
-		int side = (int) (10 * dp),
-			top = (int) (6 * dp);
-		setPadding(side, top, side, top);
+		round = Page.round(c);
+		this.gap = gap;
+		setBackground(colors.edged(colors.key, round, dp));
+		setMinimumHeight(high());
+		setPadding(gap, gap, gap, gap);
 		kind = new Sign(c);
 		pin = new Sign(c);
 		text = line(c, 15, Palette.readable(colors.ink, colors.key, Palette.TEXT));
@@ -133,6 +134,10 @@ final class ClipCell extends LinearLayout {
 		);
 	}
 
+	int high() {
+		return Math.max((int) (Page.TOUCH * dp), (int) (HEIGHTS[style] * dp) + 2 * gap);
+	}
+
 	private TextView line(Context c, float size, int color) {
 		TextView t = new TextView(c);
 		t.setTextSize(size);
@@ -158,14 +163,14 @@ final class ClipCell extends LinearLayout {
 			return;
 		}
 		setGravity(Gravity.CENTER_VERTICAL);
-		LayoutParams p = new LayoutParams((int) (56 * dp), (int) ((HEIGHTS[style] - 12) * dp));
-		p.rightMargin = (int) (8 * dp);
+		LayoutParams p = new LayoutParams((int) (56 * dp), (int) (HEIGHTS[style] * dp));
+		p.rightMargin = gap;
 		addView(picture, p);
 		if (style == LINES) {
 			addView(kind, new LayoutParams(sign, sign));
 			addView(text, new LayoutParams(0, -2, 1));
 			addView(pin, new LayoutParams(sign, sign));
-			about.setPadding((int) (8 * dp), 0, 0, 0);
+			about.setPadding(gap, 0, 0, 0);
 			addView(about, new LayoutParams(-2, -2));
 			return;
 		}
@@ -221,7 +226,7 @@ final class ClipCell extends LinearLayout {
 		badge.setColor(colors.accent);
 		badge.setStyle(Paint.Style.STROKE);
 		badge.setStrokeWidth(line);
-		c.drawRoundRect(line / 2, line / 2, getWidth() - line / 2, getHeight() - line / 2, 10 * dp, 10 * dp, badge);
+		c.drawRoundRect(line / 2, line / 2, getWidth() - line / 2, getHeight() - line / 2, round, round, badge);
 		badge.setStyle(Paint.Style.FILL);
 		c.drawCircle(x, y, side, badge);
 		badge.setColor(Palette.readable(colors.accentInk, colors.accent, Palette.TEXT));

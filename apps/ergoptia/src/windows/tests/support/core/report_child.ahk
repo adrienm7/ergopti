@@ -37,13 +37,25 @@ TestReportOfChild(Fixture, Arguments := "") {
 	}
 }
 
+; Where two texts part, with what comes before it: a long line is cut in a message, and
+; what differs past the cut would never be known.
+_ReportFromDifference(Wanted, Got) {
+	KEPT_BEFORE := 60
+	loop Max(StrLen(Wanted), StrLen(Got))
+		if (SubStr(Wanted, A_Index, 1) !== SubStr(Got, A_Index, 1))
+			return Max(A_Index - KEPT_BEFORE, 1)
+	return 1
+}
+
 ; Compares a report with the lines expected, one by one, and counts them.
 ; @param Expected {Array} Label and text by turns.
 ; @param Report {Map} From TestReportOfChild.
 AssertChildReport(Expected, Report) {
 	loop Expected.Length // 2 {
 		Label := Expected[2 * A_Index - 1]
-		AssertEqual(Expected[2 * A_Index], Report.Get(Label, "(no such line)"), Label)
+		Wanted := Expected[2 * A_Index], Got := Report.Get(Label, "(no such line)")
+		From := _ReportFromDifference(Wanted, Got)
+		AssertEqual(SubStr(Wanted, From), SubStr(Got, From), Label . (From > 1 ? ", from character " . From : ""))
 	}
 	AssertEqual(Expected.Length // 2, Report.Count, "every line is expected")
 }

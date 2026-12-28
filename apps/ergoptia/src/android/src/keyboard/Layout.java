@@ -17,6 +17,8 @@ final class Layout {
 	final Map<String, String[]> rows = new LinkedHashMap<String, String[]>();
 	final Map<String, Map<String, String>> dead = new HashMap<String, Map<String, String>>();
 	boolean altgr;
+	/** The board of big keys this layout is made for; null for the keys of a usual keyboard. */
+	Big big;
 
 	/** Whether a small keyboard must find room for this key. */
 	boolean wanted(String code) {
@@ -49,6 +51,7 @@ final class Layout {
 			}
 			l.dead.put(k, m);
 		}
+		if (o.has("board")) l.big = new Big(o.getJSONObject("board"));
 		return l;
 	}
 
@@ -117,6 +120,8 @@ final class Layout {
 	/** How a value is drawn. */
 	String show(String v) {
 		if (v == null) return "";
+		if (Guess.is(v)) return Guess.show(v);
+		if (Way.is(v)) return Way.show(v);
 		if (isDead(v)) {
 			if (layer(v.substring(1))) return "★";
 			Map<String, String> t = dead.get(v.substring(1));

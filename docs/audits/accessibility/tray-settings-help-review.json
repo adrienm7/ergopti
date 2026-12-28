@@ -199,6 +199,10 @@
 			"verdict": "self_explained",
 			"why": "says what a pause does; its values are durations"
 		},
+		"hotstrings_params_group.magic_key_space": {
+			"verdict": "self_explained",
+			"why": "says what is added and after which key"
+		},
 		"hotstrings_params_group.repeat_key": {
 			"verdict": "self_explained",
 			"why": "says what the key does"

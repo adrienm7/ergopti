@@ -56,6 +56,9 @@ const INPUTS = Object.freeze(
 		'{site_img}/logo/logo_simple_square.svg',
 		'{tools.build}/android.cjs',
 		'{tools.build}/site-library-ranking.cjs',
+		// What the phone must read of a drawn letter comes from them.
+		'{tools.codegen}/touch-keyboard/pen-net.cjs',
+		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/platform-stages.cjs',
@@ -64,6 +67,7 @@ const INPUTS = Object.freeze(
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
+		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',

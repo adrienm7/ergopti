@@ -1,5 +1,5 @@
 {
-	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what the suites need, coverage JaCoCo, lint the lint of Android.",
+	"_comment": "The libraries the Android keyboard is built and tested with, each at one version with its SHA-256; libraries.cjs downloads and checks them. None ships in the app. use: api holds the classes the code compiles against, sdk the Android Robolectric runs, test what the suites need, coverage JaCoCo, lint the lint of Android, bundle the bundletool of Google Play with what it needs, aapt2 the packer of resources it runs (Ubuntu's is too old for it).",
 	"repositories": {
 		"central": "https://repo1.maven.org/maven2",
 		"google": "https://maven.google.com"
@@ -640,6 +640,72 @@
 			"repository": "central",
 			"path": "org/ow2/asm/asm/9.8/asm-9.8.jar",
 			"sha256": "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051"
+		},
+		{
+			"use": "bundle",
+			"repository": "google",
+			"path": "com/android/tools/build/bundletool/1.18.3/bundletool-1.18.3.jar",
+			"sha256": "ccad18514fd97db010856b2bbed40f481f8ba9349368c97ae54d72e3567d0171"
+		},
+		{
+			"use": "bundle",
+			"repository": "google",
+			"path": "com/android/tools/build/aapt2-proto/7.3.0-alpha07-8248216/aapt2-proto-7.3.0-alpha07-8248216.jar",
+			"sha256": "6e45503a965ec00acd7c3b15df3c0fdad2a25d87d00b4ae380030c3ce6b526f4"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "com/google/code/gson/gson/2.8.9/gson-2.8.9.jar",
+			"sha256": "d3999291855de495c94c743761b8ab5176cfeabe281a5ab0d8e8d45326fd703e"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "com/google/dagger/dagger/2.28.3/dagger-2.28.3.jar",
+			"sha256": "f1dd23f8ae34a8e91366723991ead0d6499d1a3e9163ce550c200b02d76a872b"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+			"sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "com/google/guava/guava/32.0.1-jre/guava-32.0.1-jre.jar",
+			"sha256": "bd7fa227591fb8509677d0d1122cf95158f3b8a9f45653f58281d879f6dc48c5"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "com/google/protobuf/protobuf-java/3.22.3/protobuf-java-3.22.3.jar",
+			"sha256": "59d388ea6a2d2d76ae8efff7fd4d0c60c6f0f464c3d3ab9be8e5add092975708"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "com/google/protobuf/protobuf-java-util/3.22.3/protobuf-java-util-3.22.3.jar",
+			"sha256": "c615f76879dc5c303e4df5b94a6afa39534058c7545db2d483fd95d9f63c8bfe"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "org/bitbucket/b_c/jose4j/0.9.5/jose4j-0.9.5.jar",
+			"sha256": "808fb3166f3e67dad9811c331029ab1681242fd52b735bc3f33f281167fcc72e"
+		},
+		{
+			"use": "bundle",
+			"repository": "central",
+			"path": "org/slf4j/slf4j-api/1.7.30/slf4j-api-1.7.30.jar",
+			"sha256": "cdba07964d1bb40a0761485c6b1e8c2f8fd9eb1d19c53928ac0d7f9510105c57"
+		},
+		{
+			"use": "aapt2",
+			"repository": "google",
+			"path": "com/android/tools/build/aapt2/9.5.3-16666295/aapt2-9.5.3-16666295-linux.jar",
+			"sha256": "fa1014cb1431622d292ef55ba870e75882ea19987bec541698b912f446a2d08f"
 		}
 	]
 }

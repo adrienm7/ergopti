@@ -1,0 +1,131 @@
+{
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-pen",
+	"name": "Écriture au doigt",
+	"hint": "Une lettre à la fois, dessinée en grand dans une zone",
+	"languages": ["fr", "en"],
+	"columns": 4,
+	"rows": 4,
+	"row": 64,
+	"most": 130,
+	"way": "pen",
+	"keys": [
+		{
+			"signal": "~",
+			"x": 0,
+			"y": 0,
+			"w": 4,
+			"h": 2.3,
+			"other": "#"
+		},
+		{
+			"does": "alt",
+			"x": 0,
+			"y": 2.3,
+			"w": 0.8,
+			"h": 0.85
+		},
+		{
+			"x": 0.8,
+			"y": 2.3,
+			"w": 0.8,
+			"h": 0.85,
+			"tap": "é",
+			"slides": {
+				"n": "è",
+				"e": "ê",
+				"w": "à",
+				"s": "ç"
+			},
+			"numbers": {
+				"tap": "@",
+				"n": "/",
+				"s": "_"
+			}
+		},
+		{
+			"x": 1.6,
+			"y": 2.3,
+			"w": 0.8,
+			"h": 0.85,
+			"tap": "'",
+			"slides": {
+				"n": "\"",
+				"e": "-"
+			},
+			"numbers": {
+				"tap": "(",
+				"e": ")",
+				"n": "+",
+				"s": "="
+			}
+		},
+		{
+			"x": 2.4000000000000004,
+			"y": 2.3,
+			"w": 0.8,
+			"h": 0.85,
+			"tap": ",",
+			"slides": {
+				"n": ";",
+				"s": ":"
+			},
+			"numbers": {
+				"tap": "%",
+				"n": "€",
+				"s": "#"
+			}
+		},
+		{
+			"x": 3.2,
+			"y": 2.3,
+			"w": 0.8,
+			"h": 0.85,
+			"tap": ".",
+			"slides": {
+				"n": "?",
+				"s": "!",
+				"e": "…"
+			},
+			"numbers": {
+				"tap": "&",
+				"n": "*"
+			}
+		},
+		{
+			"does": "shift",
+			"x": 0,
+			"y": 3.15,
+			"w": 0.65,
+			"h": 0.85
+		},
+		{
+			"does": "star",
+			"x": 0.65,
+			"y": 3.15,
+			"w": 0.6,
+			"h": 0.85
+		},
+		{
+			"does": "space",
+			"x": 1.25,
+			"y": 3.15,
+			"w": 1.45,
+			"h": 0.85
+		},
+		{
+			"does": "back",
+			"x": 2.7,
+			"y": 3.15,
+			"w": 0.65,
+			"h": 0.85
+		},
+		{
+			"does": "enter",
+			"x": 3.35,
+			"y": 3.15,
+			"w": 0.65,
+			"h": 0.85
+		}
+	]
+}

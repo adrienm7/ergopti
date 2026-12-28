@@ -53,10 +53,11 @@ enum Mode {
 			"Annuler et effacer : caractère, mot, à droite",
 			"Annuler, flèches et Supprimer",
 		};
-	static final String[] EDGES = { "", Board.AS_KEYBOARD, Bottom.SIDE },
+	static final String[] EDGES = { "", Board.AS_KEYBOARD, Bottom.SIDE, Bottom.SIDE_CLIPS },
 		EDGE_NAMES = {
 			"Aucune",
 			"Comme sur un clavier : la touche à gauche du 1, Tab, Verr. Maj, Maj",
+			"La touche à gauche du 1, couper, copier, coller",
 			"Presse-papiers, couper, copier, coller",
 		};
 
@@ -93,7 +94,10 @@ enum Mode {
 	}
 
 	String edge(SharedPreferences p) {
-		return this == SPLIT && !p.contains("edge" + key) ? Bottom.SIDE : read(p, "edge", "");
+		String s = this == SPLIT && !p.contains("edge" + key) ? Bottom.SIDE : read(p, "edge", "");
+		// The copied texts stay in reach of who took their button out of the bar.
+		boolean bar = p.getBoolean("bar", true) && p.getBoolean("tool" + KeyboardView.CLIPS_TOOL, true);
+		return s.equals(Bottom.SIDE) && !bar ? Bottom.SIDE_CLIPS : s;
 	}
 
 	/** The keys at the right of 0 (Bottom), and the choices for them; the one of the layout keeps the digits in their columns. */

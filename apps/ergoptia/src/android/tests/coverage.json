@@ -8,8 +8,8 @@
 		"The field Android gives (Clavier.field) and the calls of a picture of the keyboard (Reglages)": "The tests put their own field in its place, and a picture in the settings types nothing.",
 		"Private constructors and the last branch of a closed list": "Nothing calls the first, and the second only names a value that a later version would forget."
 	},
-	"lines": 96.8,
-	"branches": 91.8,
+	"lines": 97,
+	"branches": 91.9,
 	"classes": {
 		"Act": {
 			"lines": 100,
@@ -17,11 +17,15 @@
 		},
 		"Aims": {
 			"lines": 100,
-			"branches": 89
+			"branches": 90.2
 		},
 		"AimsPicture": {
 			"lines": 98.1,
 			"branches": 98.1
+		},
+		"Apart": {
+			"lines": 100,
+			"branches": 92.9
 		},
 		"Autofills": {
 			"lines": 83.3,
@@ -52,8 +56,8 @@
 			"branches": 97.1
 		},
 		"Clavier": {
-			"lines": 98.8,
-			"branches": 92
+			"lines": 98.9,
+			"branches": 92.2
 		},
 		"ClipApps": {
 			"lines": 76.2,
@@ -104,7 +108,7 @@
 			"branches": 100
 		},
 		"Dialogues": {
-			"lines": 96,
+			"lines": 96.6,
 			"branches": 94.8
 		},
 		"Dictee": {
@@ -128,7 +132,7 @@
 			"branches": 97
 		},
 		"EmojiRows": {
-			"lines": 99,
+			"lines": 99.1,
 			"branches": 91.2
 		},
 		"Emojis": {
@@ -144,7 +148,7 @@
 			"branches": 93.3
 		},
 		"Floating": {
-			"lines": 94.4,
+			"lines": 100,
 			"branches": 50
 		},
 		"Fond": {
@@ -268,8 +272,8 @@
 			"branches": 97.5
 		},
 		"Page": {
-			"lines": 97.5,
-			"branches": 75
+			"lines": 97.8,
+			"branches": 79.5
 		},
 		"PageInput": {
 			"lines": 97.8,
@@ -304,7 +308,7 @@
 			"branches": 91
 		},
 		"Rows": {
-			"lines": 97.1,
+			"lines": 98.6,
 			"branches": 100
 		},
 		"Rules": {
@@ -312,7 +316,7 @@
 			"branches": 88.9
 		},
 		"Scores": {
-			"lines": 90,
+			"lines": 90.3,
 			"branches": 69.2
 		},
 		"Selected": {
@@ -340,8 +344,8 @@
 			"branches": 88.3
 		},
 		"Stage": {
-			"lines": 98.3,
-			"branches": 92.1
+			"lines": 98.6,
+			"branches": 93
 		},
 		"Stand": {
 			"lines": 100,
@@ -376,8 +380,8 @@
 			"branches": 97
 		},
 		"Web": {
-			"lines": 79.9,
-			"branches": 63.7
+			"lines": 93.3,
+			"branches": 70.2
 		},
 		"WordEngine": {
 			"lines": 99.9,

@@ -23,6 +23,7 @@ from build_macos_managed_ollama_mutation_support import (
     tar_of,
 )
 from build_macos_managed_ollama_seams_mutation_support import CAPABILITY_SOURCE, PATCHED
+from mutation_support import ROOT
 
 OFFICIAL = {
     "ollama": b"official cli",
@@ -134,6 +135,7 @@ class Production(ProducerCase):
     def go_test(self, options, candidate, env, contract, fingerprint, architecture):
         self.go_tests.append((env, contract, fingerprint, architecture))
         self.assertTrue(Path(env["GOTMPDIR"]).is_dir())
+        self.assertEqual(self.tools.calls[-1][0], "bash", "the modules are there before the tests")
         self.during_go_tests(candidate)
 
     def build(self, upstream=None, repository=None, official=None):
@@ -277,6 +279,13 @@ class Production(ProducerCase):
         self.assertEqual(
             calls["git status"][0], ["git", "status", "--porcelain", "--untracked-files=all"]
         )
+        retry, go, *listing = calls["bash"][0][1:]
+        self.assertEqual(retry, str(self.repository / BUILDER.NETWORK_RETRY))
+        self.assertTrue((ROOT / BUILDER.NETWORK_RETRY).is_file())
+        self.assertEqual(go, str(self.go))
+        self.assertEqual(listing[:5], ["list", "-deps", "-test", "-mod=readonly", "-modcacherw"])
+        self.assertEqual(listing[5:], ["./internal/ergoptinativehttp", "."])
+        self.assertEqual(calls["bash"][1].name, "source")
         self.assertEqual(calls["git archive"], (["git", "archive", self.head], self.upstream))
         gofmt = calls["gofmt"][0]
         self.assertEqual(gofmt[:2], [str(self.go.resolve().with_name("gofmt")), "-w"])
