@@ -158,6 +158,18 @@ jobs:
         if: always() && steps.phone.outcome == 'success' && matrix.api != 26
         run: node apps/*/src/android/tools/type-in-fields.cjs
 
+      - name: Count its frames, its memory and its work while hidden
+        timeout-minutes: 5
+        if: always() && steps.phone.outcome == 'success' && matrix.api == 34
+        run: node apps/*/src/android/tools/measure-frames.cjs
+
+      - name: Time its first opening, after an install and after a restart
+        timeout-minutes: 8
+        if: always() && steps.phone.outcome == 'success' && (matrix.api == 34 || matrix.api == 26)
+        env:
+          ANDROID_CARRY_WORDS: '1'
+        run: node apps/*/src/android/tools/measure-opening.cjs
+
       - name: Read what Android said
         if: always()
         run: timeout 60 "$ANDROID_HOME/platform-tools/adb" logcat -d > "$RUNNER_TEMP/emulator/logcat.txt"
@@ -171,6 +183,8 @@ jobs:
             apps/*/src/android/out/systems/
             apps/*/src/android/out/compared/
             apps/*/src/android/out/e2e/
+            apps/*/src/android/out/frames/
+            apps/*/src/android/out/opening/
             apps/*/src/android/out/from-bundle/
             ${{ runner.temp }}/emulator/
           if-no-files-found: warn

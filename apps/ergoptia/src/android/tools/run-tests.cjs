@@ -408,6 +408,7 @@ module.exports = Object.freeze({
 	CLASSES,
 	WORDS,
 	asJar,
+	beside,
 	byClass,
 	classpath,
 	describeApp,

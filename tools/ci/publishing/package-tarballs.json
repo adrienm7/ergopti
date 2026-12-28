@@ -937,6 +937,7 @@
 							"pages.json": true
 						},
 						"shapes.json": true,
+						"themes.json": true,
 						"typing.json": true
 					}
 				},

@@ -14,6 +14,11 @@ has none.
   `Backup` (export and import of the settings).
 - `Palette`: every color, derived from an accent and a neutral; `Gestes`: the gestures of
   several fingers; `Spoken`: the keys for a screen reader.
+- Themes: `themes.json` of the touch-keyboard package holds the ready-made ones, six colors each, from which `Palette` derives
+  the others; `ThemePages`, `ThemeTile` and `ThemeEditor` choose and change them, `ThemeText` writes one as a line of text.
+  A contact sheet of them all is `out/shots/themes_sheet.png` after the tests.
+- `KeyShape`: the outline of a key; `Motion`: its short movement once struck, off until asked for, in power saving and when
+  Android removes the animations.
 - `Stand`: where the keyboard stands (whole width, one hand, floating) on a narrow and on a wide screen; `Stage` holds
   the keys there, with the buttons and the bar that move them; `Stands`: the choice, over the keys and in the settings.
 - `Lying`: the settings as a screen on its side sees them, with sizes of its own.
@@ -80,10 +85,46 @@ libraries of `tools/libraries.json` once. CI runs the same command
 the build reads.
 
 `npm run bench:android` measures what the keyboard costs (`tests/bench/Bench.java`): its start, its first
-display, a key, a layer, its drawing, its memory and each part of the APK. Save a run with `-- --save=<file>`,
+display, a key, a layer, its drawing, its memory and each part of the APK; and, in `Pages.java`, its pages, a word drawn
+over the keys, an hour of typing and what it does once hidden. `-- --where` also tells which lines allocate and which
+take the time, step by step. Save a run with `-- --save=<file>`,
 change one thing, then compare with `-- --against=<file>`. The times are those of the computer and only compare two
 versions; the bytes and the questions asked to the application are the same on a phone, where each question
 waits for another process.
+
+### What it costs
+
+Measured on 2026-12-27 on the four cores of a cloud machine, before and after the pass that removed the work done twice.
+The bytes, the questions and the wake-ups are those of a phone, and `tests/budgets.json` holds them; the times only
+compare two versions, and a slow phone takes several times more.
+
+| Step                                      | Bytes before | Bytes now |  Median |    95th |   Worst |
+| ----------------------------------------- | -----------: | --------: | ------: | ------: | ------: |
+| A key, from the finger to the suggestions |     66.5 KiB |  49.6 KiB | 0.90 ms | 3.99 ms | 13.6 ms |
+| A key, from the finger to its letter      |              |           | 0.14 ms | 1.17 ms |  6.0 ms |
+| Space, with its correction                |              |           | 0.63 ms | 4.72 ms |  6.0 ms |
+| The drawing after a key                   |      4.5 KiB |   1.6 KiB | 0.55 ms | 3.36 ms | 85.6 ms |
+| A frame where nothing changed             |      2.9 KiB |   0.8 KiB | 0.20 ms | 0.71 ms |  5.2 ms |
+| Another layer, drawn                      |      4.9 KiB |   2.5 KiB | 0.15 ms | 0.28 ms | 0.31 ms |
+| A word drawn over the keys, to its text   |    439.1 KiB |  55.6 KiB | 5.07 ms | 9.40 ms | 12.3 ms |
+| The keyboard shown again                  |     54.5 KiB |  24.8 KiB | 0.97 ms | 1.62 ms |  6.1 ms |
+| The keyboard hidden                       |      0.4 KiB |   0.3 KiB | 0.30 ms | 0.65 ms |  1.9 ms |
+| One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
+
+Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When Android lacks memory it gives back what can be read again (`Clavier.onTrimMemory`): 6 MiB of objects when words are drawn over the keys, which is off by default, and only 0.6 MiB of the 36.7 MiB of the whole process on an emulated Android 14 with the usual settings. The words of two
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 0.9 MiB, of which the code is 0.4, the emojis 0.2 and the layouts 0.2.
+The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
+their change means something. The settings used to make their first page twice and now make it once.
+
+On an emulated Android 14 (`tools/measure-frames.cjs`, 2026-12-27) a key takes 1.07 frames. The main thread spends 0.55 ms
+on each (median; 95th 2.3 ms, worst 7.0 ms), and the keyboard hidden for 20 seconds uses no processor time. It holds 31 MiB
+shown and 36 MiB just after it hides. The emulator draws without a graphics processor, so the whole time of a frame (about
+60 ms there) says nothing of a phone.
+
+`tools/measure-opening.cjs` times the first opening there. On 2026-12-27 the main thread took 121 ms after an install and
+58 ms after a restart on Android 14, 105 and 60 ms on Android 8 (medians). The words were ready 0.8 s after an install, which
+unpacks and prepares them once, and under 0.1 s after a restart. The emojis took 0.1 to 0.4 s of another thread at each
+start; they are now read at the first word that may name one.
 
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;
@@ -93,7 +134,8 @@ it fails when the keyboard no longer does what a caption of the site says.
 `tests/device` is a probe that runs inside the keyboard's process: `tools/type-on-systems.cjs` asks it for the insets,
 the views and the places of the keys, with gestures and with three buttons, upright and on the side, and fails when a key
 lies under the bar of Android. `tools/type-from-bundle.cjs` types with the APKs made from the App Bundle, and
-`tools/type-in-fields.cjs` in the fields of real applications.
+`tools/type-in-fields.cjs` in the fields of real applications. `tools/measure-frames.cjs` reads what Android itself counts while
+a sentence is typed: frames, memory shown and hidden, and the processor used once hidden, which fails when it is not at rest.
 
 `tools/build-bundle.cjs` packs the same build as the App Bundle Google Play asks for; a release keeps it with its run
 (`android-app-bundle`). `store/` holds the texts of the store page, and `docs/howto/publish-on-google-play.md` the steps.

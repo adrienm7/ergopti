@@ -160,7 +160,10 @@ public class WordsTest extends Bench {
 	public void fullBar() throws Exception {
 		start(1170);
 		ready();
+		// A first word brings the emojis.
+		after("chat");
 		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+		ShadowLooper.idleMainLooper();
 		for (String s : new String[] { "je ", "le chat ", "bon", "je suis tr", "un gr" }) {
 			after(s);
 			lay();

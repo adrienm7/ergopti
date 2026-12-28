@@ -109,8 +109,21 @@ final class Words {
 		boolean plain = true;
 		for (int i = 0; i < s.length(); i++) plain &= s.charAt(i) < 128;
 		String l = s.toLowerCase(Locale.ROOT);
-		return plain
-			? l
-			: Normalizer.normalize(l, Normalizer.Form.NFD).replaceAll("\\p{M}", "").replace("œ", "oe").replace("æ", "ae");
+		return plain ? l : unmarked(Normalizer.normalize(l, Normalizer.Form.NFD)).replace("œ", "oe").replace("æ", "ae");
+	}
+
+	/** A text without the marks that stand on its letters. */
+	private static String unmarked(String s) {
+		StringBuilder b = new StringBuilder(s.length());
+		for (int i = 0, c; i < s.length(); i += Character.charCount(c)) {
+			c = s.codePointAt(i);
+			int kind = Character.getType(c);
+			if (
+				kind != Character.NON_SPACING_MARK &&
+				kind != Character.COMBINING_SPACING_MARK &&
+				kind != Character.ENCLOSING_MARK
+			) b.appendCodePoint(c);
+		}
+		return b.toString();
 	}
 }

@@ -5981,6 +5981,27 @@
 				"pages.*[].when.in[]": ["boolean", "string"]
 			}
 		},
+		"touch-keyboard-themes": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"groups": ["list"],
+				"groups[]": ["table"],
+				"groups[].id": ["string"],
+				"groups[].name": ["string"],
+				"ready": ["list"],
+				"ready[]": ["table"],
+				"ready[].accent": ["string"],
+				"ready[].back": ["string"],
+				"ready[].group": ["string"],
+				"ready[].id": ["string"],
+				"ready[].ink": ["string"],
+				"ready[].key": ["string"],
+				"ready[].name": ["string"],
+				"ready[].strong": ["boolean"],
+				"ready[].top": ["string"]
+			}
+		},
 		"touch-keyboard-shapes": {
 			"version": 1,
 			"shape": {

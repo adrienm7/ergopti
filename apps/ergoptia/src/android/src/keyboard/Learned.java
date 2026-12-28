@@ -92,7 +92,10 @@ final class Learned {
 		return DISK.submit(
 			new Callable<Learned>() {
 				public Learned call() {
-					return new Learned(c);
+					Opening.begins(Opening.LEARNED);
+					Learned l = new Learned(c);
+					Opening.ends(Opening.LEARNED);
+					return l;
 				}
 			}
 		);

@@ -26,11 +26,32 @@ final class Palette {
 	/** The themes, the first one until the user chooses; the last one needs Android 12. */
 	static final String[] THEMES = Shared.Look.THEMES_ID;
 	static final String[] THEME_NAMES = Shared.Look.THEMES_NAME;
+	/** The ready-made themes, whose colors are chosen one by one instead of made from a hue. */
+	static final String[] READY = Shared.Themes.READY_ID,
+		READY_NAMES = Shared.Themes.READY_NAME;
+	/** The theme worn while Android is dark; nothing until the user chooses one, and the theme of the day then stays. */
+	static final String NIGHT = "themeNight";
+	/** The user's own color above the keys, where the background becomes the one below them. */
+	static final String TOP = "cTop";
 	/** The themes of one hue: that of the keys, then that of the accent, in degrees. */
 	private static final int[][] HUES = Shared.Look.HUES;
 
+	/** The theme the user chose, by day when the night has its own. */
 	static String theme(SharedPreferences p) {
 		return p.getString("theme", THEMES[0]);
+	}
+
+	/** The theme to wear now. */
+	static String theme(Context c) {
+		SharedPreferences p = Store.prefs(c);
+		String own = night(c) ? p.getString(NIGHT, "") : "";
+		return own.isEmpty() ? theme(p) : own;
+	}
+
+	/** The name of a theme, ready-made or not. */
+	static String named(String theme) {
+		int i = java.util.Arrays.asList(READY).indexOf(theme);
+		return i >= 0 ? READY_NAMES[i] : THEME_NAMES[Math.max(0, java.util.Arrays.asList(THEMES).indexOf(theme))];
 	}
 
 	/** The themes this phone can show. */
@@ -63,6 +84,7 @@ final class Palette {
 	private static final float BELOW_DARK = .55f,
 		BELOW_LIGHT = .16f;
 	private static final float LIGHTEST = .35f;
+	private static final int SHADE_STEP = 5;
 	/** How much of the accent the Enter key takes, in percent. */
 	/** The color of Enter: a shade of the theme, so that the accent is left to ★ and to what is on. */
 	static final String ENTER = "enterColor";
@@ -116,6 +138,8 @@ final class Palette {
 	private static final double DEEP = 5.5;
 	/** What is written on the special keys, and on what wears the color of the letters. */
 	int specialInk, onInk;
+	/** The background: `back` below the keys and `top` above them, the same color unless the theme goes from one to the other. */
+	int top;
 	int back, key, special, ink, dim, pressed, accent, accentInk, enter, enterInk, mark, shadow;
 	/** The settings: page, cards, lines, texts, and the accent as a text and as a tint. */
 	int page, card, line, text, help, strong, strongInk, tint;
@@ -134,7 +158,7 @@ final class Palette {
 	private static final float ACCENT_FULL = .55f;
 
 	static Palette of(Context c) {
-		return of(c, theme(Store.prefs(c)));
+		return of(c, theme(c));
 	}
 
 	static Palette of(Context c, String theme) {
@@ -146,11 +170,17 @@ final class Palette {
 		SharedPreferences s = Store.prefs(c);
 		int hue = Math.max(-1, java.util.Arrays.asList(THEMES).indexOf(theme));
 		boolean tinted = hue >= 0 && hue < HUES.length;
+		int ready = java.util.Arrays.asList(READY).indexOf(theme);
 		boolean system = night(c),
 			night = theme.equals("dark") || (!theme.equals("light") && system),
 			own = theme.equals("custom");
 		int neutral = NEUTRAL,
-			usual = tinted ? Color.HSVToColor(new float[] { HUES[hue][1], ACCENT_FULL, 1 }) : ACCENT,
+			usual =
+				ready >= 0
+					? Shared.Themes.READY_ACCENT[ready]
+					: tinted
+						? Color.HSVToColor(new float[] { HUES[hue][1], ACCENT_FULL, 1 })
+						: ACCENT,
 			accent = theme.equals(theme(s)) ? s.getInt("cHot", usual) : usual;
 		if (theme.equals("dynamic") && Build.VERSION.SDK_INT >= 31) {
 			neutral = mix(BLACK, c.getColor(android.R.color.system_neutral1_900), .8f);
@@ -164,6 +194,12 @@ final class Palette {
 			p.key = s.getInt("cKey", SETS[0][1]);
 			p.special = s.getInt("cFn", mix(p.key, p.back, .45f));
 			p.ink = s.getInt("cText", ink(p.key));
+			p.top = s.getInt(TOP, p.back);
+		} else if (ready >= 0) {
+			p.back = Shared.Themes.READY_BACK[ready];
+			p.top = Shared.Themes.READY_TOP[ready];
+			p.key = Shared.Themes.READY_KEY[ready];
+			p.ink = Shared.Themes.READY_INK[ready];
 		} else if (tinted) {
 			p.back = Color.HSVToColor(new float[] { HUES[hue][0], .77f, .22f });
 			p.key = Color.HSVToColor(new float[] { HUES[hue][0], .62f, .33f });
@@ -177,9 +213,16 @@ final class Palette {
 			p.key = WHITE;
 			p.ink = neutral;
 		}
+		if (!own && ready < 0) p.top = p.back;
 		int shade = s.getInt(COMMANDS, DARKER);
 		int below = mix(p.back, BLACK, luminance(p.back) > .18 ? BELOW_LIGHT : BELOW_DARK);
 		if (!own) p.special = shade < 0 ? mix(p.key, below, -shade / 100f) : mix(p.key, p.ink, (LIGHTEST * shade) / 100f);
+		// Halfway between the key and its letters no text reads well enough, dark or light: the shade stops before.
+		for (
+			;
+			!own && shade > 0 && contrast(readable(p.ink, p.special, TEXT), p.special) < TEXT;
+			shade -= SHADE_STEP
+		) p.special = mix(p.key, p.ink, (LIGHTEST * (shade - SHADE_STEP)) / 100f);
 		// The user picks each color alone: a text too close to what it is written on moves to the nearest shade that reads.
 		p.ink = readable(p.ink, p.key, TEXT);
 		p.specialInk = readable(p.ink, p.special, TEXT);
@@ -202,7 +245,7 @@ final class Palette {
 		p.mark = readable(accent, p.key, SIGN);
 		String edge = s.getString(EDGE, EDGES[0]);
 		p.edge = edge.equals(NONE) ? 0 : s.getInt(EDGE_WIDTH, EDGE_USUAL);
-		p.strongEdge = strongEdge(c);
+		p.strongEdge = strongEdge(c) || (ready >= 0 && Shared.Themes.READY_STRONG[ready] && edge.equals(AUTO));
 		p.lighter = edge.equals("lighter") || (edge.equals(AUTO) && luminance(p.back) <= .18);
 		p.pressed = mix(p.key, p.ink, .3f);
 		p.shadow = mix(p.back, BLACK, luminance(p.back) > .18 ? .28f : .55f);
@@ -260,7 +303,21 @@ final class Palette {
 
 	/** What reads best straight on the background. */
 	int contrastOnBack() {
-		return readable(ink, back, TEXT);
+		return onGround(ink, TEXT);
+	}
+
+	/** The color itself, or its nearest shade that reads both above and below the keys. */
+	int onGround(int color, double contrast) {
+		int low = readable(color, back, contrast);
+		if (top == back || contrast(low, top) >= contrast) return low;
+		int high = readable(color, top, contrast);
+		if (contrast(high, back) >= contrast) return high;
+		// Two ends too far apart for any shade of it: the one of black and white that reads best where it reads worst.
+		return worst(BLACK) >= worst(WHITE) ? BLACK : WHITE;
+	}
+
+	private double worst(int color) {
+		return Math.min(contrast(color, back), contrast(color, top));
 	}
 
 	static int mix(int a, int b, float t) {
@@ -274,13 +331,17 @@ final class Palette {
 	}
 
 	static double luminance(int c) {
-		double l = 0;
-		double[] w = { .0722, .7152, .2126 };
-		for (int i = 0; i < 3; i++) {
-			double v = ((c >> (i * 8)) & 255) / 255.0;
-			l += w[i] * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
+		return .2126 * LIGHT[(c >> 16) & 255] + .7152 * LIGHT[(c >> 8) & 255] + .0722 * LIGHT[c & 255];
+	}
+
+	/** The light of each value of a channel: a theme asks some thousands of times how light a color is. */
+	private static final double[] LIGHT = new double[256];
+
+	static {
+		for (int i = 0; i < LIGHT.length; i++) {
+			double v = i / 255.0;
+			LIGHT[i] = v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
 		}
-		return l;
 	}
 
 	static double contrast(int a, int b) {

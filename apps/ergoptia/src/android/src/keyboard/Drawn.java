@@ -70,6 +70,12 @@ final class Drawn {
 		if (named == null || named.from != names) named = new Own(names, names.each(), NAME);
 	}
 
+	/** Lets go of every word: refresh() reads them again. */
+	void release() {
+		trees = null;
+		disown();
+	}
+
 	/** Keeps none of them in memory. */
 	void disown() {
 		typed = named = null;

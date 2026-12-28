@@ -85,9 +85,38 @@ final class Store {
 	/** The file of the settings. */
 	static final String SETTINGS = "clavier";
 
-	static SharedPreferences prefs(Context c) {
-		return c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
+	/** Lets go of the shapes of the keyboards, read again for the next one. */
+	static void forget() {
+		boards = null;
 	}
+
+	/**
+	 * The settings. One key reads some thirty of them, and each used to ask Android for their file again, behind a lock
+	 * every thread of the app shares.
+	 */
+	static SharedPreferences prefs(Context c) {
+		Context app = c.getApplicationContext();
+		Settings now = settings;
+		if (now == null || app == null || now.app.get() != app) settings = now = new Settings(
+			app,
+			c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE)
+		);
+		return now.file;
+	}
+
+	private static final class Settings {
+
+		/** The application these are the settings of; another one, in a test, has its own. */
+		final java.lang.ref.WeakReference<Context> app;
+		final SharedPreferences file;
+
+		Settings(Context app, SharedPreferences file) {
+			this.app = new java.lang.ref.WeakReference<Context>(app);
+			this.file = file;
+		}
+	}
+
+	private static volatile Settings settings;
 
 	/** Whether a hotstring family is on: the user's choice, or that of the shared data. */
 	static boolean family(Context c, String id) {
@@ -301,7 +330,10 @@ final class Store {
 		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
 			new Callable<Hotstrings>() {
 				public Hotstrings call() {
-					return hotstrings(c);
+					Opening.begins(Opening.HOTSTRINGS);
+					Hotstrings h = hotstrings(c);
+					Opening.ends(Opening.HOTSTRINGS);
+					return h;
 				}
 			}
 		);

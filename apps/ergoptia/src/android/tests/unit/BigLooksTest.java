@@ -63,6 +63,71 @@ public class BigLooksTest extends BigBench {
 			}
 	}
 
+	/** The letter to learn shows on its key at once, and leaves it at once. */
+	@Test
+	public void theLetterToLearnShowsAtOnce() throws Exception {
+		board("board-honeycomb", NARROW);
+		Board.Key q = find("s");
+		android.graphics.Bitmap rest = drawn();
+		v.light(q.code);
+		assertTrue(changed(rest, drawn(), q) > 20);
+		v.light(null);
+		assertEquals(0, changed(rest, drawn(), q));
+	}
+
+	/** A struck hexagon or slice moves within its own outline, not in the rectangle around it. */
+	@Test
+	public void aStruckKeyMovesInItsOutline() throws Exception {
+		for (String id : new String[] { "board-honeycomb", "board-wheel" })
+			for (String how : Motion.MOTIONS) {
+				board(id, NARROW);
+				Store.prefs(k).edit().putString(Motion.MOTION, how).commit();
+				settle();
+				android.graphics.Bitmap rest = drawn();
+				Board.Key q = find("s");
+				float[] at = middle(q);
+				ev(MotionEvent.ACTION_DOWN, at[0], at[1]);
+				ev(MotionEvent.ACTION_UP, at[0], at[1]);
+				org.robolectric.shadows.ShadowLooper.idleMainLooper(
+					Motion.LASTS_MS / 4,
+					java.util.concurrent.TimeUnit.MILLISECONDS
+				);
+				android.graphics.Bitmap moved = drawn();
+				int in = 0,
+					out = 0;
+				android.graphics.Bitmap own = outlined(q, rest);
+				for (int y = (int) (float) g("keysTop"); y < rest.getHeight(); y++) for (
+					int x = 0;
+					x < rest.getWidth();
+					x++
+				) if (rest.getPixel(x, y) != moved.getPixel(x, y)) if (own.getPixel(x, y) != 0) in++;
+				else out++;
+				if (how.equals(Motion.MOTIONS[0])) assertEquals(id + " rests", 0, in + out);
+				else assertTrue(id + " " + how + " moves: " + in, in > 200);
+				// The wave leaves the key on purpose.
+				if (!how.equals("wave")) assertEquals(id + " " + how + " stays in its key", 0, out);
+			}
+	}
+
+	/** A picture of nothing but this key, its line included. */
+	private android.graphics.Bitmap outlined(Board.Key q, android.graphics.Bitmap like) throws Exception {
+		float unit = (float) g("unit"),
+			high = (float) g("rowH"),
+			left = (float) g("side") + q.x * unit,
+			top = (float) g("keysTop") + q.y * high;
+		android.graphics.RectF r = new android.graphics.RectF(left, top, left + q.w * unit, top + q.h * high);
+		android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
+			like.getWidth(),
+			like.getHeight(),
+			android.graphics.Bitmap.Config.ARGB_8888
+		);
+		android.graphics.Paint p = new android.graphics.Paint();
+		p.setStyle(android.graphics.Paint.Style.FILL_AND_STROKE);
+		p.setStrokeWidth(8);
+		new android.graphics.Canvas(b).drawPath(layout().big.outline(q, r, unit, high), p);
+		return b;
+	}
+
 	@Test
 	public void theLineCanBeTurnedOffAndTheLettersMadeCapitals() throws Exception {
 		board("board-honeycomb", NARROW);

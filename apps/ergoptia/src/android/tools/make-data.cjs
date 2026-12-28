@@ -168,6 +168,7 @@ function sharedClass() {
 		'shapes',
 		'arrangements',
 		'look',
+		'themes',
 		'hotstrings',
 		'typing',
 		'practice',
