@@ -615,6 +615,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
 			"repro": "npm run test:mutation-android-tools-resources"
+		},
+		{
+			"id": "rename-shared-to-common",
+			"ordinal": 1319,
+			"name": "the scripted rename of _shared to common keeps identifiers and the Linux package tree, and every keep rule still matches",
+			"cmd": "node",
+			"args": ["tools/test/test-rename-shared-to-common.cjs"],
+			"repro": "npm run test:rename-shared-to-common"
 		}
 	]
 }
