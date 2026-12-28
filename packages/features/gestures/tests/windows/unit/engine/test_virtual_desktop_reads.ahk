@@ -7,8 +7,8 @@
 ; the position is read where Explorer keeps it, a refused input says why, and
 ; the log tells a wrap, a failed read and a refused press apart.
 ;
-; The default read is exercised with HKEY_CURRENT_USER redirected to a private
-; key (RegOverridePredefKey), so Explorer's own values are never touched.
+; The default read is exercised on a private key that stands for Explorer's, so
+; Explorer's own values are never read nor touched.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -73,28 +73,21 @@ Test("virtual desktops: an unknown wrap direction is refused without a press", _
 ; ======================================
 ; ======================================
 
-; Runs Body with HKEY_CURRENT_USER pointing at a private key.
+; Runs Body(Private) while every read under Explorer's key goes to the key Private.
+; Redirecting HKEY_CURRENT_USER itself is not enough: Windows accepted it, and the reads
+; of this process still went to the real key.
 _GVDR_WithPrivateHive(Body) {
-	; HKEY_CURRENT_USER is a negative 32-bit number that a 64-bit handle extends.
-	; Opening a key forgives the short form, a redirection answers « invalid handle ».
-	static HKCU := 0x80000001 - 0x100000000, ALL_ACCESS := 0xF003F
-	Root := "Software\ErgoptiTests\DesktopHive_" . A_TickCount
-	RegWrite("1", "REG_SZ", "HKCU\" . Root, "SandboxMarker")
-	Handle := 0
-	try {
-		AssertEqual(0, DllCall("Advapi32\RegOpenKeyExW", "Ptr", HKCU, "Str", Root, "UInt", 0,
-			"UInt", ALL_ACCESS, "Ptr*", &Handle, "Int"), "the private key must open")
-		AssertEqual(0, DllCall("Advapi32\RegOverridePredefKey", "Ptr", HKCU, "Ptr", Handle, "Int"),
-			"the redirection must be accepted")
-		try {
-			; Nothing is written under Explorer's paths unless the redirection holds.
-			AssertEqual("1", RegRead("HKCU", "SandboxMarker", ""), "HKCU must be the private key")
-			Body()
-		} finally DllCall("Advapi32\RegOverridePredefKey", "Ptr", HKCU, "Ptr", 0, "Int")
-	} finally {
-		if Handle
-			DllCall("Advapi32\RegCloseKey", "Ptr", Handle)
-		RegDeleteKey("HKCU\" . Root)
+	Private := "HKCU\Software\ErgoptiTests\DesktopHive_" . A_TickCount
+	Redirected(Self, Key, Name, &Value) {
+		AssertEqual(1, InStr(Key, _GVDR_Explorer() . "\"), "the position is read under Explorer's key, not at " . Key)
+		return (Func.Prototype.Call)(Self, Private . SubStr(Key, StrLen(_GVDR_Explorer()) + 1), Name, &Value)
+	}
+	RegWrite("1", "REG_SZ", Private, "SandboxMarker")
+	Reg_TryRead.DefineProp("Call", {Call: Redirected})
+	try Body(Private)
+	finally {
+		Reg_TryRead.DeleteProp("Call")
+		RegDeleteKey(Private)
 	}
 }
 
@@ -102,22 +95,22 @@ _GVDR_Explorer() {
 	return "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer"
 }
 
-_GVDR_DefaultReadBody() {
+_GVDR_DefaultReadBody(Private) {
 	First := Format("{:032X}", 1), Second := Format("{:032X}", 2), Third := Format("{:032X}", 3)
 	State := VirtualDesktopReadState()
 	AssertEqual(0, State.Index, "a session that never listed a desktop has the single one")
 	AssertEqual(1, State.Count)
-	RegWrite(First . Second . Third, "REG_BINARY", _GVDR_Explorer() . "\VirtualDesktops", "VirtualDesktopIDs")
+	RegWrite(First . Second . Third, "REG_BINARY", Private . "\VirtualDesktops", "VirtualDesktopIDs")
 	AssertContains(_GVDR_Refusal(VirtualDesktopReadState), "the current desktop id is unreadable ('')",
 		"a listed row with no current desktop is a failed read")
 	Session := 0
 	DllCall("ProcessIdToSessionId", "UInt", DllCall("GetCurrentProcessId", "UInt"), "UInt*", &Session)
-	RegWrite(Second, "REG_BINARY", _GVDR_Explorer() . "\SessionInfo\" . Session . "\VirtualDesktops",
+	RegWrite(Second, "REG_BINARY", Private . "\SessionInfo\" . Session . "\VirtualDesktops",
 		"CurrentVirtualDesktop")
 	State := VirtualDesktopReadState()
 	AssertEqual(1, State.Index, "Windows 10 keeps the current desktop under the session")
 	AssertEqual(3, State.Count)
-	RegWrite(Third, "REG_BINARY", _GVDR_Explorer() . "\VirtualDesktops", "CurrentVirtualDesktop")
+	RegWrite(Third, "REG_BINARY", Private . "\VirtualDesktops", "CurrentVirtualDesktop")
 	AssertEqual(2, VirtualDesktopReadState().Index, "Windows 11 keeps it next to the list")
 }
 
