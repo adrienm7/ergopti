@@ -1151,7 +1151,7 @@
 		},
 		{
 			"id": "js-mutation-metrics-table-rest-frequency",
-			"ordinal": 1434,
+			"ordinal": 1435,
 			"name": "Typing Metrics Heatmap Key Frequency",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-metrics-table-rest-frequency.cjs"],

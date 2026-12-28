@@ -7,7 +7,7 @@
  * Tells what one occurrence of a folder name is in a line of any tracked file:
  * a path segment, a whole quoted literal, a placeholder, a name in a regular
  * expression alternation, a word of a comment or of prose, a word inside a
- * string, or a code identifier. A scripted rename (rename-shared-to-common.cjs)
+ * string, or a code identifier. A scripted rename (rename-folder.cjs)
  * renames every kind but the last.
  *
  * FEATURES & RATIONALE:
@@ -143,4 +143,4 @@ function classifyToken(line, index, length, ext) {
 	return walkCode(line, index, () => undefined).quote === null ? 'identifier' : 'string';
 }
 
-module.exports = { classifyToken, commentStart };
+module.exports = { classifyToken };
