@@ -126,6 +126,9 @@ function parentsOfNextCommit(root) {
 	return ['HEAD', ...heads.filter(Boolean)];
 }
 
+/** The moves of the next commit, by root and parent: one rename detection per run. */
+const MOVED = new Map();
+
 /**
  * The path each staged file had in a parent, for the files the next commit moves:
  * a moved file adds only the lines it changes, not every line at its new path.
@@ -134,7 +137,10 @@ function parentsOfNextCommit(root) {
  * @returns {Map<string, string>} New path to old path.
  */
 function movedFrom(root, parent) {
+	const key = `${root}\0${parent}`;
+	if (MOVED.has(key)) return MOVED.get(key);
 	const moved = new Map();
+	MOVED.set(key, moved);
 	const fields = gitIn(
 		root,
 		'diff',
