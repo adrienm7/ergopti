@@ -82,7 +82,7 @@ what is new in each version. `npm run codegen:user-features` writes them from th
 ([describe a feature](describe-a-feature.md)), and `npm run test:android-store` holds them to the
 lengths Google takes: title 30 signs, short description 80, full description 4,000.
 
-`node tools/build/android.cjs store` draws, in `apps/ergoptia/src/android/out/store/`, the icon of
+`node tools/build/android.cjs store` draws, in the folder `out/store` of the Android app, the icon of
 512 × 512, the banner of 1024 × 500 and eight pictures of the phone, light and dark, for each
 language, from the pictures of the website:
 `npm run pictures:android` draws those again when the look changes.

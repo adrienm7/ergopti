@@ -14301,7 +14301,7 @@
 				},
 				{
 					"heading": "The store page",
-					"markdown": "The texts are in `apps/ergoptia/store/google-play/`, French and English, ready to paste, with\nwhat is new in each version. `npm run codegen:user-features` writes them from the features\n([describe a feature](describe-a-feature.md)), and `npm run test:android-store` holds them to the\nlengths Google takes: title 30 signs, short description 80, full description 4,000.\n\n`node tools/build/android.cjs store` draws, in `apps/ergoptia/src/android/out/store/`, the icon of\n512 × 512, the banner of 1024 × 500 and eight pictures of the phone, light and dark, for each\nlanguage, from the pictures of the website:\n`npm run pictures:android` draws those again when the look changes."
+					"markdown": "The texts are in `apps/ergoptia/store/google-play/`, French and English, ready to paste, with\nwhat is new in each version. `npm run codegen:user-features` writes them from the features\n([describe a feature](describe-a-feature.md)), and `npm run test:android-store` holds them to the\nlengths Google takes: title 30 signs, short description 80, full description 4,000.\n\n`node tools/build/android.cjs store` draws, in the folder `out/store` of the Android app, the icon of\n512 × 512, the banner of 1024 × 500 and eight pictures of the phone, light and dark, for each\nlanguage, from the pictures of the website:\n`npm run pictures:android` draws those again when the look changes."
 				},
 				{
 					"heading": "And F-Droid?",
