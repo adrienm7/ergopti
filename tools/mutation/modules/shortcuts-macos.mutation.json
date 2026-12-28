@@ -619,13 +619,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
-			"source": "local decoded = Codec.decode(content or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Codec.decode reads this filler like the empty string (a line with no key is skipped), so an absent config.toml yields the same empty table."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/tap_keys.lua",
 			"source": "assert(type(decoded) == \"table\", \"tap-key candidate must be a table\")",
 			"original": "assert(type(decoded) == \"table\", \"tap-key candidate must be a table\")",
 			"replacement": "do end",
