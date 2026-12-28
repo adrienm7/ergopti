@@ -732,6 +732,22 @@ layout in use (`word_keyboards.json`, generated from the layout sources and
 a guessed one. A correction taken back by Backspace keeps the typed word
 (`undo_record.undone`).
 
+### project-grammar-rules-are-shared-data
+
+A verb's agreement with its subject is data, not code: the `conjugation_`
+lines of a language in `packages/features/dictionary/catalog/languages/context.toml`
+(subjects by person, whole verbs, endings with the lemma or stem they need,
+and when a subject is none). `Conjugations.java`, `Conjugations.swift` and
+`grammar/conjugations.lua` read them alike; a language without those lines is
+left alone, so adding one is a data change plus cases. The engines decide only
+once the next word is known and answer the kind `grammar`; a slip that wrote
+another word wins over it (« s’il vois plaît »). The phones judge ended words
+again; the computers' service asks the word before the last one again at each
+end of word and takes only a `grammar` answer. Each engine port must take every
+rule: corrector-2 reached Java and Lua but not Swift, and the iOS replay stayed
+red until it was ported. A Linux container replays Swift too with the
+swift.org toolchain on PATH (`test:word-context` uses it when `swift` runs).
+
 ### project-hotstring-reminder-is-memory-only
 
 `hotstrings.reminder_mode` (off, reminder, strict; off by default) names the

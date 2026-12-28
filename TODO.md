@@ -33,6 +33,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       installed (15 and 16); the cause is not known.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
+- [ ] **Grammar on by default, what is left** (branch `grammar-default`, lands after the prerelease): a « Grammaire et
+      conjugaison » switch in the computers' menus (Windows, macOS, Linux, under the word engine's correction rows), sent
+      as `grammar on|off` to the words host or `Service:set_grammar`; check on a real phone and on each computer that « tu
+      a fait quoi » becomes « tu as fait quoi »; the subjunctive after « que », « nous » and « vous » as subjects, and the
+      past participle by the subject's gender; teach the mistake generator person slips (« tu a », « il as », « he go »)
+      so the floors measure them.
+- [ ] **Grammar correction for every other language** (German, Spanish, Italian, Portuguese, Dutch): their
+      `conjugation_` lines in `context.toml`, shared cases, and floors that only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
       keys of its own; pictures of the user as memes, found by the words they give them.
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
