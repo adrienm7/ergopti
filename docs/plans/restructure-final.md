@@ -333,6 +333,28 @@ parameters of the old and new names.
   `tools/maintainer/rename-folder-drill.sh` (scratch worktree, apply,
   commit with hooks, check-scans record, the gates of the commit).
 
+### 5.1b The structure-plan tools stay (maintainer, 2026-12-28)
+
+`tools/audit/structure/` (`plan.cjs`, `rules.cjs`, `edits.cjs`,
+`apply-step.cjs`, `run-phase2.cjs`, `repin.cjs`, `census.cjs`) are kept for
+a later rearrangement, never retired. They mix the rules of the 2026-11
+migration (`_shared/lua` becoming `_shared`, `_shared/modules` scattering,
+the S00 and S01 steps) with reads of today's tree. They are fixed function
+by function:
+
+1. each rule of that migration moves out as data, in one rule file of that
+   migration next to its plan under `docs/design/structure-plan/`, where
+   the history keeps it as written;
+2. the tools name today's trees through the manifest (`ergoptia.shared` and
+   the drivers' anchors) and apply a migration's rule file, so they stay
+   generic over the tree of the day;
+3. their tests (`test-structure-path-forms`, `test-structure-repin`,
+   `test-structure-run-phase2`, `test-structure-shared-root-switch`) run on
+   planted trees with the 2026-11 rule file.
+
+The rename then leaves the rule file as written and needs no keep rule for
+these tools.
+
 ### 5.2 No repository path written in code (maintainer, 2026-12-28)
 
 Every repository path comes from one file, `manifest/paths.json`, and its
