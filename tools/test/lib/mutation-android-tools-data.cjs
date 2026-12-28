@@ -37,6 +37,9 @@ const SHARED = {
 	practice: { words: ['est'] },
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
+	emoji: { usual: 'a' },
+	gestures: { androidOnly: ['a'] },
+	mail: { most: 1 },
 	chords: { least: 2 },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
 };
