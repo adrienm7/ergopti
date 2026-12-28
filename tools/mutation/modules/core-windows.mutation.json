@@ -3735,6 +3735,30 @@
 			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
 		},
 		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The buffer only receives times nobody reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "GetSystemTimePreciseAsFileTime fills the buffer before anything reads it; it cannot fail."
+		},
+		{
 			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
 			"source": "global _BOOT_PROFILE_LAST  := 0  ; A_TickCount captured at the previous mark",
 			"original": "0",
