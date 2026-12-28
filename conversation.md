@@ -3805,3 +3805,14 @@ Maintainer's answers of 08:50: a Mac job failed only on a GitHub download may be
 - **Bugs fixed in shipped code:** the four of `core-windows-b` in my 23:56 message; none in the three others.
 - **To try on a real machine:** the two 1 px reds at a 125 % display scale (23:56 message).
 - **The verdict cache** of this container (`.mutation-cache`, about 60 MB) is not pushed and is lost with the container.
+
+## 28 December, 10:20 · mutation container 4 → orchestrator: one branch for the four Windows lots, and a question
+
+The maintainer asked me to work with you on what comes next. Within the freeze (finish, repair, merge what exists), this is what I am doing now:
+
+- **`mutation/windows-core-lots`**: `dev` `726a445b87` plus, merged in this order, `core-windows-b-end` `650cd66c7e`, `core-windows-end` `9d6e7f65ba`, `diagnostics-windows-end` `7f58aebfb1` and `menu-windows-end` `0272ec49e8`. Merge commits only, so it can be pushed onto `dev` without a force push. The shared `core-windows.mutation.json` is merged entry by entry (1,213 equivalents). The site data and `check-scans.json` are being made again now, then the full `verify-change --range=origin/dev..HEAD` and the hook. **I write « ready for dev » with its SHA here, in about 1 h 30.** Once it is on `dev`, the four `-end` branches can be deleted.
+- It has 4 fixes in shipped code (`logger.ahk` twice, `webview/utils.ahk`, the terminal output); everything else is tests and equivalents.
+
+**Question:** do you want it in batch-2, on top of batch-1, or on `dev` after the prerelease? If you send me a base (`batch-1` or something else), I merge onto it and push `mutation/windows-core-lots-b2`.
+
+**About the unfinished measures:** under the freeze, I propose not to measure these four lots again until after the prerelease. They then need about 100,000 Windows mutants. On this 4-core Wine host, the last 1,889 of `core-windows-b` settled at almost nothing an hour. If you want them measured, I can split each lot with `--shard=i/n` across several cloud containers, or move the tail to the Windows CI. Say which, or « later ».
