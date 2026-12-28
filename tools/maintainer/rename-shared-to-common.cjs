@@ -100,7 +100,7 @@ function classify(line, index, ext) {
  */
 function compileKeep(rule) {
 	const mode = rule.mode || 'line';
-	const known = mode === 'package-tree' || (mode === 'line' && rule.line);
+	const known = PACKAGE_MODES.has(mode) || (mode === 'line' && rule.line);
 	if (!rule.file || !rule.reason || !known)
 		throw new Error(
 			`keep rule without file, reason, a known mode or its line: ${JSON.stringify(rule)}`
@@ -140,6 +140,27 @@ function describingFiles() {
 const CHECKOUT_PREFIX = `${path.posix.basename(path.posix.dirname(repoPaths.manifest.anchors[ANCHOR]))}/`;
 
 /**
+ * The keep modes of a file that describes the Linux package tree: a
+ * `package-tree` file (a builder, the updater) renames only the checkout path;
+ * a `package-tests` file, a test that stages a package beside the checkout it
+ * reads, also renames the tree it reaches as the sibling of a driver root.
+ */
+const PACKAGE_MODES = new Set(['package-tree', 'package-tests']);
+
+/**
+ * Whether the text before a token makes it the checkout's folder.
+ * @param {string} before
+ * @param {string} mode
+ * @returns {boolean}
+ */
+function checkoutPath(before, mode) {
+	if (before.endsWith(CHECKOUT_PREFIX) || /appPath\(\s*['"]$/.test(before)) return true;
+	// A sibling of a driver root is the checkout's tree, or a planted package
+	// whose resolvers accept either name beside the driver.
+	return mode === 'package-tests' && /(?:\.\.[/\\]|\.\.['"],\s*['"])$/.test(before);
+}
+
+/**
  * Rewrites the tokens of one line.
  * @param {string} line
  * @param {{ext: string, tree: object|undefined, renamed: object, kept: object[], number: number}} ctx
@@ -147,7 +168,7 @@ const CHECKOUT_PREFIX = `${path.posix.basename(path.posix.dirname(repoPaths.mani
  */
 function rewriteLine(line, ctx) {
 	return line.replace(TOKEN, (match, index) => {
-		if (ctx.tree && !line.slice(0, index).endsWith(CHECKOUT_PREFIX)) {
+		if (ctx.tree && !checkoutPath(line.slice(0, index), ctx.tree.mode)) {
 			ctx.tree.hits++;
 			return match;
 		}
@@ -172,7 +193,7 @@ function rewriteText(rel, text, keeps) {
 	const mine = keeps.filter((k) => k.file.test(rel));
 	const ctx = {
 		ext: path.posix.extname(rel).toLowerCase(),
-		tree: mine.find((k) => k.mode === 'package-tree'),
+		tree: mine.find((k) => PACKAGE_MODES.has(k.mode)),
 		renamed: {},
 		kept: [],
 		number: 0

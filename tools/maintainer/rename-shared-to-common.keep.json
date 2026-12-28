@@ -93,6 +93,131 @@
 			"file": "{ergoptia.linux}/install/start_at_login.sh",
 			"line": "linux/\\*\\|_shared/\\*\\|bin/ergopti-hotstrings",
 			"reason": "Receipt rows name the files of an installed package, whose tree keeps _shared."
+		},
+		{
+			"file": "{updater.package}/tests/linux/**",
+			"mode": "package-tests",
+			"reason": "The Linux updater tests stage the package tree every Linux updater installs."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/bytecode/**",
+			"mode": "package-tests",
+			"reason": "The bytecode tests stage the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/test_bytecode_package.lua",
+			"mode": "package-tests",
+			"reason": "Stages the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/platform/system/test_bytecode_compiler_script.lua",
+			"mode": "package-tests",
+			"reason": "Stages the installed tree."
+		},
+		{
+			"file": "{tools.test}/test-linux-arch-package.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-bundle-archive-publication.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-bundle-payload.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ci-evidence.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-flatpak-icon.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-install-layout-registry.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-install-sandbox.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-launcher-start.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-legacy-update-probes.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-native-module-admission.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ownership-receipt.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ownership-refusals.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-package-layout.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-package-setup.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-package-version.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-portable-network-runtime.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-ships-keylayout-converter.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-tracked-copy.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-tray-icon-assets.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-linux-uninstall-sandbox.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/test-package-builds-stamp-commit.cjs",
+			"mode": "package-tests",
+			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
 		}
 	]
 }
