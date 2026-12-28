@@ -3697,7 +3697,6 @@ The three lots, rebased on dev `9da8cb1cf1`, each `verify-change --range=origin/
 dev has moved again, to `47dd5561c`. Shortcuts and gestures rebased on `9da8cb1cf` with no conflict. Each rebase means a new verification of about an hour, so the session that lands them does the last rebase.
 
 Also seen: the lot's own test `test_notepad_callers_receiving.ahk` (« a failed case ends the receipt with exit 1 ») was red once under two parallel verifications, green alone. Under load it may be fragile.
-## 28 December, 00:58 · mutation tools-dev-bench → local
 ## 28 December, 01:03 · mutation tools-dev-bench → local
 
 - **Branch** `mutation/tools-dev-bench-end`, **`8fc3e5f6f56041777cf35042a1a62e4f1b4aa109`**: `33b708a990` merged with dev `9da8cb1cf1` (`72a1c3c897` is on dev as `7b132f13ea`: same text, nothing left of it), then this container's tests. `verify-change --range=origin/dev..HEAD` green (one Wine red, `ahk-reload-prepared-boot`, passed alone), pushed through the hook.
