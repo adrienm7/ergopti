@@ -1188,70 +1188,35 @@ _TestResultsNativeWrite(Opened, Bytes, Count) {
 
 ; Persist each observation before optional console output. A refused disk write
 ; must stop the runner instead of publishing a successful but incomplete receipt.
-; Throwaway: says after which test a key stays down or a program stays open.
+; Throwaway: says after which test Windows swallows « g », and after which it gives it back.
 _TestProbeMachine(Index) {
-	static Keys := "none seen", Programs := Map()
-	Down := ""
-	loop 254 {
-		if DllCall("GetAsyncKeyState", "Int", A_Index, "Short") & 0x8000
-			Down .= " " . Format("{:02X}", A_Index)
-	}
-	if Down != Keys {
-		_TestPrint("# machine after " . Index . ": keys down" . (Down == "" ? " none" : Down))
-		Keys := Down
-	}
-	static State := ""
-	Now := _TestProbeKeyboard()
-	if Now != State {
+	static Last := ""
+	Now := _TestProbeKey("g") . " " . _TestProbeKey("m")
+	if Now != Last {
 		_TestPrint("# machine after " . Index . ": " . Now)
-		State := Now
+		Last := Now
 	}
+}
+_TestProbeKey(Letter) {
+	Previous := A_IsCritical
+	Critical("Off")
+	Window := Gui("+AlwaysOnTop", "key probe")
+	Field := Window.AddEdit("w100")
 	try {
-		Now := Map()
-		for Program in ComObjGet("winmgmts:").ExecQuery("SELECT ProcessId, Name, CommandLine FROM Win32_Process WHERE SessionId=" . _TestProbeSession())
-			Now[Program.ProcessId] := Program.Name . " " . SubStr(String(Program.CommandLine), 1, 160)
-		for Pid, Name in Now
-			if !Programs.Has(Pid)
-				_TestPrint("# machine after " . Index . ": new " . Pid . " " . Name)
-		for Pid, Name in Programs
-			if !Now.Has(Pid)
-				_TestPrint("# machine after " . Index . ": gone " . Pid . " " . SubStr(Name, 1, 60))
-		Programs := Now
-	} catch as Err
-		_TestPrint("# machine after " . Index . ": " . Err.Message)
-}
-_TestProbeKeyboard() {
-	Toggled := ""
-	loop 254 {
-		if DllCall("GetKeyState", "Int", A_Index, "Short") & 1
-			Toggled .= " " . Format("{:02X}", A_Index)
+		Window.Show()
+		WinActivate("ahk_id " . Window.Hwnd)
+		if !WinWaitActive("ahk_id " . Window.Hwnd, , 2) ; host-bound: throwaway probe
+			return Letter . "=no focus"
+		Field.Focus()
+		SendEvent(Letter)
+		Started := A_TickCount
+		while Field.Value == "" && A_TickCount - Started < 400 ; host-bound: throwaway probe
+			Sleep(5) ; host-bound: throwaway probe
+		return Letter . (Field.Value == Letter ? "=passes" : "=LOST")
+	} finally {
+		Window.Destroy()
+		Critical(Previous)
 	}
-	Front := DllCall("GetForegroundWindow", "Ptr")
-	FrontLayout := DllCall("GetKeyboardLayout", "UInt", DllCall("GetWindowThreadProcessId", "Ptr", Front, "Ptr", 0, "UInt"), "Ptr")
-	List := Buffer(8 * 64, 0)
-	Count := DllCall("GetKeyboardLayoutList", "Int", 64, "Ptr", List)
-	Layouts := ""
-	loop Count
-		Layouts .= " " . Format("{:X}", NumGet(List, 8 * (A_Index - 1), "Ptr"))
-	Default := 0
-	DllCall("SystemParametersInfoW", "UInt", 0x59, "UInt", 0, "Ptr*", &Default, "UInt", 0)
-	Filter := Buffer(24, 0)
-	NumPut("UInt", 24, Filter)
-	DllCall("SystemParametersInfoW", "UInt", 0x32, "UInt", 24, "Ptr", Filter, "UInt", 0)
-	Sticky := Buffer(8, 0)
-	NumPut("UInt", 8, Sticky)
-	DllCall("SystemParametersInfoW", "UInt", 0x3A, "UInt", 8, "Ptr", Sticky, "UInt", 0)
-	FrontClass := ""
-	try FrontClass := WinGetClass("ahk_id " . Front)
-	return "toggled" . Toggled . " | own layout " . Format("{:X}", DllCall("GetKeyboardLayout", "UInt", 0, "Ptr"))
-		. " | front layout " . Format("{:X}", FrontLayout) . " | default " . Format("{:X}", Default) . " | list" . Layouts
-		. " | filter " . Format("{:X}", NumGet(Filter, 4, "UInt")) . " | sticky " . Format("{:X}", NumGet(Sticky, 4, "UInt"))
-		. " | front " . FrontClass
-}
-_TestProbeSession() {
-	Session := 0
-	DllCall("ProcessIdToSessionId", "UInt", DllCall("GetCurrentProcessId", "UInt"), "UInt*", &Session)
-	return Session
 }
 
 _TestPrint(Line) {
