@@ -136,6 +136,7 @@ local KEY_MAP = {
 	typography_ellipsis                  = { sec = "hotstrings", path = "typography", key = LEAF.ELLIPSIS     },
 	typography_dashes                    = { sec = "hotstrings", path = "typography", key = "dashes"           },
 	typography_language                  = { sec = "hotstrings", path = "typography", key = "language"         },
+	magic_key_space_enabled              = { sec = "hotstrings"                                        },
 	backspace_restore_enabled            = { sec = "hotstrings"                                        },
 	backspace_restore_window_ms          = { sec = "hotstrings"                                        },
 	arrow_resets_word                    = { sec = "hotstrings"                                        },

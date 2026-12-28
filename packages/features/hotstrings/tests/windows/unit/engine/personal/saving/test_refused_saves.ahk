@@ -178,6 +178,8 @@ _PRS_WithFile(Text, Body) {
 		_ReadPersonalTomlCache := false, _TomlUnreadableFiles := Map()
 		if (Text != "")
 			FileAppend(Text, Path, "UTF-8-RAW")
+		; The settings of « personal » are kept by name: those of the file before go
+		_PersonalTomlInvalidateCaches(Path)
 		return _HUI_With([[LoggerError, Log], [LoggerWarn, Log]], () => Body.Call(Path, Logged))
 	} finally {
 		_PersonalTomlInvalidateCaches(Path)

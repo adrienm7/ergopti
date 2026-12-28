@@ -32,6 +32,8 @@ local SETTINGS = {
 			["2.5"] = "the cascade arrow count is not a whole number from 1 to 10" } },
 	{ "hotstrings", "click_resets_word", "click_resets_word", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the click reset is not a boolean" } },
+	{ "hotstrings", "magic_key_space_enabled", "magic_key_space_enabled", { ["false"] = false, ["true"] = true },
+		{ ["0"] = "the magic key space is not a boolean" } },
 	{ "hotstrings", "backspace_restore_enabled", "backspace_restore_enabled", { ["false"] = false, ["true"] = true },
 		{ ["0"] = "the Backspace restore is not a boolean" } },
 	{ "hotstrings", "backspace_restore_window_ms", "backspace_restore_window_ms", { ["50"] = 50, ["10000"] = 10000 },

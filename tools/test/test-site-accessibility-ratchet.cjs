@@ -734,6 +734,29 @@ function checkUnfoldedDisclosures() {
 	}
 }
 
+/** Each language opens the page of its own address, and every page of the site is opened. */
+function checkAddresses() {
+	const site = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'site-addresses-'));
+	try {
+		const { SITE_ROUTES } = require('../ci/release/site-artifact.cjs');
+		const french = SITE_ROUTES.filter((route) => route.startsWith('/fr'));
+		for (const route of [...french, '/fr/download/linux']) {
+			fs.mkdirSync(path.dirname(path.join(site, route)), { recursive: true });
+			fs.writeFileSync(path.join(site, `${route}.html`), '');
+		}
+		const openedIn = (locale) =>
+			['/', '/download/linux', '/docs'].map((route) => scan.pageIn(site, locale, route));
+		assert.deepEqual(openedIn('fr'), ['/fr', '/fr/download/linux', '/docs']);
+		assert.deepEqual(openedIn('en'), ['/', '/download/linux', '/docs']);
+		assert.ok(french.length > 40 && !scan.AUDITED_ROUTES.some((route) => french.includes(route)));
+		assert.deepEqual(scan.unopenedPages(site), []);
+		fs.rmSync(path.join(site, '/fr/download.html'));
+		assert.deepEqual(scan.unopenedPages(site), ['/fr/download'], 'a page no scan opens');
+	} finally {
+		fs.rmSync(site, { recursive: true, force: true });
+	}
+}
+
 /**
  * The CI shards (planShards): together they hold the whole scan exactly once,
  * and the judge requires every shard's file, refuses a foreign or changed one, and settles the hidden
@@ -851,6 +874,7 @@ function checkShards() {
 }
 
 checkComparison();
+checkAddresses();
 checkShards();
 checkUnfoldedDisclosures();
 checkLocales();

@@ -25,7 +25,9 @@ public final class WordEngine {
 	}
 
 	private struct Costs {
-		let neighbour, brushed, doubled, swapped, missing, other, unfinished, apostrophe, touchSquare: Int
+		let neighbour, brushed, doubled, swapped, spaceHit, missing, other, unfinished, apostrophe, touchSquare: Int
+		/// What a touch that wrote no letter gives to the word that has the one beside it.
+		let strayGain: Int
 		/// A sound written another way, and a name nobody listed typed for one that is.
 		let sound, name: Int
 		/// What two mistakes cost besides each of them, before the next word is known and after.
@@ -37,11 +39,13 @@ public final class WordEngine {
 			brushed = try cost("brushed")
 			doubled = try cost("doubled")
 			swapped = try cost("swapped")
+			spaceHit = try cost("space_hit")
 			missing = try cost("missing")
 			other = try cost("other")
 			unfinished = try cost("unfinished")
 			apostrophe = try cost("apostrophe")
 			touchSquare = try cost("touch_square")
+			strayGain = try rules.number("correction.gain_stray")
 			sound = try cost("sound")
 			name = try cost("name")
 			added = try cost("added")
@@ -66,11 +70,14 @@ public final class WordEngine {
 	/// How much each witness around a word counts, in percent: the words before, the next one, and their kinds.
 	private struct Shares {
 		let before, next, grammar: Int
+		/// The second word after, seen behind the word and the next one.
+		let beyond: Int
 
 		init(_ rules: Rules, _ group: String) throws {
 			before = try rules.number("shares.\(group).before")
 			next = try rules.number("shares.\(group).next")
 			grammar = try rules.number("shares.\(group).grammar")
+			beyond = try rules.number("shares.\(group).beyond")
 		}
 	}
 
@@ -123,6 +130,10 @@ public final class WordEngine {
 	private let sounds: [String: [[[UInt8]]]]
 	/// For a word to correct, between two forms of one word, and for the ends offered.
 	private let sentence, form, ending: Shares
+	/// The most the second word after says.
+	private let maxBeyond: Int
+	/// How every language words are offered in uses an apostrophe and a dot.
+	private let signs: Context.Signs
 	/// How many of the most frequent ends of a word are compared in their context.
 	private let compared: Int
 
@@ -144,7 +155,8 @@ public final class WordEngine {
 	private let offeredScore: [Strength: Int]
 	private let accentMargin, accentAloneMargin, accentBriefMargin: Margin
 	private let margin, marginFar, marginBrief, marginBriefAlone, marginShortAlone, marginJoined: Margin
-	private let marginReal, marginMixed, marginElided, marginHomophone, marginChosen: Margin
+	private let marginReal, marginMixed, marginElided, marginBound, marginAgreed, marginHomophone, marginChosen: Margin
+	private let marginForm, marginBeyond, marginSign: Margin
 	/// How many words a bar shows.
 	public let offered: Int
 
@@ -174,6 +186,8 @@ public final class WordEngine {
 		form = try Shares(rules, "form")
 		ending = try Shares(rules, "ending")
 		compared = try rules.number("suggestion.compared")
+		maxBeyond = try rules.number("shares.max_beyond")
+		signs = try rules.signs(languages.map(\.language))
 		costs = try Costs(rules)
 		step = try rules.number("ranking.fallback_cost")
 		detected = try rules.number("detection.words")
@@ -210,7 +224,12 @@ public final class WordEngine {
 		marginBrief = try Margin(rules, "margin_brief")
 		marginBriefAlone = try Margin(rules, "margin_brief_alone")
 		marginShortAlone = try Margin(rules, "margin_short_alone")
-		marginJoined = try Margin(rules, "margin_joined")
+		marginJoined = try Margin(rules, "margin_joined", languages)
+		marginBound = try Margin(rules, "margin_bound", languages)
+		marginAgreed = try Margin(rules, "margin_agreed", languages)
+		marginForm = try Margin(rules, "margin_form", languages)
+		marginBeyond = try Margin(rules, "margin_beyond", languages)
+		marginSign = try Margin(rules, "margin_sign")
 		marginReal = try Margin(rules, "margin_real", languages)
 		marginMixed = try Margin(rules, "margin_mixed", languages)
 		marginElided = try Margin(rules, "margin_elided", languages)
@@ -237,11 +256,15 @@ public final class WordEngine {
 		let foreign: Int
 		/// The word that follows, when it is known, and its score after any word.
 		var next: (word: Int, anywhere: Int)?
+		/// The word after the next one, when both are known, and its score after the next one alone.
+		var beyond: (word: Int, usual: Int)?
 		/// The word before, which tells the next one too: « tout à fait ».
 		var previous: Units = []
 		/// How much what stands around counts, and the class of each word there, nil while it is not known.
 		/// Neither when the kinds of words are not asked.
 		var weighing: (shares: Shares, around: [Int?])?
+		/// Whether what the user types often is likelier here. Often typed is not right: « j’ai manger », « bon jour ».
+		var countsUse = true
 
 		/// How much likelier the next word is after this one than anywhere.
 		func leadsOn(_ word: Units) -> Int {
@@ -249,6 +272,12 @@ public final class WordEngine {
 			var best = after.score(of: next.word) ?? WordEngine.unseen
 			if let both = vocabulary.after(previous, word) { best = max(best, both.score(of: next.word) ?? WordEngine.unseen) }
 			return max(0, best - next.anywhere)
+		}
+
+		/// How much likelier the second word after is behind this one than behind the next one alone.
+		func reachesOn(_ word: Units, most: Int) -> Int {
+			guard let next, let beyond, let both = vocabulary.after(word, vocabulary.word(next.word)) else { return 0 }
+			return max(0, min(most, (both.score(of: beyond.word) ?? WordEngine.unseen) - beyond.usual))
 		}
 
 		/// What the words around say of a word by their kinds.
@@ -280,12 +309,21 @@ public final class WordEngine {
 	}
 
 	/// The place of a word to correct, where the kinds of the words around speak too.
-	/// - Parameter next: The word after it, nil while it is not known.
+	/// - Parameters:
+	///   - next: The word after it, nil while it is not known.
+	///   - beyond: The word after the next one.
+	///   - countsUse: Whether what the user types often is likelier.
 	private func judged(
-		_ vocabulary: Vocabulary, _ context: Context, _ learnedAfter: [Units: Int], next: Units?
+		_ vocabulary: Vocabulary, _ context: Context, _ learnedAfter: [Units: Int], next: Units?, beyond: Units? = nil,
+		countsUse: Bool
 	) -> Place {
 		var place = weighed(place(vocabulary, context, learnedAfter), context, sentence, next: next)
 		place.next = next.flatMap(vocabulary.place).map { ($0, vocabulary.alone($0) - step) }
+		place.countsUse = countsUse
+		if let next = place.next, let second = beyond.flatMap(vocabulary.place) {
+			let after = vocabulary.after(vocabulary.word(next.word)).map { $0.score(of: second) ?? WordEngine.unseen } ?? 0
+			place.beyond = (second, max(vocabulary.alone(second) - step, after) - step)
+		}
 		return place
 	}
 
@@ -301,7 +339,7 @@ public final class WordEngine {
 	private func followed(_ place: Place, by following: Units) -> Place {
 		guard let around = place.weighing?.around else { return place }
 		var followed = place
-		(followed.next, followed.previous) = (nil, [])
+		(followed.next, followed.beyond, followed.previous) = (nil, nil, [])
 		followed.weighing = (sentence, around.dropLast() + [place.vocabulary.classOf(following)])
 		return followed
 	}
@@ -310,7 +348,7 @@ public final class WordEngine {
 	private func after(_ place: Place, _ context: Context, _ word: Units) -> Place {
 		let vocabulary = place.vocabulary
 		var after = self.place(vocabulary, Context(context.second, word, []), user.after(word))
-		(after.next, after.previous) = (place.next, word)
+		(after.next, after.previous, after.countsUse) = (place.next, word, place.countsUse)
 		if let around = place.weighing?.around {
 			let isFirst = context.second == Context.start || context.second == Context.break
 			after.weighing = (
@@ -337,7 +375,8 @@ public final class WordEngine {
 		let anywhere = withoutContext(place, place.vocabulary.alone(word))
 		let before = max(0, seen(place, word, text) - anywhere) * shares.before
 		let kinds = place.weighing.map { place.agreement($0.around, word) } ?? 0
-		let said = before + place.leadsOn(text) * shares.next + kinds * shares.grammar
+		let after = place.leadsOn(text) * shares.next + place.reachesOn(text, most: maxBeyond) * shares.beyond
+		let said = before + after + kinds * shares.grammar
 		return anywhere + WordEngine.rounded(Float(said) / WordEngine.percent)
 	}
 
@@ -346,6 +385,7 @@ public final class WordEngine {
 		var best = withoutContext(place, place.vocabulary.alone(word))
 		if let named = place.triple?.score(of: word) { best = max(best, named - place.foreign) }
 		if let named = place.pair?.score(of: word) { best = max(best, named - place.lost - place.foreign) }
+		if !place.countsUse { return best }
 		if let extra = user.extra(of: text) { best += gain + extra }
 		return withPair(place.learnedAfter[text], best)
 	}
@@ -622,8 +662,13 @@ public final class WordEngine {
 	}
 
 	/// Whether a lower-case word exists for this user.
-	public func knows(_ word: Units) -> Bool {
-		if user.knows(word) || names.contains(word) { return true }
+	public func knows(_ word: Units) -> Bool { user.knows(word) || names.contains(word) || isListed(word) }
+
+	/// Whether the user alone writes a lower-case word, often enough to be one.
+	private func isOwn(_ word: Units) -> Bool { user.knows(word) && !isListed(word) }
+
+	/// Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one.
+	public func isListed(_ word: Units) -> Bool {
 		let apart = word.flatMap { WordEngine.apart[$0] ?? [$0] }
 		return guards.contains { $0.knows(word) || $0.knows(apart) || isOtherSpelling($0, word) }
 	}
@@ -721,8 +766,14 @@ public final class WordEngine {
 	///   - next: The word after it, in lower case, which tells more: « ca va » is « ça va », « qe tu » is « que tu »;
 	///     `Context.start` when the sentence ends there, `Context.break` before a comma, a quote or a number; nil while
 	///     it is not known.
+	///   - beyond: The word after the next one, or a mark: to ask once it stands there, for a word left as it was typed.
 	///   - touches: Where the finger fell for each typed letter; nil when it is not known.
-	public func correct(_ context: Context, next: Units? = nil, _ strength: Strength, touches: [Touch]? = nil) -> Correction? {
+	///   - strays: The touches near the edge of their key, on the side of a letter, that the user did not mean.
+	public func correct(
+		_ context: Context, next: Units? = nil, beyond: Units? = nil, _ strength: Strength, touches: [Touch]? = nil,
+		strays: [Stray] = []
+	) -> Correction? {
+		precondition(beyond == nil || next != nil, "a second word after no next one")
 		let shape = letters.shape(context.typed)
 		guard let typed = letters.toLower(context.typed), !typed.isEmpty else { return nil }
 		precondition(touches.map { $0.count == typed.count } ?? true, "one touch for each letter")
@@ -732,7 +783,8 @@ public final class WordEngine {
 		let isInside = shape == .title && !context.startsSentence
 		if shape == .mixed || (isInside && capitalNouns == nil) { return nil }
 		let learnedAfter = user.after(context.second)
-		let places = languages.map { judged($0, context, learnedAfter, next: next) }
+		let isListed = isListed(typed)
+		let places = languages.map { judged($0, context, learnedAfter, next: next, beyond: beyond, countsUse: !isListed) }
 
 		let isKnown = knows(typed)
 		if typed.contains(Letters.apostrophe) {
@@ -745,24 +797,31 @@ public final class WordEngine {
 		var accented: Units?
 		if !isBrief || isKnown {
 			let margins = isBrief ? accentBriefMargin : next == nil ? accentAloneMargin : accentMargin
-			accented = withAccents(places, typed, onlySeldom: isBrief && next == nil) { margins[$0, strength] }
+			let late = { [self] in beyond == nil ? 0 : marginBeyond[$0, strength] }
+			accented = withAccents(places, typed, onlySeldom: isBrief && next == nil, late: late) { margins[$0, strength] }
 				.flatMap { isCapital($0, isInside) ? $0 : nil }
 		}
 		let isLeft = typed.count < minWordLength || (isKnown && isRight(typed, shape))
 			|| (isInside && (typed.count < capitalNouns! || isPossessive(typed)))
 			// Short capitals are initials more often than a mistake.
 			|| shape == .upper
+		if let accented, isKnown, typed.count > 1, next != nil, shape == .lower {
+			// « tu mange » is « tu manges » rather than « mangé »: the accents are not the only ending left out.
+			let form = outOfPlace(places, context, typed, next, isLate: beyond != nil, touches, strength)
+			if let form, isLikelierForm(places, form.text, than: accented, strength) { return form }
+		}
 		if let accented, isKnown || isLeft { return made(accented, .accent) }
 		if user.isKept(typed) { return nil }
 		if isLeft {
-			let isDoubtful = isKnown && next != nil && shape == .lower && !names.contains(typed) && !user.knows(typed)
-			return isDoubtful ? outOfPlace(places, context, typed, touches, strength) : nil
+			let isDoubtful = isKnown && next != nil && shape == .lower && !names.contains(typed)
+				&& (isListed || !user.knows(typed))
+			return isDoubtful ? outOfPlace(places, context, typed, next, isLate: beyond != nil, touches, strength) : nil
 		}
 
 		if isSound(typed) { return nil }
 		var contest = repeated(places, typed, shape, touches)
 		if contest.best?.kind == nil {
-			contest = mistaken(places, context, typed, shape, touches, isAlone: isBrief && next == nil)
+			contest = mistaken(places, context, typed, shape, touches, strays, isAlone: isBrief && next == nil)
 			let once = isInside || isBrief ? nil : withoutRepeat(typed)
 			let isFar = contest.isFar && contest.best?.kind == .edit
 			let least = isFar ? next == nil ? minScoreFar : minScoreFarBefore : minScore
@@ -778,11 +837,23 @@ public final class WordEngine {
 			}
 		}
 		guard let best = contest.best, let kind = best.kind, isCapital(best.shown, isInside) else { return nil }
-		return made(best.shown, kind)
+		let made = made(best.shown, kind)
+		return losesComma(typed, best.word, next) ? Correction(text: made.text + ",", kind: kind) : made
 	}
 
-	/// The one word that a space cut in two (« bon jour », « impor tant »), or nil: it takes the place of the word typed
-	/// and of the one before it. To ask only when a space alone parts them: a dash is there on purpose.
+	/// Whether the last letter is the comma a finger missed: « ouik je » is « oui, je » where « k » is beside « , ». A
+	/// letter beside the one before it was only brushed, and before another sign no comma was meant.
+	private func losesComma(_ typed: Units, _ word: Units, _ next: Units?) -> Bool {
+		guard next != Context.start, next != Context.break, let hit = typed.last, typed.dropLast().elementsEqual(word) else {
+			return false
+		}
+		let before = typed[typed.count - 2]
+		return hit != before && !neighbours.touching(hit, before) && neighbours.touching(hit, WordEngine.comma)
+	}
+
+	/// The one word that a space cut in two (« bon jour », « impor tant »), or stands in for a letter just above the space
+	/// bar (« pou oir » is « pouvoir »), or nil: it takes the place of the word typed and of the one before it.
+	/// To ask only when a space alone parts them: a dash is there on purpose.
 	/// - Parameters:
 	///   - context: The word just typed, after the one it may belong to.
 	///   - next: As `correct` is told it.
@@ -790,25 +861,145 @@ public final class WordEngine {
 		let start = context.second
 		guard let end = letters.toLower(context.typed), !end.isEmpty, letters.shape(context.typed) == .lower, context.followsWord,
 			!end.contains(Letters.apostrophe), !start.contains(Letters.apostrophe), start.count + end.count >= minLengthJoined,
-			![start, end].contains(where: { user.isKept($0) || user.knows($0) || names.contains($0) })
+			![start, end].contains(where: { user.isKept($0) || isOwn($0) || names.contains($0) })
 		else { return nil }
-		let whole = start + end
 		let before = context.ofPrevious
 		let learnedAfter = user.after(before.second)
 		// The two words in the language that says the most for them.
 		let apart = languages.map { vocabulary in
-			let place = judged(vocabulary, before, learnedAfter, next: next)
+			let place = judged(vocabulary, before, learnedAfter, next: next, countsUse: false)
 			let first = vocabulary.place(of: start).map { score(followed(place, by: end), $0) } ?? strangerScore(start)
 			let second = vocabulary.place(of: end).map { score(after(place, before, start), $0) } ?? strangerScore(end)
 			return first + second - WordEngine.certainScore
 		}.max()!
+		let costHit = isListed(start) ? costs.spaceHit : costs.neighbour
 		var best: (shown: Units, gained: Int)?
 		for vocabulary in languages {
-			guard let joined = vocabulary.place(of: whole), !vocabulary.isOnlyName(whole) else { continue }
-			let gained = score(judged(vocabulary, before, learnedAfter, next: next), joined) - apart
-			if gained >= marginJoined[strength], gained > best?.gained ?? .min { best = (vocabulary.shown(joined), gained) }
+			let place = judged(vocabulary, before, learnedAfter, next: next, countsUse: false)
+			/// Whether the two words are one in this language, which becomes the best one if it says more.
+			func compare(_ whole: Units, _ cost: Int) -> Bool {
+				guard let joined = vocabulary.place(of: whole), !vocabulary.isOnlyName(whole) else { return false }
+				let gained = score(place, joined) - cost - apart
+				guard gained >= marginJoined[vocabulary, strength] else { return false }
+				if gained > best?.gained ?? 0 { best = (vocabulary.shown(joined), gained) }
+				return true
+			}
+			if compare(start + end, 0) { continue }
+			for missed in neighbours.around(WordEngine.space[0]) { _ = compare(start + [missed] + end, costHit) }
 		}
 		return best.map { Correction(text: WordEngine.text($0.shown), kind: .join) }
+	}
+
+	// ======= A sign in the place of a letter =======
+
+	/// The signs that end a word, which is then seldom cut short.
+	private static let ends = Set(".,;:!?…)»\"".utf16)
+	private static let straightApostrophe: UInt16 = 0x27
+	private static let dot: UInt16 = 0x2E
+	private static let comma: UInt16 = 0x2C
+
+	private static func isApostrophe(_ c: UInt16) -> Bool { c == straightApostrophe || c == Letters.apostrophe }
+
+	/// Whether a character is a part of a word.
+	private static func isWritten(_ c: UInt16) -> Bool { Context.isLetter(c) || isApostrophe(c) }
+
+	/// A space where a line may break: what stands around the others is one piece of text.
+	private static func isGap(_ c: UInt16) -> Bool {
+		guard let scalar = Unicode.Scalar(c), ![0xA0, 0x2007, 0x202F].contains(c) else { return false }
+		return scalar.properties.isWhitespace && c != 0x85
+	}
+
+	private func context(_ text: some Sequence<UInt16>) -> Context {
+		Context(before: String(decoding: Units(text), as: UTF16.self), signs: signs, letters: letters)
+	}
+
+	/// Where the sign that may stand in the place of a letter is: the only character that is no letter, or an apostrophe
+	/// that joins no two words.
+	private func lost(in token: Units, after text: ArraySlice<UInt16>) -> Int? {
+		let signs = token.indices.filter { !WordEngine.isWritten(token[$0]) }
+		if signs.count == 1 { return signs[0] }
+		guard let mark = token.lastIndex(where: WordEngine.isApostrophe), !token[..<mark].contains(token[mark]) else { return nil }
+		// « pou' » is « pour », and « g'and » is « grand »: no word stands on both sides of it.
+		let whole = letters.toLower(context(text + token).typed)
+		let isAlone = whole.map { $0.contains(Letters.apostrophe) && !knows($0) } ?? false
+		return mark == 0 || isAlone ? mark : nil
+	}
+
+	/// What letters and one sign or digit among them should have been when the finger missed a letter for the sign's key:
+	/// « ;e » is « Je » where « ; » is beside « j »; or nil. To ask before `correct`, for what stands since the last space.
+	/// - Parameters:
+	///   - before: The text before the cursor, up to the last character of these.
+	///   - next: As `correct` is told it.
+	///   - touches: As `correct` is told them, for each character since the last space.
+	/// - Returns: All that stands since the last space, written right.
+	public func mend(_ before: String, next: Units? = nil, _ strength: Strength, touches: [Touch]? = nil) -> Correction? {
+		let text = Units(before.utf16)
+		let start = text.lastIndex(where: WordEngine.isGap).map { $0 + 1 } ?? 0
+		let token = Units(text[start...])
+		precondition(touches.map { $0.count == token.count } ?? true, "one touch for each character")
+		guard token.count > 1, let at = lost(in: token, after: text[..<start]) else { return nil }
+		let sign = token[at]
+		// « word, » ends with a sign that was meant, unless what it leaves is no word: « bonjou. ».
+		if at == token.count - 1, WordEngine.ends.contains(sign) {
+			guard let left = letters.toLower(context(text.dropLast()).typed), !left.isEmpty, !knows(left) else { return nil }
+		}
+		// « M. », « J. »: a letter and its dot are an initial.
+		if token.count == 2, token[1] == WordEngine.dot { return nil }
+		// « :s » is a smiley, and « ;e » says nothing before the word after it.
+		let isAlone = next == nil || next == Context.start || next == Context.break
+		if token.count < minLengthAccent, isAlone { return nil }
+		// « TO.JOURS » wants a capital; the only one of « .N » tells nothing.
+		let written: Shape = token.count > 2 && letters.shape(token) == .upper ? .upper : .lower
+		let plain = neighbours.plain(sign)
+		var contest = Contest()
+		for letter in neighbours.around(sign) where WordEngine.isWritten(letter) && !(at == 0 && WordEngine.isApostrophe(letter)) {
+			let mended = token[..<at] + letters.write([letter], written) + token[(at + 1)...]
+			compareMended(text[..<start], Units(mended), next, cost(plain, letter, touches?[at]), &contest)
+		}
+		let meant = apart(text, start + at, next)
+		guard let best = contest.best, let kind = best.kind, best.score >= minScore,
+			best.score - max(0, meant ?? 0) >= marginSign[strength], !contest.isClose(marginSign[strength])
+		else { return nil }
+		let isShifted = plain != sign && !WordEngine.isApostrophe(sign)
+		let isCapital = at == 0 && (isShifted || context(text[..<start]).startsSentence)
+		return Correction(text: WordEngine.text(isCapital ? letters.write(best.shown, .title) : best.shown), kind: kind)
+	}
+
+	/// How likely the sign was meant, both sides of it being words: « fin,il »; nil when they are none.
+	private func apart(_ text: Units, _ at: Int, _ next: Units?) -> Int? {
+		let after = context(text)
+		guard let left = letters.toLower(Units(text[..<at].reversed().prefix(while: Context.isLetter).reversed())),
+			let right = letters.toLower(after.typed)
+		else { return WordEngine.certainScore }
+		return languages.compactMap { vocabulary in
+			let (first, second) = (vocabulary.place(of: left), vocabulary.place(of: right))
+			if (first == nil && !left.isEmpty) || (second == nil && !right.isEmpty) { return nil }
+			let one = first.map(vocabulary.alone) ?? WordEngine.certainScore
+			let two = second.map { score(judged(vocabulary, after, [:], next: next, countsUse: true), $0) }
+			return one + (two ?? WordEngine.certainScore) - WordEngine.certainScore
+		}.max()
+	}
+
+	/// Adds to a contest the words that a text ends with, once a letter stands where the sign was.
+	private func compareMended(
+		_ text: ArraySlice<UInt16>, _ token: Units, _ next: Units?, _ cost: Int, _ contest: inout Contest
+	) {
+		let context = context(text + token)
+		let shape = letters.shape(context.typed)
+		guard let typed = letters.toLower(context.typed), !typed.isEmpty, shape != .mixed else { return }
+		// « m/s » is no « m’s ».
+		if typed.count == 1, WordEngine.isApostrophe(token[token.count - 2]) { return }
+		let head = Units(token.dropLast(context.typed.count))
+		for vocabulary in languages {
+			let place = judged(vocabulary, context, [:], next: next, countsUse: true)
+			for i in vocabulary.folds(equalTo: letters.fold(typed)) {
+				let word = vocabulary.placeAtFold(i)
+				let meant = vocabulary.word(word)
+				if typed.contains(Letters.apostrophe) ? typed != meant : !keepsAccents(typed, meant) { continue }
+				let shown = head + letters.write(vocabulary.shown(word), shape)
+				add(shown, shown, .edit, score(place, word) - cost, to: &contest)
+			}
+		}
 	}
 
 	/// What a word no text shows scores: much less when no dictionary has it either.
@@ -825,16 +1016,18 @@ public final class WordEngine {
 	/// The words a hand writes one for the other, by how much proof they need.
 	private enum Alike: CaseIterable {
 		/// Elided: an apostrophe left out wrote another word, « elle ma dit ».
-		case mixed, elided, homophone, chosen
+		case mixed, elided, bound, agreed, homophone, chosen
 
 		/// Whether they are forms of one word.
-		var areForms: Bool { self == .homophone || self == .chosen }
+		var areForms: Bool { self != .mixed && self != .elided }
 	}
 
 	private func margin(_ alike: Alike) -> Margin {
 		switch alike {
 		case .mixed: return marginMixed
 		case .elided: return marginElided
+		case .bound: return marginBound
+		case .agreed: return marginAgreed
 		case .homophone: return marginHomophone
 		case .chosen: return marginChosen
 		}
@@ -848,6 +1041,9 @@ public final class WordEngine {
 		switch alike {
 		case .mixed: others = homophones.mixed(vocabulary, typed)
 		case .elided: compareElided(place, context, typed, &contest)
+		case .bound where typed.count >= minLengthAccent: others = homophones.after(context, .bound, vocabulary, typed)
+		case .agreed where typed.count >= minLengthAccent: others = homophones.after(context, .agreed, vocabulary, typed)
+		case .bound, .agreed: break
 		case .homophone: others = homophones.endings(vocabulary, typed)
 		case .chosen: others = homophones.chosen(vocabulary, typed)
 		}
@@ -863,8 +1059,11 @@ public final class WordEngine {
 
 	/// A word that exists, but that both its neighbors deny: « je pense que sa va » is « ça va ».
 	private func outOfPlace(
-		_ places: [Place], _ context: Context, _ typed: Units, _ touches: [Touch]?, _ strength: Strength
+		_ places: [Place], _ context: Context, _ typed: Units, _ next: Units?, isLate: Bool, _ touches: [Touch]?,
+		_ strength: Strength
 	) -> Correction? {
+		/// What a word left alone so far needs besides, once two words stand after it.
+		func late(_ vocabulary: Vocabulary) -> Int { isLate ? marginBeyond[vocabulary, strength] : 0 }
 		var contest = Contest()
 		for place in places { compareEdits(place, typed, false, touches, &contest) }
 		let itself = places.compactMap { place in place.vocabulary.place(of: typed).map { (place, $0) } }
@@ -877,7 +1076,7 @@ public final class WordEngine {
 			var heard = Contest()
 			for place in places {
 				guard let found = likeliest(alike, place, context, typed).best,
-					found.score - (alike.areForms ? ownForm : own) >= margin(alike)[place.vocabulary, strength]
+					found.score - (alike.areForms ? ownForm : own) >= margin(alike)[place.vocabulary, strength] + late(place.vocabulary)
 				else { continue }
 				let score = alike.areForms ? score(place, place.vocabulary.place(of: found.word)!) : found.score
 				add(found.word, found.shown, found.kind, score, to: &heard)
@@ -886,16 +1085,39 @@ public final class WordEngine {
 				return Correction(text: WordEngine.text(best.shown), kind: kind)
 			}
 		}
-		guard let best = contest.best, let kind = best.kind, !contest.isClose(margin[strength]) else { return nil }
-		let having = places.filter { $0.vocabulary.place(of: best.word) != nil }
-		guard let margin = having.map({ marginReal[$0.vocabulary, strength] }).min(), best.score - own >= margin else { return nil }
+		// « tu es à » is a sentence cut short more often than « tu es là ».
+		if typed.count == 1, next == Context.start { return nil }
+		guard let best = contest.best, let kind = best.kind, !contest.isClose(margin[strength]),
+			let real = self.least(marginReal, places, best.word, strength),
+			let beyond = self.least(marginBeyond, places, best.word, strength), best.score - own >= real + (isLate ? beyond : 0)
+		else { return nil }
 		return Correction(text: WordEngine.text(best.shown), kind: kind)
+	}
+
+	/// Whether a form of a word is likelier than the word with its accents, by enough.
+	private func isLikelierForm(_ places: [Place], _ text: String, than accented: Units, _ strength: Strength) -> Bool {
+		func score(_ shown: Units) -> Int? {
+			letters.toLower(shown).flatMap { word in
+				places.compactMap { place in place.vocabulary.place(of: word).map { scoreAsForm(place, $0) } }.max()
+			}
+		}
+		let shown = Units(text.utf16)
+		guard let form = score(shown), let margin = letters.toLower(shown).flatMap({ least(marginForm, places, $0, strength) }) else {
+			return false
+		}
+		return score(accented).map { form > $0 + margin } ?? true
+	}
+
+	/// The least of a margin among the languages that have a word.
+	private func least(_ margin: Margin, _ places: [Place], _ word: Units, _ strength: Strength) -> Int? {
+		places.filter { $0.vocabulary.place(of: word) != nil }.map { margin[$0.vocabulary, strength] }.min()
 	}
 
 	/// What a word that does not exist could be: a mistake away, then two words, then two mistakes away.
 	/// - Parameter isAlone: Whether it is short and no next word tells more yet.
 	private func mistaken(
-		_ places: [Place], _ context: Context, _ typed: Units, _ shape: Shape, _ touches: [Touch]?, isAlone: Bool
+		_ places: [Place], _ context: Context, _ typed: Units, _ shape: Shape, _ touches: [Touch]?,
+		_ strays: [Stray], isAlone: Bool
 	) -> Contest {
 		let isBrief = typed.count < minLengthAccent
 		let plain = letters.fold(typed)
@@ -904,6 +1126,7 @@ public final class WordEngine {
 		for place in places {
 			if !isAlone { compareSameLetters(place, plain, &contest) }
 			compareEdits(place, typed, shape != .lower, touches, &contest)
+			for stray in strays { compareStray(place, typed, stray, &contest) }
 			if !isBrief { compareSounds(place, plain, shape != .lower, &contest) }
 			compareSplits(place, context, typed, isGlued: false, &contest)
 			if !isBrief || isAlone { compareUnfinished(place, typed, &contest) }
@@ -918,6 +1141,23 @@ public final class WordEngine {
 			compareDistant(place, typed, touches, shape == .lower && typed.count >= minLengthTwo ? 2 : 1, &contest)
 		}
 		return contest
+	}
+
+	/// The words with one more letter where a finger touched a key that writes none.
+	private func compareStray(_ place: Place, _ typed: Units, _ stray: Stray, _ contest: inout Contest) {
+		guard stray.at <= typed.count, let erased = letters.toLower(stray.erased) else { return }
+		let vocabulary = place.vocabulary
+		for letter in vocabulary.alphabet {
+			// An accented letter without a key of its own is held on the plain one.
+			let square = [letter, letters.fold([letter]).first.map(UInt16.init)].compactMap { $0 }
+				.compactMap { neighbours.square(from: $0, stray.x, stray.y) }.max()
+			guard let square, square <= Stray.reach else { continue }
+			guard let word = vocabulary.place(of: Units(typed[..<stray.at] + erased + [letter] + typed[stray.at...])),
+				!vocabulary.isOnlyName(vocabulary.word(word))
+			else { continue }
+			let gained = costs.strayGain - WordEngine.rounded(square * Float(costs.touchSquare))
+			add(vocabulary.word(word), vocabulary.shown(word), .edit, score(place, word) + gained, to: &contest)
+		}
 	}
 
 	/// A word whose apostrophe joins no two words: « aujourd’hiu ».
@@ -1017,9 +1257,12 @@ public final class WordEngine {
 	/// The word typed without its accents, as it is shown, or nil. What the user took back is left as typed,
 	/// and so is a word that is right without them: in its own language unless the accented one is much
 	/// likelier here, in another one unless it is as likely.
-	/// - Parameter onlySeldom: Whether the bare word has to be a much rarer one: it is short, and nothing follows it yet.
+	/// - Parameters:
+	///   - onlySeldom: Whether the bare word has to be a much rarer one: it is short, and nothing follows it yet.
+	///   - late: What it needs besides, for a word left alone so far.
 	private func withAccents(
-		_ places: [Place], _ typed: Units, onlySeldom: Bool = false, margin: (Vocabulary) -> Int
+		_ places: [Place], _ typed: Units, onlySeldom: Bool = false, late: (Vocabulary) -> Int = { _ in 0 },
+		margin: (Vocabulary) -> Int
 	) -> Units? {
 		if names.contains(typed) || user.isKept(typed) { return nil }
 		let plain = letters.fold(typed)
@@ -1045,7 +1288,7 @@ public final class WordEngine {
 			let isSeldom = typed == plain.map(UInt16.init) && least.map { common - vocabulary.alone(itself) >= $0 } ?? false
 			if onlySeldom, !isSeldom { return nil }
 			let asked = !vocabulary.knows(best.word) ? 0 : isSeldom ? margin / 2 : margin
-			if best.score - score(place, itself) < asked { return nil }
+			if best.score - score(place, itself) < asked + late(vocabulary) { return nil }
 		}
 		return best.shown
 	}

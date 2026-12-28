@@ -67,10 +67,12 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyC", "Semicolon")
 		picture("bar")
 		press("star")
-		XCTAssertEqual(text(field), "Bonjour")
+		XCTAssertEqual(text(field), "Bonjour ")
 		picture("hotstring")
 		press("back")
-		XCTAssertEqual(text(field), "Bjr", "the first erasing gives back what was typed")
+		XCTAssertEqual(text(field), "Bonjour", "the space goes first")
+		press("back")
+		XCTAssertEqual(text(field), "Bjr", "the next erasing gives back what was typed")
 	}
 
 	func testShowsSuggestionsAndEveryPage() {
@@ -78,6 +80,9 @@ final class KeyboardUITests: XCTestCase {
 		press("KeyT", "KeyE")
 		XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
 		picture("suggestions")
+		let offers = app.buttons.matching(identifier: "tip")
+		for i in 0..<min(3, offers.count) { XCTAssertTrue(offers.element(boundBy: i).isHittable, "offer \(i) is out of sight") }
+		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden beside the offers")
 		press("alt")
 		picture("altgr")
 		press("alt", "alt")
@@ -87,6 +92,7 @@ final class KeyboardUITests: XCTestCase {
 		(inBar.exists ? inBar : inKeys).tap()
 		XCTAssertTrue(app.collectionViews["emojis"].waitForExistence(timeout: KeyboardUITests.patience))
 		picture("emojis")
+		XCTAssertTrue(app.buttons["bar-hide"].isHittable, "the keyboard can be hidden from a page")
 		app.buttons["bar-clips"].tap()
 		picture("clipboard")
 	}
@@ -115,6 +121,42 @@ final class KeyboardUITests: XCTestCase {
 		picture("look")
 		app.buttons["preview"].tap()
 		picture("preview")
+	}
+
+	/// Keys narrowed and pushed to the right, for one thumb, then all sizes put back in one tap.
+	func testNarrowsTheKeyboard() {
+		let page = app.descendants(matching: .any).matching(identifier: "page-size").firstMatch
+		for _ in 0..<4 where !page.isHittable { app.swipeUp() }
+		page.tap()
+		let width = app.sliders["width"]
+		XCTAssertTrue(width.waitForExistence(timeout: KeyboardUITests.patience))
+		let whole = width.value as? String
+		width.adjust(toNormalizedSliderPosition: 0.3)
+		XCTAssertNotEqual(width.value as? String, whole)
+		app.buttons["preview"].tap()
+		picture("narrow")
+		app.buttons["preview"].tap()
+		let reset = app.buttons["slot:resetSize"]
+		for _ in 0..<6 where !reset.exists || !reset.isHittable { app.swipeUp() }
+		reset.tap()
+		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeDown() }
+		XCTAssertEqual(width.value as? String, whole)
+	}
+
+	func testSortsTheLayouts() {
+		let layouts = app.descendants(matching: .any).matching(identifier: "layouts").firstMatch
+		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
+		layouts.tap()
+		app.buttons["layouts-sort"].tap()
+		let best = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Performance'")).firstMatch
+		XCTAssertTrue(best.waitForExistence(timeout: KeyboardUITests.patience))
+		picture("sort-menu")
+		best.tap()
+		let reset = app.buttons["layouts-reset"]
+		XCTAssertTrue(reset.waitForExistence(timeout: KeyboardUITests.patience), "the list says how it is sorted")
+		picture("sorted")
+		reset.tap()
+		XCTAssertTrue(reset.waitForNonExistence(timeout: KeyboardUITests.patience))
 	}
 
 	func testChangesTheLayout() {

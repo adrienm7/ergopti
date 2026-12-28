@@ -28,7 +28,7 @@ const { execFileSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Evidence = require('./lib/gate-evidence.cjs');
 const { createCarrier, reachOf, readsHistory } = require('./lib/carried-evidence.cjs');
-const { runStaticFirst, staticPart } = require('./lib/static-gates.cjs');
+const { runStaticFirst, staticPart, thenRelease } = require('./lib/static-gates.cjs');
 const { writeJournal } = require('./lib/journal-fixture.cjs');
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-evidence-'));
@@ -312,6 +312,43 @@ function staticFirst() {
 	assert.equal(runs.length, 1, 'without evidence the same gates would run twice');
 }
 
+/**
+ * What a run holds is there until its last gate ends. The list of the changed files was
+ * removed as soon as the first of the two runs answered later, and the literal ratchets of
+ * the second refused a sound push for want of it.
+ */
+async function heldToTheEnd() {
+	const gates = new Map([
+		['format', {}],
+		['js', { checks: [] }]
+	]);
+	const holding = (answer) => {
+		const seen = [];
+		let isHeld = true;
+		const run = (selected) => (seen.push(`${selected.size} ${isHeld}`), answer());
+		const outcome = thenRelease(
+			() => runStaticFirst(gates, { isKept: true, always: [], run }),
+			() => (isHeld = false)
+		);
+		return { seen, outcome, isHeld: () => isHeld };
+	};
+	for (const answer of [() => 0, () => new Promise((resolve) => setImmediate(resolve, 0))]) {
+		const held = holding(answer);
+		assert.equal(await held.outcome, 0);
+		assert.deepEqual(held.seen, ['2 true', '2 true'], 'both runs find what is held');
+		assert.equal(held.isHeld(), false, 'then it is released');
+	}
+	const failed = holding(() => Promise.reject(new Error('stopped')));
+	await assert.rejects(failed.outcome, /stopped/);
+	assert.equal(failed.isHeld(), false, 'a run that fails releases it too');
+	let released = 0;
+	const thrown = () => {
+		throw new Error('at once');
+	};
+	assert.throws(() => thenRelease(thrown, () => (released += 1)), /at once/);
+	assert.equal(released, 1);
+}
+
 /** The pre-push hook of a machine is that machine, whatever Git and npm add to PATH. */
 function hookIsThisHost() {
 	const seen = path.join(work, 'seen.txt');
@@ -342,7 +379,7 @@ function hookIsThisHost() {
 	assert.equal(inHook, here, 'a hook must find what this host proved');
 }
 
-try {
+async function main() {
 	fs.mkdirSync(root);
 	git('init', '-q', '-b', 'dev');
 	commit('base.txt', 'base');
@@ -358,7 +395,11 @@ try {
 	baseResults();
 	hookIsThisHost();
 	staticFirst();
-} finally {
-	fs.rmSync(work, { recursive: true, force: true });
+	await heldToTheEnd();
+	console.log('[OK] gate evidence: only an exact, clean, recent pass is reused.');
 }
-console.log('[OK] gate evidence: only an exact, clean, recent pass is reused.');
+
+thenRelease(main, () => fs.rmSync(work, { recursive: true, force: true })).catch((error) => {
+	console.error(error);
+	process.exitCode = 1;
+});

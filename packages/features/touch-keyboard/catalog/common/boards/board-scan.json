@@ -1,0 +1,457 @@
+{
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-scan",
+	"name": "Balayage, un seul bouton",
+	"hint": "Les rangées puis les touches s’allument : un appui choisit",
+	"languages": ["fr", "en"],
+	"columns": 8,
+	"rows": 6,
+	"row": 46,
+	"most": 100,
+	"way": "scan",
+	"keys": [
+		{
+			"x": 0,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"does": "space"
+		},
+		{
+			"x": 1,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "e",
+			"slides": {},
+			"numbers": {
+				"tap": "0"
+			}
+		},
+		{
+			"x": 2,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "t",
+			"slides": {},
+			"numbers": {
+				"tap": "2"
+			}
+		},
+		{
+			"x": 3,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "s",
+			"slides": {},
+			"numbers": {
+				"tap": "5"
+			}
+		},
+		{
+			"x": 4,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "u",
+			"slides": {},
+			"numbers": {
+				"tap": "8"
+			}
+		},
+		{
+			"x": 5,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "h",
+			"slides": {},
+			"numbers": {
+				"tap": ":"
+			}
+		},
+		{
+			"x": 6,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "y",
+			"slides": {},
+			"numbers": {
+				"tap": "\""
+			}
+		},
+		{
+			"x": 7,
+			"y": 0,
+			"w": 1,
+			"h": 1,
+			"tap": "w",
+			"slides": {},
+			"numbers": {
+				"tap": "&"
+			}
+		},
+		{
+			"x": 0,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "a",
+			"slides": {},
+			"numbers": {
+				"tap": "1"
+			}
+		},
+		{
+			"x": 1,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "o",
+			"slides": {},
+			"numbers": {
+				"tap": "3"
+			}
+		},
+		{
+			"x": 2,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "n",
+			"slides": {},
+			"numbers": {
+				"tap": "6"
+			}
+		},
+		{
+			"x": 3,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "l",
+			"slides": {},
+			"numbers": {
+				"tap": "9"
+			}
+		},
+		{
+			"x": 4,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "c",
+			"slides": {},
+			"numbers": {
+				"tap": ";"
+			}
+		},
+		{
+			"x": 5,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "v",
+			"slides": {},
+			"numbers": {
+				"tap": "+"
+			}
+		},
+		{
+			"x": 6,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "'",
+			"slides": {},
+			"numbers": {
+				"tap": "*"
+			}
+		},
+		{
+			"x": 7,
+			"y": 1,
+			"w": 1,
+			"h": 1,
+			"tap": "j",
+			"slides": {},
+			"numbers": {
+				"tap": "["
+			}
+		},
+		{
+			"x": 0,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "i",
+			"slides": {},
+			"numbers": {
+				"tap": "4"
+			}
+		},
+		{
+			"x": 1,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "r",
+			"slides": {},
+			"numbers": {
+				"tap": "7"
+			}
+		},
+		{
+			"x": 2,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"does": "back"
+		},
+		{
+			"x": 3,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "p",
+			"slides": {},
+			"numbers": {
+				"tap": "("
+			}
+		},
+		{
+			"x": 4,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "g",
+			"slides": {},
+			"numbers": {
+				"tap": "="
+			}
+		},
+		{
+			"x": 5,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "k",
+			"slides": {},
+			"numbers": {
+				"tap": "#"
+			}
+		},
+		{
+			"x": 6,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "q",
+			"slides": {},
+			"numbers": {
+				"tap": "]"
+			}
+		},
+		{
+			"x": 7,
+			"y": 2,
+			"w": 1,
+			"h": 1,
+			"tap": "à",
+			"slides": {},
+			"numbers": {
+				"tap": "«"
+			}
+		},
+		{
+			"x": 0,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"does": "shift"
+		},
+		{
+			"x": 1,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": "d",
+			"slides": {},
+			"numbers": {
+				"tap": "@"
+			}
+		},
+		{
+			"x": 2,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": ".",
+			"slides": {},
+			"numbers": {
+				"tap": ")"
+			}
+		},
+		{
+			"x": 3,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": "f",
+			"slides": {},
+			"numbers": {
+				"tap": "%"
+			}
+		},
+		{
+			"x": 4,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": "é",
+			"slides": {},
+			"numbers": {
+				"tap": "_"
+			}
+		},
+		{
+			"x": 5,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": "!",
+			"slides": {},
+			"numbers": {
+				"tap": "{"
+			}
+		},
+		{
+			"x": 6,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": "-",
+			"slides": {},
+			"numbers": {
+				"tap": "»"
+			}
+		},
+		{
+			"x": 7,
+			"y": 3,
+			"w": 1,
+			"h": 1,
+			"tap": "ê",
+			"slides": {},
+			"numbers": {}
+		},
+		{
+			"x": 0,
+			"y": 4,
+			"w": 1,
+			"h": 1,
+			"tap": "m",
+			"slides": {},
+			"numbers": {
+				"tap": "/"
+			}
+		},
+		{
+			"x": 1,
+			"y": 4,
+			"w": 1,
+			"h": 1,
+			"does": "star"
+		},
+		{
+			"x": 2,
+			"y": 4,
+			"w": 1,
+			"h": 1,
+			"does": "enter"
+		},
+		{
+			"x": 3,
+			"y": 4,
+			"w": 1,
+			"h": 1,
+			"tap": ",",
+			"slides": {},
+			"numbers": {
+				"tap": "<"
+			}
+		},
+		{
+			"x": 4,
+			"y": 4,
+			"w": 1,
+			"h": 1,
+			"tap": "x",
+			"slides": {},
+			"numbers": {
+				"tap": "}"
+			}
+		},
+		{
+			"x": 5,
+			"y": 4,
+			"w": 1,
+			"h": 1,
+			"tap": "è",
+			"slides": {},
+			"numbers": {}
+		},
+		{
+			"x": 0,
+			"y": 5,
+			"w": 1,
+			"h": 1,
+			"does": "alt"
+		},
+		{
+			"x": 1,
+			"y": 5,
+			"w": 1,
+			"h": 1,
+			"tap": "b",
+			"slides": {},
+			"numbers": {
+				"tap": "€"
+			}
+		},
+		{
+			"x": 2,
+			"y": 5,
+			"w": 1,
+			"h": 1,
+			"tap": "?",
+			"slides": {},
+			"numbers": {
+				"tap": ">"
+			}
+		},
+		{
+			"x": 3,
+			"y": 5,
+			"w": 1,
+			"h": 1,
+			"tap": "z",
+			"slides": {},
+			"numbers": {
+				"tap": "°"
+			}
+		},
+		{
+			"x": 4,
+			"y": 5,
+			"w": 1,
+			"h": 1,
+			"tap": "ç",
+			"slides": {},
+			"numbers": {}
+		}
+	]
+}

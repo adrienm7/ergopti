@@ -26,6 +26,8 @@
 	"files": [
 		"src/node",
 		"catalog/common",
+		"!catalog/common/boards",
+		"!catalog/common/{braille,chords,morse,pen,practice}.json",
 		"types",
 		"README.md",
 		"CHANGELOG.md"

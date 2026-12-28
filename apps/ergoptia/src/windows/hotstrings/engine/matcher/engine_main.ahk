@@ -296,6 +296,11 @@ global HSE_ClickResetsWord := ""
 global HSE_BackspaceRestoreEnabled := ""
 global HSE_BackspaceRestoreWindowMs := ""
 
+; hotstrings.magic_key_space_enabled, published the same way: whether a space
+; follows a hotstring the magic key expanded (magic_key_space.ahk). "" reads the
+; manifest default.
+global HSE_MagicKeySpaceEnabled := ""
+
 ; hotstrings.reminder_mode, published the same way: what a text typed by hand
 ; although a hotstring produces it does ("off", "reminder" or "strict"). ""
 ; reads the manifest default.

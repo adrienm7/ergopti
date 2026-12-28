@@ -2,10 +2,8 @@
 package ergopti.dictionary;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Where the letters are on the keyboard in use, whatever its layout and shape:
@@ -24,13 +22,15 @@ public final class KeyNeighbours {
 		/** Where the finger falls when it means this key: its middle, unless the habit of the user is known. */
 		final float aimX;
 		final float aimY;
+		/** What it types besides with Shift, such as « ; » on the key of « , ». */
+		final String others;
 
 		/** @param letter The lower-case letter it types without a modifier, or a space. */
 		public Key(String letter, float left, float top, float width, float height) {
-			this(letter, left, top, width, height, 0, 0);
+			this(letter, left, top, width, height, 0, 0, "");
 		}
 
-		private Key(String letter, float left, float top, float width, float height, float right, float below) {
+		private Key(String letter, float left, float top, float width, float height, float right, float below, String others) {
 			this.letter = letter;
 			this.left = left;
 			this.top = top;
@@ -38,6 +38,7 @@ public final class KeyNeighbours {
 			this.height = height;
 			aimX = left + width / 2 + right;
 			aimY = top + height / 2 + below;
+			this.others = others;
 		}
 
 		/**
@@ -46,7 +47,12 @@ public final class KeyNeighbours {
 		 * its neighbours, stay where they are.
 		 */
 		public Key aimed(float right, float below) {
-			return new Key(letter, left, top, width, height, right, below);
+			return new Key(letter, left, top, width, height, right, below, others);
+		}
+
+		/** The same key when it types other characters too: a finger that misses a letter for it writes one of them. */
+		public Key typing(String shifted) {
+			return new Key(letter, left, top, width, height, aimX - left - width / 2, aimY - top - height / 2, shifted);
 		}
 
 		/** Whether another key is close enough for a finger to miss one for the other. */
@@ -62,41 +68,61 @@ public final class KeyNeighbours {
 	/** The share of a key its edge may be away from another, or must overlap it by. */
 	private static final float SLACK = 0.25f;
 	private static final String SPACE = " ";
+	/** How many keys touch one, most of the time. */
+	private static final int USUAL = 8;
 
-	private final Map<Character, Set<Character>> beside = new HashMap<Character, Set<Character>>();
-	private final Set<Character> besideSpace = new HashSet<Character>();
+	/** What the keys beside each one type alone. */
+	private final Map<Character, StringBuilder> beside = new HashMap<Character, StringBuilder>();
 	private final Map<Character, Key> keys = new HashMap<Character, Key>();
+	/** The character a key types alone, for each one it types with Shift. */
+	private final Map<Character, Character> alone = new HashMap<Character, Character>();
 
 	public KeyNeighbours(List<Key> drawn) {
 		for (Key a : drawn) {
 			if (a.letter.length() != 1) continue;
 			keys.put(a.letter.charAt(0), a);
+			// The keyboard may write the typographic one for this key.
+			if (a.letter.equals("'")) alone.put(Letters.APOSTROPHE, '\'');
+			for (char other : a.others.toCharArray()) alone.put(other, a.letter.charAt(0));
 			for (Key b : drawn) {
 				if (a == b || b.letter.length() != 1 || !a.touches(b)) continue;
-				if (a.letter.equals(SPACE)) besideSpace.add(b.letter.charAt(0));
-				else if (!b.letter.equals(SPACE)) add(a.letter.charAt(0), b.letter.charAt(0));
+				if (!b.letter.equals(SPACE)) add(a.letter.charAt(0), b.letter.charAt(0));
 			}
 		}
 	}
 
 	private void add(char a, char b) {
-		Set<Character> found = beside.get(a);
+		StringBuilder found = beside.get(a);
 		if (found == null) {
-			found = new HashSet<Character>();
+			found = new StringBuilder(USUAL);
 			beside.put(a, found);
 		}
-		found.add(b);
+		found.append(b);
 	}
 
 	/** Whether two lower-case letters are on keys that touch. */
 	public boolean touching(char a, char b) {
-		Set<Character> found = beside.get(a);
-		return found != null && found.contains(b);
+		StringBuilder found = beside.get(a);
+		if (found == null) return false;
+		for (int i = 0; i < found.length(); i++) if (found.charAt(i) == b) return true;
+		return false;
+	}
+
+	/** What the key of a character types alone: « , » for « ; »; the character itself when no key types it with Shift. */
+	char plain(char typed) {
+		Character found = keys.containsKey(typed) ? null : alone.get(typed);
+		return found == null ? typed : found;
+	}
+
+	/** What the keys beside the one of a character type alone. */
+	String around(char typed) {
+		StringBuilder found = beside.get(plain(typed));
+		return found == null ? "" : found.toString();
 	}
 
 	/** Whether a lower-case letter is on a key beside the space bar. */
 	public boolean besideSpace(char letter) {
-		return besideSpace.contains(letter);
+		return touching(SPACE.charAt(0), letter);
 	}
 
 	/** The square of the distance from a point to where a finger falls for a letter, or -1 without such a key. */
