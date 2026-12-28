@@ -375,6 +375,9 @@ assert.equal(plainLabel('  ↳ Info: 12 %s'), 'Info: 12');
 assert.equal(plainLabel("✍️ Délai d'attente : %s"), 'Délai d’attente');
 assert.equal(plainLabel('Mode: {1}'), 'Mode');
 
+// A row of the iOS settings that stands for one row for each gesture has no id of its own.
+assert.ok([...all.sources.ios.rows.keys()].every((id) => typeof id === 'string'));
+
 // The features say after how many touches the areas of the keys move.
 const aims = fs.readFileSync(
 	repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Aims.java'),

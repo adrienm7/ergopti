@@ -59,7 +59,8 @@ function phoneRows() {
 /** What the iOS keyboard has of those pages, what it adds, and why it lacks the rest. */
 function iosSettings() {
 	const { pages, skipped } = readToml(repoPaths.abs('ergoptia.ios', 'data', 'settings.toml'));
-	return { rows: new Map(pages.flatMap((page) => page.rows).map((row) => [row.id, row])), skipped };
+	const rows = pages.flatMap((page) => page.rows).map((row) => [row.id ?? SLOT + row.each, row]);
+	return { rows: new Map(rows), skipped };
 }
 
 /** The headings of the list of actions, each with the systems of its actions. */
