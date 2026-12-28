@@ -267,6 +267,40 @@ per move, plus its gates.
     the bytecode package tests, the paths and WebKit host tests, and
     `test_policy_read_admission`. They also stage a package tree.
 
+  A second loop over those reds alone ran on 2026-12-28 with the
+  package-tests keeps and driver discovery by the manifest name in place.
+  It left 28 JS checks to fix one by one:
+  - historical inverse tables that need a rename layer:
+    `macos_native_http_receiving_facts_test.py` (through
+    `test-managed-ollama-protocol`), `test-menu-parity`,
+    `test-number-row-current-test-causal` and the derivation pin that
+    `test-structure-repin` checks;
+  - pinned build outputs to rebuild through their owner: the Windows proxy
+    relay (`build_windows_proxy_relay.ps1 -Publish`), the Windows Lua
+    export (`test-windows-lua-export-identity`) and the dictionaries
+    (`test-dictionaries`);
+  - structure-plan audit tools that name the old tree on purpose:
+    `test-structure-path-forms`, `test-structure-shared-root-switch` and
+    `test-structure-run-phase2`;
+  - Linux package checks that still mix the two names:
+    `test-linux-package-layout` (with `build-linux-driver.sh`'s
+    required-file list), `test-shell-identifiers-sourcing`, the install and
+    uninstall sandboxes, `test-linux-legacy-update-probes` and
+    `test-linux-ci-evidence`;
+  - the rest, to read one by one: `test-convention-p-platform-only`,
+    `test-config-schema` and the `build-domain` private copy,
+    `test-svelte-site-behaviour`, `test-app-windows-semantic-markup`,
+    `test-hotstring-palette-limits-single-source`,
+    `test-untracked-driver-artifacts-do-not-affect-gates`,
+    `test-tools-behaviour`, `test-lib-commit-scopes` and
+    `test-literal-inventory-report`.
+
+  The Lua run stopped at `test_bytecode_package.lua`, which waited for 47
+  minutes on an installed tree it could not compile.
+  `test-rename-shared-to-common` fails once the rename is applied, as it
+  should: the commit that applies the rename deletes the rename tool, its
+  keep data, its test and its suite entry.
+
   Next: mark the files that describe only the package tree as
   `package-tree` keeps, give the files that mix checkout and package a
   `common_folder` constant, and add a rename layer to the historical
