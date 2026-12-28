@@ -523,6 +523,7 @@ InstallSendNoOps()
 #Include unit/platform/system/test_notifier_send.ahk
 #Include unit/platform/system/test_app_identity.ahk
 #Include unit/platform/system/test_app_identity_bounds.ahk
+#Include unit/platform/system/test_app_identity_registry_key.ahk
 #Include unit/platform/system/test_game_chat_ports.ahk
 #Include unit/platform/system/test_second_launch_native.ahk
 #Include unit/platform/system/test_time_zone_locale.ahk
