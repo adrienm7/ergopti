@@ -262,7 +262,7 @@ function rules() {
 			feature('dictionary/catalog', file),
 			path.join(ASSETS, 'words', path.basename(file))
 		);
-	for (const [language, name] of Object.entries(LANGUAGES))
+	for (const [language, name] of Object.entries(publishedWords.LANGUAGES))
 		fs.copyFileSync(
 			feature('dictionary/catalog/languages', name, 'never_suggested.txt'),
 			path.join(ASSETS, 'words', `never_${language}.txt`)
