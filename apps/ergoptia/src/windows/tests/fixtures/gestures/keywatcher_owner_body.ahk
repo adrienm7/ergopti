@@ -264,7 +264,7 @@ _GKO_NativeRetry() {
 		Trace(W, L, M, H) {
 			_GKO.Logs.Push("msg " . Format("{:X}", M) . " w=" . Format("{:X}", W) . " hwnd=" . (H == Editor.Hwnd ? "edit" : H == Window.Hwnd ? "window" : H))
 		}
-		if EnvGet("ERGOPTI_PROBE_TRACE") != ""
+		_GKO.Logs.Push("layout " . Format("{:X}", DllCall("GetKeyboardLayout", "UInt", 0, "Ptr")) . " list " . DllCall("GetKeyboardLayoutList", "Int", 0, "Ptr", 0) . " kana " . GetKeyState("vk15", "T") . " caps " . GetKeyState("CapsLock", "T"))
 			for Message in [0x100, 0x101, 0x102, 0x103, 0x104, 0x105, 0x106]
 				OnMessage(Message, Trace)
 		Typed := "", TextStayedEmpty := true

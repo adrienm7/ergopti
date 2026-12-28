@@ -1200,6 +1200,12 @@ _TestProbeMachine(Index) {
 		_TestPrint("# machine after " . Index . ": keys down" . (Down == "" ? " none" : Down))
 		Keys := Down
 	}
+	static State := ""
+	Now := _TestProbeKeyboard()
+	if Now != State {
+		_TestPrint("# machine after " . Index . ": " . Now)
+		State := Now
+	}
 	try {
 		Now := Map()
 		for Program in ComObjGet("winmgmts:").ExecQuery("SELECT ProcessId, Name, CommandLine FROM Win32_Process WHERE SessionId=" . _TestProbeSession())
@@ -1213,6 +1219,34 @@ _TestProbeMachine(Index) {
 		Programs := Now
 	} catch as Err
 		_TestPrint("# machine after " . Index . ": " . Err.Message)
+}
+_TestProbeKeyboard() {
+	Toggled := ""
+	loop 254 {
+		if DllCall("GetKeyState", "Int", A_Index, "Short") & 1
+			Toggled .= " " . Format("{:02X}", A_Index)
+	}
+	Front := DllCall("GetForegroundWindow", "Ptr")
+	FrontLayout := DllCall("GetKeyboardLayout", "UInt", DllCall("GetWindowThreadProcessId", "Ptr", Front, "Ptr", 0, "UInt"), "Ptr")
+	List := Buffer(8 * 64, 0)
+	Count := DllCall("GetKeyboardLayoutList", "Int", 64, "Ptr", List)
+	Layouts := ""
+	loop Count
+		Layouts .= " " . Format("{:X}", NumGet(List, 8 * (A_Index - 1), "Ptr"))
+	Default := 0
+	DllCall("SystemParametersInfoW", "UInt", 0x59, "UInt", 0, "Ptr*", &Default, "UInt", 0)
+	Filter := Buffer(24, 0)
+	NumPut("UInt", 24, Filter)
+	DllCall("SystemParametersInfoW", "UInt", 0x32, "UInt", 24, "Ptr", Filter, "UInt", 0)
+	Sticky := Buffer(8, 0)
+	NumPut("UInt", 8, Sticky)
+	DllCall("SystemParametersInfoW", "UInt", 0x3A, "UInt", 8, "Ptr", Sticky, "UInt", 0)
+	Class := ""
+	try Class := WinGetClass("ahk_id " . Front)
+	return "toggled" . Toggled . " | own layout " . Format("{:X}", DllCall("GetKeyboardLayout", "UInt", 0, "Ptr"))
+		. " | front layout " . Format("{:X}", FrontLayout) . " | default " . Format("{:X}", Default) . " | list" . Layouts
+		. " | filter " . Format("{:X}", NumGet(Filter, 4, "UInt")) . " | sticky " . Format("{:X}", NumGet(Sticky, 4, "UInt"))
+		. " | front " . Class
 }
 _TestProbeSession() {
 	Session := 0
