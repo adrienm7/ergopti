@@ -134,45 +134,28 @@ Imitate: test-metrics-hotstrings.cjs, test-windows-metrics-range-bridge.cjs.
 
 None established by the measure; it only runs the existing checks.
 
-## Status, 27 December, 05:00 (Paris)
+## Result, 28 December (Paris time)
 
-Last measure (27 December, after merging `dev`), stopped before the end of `data.js`:
-96.8 % on 11,394 of 12,157 mutants (366 survivors, one uncovered). `web-metrics.survivors.tsv`
-is the earlier complete report (96.2 %); judge `data.js` to the end to refresh it.
+Branch `mutation/web-metrics-end`. The 24 files of the lot are finished; lines 4,900 to the end of
+`layout_editor/editor_page.js`, given to this lot, wait for `web-layout-editor` and were not measured here.
 
-`web-metrics.equivalents.tsv` gives a reason for each survivor judged so far, `data.js` included.
-A second reader made one short pass: most of `data.js` between lines 1600 and 2200,
-`hotstring_usage.js`, `format.js` and part of the app pages are still unreviewed.
+Final measure of the 24 files with the web tool (`web-lots.measure.cjs` of `57c6b77812`, with `--retrace` and
+dev's `node-*.cjs` as they are): 12,151 mutants judged (6 more do not parse), 11,757 killed (96.8 % raw). Of the
+394 survivors in [web-metrics.survivors.tsv](web-metrics.survivors.tsv), 393 have a reason in
+[web-metrics.equivalents.tsv](web-metrics.equivalents.tsv) and the last one (`data.js`, an app-day without delays
+read as a square of 1) is killed by a test written after the run, applied by hand: **100 %**.
 
-New tests: `tools/test/test-mutation-metrics-*.cjs` and `test-mutation-screen-time-state-*.cjs`.
+Every reason was read by two fresh readers on 27 and 28 December; the 70 written or reworded then were read twice
+again. What they refuted now has a test or was the other occurrence of a literal on the same line (the cache's
+offsets tell which one survived). Fourteen reasons start with « only data no driver writes »: the difference
+needs a count that is NaN, infinite or negative, or a key code named after an `Object` member; the readers
+checked the drivers' writers on the three systems.
 
-Second reading, 27 December evening (two fresh readers for each of the 367 entries of
-`web-metrics.equivalents.tsv`; the line numbers of `table.js` there are 4 above the current file from line 506
-on, written before `f66cc8fdeb`). Refuted, each with the input that shows it (write the test, or settle which
-occurrence survives from the measure's offsets first, since several lines hold the same literal twice):
+Bug fixed, with its test seen red (shared page, Windows, macOS and Linux): one inter-key delay showed a spread of
+the typing rhythm (a regularity of 0.08 for a delay of 150.5 ms), since the drivers round the sum of the delays
+and the sum of their squares apart.
 
-- `metrics_apps/cards.js` 54 and 89 (`0` to `1`): a total of 1 ms shows « 0 % » for the active share and the
-  productivity score. 126 (`sessions.count > 0` to `true`, `>` to `>=`): an active session total with no
-  session count shows a mean of Infinity.
-- `metrics_typing/data.js` 1092, 2601, 2694, 2727 (`0` to `1` in `x > 0 ? … : 0`): one bigram, one word typed
-  once, one delay, one burst; 2697 (`0` to `1`): Linux rounds `sum` and `sumsq` apart (`sqlite_writer.lua`
-  lines 1673 and 1674), so one delay has a variance; 2562 (`15` to `16`) if it is the bucket value. Only with
-  data no driver writes (a count of `1e309`, a NaN count, a negative or fractional burst bucket): 1303,
-  2601 and 2727 (`true`, `>=`), 2723, 3351.
-- `metrics_typing/heatmap_win.js` 294 (`&&` to `||`): a `sc_kb` that is not an object drops the key counts.
-- `metrics_typing/table.js` 440 and 1647: a key-code named `constructor`, which `merge_dict` keeps on purpose,
-  reaches `KEY_POSITIONS` and `KEY_FINGER` as the inherited `Object` function; with a search typed the table
-  stops drawing (`build_searchable_key` calls `toLowerCase` on it). **Likely a real bug: look up those tables
-  with `Object.hasOwn`.** 623 (first `!`): a `[F16]` key disappears if it is not the second `!` that survives.
-  1531, 1532, 1535, 1536 (`';'` to `''`): only the raw `style` text of the tooltip cell loses its last `;`.
-- Reasons to reword: `metrics_apps/state.js` 548 and 559 (`day_first` and `day_last` are written, never read),
-  `metrics_typing/format.js` 273 (`cfg` is read only under `is_mod && cfg`), `table.js` 1725 (space is
-  already a control label), 1840 (`format_number` reads « 1.00 » and « 1.000 » alike).
-
-Left: finish the measure of `data.js`; settle the survivors with no reason; refute the
-equivalents not yet reread; `verify-change --range=origin/dev..HEAD`; then remove this page and its TSVs.
-
-Fixed with a red test, on the three systems (shared pages): find in page lost a match
+Earlier in the lot: fixed with a red test, on the three systems (shared pages): find in page lost a match
 redrawn after the current one; key popups, row count and finger distance note were
 French in every language; a popup closed a bold tag it had not opened; a bracketed
 control character was listed as a character; a key labeled outside the basic plane
@@ -182,9 +165,12 @@ finger figures; a dotted capital key listed no following letters.
 To check: the SFB card's hotstring share may also count other synthetic text
 (`data.js`, `item.o`).
 
-To resume: the measure scripts and `web-metrics.web.json` are on
-`origin/mutation/measure-web` under `tools/mutation/modules/` (use them, do not commit
-them); run as a user with the pinned Node,
+To consider, not a bug with driver data: a key code named after an `Object` member (`constructor`) is read from
+`KEY_POSITIONS`, `KEY_FINGER`, `KEYCODE_NAMES` and `keycode_layout` as an inherited member, and a case-insensitive
+search then stops the table. `Object.hasOwn` there would close it.
+
+The web tool has no `--check-equivalents`: this page and its two lists stay for the next measure. To resume:
+`git fetch origin 57c6b778127c4912646b8017f01d76633cb14c17`, then `git restore --overlay --source=57c6b77812
+tools/mutation/modules/web-lots.measure.cjs tools/mutation/modules/web-lots.trace.cjs
+tools/mutation/modules/web-metrics.web.json` (never committed), and
 `node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json --retrace`.
-Every new test needs its `package.json` script, its `suite.json` entry and
-`npm run record:check-scans -- --moved-since=origin/dev`, or the pre-push hook refuses it.
