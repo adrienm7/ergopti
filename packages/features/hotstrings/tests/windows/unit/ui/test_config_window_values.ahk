@@ -87,6 +87,16 @@ _HWV_Defaults() {
 }
 Test("hotstring window values: the default is the file's own value, a section's first (hotstring-window-values)", _HWV_Defaults)
 
+; A section's name is any word the user chose: none is taken for « no section »,
+; « mutated » (the mutation tests' stand-in text) included.
+_HWV_DefaultsOfAnySection() {
+	Asked := []
+	Read(File, Section) => _HWV_WithFile(File, Asked, () => _HWV_Line(_HCW_TomlDefaults(_HWV_Common(), Section)))
+	for Name in ["s", "mutated", "my-words"]
+		AssertEqual("2|#222222|-|6", Read(_HWV_Values(1, "#111111", true, 5, Map(Name, _HWV_Values(2, "#222222", false, 6))), StrUpper(Name)), Name)
+}
+Test("hotstring window values: a section of any name has its own default (hotstring-window-values)", _HWV_DefaultsOfAnySection)
+
 _HWV_Overrides() {
 	global _HotstringsOverrides
 	Asked := []
