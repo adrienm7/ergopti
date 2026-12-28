@@ -17,6 +17,7 @@ local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
+local Conjugations = require("dictionary.engine.words.conjugations")
 local Rules = require("dictionary.engine.words.data.rules")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
@@ -31,6 +32,7 @@ M.ACCENT = U.ACCENT
 M.EDIT = U.EDIT
 M.SPLIT = U.SPLIT
 M.JOIN = U.JOIN
+M.GRAMMAR = U.GRAMMAR
 
 -- The parts of the engine, each a set of its methods; no two give one name.
 for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend" }) do
@@ -71,7 +73,7 @@ end
 function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
 		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors,
-		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {},
+		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true,
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -88,6 +90,7 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	end
 	for _, name in ipairs(rules:list("correction.abbreviations")) do self.names[name] = true end
 	self.homophones = Homophones.new(rules, languages, length)
+	self.conjugations = Conjugations.new(rules, languages, letters)
 	for i = 0, CERTAIN_SCORE do self.likelihood[i] = 10 ^ ((i - CERTAIN_SCORE) / 10.0) end
 	local nouns = 0
 	for _, vocabulary in ipairs(languages) do
@@ -340,6 +343,43 @@ local function joined_unless_known(self, places, asked, strength)
 	return self:joined(places, asked.typed, asked.shape, strength)
 end
 
+--- Turns on or off what makes the words agree with each other: the verb with its subject, and the endings that the
+--- word before allows alone (« vous avez mangé », « des voitures »).
+--- @param on boolean
+function Engine:set_grammar(on)
+	if type(on) ~= "boolean" then error("grammar is on or off: " .. tostring(on), 2) end
+	self.grammar = on
+end
+
+--- The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there.
+local function agreeing(self, context, next_word, beyond, strength)
+	local letters = self.letters
+	local typed = letters:to_lower(context.typed)
+	-- Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
+	if not self.grammar or next_word == nil or typed == nil or letters:shape(context.typed) ~= Letters.LOWER
+		or self.user:is_kept(typed) then
+		return nil
+	end
+	local best, most = nil, NEVER
+	for _, vocabulary in ipairs(self.languages) do
+		local own = vocabulary:place_of(typed)
+		local form = nil
+		if own >= 0 then form = self.conjugations:agreeing(vocabulary, context, typed, next_word) end
+		if form ~= nil then
+			local place = Place.judged(self, vocabulary, context, self.user:after(context.second), next_word)
+			if beyond ~= nil then place:reaching(beyond) end
+			if self:is_listed(typed) then place:for_anyone() end
+			local word = vocabulary:place_of(form)
+			local gained = place:score(word) - place:score(own)
+			if gained >= self:margin(vocabulary, "conjugated", strength) and gained > most then
+				most = gained
+				best = { text = vocabulary:shown_of(word), kind = U.GRAMMAR }
+			end
+		end
+	end
+	return best
+end
+
 --- What a finished word should have been, or nil to leave it alone.
 --- @param context table Context.
 --- @param next_word string|nil The word after it, in lower case; START when the sentence ends there, BREAK before a
@@ -351,6 +391,15 @@ end
 --- @param strays table|nil The touches that wrote no letter: { at, x, y, erased }.
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
+	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
+	local agreed = agreeing(self, context, next_word, beyond, strength)
+	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
+	if agreed == nil or (alone ~= nil and agreed.text ~= self.letters:to_lower(alone.text)) then return alone end
+	return agreed
+end
+
+--- What the words around say of a word, before its verb is made to agree with its subject.
+function Engine:judged_alone(context, next_word, beyond, strength, touches, strays)
 	local asked = read_typed(self, context, next_word, beyond, touches)
 	if asked == nil then return nil end
 	local letters, typed, shape = self.letters, asked.typed, asked.shape

@@ -23,6 +23,7 @@ M.ACCENT = "accent"
 M.EDIT = "edit"
 M.SPLIT = "split"
 M.JOIN = "join"
+M.GRAMMAR = "grammar"
 
 function M.min(a, b)
 	if a < b then return a end

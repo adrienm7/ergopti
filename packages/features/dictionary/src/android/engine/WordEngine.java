@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class WordEngine {
 	/** Why a word was corrected. */
-	public enum Kind { ACCENT, EDIT, SPLIT, JOIN }
+	public enum Kind { ACCENT, EDIT, SPLIT, JOIN, GRAMMAR }
 
 	/** A word to offer. */
 	public static final class Suggestion {
@@ -107,6 +107,9 @@ public final class WordEngine {
 	private final int costTouchSquare;
 	private final int minPartLength;
 	private final Homophones homophones;
+	private final Conjugations conjugations;
+	/** Whether the words are made to agree with each other: on unless the user turns it off. */
+	private volatile boolean grammar = true;
 	private final int minWordLength;
 	private final int minLengthJoined;
 	private final int homophoneAhead;
@@ -154,6 +157,7 @@ public final class WordEngine {
 		}
 		names.addAll(Arrays.asList(rules.list("correction.abbreviations")));
 		homophones = new Homophones(rules, languages);
+		conjugations = new Conjugations(rules, languages, letters);
 		for (int i = 0; i < likelihood.length; i++) likelihood[i] = Math.pow(10, (i - CERTAIN_SCORE) / 10.0);
 		int nouns = 0;
 		for (Vocabulary vocabulary : languages) nouns = Math.max(nouns, rules.numberIfAny("languages." + vocabulary.language + ".capital_nouns"));
@@ -1091,7 +1095,17 @@ public final class WordEngine {
 		return made == null || isOffered(made.text, context.typed) ? made : null;
 	}
 
+	/** What the words around say of a word, then whether its verb agrees with its subject. */
 	private Correction judged(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
+			List<Stray> strays) {
+		Correction alone = judgedAlone(context, next, beyond, strength, touches, strays);
+		Correction agreeing = agreeing(context, next, beyond, strength);
+		// « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
+		if (agreeing == null || (alone != null && !agreeing.text.equals(letters.toLower(alone.text)))) return alone;
+		return agreeing;
+	}
+
+	private Correction judgedAlone(Context context, String next, String beyond, Rules.Strength strength, float[] touches,
 			List<Stray> strays) {
 		if (beyond != null && next == null) throw new IllegalArgumentException("a second word after no next one: " + beyond);
 		String typed = letters.toLower(context.typed);
@@ -1364,6 +1378,39 @@ public final class WordEngine {
 		return knows(word) ? minScore : 0;
 	}
 
+	/**
+	 * Turns on or off what makes the words agree with each other: the verb with its subject, and the endings that the
+	 * word before allows alone (« vous avez mangé », « des voitures »).
+	 */
+	public void grammar(boolean on) {
+		grammar = on;
+	}
+
+	/** The form of a verb that agrees with its subject (« tu a » is « tu as »), when it is likelier there. */
+	private Correction agreeing(Context context, String next, String beyond, Rules.Strength strength) {
+		String typed = letters.toLower(context.typed);
+		// Only the next word tells that the subject was no question's: « tu as… », « as-tu ».
+		if (!grammar || next == null || typed == null || letters.shape(context.typed) != Letters.Shape.LOWER || user.isKept(typed)) {
+			return null;
+		}
+		Correction best = null;
+		int most = NEVER;
+		for (Vocabulary vocabulary : languages) {
+			int own = vocabulary.placeOf(typed);
+			String form = own < 0 ? null : conjugations.agreeing(vocabulary, context, typed, next);
+			if (form == null) continue;
+			Place place = new Place(vocabulary, context, user.after(context.second), next);
+			if (beyond != null) place.reaching(beyond);
+			if (isListed(typed)) place = place.forAnyone();
+			int word = vocabulary.placeOf(form);
+			int gained = place.score(word) - place.score(own);
+			if (gained < margin(vocabulary, "conjugated", strength) || gained <= most) continue;
+			most = gained;
+			best = new Correction(vocabulary.shown(word), Kind.GRAMMAR);
+		}
+		return best;
+	}
+
 	/** The words one is written for, by the group of the reasons why. */
 	private Set<String> alike(Vocabulary vocabulary, String group, Context context, String typed) {
 		if (group.equals(MIXED)) return homophones.mixed(vocabulary, typed);
@@ -1417,6 +1464,7 @@ public final class WordEngine {
 		}
 		int least = Math.max(own, contest.score == NEVER ? NEVER : contest.score - homophoneAhead);
 		for (String group : new String[] { MIXED, ELIDED, Homophones.BOUND, Homophones.AGREED, HOMOPHONE, CHOSEN }) {
+			if (!grammar && (group.equals(Homophones.BOUND) || group.equals(Homophones.AGREED))) continue;
 			Contest alike = new Contest();
 			for (Place place : places) {
 				Contest found = new Contest();
