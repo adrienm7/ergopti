@@ -6833,6 +6833,105 @@
 			"original": "\"windows\"",
 			"replacement": "\"\"",
 			"reason": "Platform is only compared with « macos », so \"\" acts exactly like « windows »."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "global _MagicKeySpaceRules := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial _MagicKeySpaceRules is only read through IsObject(), false for 0 as for 1."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "global _MagicKeySpaceAppProbe := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial _MagicKeySpaceAppProbe is only read through HasMethod(…, \"Call\"), false for 0 as for 1."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "global _MagicKeySpacePending := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value set at load is only read through IsObject() until the first write (_PrefixTakeUndoOnKeyDown and MagicKeySpace_Take), and neither text is an object."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "if !(Data.Get(Name, 0) is String) || Data[Name] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Data.Get default appears only for a missing key, and neither 0 nor 1 is a String: the same ValueError with the same message is raised."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "Value := HSE_MagicKeySpaceEnabled == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An unpublished \"\" falls to the manifest default, which is false; the mutated text gives \"\" in its place, also false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "HSE_Undoable.MagicKeySpace := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing reads the value of .MagicKeySpace: every reader asks HasOwnProp(\"MagicKeySpace\") or deletes it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "Erase := SubStr(Typographic.Erase, 1, StrLen(Typographic.Erase) - StrLen(Char)) . Erase",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The kept prefix is all dots or a lone space, so the window shifted by one keeps its length and its count of code points; its text only pads the buffer the edit replaces whole."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "if StrLen(HSE_Buffer) < StrLen(Erase)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "With equal lengths the edit erases the whole buffer either way (Max(0, …) in the atomic and owner commits, SubStr(…, 0) empty for Notepad), and on the sign path an equal buffer always equals Erase."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "Section: \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Section only reaches _HSE_QueueFireLog, which drops the category MAGIC_KEY_SPACE, and LanguageConflicts_NoteFired, which returns early because the edit Spec has no SourceTrigger."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "Effect := 0",
+			"original": "Effect := 0",
+			"replacement": "",
+			"reason": "HSE_DispatchMatch sets CommittedEffect := 0 through the reference before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "Effect := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HSE_DispatchMatch sets CommittedEffect := 0 through the reference before anything reads it."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/magic_key_space.ahk",
+			"source": "Fired := HSE_DispatchMatch(_MagicKeySpace_EditSpec(Space, \"\"), \"`n\", &Effect, false, unset, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GateNowTick only feeds GateTick, read by the time gate (skipped: the edit Spec has no TimeActivationSeconds) and by the cascade plan (which refuses the MAGIC_KEY_SPACE transient kind)."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/dynamic/typography/layer.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The only caller of TypographyLayer_EditOf, MagicKeySpace_Spec, only asks IsObject() of the answer: any text that is no object gives the same Insert := Char."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if TrailingText == \"\" && Owner.Get(\"MagicKeySpace\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every shipped owner reaching this line carries the MagicKeySpace key (the terminal, inline and insertion owner Map always sets it; raw and undo owners leave earlier), so the default is never read."
 		}
 	]
 }
