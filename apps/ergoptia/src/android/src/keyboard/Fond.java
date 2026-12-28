@@ -33,6 +33,8 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 	private String kind = "",
 		stamp = "";
 	private boolean live;
+	/** The colors of the background as it is. */
+	private int above, under;
 	private final Paint p = new Paint(Paint.FILTER_BITMAP_FLAG);
 	private final View veil;
 
@@ -47,11 +49,20 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 		return new File(c.getFilesDir(), "fond");
 	}
 
-	void refresh(int color) {
+	/** The background of the theme, plain or from one color to the other, then what the user put on it. */
+	void refresh(Palette colors) {
 		SharedPreferences s = Store.prefs(getContext());
 		String k = s.getString("back", ""),
 			t = k + s.getLong("backAt", 0);
-		setBackgroundColor(color);
+		if (colors.top == colors.back) setBackgroundColor(colors.back);
+		else if (colors.top != above || colors.back != under) setBackground(
+			new android.graphics.drawable.GradientDrawable(
+				android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+				new int[] { colors.top, colors.back }
+			)
+		);
+		above = colors.top;
+		under = colors.back;
 		veil.setBackgroundColor(k.isEmpty() ? 0 : (int) (s.getInt("veil", 25) * 2.55f) << 24);
 		if (!t.equals(stamp)) {
 			clear();
@@ -60,6 +71,12 @@ final class Fond extends FrameLayout implements TextureView.SurfaceTextureListen
 			open();
 		}
 		invalidate();
+	}
+
+	/** Lets go of the picture or the video; the next refresh() reads it again. */
+	void release() {
+		clear();
+		stamp = "";
 	}
 
 	private void clear() {

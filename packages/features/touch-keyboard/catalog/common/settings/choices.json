@@ -6,6 +6,10 @@
 			"name": "En relief"
 		},
 		{
+			"id": "swell",
+			"name": "Bombées, en dégradé"
+		},
+		{
 			"id": "flat",
 			"name": "Plates"
 		},
@@ -16,6 +20,46 @@
 		{
 			"id": "bare",
 			"name": "Lettres sans touche"
+		}
+	],
+	"keyShape": [
+		{
+			"id": "round",
+			"name": "Coins ronds"
+		},
+		{
+			"id": "squircle",
+			"name": "Coins adoucis"
+		},
+		{
+			"id": "arch",
+			"name": "Arche"
+		},
+		{
+			"id": "leaf",
+			"name": "Feuille"
+		},
+		{
+			"id": "cut",
+			"name": "Coins coupés"
+		}
+	],
+	"keyMotion": [
+		{
+			"id": "none",
+			"name": "Aucun"
+		},
+		{
+			"id": "fade",
+			"name": "La couleur s’efface"
+		},
+		{
+			"id": "pop",
+			"name": "La touche rebondit"
+		},
+		{
+			"id": "wave",
+			"name": "Une onde s’étend"
 		}
 	],
 	"edge": [

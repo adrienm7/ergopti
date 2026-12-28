@@ -35,6 +35,7 @@ const SHARED = {
 	look: { accent: '#0a0b0c', themes: [{ id: 'dark', name: 'Dark' }] },
 	typing: { titles: ['M'] },
 	practice: { words: ['est'] },
+	themes: { groups: [{ id: 'light', name: 'Light' }] },
 	morse: { dot: 100 },
 	braille: { cells: ['a'] },
 	chords: { least: 2 },

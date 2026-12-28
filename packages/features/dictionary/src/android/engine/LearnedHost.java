@@ -44,21 +44,25 @@ final class LearnedHost {
 	}
 
 	static String lower(Letters letters, String text) {
-		StringBuilder out = new StringBuilder(text.length());
-		for (int i = 0; i < text.length(); i++) {
-			String letter = text.substring(i, i + 1);
-			String small = letters.toLower(letter);
-			// Letters writes a straight apostrophe as a curly one; here only fold() does.
-			out.append(small == null ? smaller(letter) : letter.equals("'") ? letter : small);
-		}
+		// Asked for each learned word at each letter: a text already in small letters is given back as it is.
+		int same = 0;
+		while (same < text.length() && small(letters, text.charAt(same)) == text.charAt(same)) same++;
+		if (same == text.length()) return text;
+		StringBuilder out = new StringBuilder(text.length()).append(text, 0, same);
+		for (int i = same; i < text.length(); i++) out.append(small(letters, text.charAt(i)));
 		return out.toString();
+	}
+
+	/** Letters.toLower() writes a straight apostrophe as a curly one; here only fold() does. */
+	private static char small(Letters letters, char letter) {
+		char small = letters.small(letter);
+		return small == 0 ? Character.toLowerCase(letter) : small;
 	}
 
 	static String upper(Letters letters, String text) {
 		StringBuilder out = new StringBuilder(letters.write(text, Letters.Shape.UPPER));
 		for (int i = 0; i < out.length(); i++) {
-			boolean isListed = letters.toLower(text.substring(i, i + 1)) != null;
-			if (!isListed) out.setCharAt(i, Character.toUpperCase(out.charAt(i)));
+			if (letters.small(text.charAt(i)) == 0) out.setCharAt(i, Character.toUpperCase(out.charAt(i)));
 		}
 		return out.toString();
 	}

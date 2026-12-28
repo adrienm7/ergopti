@@ -83,6 +83,9 @@ public class MemesTest extends Bench {
 		add("Chat content", disc(0xffffffff));
 		add("Élan perdu", disc(0xff113355));
 		after("le chat ");
+		// The first word brings the emojis, and the bar then has something to offer.
+		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
+		settle();
 		lay();
 		shot(fr, "memes_bar");
 		Assert.assertFalse(((RectF) g("gifBox")).isEmpty());

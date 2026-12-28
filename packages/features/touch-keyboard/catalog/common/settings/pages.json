@@ -486,6 +486,13 @@
 						"default": "relief"
 					},
 					{
+						"type": "choice",
+						"id": "keyShape",
+						"label": "Forme",
+						"choices": "choices.keyShape",
+						"default": "round"
+					},
+					{
 						"type": "slider",
 						"id": "round",
 						"label": "Arrondi",
@@ -535,6 +542,14 @@
 						"min": 0,
 						"max": 20,
 						"step": 1
+					},
+					{
+						"type": "choice",
+						"id": "keyMotion",
+						"label": "Mouvement",
+						"help": "Quand le doigt quitte la touche. Arrêté en économie d’énergie et quand Android réduit les animations",
+						"choices": "choices.keyMotion",
+						"default": "none"
 					}
 				]
 			},
@@ -1751,8 +1766,32 @@
 					},
 					{
 						"type": "slot",
+						"slot": "readyThemes"
+					},
+					{
+						"type": "slot",
 						"slot": "emojiStyle",
 						"platforms": ["android"]
+					}
+				]
+			},
+			{
+				"title": "Jour et nuit",
+				"help": "Le thème suit Android quand il devient sombre.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "nightTheme"
+					}
+				]
+			},
+			{
+				"title": "Partager",
+				"help": "Un thème tient dans une ligne de texte.",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "shareTheme"
 					}
 				]
 			},

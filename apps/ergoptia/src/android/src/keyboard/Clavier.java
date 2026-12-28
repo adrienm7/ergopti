@@ -89,13 +89,19 @@ public class Clavier
 
 	@Override
 	public void onCreate() {
+		Opening.begins(Opening.CREATED);
+		Opening.begins(Opening.WINDOW);
 		setTheme(R.style.App);
 		super.onCreate();
 		own(getWindow().getWindow());
+		Opening.ends(Opening.WINDOW);
+		Opening.begins(Opening.SETTINGS);
 		Known.mend(this);
+		Opening.ends(Opening.SETTINGS);
 		hotstrings = Store.reading(this);
 		captures = new Captures(this, this);
-		readEmojis();
+		emojiUses = new EmojiUses(Store.prefs(this));
+		Opening.begins(Opening.CLIPS);
 		clips = Clips.starting(this, this);
 		typed = new Typed(this);
 		clips.then = new Runnable() {
@@ -103,6 +109,7 @@ public class Clavier
 				captured();
 			}
 		};
+		Opening.ends(Opening.CLIPS);
 		learnedWords = Learned.reading(this);
 		dictee = new Dictee(this, this);
 		lecture = new Lecture(this, this);
@@ -129,6 +136,37 @@ public class Clavier
 		Web.clear(this);
 		Speller.lives(this);
 		plugged(getResources().getConfiguration());
+		Opening.ends(Opening.CREATED);
+	}
+
+	/**
+	 * Android lacks memory and may stop the keyboard, which would then open slowly: it gives back all that the next field
+	 * can do without for a moment. The words stay, since they are the longest to read and mostly in files the system
+	 * already takes back; so do the drawings while the keyboard is only hidden, which is not lacking memory.
+	 */
+	@Override
+	public void onTrimMemory(int level) {
+		super.onTrimMemory(level);
+		if (level < TRIM_MEMORY_RUNNING_LOW || level == TRIM_MEMORY_UI_HIDDEN) return;
+		boolean seen = isInputViewShown();
+		if (view != null) view.forgetDrawings();
+		if (seen) return;
+		spared = true;
+		if (fond != null) fond.release();
+		drawing.release();
+		emojis = null;
+		Emoji.forget();
+		Store.forget();
+	}
+
+	/** Whether something was given back that a field needs. */
+	private boolean spared;
+
+	/** Reads again what onTrimMemory() gave back, each on its own thread. */
+	private void regain() {
+		if (!spared) return;
+		spared = false;
+		drawing.refresh(false);
 	}
 
 	@Override
@@ -278,7 +316,7 @@ public class Clavier
 
 	private void refresh() {
 		sparing = battery.now();
-		view.calm = sparing;
+		view.calm = sparing || battery.saves();
 		int own = Store.prefs(this).getBoolean(AppColor.ON, false) ? AppColor.of(this, app) : 0;
 		if (own != view.appColor) {
 			view.appColor = own;
@@ -293,7 +331,7 @@ public class Clavier
 			if (stage != null) stage.refresh();
 		}
 		changed = false;
-		fond.refresh(view.colors.back);
+		fond.refresh(view.colors);
 		frame.setBackgroundColor(view.colors.back);
 		dressBar();
 		words.keys(view.neighbours());
@@ -494,6 +532,7 @@ public class Clavier
 
 	@Override
 	public View onCreateInputView() {
+		Opening.begins(Opening.VIEW);
 		expected();
 		frame = new Frame(this);
 		view = new KeyboardView(this, this);
@@ -565,6 +604,7 @@ public class Clavier
 		);
 		load();
 		view.setLayout(layout);
+		Opening.ends(Opening.VIEW);
 		return frame;
 	}
 
@@ -727,7 +767,9 @@ public class Clavier
 
 	@Override
 	public void onStartInputView(EditorInfo a, boolean restarting) {
+		Opening.begins(Opening.SHOWN);
 		super.onStartInputView(a, restarting);
+		regain();
 		closeList();
 		view.stop();
 		view.shift = view.alt = 0;
@@ -755,6 +797,7 @@ public class Clavier
 			micro = 0;
 			if (soon && !secret) voice();
 		}
+		Opening.ends(Opening.SHOWN);
 	}
 
 	/** Whether addresses are recognized, whether this field asks for one or for a site, and whether it may be learnt from. */
@@ -2089,12 +2132,19 @@ public class Clavier
 		if (guesses && !w.isEmpty()) names(l, first);
 		int behind = Math.min(l.size(), first + AHEAD);
 		for (Tip t : later) if (!offered(l, t.label)) l.add(behind++, t);
-		if (guesses && emojis != null && (!w.isEmpty() || next) && Store.prefs(this).getBoolean(EMOJI_TIPS, true)) {
+		String named = Learned.last(b.trim());
+		boolean pictured =
+			guesses &&
+			(!w.isEmpty() || next) &&
+			named.length() >= Emoji.SHORTEST &&
+			Store.prefs(this).getBoolean(EMOJI_TIPS, true);
+		if (pictured && emojis == null) readEmojis();
+		else if (pictured) {
 			final boolean apart = !w.isEmpty();
 			// One is enough, and a hotstring may offer it already.
 			boolean drawn = false;
 			for (Tip t : l) drawn |= EmojiStyle.is(t.label);
-			for (final Emoji e : emojis.named(Learned.last(b.trim()), emojiUses, drawn ? 0 : 1)) {
+			for (final Emoji e : emojis.named(named, emojiUses, drawn ? 0 : 1)) {
 				Tip t = new Tip("", e.text, null) {
 					public void run() {
 						last = null;
@@ -2293,12 +2343,33 @@ public class Clavier
 	private volatile Emoji.Catalog emojis;
 	private EmojiUses emojiUses;
 
+	/** Whether a thread reads them now. */
+	private boolean emojisCome;
+
+	/**
+	 * Reads them, once a word that may name one is typed: they are the longest to read of all, and used to be at each
+	 * start, beside the keyboard that opened and for who never types an emoji.
+	 */
 	private void readEmojis() {
-		emojiUses = new EmojiUses(Store.prefs(this));
+		if (emojisCome) return;
+		emojisCome = true;
 		new Thread("emojis") {
 			@Override
 			public void run() {
+				Opening.begins(Opening.EMOJIS);
 				emojis = Emoji.searchable(Clavier.this);
+				Opening.ends(Opening.EMOJIS);
+				hand.post(
+					new Runnable() {
+						public void run() {
+							emojisCome = false;
+							// The bar was made without them: it answers the same text again.
+							if (view == null || seen == null) return;
+							seen = null;
+							again.run();
+						}
+					}
+				);
 			}
 		}.start();
 	}
@@ -2788,7 +2859,9 @@ public class Clavier
 
 	/** Reads the dictionaries again, for the languages the user chose. */
 	private void reread() {
+		Opening.begins(Opening.LANGUAGES);
 		Languages.sync(this);
+		Opening.ends(Opening.LANGUAGES);
 		words.load(
 			learnedWords,
 			new Runnable() {

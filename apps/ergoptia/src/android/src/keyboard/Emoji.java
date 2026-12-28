@@ -25,6 +25,8 @@ final class Emoji {
 	private static final String VAGUE =
 		" tres plus bien tout tous avec dans pour sans chez super comme fait bon bonne grand petit very with good well this that have from your what like nice more over open down back left right ";
 	private static final int FIRST_TONE = 0x1f3fb;
+	/** The least letters of a word that names an emoji. */
+	static final int SHORTEST = 3;
 	/** The least letters of a keyword that names an emoji. */
 	private static final int KEYWORD = 4;
 
@@ -120,7 +122,7 @@ final class Emoji {
 		List<Emoji> named(String word, EmojiUses uses, int most) {
 			List<Emoji> r = new ArrayList<Emoji>();
 			String w = Words.fold(word);
-			if (!searchable || w.length() < 3 || Arrays.binarySearch(naming, w.hashCode()) < 0) return r;
+			if (!searchable || w.length() < SHORTEST || Arrays.binarySearch(naming, w.hashCode()) < 0) return r;
 			if (VAGUE.contains(" " + w + " ")) return r;
 			for (Emoji e : find(w, uses)) {
 				if (r.size() == most) break;
@@ -211,6 +213,11 @@ final class Emoji {
 	}
 
 	private static Catalog catalog;
+
+	/** Lets go of the list: a page that is open keeps its own. */
+	static synchronized void forget() {
+		catalog = null;
+	}
 
 	/** The list of this phone, read once. */
 	static synchronized Catalog catalog(Context c) {
