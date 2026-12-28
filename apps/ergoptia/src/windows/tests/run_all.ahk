@@ -2650,6 +2650,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/pages/test_shared_bubble_life_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_steps.ahk
 #Include unit/core/ui/pages/test_terminal_preview_steps.ahk
+#Include unit/core/ui/pages/test_terminal_preview_zeroed.ahk
 #Include unit/core/ui/tooltip/test_bubble_alone_steps.ahk
 #Include unit/core/ui/tooltip/test_bubble_edges_steps.ahk
 #Include unit/core/ui/tooltip/test_prediction_lines_steps.ahk
