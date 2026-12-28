@@ -103,4 +103,53 @@ public class PalmTest extends Bench {
 		org.robolectric.shadows.ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
 		Assert.assertEquals(left, k.f.e.length());
 	}
+
+	/** Fingers at these places, each as wide as its mm; the one at this index changes. */
+	private void hands(int action, int index, float[][] at, float[] mm, int flags) {
+		int n = at.length;
+		float dot = k.getResources().getDisplayMetrics().xdpi / 25.4f;
+		MotionEvent.PointerProperties[] p = new MotionEvent.PointerProperties[n];
+		MotionEvent.PointerCoords[] c = new MotionEvent.PointerCoords[n];
+		for (int i = 0; i < n; i++) {
+			p[i] = new MotionEvent.PointerProperties();
+			p[i].id = i;
+			c[i] = new MotionEvent.PointerCoords();
+			c[i].x = at[i][0];
+			c[i].y = at[i][1];
+			c[i].touchMajor = mm[i] * dot;
+			c[i].touchMinor = (mm[i] * dot) / 1.5f;
+		}
+		long t = SystemClock.uptimeMillis();
+		v.dispatchTouchEvent(MotionEvent.obtain(t, t, action | (index << 8), n, p, c, 0, 0, 1, 1, 0, 0, 0, flags));
+	}
+
+	/** Two fingers that land together wait for their gesture: one found to be a palm lets the other write at once. */
+	@Test
+	public void aPalmLeavesTheFingersBesideIt() throws Exception {
+		v.shift = 0;
+		k.f.e.clear();
+		float[][] both = { at(Board.CHAR, "KeyF"), at(Board.CHAR, "KeyG") };
+		float[] fingers = { 9, 9 },
+			palm = { 40, 9 };
+		hands(MotionEvent.ACTION_DOWN, 0, new float[][] { both[0] }, fingers, 0);
+		hands(MotionEvent.ACTION_POINTER_DOWN, 1, both, fingers, 0);
+		Assert.assertEquals("they wait to be a gesture", "", k.f.e.toString());
+		hands(MotionEvent.ACTION_MOVE, 0, both, palm, 0);
+		String g = ((Layout) g("layout")).at("KeyG", 0);
+		Assert.assertEquals("the finger beside the palm", g, k.f.e.toString());
+		hands(MotionEvent.ACTION_POINTER_UP, 1, both, palm, 0);
+		hands(MotionEvent.ACTION_UP, 0, new float[][] { both[0] }, new float[] { 40 }, 0);
+		Assert.assertEquals("written once", g, k.f.e.toString());
+	}
+
+	/** Android takes back a touch the keyboard had already refused as a palm: nothing is written, and the next finger types. */
+	@Test
+	public void aRefusedPalmTakenBackChangesNothing() throws Exception {
+		k.f.e.clear();
+		float[][] f = { at(Board.CHAR, "KeyF") };
+		hands(MotionEvent.ACTION_DOWN, 0, f, new float[] { 40 }, 0);
+		hands(MotionEvent.ACTION_UP, 0, f, new float[] { 40 }, 0x20);
+		Assert.assertEquals(0, k.f.e.length());
+		Assert.assertEquals("a finger after it", 1, typed(9, 9, 0));
+	}
 }

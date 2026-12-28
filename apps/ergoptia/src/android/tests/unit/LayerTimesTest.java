@@ -74,6 +74,56 @@ public class LayerTimesTest extends Bench {
 		Assert.assertEquals(0, v.shift);
 	}
 
+	private String from(String text) {
+		k.f.e.clear();
+		k.f.e.append(text);
+		moved(text.length());
+		v.shift = 0;
+		return text;
+	}
+
+	/** A key still held when Shift lands writes first, as a tap would: what comes next is typed after it. */
+	@Test
+	public void aHeldKeyWritesBeforeShiftLands() throws Exception {
+		open();
+		float[] shift = at(Board.SHIFT, null);
+		for (int kind : new int[] { Board.TEXT, Board.SPACE, Board.STAR, Board.ENTER }) {
+			float[] held = at(kind, null);
+			from("un ");
+			tap(kind, null);
+			String tapped = k.f.e.toString();
+			Assert.assertNotEquals(kind + " writes", from("un "), tapped);
+			finger(MotionEvent.ACTION_DOWN, 0, held);
+			Assert.assertEquals(kind + " waits for its finger", "un ", k.f.e.toString());
+			finger(MotionEvent.ACTION_POINTER_DOWN, 1, held, shift);
+			Assert.assertEquals(kind + " is written as Shift lands", tapped, k.f.e.toString());
+			finger(MotionEvent.ACTION_POINTER_UP, 1, held, shift);
+			finger(MotionEvent.ACTION_UP, 0, held);
+			Assert.assertEquals(kind + " is written once", tapped, k.f.e.toString());
+		}
+	}
+
+	/** The key of the signs is no writing: it turns the page when its own finger lifts. */
+	@Test
+	public void aHeldPageKeyWaitsForItsFinger() throws Exception {
+		// The key of the page is on a board without the row of digits.
+		Store.prefs(RuntimeEnvironment.getApplication())
+			.edit()
+			.putBoolean("digits", false)
+			.putBoolean("digitsOpen", false)
+			.commit();
+		open();
+		float[] page = at(Board.PAGE, null),
+			shift = at(Board.SHIFT, null);
+		from("un ");
+		finger(MotionEvent.ACTION_DOWN, 0, page);
+		finger(MotionEvent.ACTION_POINTER_DOWN, 1, page, shift);
+		finger(MotionEvent.ACTION_POINTER_UP, 1, page, shift);
+		Assert.assertFalse("still held", signs());
+		finger(MotionEvent.ACTION_UP, 0, page);
+		Assert.assertTrue("lifted", signs());
+	}
+
 	// ----- The page of signs -----
 
 	private boolean signs() throws Exception {
