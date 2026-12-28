@@ -7,10 +7,49 @@
 		}
 	],
 	"native_hotstring_e2e": false,
-	"sweep": {
-		"from": 321,
-		"to": 641,
-		"size": 10,
-		"cleaner": 321
-	}
+	"sequence": [
+		{},
+		{
+			"from": 0
+		},
+		{},
+		{
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_UNHOOK": "1"
+			}
+		},
+		{},
+		{
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_KEYS": "hgfedcba"
+			}
+		},
+		{
+			"from": 0,
+			"env": {
+				"ERGOPTI_PROBE_KEYS": "mnopqrst"
+			}
+		},
+		{
+			"from": 321
+		},
+		{
+			"from": 321,
+			"env": {
+				"ERGOPTI_PROBE_UNHOOK": "1"
+			}
+		},
+		{
+			"from": 321,
+			"env": {
+				"ERGOPTI_PROBE_KEYS": "gggggggg"
+			}
+		},
+		{
+			"from": 480
+		},
+		{}
+	]
 }

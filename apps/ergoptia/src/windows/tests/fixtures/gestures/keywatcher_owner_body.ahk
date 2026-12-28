@@ -229,6 +229,17 @@ _GKO_WhoTakes(Key) {
 	return (Free ? "no program holds it as a hotkey" : "a program holds it as a hotkey (error " . Code . ")") . ", the focus is on " . Name
 }
 
+; Throwaway: whether the same key, then others, pass a moment later.
+_GKO_TryAgain(Key, Editor) {
+	Said := ""
+	for Next in [Key, Key, "m", "n", Key] {
+		SendEvent(Next)
+		Sleep(200)
+		Said .= " then " . Next . " gives " . Editor.Value . ","
+	}
+	return Said
+}
+
 ; This mode explicitly sends keys only into a verified Edit owned by this child.
 ; Mouse edges remain passive and every actual InputHook callback is native-delivered.
 _GKO_NativeRetry() {
@@ -294,7 +305,7 @@ _GKO_NativeRetry() {
 			Started := A_TickCount
 			while Editor.Value != Typed && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS") / 3
 				Sleep(5)
-			_GKO_Require(Editor.Value == Typed, "the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »: " . _GKO_WhoTakes(Key))
+			_GKO_Require(Editor.Value == Typed, "the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »: " . _GKO_WhoTakes(Key) . _GKO_TryAgain(Key, Editor))
 			if CompletedAtLimit
 				break
 		}
