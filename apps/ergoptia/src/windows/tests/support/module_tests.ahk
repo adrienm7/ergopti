@@ -1760,6 +1760,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/take_note/test_takenote_native_refusals.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_pause_lifecycle_owner.ahk"] := true
 		Names["unit/shortcuts/engine/take_note/test_takenote_request_admission.ahk"] := true
+		Names["unit/shortcuts/engine/take_note/test_takenote_trailing_nul.ahk"] := true
 		Names["unit/shortcuts/engine/test_accented_shortcuts.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_bounds_units.ahk"] := true
 		Names["unit/shortcuts/engine/test_auto_click_coarse_units.ahk"] := true
@@ -3784,6 +3785,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_native_refusals.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_request_admission.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/take_note/test_takenote_trailing_nul.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_accented_shortcuts.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_bounds_units.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/test_auto_click_coarse_units.ahk
