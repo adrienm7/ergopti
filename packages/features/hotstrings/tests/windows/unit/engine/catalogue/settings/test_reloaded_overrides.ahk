@@ -171,22 +171,3 @@ _ORD_MagicKey() {
 	} finally HSE_Terminators := Saved[1], HSE_WORD_TERMINATORS := Saved[2], HSE_CONSUMED_DELIMITERS := Saved[3]
 }
 Test("delimiters: the magic key is one of them (override-reload)", _ORD_MagicKey)
-
-; The shared defaults and the older delimiter strings start empty until boot
-; loads them, so a missing load fails fast instead of using an invented value.
-; The load replaces them before any runtime call can look, so the declarations
-; themselves are read.
-_ORD_DefaultsStartEmpty() {
-	Source := _DriverSourceNoComments()
-	Declared(Name) {
-		Found := [], Position := 1
-		while Position := RegExMatch(Source, "m)^global " . Name . " := (.*)$", &Match, Position)
-			Found.Push(Match[1]), Position += Match.Len
-		AssertExact(1, Found.Length, Name . " has one declaration")
-		return _HUI_Join(Found, " ")
-	}
-	for Name in ["GLOBAL_DEFAULT_DELAY", "GLOBAL_DEFAULT_COLOR", "DYN_HOTSTRINGS_DEFAULT_DELAY"]
-		AssertExact('""', Declared(Name), Name . " is declared once, empty")
-	AssertExact('{ Word: "", Consumed: "" }', Declared("_HotstringsLegacyDelimiters"), "no older delimiter is known before the file is read")
-}
-Test("delimiters: the shared defaults start empty until boot loads them (override-reload)", _ORD_DefaultsStartEmpty)

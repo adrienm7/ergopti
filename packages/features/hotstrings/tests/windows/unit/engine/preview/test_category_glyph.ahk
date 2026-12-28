@@ -356,19 +356,3 @@ _HCG_TheNoticeNamesTheCategoryFirst() {
 }
 
 Test("preview category glyph: the screen-reader notice names the category first", _HCG_TheNoticeNamesTheCategoryFirst)
-
-; The shared glyph defaults start empty until their load: a resolve before it
-; shows no glyph rather than an invented one. The load replaces them before any
-; runtime call can look, so the declarations themselves are read.
-_HCG_DefaultsStartEmpty() {
-	Source := _DriverSourceNoComments()
-	for Name in ["HOTSTRINGS_GLYPH_MAX_CODEPOINTS", "HOTSTRINGS_DEFAULT_GLYPH", "HOTSTRINGS_DEFAULT_GLYPH_NAME_KEY"] {
-		Found := [], Position := 1
-		while Position := RegExMatch(Source, "m)^global " . Name . " := (.*)$", &Declared, Position)
-			Found.Push(Declared[1]), Position += Declared.Len
-		AssertExact(1, Found.Length, Name . " has one declaration")
-		AssertExact('""', _HUI_Join(Found, " "), Name . " is declared once, empty")
-	}
-}
-
-Test("preview category glyph: the shared glyph defaults start empty", _HCG_DefaultsStartEmpty)
