@@ -71,7 +71,7 @@ _MWR_LostOwnershipHasNoReceipt() {
 		Receipt := 0
 		_MWT_Override(CB_GetSequenceNumber, _MWR_StolenLeaseSequence, () => Receipt := CB_ClearWithReceipt())
 		AssertEqual(0, Receipt["sequence"], "nor has a clear another program wrote over")
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"), "the receipt's lease is released")
+		_CBT_AssertReleased("the receipt's lease is released")
 	}
 }
 Test("clipboard receipts: content written over during a receipt is not owned (clipboard-receipts)",
@@ -193,7 +193,7 @@ _MWR_RefusedBitmapTransferRaises() {
 		Err := _MWT_Thrown(() => _CB_PublishLoadedBitmap(&Handle, &Sequence, 0))
 		AssertTrue(Err is Error, "a refused transfer is not a success")
 		AssertContains(Err.Message, "SetClipboardData(CF_BITMAP) failed")
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"))
+		_CBT_AssertReleased("the clipboard is closed again")
 	}
 }
 Test("clipboard receipts: a refused bitmap transfer raises (clipboard-receipts)", _MWR_RefusedBitmapTransferRaises)
@@ -206,7 +206,7 @@ _MWR_FailedReopenHasNoSequence() {
 		_MWT_Override(CB_OpenClipboardWithin, _MWR_Fail,
 			() => Sequence := _CB_CloseBitmapPublication(&Opened, true, 1))
 		AssertEqual(0, Sequence, "a publication that cannot be reread owns no sequence")
-		AssertEqual(0, DllCall("User32\GetOpenClipboardWindow", "Ptr"))
+		_CBT_AssertReleased("the clipboard is closed again")
 	}
 }
 Test("clipboard receipts: a bitmap that cannot be reread has no sequence (clipboard-receipts)",

@@ -237,7 +237,8 @@ async function aFailureReportIsBounded(directory) {
 		lines.slice(513, 515).map((line) => parsed(line, 'Native failure diagnostic: ').kind),
 		['tap', 'stdout']
 	);
-	assert.equal(parsed(lines[515], 'Native diagnostic unavailable: ').kind, 'stderr');
+	const refused = parsed(lines[515], 'Native diagnostic unavailable: ');
+	assert.deepEqual([refused.kind, refused.error], ['stderr', 'r.stderr.txt is not a file']);
 	assert.equal(lines.length, 516);
 	assert.deepEqual(await printed(() => reportFailure(directory, 'absent')), []);
 }
@@ -354,10 +355,15 @@ async function theCommandRefusesBeforeItRuns(directory) {
 	await assert.rejects(main([]), /^Error: --ahk must name an existing runtime$/);
 	const outside = path.join(directory, 'outside.json');
 	fs.writeFileSync(outside, '{}');
+	// Its own disk's root: the temporary folder can be on another one, which no relative path reaches.
+	const aboveTheRepository = path.relative(
+		repoPaths.REPO_ROOT,
+		path.parse(repoPaths.REPO_ROOT).root
+	);
 	for (const [selection, message] of [
 		[outside, /^selection must be repository-relative$/],
 		['C:\\plan.json', /^selection must be repository-relative$/],
-		[path.relative(repoPaths.REPO_ROOT, outside), /^selection escapes repository$/],
+		[aboveTheRepository, /^selection escapes repository$/],
 		['AGENTS.md', /^selection must be JSON$/]
 	])
 		await refuses(['--selection', selection], message);

@@ -133,6 +133,18 @@ TrayMenuNew() {
 	return Menu()
 }
 
+/**
+ * Adds a command row to a menu made by TrayMenuNew. The dispatcher owns the click:
+ * it waits for a configuration write in progress and one AutoHotkey drops still runs.
+ * This Windows-only helper is outside the cross-driver TrayMenu port contract.
+ * @param {Menu} TargetMenu The menu that receives the row.
+ * @param {String} Label The row's label.
+ * @param {Func} Action The command.
+ */
+TrayMenuAddCommand(TargetMenu, Label, Action) {
+	RegisterMenuItem(TargetMenu, Label, Action)
+}
+
 ; Returns how many rows a native menu holds, separators included.
 ; AHK v2 exposes no row count, so callers that walk a rendered menu read it here.
 ; @param TargetMenu {Menu} A rendered AHK menu.

@@ -197,3 +197,29 @@ _LAOM_Render() {
 	AssertEqual("A grayed AI-off menu row was invoked.", _LNQF_Refusal(_AiOffVariant_Inert.Bind("row", 1)))
 }
 Test("AI-off menus: the snapshot is shown grayed but for the live rows", _LAOM_Render)
+
+; The driver saves its configuration right after a start, when this menu is new. The
+; switch went to the native row alone, so a click then was refused with an error
+; window and lost (hosted run 52206065209, 2026-12-28).
+_LAOM_LiveRowWaits() {
+	global _MenuDispatchCallbacks, _MenuDispatchTokens
+	Runs := [], Armed := []
+	TurnOn(Row*) => Runs.Push(Row.Length)
+	Rows := [{ depth: 0, state: 0, label: "On" }, { depth: 0, state: 3, label: "Grey" }]
+	Target := AiOffVariant_RenderMenu(Rows, (Path) => Path[1] == "On" ? TurnOn : 0)
+	try {
+		On := TrayMenuHandleItemId(Target.Handle, 0)
+		AssertTrue(_MenuDispatchTokens.Has(On), "the switch is a command of the menu dispatcher")
+		AssertFalse(_MenuDispatchTokens.Has(TrayMenuHandleItemId(Target.Handle, 1)), "a grayed row is not")
+		Click := (Busy) => MenuCommandRun(_MenuDispatchCallbacks[On], ["On", 1, Target], 0, () => Busy,
+			(Callback, Delay) => Armed.Push(Callback), { ItemId: On, Token: _MenuDispatchTokens[On] })
+		Click(true)
+		AssertEqual("0|1", Runs.Length . "|" . Armed.Length, "during a write the click waits")
+		Click(false)
+		AssertEqual("1|3", Runs.Length . "|" . Runs[1], "then the switch runs with its row")
+	} finally {
+		Target.Delete()
+		MenuDispatcher_PruneMenu(Target)
+	}
+}
+Test("AI-off menus: a click on the AI switch waits for the configuration write in progress", _LAOM_LiveRowWaits)

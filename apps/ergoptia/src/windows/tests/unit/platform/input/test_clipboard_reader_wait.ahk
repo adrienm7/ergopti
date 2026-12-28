@@ -336,3 +336,20 @@ _CRWT_PasteGateRefusesLongWokenReader() {
 }
 Test("Clipboard reader wait: a woken reader past the bound refuses the paste chord (clipboard-reader-wait)",
 	_CRWT_PasteGateRefusesLongWokenReader)
+
+; The hosted desktop has programs that read each new clipboard content: the two
+; cases of run 52206065209 (2026-12-28) that took one for their own failure.
+_CRWT_ReaderIsNotOurLease() {
+	Reader := 0
+	try {
+		_MWC_AuthenticationCloseFailureIsKept(Read)
+		_CRWT_FinishReader(Reader)
+		Reader := _CRWT_StartReader(_CRWT_LINGER_MS)
+		_CBT_AssertReleased("the clipboard another program has open is not held by this one")
+	} finally _CRWT_FinishReader(Reader)
+	Read() {
+		Reader := _CRWT_StartReader(_CRWT_LINGER_MS)
+		_CRWT_Release(Reader)
+	}
+}
+Test("clipboard reader wait: a program reading beside a case is not its failure (clipboard-reader-wait)", _CRWT_ReaderIsNotOurLease)

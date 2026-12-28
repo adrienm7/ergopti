@@ -372,7 +372,8 @@ _MWC_RefusedTransferKeepsTheAllocation() {
 Test("plain paste protocol: a refused transfer publishes nothing (plain-protocol)",
 	_MWC_RefusedTransferKeepsTheAllocation)
 
-_MWC_AuthenticationCloseFailureIsKept() {
+; @param {Func} DuringRead What another program does before the record is read again.
+_MWC_AuthenticationCloseFailureIsKept(DuringRead := (*) => 0) {
 	_CBT_WithCapture(_Body)
 	_Body(Token, Capture) {
 		Thrown := Error("the read lease's close was lost")
@@ -381,13 +382,14 @@ _MWC_AuthenticationCloseFailureIsKept() {
 				throw Thrown
 		}
 		Record := _MWC_Recording(_CBT_PublishedRecord(Capture), Note)
-		_CB_PlainAuthenticate(Record)
+		DuringRead.Call()
+		_CBT_Authenticate(Record)
 		AssertTrue(Record["failure"] == Thrown, "a failure while closing is the record's failure")
 		AssertEqual(1, Record["lease_unknown"], "an unacknowledged close stays unknown")
 	}
 }
 Test("plain paste protocol: a failure closing the read lease is kept (plain-protocol)",
-	_MWC_AuthenticationCloseFailureIsKept)
+	() => _MWC_AuthenticationCloseFailureIsKept())
 
 _MWC_NothingPublishedNothingAuthenticated() {
 	_CBT_WithCapture(_Body)

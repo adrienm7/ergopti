@@ -216,6 +216,19 @@ _GKO_PausedRefusal() {
 		&& _GKO.Stops[1] == ObjPtr(_GKO.OwnerB), "retry while still paused must discharge only its own debt")
 }
 
+; Who can take a key on its way to the Edit: a program that registered it as a hotkey,
+; or a window that took the focus.
+_GKO_WhoTakes(Key) {
+	static PROBE_ID := 1, NOREPEAT := 0x4000
+	Free := DllCall("RegisterHotKey", "Ptr", A_ScriptHwnd, "Int", PROBE_ID, "UInt", NOREPEAT, "UInt", GetKeyVK(Key))
+	Code := A_LastError
+	if Free
+		DllCall("UnregisterHotKey", "Ptr", A_ScriptHwnd, "Int", PROBE_ID)
+	Front := DllCall("GetForegroundWindow", "Ptr")
+	Name := Front ? WinGetClass("ahk_id " . Front) . " of " . WinGetProcessName("ahk_id " . Front) : "no window"
+	return (Free ? "no program holds it as a hotkey" : "a program holds it as a hotkey (error " . Code . ")") . ", the focus is on " . Name
+}
+
 ; This mode explicitly sends keys only into a verified Edit owned by this child.
 ; Mouse edges remain passive and every actual InputHook callback is native-delivered.
 _GKO_NativeRetry() {
@@ -272,7 +285,7 @@ _GKO_NativeRetry() {
 			Started := A_TickCount
 			while Editor.Value != Typed && A_TickCount - Started < EnvGet("ERGOPTI_TEST_SETTLE_MS") / 3
 				Sleep(5)
-			_GKO_Require(Editor.Value == Typed, "the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »")
+			_GKO_Require(Editor.Value == Typed, "the key « " . Key . " » must pass through to the owned Edit, which holds « " . Editor.Value . " »: " . _GKO_WhoTakes(Key))
 			if CompletedAtLimit
 				break
 		}

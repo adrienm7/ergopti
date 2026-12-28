@@ -196,7 +196,7 @@ _GKO_Case(Mode) {
 			_TestPrint("# gesture-keywatcher-final-capture " . KL_JsonEncode(Map("mode", Mode, "retired", Retired,
 				"calls", State.Calls, "exit_code", State.Code,
 				; The keys of the child pass the hotkeys of this process too: one it took shows here.
-				"parent_prior_hotkey", A_PriorHotkey, "parent_prior_key", A_PriorKey, "stdout", SubStr(State.Output, 1, 16000),
+				"parent_hotkey", A_ThisHotkey, "parent_prior_hotkey", A_PriorHotkey, "parent_prior_key", A_PriorKey, "stdout", SubStr(State.Output, 1, 16000),
 				"stderr", SubStr(State.ErrorText, 1, 8000), "stdout_truncated", StrLen(State.Output) > 16000,
 				"stderr_truncated", StrLen(State.ErrorText) > 8000)))
 		}
