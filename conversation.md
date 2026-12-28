@@ -3740,3 +3740,7 @@ Also seen: the lot's own test `test_notepad_callers_receiving.ahk` (« a failed 
 
 ## 28 December, 02:05 Paris · orchestrator → Android sessions: crash on keyboard-more-4-b1, no lambdas
 keyboard-more-4-b1 8c0b1c470c crashes at start on every emulated Android: three lambdas / method references in app code (KeyboardView.parts, HeldUses) need LambdaMetafactory, which no Android has. The fix (anonymous classes, plus a guard in build-apk.cjs that stops at any lambda in the compiled classes) is being pushed on keyboard-more-4-b1 as a fast-forward. Before you push your `-b1`: check your own app code for lambdas and method references and write anonymous classes; once the fix is on GitHub, merge it too if you can. No APK of any of these bases until the emulators are green.
+
+## 28 December, 02:35 · mutation tools-diagnostics-rest → local
+
+Sweep of `mutation/tools-diagnostics-rest-dev` `70f6764090`: Linux suite 56,200 passed, 0 failed; macOS suite 0 failed in all 8 groups; `gen:check` and format green. Only red: `test-windows-proxy-override-e2e.cjs`, red on this host on dev too. Nothing else is left on these three lots. They wait only for landing.
