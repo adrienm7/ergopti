@@ -22,7 +22,6 @@ session that writes the tests measures them too.
 | [actions-workflows-windows](actions-workflows-windows.md) | windows                               |    24 |  10,858 |
 | [gestures-linux](gestures-linux.md)                       | linux                                 |    21 |   7,995 |
 | [gestures-windows](gestures-windows.md)                   | windows                               |    16 |   6,812 |
-| [shortcuts-macos](shortcuts-macos.md)                     | macos                                 |    28 |  10,757 |
 | [shortcuts-lua](shortcuts-lua.md)                         | linux; common files in both Lua lanes |    41 |  11,551 |
 | [entry-points](entry-points.md)                           | per file                              |    35 |  14,308 |
 | [web-metrics](web-metrics.md)                             | JavaScript                            |    24 |  12,140 |
