@@ -8,13 +8,13 @@
 	],
 	"native_hotstring_e2e": false,
 	"sequence": [
-		{},
 		{
 			"from": 0
 		},
 		{},
 		{
 			"from": 0
-		}
+		},
+		{}
 	]
 }

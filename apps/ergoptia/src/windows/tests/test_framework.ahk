@@ -1191,6 +1191,8 @@ _TestResultsNativeWrite(Opened, Bytes, Count) {
 ; Throwaway: says after which test Windows swallows « g », and after which it gives it back.
 _TestProbeMachine(Index) {
 	static Last := ""
+	if Index < 484
+		return
 	Now := _TestProbeKey("g") . " " . _TestProbeKey("m")
 	if Now != Last {
 		_TestPrint("# machine after " . Index . ": " . Now)
