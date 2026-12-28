@@ -1,6 +1,7 @@
 // packages/features/dictionary/src/android/engine/Rules.java
 package ergopti.dictionary;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -94,5 +95,14 @@ public final class Rules {
 	/** What stands before an apostrophe as a word of its own in a language. */
 	public String[] elisions(String language) {
 		return list("languages." + language + ".elisions");
+	}
+
+	/** What a dot shortens without ending the sentence, in every language and in this one. */
+	public String[] shortened(String language) {
+		String[] common = texts("sentence.shortened");
+		String[] own = texts("languages." + language + ".shortened");
+		String[] all = Arrays.copyOf(common, common.length + own.length);
+		System.arraycopy(own, 0, all, common.length, own.length);
+		return all;
 	}
 }

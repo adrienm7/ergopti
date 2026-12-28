@@ -76,7 +76,7 @@ _HandoffStep_Contents() {
 
 ; Rules of access that are not exactly full rights for the user and for the system.
 _HandoffStep_Rules() {
-	S := HandoffStep, Expected := ["unprotected is enough when not asked", "1"]
+	S := HandoffStep, Expected := ["memory at the lowest address", "p*", "unprotected is enough when not asked", "1"]
 	for Rank, Undone in [S.Folder, S.File]
 		for Rule in ["no owner", "owner", "no list", "no descriptor", "control", "rules", "rule0 type", "rule1 type", "rule0 rights", "rule1 rights", "rule0 who",
 				"rule1 who", "twice the user", "twice the system"]

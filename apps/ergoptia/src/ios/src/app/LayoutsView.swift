@@ -3,54 +3,113 @@
 import KeyboardCore
 import SwiftUI
 
-/// Every layout of the library, to search by name or by language.
+/// Every layout of the library, to search, to filter and to sort.
 struct LayoutsView: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var search = ""
+	@AppStorage("layoutFilter") private var filter = LayoutList.Filter.all
+	/// The place of the order among all of them.
+	@AppStorage("layoutOrder") private var orderPlace = 0
 
-	private var found: [Store.LayoutItem] {
-		let sorted = model.layouts.sorted {
-			let (a, b) = (rank($0), rank($1))
-			return a != b ? a < b : $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending
-		}
-		return search.isEmpty
-			? sorted
-			: sorted.filter { $0.name.localizedStandardContains(search) || name(ofLanguage: $0.language).localizedStandardContains(search) }
+	private var order: LayoutList.Order { LayoutList.Order.all.indices.contains(orderPlace) ? LayoutList.Order.all[orderPlace] : .recent }
+
+	private var found: [LayoutItem] {
+		let language = Locale.current.language.languageCode?.identifier
+		return LayoutList(model.layouts, scores: model.scores, recent: model.settings.recentLayouts, language: language)
+			.found(search, filter, order)
 	}
 
-	/// « Français » for « fr »; a code iOS does not know stays as it is.
-	private func name(ofLanguage code: String) -> String {
-		let name = Locale.current.localizedString(forIdentifier: code) ?? code
-		return name.prefix(1).localizedUppercase + name.dropFirst()
+	/// What the filter and the order chosen are, or nil when both are the usual ones.
+	private func state(_ count: Int) -> String? {
+		let parts = [
+			filter == .all ? nil : "\(filter.name) (\(count))", order == .recent ? nil : "Tri : \(order.title.localizedLowercase)"
+		].compactMap { $0 }
+		return parts.isEmpty ? nil : parts.joined(separator: " · ")
 	}
 
-	/// The one in use, then those of the language of the phone, then the others.
-	private func rank(_ item: Store.LayoutItem) -> Int {
-		if item.id == model.settings.layout { return 0 }
-		return item.language == Locale.current.language.languageCode?.identifier ? 1 : 2
+	/// What stands under the name: the measure the list is sorted by comes first.
+	private func details(_ item: LayoutItem) -> String {
+		var parts = [LayoutList.name(ofLanguage: item.language), item.source]
+		if case .measure(let measure) = order { parts.insert(model.scores.figure(item.id, measure, in: filter.language), at: 0) }
+		return parts.filter { !$0.isEmpty }.joined(separator: " · ")
 	}
 
 	var body: some View {
-		List(found) { item in
-			Button {
-				model.settings.layout = item.id
-			} label: {
+		let found = found
+		List {
+			if let state = state(found.count) {
 				HStack {
-					VStack(alignment: .leading) {
-						Text(item.name).foregroundStyle(Color.primary)
-						Text([name(ofLanguage: item.language), item.source].filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption)
-							.foregroundStyle(Color.beside)
-					}
+					Text(state)
 					Spacer()
-					if item.id == model.settings.layout { Image(systemName: "checkmark").accessibilityLabel("Utilisée") }
+					Button {
+						(filter, orderPlace) = (.all, 0)
+					} label: {
+						Image(systemName: "xmark.circle.fill")
+					}
+					.accessibilityLabel("Tout afficher, les récentes d’abord")
+					.accessibilityIdentifier("layouts-reset")
 				}
 			}
-			.accessibilityIdentifier("layout-\(item.id)")
+			if found.isEmpty { Text("Aucune disposition ne correspond.") }
+			ForEach(found, content: row)
 		}
 		.pageFrame()
+		.toolbar {
+			ToolbarItemGroup(placement: .primaryAction) {
+				menu("Filtrer", "line.3.horizontal.decrease.circle", isUsual: filter == .all, id: "layouts-filter") {
+					ForEach(LayoutList.Filter.allCases, id: \.self) { each in
+						choice(each.name, each.help, isChosen: each == filter) { filter = each }
+					}
+				}
+				menu("Trier", "arrow.up.arrow.down.circle", isUsual: order == .recent, id: "layouts-sort") {
+					ForEach(Array(LayoutList.Order.all.enumerated()), id: \.offset) { place, each in
+						choice(each.title, each.help, isChosen: each == order) { orderPlace = place }
+					}
+				}
+			}
+		}
 		.searchable(
 			text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Chercher parmi \(model.layouts.count) dispositions"
 		)
 		.navigationTitle("Disposition")
+	}
+
+	private func row(_ item: LayoutItem) -> some View {
+		Button {
+			model.settings.layout = item.id
+		} label: {
+			HStack {
+				VStack(alignment: .leading) {
+					Text(item.name).foregroundStyle(Color.primary)
+					Text(details(item)).font(.caption).foregroundStyle(Color.beside)
+				}
+				Spacer()
+				if item.id == model.settings.layout { Image(systemName: "checkmark").accessibilityLabel("Utilisée") }
+			}
+		}
+		.accessibilityIdentifier("layout-\(item.id)")
+		.contextMenu {
+			// A layout held tells its measures.
+			ForEach(LayoutScores.Measure.allCases, id: \.self) { measure in
+				Text("\(measure.name) : \(model.scores.figure(item.id, measure, in: filter.language))")
+			}
+		}
+	}
+
+	/// A name with what it means under it: a menu of iOS shows two texts and a picture so.
+	private func choice(_ name: String, _ help: String?, isChosen: Bool, _ choose: @escaping () -> Void) -> some View {
+		Button(action: choose) {
+			Text(name)
+			if let help { Text(help) }
+			if isChosen { Image(systemName: "checkmark") }
+		}
+		.accessibilityAddTraits(isChosen ? .isSelected : [])
+	}
+
+	/// A menu of the top bar, whose sign is filled once it changes the list.
+	private func menu(
+		_ title: String, _ symbol: String, isUsual: Bool, id: String, @ViewBuilder _ content: () -> some View
+	) -> some View {
+		Menu(content: content) { Label(title, systemImage: isUsual ? symbol : "\(symbol).fill") }.accessibilityIdentifier(id)
 	}
 }

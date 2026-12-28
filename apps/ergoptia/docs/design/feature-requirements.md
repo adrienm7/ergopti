@@ -43,6 +43,7 @@ two disagree in either direction.
 | `hotstrings.dynamic.enabled`                                  | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.trigger_char`                                     | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.repeat_key_enabled`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.magic_key_space_enabled`                          | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.backspace_restore_enabled`                        | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.backspace_restore_window_ms`                      | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.idle_reset_seconds`                               | —               | `evdev`, `uinput`                      | —                    |

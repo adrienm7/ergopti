@@ -755,6 +755,29 @@ as one alpha feature. A rule change goes to the three engines with a vector. The
 are data, per language: “ closes in German, so never test a quote against a fixed
 set, use the engine's `before_opening` and `before_closing`.
 
+### project-magic-key-space-lives-in-the-undo-record
+
+The space after a hotstring the magic key expanded (`hotstrings.magic_key_space_enabled`)
+is one shared rule: `src/common/matcher/automatic_space.lua`, its AutoHotkey port
+`expander/magic_key_space.ahk` and the phone keyboard's, all held to
+`automatic_space_vectors.json`. Traps:
+
+- It ends the expansion's own output (Linux: the replayed terminator; macOS and
+  Windows: the text of the plan), never a second burst. The hotstring's own text
+  and the fire log stay without it.
+- What the next key does to it is kept on the Backspace undo record
+  (`_undoable`, `HSE_Undoable`), present even with the undo off. So whatever voids
+  the undo voids it: a new event that moves the caret has nothing else to clear.
+- The first Backspace removes the space and restarts the undo's window; the next
+  one undoes the expansion.
+- Enter submits the line, so the space goes before the application reads the key:
+  Linux erases while the hook holds it (`on_consume`), Windows through the end-key
+  hotkey, macOS by the terminator replay. Windows 11 Notepad keeps the space.
+- A computer reads neither the text after the caret nor the kind of field: the
+  cases of the shared file that need them are left out by name, and terminals and
+  code editors by the dictionary's list. The language of the signs is
+  `hotstrings.typography.language`.
+
 ## Configuration and serialization
 
 ### project-config-v2-refactor

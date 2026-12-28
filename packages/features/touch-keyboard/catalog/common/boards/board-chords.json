@@ -1,0 +1,106 @@
+{
+	"_comment": "Written by build-boards.cjs: change board-designs.cjs, then run it.",
+	"id": "board-chords",
+	"name": "Accords, huit doigts",
+	"hint": "Sur un écran ouvert : un ou plusieurs doigts ensemble font une lettre",
+	"languages": ["fr", "en"],
+	"columns": 8,
+	"rows": 4,
+	"row": 64,
+	"most": 100,
+	"split": 4,
+	"way": "chords",
+	"keys": [
+		{
+			"signal": "1",
+			"x": 0,
+			"y": 0.5,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "2",
+			"x": 1,
+			"y": 0.15,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "3",
+			"x": 2,
+			"y": 0,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "4",
+			"x": 3,
+			"y": 0.25,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "5",
+			"x": 4,
+			"y": 0.25,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "6",
+			"x": 5,
+			"y": 0,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "7",
+			"x": 6,
+			"y": 0.15,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"signal": "8",
+			"x": 7,
+			"y": 0.5,
+			"w": 1,
+			"h": 2.4
+		},
+		{
+			"does": "shift",
+			"x": 0,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "star",
+			"x": 1,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		},
+		{
+			"does": "back",
+			"x": 2,
+			"y": 3,
+			"w": 2,
+			"h": 1
+		},
+		{
+			"does": "space",
+			"x": 4,
+			"y": 3,
+			"w": 3,
+			"h": 1
+		},
+		{
+			"does": "enter",
+			"x": 7,
+			"y": 3,
+			"w": 1,
+			"h": 1
+		}
+	]
+}

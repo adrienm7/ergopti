@@ -84,8 +84,19 @@ _LgBt_Marks(Probe) {
 }
 Test("boot records: a mark gives its phase and the running total", () => _LgBt_Run(_LgBt_Marks))
 
+; Waits on the clock the stamps read. Sleep counts another one, by steps of 15 ms that a
+; busy host delivers late: it once came back after 1.9 ms of this clock.
+_LgBt_Wait(Ms) {
+	Frequency := 0, Started := 0, Now := 0
+	DllCall("QueryPerformanceFrequency", "Int64*", &Frequency)
+	DllCall("QueryPerformanceCounter", "Int64*", &Started)
+	loop {
+		DllCall("QueryPerformanceCounter", "Int64*", &Now)
+	} until (Now - Started) * 1000 >= Ms * Frequency
+}
+
 _LgBt_Stamps(Probe) {
-	BootProfile_Stamp("one"), Sleep(20), BootProfile_Stamp("two")
+	BootProfile_Stamp("one"), _LgBt_Wait(20), BootProfile_Stamp("two")
 	_BootProfileReplayStamps(A_TickCount - 100000)
 	AssertEqual(4, Probe.Lines.Length)
 	First := _LgBt_Match(Probe, 1, "\[INFO\] \[BootProfile\] \(pre-logger\) one: \+(\d+) ms \(at (\d+) ms since process start\)\.")
@@ -95,7 +106,7 @@ _LgBt_Stamps(Probe) {
 	Second := _LgBt_Match(Probe, 3, "\[INFO\] \[BootProfile\] \(pre-logger\) two: \+(\d+) ms \(at (\d+) ms since process start\)\.")
 	AssertEqual(First[2] + Second[1], Integer(Second[2]))
 	Resources := _LgBt_Match(Probe, 4, "\[INFO\] \[BootProfile\] Pre-logger phase 'two' resources: wall=(\d+\.\d{3}) ms, process_cpu=(\d+\.\d{3}) ms\.")
-	Assert(Resources[1] > 5 && Resources[1] < _LgBt_SlackMs(), "the wall time between the two stamps: " . Resources[1])
+	Assert(Resources[1] >= 20 && Resources[1] < _LgBt_SlackMs(), "the wall time between the two stamps: " . Resources[1])
 	Assert(Resources[2] < _LgBt_SlackMs())
 	_BootProfileReplayStamps(5)
 	AssertEqual(4, Probe.Lines.Length, "a stamp is replayed once")

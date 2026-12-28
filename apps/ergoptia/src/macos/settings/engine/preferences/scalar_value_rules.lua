@@ -39,6 +39,10 @@ local function listed_rules(deps)
 			if type(value) == "boolean" then return true end
 			return false, "the click reset is not a boolean"
 		end,
+		magic_key_space_enabled = function(value)
+			if type(value) == "boolean" then return true end
+			return false, "the magic key space is not a boolean"
+		end,
 		backspace_restore_enabled = function(value)
 			if type(value) == "boolean" then return true end
 			return false, "the Backspace restore is not a boolean"

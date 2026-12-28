@@ -19,6 +19,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { readArguments, readLeft } = require('./browser/visual-geometry.playwright.cjs');
@@ -28,7 +29,7 @@ const { RULES } = require('./lib/visual-geometry/index.cjs');
 const { PROOFS, ruleOf } = require('./lib/visual-geometry/proofs.cjs');
 const { dropReplacedNavigations, settleRequests } = require('./lib/site-visit.cjs');
 const { LANGUAGES, TEXT_CHECKS } = require('./lib/visual-geometry/views.cjs');
-const { together } = require('./lib/visual-geometry/walks.cjs');
+const { addressesIn, together } = require('./lib/visual-geometry/walks.cjs');
 const {
 	REPEATED,
 	collector,
@@ -117,6 +118,25 @@ function checkArguments() {
 	assert.throws(() => readArguments(['app', '--fonts=xx']), /Unknown fonts/);
 	assert.throws(() => readArguments(['app', '--language=xx']), /Unknown language/);
 	assert.throws(() => readArguments(['site']), /site directory/);
+}
+
+/** Every page is looked at: the English page of a route and the French one, each once. */
+function checkAddresses() {
+	const site = fs.mkdtempSync(path.join(os.tmpdir(), 'site-geometry-'));
+	try {
+		for (const page of ['/fr', '/fr/download/linux']) {
+			fs.mkdirSync(path.dirname(path.join(site, page)), { recursive: true });
+			fs.writeFileSync(path.join(site, `${page}.html`), '');
+		}
+		const walked = addressesIn(site, 'fr');
+		for (const page of ['/', '/fr', '/download/linux', '/fr/download/linux', '/docs'])
+			assert.ok(walked.includes(page), page + ' is walked');
+		assert.equal(walked.length, AUDITED_ROUTES.length + 2, 'and no page is walked twice');
+		for (const language of ['en', 'de'])
+			assert.deepEqual(addressesIn(site, language), [...AUDITED_ROUTES]);
+	} finally {
+		fs.rmSync(site, { recursive: true, force: true });
+	}
 }
 
 /** The committed list names only screens that are walked and rules that exist. */
@@ -217,6 +237,7 @@ for (const check of [
 	checkExcuses,
 	checkList,
 	checkArguments,
+	checkAddresses,
 	checkCommittedList,
 	checkWrittenExceptions
 ])

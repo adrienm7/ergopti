@@ -81,6 +81,9 @@ _GCH_With(Body) {
 	Saved := [GestureLeftClickHeld, GestureRightClickHeld, GestureKeyboardHook,
 		GestureLeftClickOwner, GestureRightClickOwner, GestureBindingWriteOwners]
 	Unregister := HookDispatcher.GetOwnPropDesc("Unregister")
+	; AutoHotkey's own constructor is a property of the class: deleting the
+	; stand-in would leave no later test able to create a keyboard watcher.
+	NewHook := InputHook.GetOwnPropDesc("Call")
 	try {
 		GestureLeftClickHeld := false, GestureRightClickHeld := false, GestureKeyboardHook := 0
 		GestureLeftClickOwner := 0, GestureRightClickOwner := 0, GestureBindingWriteOwners := Map()
@@ -96,13 +99,21 @@ _GCH_With(Body) {
 			HookDispatcher.Unregister("mouse_ldown", Release)
 		}
 		Click.DeleteProp("Call")
-		InputHook.DeleteProp("Call")
+		InputHook.DefineProp("Call", NewHook)
 		GestureLeftClickHeld := Saved[1], GestureRightClickHeld := Saved[2], GestureKeyboardHook := Saved[3]
 		GestureLeftClickOwner := Saved[4], GestureRightClickOwner := Saved[5], GestureBindingWriteOwners := Saved[6]
 	}
 }
 
 _GCH_Test(Name, Body) => Test("gesture click hold: " . Name, _GCH_With.Bind(Body))
+
+_GCH_GivesInputHookBack() {
+	Inside := {}
+	_GCH_With(() => Inside.Hook := InputHook("L0"))
+	AssertTrue(Inside.Hook is _GCH_Hook, "the scenario works on the stand-in")
+	AssertTrue(InputHook("L0") is InputHook, "the tests after it create real keyboard watchers")
+}
+Test("gesture click hold: the real keyboard watcher comes back after a scenario", _GCH_GivesInputHookBack)
 
 ; The same case for each button.
 _GCH_TestSides(Name, Body) {
