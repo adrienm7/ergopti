@@ -3381,6 +3381,56 @@
 			"reason": "The path of the file never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, are killed."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Trimmed := Trim(Text, \" \" . Chr(9))",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "Spaces left around the path miss the two fast patterns, and the element scan trims every segment of them: it finds the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "} else if !InStr('btnfr\"\\', Escaped, true) || Escaped == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The quoted-key pattern above lets a backslash in only with the character after it, so Escaped is never empty here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "TOML_ParseInlineTable(Raw, Coerce, Splitter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first line takes any value that is no object, 0 or 1, as no splitter of the caller's."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Result.CaseSense := \"On\"",
+			"original": "Result.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map of AutoHotkey v2 is already case-sensitive: the line states the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if Pair.Length != 2 || Pair[1] == \"\" || Pair[2] == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The second one, the value: both splitters refuse an empty last element of a strict scan, so the value of a pair of two is never empty. The key is killed.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Child.CaseSense := \"On\"",
+			"original": "Child.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map of AutoHotkey v2 is already case-sensitive: the line states the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "DottedParents[Child] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has is asked of this Map, never the value a parent is kept under."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
 			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
 			"original": "\"\"",
