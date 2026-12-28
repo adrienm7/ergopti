@@ -186,7 +186,7 @@ CI, restructure-final, corrector-computers, site, keyboard-more (bar B), keyboar
 - [ ] Feature pages: scan the macOS, Linux and iOS pages for accessibility; only the comparison, Windows and Android pages are scanned.
 - [ ] Feature pages: take pictures of the boards of big keys, Morse, braille, drawn letters and one button; these features have none.
 - [ ] iOS keyboard: when a branch adds rows to its `settings.toml`, update the state of those features (`npm run test:user-features` names each one).
-- [ ] French `llms-full.txt` is 1,994,326 of 2,000,000 bytes: make room before the next long page.
+- [ ] French `llms-full.txt` is 1,959,706 of 2,000,000 bytes: make room again before the next long pages.
 
 ### Repository layout that can change again (maintainer, 28 December)
 

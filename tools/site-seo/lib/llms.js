@@ -234,6 +234,17 @@ export function llmsFullFile({ prefix }) {
 	return `${prefix}/llms-full.txt`.slice(1);
 }
 
+/** How the full text writes the start of a link to a page of the site. */
+const ROOT_LINK = '](/';
+
+/**
+ * Writes the links to the site from its root: the full text holds thousands of
+ * them, and the address of the site in each took the room of a long page.
+ */
+function linksFromRoot({ origin }, markdown) {
+	return markdown.replaceAll(`](${origin}/`, ROOT_LINK);
+}
+
 /**
  * Builds the llms-full.txt of one language.
  * @param {Readonly<object>} config The validated configuration.
@@ -258,10 +269,13 @@ export function buildLlmsFullTxt(config, pages, locale) {
 			'',
 			`Title: ${page.title}`,
 			'',
-			pageMarkdown(config, page),
+			linksFromRoot(config, pageMarkdown(config, page)),
 			''
 		);
 	}
+	// Said only when it is true: a text without such a link has nothing to explain.
+	if (parts.some((part) => part.includes(ROOT_LINK)))
+		parts.splice(3, 0, '', `A link that starts with / is on ${config.origin}.`);
 	const text = parts.join('\n');
 	const bytes = Buffer.byteLength(text, 'utf8');
 	if (bytes > config.llms.full_max_bytes)
