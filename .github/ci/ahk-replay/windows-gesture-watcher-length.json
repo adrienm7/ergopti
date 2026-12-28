@@ -1,0 +1,18 @@
+{
+	"expected_count": 5,
+	"filters": [
+		{
+			"contains": "gesture-keywatcher-length",
+			"expected_count": 3
+		},
+		{
+			"contains": "a program reading beside a case is not its failure",
+			"expected_count": 1
+		},
+		{
+			"contains": "a click on the AI switch waits for the configuration write in progress",
+			"expected_count": 1
+		}
+	],
+	"native_hotstring_e2e": false
+}
