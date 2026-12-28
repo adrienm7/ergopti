@@ -544,9 +544,11 @@ InstallSendNoOps()
 #Include unit/platform/input/test_clipboard_plain_recovery.ahk
 #Include unit/platform/input/test_native_editor_admission.ahk
 #Include unit/platform/input/test_native_editor_shipped_port.ahk
+#Include unit/platform/clipboard/test_native_editor_receipts.ahk
 #Include unit/platform/input/test_clipboard_plain_protocol.ahk
 #Include unit/platform/input/test_clipboard_restore_debt_log.ahk
 #Include unit/platform/input/test_clipboard_receipt_refusals.ahk
+#Include unit/platform/clipboard/test_clipboard_adapter_answers.ahk
 #Include unit/platform/input/test_selection_capture_receiving.ahk
 #Include unit/platform/input/test_recording_field.ahk
 #Include unit/platform/input/test_suppressive_inputhook_ownership.ahk
@@ -1551,6 +1553,15 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_owner_guards_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_extension_recipe_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_replacement_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_template_refusals_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_row_identity_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_build_edges_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_parent_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
@@ -1561,6 +1572,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_population_edges_behaviour.ahk
 #Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
+#Include unit/menu/engine/test_reload_replay_answers_behaviour.ahk
 #Include unit/menu/engine/test_item_ref_run_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_click_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
