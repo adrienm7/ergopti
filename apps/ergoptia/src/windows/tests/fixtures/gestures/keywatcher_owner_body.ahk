@@ -259,6 +259,14 @@ _GKO_NativeRetry() {
 		SendLevel(0)
 		SetKeyDelay(0, 0)
 		Keys := _GKO.Mode == "native-retry-long" ? "abcdefgh" : (_GKO.Mode == "native-retry-three" ? "abc" : "a")
+		if EnvGet("ERGOPTI_PROBE_KEYS") != ""
+			Keys := EnvGet("ERGOPTI_PROBE_KEYS")
+		Trace(W, L, M, H) {
+			_GKO.Logs.Push("msg " . Format("{:X}", M) . " w=" . Format("{:X}", W) . " hwnd=" . (H == Editor.Hwnd ? "edit" : H == Window.Hwnd ? "window" : H))
+		}
+		if EnvGet("ERGOPTI_PROBE_TRACE") != ""
+			for Message in [0x100, 0x101, 0x102, 0x103, 0x104, 0x105, 0x106]
+				OnMessage(Message, Trace)
 		Typed := "", TextStayedEmpty := true
 		for Key in StrSplit(Keys) {
 			Before := _GKO.Refused

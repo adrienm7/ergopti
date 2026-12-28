@@ -222,3 +222,33 @@ for _GKO_Mode in ["retired-left-right", "retired-right-left", "current-left-righ
 for _GKO_LimitMode in ["native-retry-one", "native-retry-three", "native-retry-long"]
 	Test("Gesture watcher length: " . _GKO_LimitMode . " keeps keyboard release recovery alive (gesture-keywatcher-length)",
 		_GKO_Case.Bind(_GKO_LimitMode))
+
+; Throwaway probes: what makes « g » disappear.
+_GKO_Probe(Before, Keys := "", Trace := "") {
+	EnvSet("ERGOPTI_PROBE_KEYS", Keys)
+	EnvSet("ERGOPTI_PROBE_TRACE", Trace)
+	Before.Call()
+	try _GKO_Case("native-retry-long")
+	finally {
+		EnvSet("ERGOPTI_PROBE_KEYS")
+		EnvSet("ERGOPTI_PROBE_TRACE")
+	}
+}
+_GKO_ProbeLog() {
+	LoggerStart("probe", "Starting…")
+	LoggerInfo("probe", "Info.")
+	LoggerSuccess("probe", "Done.")
+}
+_GKO_ProbeUnhooked() {
+	_TRN_NoCompletion()
+	InstallKeybdHook(false, true)
+}
+Test("probe-g 1 the culprit then the long case", _GKO_Probe.Bind(() => _TRN_NoCompletion()))
+Test("probe-g 2 letters backwards", _GKO_Probe.Bind(() => _TRN_NoCompletion(), "hgfedcba"))
+Test("probe-g 3 one letter only", _GKO_Probe.Bind(() => _TRN_NoCompletion(), "bbbbbbbb"))
+Test("probe-g 4 no hook in the parent", _GKO_Probe.Bind(_GKO_ProbeUnhooked))
+Test("probe-g 5 messages traced", _GKO_Probe.Bind(() => _TRN_NoCompletion(), "", "1"))
+Test("probe-g 6 log lines only", _GKO_Probe.Bind(_GKO_ProbeLog))
+Test("probe-g 7 the table only", _GKO_Probe.Bind(() => TouchpadRegistryData()))
+Test("probe-g 8 a pause only", _GKO_Probe.Bind(() => Sleep(50)))
+Test("probe-g 9 nothing", _GKO_Probe.Bind(() => 0))

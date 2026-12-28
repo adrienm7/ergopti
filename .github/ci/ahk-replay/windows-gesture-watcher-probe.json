@@ -1,0 +1,10 @@
+{
+	"expected_count": 9,
+	"filters": [
+		{
+			"contains": "probe-g ",
+			"expected_count": 9
+		}
+	],
+	"native_hotstring_e2e": false
+}
