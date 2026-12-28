@@ -1539,6 +1539,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_init_hotstrings.ahk
 #Include unit/menu/builder/test_menu_init_layout.ahk
 #Include unit/menu/builder/test_menu_engine_rows.ahk
+#Include unit/menu/builder/test_menu_engine_live_routes.ahk
 #Include unit/menu/builder/test_menu_tray_globals.ahk
 #Include unit/menu/builder/test_menu_submenus_rows.ahk
 #Include unit/menu/builder/test_menu_rebuild_rows.ahk
