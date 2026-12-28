@@ -237,7 +237,8 @@ async function aFailureReportIsBounded(directory) {
 		lines.slice(513, 515).map((line) => parsed(line, 'Native failure diagnostic: ').kind),
 		['tap', 'stdout']
 	);
-	assert.equal(parsed(lines[515], 'Native diagnostic unavailable: ').kind, 'stderr');
+	const refused = parsed(lines[515], 'Native diagnostic unavailable: ');
+	assert.deepEqual([refused.kind, refused.error], ['stderr', 'r.stderr.txt is not a file']);
 	assert.equal(lines.length, 516);
 	assert.deepEqual(await printed(() => reportFailure(directory, 'absent')), []);
 }

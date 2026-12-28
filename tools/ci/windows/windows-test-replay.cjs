@@ -21,7 +21,10 @@ const digest = (file) => crypto.createHash('sha256').update(fs.readFileSync(file
 function failureDiagnostic(file, limit = 16384) {
 	const descriptor = fs.openSync(file, 'r');
 	try {
-		const bytes = fs.fstatSync(descriptor).size;
+		const status = fs.fstatSync(descriptor);
+		// Windows opens a folder and answers a size for it.
+		demand(status.isFile(), `${path.basename(file)} is not a file`);
+		const bytes = status.size;
 		const head = Buffer.alloc(Math.min(bytes, limit / 2));
 		fs.readSync(descriptor, head, 0, head.length, 0);
 		const tailOffset = Math.max(head.length, bytes - limit / 2);
