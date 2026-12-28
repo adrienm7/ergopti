@@ -50,6 +50,8 @@ const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
 const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
 /** The same for a sign typed over a selection. */
 const TOUCH = `-Dergopti.touch=${path.join(repoPaths.abs('packages'), 'features', 'touch-keyboard', 'tests', 'android', 'unit')}`;
+/** Tells a test where the shared packages are, whose vectors every system replays. */
+const PACKAGES = `-Dergopti.packages=${repoPaths.abs('packages')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -343,6 +345,7 @@ async function runSuites(agent, engine, screens) {
 					WORDS,
 					TYPING,
 					TOUCH,
+					PACKAGES,
 					'keyboard.Suites',
 					queue,
 					...names

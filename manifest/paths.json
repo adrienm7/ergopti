@@ -1451,6 +1451,7 @@
 		"package.json",
 		".prettierignore",
 		"{tools.test}/features/*/suite.json",
+		"{tools.test}/corpus-replay-ledger.json",
 		"{tools.build}/windows_bundle_manifest.json",
 		"{tools.build}/macos-bundle-manifest.json",
 		"{tools.test}/fixtures/badge-root-predecessor/**",

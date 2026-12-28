@@ -48,6 +48,26 @@
 				"network/mlx_truststore_activation_vectors.json": ["windows", "macos", "linux"]
 			}
 		},
+		"phone_keyboards": {
+			"why": "Only the phone keyboards have this rule today: a JS check holds each table, the Android suite replays the emoji and glide ones (VectorsTest.java, a language this gate does not read) and the clipboard one with keyboard-clips; the computers get it from the shared core after 2.0.",
+			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/emoji_search_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				],
+				"packages/features/touch-keyboard/tests/common/unit/glide_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				],
+				"packages/services/clipboard/tests/common/unit/history_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"to_replay": {
 			"why": "The OS named implements the rule and does not replay the table yet.",
 			"tables": {
