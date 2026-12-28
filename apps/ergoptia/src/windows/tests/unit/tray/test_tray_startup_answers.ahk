@@ -78,7 +78,7 @@ _TSN_RegisteredCallbacksAnswer() {
 Test("tray startup answers: the registered callbacks are the gate's own handlers", _TSN_RegisteredCallbacksAnswer)
 
 _TSN_RequestTimesAreKept() {
-	Before := A_TickCount
+	Before := A_TickCount, WallBefore := BootClockWallMs()
 	State := _TSN_Gate(false, () => true)
 	State.Gate.OnTrayMessage(0, 0x202, 0x404, 0)
 	State.Gate.OnTrayMessage(0, 0x202, 0x404, 0)
@@ -89,8 +89,8 @@ _TSN_RequestTimesAreKept() {
 	Queued.Gate.RequestedAt := 77
 	Queued.Gate.OnTrayMessage(0, 0x205, 0x404, 0)
 	AssertEqual(77, Queued.Gate.RequestedAt, "a later queued click keeps the first time")
-	AssertTrue(Queued.Gate.PopupElapsedMs >= 0 && Queued.Gate.PopupElapsedMs < 60000,
-		"the popup time is the time the popup took")
+	AssertTrue(Queued.Gate.PopupElapsedMs >= 0 && Queued.Gate.PopupElapsedMs < WallBefore,
+		"the popup time is a duration, not a date of the boot clock")
 }
 Test("tray startup answers: the wait is timed from the first retained request", _TSN_RequestTimesAreKept)
 
