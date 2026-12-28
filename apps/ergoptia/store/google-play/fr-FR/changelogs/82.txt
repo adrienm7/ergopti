@@ -1,0 +1,4 @@
+Nouveau dans cette version :
+• Entrée montre ce qu’elle fait : La touche Entrée montre si elle envoie, recherche ou passe au champ suivant.
+• Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer.
+• Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.

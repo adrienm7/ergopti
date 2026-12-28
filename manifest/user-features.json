@@ -209,7 +209,8 @@
 				"switch": "gifs",
 				"sites": ["klipy.com", "giphy.com", "imgflip.com"],
 				"en": "It searches for GIFs and memes on {sites}",
-				"fr": "Il cherche des GIF et des mèmes sur {sites}"
+				"fr": "Il cherche des GIF et des mèmes sur {sites}",
+				"also": ["GifKeys"]
 			}
 		],
 		"off": {

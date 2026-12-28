@@ -11,7 +11,7 @@ TAPER
 • Abréviations sur le téléphone : Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.
 • Mots proposés : La barre propose la fin du mot, puis le mot suivant.
 • Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
-• Les textes déjà copiés : Les textes copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS.
+• Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS.
 • Le résultat d’un calcul : Après le signe égal, la barre propose le résultat.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
 
@@ -24,6 +24,7 @@ CORRECTIONS
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
+• Une main, ou une petite fenêtre : Le clavier se range d’un côté, ou flotte dans une fenêtre.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.

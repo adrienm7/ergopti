@@ -11,7 +11,7 @@ WRITE FASTER
 • Abbreviations on the phone: A few letters and the ★ key write the whole word, and the bar shows it first.
 • Suggested words: The bar offers the end of the word, then the next one.
 • Emojis with their search: Every emoji is there, found by a word and ranked by use.
-• The texts copied before: Copied texts stay at hand, to paste them again. Needs full access, a setting of iOS.
+• What was copied before: Copied texts and pictures stay at hand, to paste them again. Needs full access, a setting of iOS.
 • The result of a sum: After an equals sign, the bar offers the result.
 • Words it learns: A word typed several times is offered from then on.
 
@@ -24,6 +24,7 @@ CORRECTIONS
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.
+• One hand, or a small window: The keyboard moves to one side, or floats in a window.
 
 LOOK
 • Themes and colors: Ready themes, light or dark, change every color at once.

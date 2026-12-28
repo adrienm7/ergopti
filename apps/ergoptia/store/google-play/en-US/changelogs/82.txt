@@ -1,0 +1,5 @@
+New in this version:
+• Enter shows what it does: The Enter key shows whether it sends, searches or goes to the next field.
+• A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
+• Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away.
+• Your own pictures as memes: Pictures of the phone are found by the words given to them, on the same page as the GIFs.
