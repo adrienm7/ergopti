@@ -39,7 +39,6 @@
 
 'use strict';
 
-const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -48,6 +47,13 @@ const { globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs')
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { outsideHistory } = require('./move-folder.cjs');
 const { classifyToken, commentStart } = require('../lib/text/name-tokens.cjs');
+const {
+	checkReceipts,
+	hashPins,
+	resealPins,
+	tiedTranslations,
+	restampTranslations
+} = require('../lib/modules/rename-fixups.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MANIFEST_ABS = path.join(ROOT, repoPaths.MANIFEST_REL);
@@ -236,39 +242,27 @@ function rewriteFile(rel, text, keeps) {
 	return decided;
 }
 
-/** The review receipts that pin whole files by sha256: objects with `file` and `sha256`. */
-const RECEIPTS = [repoPaths.rel(ANCHOR, 'settings/data/features/behaviors.json')];
-
-const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+/** A Markdown link or image target. */
+const LINK_TARGET = /(\]\()([^)\s]+)(\))/g;
 
 /**
- * Reseals the receipts of the files the rename rewrites. A receipt that did
- * not match its file before the rename stops the run: it awaits a person's
- * review, which a path rename must not stand in for.
- * @param {{source: string, file: string, text: string}[]} rewrites Edited in place.
- * @param {(rel: string) => string} target Where a file lands after the folder move.
- * @returns {{receipt: string, file: string, sealed: string}[]} Each resealed file, after the move.
+ * A history Markdown file with its links pointed at the renamed folder, or
+ * null: its words keep the past as written, but a link must still lead to
+ * the file it names.
+ * @param {string} rel
+ * @returns {string|null}
  */
-function resealReceipts(rewrites, target) {
-	const bySource = new Map(rewrites.map((r) => [r.source, r]));
-	const resealed = [];
-	for (const receipt of RECEIPTS) {
-		const original = fs.readFileSync(path.join(ROOT, receipt), 'utf8');
-		const entry = bySource.get(receipt);
-		let text = entry ? entry.text : original;
-		for (const owner of JSON.parse(original).owners) {
-			const rewrite = bySource.get(owner.file);
-			if (!rewrite) continue;
-			if (sha256(fs.readFileSync(path.join(ROOT, owner.file))) !== owner.sha256)
-				throw new Error(`${receipt}: ${owner.file} awaits review; review it before the rename.`);
-			const sealed = sha256(rewrite.text);
-			text = text.split(owner.sha256).join(sealed);
-			resealed.push({ receipt: target(receipt), file: rewrite.file, sealed });
-		}
-		if (entry) entry.text = text;
-		else if (text !== original) rewrites.push({ source: receipt, file: target(receipt), text });
-	}
-	return resealed;
+function historyLinks(rel) {
+	if (!rel.endsWith('.md')) return null;
+	const text = readText(rel);
+	if (text === null || !text.includes(OLD_NAME)) return null;
+	const out = text.replace(LINK_TARGET, (all, open, href, close) => {
+		const renamed = href.replace(TOKEN, (match, index) =>
+			classify(href, index, '') === 'path' ? NEW_NAME : match
+		);
+		return open + renamed + close;
+	});
+	return out === text ? null : out;
 }
 
 /**
@@ -284,9 +278,15 @@ function plan() {
 	const result = { manifest: next, from, to, rewrites: [], totals: {}, kept: {}, keeps };
 	const target = (rel) =>
 		rel === from || rel.startsWith(`${from}/`) ? to + rel.slice(from.length) : rel;
+	const scanned = [];
 	for (const rel of gitPaths(ROOT, ['ls-files', '-z'])) {
-		if (rel === repoPaths.MANIFEST_REL || describing.has(rel) || history.some((re) => re.test(rel)))
+		if (rel === repoPaths.MANIFEST_REL || describing.has(rel)) continue;
+		if (history.some((re) => re.test(rel))) {
+			const links = historyLinks(rel);
+			if (links) result.rewrites.push({ source: rel, file: target(rel), text: links });
 			continue;
+		}
+		scanned.push(rel);
 		const text = readText(rel);
 		if (text === null || !text.includes(OLD_NAME)) continue;
 		const decided = rewriteFile(rel, text, keeps);
@@ -301,7 +301,9 @@ function plan() {
 			});
 	}
 	result.unused = keeps.filter((k) => k.hits === 0);
-	result.resealed = resealReceipts(result.rewrites, target);
+	result.receipts = checkReceipts(result.rewrites);
+	result.pins = hashPins(result.rewrites, scanned, target);
+	result.translations = tiedTranslations(result.rewrites, target);
 	return result;
 }
 
@@ -313,7 +315,8 @@ function plan() {
 function printSummary(result, reportPath) {
 	console.log(`  ${result.from} -> ${result.to}`);
 	console.log(`  Files rewritten: ${result.rewrites.length}`);
-	console.log(`  Review receipts resealed: ${result.resealed.length}`);
+	console.log(`  Hash pins resealed: ${result.pins.length} (${result.receipts} review receipts)`);
+	console.log(`  French READMEs restamped: ${result.translations.length}`);
 	for (const [kind, count] of Object.entries(result.totals).sort())
 		console.log(`  Renamed tokens, ${kind}: ${count}`);
 	const keptCount = Object.values(result.kept).reduce((sum, list) => sum + list.length, 0);
@@ -346,20 +349,6 @@ function runNode(script, args) {
 }
 
 /**
- * Reseals again the receipts of the files the banner, spelling and format
- * fixes changed after the plan.
- * @param {{receipt: string, file: string, sealed: string}[]} resealed
- */
-function resealAfterEdits(resealed) {
-	for (const { receipt, file, sealed } of resealed) {
-		const now = sha256(fs.readFileSync(path.join(ROOT, file)));
-		if (now === sealed) continue;
-		const abs = path.join(ROOT, receipt);
-		fs.writeFileSync(abs, fs.readFileSync(abs, 'utf8').split(sealed).join(now));
-	}
-}
-
-/**
  * Performs a plan on a clean tree and stages it.
  * @param {object} result
  * @param {boolean} gen Whether to run every generator.
@@ -381,7 +370,10 @@ function applyPlan(result, gen) {
 	// mount copies it, as the commit hook would format it.
 	git(['add', '-A', '--', '.']);
 	runNode(repoPaths.abs('tools.lint', 'format.cjs'), ['--staged']);
-	resealAfterEdits(result.resealed);
+	// The Claude skill mirror follows the skills those fixes touched.
+	runNode(repoPaths.abs('tools', 'agents/sync-skills.cjs'), ['write']);
+	restampTranslations(result.translations);
+	resealPins(result.pins);
 	if (gen) runNode(repoPaths.abs('tools.build', 'gen-all.cjs'), []);
 	// Every tracked change is this rename's: the tree was clean when it started.
 	git(['add', '-A', '--', '.']);
