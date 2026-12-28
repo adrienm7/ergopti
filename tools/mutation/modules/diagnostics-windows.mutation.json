@@ -1156,6 +1156,34 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Only differences of the count are read: the driver adds to it and its readers compare two readings."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/recording_field.ahk",
+			"source": "Claims[Owner] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of an owner key is read (Count and Has); the value stored under it is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/app_identity.ahk",
+			"source": "AppIdentity_SetProcess(Id, SetFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default is only tested with IsObject: 0 and 1 are both no function, so both call shell32"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/app_identity.ahk",
+			"source": "Actual := RegRead(Key, Name, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the read-back follows a RegWrite that succeeded or threw, or a read that found the value: the value is never absent there, so the default is never returned"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/locale.ahk",
+			"source": "Buf := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetLocaleInfoW writes the terminating NUL it counts in Len, and the name is read only when Len > 1, so StrGet stops at a NUL Windows wrote and the fill byte is never read"
 		}
 	]
 }
