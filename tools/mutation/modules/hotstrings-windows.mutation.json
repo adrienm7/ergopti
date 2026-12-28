@@ -3285,14 +3285,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"occurrence": 7,
-			"reason": "The caller already holds the turn: A_IsCritical read inside is the same."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
 			"source": "RunnerCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -3441,7 +3433,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+			"reason": "Port is only read with « is Map » (LLM_NavEventOwner_EnsureStarted and _LLM_NavEventOwnerPortFn of nav_event_owner.ahk): 1 is no Map, like 0, so the global port is used either way."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
@@ -3449,7 +3441,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+			"reason": "Port is only read with « is Map » (LLM_NavEventOwner_EnsureStarted and _LLM_NavEventOwnerPortFn of nav_event_owner.ahk): 1 is no Map, like 0, so the global port is used either way."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
@@ -3507,14 +3499,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Without a private text the second half compares nothing with a letter, and says no."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
-			"source": "HSE_RegistryGeneration += 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 4,
-			"reason": "The number is only compared for equality with an earlier one."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
@@ -3628,14 +3612,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Without a magic key the text ends with nothing and loses nothing."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
-			"source": "return \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 5,
-			"reason": "Read only when it is an object, which neither text is."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
@@ -4135,7 +4111,7 @@
 			"original": "0",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "The three callers ask « is Map » of the target: neither value is one."
+			"reason": "Each of the six callers (send.ahk three times, gestures actions.ahk twice, layout.ahk) asks « is Map » of the target, directly or through _SendInstantTargetCurrent or SendInstant: \"\" is no Map, like 0."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
@@ -4143,7 +4119,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "The three callers ask « is Map » of the target: neither value is one."
+			"reason": "Each of the six callers (send.ahk three times, gestures actions.ahk twice, layout.ahk) asks « is Map » of the target, directly or through _SendInstantTargetCurrent or SendInstant: 1 is no Map, like 0."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
@@ -4446,7 +4422,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 8,
-			"reason": "Read only when it is an object, which neither text is."
+			"reason": "This return comes with the reason bad_base64, and the renderer (renderer.ahk, HsTplRefusal) throws whenever the reason is not empty, before the returned text is read."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
@@ -5025,7 +5001,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 4,
-			"reason": "No reader of this kind of tag looks at that field."
+			"reason": "The date field is read only through IsObject(DateArgument) by the date and time variables (renderer.ahk, _HsTplClock): neither text is an object, so the default format applies either way."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
