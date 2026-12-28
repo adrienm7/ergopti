@@ -64,6 +64,8 @@ final class Ui {
 	/** A longer value goes under its name. */
 	private static final int WIDE = 22;
 	private LinearLayout box, into;
+	/** Who is told of each line as it is drawn, or null: the search of the settings. */
+	Finder.Listener lines;
 
 	Ui(Activity a) {
 		this.a = a;
@@ -120,6 +122,7 @@ final class Ui {
 
 	void card(String title, String help) {
 		into = box;
+		if (lines != null) lines.section = title;
 		TextView t = text(title, 17, ink, true);
 		if (android.os.Build.VERSION.SDK_INT >= 28) t.setAccessibilityHeading(true);
 		t.setPadding(px(6), px(22), px(6), px(help.isEmpty() ? 8 : 2));
@@ -140,7 +143,8 @@ final class Ui {
 		into = c;
 	}
 
-	private GradientDrawable rule() {
+	/** The thin line between two rows. */
+	GradientDrawable rule() {
 		GradientDrawable g = new GradientDrawable();
 		g.setColor(line);
 		g.setSize(1, Math.max(1, px(1)));
@@ -177,8 +181,17 @@ final class Ui {
 		);
 	}
 
+	/** Tells the search of a line that no row says, as a choice made of pictures. */
+	void known(String name, String[] words, View v) {
+		if (lines != null) lines.line(name, "", android.text.TextUtils.join(" ", words), v);
+	}
+
 	/** A row: its name and help on the left, `control` on the right. */
 	LinearLayout row(String name, String help, View control) {
+		return row(name, help, new String[0], control);
+	}
+
+	private LinearLayout row(String name, String help, String[] words, View control) {
 		LinearLayout r = new LinearLayout(a),
 			l = new LinearLayout(a);
 		r.setGravity(Gravity.CENTER_VERTICAL);
@@ -194,11 +207,17 @@ final class Ui {
 			r.addView(control, p);
 		}
 		put(r);
+		if (lines != null) lines.line(name, help, android.text.TextUtils.join(" ", words), r);
 		return r;
 	}
 
 	/** A row that opens something; the text on its right is returned. */
 	TextView link(String name, String help, String value, Act act) {
+		return link(name, help, value, new String[0], act);
+	}
+
+	/** @param words What else the search finds it by. */
+	private TextView link(String name, String help, String value, String[] words, Act act) {
 		LinearLayout e = new LinearLayout(a);
 		e.setGravity(Gravity.CENTER_VERTICAL);
 		TextView v = text(value, 15, hot, true);
@@ -207,7 +226,7 @@ final class Ui {
 		e.addView(v);
 		Picture p = new Picture(a, Icons.NEXT, dim, px(18));
 		e.addView(p);
-		LinearLayout r = row(name, help, e);
+		LinearLayout r = row(name, help, words, e);
 		Ui.tap(r, act);
 		if (value.length() > WIDE) {
 			e.removeView(v);
@@ -380,6 +399,7 @@ final class Ui {
 			}
 		);
 		put(l);
+		if (lines != null) lines.line(name, "", "", l);
 	}
 
 	/** A row that opens the list of its choices. */
@@ -397,6 +417,7 @@ final class Ui {
 			name,
 			help,
 			names[index(ids, prefs.getString(key, def))],
+			names,
 			new Act() {
 				void run() {
 					pick(
@@ -432,6 +453,7 @@ final class Ui {
 			name,
 			help,
 			names[at],
+			names,
 			new Act() {
 				void run() {
 					int at = 0;
@@ -510,6 +532,7 @@ final class Ui {
 		p.topMargin = px(8);
 		p.bottomMargin = px(8);
 		into.addView(b, p);
+		if (lines != null) lines.line(name, "", "", b);
 		return b;
 	}
 
@@ -521,11 +544,14 @@ final class Ui {
 		t.setHintTextColor(dim);
 		t.setBackground(shape(page, px(12)));
 		t.setPadding(px(14), px(12), px(14), px(12));
-		t.setMinHeight(px(50));
 		if (lines) {
 			t.setMinLines(3);
 			t.setGravity(Gravity.TOP);
-		} else t.setSingleLine();
+		} else {
+			t.setSingleLine();
+			// After it: asking for one line forgets the least height.
+			t.setMinHeight(px(50));
+		}
 		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
 		p.topMargin = px(8);
 		p.bottomMargin = px(4);

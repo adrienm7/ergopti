@@ -45,7 +45,14 @@ final class HeldUses {
 		List<String> l = new ArrayList<String>(signs);
 		if (l.size() < 2 || !p.getBoolean(ON, false)) return l;
 		final Map<String, Integer> all = read(p);
-		l.subList(1, l.size()).sort((a, b) -> all.getOrDefault(b, 0) - all.getOrDefault(a, 0));
+		l.subList(1, l.size()).sort((a, b) -> score(all, b) - score(all, a));
 		return l;
+	}
+
+	/** How often a sign was taken; its other case counts for less, so that « É » follows « é » but never passes it. */
+	private static int score(Map<String, Integer> all, String s) {
+		return (
+			2 * all.getOrDefault(s, 0) + all.getOrDefault(Hotstrings.lower(s), 0) + all.getOrDefault(Hotstrings.upper(s), 0)
+		);
 	}
 }

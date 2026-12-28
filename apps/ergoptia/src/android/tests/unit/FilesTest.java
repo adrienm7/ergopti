@@ -1,8 +1,10 @@
 package keyboard;
 
-import android.app.Activity;
+import android.app.*;
 import android.content.*;
 import android.net.Uri;
+import android.view.*;
+import android.widget.TextView;
 import java.io.*;
 import java.util.*;
 import org.json.*;
@@ -29,7 +31,57 @@ public class FilesTest extends Bench {
 		ShadowToast.reset();
 		a.onActivityResult(request, Activity.RESULT_OK, new Intent().setData(u));
 		ShadowLooper.idleMainLooper();
-		return String.valueOf(ShadowToast.getTextOfLatestToast());
+		AlertDialog asks = ShadowAlertDialog.getLatestAlertDialog();
+		if (request != RESTORE || asks == null || !asks.isShowing()) return String.valueOf(
+			ShadowToast.getTextOfLatestToast()
+		);
+		// The settings of a file are shown before they are taken, and the page made again says that they were.
+		final String[] said = new String[1];
+		android.app.Application.ActivityLifecycleCallbacks made = new Made() {
+			@Override
+			public void onActivityResumed(Activity again) {
+				said[0] = undone(again.getWindow().getDecorView());
+			}
+		};
+		Application all = RuntimeEnvironment.getApplication();
+		all.registerActivityLifecycleCallbacks(made);
+		asks.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+		ShadowLooper.idleMainLooper();
+		all.unregisterActivityLifecycleCallbacks(made);
+		return String.valueOf(said[0]);
+	}
+
+	/** What the bar of a window offers to take back. */
+	static String undone(View w) {
+		if (w instanceof UndoBar) return w.getVisibility() == View.VISIBLE
+			? "" + ((TextView) ((UndoBar) w).getChildAt(0)).getText()
+			: null;
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			String s = undone(((ViewGroup) w).getChildAt(i));
+			if (s != null) return s;
+		}
+		return null;
+	}
+
+	abstract static class Made implements Application.ActivityLifecycleCallbacks {
+
+		@Override
+		public void onActivityCreated(Activity a, android.os.Bundle b) {}
+
+		@Override
+		public void onActivityStarted(Activity a) {}
+
+		@Override
+		public void onActivityPaused(Activity a) {}
+
+		@Override
+		public void onActivityStopped(Activity a) {}
+
+		@Override
+		public void onActivitySaveInstanceState(Activity a, android.os.Bundle b) {}
+
+		@Override
+		public void onActivityDestroyed(Activity a) {}
 	}
 
 	static byte[] utf(String s) {

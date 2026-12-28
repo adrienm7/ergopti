@@ -31,15 +31,16 @@ final class LanguageRows {
 					}
 				)
 			);
-			fixes[i] = (View) ui
-				.toggle(
-					"Corriger en " + Languages.ALL[i][1].toLowerCase(Locale.FRENCH),
-					"Sinon, les corrections sont seulement proposées",
-					Predictor.FIXES + code,
-					true,
-					null
-				)
-				.getParent();
+			String fix = "Corriger en " + Languages.ALL[i][1].toLowerCase(Locale.FRENCH),
+				help = "Sinon, les corrections sont seulement proposées";
+			// The search leads to the language as long as this line waits for it.
+			Finder.Listener lines = ui.lines;
+			if (lines != null && !Predictor.uses(a, code)) {
+				lines.hidden(fix, help, Languages.ALL[i][1]);
+				ui.lines = null;
+			}
+			fixes[i] = (View) ui.toggle(fix, help, Predictor.FIXES + code, true, null).getParent();
+			ui.lines = lines;
 		}
 		tell();
 		Languages.changed = new Runnable() {

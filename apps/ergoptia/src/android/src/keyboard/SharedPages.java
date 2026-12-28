@@ -3,7 +3,9 @@ package keyboard;
 import android.content.Context;
 import android.content.SharedPreferences;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -39,6 +41,10 @@ final class SharedPages {
 		}
 	}
 
+	/** Whether the lines marked « more » are drawn too, and how many of them were left out since `left` was set to 0. */
+	boolean whole;
+	int left;
+
 	/** The mode whose settings are shown, for those that each mode has of its own. */
 	private Mode mode;
 
@@ -48,13 +54,44 @@ final class SharedPages {
 			JSONArray sections = pages.getJSONArray(page);
 			for (int i = 0; i < sections.length(); i++) {
 				JSONObject s = sections.getJSONObject(i);
-				if (!shown(s)) continue;
-				ui.card(s.getString("title"), s.optString("help"));
 				JSONArray rows = s.getJSONArray("rows");
-				for (int k = 0; k < rows.length(); k++) if (shown(rows.getJSONObject(k))) row(rows.getJSONObject(k));
+				List<JSONObject> drawn = new ArrayList<JSONObject>();
+				// A section for wide screens has nothing to say of a narrow one, not even to the search.
+				if (s.optBoolean("wide") && mode == Mode.NARROW) continue;
+				boolean open = shown(s);
+				for (int k = 0; k < rows.length(); k++) {
+					JSONObject r = rows.getJSONObject(k);
+					if (!open || !shown(r)) behind(s, r, open ? r : s);
+					else if (r.optBoolean("more") && !whole && !prefs.contains(key(r))) left++;
+					else drawn.add(r);
+				}
+				if (drawn.isEmpty()) continue;
+				ui.card(s.getString("title"), s.optString("help"));
+				for (JSONObject r : drawn) row(r);
 			}
 		} catch (JSONException e) {
 			throw new IllegalStateException("settings " + page, e);
+		}
+	}
+
+	private String key(JSONObject r) {
+		return r.optString("id") + (r.optBoolean("perMode") ? mode.key : "");
+	}
+
+	/** Tells the search of a line that another setting hides, and which one it is. */
+	private void behind(JSONObject section, JSONObject r, JSONObject asks) throws JSONException {
+		if (ui.lines == null || !r.has("label")) return;
+		ui.lines.section = section.getString("title");
+		String on = asks.getJSONObject("when").getString("id");
+		for (Iterator<String> p = pages.keys(); p.hasNext(); ) {
+			JSONArray sections = pages.getJSONArray(p.next());
+			for (int i = 0; i < sections.length(); i++) {
+				JSONArray rows = sections.getJSONObject(i).getJSONArray("rows");
+				for (int k = 0; k < rows.length(); k++) if (on.equals(rows.getJSONObject(k).optString("id"))) {
+					ui.lines.hidden(r.getString("label"), r.optString("help"), rows.getJSONObject(k).getString("label"));
+					return;
+				}
+			}
 		}
 	}
 
@@ -62,7 +99,7 @@ final class SharedPages {
 		String type = r.getString("type"),
 			name = r.optString("label"),
 			help = r.optString("help"),
-			key = r.optString("id") + (r.optBoolean("perMode") ? mode.key : "");
+			key = key(r);
 		Act then = r.optBoolean("redraws") ? again : null;
 		if (type.equals("slot")) slots.fill(r.getString("slot"));
 		else if (type.equals("switch")) ui.toggle(name, help, key, r.getBoolean("default"), then);
@@ -101,6 +138,29 @@ final class SharedPages {
 		String[] ids = new String[names.length];
 		for (int i = 0; i < ids.length; i++) ids[i] = l.getJSONObject(i).getString("id");
 		ui.choice(name, help, key, ids, names, r.getString("default"), then);
+	}
+
+	/** The row of a stored setting, whatever its mode, or null for one that only code knows. */
+	static JSONObject row(String key) {
+		String plain = key;
+		for (Mode m : Mode.values()) if (key.endsWith(m.key)) plain = key.substring(0, key.length() - m.key.length());
+		try {
+			for (Iterator<String> p = pages.keys(); p.hasNext(); ) {
+				JSONArray sections = pages.getJSONArray(p.next());
+				for (int i = 0; i < sections.length(); i++) {
+					JSONArray rows = sections.getJSONObject(i).getJSONArray("rows");
+					for (int k = 0; k < rows.length(); k++) {
+						JSONObject r = rows.getJSONObject(k);
+						// An old version kept some of these without their mode: nothing reads that name any more.
+						if (r.optBoolean("perMode") && plain.equals(key)) continue;
+						if (r.has("label") && r.getString("id").equals(r.optBoolean("perMode") ? plain : key)) return r;
+					}
+				}
+			}
+			return null;
+		} catch (JSONException e) {
+			throw new IllegalStateException("settings", e);
+		}
 	}
 
 	/** Whether what this asks of another setting is so. */
