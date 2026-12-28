@@ -3886,3 +3886,14 @@ Seen on the way, outside my lots: `tools-behaviour` hung once for an hour under 
 
 - `gestures-windows`, `config.ahk`: the PowerShell restart worker (lines 1262-1307) is **not** among the 134 not run: its 79 mutants are killed under Wine with the repaired tool. Nothing of it is left for a real Windows.
 - `actions-workflows-windows`: my own commits on the lot are five (`79486510c9`, `856be87cd4`, `2936fa87b9`, `fa54675a7c`, `4aff00bb0e`), plus the merge of `dev` and the page record `85fbfeada1`.
+
+## 28 December, 13:20 · mutation keyboard-macos-engine → local
+
+**Finished: ready for dev, `mutation/keyboard-macos-engine-end` `2661c84d3cae79303d597e1728a86242b369640e`.** It holds, on top of what `dev` has (`99d9ca1e2b`): the rest of the lot up to `f86a13f4f2` (two tests and the page), two new tests and the final configuration, then `dev` `726a445b87` merged in (generated site data only). `verify-change --range=origin/dev..HEAD` green, pushed through the hook. Tests and configuration only: **no shipped code changes** beyond what is already on `dev`.
+
+- **Score: 100.00 %** of 10,301 mutants, the whole lot in one run with `--check-equivalents` (9,662 killed, 638 equivalent, 1 invalid); every file at 100 %. `init.lua` shards 4 to 8 were judged first, then 3 to 1, then the whole lot.
+- Of the survivors: `init.lua` 6475 (a waiting runtime answered with success after a stop) is killed by `test_stop_before_ready_answer.lua`; the second `or` of the recovery guard at 2760 by `test_recovery_exhausted_series.lua`. Four are equivalent (3666, 6121, 2929, 2640; the last one also fuzzed over 800 random event orders), each confirmed by a second reader, as were the five equivalents the page listed as read by their author only. 24 entries the tests now kill are removed.
+- **Bugs fixed in shipped code:** none new; the twelve `fix(keyboard)` corrections of this lot are already on `dev` with `99d9ca1e2b`.
+- **Left, outside the measure** (on the page, which stays short): `init.lua` keeps two sources in module fields only it reads (`M._game_apps_source`, `M._caps_lock_level_source`), counted by the dead-export ratchet; making them locals needs one more line and `init.lua` is at its 7,600-line limit, so the old survivors TSV stays as the only other file naming the second field until then. Open, minor: a failed bulk edit answers its caller before the inverse deployment ends; a resume that a disable overtakes is told `true, "no-live-lease"`; an accent in a flag emoji counts as one cursor step (Windows: two).
+- **To try on a real Mac:** « Stop » in the menu while the keyboard is being rebuilt; a quit, a stop and a disable while Ergopti's own Karabiner runtime is starting (no lease prepared afterwards, the caller told the stop came first).
+- **Order for landing:** before `keyboard-macos-runtime` (it adds its lines to `init.lua` after this lot, which leaves it at 7,600).
