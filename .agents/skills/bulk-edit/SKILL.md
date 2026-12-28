@@ -83,6 +83,23 @@ survive. A section can be renamed legitimately; a rule disappearing is a bug.
 Finally read `git diff --stat`. A rewrite that reports the whole file changed is
 usually an encoding or line-ending accident, not real work.
 
+## Moving or renaming folders: use the movers, never a bulk edit
+
+A rewrite of paths across the repository is a move, and the repository keeps
+one tool per kind of move, reused for every later rearrangement
+(`docs/tooling/rename-folder.md` compares them):
+
+- `tools/maintainer/move-folder.cjs`: a folder whose readers follow
+  `manifest/paths.json`;
+- `tools/maintainer/move-to-package.cjs`: code into a package, behind a module
+  mount;
+- `tools/maintainer/rename-folder.cjs --move=<tools/maintainer/renames/x.json>`:
+  a folder that code still names (such as `_shared`). The move file holds the
+  rules as data, and `tools/maintainer/renames/drill.sh` rehearses the move in
+  a scratch worktree.
+
+Add a move file or a keep rule; never edit the tools for one move.
+
 ## Then run the gates
 
 Run `node ./tools/test/verify-change.cjs` and every selected gate. Ordinary

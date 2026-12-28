@@ -1,13 +1,22 @@
 {
-	"_comment": "What keeps the folder name _shared through rename-shared-to-common.cjs. Every Linux package (tarball, .deb, .rpm, AppImage, Flatpak) installs the common tree as _shared: the installed 1.x updaters accept a tarball whose top level is exactly linux, _shared, bin and install.sh, move those three folders and probe _shared/build_stamp.txt (the Linux installer of the updater package). A package-tree file renames only the checkout path. A rule that matches nothing stops the rename.",
+	"_comment": "The move of the app's shared folder _shared to common (restructure-final plan, section 5), for rename-folder.cjs. Every Linux package (tarball, .deb, .rpm, AppImage, Flatpak) installs the common tree as _shared: the installed 1.x updaters accept a tarball whose top level is exactly linux, _shared, bin and install.sh, move those three folders and probe _shared/build_stamp.txt (the Linux installer of the updater package). A package-tree file renames only the checkout path; a package-tests file also renames the sibling of a driver root. A rule that matches nothing stops the move.",
+	"anchor": "ergoptia.shared",
+	"to": "common",
+	"_receipts_comment": "Review receipts that pin whole files by sha256: a rewritten file whose receipt is stale stops the move.",
+	"receipts": ["{ergoptia.shared}/settings/data/features/behaviors.json"],
+	"_describes_comment": "Files about this move or about the generic renamer, whose examples name both folders on purpose: never rewritten.",
 	"describes": [
-		"{tools.maintainer}/rename-shared-to-common.cjs",
-		"{tools.maintainer}/rename-shared-to-common.keep.json",
-		"{tools.test}/test-rename-shared-to-common.cjs",
-		"{docs}/tooling/rename-shared-to-common.md",
-		"{docs}/plans/restructure-final.md"
+		"{tools.maintainer}/renames/shared-to-common.json",
+		"{tools.maintainer}/renames/README.md",
+		"{tools.maintainer}/rename-folder.cjs",
+		"{tools.test}/test-rename-folder.cjs",
+		"{tools.lib}/text/name-tokens.cjs",
+		"{tools.lib}/modules/rename-fixups.cjs",
+		"{docs}/tooling/rename-folder.md",
+		"{docs}/plans/restructure-final.md",
+		"{agents}/skills/bulk-edit/SKILL.md",
+		".claude/skills/bulk-edit/SKILL.md"
 	],
-	"_describes_comment": "Files about the rename itself: they name both folders on purpose and are never rewritten.",
 	"keep": [
 		{
 			"file": "{tools.build}/build-linux-*.sh",

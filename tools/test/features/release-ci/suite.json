@@ -585,12 +585,12 @@
 			"repro": "npm run test:android-store"
 		},
 		{
-			"id": "rename-shared-to-common",
+			"id": "rename-folder",
 			"ordinal": 1311,
-			"name": "the scripted rename of _shared to common keeps identifiers and the Linux package tree, and every keep rule still matches",
+			"name": "the folder rename keeps identifiers and installed package trees on a planted checkout, and every pending move still plans on the live tree",
 			"cmd": "node",
-			"args": ["tools/test/test-rename-shared-to-common.cjs"],
-			"repro": "npm run test:rename-shared-to-common"
+			"args": ["tools/test/test-rename-folder.cjs"],
+			"repro": "npm run test:rename-folder"
 		},
 		{
 			"id": "module-roots",

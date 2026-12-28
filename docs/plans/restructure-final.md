@@ -189,8 +189,8 @@ per move, plus its gates.
 ## 5. Step (c): the rename `_shared` → `common` (_replayable_, last before 2.0)
 
 - **Script.**
-  `node tools/maintainer/rename-shared-to-common.cjs [--report=<file>] [--apply]`
-  ([its documentation](../tooling/rename-shared-to-common.md)). The apply
+  `node tools/maintainer/rename-folder.cjs --move=tools/maintainer/renames/shared-to-common.json [--report=<file>] [--apply]`
+  ([its documentation](../tooling/rename-folder.md)). The apply
   runs on a clean tree and does the following:
   1. it runs `git mv` from `apps/ergoptia/src/_shared` to
      `apps/ergoptia/src/common`;
@@ -221,7 +221,7 @@ per move, plus its gates.
   (`packages/services/updater/src/linux/engine/installer.lua`). Every Linux
   package therefore keeps the common tree under the name `_shared`, until
   updates from 1.x are no longer supported.
-  [rename-shared-to-common.keep.json](../../tools/maintainer/rename-shared-to-common.keep.json)
+  [shared-to-common.json](../../tools/maintainer/renames/shared-to-common.json)
   lists the files that describe the package tree, 15 of them, and in those
   files only the checkout path is renamed. It also lists 3 lines that name
   the package tree: the two package constants and the receipt rows of
@@ -297,9 +297,8 @@ per move, plus its gates.
 
   The Lua run stopped at `test_bytecode_package.lua`, which waited for 47
   minutes on an installed tree it could not compile.
-  `test-rename-shared-to-common` fails once the rename is applied, because
-  it plans the rename on the live tree. The tool stays (5.1): its test
-  moves to planted trees first.
+  The tool stays (5.1): its test runs on a planted checkout, and a move file
+  once applied records its commit instead of planning again.
 
   Next: mark the files that describe only the package tree as
   `package-tree` keeps, give the files that mix checkout and package a
@@ -312,7 +311,7 @@ per move, plus its gates.
 ### 5.1 One reusable folder renamer (maintainer, 2026-12-28; _additive_)
 
 Every script stays after it has run, so the repository can be rearranged
-again, in any direction. `rename-shared-to-common.cjs` becomes
+again, in any direction. Done on 2026-12-28: the rename tool became
 `tools/maintainer/rename-folder.cjs`, which renames or moves any folder
 named by an anchor or a path. Its arguments are the source, the target
 and a keep file. Each move keeps its keep rules as data:
