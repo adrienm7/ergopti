@@ -536,6 +536,7 @@ InstallSendNoOps()
 #Include unit/platform/input/test_keyboard_hook_port.ahk
 #Include unit/platform/system/test_region_select.ahk
 #Include unit/platform/input/test_key_names.ahk
+#Include unit/platform/input/test_key_names_refusal_table.ahk
 #Include unit/platform/input/test_clipboard_paste_transaction_ownership.ahk
 #Include unit/platform/input/test_clipboard_registry.ahk
 #Include unit/platform/input/test_clipboard_restore_retry.ahk
