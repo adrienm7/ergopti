@@ -1,0 +1,14 @@
+{
+	"expected_count": 13,
+	"native_hotstring_e2e": false,
+	"filters": [
+		{
+			"contains": "(updater-swap-held)",
+			"expected_count": 3
+		},
+		{
+			"contains": "updater swap transaction: ",
+			"expected_count": 10
+		}
+	]
+}
