@@ -921,6 +921,13 @@
 			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
 		},
 		{
+			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
+			"source": "if not ok_lf or type(chunk) ~= \"function\" then _misses = _misses + 1; return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
+		},
+		{
 			"file": "{ergoptia.macos}/core/fs/engine/dir.lua",
 			"source": "if type(dir) ~= \"string\" or dir == \"\" or dir:find(\"\\0\", 1, true) then",
 			"original": "true",
