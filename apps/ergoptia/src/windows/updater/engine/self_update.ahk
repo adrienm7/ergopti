@@ -1270,7 +1270,7 @@ Updater_ShowUpdatePrompt(Release, Request) {
 	BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))
 	BtnOpen.OnEvent("Click",    (*) => _Updater_OpenPromptReleaseUrl(Release))
 	BtnLater.OnEvent("Click",   (*) => _Updater_CloseGui(G))
-	G.WVC := 0
+	G.WVC := 0, G.PaneOpening := false, G.CloseAsked := false
 	G.OnEvent("Close",  (*) => _Updater_CloseGui(G))
 	G.OnEvent("Escape", (*) => _Updater_CloseGui(G))
 	if !_Updater_RequestMayPublish(Request) {
@@ -1286,6 +1286,8 @@ Updater_ShowUpdatePrompt(Release, Request) {
 	; Spin up WebView2 after Show() (Hwnd is valid then) and load the shared
 	; release-notes page: the release's changelog, rendered like the Versions window.
 	loader := _VendorDir . "\64bit\WebView2Loader.dll"
+	; Its creation pumps messages: a button may be clicked meanwhile.
+	G.PaneOpening := true
 	try {
 		; Reuse the shared session environment (core/ui/engine/webview/utils.ahk) so no
 		; second Chromium process boots and reopens are near-instant.
@@ -1301,12 +1303,16 @@ Updater_ShowUpdatePrompt(Release, Request) {
 		WVC.Fill()
 		G.WVSub := _Updater_NavigateReleaseNotes(WVC, Release)
 	} catch as Err {
+		G.PaneOpening := false
 		_Updater_CloseGui(G)
+		if G.CloseAsked
+			return
 		return WebView_RefuseUnavailable("update prompt", Err.Message)
 	}
+	G.PaneOpening := false
 	; WebView2 creation/navigation can pump the suspend reactor. A prompt owned
 	; by an async request must not survive if its generation changed mid-build.
-	if !_Updater_RequestMayPublish(Request)
+	if G.CloseAsked || !_Updater_RequestMayPublish(Request)
 		_Updater_CloseGui(G)
 }
 
@@ -1345,6 +1351,17 @@ _Updater_CloseGui(G) {
 	; the changelog window's own Gui instance, so only clear the singleton
 	; when this call is actually closing the update prompt.
 	IsPromptGui := IsSet(_Updater_PromptGui) && (G.Hwnd == _Updater_PromptGui.Hwnd)
+	; Destroying the window while its page is still being created makes that creation
+	; fail, in the middle of whatever it interrupted: during a start-up, the end of the
+	; driver (hosted Windows, 29 December 2026). It leaves the screen at once, and the
+	; creation closes it when it returns.
+	if G.HasProp("PaneOpening") && G.PaneOpening {
+		G.CloseAsked := true
+		G.Hide()
+		if IsPromptGui
+			_Updater_PromptGui := unset
+		return
+	}
 	; Release the notes pane's bridge subscription while its controller is still
 	; alive: freeing it unsubscribes on the controller, which fails once closed.
 	if G.HasProp("WVSub")
