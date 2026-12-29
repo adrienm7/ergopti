@@ -189,7 +189,9 @@ function failures(Impact, base) {
 	const has = (flag) => (args) => args[0] === 'grep' && args.includes(flag);
 	failing(has('-o'), 2, () => Impact.laneToolClosure(() => new Set()), /planted git grep/);
 	const port = () => Impact.quotedReadPort(['notes/a/b']);
-	failing(has('-l'), 2, port, /planted git grep -l/);
+	// One process searches the projections once: only a planner that has not yet can fail there.
+	const unread = () => planner().quotedReadPort(['notes/a/b']);
+	failing(has('-l'), 2, unread, /planted git grep -l/);
 	failing(has('-z'), 2, port, /planted git grep -I/);
 	failing(has('-f'), 2, () => Impact.siteReadPort(['notes/a'], new Set()), /planted git grep/);
 	git.fails = (args) => (has('-f')(args) ? 1 : undefined);
