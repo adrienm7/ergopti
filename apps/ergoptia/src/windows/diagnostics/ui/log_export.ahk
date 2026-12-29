@@ -76,8 +76,9 @@ LogExport_BuildTarCommand(ZipPath, StagingDir, Entries) {
 ; The folder the archive lands in: Downloads, else the Desktop. The resolver
 ; creates a configured Downloads folder that is missing, as the Shell does.
 ; @param DownloadsFn {Func} Resolves the Downloads known folder.
+; @param DesktopDir {String} The Desktop folder (tests replace it).
 ; @returns {String} Existing folder, no trailing backslash.
-_LogExport_Destination(DownloadsFn) {
+_LogExport_Destination(DownloadsFn, DesktopDir := A_Desktop) {
 	try {
 		Downloads := RTrim(DownloadsFn.Call(), "\/")
 		if (Downloads != "" && DirExist(Downloads))
@@ -87,7 +88,7 @@ _LogExport_Destination(DownloadsFn) {
 		LoggerWarn("LogExport", "The Downloads folder could not be resolved ({1}); the archive goes to the Desktop.",
 			Err.Message)
 	}
-	Desktop := RTrim(A_Desktop, "\/")
+	Desktop := RTrim(DesktopDir, "\/")
 	if (Desktop == "" || !DirExist(Desktop))
 		throw Error("Neither the Downloads folder nor the Desktop exists.")
 	return Desktop
