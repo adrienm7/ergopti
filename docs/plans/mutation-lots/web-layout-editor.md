@@ -2,6 +2,67 @@
 
 Layout editor page, keyboard map, layout trial, home row. Branch `mutation/web-layout-editor`. Tests: JavaScript. Rules: [README.md](README.md).
 
+## Result
+
+29 December (Paris time). Branch `mutation/web-layout-editor-fin`, on `dev` `acfc93334a`. Of 7,545 mutants, 7,423 are killed and 122 are equivalent, each with its own reason in [web-layout-editor.equivalents.tsv](web-layout-editor.equivalents.tsv); none is open.
+
+| File                           | Mutants | Killed | Equivalent | Score |
+| ------------------------------ | ------: | -----: | ---------: | ----: |
+| `layout_editor/editor_page.js` |   5,636 |  5,528 |        108 | 100 % |
+| `layout_editor/editor_view.js` |      56 |     56 |          0 | 100 % |
+| `layout_editor/board_keys.js`  |     193 |    193 |          0 | 100 % |
+| `layout_editor/standalone.js`  |      94 |     94 |          0 | 100 % |
+| `keyboard_map/script.js`       |     292 |    288 |          4 | 100 % |
+| `keyboard_map/marks.js`        |     208 |    208 |          0 | 100 % |
+| `keyboard_map/words.js`        |     199 |    193 |          6 | 100 % |
+| `keyboard_map/list.js`         |     163 |    163 |          0 | 100 % |
+| `keyboard_map/routes.js`       |      96 |     95 |          1 | 100 % |
+| `home_row/script.js`           |     340 |    337 |          3 | 100 % |
+| `layout_try/try_page.js`       |     268 |    268 |          0 | 100 % |
+
+Paths are below `{lab.ui}/`. `layout_editor/editor_view.js` belongs to the lot since the page's drafts were split into it.
+
+### How it was measured
+
+Not with the web tool, which this lot can no longer use: it traces a check for 90 s at most and leaves out one slower than 30 s, and the lot's single check (`test-web-layout-editor-mutation.cjs`) takes about five minutes. A runner kept outside the repository uses the same mutants (`listNodeMutants`, `applyMutant`):
+
+- V8 coverage per test says which tests execute a mutant's place; the likeliest run first, in one process per worker with the mutated text given in memory. After each kill the same test runs on the original text and must be green. A kill by a timeout, a crash or an error outside the test is confirmed in a process that loads that file alone.
+- A mutant still alive is judged by every test that executes it: about thirty at a time, all tests once, then each alone against the tests that turned red.
+- `board_keys.js`, `editor_view.js` and `keyboard_map/`: tests that evaluate the file once, as they load, cannot see a text changed later. Their survivors, and every mutant of `keyboard_map/{script,list}.js` and `layout_try/try_page.js`, were judged by `node --test` in one new process per mutant.
+- Cross-check: 120 mutants of `editor_page.js` drawn at random among the killed were replayed, the file of the test that kills each run by `node --test` in a new process: 120 confirmed. The 431 mutants of `list.js` and `try_page.js` gave the same verdicts by both methods.
+
+### Second reading
+
+Two fresh readers were told to refute the first 147 reasons, and refuted 27, each by a run. A third read the 23 reasons then rewritten or added, and refuted 3. All 30 are now settled by a test or by a fix of the page, and the reasons found incomplete were rewritten. The reasons of lines 2578 and 2658 were reworded after the last fix and not read again. What was refuted most: « a kept import has no layers » (its file can hold some) and « the engine settles a hold by itself » (not for a built-in modifier).
+
+### Bugs fixed
+
+The page is one for the website, Windows, macOS and Linux. Each has its commit and a test seen red first (`test-mutation-layout-editor-fix-*`, `test-mutation-keyboard-map-fix-*`).
+
+- « Magic key » on a layout without a table wrote the word « null » in the key panel.
+- A repeat or magic key was said « disabled » to a screen reader, in the table and in a comparison.
+- Choosing ↑ or ↓ under the board lost the keyboard focus.
+- Undo, « Save this version » and « Restore » lost it too, on the button or on the control a screen reader had left it on.
+- Undo back to a kept import, then Redo, showed no layer, and the key panel no mapping.
+- « My keyboard » marked a key as held for a layer when there was none.
+
+### Seen, not fixed
+
+- Under « Every OS » the board shows a key set for this computer's system alone, but the preview types nothing for it.
+- The modifier field suggests `ScrollLock`, a key no driver sees: such a modifier holds nothing.
+- Where the page knows no system (the website), the Win/⌘ key is named by its code, « MetaLeft ».
+- « Create the table » in the key panel puts the kind back to « Types text ».
+- Text typed in some panels and not applied is lost on a redraw; « Compare » names a saved version's dead keys from the current layout.
+
+### To try on a real machine
+
+The tests run the page under Node with a small DOM. In a browser, with the keyboard and with a screen reader:
+
+- Undo, Redo, « Save this version », « Restore », and ↑ ↓ under the board keep the focus.
+- A repeat key and a magic key are announced by their name.
+
+> The rest of this page is the work as it was planned and held until 27 December, kept for the record: its figures are superseded by the result above.
+
 ## Work to do
 
 Measured on 2026-12-26 at 17:59 (Paris time): 372 mutants of the 7,489 judged in the files a check loads, 49 killed (**13 %**), 323 survived, 0 that no check executes. Files judged almost in full: 0 of 10; in the others the score is that of a sample spread over the file. Files no check loads: 3. Survivors: [web-layout-editor.survivors.tsv](web-layout-editor.survivors.tsv) (state `uncovered`: no check executes that place; `survived-partial`: still alive after 45 s of checks, not judged further).
