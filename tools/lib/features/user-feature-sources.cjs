@@ -126,6 +126,7 @@ function lists() {
 		.readdirSync(repoPaths.abs('i18n', 'data/locales'))
 		.filter((file) => /^[a-z]{2}\.json$/.test(file));
 	return {
+		emoji_styles: readJson(touch(path.join('emoji', 'styles.json'))).sets.map(({ id }) => id),
 		interface_languages: interfaces.map((file) => path.basename(file, '.json')),
 		word_languages: [...new Set(words.map(({ language }) => language))],
 		shapes: readJson(touch('shapes.json')).keyboards.map(({ id }) => id)

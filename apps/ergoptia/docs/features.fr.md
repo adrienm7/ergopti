@@ -657,9 +657,9 @@ Par exemple : etait devient « était », et coeur devient « cœur ».
 
 ### Correction pendant la frappe
 
-Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.
+Espace termine le mot et le corrige, et la barre montre la correction avant. Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.
 
-Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider.
+Par exemple : « Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.
 
 Active au départ.
 
@@ -1237,7 +1237,7 @@ Réglages : Format · Rangée des chiffres · À côté du 0 · Dernière colonn
 
 ### Une main, ou une petite fenêtre
 
-Le clavier se range d’un côté, ou flotte dans une fenêtre. La fenêtre se place où l’on veut, et sa largeur se règle.
+Le clavier se range d’un côté, ou flotte dans une fenêtre. La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Sur iOS, la fenêtre flottante est celle de l’iPad.
@@ -1353,7 +1353,7 @@ Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d�
 
 ### Le style des emojis
 
-Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
+Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle. Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.
@@ -1382,7 +1382,7 @@ Réglages : Touche étoile · Quand elle luit · Lenteur de la lueur · Force de
 
 ### La barre du haut
 
-Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
+Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.
 
 Active au départ.
 
