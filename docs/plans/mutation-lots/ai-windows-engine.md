@@ -52,6 +52,20 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 - Both test folders are measured: the module's own, and the ten AI files that
   stayed in `apps/ergoptia/src/windows/tests/unit/ai`.
 
+## Since the table below (2026-12-27)
+
+Corrected, with tests seen red: a prediction made only of no-break spaces was
+offered, and the reason of a failed managed Ollama start could be lost, which made
+`test_ollama_managed_origin.ahk` unstable. Another of its tests depended on the
+order of the run. No new score: a first run over the parser and Ollama files was
+stopped before its end. `parser.ahk` and `managed_bootstrap.ahk` changed: measure
+them first.
+
+Take the tool from `mutation/tools-maintainer-mutation-tests` until it is on `dev`,
+without its configurations and without committing it:
+
+    git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'
+
 ## Pitfalls
 
 - `nav_event_owner`: `test_terminal_route_metadata.ahk` takes 141 s and

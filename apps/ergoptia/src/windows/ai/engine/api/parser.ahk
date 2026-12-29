@@ -869,7 +869,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		max_allowed_dels := is_rewrite ? StrLen(orig_context) : Max(20, StrLen(tc_norm) + 10)
 		if (true_deletes > max_allowed_dels)
 			return ""
-		if (RegExReplace(true_to_type, "[\s\.…]", "") = "")
+		if (_LLM_Parser_StripPadding(true_to_type) = "")
 			return ""
 
 		; 6. Visual ops → display_nw / has_corrections / disable_bold.
@@ -1104,7 +1104,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		}
 	}
 
-	if RegExReplace(to_type, "[\s\.…]", "") = ""
+	if (_LLM_Parser_StripPadding(to_type) = "")
 		return ""
 
 	word_count := 0

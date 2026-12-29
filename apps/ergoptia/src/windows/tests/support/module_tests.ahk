@@ -374,6 +374,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/servers/local_models/test_port_scan_edges.ahk"] := true
 		Names["unit/ai/servers/local_models/test_servers_owner_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_end_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_failure_told.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_flow_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_owner_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_pull_edges.ahk"] := true
@@ -1185,6 +1186,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/layers/test_layer_loader_context.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_layer_loader_long_text.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_layer_loader_toml.ahk"] := true
+		Names["unit/keyboard/engine/layers/test_layer_two_holders.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_entry.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_helpers.ahk"] := true
 		Names["unit/keyboard/engine/layers/test_nav_layer_hold.ahk"] := true
@@ -2341,6 +2343,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_port_scan_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/local_models/test_servers_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_end_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_failure_told.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_flow_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_pull_edges.ahk
@@ -3152,6 +3155,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_context.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_long_text.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_loader_toml.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_layer_two_holders.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_entry.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_helpers.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/layers/test_nav_layer_hold.ahk

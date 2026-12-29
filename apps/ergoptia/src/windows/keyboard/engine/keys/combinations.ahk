@@ -733,6 +733,9 @@ _KeyCombinationRunOutOfLayer(RunFn) {
 ; @param Owner {Object|Integer} The layer owner recorded at the lift, 0 for none.
 _KeyCombinationRestoreLayer(Owner) {
 	global LayerEnabled, _TH_LayerOwner
+	; Released during the action, it left the layer to the key that held it before.
+	if IsObject(Owner) && Owner.Closed && IsObject(_TH_LayerOwner)
+		Owner := _TH_LayerOwner
 	if A_IsSuspended || LayerEnabled || _TH_LayerOwner != Owner
 		return
 	if IsObject(Owner) && (!TapHoldOwnerCurrent(Owner) || Owner.Closed)
