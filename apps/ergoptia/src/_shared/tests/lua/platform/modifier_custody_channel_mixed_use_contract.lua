@@ -67,6 +67,24 @@ return function(helpers)
 			end
 		end)
 
+		helpers.it("asks no port for a proof while a release still waits", function()
+			local broker, channel = open()
+			local held, reads = {}, 0
+			broker.edge(held, SHIFT, 1, accept)
+			-- The holder lets go while the edge of another key is being committed.
+			local commit = channel.writer.commit_transaction
+			channel.writer.commit_transaction = function(...)
+				channel.writer.commit_transaction = commit
+				broker.edge(held, SHIFT, 0, accept)
+				return commit(...)
+			end
+			broker.edge({}, KEY, 1, accept)
+			helpers.assert_eq(broker.view().down, { KEY, SHIFT }, "the release was only queued")
+			channel.on_observe = function() reads = reads + 1 end
+			helpers.assert_eq(broker.output_current(), false)
+			helpers.assert_eq(reads, 0)
+		end)
+
 		helpers.it("keeps both proofs when nothing came", function()
 			local function nothing() end
 			helpers.assert_eq(proof("output_current", nothing, nothing), true)
