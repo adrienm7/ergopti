@@ -2727,10 +2727,10 @@
 		},
 		{
 			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
-			"source": "if !(Options.Get(\"poll_ms\", 0) is Number) || Options[\"poll_ms\"] <= 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The default only feeds a type test (poll_ms: a missing key then raises on the same line either way; catalogue: 1 is no Map).",
+			"source": "if !(Options.Get(\"poll_ms\", \"\") is Number) || Options[\"poll_ms\"] <= 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only type-tested: neither text is a Number, so a missing poll_ms is refused on this line either way.",
 			"occurrence": 1
 		},
 		{
