@@ -225,8 +225,7 @@ async function layoutTop() {
 			stage: true,
 			board: LAYOUT.board,
 			label: t('layout.board'),
-			version: t('layout.version', { version: '5.0' }),
-			route: navigation.ROUTES.layout
+			version: t('layout.version', { version: '5.0' })
 		}
 	]);
 	layoutFigures(out, t, number);

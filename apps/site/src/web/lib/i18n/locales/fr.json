@@ -43,6 +43,8 @@
 	"board": {
 		"layer": "Afficher",
 		"failed": "Cette couche n’a pas pu être chargée. Il faut vérifier la connexion, puis la choisir à nouveau.",
+		"press_failed": "Cette couche n’a pas pu être chargée. Il faut vérifier la connexion, puis appuyer à nouveau sur la touche.",
+		"press": "Touches à presser",
 		"groups": {
 			"keys": "Touches",
 			"dead": "Touches mortes",
@@ -52,7 +54,7 @@
 		"layers": {
 			"base": {
 				"name": "La touche seule",
-				"caption": "Chaque touche seule, sans rien maintenir. Une touche hachurée est une touche morte : elle attend la lettre suivante."
+				"caption": "Chaque touche seule, sans rien maintenir. Une touche rayée est une touche morte : elle attend la lettre suivante."
 			},
 			"shift": {
 				"name": "Maj",
@@ -70,9 +72,25 @@
 				"name": "Verr. Maj",
 				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif."
 			},
+			"caps-shift": {
+				"name": "Verr. Maj + Maj",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que Maj est maintenue."
+			},
+			"caps-option": {
+				"name": "Verr. Maj + AltGr",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que AltGr (Option sur Mac) est maintenue."
+			},
+			"caps-shift-option": {
+				"name": "Verr. Maj + AltGr + Maj",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que AltGr (Option sur Mac) et Maj sont maintenues."
+			},
+			"command": {
+				"name": "Commande",
+				"caption": "La lettre de chaque raccourci quand Commande (Ctrl sur PC) est maintenue."
+			},
 			"all": {
 				"name": "Tout sur un dessin",
-				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr (Option sur Mac). En haut à droite : les deux. Une partie hachurée est une touche morte : elle attend la lettre suivante."
+				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr (Option sur Mac). En haut à droite : les deux. Une partie rayée est une touche morte : elle attend la lettre suivante."
 			},
 			"frequency": {
 				"name": "Les touches les plus utilisées",
@@ -80,6 +98,11 @@
 			}
 		},
 		"dead_caption": "Touche morte « {name} » : ce que donne chaque touche après elle, seule en bas et avec Maj en haut. Une touche entourée la déclenche. Une touche en pointillés ne donne rien.",
+		"dead_key": "Touche morte « {name} »",
+		"after": {
+			"base": "Touche morte « {name} » : ce que donne chaque touche après elle. La même touche revient en arrière. Une touche en pointillés ne donne rien.",
+			"shift": "Touche morte « {name} » : ce que donne chaque touche après elle, avec Maj maintenue. Une touche en pointillés ne donne rien."
+		},
 		"roll_caption": {
 			"pair": "{letters} : deux doigts voisins de la même main, dans un seul mouvement. C’est {share} des paires de lettres du français.",
 			"triple": "{letters} : trois doigts voisins de la même main, dans un seul mouvement. C’est {share} des suites de trois lettres du français."

@@ -50,6 +50,7 @@
 	<Board
 		stage
 		svg={data.svg}
+		pressed={data.pressed}
 		label={t('home.hero.board')}
 		caption={t('home.hero.caption', { version: data.version })}
 	/>

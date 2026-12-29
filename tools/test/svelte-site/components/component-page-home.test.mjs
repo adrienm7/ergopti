@@ -39,6 +39,7 @@ const DATA = {
 	head: '<meta data-home content="x">',
 	main: { windows: '/w.exe', stage: ' (beta)' },
 	svg: '<svg data-home-board></svg>',
+	pressed: { source: '/ergopti/layers', words: {}, buttons: [] },
 	version: '9.1',
 	homeRow: ['a', 'b'],
 	expansion: { keys: ['c'], output: 'expanded' },
@@ -81,6 +82,7 @@ async function hero() {
 		{
 			stage: true,
 			svg: DATA.svg,
+			pressed: DATA.pressed,
 			label: t('home.hero.board'),
 			caption: t('home.hero.caption', { version: '9.1' })
 		}

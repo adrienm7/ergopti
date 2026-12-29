@@ -4,6 +4,8 @@
 
 @layer components {
 	.board {
+		/* How far a key goes down, as a share of the drawing's height: about the depth of its edge. */
+		--press-depth: 0.8%;
 		isolation: isolate;
 		position: relative;
 	}
@@ -121,7 +123,7 @@
 
 	/* Two drawings, one per width; the chosen one takes the place of both. */
 	.layered :where(.on-narrow),
-	.layered[data-drawn] :where([data-layer]),
+	.board[data-drawn] :where([data-layer]),
 	.layered[data-chosen] :where(figcaption .on-wide, figcaption .on-narrow) {
 		display: none;
 	}
@@ -149,6 +151,63 @@
 		--keyviz-stripe-strength: var(--stripe-strength);
 	}
 
+	/* ======= Keys to press ======= */
+
+	/* A drag over the keys still scrolls the page; two quick taps are two presses, not a zoom. */
+	.board[data-source] :where(.keyviz-key) {
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
+	}
+
+	.board[data-source] :where([data-modifier], [data-dead-state]) {
+		cursor: pointer;
+	}
+
+	/* Nearer than elsewhere: the ring of a key stands between its neighbors, whole. */
+	.board :where(.keyviz-key):focus-visible {
+		outline-offset: 0.125rem;
+	}
+
+	/* The cap goes down over its edge, its letter with it. */
+	.board :where(.is-down, .keyviz-pressed) > .keyviz-legends,
+	.board :where(.is-down, .keyviz-pressed) .keyviz-button > :where(:not(.keyviz-shadow)) {
+		translate: 0 var(--press-depth);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.board .keyviz-legends,
+		.board .keyviz-button > :where(:not(.keyviz-shadow)) {
+			transition: translate 80ms ease-out;
+		}
+	}
+
+	/* The keys of a phone are smaller than a finger: there, buttons say and do the same. */
+	.board-keys {
+		display: none;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		justify-content: center;
+		margin-block-start: 1rem;
+	}
+
+	.board-keys button {
+		background: var(--raised);
+		border: var(--hairline) solid var(--edge);
+		border-radius: var(--radius-small);
+		color: var(--ink);
+		cursor: pointer;
+		font: inherit;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		padding: 0.25rem 0.75rem;
+	}
+
+	.board-keys [aria-pressed='true'] {
+		background: var(--action);
+		border-color: var(--action);
+		color: var(--on-action);
+	}
+
 	/* The playground's layers lie on each other: each is painted once, and a key only composites another. */
 	.board .layers {
 		display: grid;
@@ -170,12 +229,13 @@
 		font-weight: 550;
 	}
 
-	/* A key held down on the playground. */
-	.board .is-down:where(.keyviz-key) :where(.keyviz-cap) {
+	/* A key under a finger, or a modifier that stays on. */
+	.board :is(.is-down, .keyviz-pressed):where(.keyviz-key) :where(.keyviz-cap) {
 		fill: var(--action);
+		stroke: var(--action);
 	}
 
-	.board .is-down:where(.keyviz-key) :where(.keyviz-legend) {
+	.board :is(.is-down, .keyviz-pressed):where(.keyviz-key) :where(.keyviz-legend) {
 		fill: var(--on-action);
 	}
 
@@ -201,6 +261,10 @@
 
 		.layered :where(.on-wide) {
 			display: none;
+		}
+
+		[data-script] .board-keys {
+			display: flex;
 		}
 
 		/* Keys to tap are 2.75 rem wide: the board scrolls inside its box, uncut. */

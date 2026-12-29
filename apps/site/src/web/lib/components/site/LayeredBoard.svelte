@@ -3,8 +3,8 @@
 <!--
 A keyboard whose keys hold several characters: a wide screen shows them all, a
 narrow one the key alone, and a list under the drawing shows any layer or dead
-key of the layout. js/board.js draws the chosen one; without it the list is
-not shown and the drawing stays.
+key of the layout. js/board.js draws the chosen one, and the one a pressed key of
+the drawing leads to; without it the list is not shown and the drawing stays.
 -->
 
 <script>
@@ -12,8 +12,8 @@ not shown and the drawing stays.
 	import { asset, resolve } from '$app/paths';
 	import { pageTranslator } from '#lib/i18n/page.js';
 
-	/** @type {{board: object, label: string, version: string, route: string, stage?: boolean}} */
-	let { board, label, version, route, stage = false } = $props();
+	/** @type {{board: object, label: string, version: string, stage?: boolean}} */
+	let { board, label, version, stage = false } = $props();
 	const { t } = pageTranslator();
 </script>
 
@@ -28,9 +28,10 @@ not shown and the drawing stays.
 <figure
 	class="board layered"
 	class:stage
-	data-source="{resolve(route)}/layers"
+	data-source={resolve(board.pressed.source)}
 	data-label={label}
 	data-failed={t('board.failed')}
+	data-words={JSON.stringify(board.pressed.words)}
 >
 	{#each board.shown as { width, id, name, svg } (id)}
 		<Drawing {svg} width="on-{width}" label="{label}. {name}" data-layer={id} />

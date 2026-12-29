@@ -34,16 +34,66 @@ const BOARD = {
 			]
 		},
 		{ id: 'whole', layers: [{ id: 'all', name: 'All', caption: 'Third' }] }
-	]
+	],
+	pressed: {
+		source: '/ergopti/layers',
+		words: { layers: { shift: { name: 'Shift' } }, dead: 'Dead “{name}”' },
+		buttons: [
+			{ press: 'shift', name: 'Shift' },
+			{ press: 's1_grave', name: '`', label: 'Dead “`”' }
+		]
+	}
 };
+
+/** A drawing whose keys are pressed: where its layers are, their words, and a button for each key. */
+async function pressedBoard() {
+	const props = { svg: '<svg data-a></svg>', label: 'Board', caption: 'Cap' };
+	const still = await rendered('en', 'Board', props);
+	assert.deepEqual(scripts(still.head), [], 'a drawing that is not pressed has no script');
+	assert.equal(elements(still.html, 'button').length, 0);
+	assert.equal(only(still.html, 'figure').attributes['data-source'], undefined);
+
+	const { html, head, t } = await rendered('en', 'Board', { ...props, pressed: BOARD.pressed });
+	assert.deepEqual(scripts(head), ['/js/board.js']);
+	const { attributes } = only(html, 'figure');
+	assert.equal(attributes['data-source'], '/ergopti/layers');
+	assert.equal(attributes['data-label'], 'Board');
+	assert.equal(attributes['data-failed'], t('board.press_failed'));
+	const words = attributes['data-words'].replaceAll('&quot;', '"');
+	assert.deepEqual(JSON.parse(words), BOARD.pressed.words);
+	const drawings = elements(html, 'div').filter((div) => classes(div).includes('keyviz-root'));
+	assert.deepEqual(
+		drawings.map((drawing) => [drawing.attributes['data-layer'], drawing.attributes.hidden]),
+		[
+			['base', undefined],
+			[undefined, '']
+		]
+	);
+	assert.deepEqual(
+		elements(html, 'button').map((button) => [
+			button.attributes['data-press'],
+			button.attributes['aria-pressed'],
+			button.attributes['aria-label'],
+			button.text
+		]),
+		[
+			['shift', 'false', undefined, 'Shift'],
+			['s1_grave', 'false', 'Dead “`”', '`']
+		]
+	);
+	assert.equal(
+		byAttribute(html, 'div', 'role', 'group').attributes['aria-label'],
+		t('board.press')
+	);
+	assert.equal(only(html, 'p').attributes.role, 'status');
+}
 
 /** Each drawing for its screen, and a list of the layers, grouped where there are several. */
 async function layeredBoard() {
 	const page = await rendered('en', 'LayeredBoard', {
 		board: BOARD,
 		label: 'Board',
-		version: 'v2',
-		route: '/ergopti'
+		version: 'v2'
 	});
 	const { html, head, t } = page;
 	assert.deepEqual(scripts(head), ['/js/board.js']);
@@ -51,6 +101,10 @@ async function layeredBoard() {
 	assert.equal(figure.attributes['data-source'], '/ergopti/layers');
 	assert.equal(figure.attributes['data-label'], 'Board');
 	assert.equal(figure.attributes['data-failed'], t('board.failed'));
+	assert.deepEqual(
+		JSON.parse(figure.attributes['data-words'].replaceAll('&quot;', '"')),
+		BOARD.pressed.words
+	);
 	assert.deepEqual(classes(figure), ['board', 'layered']);
 	const drawings = elements(html, 'div');
 	assert.deepEqual(
@@ -98,10 +152,9 @@ async function layeredBoard() {
 /** A stage board says so. */
 async function stageBoard() {
 	const page = await rendered('en', 'LayeredBoard', {
-		board: { shown: [], groups: [] },
+		board: { ...BOARD, shown: [], groups: [] },
 		label: 'Board',
 		version: 'v',
-		route: '/ergopti',
 		stage: true
 	});
 	assert.deepEqual(classes(only(page.html, 'figure')), ['board', 'layered', 'stage']);
@@ -149,6 +202,7 @@ async function foldedList() {
 }
 
 await run('boards and lab islands', async () => {
+	await pressedBoard();
 	await layeredBoard();
 	await stageBoard();
 	await labTool();

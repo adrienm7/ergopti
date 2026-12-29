@@ -3,13 +3,14 @@
 import { figures } from '../../../content/data/catalog/app_figures.json';
 import {
 	betterOn,
-	board,
 	content,
 	homeRow,
 	hotstring,
+	layerBoard,
 	layoutVersion,
 	ranking
 } from '#lib/server/data.server.js';
+import { pressedKeys } from '#lib/server/board-layers.server.js';
 import { mainDownload } from '#lib/server/downloads.server.js';
 import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
@@ -43,7 +44,8 @@ export function load({ params }) {
 			imageAlt: shareImage.alt,
 			imageSize: shareImage
 		}),
-		svg: board({ single: 'base' }),
+		svg: layerBoard('base'),
+		pressed: pressedKeys(params.lang),
 		version: layoutVersion,
 		main: mainDownload(params.lang),
 		homeRow: homeRow(),
