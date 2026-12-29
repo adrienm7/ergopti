@@ -804,6 +804,787 @@
 			"replacement": "or",
 			"occurrence": 2,
 			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/outdated.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical reads an empty setting as On."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/outdated.ahk",
+			"source": "Reasons[Detail] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the reason is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Registry is Map) || !(Registry.Get(\"keys\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "SendName := Key is Map ? Key.Get(\"ahk_send\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A key that is no record is skipped by the next condition whatever its name."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Key is Map) || Key.Get(\"kind\", \"\") != \"key\" || Key.Get(\"group\", \"\") != \"alphanumeric\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is the one a character key has."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Key is Map) || Key.Get(\"kind\", \"\") != \"key\" || Key.Get(\"group\", \"\") != \"alphanumeric\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is the one a character key has."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "|| (SendName is String && SendName != \"\") || !(Key.Get(\"geometry\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "Iso := Key[\"geometry\"].Get(\"iso\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "if !(Iso is Map) || !(Iso.Get(\"row\", 0) is Integer) || Iso[\"row\"] < 1 || Iso[\"row\"] > LAYOUT_ROWS_POLICY_IDS.Length",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both numbers are integers, and the next operand then raises on the missing row in both cases."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "Value := Layout is Map ? Layout.Get(\"emulate_\" . Row, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is a boolean, so the switch is refused either way."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/layout_rows_policy.ahk",
+			"source": "Value := Layout is Map ? Layout.Get(\"emulate_\" . Row, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is a boolean, so the switch is refused either way."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if InStr(BindingId, \"__\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "ScanSnapshot.CaseSense := \"On\"",
+			"original": "ScanSnapshot.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map already tells keys apart by case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The text searched for has no letter, so its case means nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+			"source": "SeenScans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the scan is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "return Default",
+			"original": "Default",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Every caller with a name that is no text only asks whether the answer is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "} else if Kind == \"string\" {",
+			"original": "Kind == \"string\"",
+			"replacement": "(true)",
+			"reason": "The policy was validated when the contract was built and nothing edits it: a field type is integer or string."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "The policy was validated when the contract was built and nothing edits it, so a type that is neither never comes here."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Policy.Get(\"fields\", 0) is Map && Policy.Get(\"causes\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Policy.Get(\"fields\", 0) is Map && Policy.Get(\"causes\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Policy.Get(\"actions\", 0) is Map && _ManagedNetwork_Array(Policy.Get(\"rules\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Policy.Get(\"actions\", 0) is Map && _ManagedNetwork_Array(Policy.Get(\"rules\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& _ManagedNetwork_Array(Policy.Get(\"capabilities\", 0)), \"Incomplete managed network policy\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Policy.Get(\"default_cause\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "Capabilities[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the capability is read."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& (Field.Get(\"type\", \"\") == \"string\" || Field.Get(\"type\", \"\") == \"integer\"), \"Invalid receipt field\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is a field type."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& (Field.Get(\"type\", \"\") == \"string\" || Field.Get(\"type\", \"\") == \"integer\"), \"Invalid receipt field\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is a field type."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Id is String && Action is Map && Action.Get(\"label_key\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Action[\"label_key\"] != \"\" && _ManagedNetwork_Array(Action.Get(\"requires\", 0)), \"Invalid managed network action\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(_ManagedNetwork_Array(Policy.Get(\"kinds\", 0)), \"Managed network policy needs its presentation kinds\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Id is String && Cause is Map && Cause.Get(\"message_key\", 0) is String",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Cause[\"message_key\"] != \"\" && _ManagedNetwork_Array(Cause.Get(\"actions\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Cause.Get(\"kind\", 0) is String && _ManagedNetwork_Contains(Policy[\"kinds\"], Cause[\"kind\"]),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "_ManagedNetwork_Require(Rule is Map && Rule.Get(\"id\", 0) is String && Rule[\"id\"] != \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& !RuleIds.Has(Rule[\"id\"]) && Policy[\"causes\"].Has(Rule.Get(\"cause\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number names a cause: every cause name is text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "&& Rule.Get(\"when\", 0) is Map && Rule[\"when\"].Count > 0, \"Invalid failure rule\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is the type the condition asks for."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/data/failure.ahk",
+			"source": "RuleIds[Rule[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the rule id is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "PlainDigit := StrCompare(Plain[\"Kind\"], \"text\", true) == 0 && StrCompare(Plain[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "PlainDigit := StrCompare(Plain[\"Kind\"], \"text\", true) == 0 && StrCompare(Plain[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "ShiftDigit := StrCompare(Shifted[\"Kind\"], \"text\", true) == 0 && StrCompare(Shifted[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "ShiftDigit := StrCompare(Shifted[\"Kind\"], \"text\", true) == 0 && StrCompare(Shifted[\"Text\"], Digit, true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The descriptor was checked: its kind is written exactly, and a digit has no case."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "if StrCompare(Plain[\"Kind\"], Shift[\"Kind\"], true) == 0 && Plain[\"Text\"] == Shift[\"Text\"]",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both descriptors were checked: their kinds are written exactly."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "if StrCompare(Mode, \"native\", true) == 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The mode was checked just above: it is one of three exact names."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return StrCompare(Platform, \"ahk\", true) == 0 && (StrCompare(Mode, \"digits\", true) == 0 || ((Symbols is Integer) && Symbols == true))",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The mode was checked just above: it is one of three exact names."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| !(Snapshot[\"owner\"] is Map) || !(Snapshot.Get(\"native_owner\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| NumberRowPolicyMode(Snapshot.Get(\"mode\", \"\")) == \"\" || NumberRowPolicyMode(Value) == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is an ordering."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| NumberRowPolicyMode(Snapshot.Get(\"mode\", \"\")) == \"\" || NumberRowPolicyMode(Value) == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "An unknown choice is refused by the capability asked last, and nothing between raises."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "FieldNumber := Snapshot.Get(Field, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both numbers are below zero, so the missing field is refused."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "if !(Snapshot.Get(\"hkl\", 0) is Integer) || Snapshot.Get(\"hkl\", 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Both numbers are integers, and the next operand reads the absent layout again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Bool := Snapshot.Get(Field, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Neither number is a boolean."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& NumberRowPolicyCapable(Snapshot.Get(\"platform\", \"\"), Value, Snapshot[\"symbols\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a platform."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return Value is Map && Value.Get(\"Kind\", \"\") is String && ((StrCompare(Value.Get(\"Kind\", \"\"), \"text\", true) == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Neither text is a kind of descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return Value is Map && Value.Get(\"Kind\", \"\") is String && ((StrCompare(Value.Get(\"Kind\", \"\"), \"text\", true) == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Neither text is a kind of descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"Text\", \"\") is String && Value.Get(\"Text\", \"\") != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent text again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "|| (StrCompare(Value.Get(\"Kind\", \"\"), \"dead\", true) == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a kind of descriptor."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"Action\", \"\") is String && Value.Get(\"Action\", \"\") != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent action again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"State\", \"\") is String && Value.Get(\"State\", \"\") != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent state again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "&& Value.Get(\"Text\", \"\") is String && Value.Get(\"Text\", \"\") != \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The next operand reads the absent text again and refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "return StrCompare(Value[\"Kind\"], \"text\", true) == 0 && Value[\"Text\"] == Digit ? \"d\" : \"s\"",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The descriptor was checked: its kind is written exactly."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Plain := Key is Map ? Key.Get(\"plain\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Shift := Key is Map ? Key.Get(\"shift\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "Classes[_NumberRowPolicyLevelClass(Digit, Plain) . _NumberRowPolicyLevelClass(Digit, Shift)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the names of the classes are read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/number_row_policy.ahk",
+			"source": "switch RowClass, true {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The classes are built here from lowercase letters."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "static ByKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !(ByKey is Map) {",
+			"original": "!(ByKey is Map)",
+			"replacement": "(true)",
+			"reason": "The table is built again from the same constant catalogue."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") != \"separator\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the type of a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffValidateIdleTimeout(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffValidateTerminators(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffCompile(Values, PointerKinds, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The first validation below resets the reason, and every return before it sets one."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The first validation below resets the reason, and every return before it sets one."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !CapsWordAutoOffValidateIdleTimeout(Values.Get(\"idle_timeout_seconds\", \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a delay."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !CapsWordAutoOffValidateTerminators(Values.Get(\"terminators\", \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a list."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Pointer := Values.Get(\"pointer\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Declared[Kind] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if !_CapsWordAutoOffValidateKeyKinds(Values.Get(\"key_kinds\", \"\"), &Reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Keys[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Chars[Char] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "\"idle_ms\", Seconds > 0 ? Round(Seconds * 1000) : 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Zero seconds round to the same zero."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Type(Text) != \"String\" || Text == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text has no character to end on, and no delimiter of the catalogue is a letter, so the replacement ends nothing either."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Chars.Has(Text)",
+			"original": "Chars.Has(Text)",
+			"replacement": "(false)",
+			"reason": "Every character of a compiled policy is one UTF-16 unit, which the loop below finds too."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "_CapsWordAutoOffValidateKeyKinds(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Before := this._known.Get(Source, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a Map."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Now[Contact[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") == \"separator\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the type of a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "CapsWordAutoOffWithTerminator(List, Key, Checked, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function sets the reason before it reads it or returns."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The validation on the next line resets the reason."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The validation on the next line resets the reason."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Wanted[Current] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "Wanted[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is read."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") != \"separator\" && Wanted.Has(Entry[\"key\"])",
+			"original": "\"type\"",
+			"replacement": "\"\"",
+			"reason": "No separator is ever wanted: the keys come from a checked list and a checked key."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/data/features/caps_word_auto_off_policy.ahk",
+			"source": "if Entry.Get(\"type\", \"\") != \"separator\" && Wanted.Has(Entry[\"key\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the type of a separator."
 		}
 	]
 }
