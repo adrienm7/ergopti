@@ -3979,7 +3979,7 @@
 			"source": "local UNRANKED = 9999",
 			"original": "9999",
 			"replacement": "10000",
-			"reason": "The ranks are written on four digits, so every listed locale starts with a zero: both numbers place an unlisted one after them all, and every unlisted one gets the same."
+			"reason": "The shared order lists 21 locales, far fewer than 1000, so every rank written on four digits starts with a zero: both numbers place an unlisted locale after them all, and every unlisted one gets the same."
 		},
 		{
 			"file": "{ergoptia.shared}/dictionary/engine/word_owner.lua",
@@ -4000,7 +4000,7 @@
 			"source": "local line = text:find(\"\\n\", 1, true)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A text whose first byte is the line break has no digit before any break, so the search from the second byte ends in the same « no length »."
+			"reason": "When the first byte is a line break the length read is empty, and the search from the second byte finds no break or a later one, before which that first break still stands: neither is digits alone, and both end in « no length ». Any other text gives the same break."
 		},
 		{
 			"file": "{ergoptia.shared}/dictionary/engine/words/packed.lua",
