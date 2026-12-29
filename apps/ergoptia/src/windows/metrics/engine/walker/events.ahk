@@ -426,8 +426,9 @@ KLW_WalkTypingEntry(entry, Activity := unset) {
 												Activity["last_was_bs"] := false
 										}
 
-										; Same-finger / same-hand streaks.
-										cur_finger := KLW_VK_FINGER.Get(KLW_GetMap(meta, "kc"), "")
+										; Same-finger / same-hand streaks, by the physical key: a virtual-key
+										; code follows the letter the layout prints on it.
+										cur_finger := FingerByScanCode().Get(KLW_GetMap(meta, "sk"), "")
 										if (cur_finger != "") {
 												if (Activity["last_finger"] = cur_finger)
 														Activity["same_finger_run"] += 1

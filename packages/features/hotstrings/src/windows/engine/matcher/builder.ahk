@@ -324,7 +324,7 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		; of the lower/UPPER/Title explicit variants. HSE_DispatchMatch conforms the
 		; replacement casing to how the trigger was typed (see _HSE_ConformReplacement),
 		; roughly halving the magic-key registration with no observable change.
-		; Triggers containing "," or "'" KEEP the explicit path: their UPPER forms are
+		; Triggers containing "," "." or "'" KEEP the explicit path: their UPPER forms are
 		; DIFFERENT characters (shifted nbsp + ;/:/?) a case-insensitive match cannot
 		; reproduce — exactly the set _BuildUppercasedSymbols enumerates.
 		IsStarTrigger := InStr(Flags, "*") > 0
@@ -362,9 +362,8 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		; "C"-flag spec string are needed from here on, so they are built now rather
 		; than for every conform registration above.
 		FlagsPortion := ":" Flags "CB0O:" ; O omits the ending character from the abbreviation
-		AbbreviationTitleCase := StrTitle(Abbreviation)
+		TitleVariants := GenerateTitleVariants(Abbreviation, UppercasedSymbols)
 		AbbreviationUpperCase := StrUpper(Abbreviation)
-		FirstChar := SubStr(Abbreviation, 1, 1)
 		ReplacementTitleCase := _HSE_ReplTitle(Replacement)
 		ReplacementUpperCase := StrUpper(Replacement)
 
@@ -384,26 +383,30 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 
 		RegisterVariant(AbbreviationLowerCase, Replacement, PreviewOutput)
 
-		; When an abbreviation is only one character, titlecase = uppercase
-		if StrLen(RTrim(Abbreviation, ScriptInformation["MagicKey"])) == 1 {
-				RegisterVariant(AbbreviationTitleCase, ReplacementTitleCase, PreviewTitleCase)
+		; When an abbreviation is only one character, titlecase = uppercase. Longer ones
+		; register their UPPER forms first. One letter and a sign (« n' ») has the same
+		; Title and UPPER form: it types « N’ », not the whole replacement in capitals,
+		; as on macOS and Linux.
+		if Abbreviation = ""
 				return
-		}
-
-		if (StrLen(Abbreviation) >= 2) {
-				for _, variant in GenerateUppercaseVariants(AbbreviationUpperCase, UppercasedSymbols) {
-						RegisterVariant(variant, ReplacementUpperCase, PreviewUpperCase)
-				}
-
-				; Titlecase: first letter uppercase, rest lowercase
-				if !(StrLower(FirstChar) == StrUpper(FirstChar)) {
-						RegisterVariant(AbbreviationTitleCase, ReplacementTitleCase, PreviewTitleCase)
-				} else if UppercasedSymbols.Has(FirstChar) {
-						for _, UppercasedSymbol in UppercasedSymbols[FirstChar] {
-								RegisterVariant(UppercasedSymbol . SubStr(AbbreviationLowerCase, 2), ReplacementTitleCase, PreviewTitleCase)
+		if StrLen(RTrim(Abbreviation, ScriptInformation["MagicKey"])) != 1 {
+				FirstChar := SubStr(Abbreviation, 1, 1)
+				if !UppercasedSymbols.Has(FirstChar) && StrLower(FirstChar) == StrUpper(FirstChar)
+						TitleVariants := [] ; neither a letter nor a sign that Shift changes
+				IsTitle := Map()
+				IsTitle.CaseSense := "On"
+				for _, Variant in TitleVariants
+						IsTitle[Variant] := true
+				; The magic key alone has no capital: its one entry is above.
+				if StrLen(Abbreviation) >= 2 {
+						for _, Variant in GenerateUppercaseVariants(AbbreviationUpperCase, UppercasedSymbols) {
+								if !IsTitle.Has(Variant)
+										RegisterVariant(Variant, ReplacementUpperCase, PreviewUpperCase)
 						}
 				}
 		}
+		for _, Variant in TitleVariants
+				RegisterVariant(Variant, ReplacementTitleCase, PreviewTitleCase)
 }
 
 
@@ -421,7 +424,7 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 ; rather than a literal ' inside Map(), which AHK v2 would misparse as a
 ; string delimiter.
 ;
-; CRITICAL — the "uppercase" form of a comma/apostrophe is NOT a plain ASCII
+; CRITICAL — the "uppercase" form of a comma/apostrophe/period is NOT a plain ASCII
 ; space + punctuation. On the Ergopti Shift layer the comma key emits a NARROW
 ; no-break space (NNBSP, U+202F) followed by ";" and the period key emits a
 ; full no-break space (NBSP, U+00A0) followed by ":" — French typography pairs
@@ -442,6 +445,7 @@ _BuildUppercasedSymbols() {
 		NBSP  := Chr(0xA0)    ; U+00A0 — full no-break space (Shift+period, before ":")
 		m := Map(",", [NNBSP Chr(0x3B), NNBSP ":", NBSP Chr(0x3B), NBSP ":"])
 		m[Chr(0x27)] := [NNBSP "?", NBSP "?"]
+		m["."] := [NNBSP ":", NBSP ":"]
 		return m
 }
 
@@ -491,22 +495,45 @@ _HSE_ConformReplacement(Repl, Typed, Canonical, OneChar, &DoFire) {
 		return ""
 }
 
+; Every Title form of a trigger: its first letter in capital, or each shifted form
+; of a first sign, the rest in small letters.
+; @param Abbreviation {String} The trigger as written.
+; @param UppercasedSymbols {Map} The shifted forms by sign.
+; @returns {Array} The forms; the trigger in small letters for another first character.
+GenerateTitleVariants(Abbreviation, UppercasedSymbols) {
+		FirstChar := SubStr(Abbreviation, 1, 1)
+		if !UppercasedSymbols.Has(FirstChar)
+				return [StrTitle(Abbreviation)]
+		Variants := []
+		for _, UpperSymbol in UppercasedSymbols[FirstChar]
+				Variants.Push(UpperSymbol . StrLower(SubStr(Abbreviation, 2)))
+		return Variants
+}
+
+; Every UPPER form of a trigger: its signs as they are (capitals locked, or a layout
+; without the French Shift level), then each combination of their shifted forms. The
+; two are never mixed in one trigger, as text_utils.trig_upper.
+; @param AbbreviationUpperCase {String} The trigger in capitals.
+; @param UppercasedSymbols {Map} The shifted forms by sign.
+; @returns {Array} The forms, the one with its signs as they are first.
 GenerateUppercaseVariants(AbbreviationUpperCase, UppercasedSymbols) {
 		Variants := [AbbreviationUpperCase]
 		if !(UppercasedSymbols is Map) {
 				return Variants
 		}
-		for i, Char in StrSplit(AbbreviationUpperCase) {
-				if UppercasedSymbols.Has(Char) {
-						for UpperSymbol in UppercasedSymbols[Char] {
-								AbbreviationUpperCaseVariant :=
-										SubStr(AbbreviationUpperCase, 1, i - 1)
-										. UpperSymbol
-										. SubStr(AbbreviationUpperCase, i + 1)
-								Variants.Push(AbbreviationUpperCaseVariant)
-						}
-				}
+		Shifted := [""]
+		HasSign := false
+		for Char in StrSplit(AbbreviationUpperCase) {
+				Forms := UppercasedSymbols.Has(Char) ? UppercasedSymbols[Char] : [Char]
+				HasSign := HasSign || UppercasedSymbols.Has(Char)
+				Longer := []
+				for Beginning in Shifted
+						for Form in Forms
+								Longer.Push(Beginning . Form)
+				Shifted := Longer
 		}
+		if HasSign
+				Variants.Push(Shifted*)
 		return Variants
 }
 

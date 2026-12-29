@@ -216,14 +216,21 @@ async function compile(stage, entries) {
 	const typescript = entry.endsWith('.ts');
 	const joined = entry.startsWith(`${DIST_DIR}/`);
 	const root = typescript || joined ? path.posix.dirname(entry) : '.';
-	const options = [
-		'--target ES2022 --module NodeNext --lib ES2022,DOM --declaration --skipLibCheck',
-		typescript
-			? `--strict --rootDir ${root} --outDir ${DIST_DIR}`
-			: `--allowJs --emitDeclarationOnly --rootDir ${root} --outDir ${joined ? DIST_DIR : TYPES_DIR}`
-	];
 	const tsc = require.resolve('typescript/bin/tsc');
-	await runNode(tsc, [...entries, '--ignoreConfig', ...options.join(' ').split(' ')], stage);
+	const common = '--target ES2022 --module NodeNext --lib ES2022,DOM --skipLibCheck';
+	const run = (options) =>
+		runNode(tsc, [...entries, '--ignoreConfig', ...`${common} ${options}`.split(' ')], stage);
+	const declarations = '--declaration --emitDeclarationOnly';
+	if (typescript) {
+		// A source names a neighbor « .ts », so Node runs it unbuilt.
+		const strict = `--strict --rewriteRelativeImportExtensions --rootDir ${root} --outDir ${DIST_DIR}`;
+		// The declarations carry the documentation; the scripts need not repeat it.
+		await Promise.all([run(`${strict} ${declarations}`), run(`${strict} --removeComments`)]);
+	} else {
+		await run(
+			`--allowJs ${declarations} --rootDir ${root} --outDir ${joined ? DIST_DIR : TYPES_DIR}`
+		);
+	}
 	if (!typescript) return;
 	// tsc leaves the components and their hand-written declarations behind.
 	for (const name of fs.readdirSync(path.join(stage, root)))

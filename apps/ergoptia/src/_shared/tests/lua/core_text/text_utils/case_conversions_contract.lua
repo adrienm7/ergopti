@@ -93,8 +93,8 @@ local function register_variants(helpers)
 			helpers.assert_eq(TextUtils.trig_upper(42), { "" }, "no text has one empty variant")
 			helpers.assert_eq(TextUtils.trig_upper(".a'"), {
 				NNBSP .. ":A" .. NNBSP .. "?", NNBSP .. ":A" .. NBSP .. "?",
-				NBSP .. ":A" .. NNBSP .. "?", NBSP .. ":A" .. NBSP .. "?",
-			})
+				NBSP .. ":A" .. NNBSP .. "?", NBSP .. ":A" .. NBSP .. "?", ".A'",
+			}, "the signs as they are come last, never mixed with shifted ones")
 		end)
 
 		helpers.it("(trigger-malformed-bytes) trig_upper keeps the bytes that form no character", function()
@@ -107,7 +107,7 @@ local function register_variants(helpers)
 		helpers.it("trig_title raises the first scalar and lowers the rest", function()
 			helpers.assert_eq(TextUtils.trig_title("éCOLE"), { "École" })
 			helpers.assert_eq(TextUtils.trig_title("a"), { "A" })
-			helpers.assert_eq(TextUtils.trig_title(".AB"), { NNBSP .. ":ab", NBSP .. ":ab" })
+			helpers.assert_eq(TextUtils.trig_title(".AB"), { NNBSP .. ":ab", NBSP .. ":ab", ".ab" })
 			helpers.assert_eq(TextUtils.trig_title(""), { "" })
 			helpers.assert_eq(TextUtils.trig_title("\128A"), { "\128A" }, "a malformed head stays as it is")
 			helpers.assert_eq(TextUtils.trig_title(42), { "" }, "no text has one empty variant")

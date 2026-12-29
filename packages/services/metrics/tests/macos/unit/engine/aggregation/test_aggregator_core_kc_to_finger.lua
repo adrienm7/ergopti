@@ -10,8 +10,8 @@
 --- reading and parsing that shared JSON. These tests pin the fix:
 ---   1. KC_TO_FINGER is non-empty and has the expected content-key count.
 ---   2. Every entry's finger value matches azerty.json exactly (parity).
----   3. The keycode set is unchanged from the pre-refactor hardcoded table
----      (no accidental widening/narrowing of the streak-tracking scope).
+---   3. The keycode set is every key that writes a character, as on Windows and
+---      Linux (no accidental widening/narrowing of the streak-tracking scope).
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -21,14 +21,15 @@ helpers.load_with_stubs("core.logger.engine.logger")
 
 local core = helpers.load_with_stubs("metrics.engine.aggregator.core")
 
---- The exact keycode set the pre-refactor hardcoded KC_TO_FINGER covered.
+--- Every key that writes a character, the punctuation keys included: they are
+--- typed with a finger too, and Windows and Linux count them.
 --- Deliberately duplicated here (not read from core.lua) so this test also
 --- catches an accidental change to CONTENT_KCS itself, not just a mismatch
 --- against azerty.json.
 local EXPECTED_KCS = {
-	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11,
-	12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
-	25, 26, 28, 29, 31, 32, 34, 35, 37, 38, 40, 41, 43, 44, 45, 46, 47,
+	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,
+	12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+	25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 50,
 }
 
 local function read_azerty_json()
@@ -58,7 +59,7 @@ helpers.describe("aggregator.core KC_TO_FINGER (DC-1)", function()
 		helpers.assert_true(azerty ~= nil, azerty_err or "azerty.json must parse")
 	end)
 
-	helpers.it("has exactly the pre-refactor content-keycode count", function()
+	helpers.it("has exactly the content-keycode count", function()
 		local count = 0
 		for _ in pairs(core.KC_TO_FINGER) do count = count + 1 end
 		helpers.assert_eq(count, #EXPECTED_KCS)

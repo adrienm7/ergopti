@@ -16,6 +16,10 @@ final class Hotstrings {
 		STRICT = 8;
 	static final String MAGIC = "★",
 		ENDS = " \t\n\r★,;.!?:";
+	/** The signs one shifted sign stands for, after either no-break space (utils_core.lua UPPER_TRIGGERS). */
+	private static final String SHIFTED = "?:;";
+	private static final String[] STANDS_FOR = { "'", ",.", "," };
+	private static final String SIGNS = "',.";
 	private static final String QUOTES = "“”«\u00a0\u202f‘’‚„‹「『»›";
 
 	static final class Entry {
@@ -45,6 +49,8 @@ final class Hotstrings {
 	/** For the last character of the triggers of each map, their lengths: a key that ends none of them needs no search. */
 	private final Map<Character, java.util.BitSet> autoEnds = new HashMap<Character, java.util.BitSet>(),
 		endEnds = new HashMap<Character, java.util.BitSet>();
+	/** The most signs that Shift changes in one trigger: a text holding more of them, shifted, is no trigger. */
+	private int mostSigns;
 	/** The letters from which a word announces its hotstrings. */
 	static final int SHORTEST = 2;
 
@@ -57,6 +63,17 @@ final class Hotstrings {
 		e.seq = all.size();
 		e.lower = lower(trigger);
 		all.add(e);
+		place(e);
+		if ((flags & (FOLD | STRICT)) == 0) {
+			int signs = 0;
+			for (int i = 0; i < trigger.length(); i++) if (SIGNS.indexOf(trigger.charAt(i)) >= 0) signs++;
+			mostSigns = Math.max(mostSigns, signs);
+		}
+		sorted = null;
+	}
+
+	private void place(Entry e) {
+		int flags = e.flags;
 		Map<String, List<Entry>> m = (flags & AUTO) != 0 ? auto : end;
 		String k = e.lower.replace('ς', 'σ');
 		List<Entry> l = m.get(k);
@@ -79,7 +96,6 @@ final class Hotstrings {
 			if (lengths == null) ends.put(k.charAt(k.length() - 1), (lengths = new java.util.BitSet()));
 			lengths.set(k.length());
 		}
-		sorted = null;
 	}
 
 	/** Under this, a character has one capital and one small letter, whatever stands around it. */
@@ -131,6 +147,112 @@ final class Hotstrings {
 	}
 
 	private Hit best(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
+		Hit plain = typed(text, from, ends),
+			shifted = shifted(text, from, ends);
+		if (plain == null || shifted == null) return plain != null ? plain : shifted;
+		int longer = shifted.typed.length() - plain.typed.length();
+		return longer > 0 || (longer == 0 && before(shifted.e, plain.e)) ? shifted : plain;
+	}
+
+	private static boolean before(Entry a, Entry b) {
+		return a.priority != b.priority ? a.priority > b.priority : a.seq < b.seq;
+	}
+
+	/** Whether the sign ending at `end` was typed with Shift: a no-break space, then the shifted sign. */
+	private static boolean shiftedSign(String text, int end) {
+		if (end < 2 || SHIFTED.indexOf(text.charAt(end - 1)) < 0) return false;
+		char space = text.charAt(end - 2);
+		return space == '\u202f' || space == '\u00a0';
+	}
+
+	/**
+	 * The longest trigger typed in capitals with its signs shifted. The forms are read back from the text rather than
+	 * kept beside the triggers, where they would weigh more than the words: a text without a shifted sign costs one scan.
+	 */
+	private Hit shifted(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
+		// The text with each shifted sign as one character, last first, and where each one begins in the text.
+		StringBuilder signs = new StringBuilder();
+		int start = text.length(),
+			longest = 0;
+		for (java.util.BitSet b : ends.values()) longest = Math.max(longest, b.length() - 1);
+		for (int n = 0; start > 0 && n < longest; n++) {
+			boolean sign = shiftedSign(text, start);
+			if (sign && signs.length() == mostSigns) break;
+			if (sign) signs.append(text.charAt(start - 1));
+			start -= sign ? 2 : 1;
+		}
+		if (signs.length() == 0) return null;
+		Hit found = null;
+		// A shifted « : » stands for two signs: each reading of the few signs a trigger can hold is tried.
+		int readings = 1;
+		for (int i = 0; i < signs.length(); i++) readings *= STANDS_FOR[SHIFTED.indexOf(signs.charAt(i))].length();
+		for (int r = 0; r < readings; r++) {
+			Hit h = reading(text, start, r, from, ends);
+			if (h == null) continue;
+			int longer = found == null ? 1 : h.typed.length() - found.typed.length();
+			if (longer > 0 || (longer == 0 && before(h.e, found.e))) found = h;
+		}
+		return found;
+	}
+
+	/** One reading of the shifted signs of `text` after `start`: the longest trigger it holds. */
+	private Hit reading(
+		String text,
+		int start,
+		int r,
+		Map<String, List<Entry>> from,
+		Map<Character, java.util.BitSet> ends
+	) {
+		StringBuilder back = new StringBuilder();
+		List<Integer> begins = new ArrayList<Integer>();
+		java.util.BitSet signs = new java.util.BitSet();
+		for (int end = text.length(); end > start; ) {
+			if (shiftedSign(text, end)) {
+				String of = STANDS_FOR[SHIFTED.indexOf(text.charAt(end - 1))];
+				signs.set(back.length());
+				back.append(of.charAt(r % of.length()));
+				r /= of.length();
+				end -= 2;
+			} else back.append(text.charAt(--end));
+			begins.add(end);
+		}
+		int size = back.length();
+		// Not StringBuilder.reverse, which keeps the halves of a pair in order: the places are counted by unit.
+		char[] plain = new char[size];
+		for (int i = 0; i < size; i++) plain[size - 1 - i] = back.charAt(i);
+		String read = new String(plain),
+			key = lower(read).replace('ς', 'σ');
+		java.util.BitSet lengths = ends.get(key.charAt(size - 1));
+		if (lengths == null) return null;
+		for (int n = lengths.previousSetBit(size); n > 0; n = lengths.previousSetBit(n - 1)) {
+			List<Entry> l = signs.nextSetBit(0) < n ? from.get(key.substring(size - n)) : null;
+			if (l == null) continue;
+			int at = begins.get(n - 1);
+			String piece = read.substring(size - n);
+			for (Entry e : l) {
+				if ((e.flags & (STRICT | FOLD)) != 0) continue;
+				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
+				Hit h = new Hit();
+				if (signs.nextSetBit(0) == n - 1 && piece.equals(e.lower)) h.out = title(e.output);
+				else if (allShifted(piece, signs) && piece.equals(upper(e.lower))) h.out = upper(e.output);
+				else continue;
+				h.e = e;
+				h.typed = text.substring(at);
+				return h;
+			}
+		}
+		return null;
+	}
+
+	/** Whether every sign of the text was typed with Shift: shifted and plain signs are never mixed in one trigger. */
+	private static boolean allShifted(String piece, java.util.BitSet signs) {
+		for (int i = 0; i < piece.length(); i++) if (
+			SIGNS.indexOf(piece.charAt(i)) >= 0 && !signs.get(piece.length() - 1 - i)
+		) return false;
+		return true;
+	}
+
+	private Hit typed(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {
 		if (text.isEmpty()) return null;
 		String last = lower(text.substring(text.offsetByCodePoints(text.length(), -1)));
 		java.util.BitSet lengths = ends.get(last.replace('ς', 'σ').charAt(last.length() - 1));

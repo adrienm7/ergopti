@@ -6037,6 +6037,28 @@
 						"source": "packages/features/hotstrings/web/src/web/placeholders.ts"
 					},
 					{
+						"name": "foldCase",
+						"kind": "function",
+						"signature": "foldCase(text: string)",
+						"description": "Folds a string for case-insensitive comparison.",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/web/src/web/casing.ts"
+					},
+					{
+						"name": "lowerCase",
+						"kind": "function",
+						"signature": "lowerCase(text: string)",
+						"description": "Lower-cases a string code point by code point (Ergopti's trig_lower).",
+						"params": [],
+						"returns": null,
+						"throws": [],
+						"deprecated": false,
+						"source": "packages/features/hotstrings/web/src/web/casing.ts"
+					},
+					{
 						"name": "DEFAULT_MAGIC_KEY",
 						"kind": "value",
 						"signature": "DEFAULT_MAGIC_KEY",
@@ -6070,32 +6092,10 @@
 						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
 					},
 					{
-						"name": "foldCase",
-						"kind": "function",
-						"signature": "foldCase(text: string)",
-						"description": "Folds a string for case-insensitive comparison.",
-						"params": [],
-						"returns": null,
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
-					},
-					{
 						"name": "isWordChar",
 						"kind": "function",
 						"signature": "isWordChar(cp: string)",
 						"description": "Whether a code point continues a word for the word-start rule.",
-						"params": [],
-						"returns": null,
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/hotstrings/web/src/web/matcher.ts"
-					},
-					{
-						"name": "lowerCase",
-						"kind": "function",
-						"signature": "lowerCase(text: string)",
-						"description": "Lower-cases a string code point by code point (Ergopti's trig_lower).",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -52938,8 +52938,8 @@
 		"tests": {
 			"js_checks": 1463,
 			"windows_ahk_files": 3908,
-			"macos_lua_files": 5466,
-			"linux_lua_files": 3361,
+			"macos_lua_files": 5468,
+			"linux_lua_files": 3362,
 			"shared_lua_files": 4
 		}
 	},

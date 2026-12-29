@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * The words-per-minute divisor is defined once, in
  * `_shared/metrics/engine/metrics.lua` as `DEFAULT_CHARS_PER_WORD`. No Lua driver
- * may divide by a literal instead, and the JavaScript metrics views may not add
+ * may divide by a literal instead, AutoHotkey holds the same value once
+ * (`KL_Wpm`), and the JavaScript metrics views may not add
  * a copy beyond the five they already have.
  *
  * ROOT CAUSE ENCODED:
@@ -58,6 +59,7 @@ const JS_COPY_LEDGER = {
 
 // A WPM computation dividing by a bare number rather than by the constant.
 // Anchored on the surrounding formula so an unrelated "/ 5" is not swept in.
+// The AutoHotkey formula reads the same.
 const LUA_LITERAL = /\/\s*5\s*\)?\s*\/\s*\(?[\w.#\[\]]*\s*\/\s*60000/;
 const JS_LITERAL = /\/\s*5\s*(?:\/|\)|;|$)/;
 
@@ -96,6 +98,31 @@ function sources(rel, ext) {
 	})(base);
 	return out;
 }
+
+// ── AutoHotkey: one constant, the canon's value, and no literal divisor ─────
+const AHK_CONSTANT = /^\s*static WPM_CHARS_PER_WORD\s*:=\s*(\d+)/m;
+const ahkSources = sources('windows', '.ahk');
+const ahkConstants = ahkSources
+	.map((abs) => AHK_CONSTANT.exec(fs.readFileSync(abs, 'utf8')))
+	.filter(Boolean);
+if (ahkConstants.length !== 1)
+	errors.push(
+		`windows: ${ahkConstants.length} files declare WPM_CHARS_PER_WORD; KL_Wpm needs exactly one`
+	);
+else if (decl && ahkConstants[0][1] !== decl[1])
+	errors.push(
+		`windows: WPM_CHARS_PER_WORD is ${ahkConstants[0][1]}, the shared metrics module says ${decl[1]}`
+	);
+for (const abs of ahkSources)
+	fs.readFileSync(abs, 'utf8')
+		.split(/\r?\n/)
+		.forEach((line, i) => {
+			if (/^\s*;/.test(line) || !LUA_LITERAL.test(line)) return;
+			errors.push(
+				`${path.relative(ROOT, abs).split(path.sep).join('/')}:${i + 1}: computes WPM with a ` +
+					'literal divisor. Call KL_Wpm.'
+			);
+		});
 
 // ── Lua: no literal divisor anywhere, on any driver ─────────────────────────
 const LUA_ROOTS = ['macos', 'linux', '_shared'];

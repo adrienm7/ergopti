@@ -661,6 +661,7 @@
 		"codegen:llm-profiles-data:ahk": "node ./tools/codegen/ai/codegen-llm-profiles-data-ahk.cjs",
 		"codegen:app-dirs": "node ./tools/codegen/app/codegen-app-dirs.cjs",
 		"codegen:identifiers": "node ./tools/codegen/app/codegen-identifiers.cjs",
+		"codegen:finger-map": "node ./tools/codegen/metrics/codegen-finger-map.cjs",
 		"codegen:log-export": "node ./tools/codegen/metrics/codegen-log-export.cjs",
 		"codegen:registry-constants": "node ./tools/codegen/app/codegen-registry-constants.cjs",
 		"codegen:locale-tables": "node ./tools/codegen/app/codegen-locale-tables.cjs",

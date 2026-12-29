@@ -119,7 +119,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 		return Array.from(s, lowerChar).join('');
 	}
 
-	/** utils_core.lua trig_upper: every capital form of a trigger. */
+	/** utils_core.lua trig_upper: every capital form, the signs shifted, then as they are. */
 	function trigUpper(s) {
 		let results = [''];
 		for (const c of s) {
@@ -128,7 +128,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 			for (const r of results) for (const f of forms) next.push(r + f);
 			results = next;
 		}
-		return results;
+		return Array.from(s).some((c) => UPPER_TRIGGER_SIGNS[c]) ? [...results, replUpper(s)] : results;
 	}
 
 	/**
