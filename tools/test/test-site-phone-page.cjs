@@ -17,7 +17,8 @@
  *    version) are those of the source.
  * 4. Every picture has a text, both looks, and every scene of the page is drawn by
  *    Pictures.java.
- * 5. The checks refuse a planted permission, connection, claim and setting.
+ * 5. The features the page shows come from user-features.json, and Android has each.
+ * 6. The checks refuse a planted permission, connection, claim and setting.
  * ==============================================================================
  */
 
@@ -128,6 +129,18 @@ assert.deepEqual(
 assert.match(web, /&lang=" \+ l\.getLanguage\(\)/);
 assert.match(web, /&locale=" \+ l\.getLanguage\(\) \+ "_" \+ l\.getCountry\(\)/);
 const SENT = { en: ['language', 'country'], fr: ['langue', 'pays'] };
+
+/** The features of the page, by section, as the site reads them from the user-features.json files. */
+const site = (...parts) =>
+	JSON.parse(fs.readFileSync(repoPaths.abs('site', 'content', 'data', ...parts), 'utf8'));
+const { phone: shown } = site('catalog', 'shown_features.json');
+const told = new Map(
+	site('_generated', 'user_features.json').features.map((feature) => [feature.id, feature])
+);
+for (const id of Object.values(shown).flat())
+	assert.equal(told.get(id)?.states.android.state, 'done', `Android has « ${id} »`);
+/** The words of the features of a section, in a language. */
+const said = (section, code) => shown[section].map((id) => told.get(id).text[code]);
 
 /** A text that promises an app without the Internet, in either language. */
 const PROMISE =
@@ -255,11 +268,16 @@ for (const [code, words] of Object.entries(texts)) {
 	for (const sent of SENT[code]) assert.ok(privacy.includes(sent), `${code}: ${sent} is told`);
 	const uses = JSON.stringify(words).split('{internet}').length - 1;
 	assert.equal(uses, 5, `${code}: what the Internet serves is written once, for five texts`);
-	const about = [phone, download.systems.android, download.problems.items.warning_android];
+	const about = [
+		phone,
+		Object.keys(shown).map((section) => said(section, code)),
+		download.systems.android,
+		download.problems.items.warning_android
+	];
 	assert.doesNotMatch(JSON.stringify(about).replaceAll('","', '. '), PROMISE, code);
 	assert.deepEqual(unknown(phone.guide, pages), [], `${code}: a setting the app does not have`);
 	assert.deepEqual(unknown({ items: { x: { menu: 'Nulle part' } } }, pages), ['Nulle part']);
-	const corrections = JSON.stringify(phone.words.items).toLowerCase();
+	const corrections = JSON.stringify(said('words', code)).toLowerCase();
 	for (const example of EXAMPLES.flat())
 		assert.ok(corrections.includes(example), `${code}: the page shows « ${example} »`);
 	assert.ok(phone.words.lead.includes(words.site.numbers[corrected.length]), code);
@@ -267,12 +285,14 @@ for (const [code, words] of Object.entries(texts)) {
 		for (const name of corrected)
 			assert.ok(phone.help.items.corrected.answer.includes(name.toLowerCase()), name);
 	assert.ok(
-		phone.adjust.items.emojis.text.includes(words.site.numbers[emojiStyles.sets.length]),
+		told
+			.get('emoji-style')
+			.text[code].summary.includes(words.site.numbers[emojiStyles.sets.length]),
 		`${code}: the app has ${emojiStyles.sets.length} styles of emojis`
 	);
-	const said = words.site.numbers[shapes];
+	const forms = words.site.numbers[shapes];
 	assert.ok(
-		phone.adjust.items.shapes.title.toLowerCase().startsWith(said),
+		told.get('keyboard-shapes').text[code].name.toLowerCase().startsWith(forms),
 		`${code}: the keyboard has ${shapes} shapes`
 	);
 }
