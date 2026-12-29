@@ -2534,6 +2534,72 @@
 			"reason": "the bit added is SWP_NOSIZE, already in the flags"
 		},
 		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Run empties the variable itself before it launches and writes the process id after, so the first value is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Run empties the variable itself before it launches and writes the process id after, so the first value is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Result := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the answer of the windows is asked for because the call requires it, and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Muted := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a call that succeeds writes the flag and one that fails throws, so the first value is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Handle := 0",
+			"original": "Handle := 0",
+			"replacement": "",
+			"reason": "an unset variable is handed over as 0, and the handle is read only once the call has written it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Counts := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "the two counts take the first eight bytes, and the ninth is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Paths := Buffer(Max(1, NumGet(Counts, 0, \"UInt\")) * SYSTEM_CONTROL_DISPLAY_PATH_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Windows writes every path the returned count covers, and no other is read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Modes := Buffer(Max(1, NumGet(Counts, 4, \"UInt\")) * SYSTEM_CONTROL_DISPLAY_MODE_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the mode buffer is required by the call and nothing reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/control.ahk",
+			"source": "Topology := Buffer(4, 0)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "the topology takes the first four bytes, and the fifth is never read"
+		},
+		{
 			"file": "{ergoptia.windows}/platform/input/recording_field.ahk",
 			"source": "Claims[Owner] := true",
 			"original": "true",
