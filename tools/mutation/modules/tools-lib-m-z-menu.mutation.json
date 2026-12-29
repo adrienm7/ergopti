@@ -249,13 +249,6 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "no token exists at the length, so no statement can match there"
-		},
-		{
-			"file": "{tools.lib}/menu/menu-row-availability.cjs",
-			"source": "const paren = tokens[at].kind === 'symbol' ? tokens[at].value : '';",
-			"original": "''",
-			"replacement": "'mutated'",
-			"reason": "The stand-in of a token that is no symbol is only compared with the two parentheses, and neither text is one."
 		}
 	]
 }

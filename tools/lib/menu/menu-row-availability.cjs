@@ -981,10 +981,10 @@ function shortcutReaderOwners(source) {
 		let at = i + 2,
 			args = 1;
 		while (at < tokens.length && args) {
-			// A parenthesis inside a string is data, not part of the parameter list.
-			const paren = tokens[at].kind === 'symbol' ? tokens[at].value : '';
-			if (paren === '(') args++;
-			if (paren === ')') args--;
+			// The filter above dropped a string that is one lone mark: a parenthesis is code here.
+			const { value } = tokens[at];
+			if (value === '(') args++;
+			if (value === ')') args--;
 			at++;
 		}
 		// Only a matched block opening is a key: an unclosed parameter list ends
