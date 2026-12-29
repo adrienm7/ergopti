@@ -1605,9 +1605,13 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk
 #Include unit/menu/engine/test_menu_helpers_edges_behaviour.ahk
+#Include unit/menu/engine/test_menu_helpers_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_manifest_edges_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_api_behaviour.ahk
 #Include unit/menu/engine/test_population_edges_behaviour.ahk
+#Include unit/menu/engine/test_population_leaf_boundaries.ahk
+#Include unit/menu/engine/test_population_boundaries_behaviour.ahk
+#Include unit/menu/engine/test_population_probe_boundaries.ahk
 #Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
 #Include unit/menu/engine/test_startup_commands_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
