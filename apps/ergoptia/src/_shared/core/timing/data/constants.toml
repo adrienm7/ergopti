@@ -1319,6 +1319,12 @@ reminder_notice_max_chars = 40
 # HS: menu/ui/builder/builder.lua (hotstrings/ui/menu/status.lua).
 title_status_watch_ms = 2000
 
+# macOS: time without a key that reads as a typing pause, longer than the gaps inside
+# a word or between two. The ignored-window classification, a synchronous Accessibility
+# read on the thread that serves the keys, is brought forward to such a pause.
+# HS: hotstrings/engine/typing_pause.lua.
+ignored_window_pause_ms = 400
+
 
 # ──────────────────────────────────────────────────────────────────────
 # Ergonomics warnings
