@@ -6793,6 +6793,831 @@
 			"original": "state.magic_key_space_enabled ~= true",
 			"replacement": "false",
 			"reason": "M.after repeats the same check and answers an empty space when the setting is off, so the plan's text is unchanged; the only other effect would be reading the magic key, which the keymap state always holds as a validated string."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/extension_live.lua",
+			"source": "for category in pairs(old.routes) do categories[category] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The categories table is only read through sorted_keys, which collects every key whatever its value, and the next loop sets each category of the new routes to true anyway."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/extension_packs.lua",
+			"source": "if status == \"absent\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "Both scanner callers of the directory lister write list_dirs(root) or {} and list_files(dir) or {}, so a nil listing of an absent folder is read as the same empty list."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/extension_packs.lua",
+			"source": "Extensions.bound_source(packs, binding.category, section)",
+			"original": "Extensions.bound_source(packs, binding.category, section)",
+			"replacement": "do end",
+			"reason": "accept_bound_owners has already checked every section of every accepted pack against all the packs accepted before it, so the accepted set never holds two owners and this second bound_source call can never raise."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/extension_packs.lua",
+			"source": "found = {}",
+			"original": "found = {}",
+			"replacement": "do end",
+			"reason": "When the scan raises, found holds the error text; Lua 5.4 ipairs over a string yields nothing, so accept_bound_owners returns the same empty list as for an empty table (tried with no resolvable shared root)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not ok_utils then km_utils = nil end",
+			"original": "not ok_utils",
+			"replacement": "false",
+			"reason": "When the utils require fails km_utils keeps the error string, but every use is guarded by type(km_utils.emit_text) == \"function\", and indexing a string reaches the string library, which has no emit_text, so the same fallback runs."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not ok_utils then km_utils = nil end",
+			"original": "km_utils = nil",
+			"replacement": "do end",
+			"reason": "When the utils require fails km_utils keeps the error string, but every use is guarded by type(km_utils.emit_text) == \"function\", and indexing a string reaches the string library, which has no emit_text, so the same fallback runs."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not ok_kl then keystats = nil end",
+			"original": "not ok_kl",
+			"replacement": "false",
+			"reason": "When the metrics require fails keystats keeps the error string, but every use is guarded by a type check on notify_synthetic or log_private_hotstring, which the string library does not have, so nothing is called either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not ok_kl then keystats = nil end",
+			"original": "keystats = nil",
+			"replacement": "do end",
+			"reason": "When the metrics require fails keystats keeps the error string, but every use is guarded by a type check on notify_synthetic or log_private_hotstring, which the string library does not have, so nothing is called either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "return result",
+			"original": "result",
+			"replacement": "nil",
+			"reason": "Every caller of require_void_commit discards its result: the two registration steps only test the first value of run_start_step, which is true for any result other than false, and a false result has already raised."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "return false, result",
+			"original": "false, result",
+			"replacement": "nil",
+			"reason": "Every caller of run_start_step only tests its first value for falsiness (nil acts as false) and discards the second value on failure; the failure is already logged inside."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "_sections = sections_snapshot",
+			"original": "_sections = sections_snapshot",
+			"replacement": "do end",
+			"reason": "After a rollback _km is nil, and _sections is only read while a keymap is wired (prefix registration returns before touching it without a keymap and the personal refresh refuses before start); the next start replaces it before any read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "ResolutionOwner.invalidate()",
+			"original": "ResolutionOwner.invalidate()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Without a keymap no start generation is active, so every receipt captured earlier holds a start token that no longer matches (stop and rollback clear the token and a new start creates a fresh one); bumping the revision changes no answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "personal_data = type(personal_data) == \"table\" and personal_data or {}",
+			"original": "personal_data = type(personal_data) == \"table\" and personal_data or {}",
+			"replacement": "do end",
+			"reason": "prefix_values is only called with a table: register_prefix_entries returns first when the personal data is not a table, and the personal refresh refuses a non-table before publishing counts."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "local phone = type(personal_data.phone_number) == \"string\"",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "With the type test always false the value goes through tostring(value or \"\"), and tostring of a string is that same string, so every field reads the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "local formatted_phone = type(personal_data.phone_number_clean) == \"string\"",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "With the type test always false the value goes through tostring(value or \"\"), and tostring of a string is that same string, so every field reads the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "local ssn = type(personal_data.social_security_number) == \"string\"",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "With the type test always false the value goes through tostring(value or \"\"), and tostring of a string is that same string, so every field reads the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "local iban = type(personal_data.iban) == \"string\"",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "With the type test always false the value goes through tostring(value or \"\"), and tostring of a string is that same string, so every field reads the same."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if type(section) == \"table\" then snapshot[index] = { count = section.count } end",
+			"original": "type(section) == \"table\"",
+			"replacement": "true",
+			"reason": "_sections only ever holds the list built by build_sections, whose entries are all tables, so the type test is always true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The value is returned inside xpcall, whose first result is the call status; the function's own result lands in the error slot, which is read only when the call failed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not ok or committed ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "register_prefix_entries either returns true on every path or raises, so not ok and committed ~= true are always both true or both false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not invalidate_preview_snapshot(\"Rules-engine start\") then return false end",
+			"original": "not invalidate_preview_snapshot(\"Rules-engine start\")",
+			"replacement": "false",
+			"reason": "At that point of start no generation is active or starting, and _km is always nil there (initially, after stop and after a rollback), so invalidate_preview_snapshot takes its no-keymap branch, returns true and never logs its label; the snapshot is cleared again right after and a fresh token makes the revision bump irrelevant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not invalidate_preview_snapshot(\"Rules-engine start\") then return false end",
+			"original": "\"Rules-engine start\"",
+			"replacement": "\"\"",
+			"reason": "At that point of start no generation is active or starting, and _km is always nil there (initially, after stop and after a rollback), so invalidate_preview_snapshot takes its no-keymap branch, returns true and never logs its label; the snapshot is cleared again right after and a fresh token makes the revision bump irrelevant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not invalidate_preview_snapshot(\"Rules-engine start\") then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "At that point of start no generation is active or starting, and _km is always nil there (initially, after stop and after a rollback), so invalidate_preview_snapshot takes its no-keymap branch, returns true and never logs its label; the snapshot is cleared again right after and a fresh token makes the revision bump irrelevant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "return require_void_commit(\"interceptor registration\", _km.register_interceptor,",
+			"original": "\"interceptor registration\"",
+			"replacement": "\"\"",
+			"reason": "The label only appears in the text of an error raised inside a start step, and run_start_step and the registry transaction both log only the type of that error, never its text."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "return require_void_commit(\"preview-provider registration\", _km.register_preview_provider,",
+			"original": "\"preview-provider registration\"",
+			"replacement": "\"\"",
+			"reason": "The label only appears in the text of an error raised inside a start step, and run_start_step and the registry transaction both log only the type of that error, never its text."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "require_void_commit(\"shared date-rule registration\", SharedEngine.register_date_rules, _trigger, local_day)",
+			"original": "\"shared date-rule registration\"",
+			"replacement": "\"\"",
+			"reason": "The label only appears in the text of an error raised inside a start step, and run_start_step and the registry transaction both log only the type of that error, never its text."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if not sections_ok or type(prospective_sections) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "build_sections either raises or returns a table, so the two halves of the test are always both true or both false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "require_void_commit(\"dynamic post-load hook registration\", _km.set_post_load_hook,",
+			"original": "\"dynamic post-load hook registration\"",
+			"replacement": "\"\"",
+			"reason": "The label only appears in the text of an error raised inside a start step, and run_start_step and the registry transaction both log only the type of that error, never its text."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "error(\"shared resolver error reporter did not commit\", 0)",
+			"original": "\"shared resolver error reporter did not commit\"",
+			"replacement": "\"\"",
+			"reason": "The error is raised inside a start step whose failure is logged by run_start_step and the registry transaction with its type only, never its text or position."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "error(\"shared resolver error reporter did not commit\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error is raised inside a start step whose failure is logged by run_start_step and the registry transaction with its type only, never its text or position."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "error(\"prospective rules-engine ownership became stale\", 0)",
+			"original": "\"prospective rules-engine ownership became stale\"",
+			"replacement": "\"\"",
+			"reason": "The error is raised inside a start step whose failure is logged by run_start_step and the registry transaction with its type only, never its text or position."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "error(\"prospective rules-engine ownership became stale\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error is raised inside a start step whose failure is logged by run_start_step and the registry transaction with its type only, never its text or position."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if committed ~= true then error(\"keymap registry transaction did not commit\", 0) end",
+			"original": "\"keymap registry transaction did not commit\"",
+			"replacement": "\"\"",
+			"reason": "The error is raised inside a start step whose failure is logged by run_start_step and the registry transaction with its type only, never its text or position."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if committed ~= true then error(\"keymap registry transaction did not commit\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error is raised inside a start step whose failure is logged by run_start_step and the registry transaction with its type only, never its text or position."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "if _active_start_token ~= token or _starting_token ~= nil or _km ~= keymap_module then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "_starting_token is only set by start when no generation is active, and publish_registry_state clears it right after making the token active, so it can be non-nil only when _active_start_token already differs from the token."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/rules_engine.lua",
+			"source": "ResolutionOwner.invalidate()",
+			"original": "ResolutionOwner.invalidate()",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "stop clears the start token first, so every outstanding receipt, captured under a non-nil token, already fails the token comparison; a later start makes a fresh token."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if tx == nil or token == nil then return true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The debt transaction and its token are always set together and cleared together, so exactly one of them being nil never happens."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if tx == nil or token == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "With no debt, release_paste_debt is reached only from release_paste_ownership, which ignores its result; the admission path calls it right after acquiring the debt, and the publication cancel compares the live debt to the lease's before calling it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if not _paste_owns_clipboard then return true, nil end",
+			"original": "true, nil",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Without ownership every caller only queues a retry, which returns at once when the clipboard is not owned, and logs the restore detail, which is nil either way; recovery_only implies ownership, so the recovery caller never sees it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if not restored then queue_paste_restore_retry(\"canceled paste transaction\") end",
+			"original": "not restored",
+			"replacement": "true",
+			"reason": "A successful restore always ends without ownership, and queue_paste_restore_retry returns at once when the clipboard is not owned, so the extra retry call does nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if type(tok) ~= \"table\" then goto continue end",
+			"original": "type(tok) ~= \"table\"",
+			"replacement": "false",
+			"reason": "InsertionTokens.plan drops every token that is not a table before the loop, so the loop only ever sees tables."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "count              = count + (ok_l and tok_len or 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "utf8_len never raises and always returns a number (0 for a non-string, the byte length for invalid UTF-8), and 0 is truthy in Lua, so the fallback after or is never used."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "ok_l and tok_len or 1, paste_at)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "utf8_len never raises and always returns a number (0 for a non-string, the byte length for invalid UTF-8), and 0 is truthy in Lua, so the fallback after or is never used."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "count       = count + (ok and len or 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "utf8_len never raises and always returns a number (0 for a non-string, the byte length for invalid UTF-8), and 0 is truthy in Lua, so the fallback after or is never used."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if handle then",
+			"original": "handle",
+			"replacement": "true",
+			"reason": "stop_owner runs only from the ordered timer callback after its handle was committed, and only once, because it marks the owner finished and the callback returns early afterwards; the handle is therefore never nil there."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if tx then",
+			"original": "tx",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "emit_tokens always runs inside a transaction (it opens one itself when none is current), so the ordered owner's tx is never nil and the test is always true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if tx then",
+			"original": "tx",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "emit_tokens always runs inside a transaction (it opens one itself when none is current), so the ordered owner's tx is never nil and the test is always true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "emission.run()",
+			"original": "emission.run()",
+			"replacement": "do end",
+			"reason": "This else branch runs only when the ordered owner has no transaction, which never happens because emit_tokens always opens one."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if ordered_owner.tx and not ordered_owner.released then",
+			"original": "ordered_owner.tx and not ordered_owner.released",
+			"replacement": "true",
+			"reason": "The ordered owner always has a transaction and is never released before this inline failure path, so the condition is always true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if ordered_owner.tx and not ordered_owner.released then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The ordered owner always has a transaction and is never released before this inline failure path, so both halves are always true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if release_paste_debt() == true then _paste_saved_original = nil end",
+			"original": "_paste_saved_original = nil",
+			"replacement": "do end",
+			"reason": "The kept snapshot is only read while the clipboard is owned, the publication lease forbids every other paste meanwhile, and the next paste without ownership overwrites it before taking ownership."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return (ok_l and l or 1), \"\", text, CLIPBOARD_PASTE_GAP_SEC",
+			"original": "1",
+			"replacement": "2",
+			"reason": "utf8_len never raises and always returns a number (0 for a non-string, the byte length for invalid UTF-8), and 0 is truthy in Lua, so the fallback after or is never used."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "Logger.done(LOG, \"Text emitted as keystrokes (%d char(s)).\", ok and len or 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "utf8_len never raises and always returns a number (0 for a non-string, the byte length for invalid UTF-8), and 0 is truthy in Lua, so the fallback after or is never used."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "return (ok and len or 1), text, text, 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "utf8_len never raises and always returns a number (0 for a non-string, the byte length for invalid UTF-8), and 0 is truthy in Lua, so the fallback after or is never used."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if type(titles) ~= \"table\" or type(patterns) ~= \"table\" then return true end",
+			"original": "type(titles) ~= \"table\" or type(patterns) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The title callback acts only while tracking runs, and while it runs both rule references always hold tables: every writer substitutes an empty table for a non-table, and only stop clears them after setting the stopped flag the callback checks first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if type(titles) ~= \"table\" or type(patterns) ~= \"table\" then return true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The title callback acts only while tracking runs, and while it runs both rule references always hold tables: every writer substitutes an empty table for a non-table, and only stop clears them after setting the stopped flag the callback checks first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if type(titles) ~= \"table\" or type(patterns) ~= \"table\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The title callback acts only while tracking runs, and while it runs both rule references always hold tables: every writer substitutes an empty table for a non-table, and only stop clears them after setting the stopped flag the callback checks first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if not candidate then error(\"application watcher construction returned nil\", 0) end",
+			"original": "error(\"application watcher construction returned nil\", 0)",
+			"replacement": "do end",
+			"reason": "A nil candidate fails one line later on candidate:start() inside the same xpcall and takes the same rollback and warning; the error text is never logged and the extra owner and committed writes only describe a nil watcher, which every reader checks first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if not candidate then error(\"focused-window watcher construction returned nil\", 0) end",
+			"original": "error(\"focused-window watcher construction returned nil\", 0)",
+			"replacement": "do end",
+			"reason": "A nil candidate fails one line later on candidate:start() inside the same xpcall and takes the same rollback and warning; the error text is never logged and the extra owner and committed writes only describe a nil watcher, which every reader checks first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if not candidate then error(\"title watcher construction returned nil\", 0) end",
+			"original": "error(\"title watcher construction returned nil\", 0)",
+			"replacement": "do end",
+			"reason": "A nil candidate fails one line later on candidate:start() inside the same xpcall and takes the same rollback and warning; the error text is never logged and the extra owner and committed writes only describe a nil watcher, which every reader checks first."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/utils.lua",
+			"source": "if type(secure) == \"boolean\" then _secure_field_cache_value = secure else _secure_field_cache_value = nil end",
+			"original": "_secure_field_cache_value = nil",
+			"replacement": "do end",
+			"reason": "The probe clears the cached value at its start and nothing between that and this line assigns it, so the else assignment writes the nil it already holds."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if ctx.keymap then",
+			"original": "ctx.keymap",
+			"replacement": "true",
+			"reason": "Without a keymap the section reads as off, so the click enables it and ensure_started refuses without a keymap before this line is reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if #module_choices > 0 then",
+			"original": "#module_choices > 0",
+			"replacement": "true",
+			"reason": "Restoring an empty list of module choices commits true at once with no log and no publication, and the restoring loop is empty."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if #module_choices > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Restoring an empty list of module choices commits true at once with no log and no publication, and the restoring loop is empty."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if type(stem) ~= \"string\" or stem == \"\" then return parts end",
+			"original": "type(stem) ~= \"string\" or stem == \"\"",
+			"replacement": "false",
+			"reason": "The only caller passes gname:sub(14), always a string; for an empty stem the split loop yields only empty parts, which it skips, so the same empty list comes back."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if type(stem) ~= \"string\" or stem == \"\" then return parts end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only caller passes gname:sub(14), always a string; for an empty stem the split loop yields only empty parts, which it skips, so the same empty list comes back."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "[\"personal_default_boundary\"] = function() return #cat_choices > 0 end,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The extra separator ends the default-section submenu, and the shared separator rule removes trailing and doubled separators (menu dump compared with and without the mutant)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if paused then",
+			"original": "paused",
+			"replacement": "true",
+			"reason": "Among the personal controls only the editor and import rows can ever be grayed and both are excluded, so clearing the action of the other grayed rows never changes a row (menu dump compared paused and not paused)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if paused then",
+			"original": "paused",
+			"replacement": "false",
+			"reason": "Among the personal controls only the editor and import rows can ever be grayed and both are excluded, so clearing the action of the other grayed rows never changes a row (menu dump compared paused and not paused)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if row ~= editor_row and row ~= import_row and row.disabled then row.action = nil end",
+			"original": "row ~= editor_row and row ~= import_row and row.disabled",
+			"replacement": "false",
+			"reason": "Among the personal controls only the editor and import rows can ever be grayed and both are excluded, so clearing the action of the other grayed rows never changes a row (menu dump compared paused and not paused)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if row ~= editor_row and row ~= import_row and row.disabled then row.action = nil end",
+			"original": "row.action = nil",
+			"replacement": "do end",
+			"reason": "Among the personal controls only the editor and import rows can ever be grayed and both are excluded, so clearing the action of the other grayed rows never changes a row (menu dump compared paused and not paused)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "return ManifestMenu.build(\"hotstring_category_menu\", \"Hotstrings\", nil, nil,",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "[\"hotstring_category_file\"] = function() return file_rows end,",
+			"original": "file_rows",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The only caller passes an empty file list, and the renderer draws a list provider that answers nil exactly as one that answers an empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "[\"personal_file_boundary\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The extra boundary separator is followed by empty lists and the category's own separator, and the shared separator rule removes doubled, leading and trailing separators (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "local rendered = ManifestMenu.build(\"hotstring_category_menu\", \"Hotstrings\", nil, nil,",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "if type(file.count) == \"number\" then total = total + file.count end",
+			"original": "type(file.count) == \"number\"",
+			"replacement": "true",
+			"reason": "Every file node is created with count set to the number g_count, so the type test is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "return separate_files and #folder_rows > 0 and #file_rows > 0",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "The extra boundary separator only appears next to an empty list, so it is leading, trailing or doubled, and the shared separator rule removes it (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "return separate_files and #folder_rows > 0 and #file_rows > 0",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "The extra boundary separator only appears next to an empty list, so it is leading, trailing or doubled, and the shared separator rule removes it (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "[\"personal_tree_boundary\"] = function() return #tree_rows > 0 end,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The extra boundary separator only appears next to an empty list, so it is leading, trailing or doubled, and the shared separator rule removes it (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "[\"personal_custom_boundary\"] = function() return #custom_rows > 0 end,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The extra boundary separator only appears next to an empty list, so it is leading, trailing or doubled, and the shared separator rule removes it (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/custom.lua",
+			"source": "[\"personal_empty\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The personal_empty row is declared for Linux only and hidden on this platform, so presenting its section draws nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return false end",
+			"original": "type(path) ~= \"string\" or path == \"\"",
+			"replacement": "false",
+			"reason": "The only caller returns before calling it when the category has no path, and toml_path_for_group already turns a non-string or empty path into nil, so the guard never fires."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only caller returns before calling it when the category has no path, and toml_path_for_group already turns a non-string or empty path into nil, so the guard never fires."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The guard never fires: the only caller passes a non-empty string path, so the returned value is unreachable."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if ctx.keymap then",
+			"original": "ctx.keymap",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Without a keymap the section reads as off, so the click enables it and ensure_started refuses without a keymap before this line is reached."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(ctx.personal_info.enable) == \"function\" then pcall(ctx.personal_info.enable) end",
+			"original": "type(ctx.personal_info.enable) == \"function\"",
+			"replacement": "true",
+			"reason": "The call is made through pcall, which swallows the error of calling a non-function exactly as skipping the call would, and its result is ignored."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(ctx.personal_info.disable) == \"function\" then pcall(ctx.personal_info.disable) end",
+			"original": "type(ctx.personal_info.disable) == \"function\"",
+			"replacement": "true",
+			"reason": "The call is made through pcall, which swallows the error of calling a non-function exactly as skipping the call would, and its result is ignored."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "ctx.notify_feature(description or i18n.get(\"notify.personal_info\"), ctx.state.personal_info)",
+			"original": "\"notify.personal_info\"",
+			"replacement": "\"\"",
+			"reason": "The description is always a string (resolve_desc returns a string and the magic key display keeps one), so the fallback after or is never used."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The deferred callback's result is ignored by the timer, and both versions return before opening the editor."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "or rawget(row, \"disabled\") ~= nil then return items end",
+			"original": "\"disabled\"",
+			"replacement": "\"\"",
+			"reason": "The loop just below refuses any field other than label and action, so a row carrying disabled is refused there as well."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if #top_names == 0 then return {} end",
+			"original": "#top_names == 0",
+			"replacement": "false",
+			"reason": "With no category the loop draws nothing and the same empty list is returned; bound_sections only reads well-formed catalogue records and has no side effect."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "local prev_was_sep = true -- Suppress a potential leading separator",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The extra section boundary is always leading or next to another separator, and the shared separator rule removes leading and doubled separators (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if type(sec) == \"table\" then",
+			"original": "type(sec) == \"table\"",
+			"replacement": "true",
+			"reason": "ordered_secs is built from table entries only, so the type test is always true."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not prev_was_sep then",
+			"original": "not prev_was_sep",
+			"replacement": "true",
+			"reason": "The extra section boundary is always leading or next to another separator, and the shared separator rule removes leading and doubled separators (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "prev_was_sep = true",
+			"original": "prev_was_sep = true",
+			"replacement": "do end",
+			"reason": "The extra section boundary is always leading or next to another separator, and the shared separator rule removes leading and doubled separators (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "prev_was_sep = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The extra section boundary is always leading or next to another separator, and the shared separator rule removes leading and doubled separators (menu dump compared)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "item.submenu = ManifestMenu.build(\"hotstring_category_menu\", \"Hotstrings\", nil, nil,",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua",
+			"source": "if not toml_path then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The renderer draws a list provider that answers nil exactly as one that answers an empty list (menu dump compared for a category without a file)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if magic_row then table.insert(bubble_sub, magic_row) end",
+			"original": "magic_row",
+			"replacement": "true",
+			"reason": "Inserting nil at the end of a Lua list appends nothing, so a missing row leaves the list unchanged either way."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if row then table.insert(bubble_sub, row) end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "Inserting nil at the end of a Lua list appends nothing, so a missing row leaves the list unchanged either way."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if colored_row then table.insert(bubble_sub, colored_row) end",
+			"original": "colored_row",
+			"replacement": "true",
+			"reason": "Inserting nil at the end of a Lua list appends nothing, so a missing row leaves the list unchanged either way."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "local restore = ctx.keymap and delimiter_checkpoint({ [k] = true })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "delimiter_checkpoint only walks the keys of the set it receives, never their values."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "local restore = ctx.keymap and delimiter_checkpoint({ [def.key] = true })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "delimiter_checkpoint only walks the keys of the set it receives, never their values."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "key, char_raw, char_raw, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "validate_custom_terminator only checks that consume is a boolean; its value changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if reason == \"character_collision\" or reason == \"key_collision\" then",
+			"original": "\"key_collision\"",
+			"replacement": "\"\"",
+			"reason": "The menu generates the key as custom_N skipping every key the engine lists, and no built-in key has that form, so key_collision is never returned."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if add_row then exp_sub[#exp_sub + 1] = add_row end",
+			"original": "add_row",
+			"replacement": "true",
+			"reason": "Inserting nil at the end of a Lua list appends nothing, so a missing row leaves the list unchanged either way."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "local rendered_expanders = ManifestMenu.build(\"word_expanders_menu\", \"HotstringsParams\", nil, nil,",
+			"original": "\"HotstringsParams\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not hs_state then return end",
+			"original": "not hs_state",
+			"replacement": "false",
+			"reason": "The parameter menu cannot be built without ctx.state (build_management reads it while building, before this row exists), so the action never runs without it."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "for key, value in pairs(ctx.commands or {}) do params_ctx.commands[key] = value end",
+			"original": "params_ctx.commands[key] = value",
+			"replacement": "do end",
+			"reason": "Every command and state getter the parameter group declares is set on its context after the copy, so each copied entry is overwritten or never read."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do params_ctx.state_getters[key] = value end",
+			"original": "params_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"reason": "Every command and state getter the parameter group declares is set on its context after the copy, so each copied entry is overwritten or never read."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "local rows = ManifestMenu.build(\"hotstrings_params_group\", \"HotstringsParams\", {",
+			"original": "\"HotstringsParams\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/management.lua",
+			"source": "if not source then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The renderer draws a list provider that answers nil exactly as one that answers an empty list."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
+			"source": "if not key then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "Returning nil and returning nil, nil give every caller the same values; no caller counts the results."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/scope.lua",
+			"source": "table.sort(paths)",
+			"original": "table.sort(paths)",
+			"replacement": "do end",
+			"reason": "scope_inventory sorts the paths it returns itself, and every addressable path is declared, so the input order changes neither the result nor which assertion could fire."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
+			"source": "for key, value in pairs(ctx) do render_ctx[key] = value end",
+			"original": "render_ctx[key] = value",
+			"replacement": "do end",
+			"reason": "The typography group only has feature, separator and list rows, so the renderer reads only ctx.feature_rows, which is set after the copy, and its list provider ignores the context."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua",
+			"source": "local rendered = ManifestMenu.build(\"hotstrings_typography_group\", \"Hotstrings\", nil, nil, render_ctx, {",
+			"original": "\"Hotstrings\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
 		}
 	]
 }
