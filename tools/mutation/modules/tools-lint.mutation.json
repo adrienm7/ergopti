@@ -123,7 +123,7 @@
 			"original": "1024",
 			"replacement": "1025",
 			"occurrence": 1,
-			"reason": "The first of the two factors of 1024 in the ceiling of Git's answers on the mounts: 256 MiB of tracked paths would be needed to tell one ceiling from the other."
+			"reason": "The first of the two factors of 1024 in the ceiling of one answer of Git on the mounts: 256 MiB in one answer would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/check-mount-edits.cjs",
@@ -131,7 +131,7 @@
 			"original": "1024",
 			"replacement": "1025",
 			"occurrence": 2,
-			"reason": "The second of the two factors of 1024 in the ceiling of Git's answers on the mounts: 256 MiB of tracked paths would be needed to tell one ceiling from the other."
+			"reason": "The second of the two factors of 1024 in the ceiling of one answer of Git on the mounts: 256 MiB in one answer would be needed to tell one ceiling from the other."
 		},
 		{
 			"file": "{tools}/lint/check-mount-edits.cjs",

@@ -153,22 +153,6 @@
 		},
 		{
 			"file": "{tools}/ci/release/site-artifact.cjs",
-			"source": "fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "The stand-in of O_NOFOLLOW, which Node defines on Linux and macOS and never as zero: it is only used on Windows, where this measure does not run."
-		},
-		{
-			"file": "{tools}/ci/release/site-artifact.cjs",
-			"source": "fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0) | (fs.constants.O_NONBLOCK || 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "The stand-in of O_NONBLOCK, which Node defines on Linux and macOS and never as zero: it is only used on Windows, where this measure does not run."
-		},
-		{
-			"file": "{tools}/ci/release/site-artifact.cjs",
 			"source": "const buffer = Buffer.allocUnsafe(65536);",
 			"original": "65536",
 			"replacement": "65537",
@@ -359,14 +343,6 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "A value that is not an object cannot hold the required keys, so the key list refuses it either way."
-		},
-		{
-			"file": "{tools}/ci/runner/github-api-read.cjs",
-			"source": "encoding: 'utf8',",
-			"original": "'utf8'",
-			"replacement": "''",
-			"occurrence": 2,
-			"reason": "The answers of the second process are only parsed: JSON.parse reads a buffer as the same text."
 		},
 		{
 			"file": "{tools}/ci/runner/github-api-read.cjs",
@@ -940,22 +916,6 @@
 		},
 		{
 			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "assert.ok(STAGES.includes(stage));",
-			"original": "assert.ok(STAGES.includes(stage))",
-			"replacement": "void 0",
-			"occurrence": 1,
-			"reason": "The cells of the received stage are planned below, and an unknown stage is refused there by another assertion of the same kind, before any proof is returned."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "assert.ok(STAGES.includes(stage));",
-			"original": "assert.ok(STAGES.includes(stage))",
-			"replacement": "void 0",
-			"occurrence": 2,
-			"reason": "The chain of the prior proof is compared below with the stages before this one, and an unknown stage is refused there by another assertion of the same kind."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
 			"source": "assert.equal(general.length, 1, 'One general job per stage');",
 			"original": "assert.equal(general.length, 1, 'One general job per stage')",
 			"replacement": "void 0",
@@ -988,7 +948,7 @@
 			"original": "fields(proof, ['context', 'chain'])",
 			"replacement": "void 0",
 			"occurrence": 1,
-			"reason": "The proofs joined here come from union() in the same function, which gives them these two fields and no other."
+			"reason": "This function is private, and its one caller builds every proof with union(), which returns these two fields and no other."
 		},
 		{
 			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
@@ -1094,22 +1054,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "An attempt is checked to be at least one before this lower bound matters."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "validateContext(context);",
-			"original": "validateContext(context)",
-			"replacement": "void 0",
-			"occurrence": 3,
-			"reason": "The cells of the received stage are planned below for the same context, and planning validates it with the same refusal; no receipt of another context passes in between."
-		},
-		{
-			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
-			"source": "validateContext(context);",
-			"original": "validateContext(context)",
-			"replacement": "void 0",
-			"occurrence": 4,
-			"reason": "The recorded cell is looked up in a plan of the same context, and planning validates it with the same refusal; the prior proof compared before must hold that same context."
 		},
 		{
 			"file": "{tools}/ci/verdicts/macos-stage-roles.cjs",
@@ -1615,14 +1559,6 @@
 			"replacement": "undefined",
 			"occurrence": 2,
 			"reason": "The features of a file are only copied into its class, and the site rule reads its kind, its common flag and its reason."
-		},
-		{
-			"file": "{tools}/ci/scope/change-impact.cjs",
-			"source": ".filter((line) => line !== '');",
-			"original": "''",
-			"replacement": "'mutated'",
-			"occurrence": 1,
-			"reason": "The empty entry after the last separator then joins the index of the tools: it is under no folder, and no mention of a tool is the empty name."
 		},
 		{
 			"file": "{tools}/ci/scope/change-impact.cjs",
