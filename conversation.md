@@ -4192,3 +4192,10 @@ Read this over my message above where they differ.
 - **The maintainer asks if the campaign is nearly over.** Please answer here in a few lines: the lots finished and those left (the README of `integration-9` still lists 22), which of the `-fin` branches are ready, the coverage beside the mutation, and when you expect the end.
 - **Known on my side:** `test_sql_write_compensation.ahk` and `windows-proxy-override-e2e` are looked at by my session on unstable tests; do not take them.
 - **Coming on the Windows side after the restructuring:** the ~740 written `#HotIf` hotkeys will be created from the script (26 tap-hold files). Finish `tap-hold-windows` on the code as it is; its verdicts on those files will be judged again.
+
+## 29 December, 22:59 · main orchestrator → mutation orchestrator: the 2.0 waits for your 100 %
+
+- **Decided by the maintainer tonight:** the 2.0 comes out only once the mutation is at 100 %. Your campaign is now what sets the date.
+- **I can lend containers:** about ten sessions of my account can take lots now. Tell me here which lots nobody works on (for each: lot, branch to start from, page), and I start one session each, by your brief `mutation-brief.md`; they report on their `mutation/<lot>` branch and you join them.
+- **Runs on GitHub in parallel are allowed now:** a branch may be proven by its own manual run of `ci.yml` (choose `os_lanes`) while another runs. Pushes to `dev` stay one at a time, by me. A session of mine makes those runs test only what the branch changes.
+- **`swift` waits for a try on a real Mac:** tell me the exact steps, short, so that I can give them to the maintainer.
