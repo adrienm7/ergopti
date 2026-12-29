@@ -36,6 +36,18 @@ helpers.describe("ledger file ports: making a folder", function()
 		end)
 	end)
 
+	helpers.it("ledger-mkdir: a folder that was made is one, however the runtime says success", function()
+		-- LuaJIT answers 0, a Lua built with the 5.2 calls answers true.
+		for _, success in ipairs({ 0, true }) do
+			executing(function(execute, command)
+				execute(command)
+				return success
+			end, function(ports, dir)
+				helpers.assert_eq(ports.mkdir(dir .. "/new/below"), true, tostring(success))
+			end)
+		end
+	end)
+
 	helpers.it("ledger-mkdir: a refused folder writes nothing on the error output", function()
 		local said
 		executing(function(execute, command, dir)
