@@ -43,19 +43,22 @@ export const DISTRIBUTION_STORAGE_KEY = 'ergopti-distribution';
  */
 export function visitorSystem(browser, media) {
 	const agent = browser.userAgent;
-	const hints = browser.userAgentData;
-	if ((hints && hints.platform === 'Android') || /Android/.test(agent)) return 'android';
-	if ((hints && hints.platform === 'iOS') || /iPhone|iPad|iPod/.test(agent)) return 'ios';
-	if ((hints && hints.mobile) || /Mobile/.test(agent)) return 'phone';
+	const hints = browser.userAgentData || {};
+	const says = agent + (hints.mobile ? ' Mobile ' : ' ') + hints.platform;
+	const touched = browser.maxTouchPoints > 1;
+	// Systems that name themselves, the most precise first.
+	const named = [
+		[/Android/, 'android'],
+		[/iPhone|iPad|iPod|iOS$/, 'ios'],
+		[/Mobile/, 'phone'],
+		[/Windows NT/, 'windows']
+	].find((entry) => entry[0].test(says));
+	if (named) return named[1];
 	// An iPad says it is a Mac; no Mac has a touch screen.
-	if (/Macintosh/.test(agent)) return browser.maxTouchPoints > 1 ? 'ios' : 'macos';
-	if (/Windows NT/.test(agent)) return 'windows';
+	if (/Macintosh/.test(agent)) return touched ? 'ios' : 'macos';
 	if (/CrOS|Tizen|Web0S|SMART-TV|BSD/.test(agent) || !/Linux/.test(agent)) return '';
 	// The name Chrome gives every Android device, even with a mouse; or a screen made for fingers.
-	if (
-		browser.maxTouchPoints > 1 &&
-		(browser.platform === 'Linux armv81' || media('(pointer: coarse)').matches)
-	)
+	if (touched && (browser.platform === 'Linux armv81' || media('(pointer: coarse)').matches))
 		return 'android';
 	return /aarch64|arm/i.test(agent + (browser.platform || '')) ? 'arm' : 'linux';
 }

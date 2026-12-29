@@ -255,7 +255,7 @@
 		"phone": {
 			"kicker": "On a phone",
 			"title": "The same comfort, for your thumbs.",
-			"lead": "A touch keyboard for Android, still an alpha version. Suggested words, abbreviations and copied texts stay within reach."
+			"lead": "A touch keyboard for Android{stage}. Suggested words, abbreviations and copied texts stay within reach."
 		},
 		"layout": {
 			"kicker": "The layout",

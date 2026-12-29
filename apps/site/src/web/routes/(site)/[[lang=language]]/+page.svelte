@@ -95,7 +95,7 @@
 	id="phone"
 	kicker={t('home.phone.kicker')}
 	title={t('home.phone.title')}
-	lead={t('home.phone.lead')}
+	lead={t('home.phone.lead', { stage: data.main.stage })}
 >
 	<PhonePictures pictures={pictures('accents', 'drawn')} />
 	<FeatureIdeas features={data.phone} />

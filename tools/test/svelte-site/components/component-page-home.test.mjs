@@ -11,6 +11,7 @@
 
 import { run } from '../../../mutation/modules/svelte-site/index.mjs';
 import {
+	APP_ROUTE,
 	assert,
 	byAttribute,
 	classes,
@@ -77,7 +78,7 @@ async function hero() {
 	assert.ok(t('home.hero.lead').startsWith(t('products.app')), 'the app opens the page');
 	assert.deepEqual(given(out, 'MainDownload'), [DATA.main]);
 	const [app] = elements(out, 'a');
-	assert.deepEqual([app.attributes.href, app.text], ['/fr/ergoptia', t('home.hero.app')]);
+	assert.deepEqual([app.attributes.href, app.text], [`/fr/${APP_ROUTE}`, t('home.hero.app')]);
 	assert.deepEqual(given(out, 'Keys'), [{ keys: ['c'] }]);
 	assert.equal(only(out, 'samp').text, 'expanded');
 	assert.deepEqual(given(out, 'PhonePictures'), [{ pictures: ['C'] }, { pictures: ['A', 'D'] }]);
@@ -95,7 +96,7 @@ async function sections() {
 		...extra,
 		kicker: t(`${path}.kicker`),
 		title: t(`${path}.title`),
-		lead: t(`${path}.lead`, { ms: 190 })
+		lead: t(`${path}.lead`, { ms: 190, stage: DATA.main.stage })
 	});
 	assert.deepEqual(given(out, 'Section'), [
 		section('home.computer', { id: 'computer', tone: 'alt' }),

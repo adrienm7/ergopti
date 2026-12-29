@@ -255,7 +255,7 @@
 		"phone": {
 			"kicker": "Sur téléphone",
 			"title": "Le même confort, au bout des pouces.",
-			"lead": "Un clavier tactile pour Android, encore en version alpha. Les mots proposés, les abréviations et les textes copiés restent à portée."
+			"lead": "Un clavier tactile pour Android{stage}. Les mots proposés, les abréviations et les textes copiés restent à portée."
 		},
 		"layout": {
 			"kicker": "La disposition",
