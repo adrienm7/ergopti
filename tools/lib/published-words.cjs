@@ -48,18 +48,29 @@ function withoutCompletions(dictionary) {
 }
 
 /**
- * The packed file of one language.
+ * The words of one language, as the phones and the computers read them.
  * @param {string} code fr, en…
- * @returns {Buffer} Its bytes.
+ * @returns {{list: Buffer, context: Buffer}} Its dictionary without completions, and its words in context.
  */
-function packedWords(code) {
+function wordsOf(code) {
 	const folder = LANGUAGES[code];
 	if (!folder) throw new Error(`no published words for « ${code} »`);
 	// The words the desktops ship too are with their files; the others stay beside their context.
 	const shipped = catalog('common', 'dictionaries', `${code}.txt`);
 	const words = fs.existsSync(shipped) ? shipped : catalog('languages', folder, 'words.txt');
-	const list = Buffer.from(withoutCompletions(fs.readFileSync(words, 'utf8')));
-	const context = fs.readFileSync(catalog('languages', folder, 'context.txt'));
+	return {
+		list: Buffer.from(withoutCompletions(fs.readFileSync(words, 'utf8'))),
+		context: fs.readFileSync(catalog('languages', folder, 'context.txt'))
+	};
+}
+
+/**
+ * The packed file of one language.
+ * @param {string} code fr, en…
+ * @returns {Buffer} Its bytes.
+ */
+function packedWords(code) {
+	const { list, context } = wordsOf(code);
 	return zlib.gzipSync(Buffer.concat([Buffer.from(`${list.length}\n`), list, context]), {
 		level: zlib.constants.Z_BEST_COMPRESSION
 	});
@@ -76,4 +87,4 @@ const assetName = (stem, code) => `${stem}-android-words-${code}.gz`;
 /** @param {Buffer} bytes @returns {string} Their SHA-256. */
 const digestOf = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
-module.exports = { LANGUAGES, assetName, digestOf, packedWords };
+module.exports = { LANGUAGES, assetName, digestOf, packedWords, wordsOf };
