@@ -1,6 +1,6 @@
 ---
 name: bulk-edit
-description: Rewrite many tracked files, or one large file, with a script safely (text anchors, dry run, mojibake and LF guards, before/after proof). Use for edits too large or repetitive to do by hand, mass renames inside files, or "remplace partout", "réécris ces fichiers par script", "bulk replace", "rewrite this with a script".
+description: Rewrite many tracked files, or one large file, with a script safely (text anchors, dry run, mojibake and LF guards, before/after proof). Use for edits too large or repetitive to do by hand, mass renames inside files, moving or renaming a folder, or "remplace partout", "réécris ces fichiers par script", "bulk replace", "renomme ce dossier", "rename this folder", "rewrite this with a script".
 ---
 
 # Rewriting a tracked file with a script
@@ -96,7 +96,8 @@ one tool per kind of move, reused for every later rearrangement
 - `tools/maintainer/rename-folder.cjs --move=<tools/maintainer/renames/x.json>`:
   a folder that code still names (such as `_shared`). The move file holds the
   rules as data, and `tools/maintainer/renames/drill.sh` rehearses the move in
-  a scratch worktree.
+  a scratch worktree. A branch made before the move follows it with the same
+  file (`docs/plans/restructure-final.md`, section 5).
 
 Add a move file or a keep rule; never edit the tools for one move.
 
