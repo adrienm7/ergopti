@@ -79,8 +79,16 @@ Drag(FromX, FromY, ToX, ToY) {
 	State["button"] := true
 }
 
+; What the owner holds when no selection is open.
+Held() {
+	Out("held " . RegionSelectOwner.overlay . RegionSelectOwner.frame . RegionSelectOwner.callback
+		. RegionSelectOwner.start . RegionSelectOwner.timer)
+}
+
 Opening() {
+	Held()
 	Open()
+	Out("start " . RegionSelectOwner.start)
 	Open()
 	Out(REGION_SELECT_MIN_PX())
 	Styles("overlay", RegionSelectOwner.overlay)
@@ -103,8 +111,7 @@ Messages() {
 	Send(0x201, Overlay())
 	Out("start " . RegionSelectOwner.start[1] . " " . RegionSelectOwner.start[2])
 	Send(0x204, Overlay())
-	Out("after " . IsObject(RegionSelectOwner.overlay) . IsObject(RegionSelectOwner.frame)
-		. IsObject(RegionSelectOwner.callback) . IsObject(RegionSelectOwner.start) . IsObject(RegionSelectOwner.timer))
+	Held()
 	Send(0x201, 0)
 	Send(0x204, 0)
 	_RegionSelectEnd(0, "late")

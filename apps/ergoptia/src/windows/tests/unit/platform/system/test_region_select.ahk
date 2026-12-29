@@ -35,8 +35,8 @@ _RGS_Concat(Lists*) {
 }
 
 _RGS_OneOverlayOverTheVirtualScreen() {
-	PlatformChildExpect("region_select.ahk", "opening", _RGS_Opened("0", "4", "overlay top 1 tool 1 through 0 caption 0 overlay",
-		"frame top 1 tool 1 through 1 caption 0 frame", "owned 1")*)
+	PlatformChildExpect("region_select.ahk", "opening", "held 00000", _RGS_Opened("start 0", "0", "4",
+		"overlay top 1 tool 1 through 0 caption 0 overlay", "frame top 1 tool 1 through 1 caption 0 frame", "owned 1")*)
 }
 Test("region select: one dimmed overlay over the virtual screen, a click-through frame over it",
 	_RGS_OneOverlayOverTheVirtualScreen)
@@ -44,7 +44,7 @@ Test("region select: one dimmed overlay over the virtual screen, a click-through
 _RGS_ButtonsActOnTheOverlayOnly() {
 	PlatformChildExpect("region_select.ahk", "messages", _RGS_Concat(
 		_RGS_Opened("returned <>", "returned <>", "timer track 16", "returned <0>", "start 30 40"),
-		_RGS_Closed("answer 0 <cancelled>", "returned <0>", "after 00000", "returned <>", "returned <>"))*)
+		_RGS_Closed("answer 0 <cancelled>", "returned <0>", "held 00000", "returned <>", "returned <>"))*)
 }
 Test("region select: a left press starts the drag, a right click cancels, only on the overlay",
 	_RGS_ButtonsActOnTheOverlayOnly)

@@ -37,6 +37,7 @@ _SVR_Reply(Number, Json) {
 	FileAppend(Json, Path, "UTF-8-RAW")
 	_ScreenVisionPoll()
 	AssertFalse(FileExist(Path) != "", "an answer that was read is removed")
+	AssertEqual(0, ScreenVisionOwner.pending.Count, "and waited for no more")
 }
 
 _SVR_Fresh() {
@@ -82,9 +83,10 @@ _SVR_StopWithoutQueue() {
 	SetWorkingDir(A_Temp)
 	Stray := SubStr(A_Temp, 1, 2) . "\stop"
 	try {
-		FileDelete(_ScreenVisionWorkerFiles()[2])
+		Missing := _ScreenVisionWorkerFiles()[2]
+		FileDelete(Missing)
 		_SVL_Reset()
-		AssertFalse(ScreenVisionInit())
+		_SVR_Said("error ScreenVision The bundle lacks " . Missing . "; screen vision is unavailable.", ScreenVisionInit)
 		ScreenVisionOwner.queue := ""
 		AssertEqual("The screen vision service is not initialized.", _SVR_Message(ScreenVisionCacheDir),
 			"a service without a queue has no folder")
@@ -104,6 +106,7 @@ _SVR_Readiness() {
 		ScreenVisionInit()
 		_SVR_Said("info ScreenVision Screen vision worker ready: capture ready, ocr langue absente à installer.",
 			() => _SVL_Ready('{"ok":true,"capture":{"ok":true},"ocr":{"ok":false,"reason":"langue absente à installer"}}'))
+		AssertEqual("", _SVL_Logged(_ScreenVisionPoll), "a service that is ready is not told so again")
 		ScreenVisionStop()
 		AssertEqual(0, ScreenVisionOwner.ready, "a stop forgets what worked")
 		_SVR_Start('{"ok":false,"reason":"graphics_capture_missing"}')
@@ -121,6 +124,7 @@ _SVR_Readiness() {
 		ScreenVisionStop()
 		AssertEqual("The screen vision service is not initialized.", _SVR_Message(ScreenVisionImport.Bind("a", "b", 0)))
 		AssertEqual("The screen vision service is not initialized.", _SVR_Message(ScreenVisionCacheDir))
+		AssertEqual("The screen vision service is not initialized.", _SVR_Message(ScreenVisionAvailability))
 	} finally _SVL_Finish()
 }
 
