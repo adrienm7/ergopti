@@ -115,19 +115,50 @@ Costs() {
 	HookDispatcher.Register("probe", Named)
 	HookDispatcher.Register("probe", Named.Bind(1))
 	HookDispatcher.Register("probe", Named.Bind(2), "owner")
-	loop 16
-		HookDispatcher.Dispatch("probe")
+	Sampled(1), Sampled(6), Sampled(1), Sampled(8)
+	Sampled(Times) {
+		loop Times
+			HookDispatcher.Dispatch("probe")
+		Out("timed " . Counts.Get("hook.sub_samples.probe.owner", 0))
+	}
 	for Name, Count in Counts
 		Out(Name . " " . Count)
 	Out("clock readings " . Begun)
 	Counts.Clear()
-	loop 8
-		HookDispatcher._OnKeyDown(0, 65, 30)
+	for Times in [1, 6, 1] {
+		loop Times
+			HookDispatcher._OnKeyDown(0, 65, 30)
+		Out("timed " . Counts.Get("hook.keydown_pre_samples", 0))
+	}
 	HookDispatcher._OnKeyUp(0, 65, 30)
 	HookDispatcher._OnChar(0, "a")
 	for Name, Count in Counts
 		Out(Name . " " . Count)
 	Out("clock readings " . (Begun - 6))
+}
+
+; A subscriber named before a stop, then registered again without a name.
+Renamed() {
+	Verbose("INFO")
+	HookDispatcher.Register("probe", Named, "Owner")
+	HookDispatcher._started := true
+	HookDispatcher.Stop()
+	Counts.Clear()
+	HookDispatcher.Register("probe", Named)
+	loop 8
+		HookDispatcher.Dispatch("probe")
+	for Name, Count in Counts
+		Out(Name . " " . Count)
+}
+
+; A record the log would not keep is not even built.
+Silent() {
+	Verbose("INFO")
+	for Edge in ["Up", "Down", "Right", "Left"] {
+		Before := LoggerVolume()["dropped"]
+		HookDispatcher.%"_OnWheel" . Edge%()
+		Out(Edge . " " . (LoggerVolume()["dropped"] - Before))
+	}
 }
 
 Subscribers() {
@@ -171,4 +202,4 @@ Wheels() {
 LoggerSetTestSink(Sink)
 Verbose()
 ChildMain(Map("fresh", Fresh, "life", Life, "halfway", Halfway, "refused", RefusedStarts, "costs", Costs,
-	"subscribers", Subscribers, "wheels", Wheels))
+	"subscribers", Subscribers, "wheels", Wheels, "renamed", Renamed, "silent", Silent))

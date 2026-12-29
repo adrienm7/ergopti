@@ -738,6 +738,8 @@ class HookDispatcher {
 		; fan-out table. Without this a Stop()/Start() cycle would inherit the
 		; previous (possibly stale) subscribers and double-fire every event.
 		HookDispatcher._subscribers := Map()
+		; Their names too: a kept one would name the cost of a later, unnamed subscriber.
+		HookDispatcher._subscriber_names := Map()
 
 		HookDispatcher._started := false
 		LoggerSuccess("HookDispatcher", "Unified hook dispatcher stopped.")

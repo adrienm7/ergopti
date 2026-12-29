@@ -12,12 +12,6 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\..\..\..\..\support\platform_child.ahk
 
-
-
-_HDLF_Expect(Scenario, Lines*) {
-	PlatformChildExpect("dispatcher_life.ahk", Scenario, Lines*)
-}
-
 ; The lines of a stop: those it releases, between its start and its success.
 _HDLF_Stop(Released*) {
 	Lines := ["[START] [HookDispatcher] Stopping unified hook dispatcher…"]
@@ -27,7 +21,7 @@ _HDLF_Stop(Released*) {
 }
 
 _HDLF_Fresh() {
-	_HDLF_Expect("fresh", "0000000000000000 0", "0 0", "nothing to stop")
+	PlatformChildExpect("dispatcher_life.ahk", "fresh", "0000000000000000 0", "0 0", "nothing to stop")
 }
 Test("hook dispatcher: a fresh dispatcher holds nothing and stops in silence (hook-dispatcher-life)", _HDLF_Fresh)
 
@@ -44,7 +38,7 @@ _HDLF_Life() {
 	Released.Push("message 522 callback 0", "message 526 callback 0")
 	Lines.Push(_HDLF_Stop(Released*)*)
 	Lines.Push("0000000000000000 0")
-	_HDLF_Expect("life", Lines*)
+	PlatformChildExpect("dispatcher_life.ahk", "life", Lines*)
 }
 Test("hook dispatcher: a stop gives back all a start took (hook-dispatcher-life)", _HDLF_Life)
 
@@ -59,12 +53,12 @@ _HDLF_Halfway() {
 	Lines.Push("0000000000000000 0")
 	Lines.Push(_HDLF_Stop("message 522 callback 0", "message 526 callback 0")*)
 	Lines.Push("0000000000000000 0")
-	_HDLF_Expect("halfway", Lines*)
+	PlatformChildExpect("dispatcher_life.ahk", "halfway", Lines*)
 }
 Test("hook dispatcher: what a failed start left is used again, or released (hook-dispatcher-life)", _HDLF_Halfway)
 
 _HDLF_RefusedStarts() {
-	_HDLF_Expect("refused", "[START] [HookDispatcher] Starting unified hook dispatcher…", "hook V L0 I1",
+	PlatformChildExpect("dispatcher_life.ahk", "refused", "[START] [HookDispatcher] Starting unified hook dispatcher…", "hook V L0 I1",
 		"[ERROR] [HookDispatcher] InputHook construction failed: no hook — hook-dependent features unavailable this session.",
 		"0 0000000000000000 0", "[START] [HookDispatcher] Starting unified hook dispatcher…", "hook V L0 I1",
 		"hook keys {All} +N", "hook start", "message 522 callback 1", "message 526 callback 1", "message 522 callback 0",
@@ -75,16 +69,30 @@ Test("hook dispatcher: without an input hook there is no start, without wheel me
 	_HDLF_RefusedStarts)
 
 _HDLF_Costs() {
-	_HDLF_Expect("costs", "hook.sub_samples.probe.Named 2", "hook.sub_samples.probe.owner 2",
+	PlatformChildExpect("dispatcher_life.ahk", "costs", "timed 0", "timed 0", "timed 1", "timed 2",
+		"hook.sub_samples.probe.Named 2", "hook.sub_samples.probe.owner 2",
 		"hook.sub_samples.probe.unnamed 2", "hook.sub_us.probe.Named 2", "hook.sub_us.probe.owner 2",
-		"hook.sub_us.probe.unnamed 2", "clock readings 6", "closed Hook.KeyDown from 77 8",
+		"hook.sub_us.probe.unnamed 2", "clock readings 6",
+		"timed 0", "timed 0", "timed 1", "closed Hook.KeyDown from 77 8",
 		"closed Hook.KeyUp from 77 1", "hook.char 1", "hook.keydown 8", "hook.keydown_pre_samples 1",
 		"hook.keydown_pre_us 1", "hook.keyup 1", "clock readings 1")
 }
 Test("hook dispatcher: one event in eight is timed, under its subscribers' names (hook-dispatcher-life)", _HDLF_Costs)
 
+_HDLF_Renamed() {
+	PlatformChildExpect("dispatcher_life.ahk", "renamed", "[START] [HookDispatcher] Stopping unified hook dispatcher…",
+		"[SUCCESS] [HookDispatcher] Unified hook dispatcher stopped.", "hook.sub_samples.probe.Named 1",
+		"hook.sub_us.probe.Named 1")
+}
+Test("hook dispatcher: a stop forgets who each subscriber was (hook-dispatcher-life)", _HDLF_Renamed)
+
+_HDLF_Silent() {
+	PlatformChildExpect("dispatcher_life.ahk", "silent", "Up 0", "Down 0", "Right 0", "Left 0")
+}
+Test("hook dispatcher: a wheel builds no record the log would drop (hook-dispatcher-life)", _HDLF_Silent)
+
 _HDLF_Subscribers() {
-	_HDLF_Expect("subscribers", "[DEBUG] [HookDispatcher] Subscriber registered for 'probe' (total: 1).",
+	PlatformChildExpect("dispatcher_life.ahk", "subscribers", "[DEBUG] [HookDispatcher] Subscriber registered for 'probe' (total: 1).",
 		"[DEBUG] [HookDispatcher] Subscriber registered for 'probe' (total: 2).",
 		"[DEBUG] [HookDispatcher] Subscriber removed from 'probe'.", "second", "paused",
 		"[DEBUG] [HookDispatcher] Subscriber registered for 'ab' (total: 1).",
