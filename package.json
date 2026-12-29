@@ -508,6 +508,7 @@
 		"test:social-preview": "node ./tools/test/test-social-preview.cjs",
 		"render:social-preview": "node ./tools/social-preview/render.cjs",
 		"test:site-design": "node ./tools/test/test-site-design.cjs",
+		"test:site-unused-files": "node ./tools/test/test-site-unused-files.cjs",
 		"codegen:site-tokens": "node ./tools/codegen/site/codegen-site-tokens.cjs",
 		"test:site-learn-content": "node ./tools/test/test-site-learn-content.cjs",
 		"test:site-directory-redirect": "node ./tools/test/test-site-directory-redirect.cjs",
@@ -1704,7 +1705,6 @@
 		"@guidepup/setup": "0.29.3",
 		"@stryker-mutator/core": "^9.6.1",
 		"@sveltejs/adapter-static": "^4.0.1",
-		"@sveltejs/enhanced-img": "^1.0.0",
 		"@sveltejs/kit": "^3.1.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "26.6.11",
@@ -1724,6 +1724,7 @@
 		"prettier-plugin-java": "2.12.0",
 		"prettier-plugin-svelte": "^3.4.0",
 		"publint": "0.3.25",
+		"sharp": "^0.35.4",
 		"smol-toml": "^1.3.0",
 		"svelte": "^5.57.1",
 		"typescript": "6.0.3",
@@ -1739,7 +1740,6 @@
 		"plist": "^5.2.1",
 		"qs": "^6.16.1",
 		"semver@6": "^6.3.2",
-		"semver@7": "^7.8.6",
-		"sharp": "^0.35.4"
+		"semver@7": "^7.8.6"
 	}
 }

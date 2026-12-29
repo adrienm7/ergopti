@@ -114,7 +114,7 @@ npm run gifs
 ```
 
 Renders every scene flagged `gif` in `catalog/common/timeline.json` to
-`apps/site/src/web/static/media/ergopti_plus/<id>.gif` for the README, at 800 px and 12 fps. A GIF
+`docs/media/<id>.gif` for the gallery ([docs/gallery.md](../../docs/gallery.md)), at 800 px and 12 fps. A GIF
 over 3 MB, or a scene that flickers, fails the run instead of landing in git.
 `npm run gifs -- metrics` renders one.
 

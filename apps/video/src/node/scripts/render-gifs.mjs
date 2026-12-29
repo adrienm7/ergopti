@@ -1,6 +1,6 @@
 // apps/video/src/node/scripts/render-gifs.mjs
 //
-// Renders the README feature GIFs: every scene flagged gif=true in
+// Renders the feature GIFs of docs/gallery.md: every scene flagged gif=true in
 // catalog/common/timeline.json, rendered alone from its Scene-<id> composition,
 // scaled to GIF_WIDTH, then converted with a per-clip palette by the ffmpeg
 // that Remotion ships for this platform. Usage:
@@ -16,7 +16,7 @@ import { repoPaths } from './repo-paths.mjs';
 import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const VIDEO_ROOT = repoPaths.abs('video');
-const OUT_DIR = repoPaths.abs('site_media', 'ergopti_plus');
+const OUT_DIR = repoPaths.abs('docs', 'media');
 const WORK_DIR = join(VIDEO_ROOT, 'out/gif-work');
 const GIF_WIDTH = 800;
 const GIF_FPS = 12;
