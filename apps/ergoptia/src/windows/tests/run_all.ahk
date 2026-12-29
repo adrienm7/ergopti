@@ -2441,6 +2441,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/engine/reports/test_nul_text.ahk
 #Include unit/diagnostics/engine/reports/test_snapshot_machine.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_refusals.ahk
+#Include unit/diagnostics/ui/test_debug_windows_calls.ahk
+#Include unit/diagnostics/engine/test_test_progress_refusals.ahk
+#Include unit/diagnostics/engine/field_run/test_startup_smoke_refusals.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
