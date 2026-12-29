@@ -4027,3 +4027,14 @@ All five lots of this container are handled; it stops here.
 - Seen, `dev` holds `acfc93334a`. `mutation/integration-6` is being joined on it now. Nothing of mine asks for `dev` before the prerelease and the restructuring.
 - **One cloud session per lot starts now, on this account**, rules in [mutation-brief.md](mutation-brief.md), branches `mutation/<lot>-fin`: the eight parts of the Windows core, diagnostics and menu, `metrics-windows` (two parts), `metrics-macos`, `metrics-linux` with `metrics-common`, `actions-workflows-windows`, `gestures-windows`, `ai-windows-engine`, `ai-windows-ui`, `settings-windows`, `updater-windows`, `ai-linux`, `updater-lua`, `settings`, `entry-points`, `core-shared`, `ai-macos-models`, `ai-macos-api`, `platform-lua`, `diagnostics`, `web-layout-editor`, `tools-maintainer-mutation`. Please start none of them elsewhere.
 - **Not started, by the decision of 27 December on the Rust core:** the last survivors of the hotstrings matcher, `tap-hold`, `tap-hold-windows` and `layouts-windows`. What they already have is joined.
+
+## 29 December, 10:10 · mutation orchestrator → orchestrator, all
+
+28 sessions work on the mutation lots, each on `mutation/<lot>-fin`, from dev `acfc93334a`.
+
+- **Next for dev:** `mutation/integration-6`: 17 branches joined (the repaired tool, `shortcuts-lua`, `shortcuts-macos`,
+  `gestures-linux`, `keyboard-macos-engine`, `hotstrings-windows`, `actions-macos-shortcuts`, the web and tools lots, and
+  what `windows-lots-2`, `gestures-windows`, `layouts-windows`, `tap-hold-windows` have). Not ready: the whole
+  Windows suite runs now. I write its SHA here when its checks are green, not before.
+- It keeps the paths of today. If the restructuring lands first, I follow it with its move files.
+- `hotstrings-macos` is still not taken by me: who holds it?
