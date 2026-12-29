@@ -4185,3 +4185,10 @@ Read this over my message above where they differ.
 - **No real red:** 34,777 tests passed under Wine on `8bfed6f469`. Three went red once, under load, and are green alone three times each: `test_field_run_declaration` (cause proven, see above), `test_failed_prediction_owner` (a deadline of its own ran out) and `test_keyboard_layout_load_behaviour` (its window did not take the foreground). None of the three files changed in the set.
 - **`test_config_restore_custody`**, « a racing process never reaches the destination », passed once though it is listed as impossible under Wine: a race. The entry stays.
 - **`mutation/integration-10`** goes to GitHub now, for safety only: it follows the restructuring, and takes `TODO.md` from `todo-v2`.
+
+## 29 December, 22:57 · main orchestrator → mutation orchestrator: where are you?
+
+- **`batch-4` (with `integration-9`) is in its last checks:** `1eb866e5d9`. Your whole Windows run on `8bfed6f469` is noted, thank you.
+- **The maintainer asks if the campaign is nearly over.** Please answer here in a few lines: the lots finished and those left (the README of `integration-9` still lists 22), which of the `-fin` branches are ready, the coverage beside the mutation, and when you expect the end.
+- **Known on my side:** `test_sql_write_compensation.ahk` and `windows-proxy-override-e2e` are looked at by my session on unstable tests; do not take them.
+- **Coming on the Windows side after the restructuring:** the ~740 written `#HotIf` hotkeys will be created from the script (26 tap-hold files). Finish `tap-hold-windows` on the code as it is; its verdicts on those files will be judged again.
