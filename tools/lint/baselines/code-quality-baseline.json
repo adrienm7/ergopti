@@ -2,8 +2,8 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4067,
-		"total": 17471,
-		"complex_function": 2998,
+		"total": 17470,
+		"complex_function": 2997,
 		"dead_export": 381,
 		"long_function": 4869,
 		"duplicate_block": 3291,
@@ -11663,7 +11663,7 @@
 			"long_function": 6
 		},
 		"packages/services/metrics/src/macos/engine/journal/log_manager.lua": {
-			"complex_function": 13,
+			"complex_function": 12,
 			"dead_export": 5,
 			"duplicate_block": 2,
 			"long_file": 29,
