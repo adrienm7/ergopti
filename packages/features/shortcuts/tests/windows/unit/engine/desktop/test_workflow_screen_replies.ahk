@@ -113,8 +113,7 @@ _TWSR_Construction() {
 		"Workflow screen steps needs the port now_ms.", "__New")
 	for Options in [0, Map("poll_ms", 1)]
 		_TWSR_Refusal(Vision, Options, "Workflow screen steps need the catalogue.", "__New")
-	AssertThrows(() => WorkflowScreen(Vision, Map("catalogue", Catalogue)), "no interval at all")
-	for Options in [Map("catalogue", Catalogue, "poll_ms", "5 ms"),
+	for Options in [Map("catalogue", Catalogue), Map("catalogue", Catalogue, "poll_ms", "5 ms"),
 			Map("catalogue", Catalogue, "poll_ms", 0), Map("catalogue", Catalogue, "poll_ms", -1)]
 		_TWSR_Refusal(Vision, Options, "Workflow screen steps need a poll interval.", "__New")
 	AssertTrue(IsObject(WorkflowScreen(Vision, Map("catalogue", Catalogue, "poll_ms", 1))), "one millisecond polls")
