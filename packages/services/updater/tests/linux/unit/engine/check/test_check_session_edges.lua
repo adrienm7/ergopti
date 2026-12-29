@@ -402,3 +402,50 @@ helpers.describe("update window replaced while reporting", function()
 		helpers.assert_eq({ cancels, w.ack().state }, { 1, "checking" })
 	end)
 end)
+
+helpers.describe("update window interrupted from inside a port", function()
+	helpers.it("(update-window) keeps its page when canceling the report brings another action", function()
+		local w
+		w = window({ report = function()
+			return { cancel = function() w.session.on_message({ action = "open_log" }) end }
+		end })
+		w.answer({ state = "error", channel = "main", current = "v1", reason_key = CheckResult.REASONS.unexpected })
+		w.session.on_message({ action = "report" })
+		w.answers[1](available())
+		helpers.assert_eq(w.calls, { { "open_log" } })
+		helpers.assert_eq(w.session.message().state, "error")
+	end)
+
+	helpers.it("(update-window) says nothing more when the check retires it", function()
+		local w
+		w = window({ check = function() w.session.retire(); return false end })
+		helpers.assert_eq(w.session.start(), false)
+		helpers.assert_eq({ #w.pushed, w.logs }, { 1, {} })
+	end)
+
+	helpers.it("(update-window) keeps the check started while an odd answer is logged", function()
+		local w, restarted
+		w = window({ log = function(_, message)
+			if not restarted and message:find("answered without a known phase", 1, true) then
+				restarted = true
+				w.session.start()
+			end
+		end })
+		w.session.start()
+		w.answers[1]("odd")
+		helpers.assert_eq({ restarted, w.session.message().state, w.session.result() }, { true, "checking" })
+	end)
+
+	helpers.it("(update-window) says nothing of a start whose check started another and retired it", function()
+		local w, nested
+		w = window({ check = function()
+			if nested then return true end
+			nested = true
+			w.session.start()
+			w.session.retire()
+			return false
+		end })
+		helpers.assert_eq(w.session.start(), false)
+		helpers.assert_eq({ nested, w.logs }, { true, {} })
+	end)
+end)

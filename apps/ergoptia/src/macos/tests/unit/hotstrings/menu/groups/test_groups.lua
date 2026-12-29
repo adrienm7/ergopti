@@ -178,6 +178,16 @@ helpers.describe("the category's own commands", function()
 		end)
 	end)
 
+	helpers.it("open a category's file whatever word its path is", function()
+		with_menu(function(desk, ctx, groups)
+			-- Only a missing or empty path is refused, never a particular name.
+			ctx.hotfile_paths = { magic_key = "mutated" }
+			Rows.click(Rows.get(groups(), "menu.hotstrings.open_file"))
+			Desk.drain(desk)
+			helpers.assert_eq(desk.opened, { "mutated" })
+		end)
+	end)
+
 	helpers.it("switch every section of the category from its two commands", function()
 		with_menu(function(desk, _, groups)
 			Rows.click(Rows.path(groups(), "Magic category", "menu.hotstrings.scope_disable_all"))

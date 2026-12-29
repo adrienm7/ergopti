@@ -68,6 +68,8 @@ local function register_matches(helpers)
 	local cases = {
 		{ "Slack.exe", "slack", true, "two spellings of one key" },
 		{ "slack", "code", false, "two applications" },
+		{ "tool.exe.exe", "tool", false, "one more extension on the left is another file" },
+		{ "tool", "tool.exe.exe", false, "one more extension on the right is another file" },
 		{ UPPER_APP, LOWER_APP, true, "accented capitals" },
 		{ "\226\132\170", "k", true, "a letter that lowers to ASCII, on the left" },
 		{ "k", "\226\132\170", true, "a letter that lowers to ASCII, on the right" },

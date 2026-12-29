@@ -29,6 +29,8 @@ const { REPO_ROOT, expand } = require('../lib/repo-paths.cjs');
 const CONFIG_SUFFIX = '.mutation.json';
 const LANES = ['linux', 'macos', 'windows', 'node', 'go', 'python', 'shell'];
 const MIN_REASON = 20;
+// What makes a pattern more than one path.
+const WILDCARD = /[*?[\]{}()!+@\\]/;
 
 /** Refuses an object holding another key than the ones listed. */
 function onlyKeys(value, keys, where) {
@@ -36,15 +38,20 @@ function onlyKeys(value, keys, where) {
 		if (!keys.includes(key)) throw new Error(`${where}: unknown key "${key}"`);
 }
 
+/** Compiles some globs into one predicate; a plain path is compared, a hundred times quicker. */
+function anyOf(globs) {
+	const plain = new Set(globs.filter((glob) => !WILDCARD.test(glob)));
+	const wild = globs.filter((glob) => !plain.has(glob));
+	return (file) => plain.has(file) || wild.some((glob) => path.posix.matchesGlob(file, glob));
+}
+
 /** Compiles repository globs (`!` excludes) into one predicate. */
 function matcher(globs, where) {
 	if (!Array.isArray(globs) || globs.length === 0) throw new Error(`${where}: a list is required`);
 	const paths = globs.map((glob) => (glob[0] === '!' ? `!${expand(glob.slice(1))}` : expand(glob)));
-	const included = paths.filter((glob) => glob[0] !== '!');
-	const excluded = paths.filter((glob) => glob[0] === '!').map((glob) => glob.slice(1));
-	return (file) =>
-		included.some((glob) => path.posix.matchesGlob(file, glob)) &&
-		!excluded.some((glob) => path.posix.matchesGlob(file, glob));
+	const included = anyOf(paths.filter((glob) => glob[0] !== '!'));
+	const excluded = anyOf(paths.filter((glob) => glob[0] === '!').map((glob) => glob.slice(1)));
+	return (file) => included(file) && !excluded(file);
 }
 
 /**

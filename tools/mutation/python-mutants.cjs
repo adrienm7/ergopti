@@ -29,6 +29,8 @@ function listPythonMutants(source) {
 		encoding: 'utf8',
 		maxBuffer: MAX_LIST_BYTES
 	});
+	// An interpreter that ends as Node cuts its list still reads as status 0.
+	if (result.error) throw new Error(`the Python mutants were not listed: ${result.error.message}`);
 	if (result.status !== 0) throw new Error(`the Python mutants were not listed: ${result.stderr}`);
 	return JSON.parse(result.stdout);
 }

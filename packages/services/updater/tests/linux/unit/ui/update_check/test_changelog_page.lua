@@ -165,3 +165,32 @@ helpers.describe("versions window first drawing, part 2", function()
 		end)
 	end)
 end)
+
+helpers.describe("versions window first drawing, part 3", function()
+	helpers.it("names the build's own version when no daemon state comes with the message", function()
+		World.with(function(world)
+			helpers.assert_eq(world.bridge.on_message("ready", nil, world.context()).version, Version.VERSION)
+		end)
+	end)
+
+	helpers.it("reports no missing source when the sources are read", function()
+		World.with(function(world)
+			world.send("ready")
+			helpers.assert_nil(world.logged("error", "Release sources unavailable"))
+		end)
+	end)
+
+	helpers.it("draws an empty window when a release is cached but the sources cannot be read", function()
+		World.with(function(world)
+			world.cached = { tag = "v1" }
+			local name = "core.text.engine.toml_codec.writer"
+			local restore = helpers.keep_loaded({ name })
+			package.loaded[name] = { read_classified = function() return nil, "missing" end }
+			local answer = world.send("ready")
+			restore()
+			helpers.assert_eq(answer.releases, {})
+			helpers.assert_eq(answer.cache_miss, true)
+			helpers.assert_nil(answer.subscribed_channel)
+		end)
+	end)
+end)

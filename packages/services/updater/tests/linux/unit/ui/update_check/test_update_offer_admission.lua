@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Which release may be downloaded from the window or the tray, and what keeps
 --- that consent valid while the download window is open: the exact cached
---- release, its channel, no pause and no newer offer.
+--- release, its channel and no newer offer.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -119,21 +119,6 @@ helpers.describe("update offer consent", function()
 				helpers.assert_eq(world.window.is_current(), false)
 			end)
 		end)
-		helpers.it("is withdrawn while the pause is asked: " .. name, function()
-			World.with(function(world)
-				world.ctx.is_paused = function()
-					if world.during then
-						local act = world.during
-						world.during = nil
-						act(world)
-					end
-					return false
-				end
-				world.offer()
-				world.during = change
-				helpers.assert_eq(world.window.is_current(), false)
-			end)
-		end)
 	end
 
 	helpers.it("is withdrawn on a source run", function()
@@ -141,22 +126,6 @@ helpers.describe("update offer consent", function()
 			world.source_run = true
 			helpers.assert_eq(world.window.is_current(), false)
 		end)
-	end)
-
-	helpers.it("needs a pause owner that answers exactly unpaused", function()
-		for _, case in ipairs({ { function() return false end, true }, { function() return true end, false },
-			{ function() return nil end, false }, { function() error("gone") end, false } }) do
-			offered(function(world)
-				world.ctx.is_paused = case[1]
-				helpers.assert_eq(world.window.is_current(), case[2])
-			end)
-		end
-		for paused, current in pairs({ [true] = false, [false] = true, yes = true }) do
-			offered(function(world)
-				world.ctx.paused = paused
-				helpers.assert_eq(world.window.is_current(), current)
-			end)
-		end
 	end)
 
 	helpers.it("a newer offer takes the consent of the older one", function()

@@ -49,10 +49,6 @@ helpers.describe("owned download admission", function()
 			World.run({}, function(h) refused(h, nil, execution, "update transfer source refused") end)
 		end
 		World.run({}, function(h)
-			h.paused = true
-			refused(h, nil, nil, "update transfer source refused")
-		end)
-		World.run({}, function(h)
 			refused(h, nil, function() h.manager._http_client = {}; return true end, "update transfer source refused")
 		end)
 		for _, key in ipairs({ "tag", "download_url", "checksum_url" }) do
@@ -170,7 +166,7 @@ helpers.describe("owned download publication", function()
 		World.run({}, function(h)
 			h.download()
 			h.terminal("/verified/archive", nil, nil, nil, h.brand)
-			h.paused, h.closed = true, true
+			h.manager._http_client, h.closed = {}, true
 			h.transfer.ack()
 			helpers.assert_eq({ answer(h)[1], answer(h)[2], h.retired },
 				{ nil, "update source revoked before archive publication", 1 })

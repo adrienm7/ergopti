@@ -176,6 +176,21 @@ helpers.describe("keymap window: a transition the watchers missed", function()
 		helpers.assert_eq(changes(utils, generation), { true, true, true })
 	end)
 
+	helpers.it("advances the context once for a failed probe, not again for the window read after it", function()
+		local utils, world = watched()
+		world.broken.title = "throw"
+		Fixture.expire(world)
+		local failed = utils.ignored_window_activity().probes
+		local generation = select(2, utils.is_ignored_window({}, {}))
+		world.broken.title = nil
+		world.title = "Other"
+		Fixture.expire(world)
+		Fixture.refresh(world)
+		helpers.assert_true(utils.ignored_window_activity().probes > failed, "the window was read again")
+		helpers.assert_eq(Fixture.ignored(utils), false)
+		helpers.assert_eq(select(2, utils.is_ignored_window({}, {})), generation)
+	end)
+
 	helpers.it("tells two windows without an id apart by application", function()
 		local utils, world = watched(nil, function(world) world.broken.window_id = "throw" end)
 		local generation = select(2, utils.is_secure_field())

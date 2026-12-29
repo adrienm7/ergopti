@@ -253,6 +253,14 @@ local function register_origins(helpers)
 			pick(rows_of(shorter), 2), path)
 	end)
 
+	it("knows a record again whichever image has more blank lines after it", function()
+		local short = block("a") .. block("b")
+		for _, pair in ipairs({ { short, short .. "\n\n" }, { short .. "\r\n\n", short } }) do
+			local renamed_file = pair[2]:gsub("name = 'A'", 'name = "Z"')
+			eq(edit(pair[2], renamed(rows_of(pair[1]), 1, "Z"), "reclist-blank-lines"), renamed_file)
+		end
+	end)
+
 	it("forgets earlier origins once the file changed outside", function()
 		local source, path = block("a") .. block("b"), "reclist-forget"
 		local rows = rows_of(source)

@@ -43,6 +43,14 @@ helpers.describe("keymap boolean and numeric setting reports", function()
 		end)
 	end)
 
+	it("seeds the space after a magic-key expansion from its default when it loads", function()
+		World.with(function(w)
+			helpers.assert_eq(w.keymap.is_magic_key_space_enabled(), w.keymap.DEFAULT_STATE.magic_key_space_enabled)
+			helpers.assert_eq(w.logged("debug", "Space after a magic-key expansion: "
+				.. tostring(w.keymap.DEFAULT_STATE.magic_key_space_enabled) .. "."), 1)
+		end)
+	end)
+
 	it("keeps the undo record while the restore stays on", function()
 		World.with(function(w)
 			local record = {}

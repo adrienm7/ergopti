@@ -196,6 +196,19 @@ helpers.describe("Ollama probe owner delivery", function()
 end)
 
 helpers.describe("Ollama probe owner delivery (continued)", function()
+	helpers.it("keeps a repeated settlement of an answered request out of the next one", function()
+		with_probe(function(owner, world)
+			owner.request(ORIGIN, world.observe)
+			world.gets[1].done("first")
+			local repeated = world.observers[1]
+			settle(world)
+			helpers.assert_eq(owner.request(ORIGIN, world.observe), true)
+			repeated()
+			helpers.assert_eq(world.delivered, { "first" })
+			helpers.assert_eq(state(owner), { false, true })
+		end)
+	end)
+
 	helpers.it("never delivers a request replaced while it was being acquired", function()
 		with_probe(function(owner, world)
 			world.settled = true

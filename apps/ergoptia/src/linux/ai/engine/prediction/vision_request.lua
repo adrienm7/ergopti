@@ -207,6 +207,21 @@ local function extract_text(format, body)
 	return type(message) == "table" and type(message.content) == "string" and message.content or nil
 end
 
+--- Builds what posts the bodies of one request. Only the reply of its latest post
+--- counts: a first refusal that comes again must not fail the second try.
+--- @param target table resolve_target() output.
+--- @return function post post(encoded, on_result) -> boolean dispatched
+local function poster(target)
+	local latest = 0
+	return function(encoded, on_result)
+		latest = latest + 1
+		local attempt = latest
+		return require("core.network.adapters.http_client").post(target.url, target.headers, encoded, function(result)
+			if attempt == latest then on_result(result) end
+		end, { owner = OWNER, timeout_ms = require("core.timing.engine.timings").ms("llm", "request_timeout_ms") }) == true
+	end
+end
+
 --- Sends one vision request. on_done(text, err) is called exactly once unless
 --- cancel() withdraws the request first.
 --- @param target table resolve_target() output.
@@ -239,13 +254,12 @@ function M.send(target, body, on_done)
 		_active_request = nil
 		on_done(text, err)
 	end
-	local HttpClient = require("core.network.adapters.http_client")
-	local Timings = require("core.timing.engine.timings")
 	-- Image and transcription never enter the logs; only the encoded size does.
 	Logger.info(LOG, "Vision request → %s (format=%s, %d byte(s)).",
 		require("ai.engine.api.api_remote").redact_url(target.url), target.format, #encoded)
 	local function dispatch()
 		if not current() then return false end
+		local post = poster(target)
 		local function on_result(result)
 			if not current() then return end
 			if type(result) ~= "table" or result.ok ~= true then
@@ -254,10 +268,7 @@ function M.send(target, body, on_done)
 					.thinking_refusal(target.provider, target.model, result, added, body) then
 					retried = true
 					local again = Json.encode(body)
-					if type(again) == "string" and HttpClient.post(target.url, target.headers, again, on_result,
-						{ owner = OWNER, timeout_ms = Timings.ms("llm", "request_timeout_ms") }) == true then
-						return
-					end
+					if type(again) == "string" and post(again, on_result) then return end
 				end
 				local missing = target.format == LOCAL_FORMAT
 					and LocalModelPolicy.response_failure(result, target.base_url) or nil
@@ -266,15 +277,15 @@ function M.send(target, body, on_done)
 				local server = type(result) == "table" and require("ai.engine.api.api_remote").server_message(result.error_body)
 				local detail = status ~= 0 and string.format("HTTP %d%s", status, server and (": " .. server) or "")
 					or tostring(type(result) == "table" and result.error or "transport failed")
-				finish(nil, detail)
+				-- The provider may repeat the key it refuses
+				finish(nil, require("ai.engine.api.sent_secrets").mask(detail, target.url, target.headers))
 				return
 			end
 			local text = extract_text(target.format, result.body)
 			if not text or text == "" then finish(nil, "the response holds no answer text") return end
 			finish(text, nil)
 		end
-		return HttpClient.post(target.url, target.headers, encoded, on_result,
-			{ owner = OWNER, timeout_ms = Timings.ms("llm", "request_timeout_ms") }) == true
+		return post(encoded, on_result)
 	end
 	if target.format == LOCAL_FORMAT then
 		return require("ai.engine.ollama.local_model_probe").verify(target.base_url, body.model, OWNER,

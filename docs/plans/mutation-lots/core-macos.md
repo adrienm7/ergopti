@@ -1,40 +1,49 @@
 # Mutation lot core-macos: handover
 
-Branch `mutation/core-macos` at `1df87c4b99`, closed: every commit is pushed. Lane
-`macos`, configuration `tools/mutation/modules/core-macos.mutation.json` (14 targets,
-103 files: `{ergoptia.macos}/core`, `clipboard` and
-`metrics/adapters/clipboard_telemetry.lua`).
+Closed on `mutation/core-shared-fin`, which took this lot over from
+`mutation/core-macos` (`1df87c4b99`). Lane `macos`, configuration
+`tools/mutation/modules/core-macos.mutation.json` (14 targets:
+`{ergoptia.macos}/core`, `clipboard` and `metrics/adapters/clipboard_telemetry.lua`).
 
-    node tools/mutation/run.cjs tools/mutation/modules/core-macos.mutation.json --workers=4 --report=core-macos.json
+    node tools/mutation/run.cjs tools/mutation/modules/core-macos.mutation.json --workers=4 --check-equivalents --report=core-macos.json
 
 ## State
 
-- Complete run of 93 files on `be76d9bb90`: 27,608 mutants, 27,288 killed, 270
-  equivalents with their reasons, 44 timeouts, 5 invalid, 1 survivor. That one was
-  settled and its two files measured again at 100 %.
-- The 10 files added since (`core/process`, the clipboard files) were measured one
-  by one: 100 % of 2,145 mutants, no equivalent.
-- No survivor is left, so there is no survivor list. The whole configuration was
-  not run again as one since `be76d9bb90`: do it after the merge.
+- Last complete run, listed equivalents judged too, 2026-12-29: 29,749 mutants,
+  29,456 killed, 53 timeouts, 6 invalid, 233 equivalent and one alive. That one,
+  in `toml_cache.lua`, is equivalent and is listed since; its file was then run
+  again: 100 %.
+- Every equivalent names one mutant and has its own reason. Those split from a broad
+  entry or added on this branch were read by a second reader told to refute them.
+- No survivor is left, so there is no survivor list.
+
+## Pitfall
+
+One of the two complete runs reported a kill for the equivalent of `toml_cache.lua` that no
+test can give. Before removing an entry a run calls stale, apply its mutant by hand
+and see the test that kills it.
+
+## To try on a real Mac
+
+Nothing here was tried on one. Each is covered by a test over doubles:
+
+- Settings: undo a change of a setting right after an undo that had nothing to
+  restore. The former values must come back (`d859f5a30e`).
+- Statistics: purge a word with and without
+  `data.sql.append-journal.json` beside the ledger. The purge must finish both times
+  (`b7501bfe09`).
+- A window whose page loads slowly: it must fill in as soon as its page is ready.
 
 ## Repairs, each with a test seen red
 
 `d024e59c9e`, `c740b00259`, `3a808f78aa`, `58b44fc150`, `9cfdfc42db`, `b39a7eb953`,
 `b72e2b501a`, `634c69ad77`, `8f63566e97`, `671d2cb0f1`, `e456b01ab2`, `cab42f9e3c`,
-`34ccd8f2da`.
+`34ccd8f2da`, `d859f5a30e`, `b7501bfe09`.
 
-## At the merge with dev
+## Worth knowing
 
-- The branch started on dev `30acefd8fc`. Conflicts seen on 2026-12-25:
-  `core/fs/adapters/file_system.lua`, `ledger_rewrite_files.lua` (keep dev's
-  `flush = nil`), `os_api_purity_ledger.lua`,
-  `tests/support/core/fs/memory_world.lua` and `memory_native.lua`; regenerate the
-  site figures, the quality baseline, the folder bounds and
-  `docs/platform-parity-table.md`.
-- `f4f14689f0` settles the tests that dev's changes broke, except three purity
-  counts to set again in `os_api_purity_ledger.lua`.
-- `clipboard/` is a generated copy of `packages/services/clipboard/src/macos`: edit
-  both.
+`clipboard/` is a generated copy of `packages/services/clipboard/src/macos`: edit
+both.
 
 ## Not pushed, and not needed
 

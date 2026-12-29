@@ -21,6 +21,7 @@ local CONTRACTS = {
 	"journals_contract",
 	"inline_parents_contract",
 	"line_edits_contract",
+	"inline_folds_contract",
 }
 
 --- Registers every contract, in this order.
