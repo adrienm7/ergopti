@@ -308,9 +308,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         differences to decide.
   - [ ] **A damaged personal hotstring file** (maintainer, 2026-12-29): one rule on the three systems, in every file of the
         user: the readable lines work, a message names the line left out. With the lot `hotstrings-macos`.
-  - [ ] **The home row before the Rust core** (maintainer, 2026-12-29): on macOS, repair only the modifier that stays on and
-        the letters lost or late, the other differences wait for Rust. On the three systems, a lock or a sleep releases the
-        modifier a home row key holds.
+  - [ ] **The home row, on real machines**: hold a modifier, lock or put to sleep, let go, then type the password. On a
+        Mac with either hand allowed, fast overlaps of one hand must leave no modifier. The slow rolls wait for Rust.
   - [ ] **An update asked during a pause** (maintainer, 2026-12-29): the menu accepts it, as the window does; only the
         automatic checks stay stopped. Done on Linux and macOS; Windows with the lot `updater-windows`.
   - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place

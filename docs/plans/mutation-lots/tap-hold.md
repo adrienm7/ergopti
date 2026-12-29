@@ -35,33 +35,29 @@ Bugs fixed, each in its own commit with a test seen red first:
 - Linux: each reload kept 50 to 170 KB. The fix rests on the lot `keyboard-linux`, so it is on the branch
   `mutation/keyboard-linux-after`, not on this one.
 
-### Bugs seen, not fixed
+### The work of 29 December
 
-All on macOS, in the model of Karabiner the tests use, never on a real Mac; the original rules did the same. The first
-three need the rule of the opposite hand off (14 of 8,000 random sequences keep a modifier on). Times are in
-milliseconds since the event before; `+` presses, `-` releases.
+The maintainer's answer: on macOS, repair the modifier that stays on and the letter typed late; every other difference
+waits for the Rust core. A lock or a sleep releases the modifier a home row key holds.
 
-1. A modifier stays on once every key is up: `+f 300 +d 20 -f`, tap S, `-d`, then A gives Ctrl+A. Line 224 of
-   `home_row_waiting.lua` clears what is held only while a letter is pending.
-2. The same by another path, and for good: `+f 20 +s 20 +r 20 -s 220 -f -r`, then every key comes with Ctrl+Alt. In
-   `home_row_rules.lua`, `withheld`, R writes the combination of its key-down into `nested` at its own release.
-3. A letter comes late: `+a 120 +f 220 +s -f -a -s`, tap S, then a lone A types « a f ». The ranks of the letters outlive
-   the last release.
-4. With the rule on, a plain slow roll makes shortcuts: `+s 300 +d 300 +f 20 -s 20 -d 20 -f` gives Shift+S, Shift+D,
-   Shift+F. Not replayed since the last fix.
-
-Idea for the first three: in `released`, when no home row key **of either hand** is down or holds, clear the ranks,
-`waiting`, `wanted`, `count`, `held`, `real`, `alone` and `rolled`, and drop the condition of line 224. Looking at one
-hand only made 24 right answers wrong. Dropping the condition alone leaves the second path. Prove it on random sequences
-of 5 to 16 events against the shared machine (no modifier left on, no right answer lost), then add the sequences to
-`home_row/vectors.json` for the three systems.
+- **Fixed, macOS, rule of the opposite hand off:** about one overlap in 160 left a modifier for the next letters, or
+  typed an old letter late. The release that leaves no home row key down, of either hand, now clears what is left
+  (`all_up` in `home_row_waiting.lua`). Over 6,000 random strikes: none left, no right answer lost. With the rule on (the
+  default) neither was ever seen. Two cases joined the shared corpus.
+- **Fixed, the three systems:** a lock or a sleep releases the modifier (`on_session_left`, `HomeRowOnSessionEnd`,
+  `let_go`). On macOS, only what the rules keep as a number and the armed one-shots: a modifier Karabiner holds as a key
+  goes up with the finger, for it has no command to release one.
+- **Left to Rust:** with the rule on, keys held more than 200 ms each and overlapping make shortcuts
+  (`+s 300 +d 300 +f 20 -s 20 -d 20 -f` gives Shift+S, Shift+D, Shift+F) or lose a letter (`+j 250 +l 250 -j 80 -l`,
+  about 1 % of such random strikes). None of 10,000 strikes under 130 ms loses one. Times are in milliseconds since the
+  event before; `+` presses, `-` releases.
+- **To try on real machines:** hold a home row modifier, lock, let go, then type the password; the same through a sleep.
 
 ### How to resume
 
 1. Merge `dev`, once `keyboard-linux` and `mutation/keyboard-linux-after` are on it. `linux/engine/engine.lua` then has
    exactly its 1,800 lines allowed, and the leak fix changes lines of `manager.lua` the list of equivalents may name.
-2. Fix the first three bugs, or say they stay.
-3. Run the whole lot with `--check-equivalents`: nothing below is official before that.
+2. Run the whole lot with `--check-equivalents`: nothing below is official before that.
 
 ### Where the macOS home row still differs
 
@@ -177,9 +173,7 @@ behaved (checked under Wine).
   the release: tests on Linux, and the generated rules on macOS.
 - A keyboard removed with a key down: the Linux keyboard hook releases what the
   departed source held (its own multi-source tests); not a tap-hold module.
-- Lock or sleep during a hold: not played. No module of this lot reacts to it
-  (the Linux daemon forgets the typed word); only a real suspend could show a
-  key stuck.
+- Lock or sleep during a hold: tests on the three systems, never a real suspend.
 
 ## Traps
 
@@ -204,5 +198,4 @@ behaved (checked under Wine).
   `writer.lua` and `macos/engine/file.lua` first. Much of the manager's rest is
   the equality chains of its capture and publication guards.
 - Product: arming both layer one-shots on macOS (B1, B2) if the limit is ever
-  lifted; decide whether a lock or a sleep should release the home row holds, as
-  the comment of `common/engine/home_row.lua` says of its release.
+  lifted.

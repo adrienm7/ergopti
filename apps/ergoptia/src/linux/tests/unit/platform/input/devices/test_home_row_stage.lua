@@ -209,6 +209,21 @@ helpers.describe("home row stage: without a machine", function()
 		helpers.assert_eq(world.stage.active(), true, "the setting is still on")
 	end)
 
+	helpers.it("a lock or a sleep lets go of what is held, and its finger is heard no more", function()
+		local world, order = new_stage(), {}
+		world.take(A, DOWN, 0)
+		world.stage.tick(HOLD_MS)
+		world.keys()
+		local left = world.stage.on_session_left(function() order[#order + 1] = #world.sent end)
+		helpers.assert_eq(world.keys(), {}, "nothing before the session ends")
+		left()
+		helpers.assert_eq({ world.keys(), order }, { { { Codes.KEY_LEFTCTRL, UP } }, { 0 } })
+		helpers.assert_eq({ (world.take(A, REPEAT, 400)), (world.take(A, UP, 500)) }, { true, true })
+		world.take(S, DOWN, 1000)
+		world.take(S, UP, 1050)
+		helpers.assert_eq(world.keys(), { { S, DOWN }, { S, UP } }, "the first letter of the password is itself")
+	end)
+
 	helpers.it("a replaced machine is gone before what it held comes out", function()
 		local seen = {}
 		local world = new_stage({ on_dispatch = function(world) seen[#seen + 1] = world.stage.active() end })
