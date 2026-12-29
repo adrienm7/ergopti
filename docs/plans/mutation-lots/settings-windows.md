@@ -24,8 +24,8 @@ Branch `mutation/settings-windows-fin`, from `dev` acfc93334a with the repaired 
 Left, in this order: the open mutants of `io.ahk` and `migration/` (`migrate.ahk`, `ConfigMigrateBoot` first), the files never measured,
 then the final run with `--check-equivalents` and no budget.
 
-The mutants of `registry_cache.ahk`, `encryptor_core.ahk` and `picker.ahk` that were known to be open now have a test, or a reason for the two that read a
-version.
+The mutants of `registry_cache.ahk`, `encryptor_core.ahk` and `picker.ahk` that were known to be open now have a test or a reason; the measure of `picker.ahk`
+still has to confirm the condition that reads a version.
 
 Bugs fixed, each with a test seen red first:
 
