@@ -5824,9 +5824,10 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.deepEqual(triggers(dotted), ['İ']);
 	});
 
-	test('expands the Ergopti sign level of a capital trigger', () => {
+	test('expands the Ergopti sign level of a capital trigger, and its sign as it is', () => {
 		const reg = build([["l'a", 'oui', auto]]);
-		assert.deepEqual(triggers(reg), ["l'a", "L'a", 'L' + NNBSP + '?A', 'L' + NBSP + '?A']);
+		assert.deepEqual(triggers(reg), ["l'a", "L'a", 'L' + NNBSP + '?A', 'L' + NBSP + '?A', "L'A"]);
+		assert.equal(typing.expand("L'A", reg), 'OUI');
 		assert.equal(typing.expand('L' + NNBSP + '?A', reg), 'OUI');
 		assert.equal(typing.expand('L' + NBSP + '?A', reg), 'OUI');
 		assert.equal(typing.expand("L'a", reg), 'Oui');
