@@ -10,6 +10,7 @@ return {
 		key_id_hex_length = 16,
 		key_bytes = 32,
 		iv_bytes = 16,
+		mac_bytes = 32,
 	},
 	recovery = {
 		bytes = 20,

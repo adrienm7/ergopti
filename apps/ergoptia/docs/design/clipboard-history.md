@@ -74,12 +74,12 @@ The window opens only in an unlocked session and closes when it locks.
 
 ## Files
 
-`<state folder>/clipboard/history` holds one line per copy, the last first, each an
+`<state folder>/clipboard-history/history` holds one line per copy, the last first, each an
 encrypted envelope of a JSON object: `id`, `at`, `text`, and when they are set
 `pinned`, `name`, `group`, `rank`, `sensitive`, `app`, `label`, `picture`
 (`mime`, `bytes`). Only the line that changed is encrypted again; the file is
 written shortly after the last change, through a temporary file. A line that does
-not open is dropped and counted in the log. `<state folder>/clipboard/pictures/<id>`
+not open is dropped and counted in the log. `<state folder>/clipboard-history/pictures/<id>`
 is one encrypted picture; one that no line names is deleted at the start.
 
 ## The window and its host

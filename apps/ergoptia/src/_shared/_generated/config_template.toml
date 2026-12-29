@@ -1107,6 +1107,26 @@ menubar_icon = "v1"
 
 
 
+[clipboard]
+history_enabled = true
+days = 30
+most = 1000
+longest = 100000
+heaviest = 4000000
+code_minutes = 60
+sensitive_minutes = 60
+private_windows = true
+pictures_enabled = true
+pictures_most = 50
+pictures_days = 7
+picture_megabytes = 16
+pictures_megabytes = 256
+clean_links = false
+
+
+
+
+
 [tap_holds]
 platform.hs.enabled = false
 platform.linux.enabled = false
@@ -1256,6 +1276,7 @@ sections = [
 	"layout.game_chat_vision",
 	"category_enabled",
 	"network",
+	"clipboard",
 	"tap_holds",
 ]
 
@@ -1389,6 +1410,7 @@ sections = [
 	"layout.game_chat_vision",
 	"category_enabled",
 	"ui",
+	"clipboard",
 	"tap_holds",
 	"shortcuts.keys",
 ]
@@ -1528,5 +1550,6 @@ sections = [
 	"layout.game_chat_keys",
 	"layout.game_chat_vision",
 	"category_enabled",
+	"clipboard",
 	"tap_holds",
 ]

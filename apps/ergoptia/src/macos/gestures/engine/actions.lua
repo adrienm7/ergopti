@@ -1459,6 +1459,7 @@ end
 -- Formerly fixed hotkeys only (Ctrl+., Ctrl+P): no gesture or slot could bind them.
 sg("open_emoji_picker", mouse_action("open_emoji_picker"))
 sg("hotstring_palette", require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"))
+sg("clipboard_history", require("core.ui.engine.window_opener")("clipboard.ui.clipboard_history"))
 sg("display_mirror_toggle", mouse_action("toggle_display_mirror"))
 -- Formerly fixed hotkeys only (Ctrl+D, Ctrl+E, Ctrl+I, Ctrl+S, Ctrl+X). The
 -- app-navigation and pixel owners are parent-scoped like the text and mouse
@@ -1467,9 +1468,7 @@ sg("display_mirror_toggle", mouse_action("toggle_display_mirror"))
 -- parent's screenshot owner: what the key left of 1 ran before it became a tap key.
 sg("screen_capture_instant", owner_action("shortcuts.engine.actions.system", "capture_frontmost_window"))
 -- « Capture → texte » (Ctrl+O): a region read by Vision, its text on the clipboard.
-sg("ocr_screenshot", function()
-	return require("shortcuts.engine.actions.ocr_capture").run()
-end)
+sg("ocr_screenshot", function() return require("shortcuts.engine.actions.ocr_capture").run() end)
 -- Formerly the fixed Ctrl+G hotkey (schema v20 made it the secondary_g slot).
 -- The URL is read from its owner at each run, so a changed
 -- shortcuts.chatgpt_url applies at once to every binding.

@@ -1,0 +1,272 @@
+/* _shared/ui/clipboard_history/style.css */
+
+/* ===========================================================================
+ * MODULE: Clipboard History Styles
+ * DESCRIPTION:
+ * The list of copies with the active one beside it, below it in a narrow
+ * window. Every color derives from the dialog tokens of theme.css, so the page
+ * follows the system's look and its high-contrast mode; every size is in rem,
+ * so it follows the user's text size.
+ * =========================================================================== */
+
+:root {
+	--history-text: var(--theme-dialog-text);
+	--history-muted: var(--theme-dialog-muted);
+	--history-background: var(--theme-dialog-background);
+	--history-panel: var(--theme-dialog-panel);
+	--history-border: var(--theme-dialog-border);
+	/* The edge of a control stands 3:1 on the panel (WCAG 1.4.11). */
+	--history-edge: var(--scale-border);
+	--history-accent: var(--theme-dialog-accent);
+	--history-accent-text: var(--theme-dialog-accent-text);
+	--history-space: 0.75rem;
+	--history-radius: 0.5rem;
+	/* 2.75 rem: one row is a target of its own (WCAG 2.5.5). */
+	--history-target: 2.75rem;
+}
+
+html,
+body {
+	background: var(--history-background);
+	color: var(--history-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+}
+h1 {
+	font-size: 1.1rem;
+	margin: 0;
+}
+h2,
+h3 {
+	font-size: 1rem;
+	margin: 0;
+}
+label {
+	color: var(--history-muted);
+	font-weight: 600;
+}
+input,
+button {
+	font: inherit;
+}
+button {
+	background: var(--history-panel);
+	border: 0.0625rem solid var(--history-edge);
+	border-radius: var(--history-radius);
+	color: var(--history-text);
+	min-height: var(--history-target);
+	min-width: var(--history-target);
+	overflow-wrap: anywhere;
+	padding: 0 1rem;
+}
+
+body {
+	display: flex;
+	flex-direction: column;
+}
+header {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: calc(var(--history-space) / 2);
+	padding: var(--history-space) var(--history-space) 0;
+}
+main {
+	display: grid;
+	flex: 1;
+	gap: var(--history-space);
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	/* One row as tall as the space left: each side scrolls on its own. */
+	grid-template-rows: minmax(0, 1fr);
+	min-height: 0;
+	padding: var(--history-space);
+}
+footer {
+	align-items: center;
+	border-top: 0.0625rem solid var(--history-border);
+	display: flex;
+	flex: none;
+	flex-wrap: wrap;
+	gap: calc(var(--history-space) / 2) var(--history-space);
+	justify-content: space-between;
+	padding: calc(var(--history-space) / 2) var(--history-space);
+}
+
+.search {
+	background: var(--history-panel);
+	border: 0.0625rem solid var(--history-edge);
+	border-radius: var(--history-radius);
+	color: var(--history-text);
+	padding: 0.5rem 0.625rem;
+}
+.pills {
+	border: 0;
+	margin: 0;
+	min-width: 0;
+	padding: 0;
+}
+.pills-label {
+	color: var(--history-muted);
+	padding: 0;
+}
+.pills-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+.pill {
+	border-radius: 1.375rem;
+	padding: 0 0.75rem;
+}
+.pill[aria-pressed='true'],
+.primary {
+	background: var(--history-accent);
+	border-color: transparent;
+	color: var(--history-accent-text);
+}
+.warning {
+	border: 0.125rem solid var(--history-accent);
+	border-radius: var(--history-radius);
+	margin: 0;
+	padding: 0.5rem 0.625rem;
+}
+
+.copies {
+	background: var(--history-panel);
+	border: 0.0625rem solid var(--history-border);
+	border-radius: var(--history-radius);
+	list-style: none;
+	margin: 0;
+	overflow: auto;
+	padding: 0;
+}
+.copies li {
+	align-items: center;
+	border-bottom: 0.0625rem solid var(--history-border);
+	column-gap: var(--history-space);
+	cursor: pointer;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	min-height: var(--history-target);
+	padding: 0.375rem 0.75rem;
+}
+.copies li:last-child {
+	border-bottom: 0;
+}
+.brief {
+	overflow-wrap: anywhere;
+}
+.facts {
+	color: var(--history-muted);
+	font-size: 0.85rem;
+	grid-row: 2;
+	overflow-wrap: anywhere;
+}
+.keycap {
+	border: 0.0625rem solid var(--history-edge);
+	border-radius: 0.25rem;
+	font-size: 0.85rem;
+	grid-column: 2;
+	grid-row: 1 / span 2;
+	min-width: 3.5ch;
+	padding: 0 0.375rem;
+	text-align: center;
+}
+
+.detail {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--history-space) / 2);
+	min-width: 0;
+	overflow: auto;
+	/* The focus ring of a button at the edge is not cut. */
+	padding: 0.25rem;
+}
+.text {
+	background: var(--history-panel);
+	border: 0.0625rem solid var(--history-border);
+	border-radius: var(--history-radius);
+	flex: 1 1 auto;
+	font-family: inherit;
+	margin: 0;
+	min-height: var(--history-target);
+	overflow: auto;
+	overflow-wrap: anywhere;
+	padding: 0.5rem 0.625rem;
+	white-space: pre-wrap;
+}
+.picture {
+	border: 0.0625rem solid var(--history-border);
+	border-radius: var(--history-radius);
+	flex: 0 1 auto;
+	max-height: 60%;
+	max-width: 100%;
+	object-fit: contain;
+}
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+.buttons {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+}
+.chosen {
+	border-top: 0.0625rem solid var(--history-border);
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	gap: 0.375rem;
+	padding: calc(var(--history-space) / 2) var(--history-space);
+}
+.note,
+.status {
+	color: var(--history-muted);
+	margin: 0;
+}
+.status {
+	flex: none;
+	min-height: 1.2em;
+	padding: 0 var(--history-space) calc(var(--history-space) / 2);
+}
+
+.copies .active {
+	background: var(--history-accent);
+	color: var(--history-accent-text);
+}
+.active .facts {
+	color: inherit;
+}
+.active .keycap {
+	border-color: currentColor;
+}
+:focus-visible > .active {
+	outline: 0.125rem solid var(--history-text);
+	outline-offset: -0.25rem;
+}
+:where(body) [hidden] {
+	display: none;
+}
+
+/* A window this narrow or this short has no room for two scrolling sides: the
+   whole page scrolls, the copy under its list. */
+@media (max-width: 34rem), (max-height: 30rem) {
+	html,
+	body {
+		height: auto;
+		overflow: visible;
+	}
+	main {
+		flex: none;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+	}
+	.copies {
+		max-height: 60vh;
+	}
+}

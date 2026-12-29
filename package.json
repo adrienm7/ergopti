@@ -570,6 +570,8 @@
 		"test:config-cleanup-page": "node ./tools/test/test-config-cleanup-page.cjs",
 		"test:emulation-picker-page": "node ./tools/test/test-emulation-picker-page.cjs",
 		"test:hotstring-editor-palette-intent": "node ./tools/test/test-hotstring-editor-palette-intent.cjs",
+		"test:clipboard-history-page": "node ./tools/test/test-clipboard-history-page.cjs",
+		"test:clipboard-history-rules": "node ./tools/test/test-clipboard-history-rules.cjs",
 		"test:hotstring-palette-page": "node ./tools/test/test-hotstring-palette-page.cjs",
 		"test:hotstring-palette-limits-single-source": "node ./tools/test/test-hotstring-palette-limits-single-source.cjs",
 		"test:hotstring-palette-search": "node ./tools/test/test-hotstring-palette-search.cjs",

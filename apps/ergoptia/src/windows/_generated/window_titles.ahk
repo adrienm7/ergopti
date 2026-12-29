@@ -29,6 +29,7 @@ WindowTitle(Label := "") {
 class WindowApp {
 	static ACTION_PICKER := "action_picker"
 	static CHANGELOG := "changelog"
+	static CLIPBOARD_HISTORY := "clipboard_history"
 	static CONFIG_CLEANUP := "config_cleanup"
 	static DOWNLOAD_WINDOW := "download_window"
 	static EMULATION_PICKER := "emulation_picker"

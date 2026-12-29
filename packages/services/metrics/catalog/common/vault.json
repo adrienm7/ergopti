@@ -6,7 +6,8 @@
 		"key_id_context": "ergopti-vault-key-id-v1",
 		"key_id_hex_length": 16,
 		"key_bytes": 32,
-		"iv_bytes": 16
+		"iv_bytes": 16,
+		"mac_bytes": 32
 	},
 	"recovery": {
 		"bytes": 20,

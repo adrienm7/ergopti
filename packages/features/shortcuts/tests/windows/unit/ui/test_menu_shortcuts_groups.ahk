@@ -195,11 +195,12 @@ Test("shortcuts submenu: each switch tick and count reads its own setting", _SMG
 _SMG_GroupBuilders() {
 	Check(Fixture) {
 		Builders := _SC_GroupBuilders()
-		AssertEqual(5, Builders.Count)
+		AssertEqual(6, Builders.Count)
 		AssertTrue(Builders["keep_awake"] == _MI_BuildKeepAwakeMenu)
 		for Id, First in Map("key_combinations", t("menu.shortcuts.key_combinations_enable"),
 			"script_control", t("menu.shortcuts.script_shortcuts_enable"),
-			"personal_shortcuts", t("menu.shortcuts.personal_empty")) {
+			"personal_shortcuts", t("menu.shortcuts.personal_empty"),
+			"clipboard_history", t("menu.clipboard_history.enable")) {
 			Built := Builders[Id].Call()
 			AssertEqual(First, _CTC_LabelAt(Built, 0), Id)
 			Built.Delete()

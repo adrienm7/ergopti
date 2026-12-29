@@ -720,6 +720,11 @@ local function _build_shortcuts(ctx)
 	-- « Anti-veille », in the « Actions et automatisations » section since
 	-- 2026-12-20 (maintainer): its rows are the keep-awake part's, unchanged.
 	group_builders["keep_awake"] = function() return _build_keep_awake() end
+	group_builders["clipboard_history"] = function()
+		return require("clipboard.ui.menu_history").build(ctx, function()
+			SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
+		end)
+	end
 	group_builders["caps_word_auto_off"] = function()
 		local ok_settings, AutoOff = pcall(require, "shortcuts.engine.caps_word_auto_off")
 		local ok_policy, Policy = pcall(require, "keyboard.engine.caps_word_auto_off")

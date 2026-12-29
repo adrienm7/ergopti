@@ -10,6 +10,31 @@
 local helpers = require("tests.helpers")
 local ShutdownCoordinator = helpers.load_module("core.lifecycle.engine.shutdown.coordinator")
 
+helpers.describe("stop of an owner that only some sessions load", function()
+	local stop_when_loaded = ShutdownCoordinator.stop_when_loaded
+
+	helpers.it("has nothing to stop when the owner never loaded", function()
+		helpers.assert_eq(stop_when_loaded({}, "owner")(), true)
+	end)
+
+	helpers.it("answers what the owner's shutdown answers, and refuses an owner without one", function()
+		local answer = false
+		local stop = stop_when_loaded({ owner = { shutdown = function() return answer end } }, "owner")
+		helpers.assert_eq(stop(), false, "a stop still under way is asked again")
+		answer = true
+		helpers.assert_eq(stop(), true)
+		helpers.assert_eq(stop_when_loaded({ owner = {} }, "owner")(), false)
+	end)
+
+	helpers.it("keeps the cleanup it found first", function()
+		local loaded = { owner = { shutdown = function() return false end } }
+		local stop = stop_when_loaded(loaded, "owner")
+		stop()
+		loaded.owner = { shutdown = function() return true end }
+		helpers.assert_eq(stop(), false)
+	end)
+end)
+
 helpers.describe("actual Main startup capture admission", function()
 	local MainStartup = require("tests.support.main_startup_fixture")
 	local function position(events, target)
@@ -601,6 +626,7 @@ helpers.describe("shutdown coordinator: daemon integration", function()
 			"LLM prediction request",
 			"screen capture cleanup",
 			"file watchers",
+			"clipboard history",
 			"Wayland clipboard watch",
 			"process lifecycle",
 			"tooltip preview",
@@ -1696,7 +1722,7 @@ helpers.describe("actual Main retains WebView shutdown acknowledgments", functio
 			if name == "core.ui.ui.webview_manager" then return manager end
 			if name == "ai.engine.prediction.engine" then return runtime end
 		end }
-		modules["core.lifecycle.engine.shutdown.coordinator"] = { new = function(options)
+		modules["core.lifecycle.engine.shutdown.coordinator"] = { stop_when_loaded = ShutdownCoordinator.stop_when_loaded, new = function(options)
 			local coordinator = ShutdownCoordinator.new(options)
 			coroutine.yield(coordinator)
 			error("the isolated Main constructor must remain suspended")

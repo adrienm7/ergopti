@@ -339,6 +339,7 @@ local function input_ports(world, ports)
 		set_notice_listener = function(listener) world.notice_listener = listener end,
 		check_desktop_focus = noting(world, "status.desktop"), check_focus_extension = noting(world, "status.extension") })
 	ports["clipboard.adapters.field_report"] = { attach = function(watch) return watch end }
+	ports["clipboard.engine.history_owner"] = M.quiet()
 	ports["clipboard.adapters.clipboard"] = M.quiet({ read_primary = function() return world.selection end,
 		arm_transient_hint = noting(world, "clipboard.arm") })
 	ports["clipboard.adapters.selection_transaction"] = { new = function(options)

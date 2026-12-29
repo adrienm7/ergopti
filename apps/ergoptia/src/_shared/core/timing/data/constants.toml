@@ -1354,7 +1354,8 @@ hesitation_cooldown_ms = 10000
 [ui]
 # All: how long the hotstring palette waits, once its window closed, before it
 # types the chosen hotstring, so the window the user came from has the focus
-# back and the text lands there, not in the closing palette.
+# back and the text lands there, not in the closing palette. The clipboard history
+# waits as long before it pastes (clipboard/ui/clipboard_history).
 # AHK: hotstrings/ui/hotstring_palette.ahk. HS: hotstrings/ui/hotstring_palette.lua.
 # Linux: hotstrings/ui/hotstring_palette.lua.
 hotstring_palette_insert_delay_ms = 150
@@ -2072,6 +2073,60 @@ idle_wait_ms = 8
 # LX: clipboard/adapters/paste_report.lua.
 clipboard_taken_poll_ms = 2
 
+# The clipboard history of Windows and Linux: an application may announce one copy
+# as several changes, and readers woken by a change hold the clipboard for some
+# milliseconds. The copy is read once this long has passed without another change.
+# AHK: clipboard/engine/watcher.ahk. LX: clipboard/engine/recorder.lua.
+clipboard_history_settle_ms = 60
+
+# The same history: the pause between two pieces of a copy or of a picture being
+# compressed, encrypted or decrypted, in which the keyboard is read.
+# AHK: clipboard/engine/service.ahk, store.ahk, watcher.ahk. HS and LX:
+# clipboard/engine/service.lua. LX: clipboard/adapters/history_files.lua.
+clipboard_history_slice_pause_ms = 10
+
+# The clipboard history of all three: several changes in a row are written once,
+# this long after the first. AHK and Lua: clipboard/engine/service.
+clipboard_history_save_delay_ms = 1000
+
+# The same: a copy leaves the history on time, by a timer that never sleeps longer
+# than this, since a computer's clock may be set and a computer may sleep.
+# AHK and Lua: clipboard/engine/service.
+clipboard_history_longest_wait_ms = 3600000
+
+# macOS announces no change of the clipboard: how often its change count is looked
+# at. A copy then a paste from the history takes a person longer.
+# HS: clipboard/engine/history_watcher.lua.
+clipboard_history_look_ms = 500
+
+# macOS: the menu's line of usage is refreshed at most this often. The menu bar
+# redraws a whole submenu for one line, too much for each copy.
+# HS: clipboard/engine/history_owner.lua.
+clipboard_history_usage_ms = 60000
+
+# Linux: an application answers the Ctrl+C the driver sends within this time; what
+# is copied until then is not the user's. A slower one finds the driver's text gone.
+# LX: clipboard/adapters/clipboard.lua.
+clipboard_own_copy_answer_ms = 600
+
+# Linux: a desktop that does not let its clipboard be watched ends the watcher at
+# once; one that keeps it this long lets it. LX: clipboard/adapters/selection_watch.lua.
+clipboard_watch_proven_ms = 1000
+
+# Linux: how long an application may take to give what was copied, a large picture
+# included. LX: clipboard/adapters/selection_reader.lua.
+clipboard_history_read_timeout_ms = 5000
+
+# Linux: how long loginctl may take to tell whether the session is locked before
+# a copy is taken for one behind the lock. LX: clipboard/engine/history_owner.lua.
+clipboard_history_lock_timeout_ms = 2000
+
+# Linux: how long the keyring may take to say whether it is locked, then to give
+# or to keep the key of the history: a password prompt may be open meanwhile, on a
+# store that asks by itself. LX: clipboard/adapters/history_key.lua.
+clipboard_history_keyring_probe_timeout_ms = 3000
+clipboard_history_keyring_timeout_ms = 60000
+
 # Linux: once no keyboard, mouse or touchpad event has come for
 # idle_quiet_after_ms, the loop sleeps up to idle_quiet_wait_ms instead: at 8 ms
 # an idle machine woke 125 times a second. Longer than every window a key leaves
@@ -2483,6 +2538,12 @@ ollama_install_errors_file_bytes = 65536
 # Largest release asset the Linux updater downloads (the AppImage or archive and
 # its signature) before it refuses the transfer. LX: updater/engine/manager.lua.
 update_asset_download_bytes = 268435456
+
+# Heaviest copied picture the clipboard history reads: an 8K screenshot,
+# uncompressed, is half of it. Windows measures the bitmap, several times its PNG;
+# Linux applies it when the user set no limit.
+# AHK: clipboard/engine/watcher.ahk. LX: clipboard/engine/recorder.lua.
+clipboard_picture_bytes = 268435456
 
 # Bytes read at the start of a file to tell it is an AppImage: the ELF magic and
 # the type 2 marker at offset 8 (11 bytes in all). LX: updater/engine/appimage_update.lua.

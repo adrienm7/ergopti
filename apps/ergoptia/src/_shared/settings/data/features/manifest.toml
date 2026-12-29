@@ -125,7 +125,7 @@ config_schema = "https://ergopti.com/schema/config.schema.json"
 # ===========================
 
 [sections]
-order = ["script", "hotstrings", "llm", "metrics", "shortcuts", "gestures", "layout", "category_enabled", "ui"]
+order = ["script", "hotstrings", "llm", "metrics", "shortcuts", "clipboard", "gestures", "layout", "category_enabled", "ui"]
 
 
 
@@ -260,6 +260,11 @@ platforms = ["ahk", "hs", "linux"]
 description_key = "menu.shortcuts"
 platforms = ["ahk", "hs", "linux"]
 subsections = ["caps_word", "key_combination_taps", "keyboard", "personal", "script_control", "tap_keys", "wrap_symbols"]
+
+# The history of what was copied: design page clipboard-history.md.
+[sections.clipboard]
+description_key = "clipboard_history.title"
+platforms = ["ahk", "hs", "linux"]
 
 [sections.category_enabled]
 description_key = "menu.category_enabled"
@@ -5428,6 +5433,170 @@ description_key = "menu.layout.menubar_icon"
 
 
 
+# ==========================
+# ===== 3.10 clipboard =====
+# ==========================
+
+# The history of what was copied, encrypted on the disk, on the three drivers as on
+# the phone keyboards (module clipboard). On by default by the
+# maintainer's decision of 2026-12-27. Turned off, it records nothing and what it
+# held is forgotten. Every limit below offers one list of clipboard.json, whose
+# values and default the menu generator checks (clipboard-menu-choices.cjs).
+[[features.clipboard]]
+id = "history_enabled"
+requires = { macos = [], linux = [], windows = [] }
+default = true
+recommended = true
+family = "feature"
+active_by_default = true
+rule_exception = "Maintainer decision of 2026-12-27: the history of copies is on by default on the computers, as on the phones; it stays on the computer, encrypted."
+cleared = false
+type = "boolean"
+description_key = "menu.clipboard_history.enable"
+
+# How long a copy is kept, in days; 0 keeps it for good. A pinned one never leaves.
+[[features.clipboard]]
+id = "days"
+requires = { macos = [], linux = [], windows = [] }
+default = 30
+recommended = 30
+family = "setting"
+type = "number"
+preset_values = [0, 1, 7, 30, 365]
+description_key = "menu.clipboard_history.days"
+
+# How many copies are kept, pinned ones aside; 0 is no limit.
+[[features.clipboard]]
+id = "most"
+requires = { macos = [], linux = [], windows = [] }
+default = 1000
+recommended = 1000
+family = "setting"
+type = "number"
+preset_values = [0, 200, 1000, 5000, 10000]
+description_key = "menu.clipboard_history.most"
+
+# The longest text kept, in characters.
+[[features.clipboard]]
+id = "longest"
+requires = { macos = [], linux = [], windows = [] }
+default = 100000
+recommended = 100000
+family = "setting"
+type = "number"
+preset_values = [10000, 100000, 500000]
+description_key = "menu.clipboard_history.longest"
+
+# The characters all the copies hold together, pinned ones aside.
+[[features.clipboard]]
+id = "heaviest"
+requires = { macos = [], linux = [], windows = [] }
+default = 4000000
+recommended = 4000000
+family = "setting"
+type = "number"
+preset_values = [1000000, 4000000, 10000000]
+description_key = "menu.clipboard_history.heaviest"
+
+# How long a code a site or a bank sends is kept, in minutes; -1 as the others.
+[[features.clipboard]]
+id = "code_minutes"
+requires = { macos = [], linux = [], windows = [] }
+default = 60
+recommended = 60
+family = "setting"
+type = "number"
+preset_values = [-1, 1, 10, 60, 1440, 10080]
+description_key = "menu.clipboard_history.code_minutes"
+
+# The same for what is copied in a password field or a private window; 0 never
+# keeps it. A copy a password manager marks is never kept, whatever this says.
+[[features.clipboard]]
+id = "sensitive_minutes"
+requires = { macos = [], linux = [], windows = [] }
+default = 60
+recommended = 60
+family = "setting"
+type = "number"
+preset_values = [-1, 0, 1, 10, 60, 1440, 10080]
+description_key = "menu.clipboard_history.sensitive_minutes"
+
+# Whether what is copied in a private window is kept, as a sensitive copy.
+[[features.clipboard]]
+id = "private_windows"
+requires = { macos = [], linux = [], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.clipboard_history.private_windows"
+
+# Whether copied pictures are kept too.
+[[features.clipboard]]
+id = "pictures_enabled"
+requires = { macos = [], linux = [], windows = [] }
+default = true
+recommended = true
+family = "setting"
+type = "boolean"
+description_key = "menu.clipboard_history.pictures_enabled"
+
+# How many pictures are kept; 0 is no limit.
+[[features.clipboard]]
+id = "pictures_most"
+requires = { macos = [], linux = [], windows = [] }
+default = 50
+recommended = 50
+family = "setting"
+type = "number"
+preset_values = [0, 10, 50, 200, 500]
+description_key = "menu.clipboard_history.pictures_most"
+
+# How long a picture is kept, in days; 0 as long as the texts.
+[[features.clipboard]]
+id = "pictures_days"
+requires = { macos = [], linux = [], windows = [] }
+default = 7
+recommended = 7
+family = "setting"
+type = "number"
+preset_values = [0, 1, 7, 30, 365]
+description_key = "menu.clipboard_history.pictures_days"
+
+# The heaviest picture kept; 0 is no limit.
+[[features.clipboard]]
+id = "picture_megabytes"
+requires = { macos = [], linux = [], windows = [] }
+default = 16
+recommended = 16
+family = "setting"
+type = "number"
+preset_values = [0, 4, 16, 64]
+description_key = "menu.clipboard_history.picture_megabytes"
+
+# What the pictures weigh together at most; 0 is no limit.
+[[features.clipboard]]
+id = "pictures_megabytes"
+requires = { macos = [], linux = [], windows = [] }
+default = 256
+recommended = 256
+family = "setting"
+type = "number"
+preset_values = [0, 64, 256, 1024]
+description_key = "menu.clipboard_history.pictures_megabytes"
+
+# Whether a link is pasted without the parts that only tell who follows whom.
+[[features.clipboard]]
+id = "clean_links"
+requires = { macos = [], linux = [], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.clipboard_history.clean_links"
+
+
+
 # =====================================
 # =====================================
 # ======= 4. Tap-hold reference =======
@@ -5606,8 +5775,11 @@ clear_exclude = ["tap_holds.enabled", "category_enabled.tap_holds"]
 [scopes.shortcuts]
 includes = ["key_combinations"]
 action_parameters = { domains = ["keyboard", "script", "tap_key"], restore = "remove" }
-prefixes = ["shortcuts", "mod_combos", "category_enabled.shortcuts", "category_enabled.key_combinations"]
+prefixes = ["shortcuts", "clipboard", "mod_combos", "category_enabled.shortcuts", "category_enabled.key_combinations"]
 restore_exclude = []
+# A clear must not erase what the user copied: turned off, or with shorter limits,
+# the history forgets.
+clear_exclude = ["clipboard"]
 dynamic_defaults = [{ prefix = "shortcuts.personal", depth = 1, default = false, recommended = false }, { prefix = "shortcuts.keyboard", depth = 1, default = "none", recommended = "none" }]
 
 # Combination assignments have their own menu owner. Clearing keeps its

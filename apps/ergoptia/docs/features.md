@@ -280,7 +280,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Abbreviations on the phone](#phone-hotstrings) | In another form | In another form | In another form | Yes | Yes |
 | [Suggested words](#word-suggestions) | In another form | In another form | In another form | Yes | Yes |
 | [Emojis with their search](#emojis) | In another form | In another form | In another form | Yes | Yes |
-| [What was copied before](#clipboard-history) | No | No | No | Yes | Yes |
+| [What was copied before](#clipboard-history) | Yes | Yes | Yes | Yes | Yes |
 | [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Not yet |
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
@@ -288,7 +288,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
 | [Words it learns](#learned-words) | Not yet | In another form | In another form | Yes | Yes |
-| [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Yes |
+| [Copied passwords, for one hour](#sensitive-copies) | Yes | Yes | Yes | Yes | Yes |
 | [Dictation](#dictation) | No | No | No | Yes | Not possible |
 | [GIFs and memes](#gif-search) | No | No | No | Yes | Not possible |
 | [A preview before the text](#expansion-preview) | Yes | Yes | Yes | In another form | In another form |
@@ -359,14 +359,13 @@ Settings: Emojis of the word · Emojis always visible
 
 ### What was copied before
 
-Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.
+Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, they can also be edited and shared, and the last screenshot can be offered.
 
 On at the start.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
 
-Settings: Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
+Settings: Keep a history of what is copied · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 
@@ -450,12 +449,12 @@ Settings: Learn my words · Offer a word after · Also offer the next word · Ac
 
 ### Copied passwords, for one hour
 
-A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
+A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows, macOS, Linux: What is copied in a password field or a private window. What a password manager copies is never kept.
 - iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
 
-Settings: Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
+Settings: Keep the sensitive copies for · Keep what is copied in a private window (as a sensitive copy) · Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
 
 <a id="dictation"></a>
 
@@ -1552,7 +1551,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Copied passwords, for one hour](#sensitive-copies), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

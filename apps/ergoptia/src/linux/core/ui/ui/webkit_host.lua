@@ -44,6 +44,7 @@ M.APP_BRIDGES = {
 	config_cleanup           = "config_cleanup_bridge",
 	action_picker            = "action_picker_bridge",
 	changelog                = "changelog_bridge",
+	clipboard_history        = "clipboard_history_bridge",
 	download_window          = "dl_bridge",
 	emulation_picker         = "emulation_picker_bridge",
 	ergotype                 = "ergotype_bridge",

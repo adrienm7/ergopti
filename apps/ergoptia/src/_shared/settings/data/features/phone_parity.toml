@@ -557,6 +557,60 @@ ios = { status = "cannot", reason = "Reading the screen to find a chat: the keyb
 android = { status = "cannot", reason = "Reading the screen to find a chat: the keyboard opens only when a text field asks for it." }
 ios = { status = "cannot", reason = "Reading the screen to find a chat: the keyboard opens only when a text field asks for it." }
 
+# ----- The history of copies -----
+
+[rules."clipboard"]
+android = { status = "have", evidence = 'android/Clips.java#"clipDays"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipDays' }
+
+[rules."clipboard.most"]
+android = { status = "have", evidence = 'android/Clips.java#"clipMost"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipMost' }
+
+[rules."clipboard.longest"]
+android = { status = "have", evidence = 'android/Clips.java#"clipLongest"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipLongest' }
+
+[rules."clipboard.heaviest"]
+android = { status = "have", evidence = 'android/Clips.java#"clipWeight"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipWeight' }
+
+[rules."clipboard.code_minutes"]
+android = { status = "have", evidence = 'android/ClipLimits.java#"clipCodes"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipCodes' }
+
+[rules."clipboard.sensitive_minutes"]
+android = { status = "have", evidence = 'android/ClipLimits.java#"clipSensitive"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipSensitive' }
+
+[rules."clipboard.private_windows"]
+android = { status = "have", evidence = 'android/Clips.java#"clipPrivate"' }
+ios = { status = "cannot", reason = "iOS tells a keyboard nothing of a private tab, so a copy made there cannot be told apart." }
+
+[rules."clipboard.pictures_enabled"]
+android = { status = "have", evidence = 'android/ClipPictures.java#"clipPictures"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipPictures' }
+
+[rules."clipboard.pictures_most"]
+android = { status = "have", evidence = 'android/ClipPictures.java#"clipPicturesMost"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipPicturesMost' }
+
+[rules."clipboard.pictures_days"]
+android = { status = "have", evidence = 'android/ClipPictures.java#"clipPicturesDays"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipPicturesDays' }
+
+[rules."clipboard.picture_megabytes"]
+android = { status = "have", evidence = 'android/ClipPictures.java#"clipPicturesEach"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipPicturesEach' }
+
+[rules."clipboard.pictures_megabytes"]
+android = { status = "have", evidence = 'android/ClipPictures.java#"clipPicturesTotal"' }
+ios = { status = "have", evidence = 'ios/core/Clips.swift#clipPicturesTotal' }
+
+[rules."clipboard.clean_links"]
+android = { status = "have", evidence = 'android/ClipLinks.java#"clipClean"' }
+ios = { status = "have", evidence = 'ios/keyboard/ClipPage.swift#clipClean' }
+
 # ----- Bindable actions -----
 
 [rules."sg_actions"]
@@ -882,6 +936,10 @@ ios = { status = "have", evidence = "ios/keyboard/ClipPage.swift#ClipPage" }
 [rules."sg_actions.open_emoji_picker"]
 android = { status = "have", evidence = "android/Board.java#EMOJI" }
 ios = { status = "have", evidence = "ios/keyboard/EmojiPage.swift#EmojiPage" }
+
+[rules."sg_actions.clipboard_history"]
+android = { status = "have", evidence = 'android/ClipPage.java#ClipPage' }
+ios = { status = "have", evidence = 'ios/keyboard/ClipPage.swift#ClipPage' }
 
 [rules."sg_actions.hotstring_palette"]
 android = { status = "have", evidence = "android/Reglages.java#Chercher dans les hotstrings actives" }

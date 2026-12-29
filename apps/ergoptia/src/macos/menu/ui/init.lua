@@ -125,6 +125,7 @@ local core_mods = {
 	shortcuts_mod = safe_require("shortcuts.engine", "shortcuts engine"),
 	dyn_hot_mod   = safe_require("hotstrings.engine.dynamic", "dynamic hotstrings engine"),
 	capsword_auto_off = safe_require("keyboard.engine.capsword_auto_off", "CapsWord auto-off settings"),
+	clipboard_history = safe_require("clipboard.engine.history_owner", "clipboard history"),
 }
 
 M._active_tasks = {}
@@ -1352,6 +1353,11 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			if type(schedule_menu_refresh) == "function" then schedule_menu_refresh() end
 		end,
 	}
+
+	-- What the clipboard history takes is a row of the Shortcuts branch, rebuilt alone.
+	if core_mods.clipboard_history then
+		core_mods.clipboard_history.on_usage(function() _refresh_scope.within("shortcuts", updateMenu) end)
+	end
 
 	-- A preset edit or an automatic click changes the « Anti-veille » rows.
 	require("shortcuts.engine.actions.auto_click").on_change(function()

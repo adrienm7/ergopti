@@ -53,7 +53,7 @@ local MAC_RUNS = {
 	"[wifi_toggle] bluetooth_toggle",
 	"[eject_all_disks] clear_notifications do_not_disturb_toggle",
 	"[remove_quarantine_selection] unblock_file_selection",
-	"[hotstring_palette] take_note",
+	"[clipboard_history] take_note",
 	"one_shot_shift caps_word [space] caps_lock",
 	"[open_console] open_window_spy open_list_vars open_key_history",
 }

@@ -66,11 +66,6 @@
 					"windows",
 					"macos",
 					"linux"
-				],
-				"packages/services/clipboard/tests/common/unit/history_vectors.json": [
-					"windows",
-					"macos",
-					"linux"
 				]
 			}
 		},

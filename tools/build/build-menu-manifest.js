@@ -39,12 +39,14 @@ import menuAvailability from '../lib/menu/menu-row-availability.cjs';
 import startupProjection from '../lib/menu/codegen-startup-tray.cjs';
 import configKeys from '../lib/_generated/config_keys.cjs';
 import repoPaths from '../lib/repo-paths.cjs';
+import clipboardChoices from './clipboard-menu-choices.cjs';
 
 const { validateTiming } = await import(
 	pathToFileURL(repoPaths.abs('updater', 'data/schedule.js')).href
 );
 
 const { fillCatalogue } = products;
+const { clipboardRegistries } = clipboardChoices;
 
 const { shared, MENU_SOURCE_REL, FEATURES_MANIFEST_REL } = sharedPaths;
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -347,6 +349,9 @@ function backspaceRestoreWindowChoices(feature) {
 const { KEY } = configKeys;
 
 const CHOICE_REGISTRIES = {
+	...clipboardRegistries(() =>
+		JSON.parse(readFileSync(shared('clipboard/clipboard.json'), 'utf8'))
+	),
 	'caps_word.idle_timeout': {
 		path: KEY.SHORTCUTS_CAPS_WORD_IDLE_TIMEOUT_SECONDS,
 		project: capsWordIdleTimeoutChoices

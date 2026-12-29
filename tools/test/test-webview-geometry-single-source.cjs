@@ -248,6 +248,7 @@ const MACOS_MODULES = {
 	config_cleanup: 'settings/ui/cleanup.lua',
 	emulation_picker: 'layouts/ui/emulation_picker.lua',
 	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
+	clipboard_history: 'clipboard/ui/clipboard_history.lua',
 	home_row: 'tap_hold/ui/home_row.lua',
 	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
@@ -410,6 +411,7 @@ const WINDOWS_APPS = {
 	},
 	emulation_picker: hosted('layouts/ui/emulation_picker.ahk', '"emulation_picker"'),
 	hotstring_palette: hosted('hotstrings/ui/hotstring_palette.ahk', '"hotstring_palette"'),
+	clipboard_history: hosted('clipboard/ui/clipboard_history.ahk', '"clipboard_history"'),
 	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
 	shortcut_sequences_editor: hosted(
 		'shortcuts/ui/sequences_editor.ahk',

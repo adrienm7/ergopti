@@ -86,14 +86,18 @@ App Cloner and Encryptor, and the way the application lists, chooses, opens and 
 
 ### clipboard
 
-Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. (package, `@ergopti/clipboard`)
+Reads, writes and gives back the clipboard on each system, so a function can borrow it without losing what the user had copied. Keeps the history of copies. (package, `@ergopti/clipboard`)
 
 - The module: [`packages/services/clipboard`](../packages/services/clipboard)
 - Change how the clipboard is read or given back on Windows: [`packages/services/clipboard/src/windows/adapters/clipboard.ahk`](../packages/services/clipboard/src/windows/adapters/clipboard.ahk)
 - Change how the clipboard is read or given back on macOS: [`packages/services/clipboard/src/macos/adapters/clipboard.lua`](../packages/services/clipboard/src/macos/adapters/clipboard.lua)
 - Change how the clipboard is read or given back on Linux: [`packages/services/clipboard/src/linux/adapters/clipboard.lua`](../packages/services/clipboard/src/linux/adapters/clipboard.lua)
 - Let another macOS function borrow the clipboard: [`packages/services/clipboard/src/macos/borrowers.lua`](../packages/services/clipboard/src/macos/borrowers.lua)
-- Change what the history of copies keeps on the phones: [`packages/services/clipboard/catalog/common/clipboard.json`](../packages/services/clipboard/catalog/common/clipboard.json)
+- Change what the history of copies keeps, on the phones and the computers: [`packages/services/clipboard/catalog/common/clipboard.json`](../packages/services/clipboard/catalog/common/clipboard.json)
+- Change how the computers keep the history of copies: [`packages/services/clipboard/src/common/history.lua`](../packages/services/clipboard/src/common/history.lua)
+- Change what macOS records in the history of copies: [`packages/services/clipboard/src/macos/engine/history_watcher.lua`](../packages/services/clipboard/src/macos/engine/history_watcher.lua)
+- Change where macOS keeps the history of copies and its key: [`packages/services/clipboard/src/macos/engine/history_owner.lua`](../packages/services/clipboard/src/macos/engine/history_owner.lua)
+- Change the window of the history of copies: [`packages/services/clipboard/src/web/clipboard_history/index.html`](../packages/services/clipboard/src/web/clipboard_history/index.html)
 
 ### corpus
 

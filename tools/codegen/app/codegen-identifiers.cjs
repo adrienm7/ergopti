@@ -57,6 +57,7 @@ const GROUPS = [
 	'linux_archive',
 	'hotstring_template',
 	'hotstring_import',
+	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -87,6 +88,7 @@ const LUA_ONLY_GROUPS = new Set([
 	'linux_archive',
 	'hotstring_template',
 	'hotstring_import',
+	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -120,6 +122,7 @@ const AHK_GROUPS = [
 	...PROJECTED_GROUPS,
 	'hotstring_template',
 	'hotstring_import',
+	'clipboard_history',
 	'locales',
 	...WINDOWS_ONLY_GROUPS
 ];
@@ -340,6 +343,7 @@ const AHK_CLASS = {
 	...SWIFT_ENUM,
 	hotstring_template: 'HotstringTemplate',
 	hotstring_import: 'HotstringImport',
+	clipboard_history: 'ClipboardHistory',
 	locales: 'Locales',
 	windows_vendor: 'WindowsVendor'
 };

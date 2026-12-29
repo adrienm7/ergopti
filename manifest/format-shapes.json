@@ -4160,6 +4160,7 @@
 				"envelope.key_bytes": ["number"],
 				"envelope.key_id_context": ["string"],
 				"envelope.key_id_hex_length": ["number"],
+				"envelope.mac_bytes": ["number"],
 				"envelope.mac_context": ["string"],
 				"envelope.marker": ["string"],
 				"file": ["table"],

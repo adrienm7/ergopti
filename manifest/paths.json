@@ -773,6 +773,22 @@
 			"from": ["{apps.package}/src/linux/strings.lua"]
 		},
 		{
+			"to": "{ergoptia.shared}/clipboard/clipboard.json",
+			"from": ["{clipboard.package}/catalog/common/clipboard.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/clipboard/engine",
+			"from": ["{clipboard.package}/src/common"]
+		},
+		{
+			"to": "{lab.ui}/clipboard_history",
+			"from": ["{clipboard.package}/src/web/clipboard_history"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/clipboard/history_vectors.json",
+			"from": ["{clipboard.package}/tests/common/unit/history_vectors.json"]
+		},
+		{
 			"to": "{ergoptia.windows}/clipboard",
 			"from": ["{clipboard.package}/src/windows"]
 		},

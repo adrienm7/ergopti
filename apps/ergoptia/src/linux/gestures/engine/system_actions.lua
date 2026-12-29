@@ -383,9 +383,8 @@ M.HANDLERS = {
 		Logger.error(LOG, "clear_notifications: none of %s is installed; this desktop's notifications"
 			.. " cannot be cleared by a command.", table.concat(M.NOTIFICATION_CLIENTS, ", "))
 	end,
-	hotstring_palette = function()
-		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
-	end,
+	hotstring_palette = function() return require("core.ui.ui.webview_manager").open_app("hotstring_palette") end,
+	clipboard_history = function() return require("core.ui.ui.webview_manager").open_app("clipboard_history") end,
 	pick_color = function(deps)
 		local session = (os.getenv("WAYLAND_DISPLAY") or "") ~= "" and "wayland" or "x11"
 		local candidates = M.COLOR_PICKERS[session]

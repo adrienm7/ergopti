@@ -569,32 +569,12 @@ local shutdown = ShutdownCoordinator.new({
 		{
 			name = "AI agent tools",
 			wait_for_ack = true,
-			stop = (function()
-				local resolved, connectors, stop
-				return function()
-					if not resolved then
-						resolved = true
-						connectors = package.loaded["ai.engine.agent.connectors"]
-						stop = connectors and connectors.shutdown
-					end
-					return not connectors or stop() == true
-				end
-			end)(),
+			stop = ShutdownCoordinator.stop_when_loaded(package.loaded, "ai.engine.agent.connectors"),
 		},
 		{
 			name = "desktop launch confirmations",
 			wait_for_ack = true,
-			stop = (function()
-				local resolved, opener, stop
-				return function()
-					if not resolved then
-						resolved = true
-						opener = package.loaded["apps.adapters.desktop_opener"]
-						stop = opener and opener.shutdown
-					end
-					return not opener or (type(stop) == "function" and stop() == true)
-				end
-			end)(),
+			stop = ShutdownCoordinator.stop_when_loaded(package.loaded, "apps.adapters.desktop_opener"),
 		},
 		{
 			name = "AI agent learning",
@@ -674,6 +654,14 @@ local shutdown = ShutdownCoordinator.new({
 			end,
 		},
 		{
+			-- Writes what is left of it, encrypted, before the loop ends.
+			name = "clipboard history",
+			stop = function()
+				local history = package.loaded["clipboard.engine.history_owner"]
+				if history then history.stop() end
+			end,
+		},
+		{
 			-- Started by the tap-hold manager on Wayland only; absent elsewhere.
 			name = "Wayland clipboard watch",
 			stop = function()
@@ -724,18 +712,7 @@ local shutdown = ShutdownCoordinator.new({
 		{
 			name = "managed HTTP transports",
 			wait_for_ack = true,
-			stop = (function()
-				-- Public exports cannot replace an already retained native debt.
-				local resolved, client, stop
-				return function()
-					if not resolved then
-						resolved = true
-						client = package.loaded["core.network.adapters.http_client"]
-						stop = client and client.shutdown
-					end
-					return not client or stop() == true
-				end
-			end)(),
+			stop = ShutdownCoordinator.stop_when_loaded(package.loaded, "core.network.adapters.http_client"),
 		},
 		{
 			name = "input capture gate",
@@ -1550,7 +1527,10 @@ local function main()
 	-- Says why text automation is open or withheld: log, diagnostics page, tray row.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
 	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({
-		on_session_left = require("platform.input.home_row_stage").on_session_left(engine.forget_typed_word) }))
+		on_session_left = require("platform.input.home_row_stage").on_session_left(function()
+			engine.forget_typed_word()
+			require("clipboard.engine.history_owner").session_left()
+		end) }))
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,
@@ -3842,6 +3822,18 @@ local function main()
 		-- the check runs at the first evaluation after resuming).
 		updater.init({ on_available = on_available, is_paused = script_actions.is_paused,
 			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
+	end
+	-- What is copied from now on, encrypted on the disk. A failure costs the history
+	-- alone, never the keyboard.
+	if not opts.dry_run then
+		RuntimeGuard.call("clipboard history start", function()
+			require("clipboard.engine.history_owner").start({ foreground = function()
+				-- Asked now: the polled window may be a quarter of a second old.
+				local info = window_info and window_info.getFocused() or {}
+				local app = info.appId ~= "" and info.appId or _cached_app_id
+				return app, info.windowTitle or _polled_window.title
+			end, paused = script_actions.is_paused })
+		end)
 	end
 	-- The user's programmable personal source runs last among the services,
 	-- once everything it may require is initialized (Windows includes its

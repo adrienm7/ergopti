@@ -55,6 +55,27 @@
 			"properties": { "proxy_override": { "type": "string" } }
 		},
 		"category_enabled": { "$ref": "#/$defs/category_enabled" },
+		"clipboard": {
+			"description": "The clipboard history: its switch and its limits. The choices of each limit are the manifest's enums, taken from the clipboard package.",
+			"type": "object",
+			"additionalProperties": false,
+			"properties": {
+				"history_enabled": { "type": "boolean" },
+				"days": { "type": "integer", "minimum": -1 },
+				"most": { "type": "integer", "minimum": -1 },
+				"longest": { "type": "integer", "minimum": -1 },
+				"heaviest": { "type": "integer", "minimum": -1 },
+				"code_minutes": { "type": "integer", "minimum": -1 },
+				"sensitive_minutes": { "type": "integer", "minimum": -1 },
+				"private_windows": { "type": "boolean" },
+				"pictures_enabled": { "type": "boolean" },
+				"pictures_most": { "type": "integer", "minimum": -1 },
+				"pictures_days": { "type": "integer", "minimum": -1 },
+				"picture_megabytes": { "type": "integer", "minimum": -1 },
+				"pictures_megabytes": { "type": "integer", "minimum": -1 },
+				"clean_links": { "type": "boolean" }
+			}
+		},
 		"ui": { "$ref": "#/$defs/ui" }
 	},
 

@@ -1820,6 +1820,12 @@
 		},
 		{
 			"type": "group",
+			"id": "clipboard_history",
+			"i18n": "clipboard_history.title",
+			"independent_of_category": true
+		},
+		{
+			"type": "group",
 			"id": "caps_word_auto_off",
 			"i18n": "menu.caps_word.title",
 			"caption_count_policy": {
@@ -2717,6 +2723,377 @@
 		{
 			"type": "list",
 			"id": "script_control_shortcuts"
+		}
+	],
+	"clipboard_history_menu": [
+		{
+			"type": "feature",
+			"path": "clipboard.history_enabled"
+		},
+		{
+			"type": "command",
+			"id": "clipboard_history_open",
+			"i18n": "menu.clipboard_history.open"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.clipboard_history.header_texts"
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_days",
+			"path": "clipboard.days",
+			"i18n": "menu.clipboard_history.days",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 1,
+					"i18n": "menu.clipboard_history.value.day"
+				},
+				{
+					"value": 7,
+					"i18n": "menu.clipboard_history.value.week"
+				},
+				{
+					"value": 30,
+					"i18n": "menu.clipboard_history.value.month"
+				},
+				{
+					"value": 365,
+					"i18n": "menu.clipboard_history.value.year"
+				},
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.no_limit"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_most",
+			"path": "clipboard.most",
+			"i18n": "menu.clipboard_history.most",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 200,
+					"i18n": "menu.clipboard_history.value.copies",
+					"label_prefix": "200 "
+				},
+				{
+					"value": 1000,
+					"i18n": "menu.clipboard_history.value.copies",
+					"label_prefix": "1 000 "
+				},
+				{
+					"value": 5000,
+					"i18n": "menu.clipboard_history.value.copies",
+					"label_prefix": "5 000 "
+				},
+				{
+					"value": 10000,
+					"i18n": "menu.clipboard_history.value.copies",
+					"label_prefix": "10 000 "
+				},
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.no_limit"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_longest",
+			"path": "clipboard.longest",
+			"i18n": "menu.clipboard_history.longest",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 10000,
+					"i18n": "menu.clipboard_history.value.characters",
+					"label_prefix": "10 000 "
+				},
+				{
+					"value": 100000,
+					"i18n": "menu.clipboard_history.value.characters",
+					"label_prefix": "100 000 "
+				},
+				{
+					"value": 500000,
+					"i18n": "menu.clipboard_history.value.characters",
+					"label_prefix": "500 000 "
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_heaviest",
+			"path": "clipboard.heaviest",
+			"i18n": "menu.clipboard_history.heaviest",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 1000000,
+					"i18n": "menu.clipboard_history.value.characters",
+					"label_prefix": "1 000 000 "
+				},
+				{
+					"value": 4000000,
+					"i18n": "menu.clipboard_history.value.characters",
+					"label_prefix": "4 000 000 "
+				},
+				{
+					"value": 10000000,
+					"i18n": "menu.clipboard_history.value.characters",
+					"label_prefix": "10 000 000 "
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_code_minutes",
+			"path": "clipboard.code_minutes",
+			"i18n": "menu.clipboard_history.code_minutes",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 1,
+					"i18n": "menu.clipboard_history.value.minute"
+				},
+				{
+					"value": 10,
+					"i18n": "menu.clipboard_history.value.ten_minutes"
+				},
+				{
+					"value": 60,
+					"i18n": "menu.clipboard_history.value.hour"
+				},
+				{
+					"value": 1440,
+					"i18n": "menu.clipboard_history.value.day"
+				},
+				{
+					"value": 10080,
+					"i18n": "menu.clipboard_history.value.week"
+				},
+				{
+					"value": -1,
+					"i18n": "menu.clipboard_history.value.as_others"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_sensitive_minutes",
+			"path": "clipboard.sensitive_minutes",
+			"i18n": "menu.clipboard_history.sensitive_minutes",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.never"
+				},
+				{
+					"value": 1,
+					"i18n": "menu.clipboard_history.value.minute"
+				},
+				{
+					"value": 10,
+					"i18n": "menu.clipboard_history.value.ten_minutes"
+				},
+				{
+					"value": 60,
+					"i18n": "menu.clipboard_history.value.hour"
+				},
+				{
+					"value": 1440,
+					"i18n": "menu.clipboard_history.value.day"
+				},
+				{
+					"value": 10080,
+					"i18n": "menu.clipboard_history.value.week"
+				},
+				{
+					"value": -1,
+					"i18n": "menu.clipboard_history.value.as_others"
+				}
+			]
+		},
+		{
+			"type": "feature",
+			"path": "clipboard.private_windows"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
+			"i18n": "menu.clipboard_history.header_pictures"
+		},
+		{
+			"type": "feature",
+			"path": "clipboard.pictures_enabled"
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_pictures_most",
+			"path": "clipboard.pictures_most",
+			"i18n": "menu.clipboard_history.pictures_most",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 10,
+					"i18n": "menu.clipboard_history.value.pictures",
+					"label_prefix": "10 "
+				},
+				{
+					"value": 50,
+					"i18n": "menu.clipboard_history.value.pictures",
+					"label_prefix": "50 "
+				},
+				{
+					"value": 200,
+					"i18n": "menu.clipboard_history.value.pictures",
+					"label_prefix": "200 "
+				},
+				{
+					"value": 500,
+					"i18n": "menu.clipboard_history.value.pictures",
+					"label_prefix": "500 "
+				},
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.no_limit"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_pictures_days",
+			"path": "clipboard.pictures_days",
+			"i18n": "menu.clipboard_history.pictures_days",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 1,
+					"i18n": "menu.clipboard_history.value.day"
+				},
+				{
+					"value": 7,
+					"i18n": "menu.clipboard_history.value.week"
+				},
+				{
+					"value": 30,
+					"i18n": "menu.clipboard_history.value.month"
+				},
+				{
+					"value": 365,
+					"i18n": "menu.clipboard_history.value.year"
+				},
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.no_limit"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_picture_megabytes",
+			"path": "clipboard.picture_megabytes",
+			"i18n": "menu.clipboard_history.picture_megabytes",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 4,
+					"i18n": "menu.clipboard_history.value.megabytes",
+					"label_prefix": "4 "
+				},
+				{
+					"value": 16,
+					"i18n": "menu.clipboard_history.value.megabytes",
+					"label_prefix": "16 "
+				},
+				{
+					"value": 64,
+					"i18n": "menu.clipboard_history.value.megabytes",
+					"label_prefix": "64 "
+				},
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.no_limit"
+				}
+			]
+		},
+		{
+			"type": "choice",
+			"id": "clipboard_pictures_megabytes",
+			"path": "clipboard.pictures_megabytes",
+			"i18n": "menu.clipboard_history.pictures_megabytes",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 64,
+					"i18n": "menu.clipboard_history.value.megabytes",
+					"label_prefix": "64 "
+				},
+				{
+					"value": 256,
+					"i18n": "menu.clipboard_history.value.megabytes",
+					"label_prefix": "256 "
+				},
+				{
+					"value": 1024,
+					"i18n": "menu.clipboard_history.value.megabytes",
+					"label_prefix": "1 024 "
+				},
+				{
+					"value": 0,
+					"i18n": "menu.clipboard_history.value.no_limit"
+				}
+			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "feature",
+			"path": "clipboard.clean_links"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "list",
+			"id": "clipboard_history_usage"
+		},
+		{
+			"type": "command",
+			"id": "clipboard_history_forget",
+			"i18n": "clipboard_history.action.forget"
+		}
+	],
+	"clipboard_history_unwatched_rows": [
+		{
+			"type": "label",
+			"id": "clipboard_history_unwatched",
+			"i18n": "menu.clipboard_history.unwatched",
+			"platforms": [
+				"linux"
+			],
+			"unavailable": "hide"
 		}
 	],
 	"caps_word_auto_off_group": [

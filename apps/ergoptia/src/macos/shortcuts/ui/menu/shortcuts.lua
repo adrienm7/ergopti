@@ -874,6 +874,8 @@ function M.build(ctx)
 		end,
 		-- « CapsWord : désactivation automatique », the [shortcuts.caps_word] settings.
 		["caps_word_auto_off"] = function() return require("keyboard.ui.menu_caps_word").build(ctx) end,
+		-- « Historique du presse-papiers », the [clipboard] settings.
+		["clipboard_history"] = function() return require("clipboard.ui.menu_history").build(ctx) end,
 		-- « Anti-veille », in the « Actions et automatisations » section since
 		-- 2026-12-20 (maintainer): the tray builder hands the keep-awake
 		-- module's rows in, as Configuration drew them before.

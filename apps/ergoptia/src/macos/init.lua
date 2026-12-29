@@ -1080,22 +1080,16 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 			}
 		end
 	end
-	steps[#steps + 1] = {
-		name = "report-shortcut",
-		run = function()
-			local module = package.loaded["diagnostics.ui.report_shortcut"]
-			if module == nil then return true end
-			return module.stop()
-		end,
-	}
-	steps[#steps + 1] = {
-		name = "driver-control",
-		run = function()
-			local module = package.loaded["core.lifecycle.engine.driver_control"]
-			if module == nil then return true end
-			return module.stop()
-		end,
-	}
+	for _, owner in ipairs({
+		{ name = "report-shortcut", module = "diagnostics.ui.report_shortcut" },
+		{ name = "clipboard-history", module = "clipboard.engine.history_owner" },
+		{ name = "driver-control", module = "core.lifecycle.engine.driver_control" },
+	}) do
+		steps[#steps + 1] = { name = owner.name, run = function()
+			local module = package.loaded[owner.module]
+			return module == nil or module.stop()
+		end }
+	end
 	steps[#steps + 1] = {
 		name = "field-run",
 		run = function()
@@ -2634,6 +2628,12 @@ Boot.stage("File watchers armed")
 -- Cmd+Shift+R in the application's own windows opens the bug report.
 require("diagnostics.ui.report_shortcut").start(function()
 	return require("diagnostics.ui.healthcheck.report").report_bug({})
+end)
+
+-- The history of what the user copies, once the menu has applied its settings.
+-- Without it, everything else still works: a refusal is logged, not fatal.
+Logger.pcall(LOG, function()
+	return require("clipboard.engine.history_owner").start({ paused = require("shortcuts.engine.script_control").is_paused })
 end)
 
 -- Reopen any UIs that were open before the last file-watcher-triggered reload
