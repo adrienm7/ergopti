@@ -8,13 +8,18 @@ of our own, and Caps Lock, which also capitalizes a letter under AltGr.
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import ctypes.util
+import io
 import itertools
 import re
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import support  # noqa: F401  (puts the generation folder on the path)
 import upstream_variant
@@ -168,11 +173,97 @@ class UpstreamVariantTests(unittest.TestCase):
 
     def test_a_layout_four_levels_cannot_say_is_refused(self):
         key = 'key <AC01> { type[group1] = "X", [%s] };'
-        for levels in ("a, A, A, a, a, less", "a, b, A, a, a, less, greater"):
-            with self.subTest(levels), self.assertRaises(upstream_variant.VariantError):
-                upstream_variant.read_levels(key % levels, "")
-        with self.assertRaises(upstream_variant.VariantError):
-            upstream_variant.standard_keysyms('<onethird> : "où"')
+        for xkb, compose, reason in (
+            (key % "a, A, A, a, a, less", "", "^<AC01> has 6 levels, not 7$"),
+            (
+                key % "a, b, A, a, a, less, greater",
+                "",
+                "^Caps Lock does something of its own on <AC01>$",
+            ),
+            ("", "", "^no key was read$"),
+            (key % "nope, A, A, a, a, less, greater", "", "^unknown keysym nope$"),
+            ("", '<onethird> : "où"', "^<onethird> types 'où', which no single key can$"),
+        ):
+            with self.subTest(reason):
+                with self.assertRaisesRegex(upstream_variant.VariantError, reason):
+                    upstream_variant.read_levels(xkb, compose)
+
+
+class ReleasedVersionTests(unittest.TestCase):
+    def newest(self, *names):
+        with tempfile.TemporaryDirectory() as name:
+            folder = Path(name)
+            for name in names:
+                (folder / name).mkdir()
+            with mock.patch.object(upstream_variant.generate_xkb_files, "LINUX_DIR", folder):
+                version, found = upstream_variant.released()
+            return version, found.name
+
+    def test_the_newest_version_is_by_number_and_other_folders_are_passed_over(self):
+        self.assertEqual(self.newest("v2_9_0", "tools", "v2_10_0"), ("2.10.0", "v2_10_0"))
+
+    def test_without_a_version_it_says_so(self):
+        reason = "^no released version was found$"
+        with self.assertRaisesRegex(upstream_variant.VariantError, reason):
+            self.newest("tools")
+
+
+class CommandTests(unittest.TestCase):
+    """The command, in a folder of its own."""
+
+    TEXT = "layout ê\n"
+
+    def setUp(self):
+        owner = tempfile.TemporaryDirectory()
+        self.addCleanup(owner.cleanup)
+        self.output = Path(owner.name) / "docs" / "proposal"
+
+    def run_command(self, *arguments):
+        """Its exit code, standard output and standard error."""
+        out, err = io.StringIO(), io.StringIO()
+        files = {"symbols.txt": self.TEXT, "types.txt": self.TEXT}
+        patched = mock.patch.multiple(
+            upstream_variant, OUTPUT_DIR=self.output, render=lambda: files
+        )
+        command = mock.patch.object(sys, "argv", ["upstream_variant.py", *arguments])
+        with patched, command, contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = upstream_variant.main()
+            except SystemExit as stopped:
+                code = stopped.code
+        return code, out.getvalue(), err.getvalue()
+
+    def test_it_writes_the_files_that_the_check_then_accepts(self):
+        self.assertEqual(self.run_command(), (0, "", ""))
+        self.assertEqual((self.output / "symbols.txt").read_bytes(), self.TEXT.encode("utf-8"))
+        self.assertEqual(self.run_command("--check"), (0, "", ""))
+        self.assertEqual(self.run_command(), (0, "", ""), "the folder may already be there")
+
+    def test_the_check_names_what_is_missing_or_old_and_writes_nothing(self):
+        said = "stale: symbols.txt, types.txt; run upstream_variant.py\n"
+        self.assertEqual(self.run_command("--check"), (1, "", said))
+        self.assertFalse(self.output.exists())
+        self.run_command()
+        (self.output / "symbols.txt").write_text("old\n", encoding="utf-8")
+        said = "stale: symbols.txt; run upstream_variant.py\n"
+        self.assertEqual(self.run_command("--check"), (1, "", said))
+        self.assertEqual((self.output / "symbols.txt").read_bytes(), b"old\n")
+
+    def test_its_help_says_what_it_does(self):
+        code, said, _ = self.run_command("--help")
+        self.assertEqual(code, 0)
+        self.assertIn("Write the xkeyboard-config proposal.", said)
+        self.assertRegex(said, r"--check\s+fail when a file is not up to date")
+
+    def test_it_runs_as_a_script(self):
+        done = subprocess.run(
+            [sys.executable, upstream_variant.__file__, "--check"], capture_output=True, text=True
+        )
+        self.assertEqual((done.returncode, done.stderr), (0, ""))
+        unknown = subprocess.run(
+            [sys.executable, upstream_variant.__file__, "--nothing"], capture_output=True
+        )
+        self.assertEqual(unknown.returncode, 2)
 
 
 if __name__ == "__main__":
