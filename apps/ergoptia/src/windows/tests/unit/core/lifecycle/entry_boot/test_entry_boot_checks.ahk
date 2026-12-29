@@ -49,27 +49,34 @@ _EB_Gate(Boot) {
 _EB_GateRefusals(Boot) {
 	Refused := Boot["facts"]["gate_refused"]
 	Former := Boot["facts"]["gate_refused_former"]
+	AssertContains(Refused, "owns the single-owner mutex after 4321 ms", "the log names the lock and the wait")
+	AssertContains(Former, "owns the former single-owner mutex after 4321 ms", "the former name is told apart")
+	AssertContains(Boot["facts"]["gate_recovery"], "mutex after 300 ms", "a recovery copy only waits its own time")
+	AssertContains(Boot["facts"]["gate_reload_refused"], "mutex after 4321 ms", "a successor waits as long as a launch")
 	for Text in [Refused, Former] {
 		Assert(InStr(Text, "exit 0|yield|") == 1, "a refused takeover yields: " . Text)
 		AssertContains(Text, "line WARNING ", "the refusal is logged as a warning")
 		AssertContains(Text, "window asked no after=0 suspended=1;", "the user is told why")
 		Assert(!InStr(Text, "relaunch"), "no relaunch unasked")
 	}
-	Assert(StrReplace(Refused, "_current") != StrReplace(Former, "_former")
-		&& Refused != Former, "the former name is told apart")
 	AssertContains(Boot["facts"]["gate_refused_retry"], "relaunch;", "asking to retry relaunches")
 	for Name, Code in Map("updating", "exit 0|yield|", "recovery", "exit 0|yield|") {
 		Text := Boot["facts"]["gate_" . Name]
 		Assert(InStr(Text, Code) == 1 && !InStr(Text, "window"), Name . " leaves without a window: " . Text)
 		AssertContains(Text, "line WARNING ", Name)
 	}
+	AssertContains(Boot["facts"]["gate_updating"], "|suspended=1|", "a refused copy keeps its hotkeys released")
 	After := Boot["facts"]["gate_reload_refused"]
 	Assert(InStr(After, "exit 0|yield|") == 1, "a successor whose predecessor stays leaves: " . After)
 	AssertContains(After, "window still there after=1 suspended=1;", "a failed reload is told")
 	Lock := Boot["facts"]["gate_lock_failed"]
 	Assert(InStr(Lock, "exit 1|fatal|handle=0|") == 1, "a lock that cannot be made ends the process: " . Lock)
 	AssertContains(Lock, "line ERROR ", "it is logged as an error")
-	AssertContains(Lock, "window lock-failed after=0", "and told")
+	AssertContains(Lock, "window lock-failed after=0 suspended=1", "and told, the keys released")
+	AssertContains(Lock, "(wait=0xFFFFFFFF, error=", "the log says no wait was made")
+	Assert(!InStr(Lock, "error=0)") && !InStr(Lock, "error=6)"), "the error is the lock's own, not a later one: " . Lock)
+	AssertContains(Boot["facts"]["gate_wait_unknown"], "(wait=0x00000005, error=0)", "an unknown answer is logged as it is")
+	AssertContains(Boot["facts"]["gate_wait_failed"], "(wait=0xFFFFFFFF, error=1234)", "a failed wait gives its error")
 }
 
 _EB_Tail(Boot) {

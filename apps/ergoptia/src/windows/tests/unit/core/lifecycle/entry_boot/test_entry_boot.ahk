@@ -99,7 +99,7 @@ _EB_Run(Root, Scenario, Options) {
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
 	SetTimer(Stop, -ENTRY_BOOT_LIMIT_S * 1000)
 	try
-		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Wrapper . '" ' . Options, Driver, "Hide", &Pid)
+		Code := RunWait('"' . A_AhkPath . '" /ErrorStdOut "' . Wrapper . '" ' . Options, A_Temp, "Hide", &Pid)
 	finally {
 		SetTimer(Stop, 0)
 		Restore.Call()
@@ -186,7 +186,8 @@ _EB_HealthyProcess(Boot) {
 	for Name, Value in Map("pid_is_own", "1", "priority", "32768", "suspended", "1",
 			"menu_mask", "vkFFsc000", "key_delay", "0", "send_mode", "Event",
 			"icon_hidden", "0", "working_dir_is_driver", "1", "mutex_handle", "0", "mutex_decision", "exempt",
-			"boot_icon_hidden", "1", "boot_commands", "1")
+			"boot_icon_hidden", "1", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
+			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "shortcut_order", "1", "writes_open", "0")
 		_EB_Fact(Boot, Name, Value)
 	Assert(Integer(Boot["facts"]["boot_tray_rows"]) >= 1, "the tray has a row while the driver boots")
 	for Name in ["driver_dir", "app_dir", "shared_dir", "vendor_dir", "extensions_dir", "img_dir", "static_dir"]

@@ -150,6 +150,28 @@ EntryProbe_ProcessFacts() {
 	EntryFact("working_dir_is_driver", A_WorkingDir = A_ScriptDir ? 1 : 0)
 	EntryFact("mutex_handle", _DriverMutexHandle)
 	EntryFact("mutex_decision", _DriverMutexDecision)
+	EntryProbe_StartFacts()
+}
+
+; What a start that is no update, no recovery and no reload leaves.
+EntryProbe_StartFacts() {
+	global DRIVER_MUTEX_NAME, DRIVER_MUTEX_WAIT_MS, DRIVER_TAKEOVER_WAIT_MS, _DriverOnlyWaits, _DriverAfterReload
+	global _UpdaterRecoveryDescriptor, _UpdaterRecoveryPublishTarget, _UpdaterRecoveryPublishStage, _UpdaterRecoveryClaimPath
+	global _UpdaterRecoveryCleanupPath, _UpdaterRecoveryPublishAttemptCount, _UpdaterRecoveryCleanupAttemptCount
+	global _UpdaterRecoveryHandoffPending, _UpdaterRecoveryExitInvocation, _UpdaterRecoverySuspendPrepared
+	global _UpdaterInheritedBootReadyName, _UpdaterInheritedSwapFailurePath, _UpdaterInheritedSwapFailure
+	global _LegacyRenameRetirePath, _LegacyRenameOutcome, _ReloadInheritedLaunchTick, _PersonalShortcutsRegistry
+	EntryFact("lock_is_session_wide", InStr(DRIVER_MUTEX_NAME, "Local\") == 1 && StrLen(DRIVER_MUTEX_NAME) > 6 ? 1 : 0)
+	EntryFact("lock_waits", DRIVER_MUTEX_WAIT_MS . "," . (DRIVER_TAKEOVER_WAIT_MS
+		== TimingsGet("ui", "user_quit_deadline_ms") + TimingsGet("ui", "quit_handshake_margin_ms")))
+	EntryFact("start_kind", _DriverOnlyWaits . "," . _DriverAfterReload . "," . _UpdaterRecoveryHandoffPending . ","
+		. _UpdaterRecoveryExitInvocation . "," . _UpdaterRecoverySuspendPrepared . "," . _UpdaterRecoveryPublishAttemptCount
+		. "," . _UpdaterRecoveryCleanupAttemptCount . "," . _UpdaterRecoveryDescriptor)
+	EntryFact("start_paths", "[" . _UpdaterRecoveryPublishTarget . _UpdaterRecoveryPublishStage . _UpdaterRecoveryClaimPath
+		. _UpdaterRecoveryCleanupPath . _UpdaterInheritedBootReadyName . _UpdaterInheritedSwapFailurePath
+		. _UpdaterInheritedSwapFailure . _LegacyRenameRetirePath . _LegacyRenameOutcome . _ReloadInheritedLaunchTick . "]")
+	EntryFact("shortcut_order", _PersonalShortcutsRegistry["__Order"] is Array ? 1 : 0)
+	EntryFact("writes_open", IsObject(FSWriteGate.Fn) ? "held" : FSWriteGate.Fn)
 }
 
 EntryProbe_PathFacts() {

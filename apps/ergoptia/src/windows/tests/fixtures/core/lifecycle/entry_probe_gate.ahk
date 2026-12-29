@@ -107,6 +107,11 @@ EntryProbe_OrdinaryCases() {
 	EntryProbe_Case("updating", [1], Refused, EntryProbe_With("_UpdaterInheritedBootReadyName", "ready"))
 	Invalid := () => (EntryProbe_Set("DRIVER_MUTEX_NAMES", ["Local\no\such"]), 0)
 	EntryProbe_Case("lock_failed", [], Invalid)
+	EntryProbe_Case("wait_unknown", [1], EntryProbe_Answer(5, ""))
+	; The answer leaves the error the system would.
+	EntryProbe_Case("wait_failed", [1], EntryProbe_Answer(0xFFFFFFFF, ""), () => EntryReplace(DriverMutex_WaitFailed,
+		(Wait) => (Failed := Wait == 0xFFFFFFFF, Failed && DllCall("SetLastError", "UInt", 1234), Failed)))
+	DriverMutex_WaitFailed.DeleteProp("Call")
 }
 
 EntryProbe_RecoveryCases() {
