@@ -93,6 +93,11 @@ test('a statement after a line that ends by itself is removed too', () => {
 	assert.deepEqual(only('return g(b)', 'statement'), [], 'a returned value is no statement');
 });
 
+test('a keyword before brackets is no call', () => {
+	for (const word of ['if', 'while', 'for', 'loop', 'switch', 'catch', 'return', 'throw'])
+		assert.deepEqual(only(`${word} (a)\n\tg()`, 'statement'), ['g() -> '], word);
+});
+
 test('a switch label opens statements, on its line and below', () => {
 	for (const label of [
 		'case 1:',

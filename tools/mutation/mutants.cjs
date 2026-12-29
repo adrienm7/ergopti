@@ -293,27 +293,37 @@ function tableTokens(tokens, language) {
 	return inside;
 }
 
-/** The index of the colon ending the `switch` label (`case a, b:`, `default:`) a token opens, or -1. */
-function labelColon(tokens, start) {
-	if (!/^(?:case|default)$/i.test(tokens[start].text)) return -1;
-	let choices = 0;
-	for (let index = start + 1; tokens[index]?.line === tokens[start].line; index += 1) {
-		const { text } = tokens[index];
-		if (text === '?') choices += 1;
-		else if (text === ':') {
-			if (choices === 0) return index;
-			choices -= 1;
-		} else if (CLOSING[text]) {
-			index = closing(tokens, index);
-			if (index === -1) return -1;
+/** The colons ending the `switch` labels of AutoHotkey (`case a, b:`, `default:`). */
+function labelColons(tokens) {
+	const found = new Set();
+	tokens.forEach(({ text: word, line }, start) => {
+		if (!/^(?:case|default)$/i.test(word)) return;
+		let choices = 0;
+		for (let index = start + 1; tokens[index]?.line === line; index += 1) {
+			const { text } = tokens[index];
+			if (text === '?') choices += 1;
+			else if (text === ':') {
+				if (choices === 0) {
+					found.add(index);
+					return;
+				}
+				choices -= 1;
+			} else if (CLOSING[text]) {
+				index = closing(tokens, index);
+				if (index === -1) return;
+			}
 		}
-	}
-	return -1;
+	});
+	return found;
 }
 
-/** The index of the sign closing the Lua label (`::name::`) a token opens, or -1. */
-function luaLabelEnd(tokens, start) {
-	return tokens[start].text === '::' && tokens[start + 2]?.text === '::' ? start + 2 : -1;
+/** The signs closing the labels of Lua (`::name::`). */
+function luaLabelEnds(tokens) {
+	const found = new Set();
+	tokens.forEach(({ text }, index) => {
+		if (text === '::' && tokens[index - 2]?.text === '::') found.add(index);
+	});
+	return found;
 }
 
 /** Whether another statement can follow a token. */
@@ -425,8 +435,7 @@ function listMutants(source, language) {
 	const mutants = [];
 	const add = recorder(source, tokens, rawLines(source, language), mutants);
 	const tables = tableTokens(tokens, language);
-	const labelEnd = language === 'lua' ? luaLabelEnd : labelColon;
-	const labels = new Set(tokens.map((_, index) => labelEnd(tokens, index)));
+	const labels = language === 'lua' ? luaLabelEnds(tokens) : labelColons(tokens);
 	const context = { tokens, rules, language, add, tables, labels, kept: protectedStrings(tokens) };
 	tokens.forEach(({ type, text }, index) => {
 		if (type === 'operator') return operatorMutants(context, index);
