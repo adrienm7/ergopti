@@ -1908,6 +1908,12 @@ function M.install(ctx)
 					end
 					return false
 				end
+				-- Restarted before the process was known: its PID only serves the
+				-- cleanup, and must not cancel the restart that waits for it
+				if owner.retry_pending == true then
+					schedule_pid_cleanup()
+					return false
+				end
 				if not current_or_cancel() then return false end
 				return true
 			end
