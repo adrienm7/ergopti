@@ -1868,6 +1868,145 @@
 			"reason": "The extra positions lie past the last row: a later entry writes its own role over them, and both graying passes skip a position that holds no row."
 		},
 		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Key := \"\"",
+			"original": "Key := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey 2.0 starts `.=` on an unset local from the empty string, so the first part gives the same text; run under Wine on 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Row.Has(\"disabled_reason_key\") && (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") || Item.Has(\"label_prefix\") || Item.Has(\"caption_getters\"))",
+			"original": "\"caption_layout\"",
+			"replacement": "\"\"",
+			"reason": "_MR_CommandRowData already refused this row unless the layout and its joiner are declared together, so asking for the joiner alone gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Type(RowId) != \"String\" || RowId == \"\" || Matches != 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty identity was refused by the first statement of the function, so this repeated check never meets one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "&& RawTitle != \"\" && RawTitle != _MR_Get(Item, \"i18n\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "t() answers the key when a translation is empty, and an empty key made the row invalid before, so the title is never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Receipt[\"current\"].Call(Receipt[\"source\"])",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "Formatting reads only the policy text and the values, and the same three questions are asked again right after it, so a moved source is refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Type(Value) != \"String\"",
+			"original": "Type(Value) != \"String\"",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "The value is pushed to the list _MR_CaptionValues receives, whose own loop refuses any value that is not a String with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (Count > 0 and PreviousWasSep) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The loop above deletes a leading line, so a menu of one item ends with an item that is no line and nothing is deleted at either bound."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || TargetMenu.Handle != Handle || PreviousChild.Handle != PreviousHandle",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The final comparison of the function asks both handles again after the last read, so a menu whose handle changed is refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| ObserveNative != NativeObserver || NativeObserver != _SC_ObserveExtensionMenu",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Another observer is refused by OwnersLive, whose last line compares it with the same two owners before anything is read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Recipe.Get(\"platform\", \"\") != \"ahk\" || !(Recipe.Get(\"program\", false) is Array)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent platform is compared with \"ahk\", which neither default equals."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !_MR_FrameNativeConstructorCurrent(Menu)",
+			"original": "!_MR_FrameNativeConstructorCurrent(Menu)",
+			"replacement": "(false)",
+			"reason": "Nothing the driver ships redefines the native Menu class or the readers of Func, so at include time the interpreter's own constructor is always current and the error is never raised."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !BuiltIn",
+			"original": "!SourceLive() || !BuiltIn",
+			"replacement": "(false)",
+			"reason": "The factory was just proved the interpreter's own, so it is built in, and the last statement asks SourceLive again after a pure name read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Row.Has(\"disabled_reason_key\") && (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") || Item.Has(\"label_prefix\") || Item.Has(\"caption_getters\"))",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The layout and its joiner are declared together or _MR_CommandRowData already refused the row, so one and both are the same question."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Receipt[\"current\"].Call(Receipt[\"source\"])",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Formatting reads only the policy text and the values, and the same three questions are asked again right after it, so a moved source is refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "throw Error(\"The native Menu constructor lost its interpreter-owned authority\")",
+			"original": "\"The native Menu constructor lost its interpreter-owned authority\"",
+			"replacement": "\"\"",
+			"reason": "This error is never raised: nothing the driver ships redefines the native Menu class before this include."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Row.Has(\"disabled_reason_key\") && (Item.Has(\"caption_layout\") || Item.Has(\"caption_joiner\") || Item.Has(\"label_prefix\") || Item.Has(\"caption_getters\"))",
+			"original": "\"caption_joiner\"",
+			"replacement": "\"\"",
+			"reason": "_MR_CommandRowData already refused this row unless the joiner and its layout are declared together, so asking for the layout alone gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Recipe.Count != 5 || Recipe.Get(\"kind\", \"\") != \"owned_native_menu\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An absent kind is compared with the one accepted word, which neither default equals."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !(Recipe.Get(\"append_outcomes\", false) is Array)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Absent outcomes are only asked `is Array`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Recipe.Get(\"platform\", \"\") != \"ahk\" || !(Recipe.Get(\"program\", false) is Array)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An absent program is only asked `is Array`, which true answers like false."
+		},
+		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "if (Id and Id != 0xFFFFFFFF) {",
 			"original": "(Id and Id != 0xFFFFFFFF)",
