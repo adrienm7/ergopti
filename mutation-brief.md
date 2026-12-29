@@ -37,6 +37,10 @@ branch and what to merge first. What stands there wins over this page.
   checkout throws the verdicts away: batch those. Never two measures at once, never a measure beside a push (15 GB of memory).
 - `git fetch origin coordination && git show origin/coordination:nearest-killers.cjs` plays the likeliest Lua tests first (`node -r`):
   use it when the Lua lane is slow. It changes no verdict.
+- **Tool repaired on 29 December (AutoHotkey lane):** code reached only through a `static` value was credited to one test, so
+  it left false survivors, and the coverage reddened tests that expect an empty output. Between two measures:
+  `git fetch origin mutation/tools-maintainer-mutation-fin && git cherry-pick 0e54c48686 134d29215b 61770c5bec`
+  (they apply without conflict; the join handles the doubles). Kept verdicts stay valid.
 - Between runs clean only what is yours: `/tmp/robolectric-*`, `.ergopti_native_retirement_child_*.ahk`, old sandboxes. Watch `df`.
 
 ## 3. Commits and pushes
