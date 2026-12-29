@@ -127,6 +127,15 @@ helpers.describe("hotstring parameters: a refused delimiter change", function()
 			has(w.text("error"), REFUSED)
 		end)
 	end)
+
+	helpers.it("logs a reset the engine answered with nothing as that answer, not as a raise", function()
+		World.run(function(w)
+			w.km.set_terminators_enabled = function() return nil end
+			Rows.click(expander(w, "common.restore_recommended"))
+			has(w.text("error"), "did not commit (nil).")
+			helpers.assert_eq(w.text("error"):find("stack traceback", 1, true), nil)
+		end)
+	end)
 end)
 
 helpers.describe("hotstring parameters: refused custom delimiters", function()

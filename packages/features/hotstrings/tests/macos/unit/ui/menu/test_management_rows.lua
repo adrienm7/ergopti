@@ -58,6 +58,8 @@ helpers.describe("hotstring parameters: declarations", function()
 			World.run(function(w)
 				World.refuse_template(frame)
 				helpers.assert_nil(w.build(), frame)
+				-- The refusal stops the build: no later frame is asked to carry it.
+				helpers.assert_eq(w.text("error"), "", frame)
 			end)
 		end
 	end)
@@ -66,6 +68,20 @@ helpers.describe("hotstring parameters: declarations", function()
 		World.run(function(w)
 			require("menu.engine.manifest_menu").native_child_rows = function() return nil end
 			helpers.assert_nil(w.build())
+			helpers.assert_eq(w.text("error"), "")
+		end)
+	end)
+
+	helpers.it("draws the rest of the menu, silently, without the magic key frame", function()
+		World.run(function(w)
+			local manifest = root()
+			local saved = manifest.hotstrings_magic_trigger_frame
+			manifest.hotstrings_magic_trigger_frame = nil
+			local built = w.build()
+			manifest.hotstrings_magic_trigger_frame = saved
+			helpers.assert_type(built, "table")
+			helpers.assert_nil(Rows.find(built, KEYS .. "magic_key_prefix"))
+			helpers.assert_eq({ w.text("error"), w.text("warn") }, { "", "" })
 		end)
 	end)
 
