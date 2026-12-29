@@ -103,28 +103,28 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "the first process id is only compared once the handle matches, and no window has the handle 0"
+			"reason": "the verdict is published with its window and process together, and no window has the handle 0 it is kept under"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
 			"source": "global SFD_SECURE_APP_ROOT := Map(\"hwnd\", 0, \"pid\", 0, \"secure\", true)",
 			"original": "\"pid\"",
 			"replacement": "\"\"",
-			"reason": "the entry is read only after the handle matched a window, and the call that stores that handle stores the entry too"
+			"reason": "the process is read only for the same window, and no window has the handle 0 of the first record"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
 			"source": "global SFD_SECURE_APP_ROOT := Map(\"hwnd\", 0, \"pid\", 0, \"secure\", true)",
 			"original": "\"secure\"",
 			"replacement": "\"\"",
-			"reason": "the entry is read only after the handle matched a window, and the call that stores that handle stores the entry too"
+			"reason": "the verdict is read only for the same window, and no window has the handle 0 of the first record"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
 			"source": "global SFD_SECURE_APP_ROOT := Map(\"hwnd\", 0, \"pid\", 0, \"secure\", true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the first verdict is read only after the handle matched a window, and the call that stores that handle replaces it"
+			"reason": "the verdict is read only for the same window, and no window has the handle 0 of the first record"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/secure_field_detector.ahk",
@@ -286,7 +286,7 @@
 			"source": "if IsSet(CapsWordAutoOffObserveKeystroke)",
 			"original": "IsSet(CapsWordAutoOffObserveKeystroke)",
 			"replacement": "(true)",
-			"reason": "the guard is for a runner without the hotstring layer; every driver build defines it"
+			"reason": "the guard is for a runner without CapsWord: every build of the driver defines the observer"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
@@ -325,13 +325,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "the record leaves on the first timer turn after the critical section, one millisecond later at most"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
-			"source": "global _TEXT_CLIPBOARD_GENERATION := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the counter is only compared for equality with a value taken from it"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
@@ -424,27 +417,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "an empty Critical setting means On, so the output stays as uninterruptible as before"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
-			"source": "if Emitted",
-			"original": "Emitted",
-			"replacement": "(false)",
-			"reason": "once the output is out, the journal and the commit catch their own errors: nothing else can raise"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
-			"source": "_TEXT_CLIPBOARD_GENERATION += 1",
-			"original": "+=",
-			"replacement": "-=",
-			"reason": "the counter is only compared for equality with a value taken from it, so counting down marks a new injection too"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
-			"source": "_TEXT_CLIPBOARD_GENERATION += 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the counter is only compared for equality with a value taken from it, so any step marks a new injection"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
@@ -560,7 +532,7 @@
 			"source": "if (Modifiers is String) and (Modifiers != \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "an empty text splits into one empty word, which is skipped: no modifier either way"
+			"reason": "an empty text splits into no word at all, so nothing is added and no word is blind, as when the block is skipped"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
@@ -593,18 +565,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\") {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "handle is a required parameter, so it is always set; a non-string handle then reaches Map.Has, which is false for it, and returns false as before.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
 			"source": "if (!IsSet(key) || Type(key) != \"String\" || key = \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "an empty key is not in the alias table either, so it keeps its own empty name"
+			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; an empty key keeps its empty name through the alias table"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -674,7 +638,7 @@
 			"source": "if Raw == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "no key is called « mutated », and an empty spec is refused by the check after the loop"
+			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; an empty spec is refused by the check after the loop"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -696,13 +660,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "every use asks HasMethod or the type of the value, which 1 fails as 0 does"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if !(Parsed is Map)",
-			"original": "!(Parsed is Map)",
-			"replacement": "(false)",
-			"reason": "an unparsed spec has no \"key\" to index, and that error is caught by the same refusal"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -775,14 +732,14 @@
 			"source": "NativeSpec := Descriptor.Get(\"native_spec\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "neither an empty text nor « mutated » is the native spec the other fields give"
+			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; a missing native spec is not the one the other fields give either way"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
 			"source": "LogicalSpec := Descriptor.Get(\"logical_spec\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "no key is called « mutated », so a missing logical spec is refused by its resolver or its spelling"
+			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; a missing logical spec is refused by its resolver or its spelling"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -811,7 +768,7 @@
 			"original": "||",
 			"replacement": "&&",
 			"occurrence": 1,
-			"reason": "a logical spec that is empty or no text cannot be parsed, which the check of the parsed specs refuses"
+			"reason": "a native or logical spec that is no text is refused by the parsing of the two specs, before the resolver is asked"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -826,14 +783,7 @@
 			"source": "|| !(LogicalSpec is String) || LogicalSpec == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "no key is called « mutated », and an empty logical spec cannot be parsed, which is refused below"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "|| !HasMethod(Resolver, \"Call\")",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "a resolver that cannot be called raises inside the try below, whose catch gives the same refusal"
+			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; an empty logical spec cannot be parsed, which is refused below"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -887,20 +837,6 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "every use asks HasMethod or the type of the value, which 1 fails as 0 does"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (Handle = \"\")",
-			"original": "(Handle = \"\")",
-			"replacement": "(false)",
-			"reason": "an empty handle is unknown to the activation and to the abort, and the same empty answer follows"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (Handle = \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an empty handle is unknown to the activation and to the abort, and the same empty answer follows"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -1076,22 +1012,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\")",
-			"original": "(!IsSet(handle) || Type(handle) != \"String\")",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\")",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
 			"source": "Entry := 0",
 			"original": "Entry := 0",
 			"replacement": "",
@@ -1145,22 +1065,6 @@
 			"replacement": "\"\"",
 			"occurrence": 3,
 			"reason": "an empty Critical setting means On, so this step stays as uninterruptible as before"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\")",
-			"original": "(!IsSet(handle) || Type(handle) != \"String\")",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\")",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -1304,22 +1208,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\") {",
-			"original": "(!IsSet(handle) || Type(handle) != \"String\")",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\") {",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
 			"source": "Entry := 0",
 			"original": "Entry := 0",
 			"replacement": "",
@@ -1356,7 +1244,7 @@
 			"original": "TransitionState := 0",
 			"replacement": "",
 			"occurrence": 2,
-			"reason": "every path that goes past the block sets it first; the others return inside the block"
+			"reason": "a path that releases without a native call returns before reading it, and the only other path past the block sets it"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -1364,7 +1252,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "every path that goes past the block sets it first; the others return inside the block"
+			"reason": "a path that releases without a native call returns before reading it, and the only other path past the block sets it"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -1389,14 +1277,6 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "every use asks HasMethod or the type of the value, which 1 fails as 0 does"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "if (!IsSet(handle) || Type(handle) != \"String\") {",
-			"original": "(!IsSet(handle) || Type(handle) != \"String\")",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "a handle that is no text is in no registry, so the lookup below gives the same refusal"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -1548,15 +1428,7 @@
 			"original": "\"enter\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "the physical key is already the native name, in lower case, which is what a key missing from the table gets"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "\"tab\", \"tab\",",
-			"original": "\"tab\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "the physical key is already the native name, in lower case, which is what a key missing from the table gets"
+			"reason": "the physical key turns « return » into « enter » before the table is read, so this entry is never looked up"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -1850,13 +1722,6 @@
 			"reason": "only the presence of the name in the table is read, never the value stored beside it"
 		},
 		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "global HOTKEY_REGISTRAR_NEXT_TOKEN := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a handle is opaque and only has to differ from every other one, wherever the counting starts"
-		},
-		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
 			"source": "Guard := Map(\"port\", Port, \"tick\", 0, \"watch_tick\", 0,",
 			"original": "0",
@@ -1866,25 +1731,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
-			"source": "\"last_ms\", 0, \"counters\", 0, \"reinstall_due\", false,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Placeholder overwritten under the same Critical section before the first watchdog tick can read it.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
 			"source": "global _KeyboardHookGuard := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "every use asks IsObject, which refuses 1 as it refuses 0"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
-			"source": "global _KeyboardHookGuardServe := { last_ms: 0.0, interval_ms: 0 }",
-			"original": "0.0",
-			"replacement": "1",
-			"reason": "no guard runs before the clock has counted far more than one serve interval, so the first serve is due either way"
+			"reason": "every use asks whether it is an object or compares it with a guard, and 1 fails both as 0 does"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
@@ -1918,24 +1768,10 @@
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
 			"source": "\"last_ms\", 0, \"counters\", 0, \"reinstall_due\", false,",
-			"original": "\"last_ms\"",
-			"replacement": "\"\"",
-			"reason": "the start sets the entry itself before anybody reads it"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
-			"source": "\"last_ms\", 0, \"counters\", 0, \"reinstall_due\", false,",
-			"original": "\"counters\"",
-			"replacement": "\"\"",
-			"reason": "the start sets the entry itself before anybody reads it"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
-			"source": "\"last_ms\", 0, \"counters\", 0, \"reinstall_due\", false,",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "the start reads the counters itself before anybody uses them"
+			"reason": "its only reader asks whether it is an object, which 1 fails as 0 does"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
@@ -1949,14 +1785,14 @@
 			"source": "_KeyboardHookGuard := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "every use asks IsObject, which refuses 1 as it refuses 0"
+			"reason": "every use asks whether it is an object or compares it with a guard, and 1 fails both as 0 does"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
 			"source": "if _KeyboardHookGuardPump.last_ms && (Now - _KeyboardHookGuardPump.last_ms > _KeyboardHookGuardPump.max_ms)",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "a stretch as long as the longest one replaces it by the same length"
+			"reason": "the clock counts in fractions, and a stretch as long as the longest one leaves the longest one as it is"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook_guard.ahk",
@@ -2034,14 +1870,6 @@
 			"replacement": "\"\"",
 			"reason": "Every caller of _KS_NativeKeyPress tests the answer for truth or IsObject, which treat 0 and \"\" alike.",
 			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/key_state.ahk",
-			"source": "if !IsObject(Observed) || !Observed.HasOwnProp(\"Count\") || !Observed.HasOwnProp(\"Text\")",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "An observation the first condition would let through fails on reading .Count or .Text inside the same try, which also returns 0.",
-			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/key_state.ahk",
@@ -2277,14 +2105,14 @@
 			"source": "if (Name != \"\")",
 			"original": "(Name != \"\")",
 			"replacement": "(true)",
-			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does"
+			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does, and a stop forgets them all"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
 			"source": "if (Name != \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does"
+			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does, and a stop forgets them all"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
@@ -2296,70 +2124,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "static _sampleTick := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
 			"source": "Sampled := (++_sampleTick & 7) == 0",
 			"original": "++",
 			"replacement": "--",
-			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "Sampled := (++_sampleTick & 7) == 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "static _keyDownSample := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "Sampled := (++_keyDownSample & 7) == 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "if LoggerIsDebugEnabled()",
-			"original": "LoggerIsDebugEnabled()",
-			"replacement": "(true)",
-			"occurrence": 1,
-			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "if LoggerIsDebugEnabled()",
-			"original": "LoggerIsDebugEnabled()",
-			"replacement": "(true)",
-			"occurrence": 2,
-			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "if LoggerIsDebugEnabled()",
-			"original": "LoggerIsDebugEnabled()",
-			"replacement": "(true)",
-			"occurrence": 3,
-			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "if LoggerIsDebugEnabled()",
-			"original": "LoggerIsDebugEnabled()",
-			"replacement": "(true)",
-			"occurrence": 4,
-			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
+			"reason": "the count starts at 0 and is only asked whether eight divides it, which is true on the same calls up or down"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
@@ -2451,7 +2219,7 @@
 			"source": "Cloaked := 0",
 			"original": "Cloaked := 0",
 			"replacement": "",
-			"reason": "an unwritten value raises inside the try, whose catch answers the same false"
+			"reason": "an unset variable is handed over as 0 and always written back, so a call that writes nothing still leaves 0, and a missing library raises either way"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_manager.ahk",
@@ -2517,21 +2285,21 @@
 			"source": "Session := 0",
 			"original": "Session := 0",
 			"replacement": "",
-			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+			"reason": "a success writes the session, and a failure throws before it is read"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/control.ahk",
 			"source": "Session := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+			"reason": "a success writes the session, and a failure throws before it is read"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/control.ahk",
 			"source": "Handle := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Windows writes it before it is read, or the call raises and nothing reads it"
+			"reason": "the handle is read only when the key was opened, and the call has then written it"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/control.ahk",
@@ -2644,7 +2412,7 @@
 			"original": "Pid := 0",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "Run empties the variable itself before it launches and writes the process id after, so the first value is never read"
+			"reason": "Run assigns its variable itself, the process id or nothing when there is none, and a refused launch throws, so the first value is never read"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/control.ahk",
@@ -2652,7 +2420,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Run empties the variable itself before it launches and writes the process id after, so the first value is never read"
+			"reason": "Run assigns its variable itself, the process id or nothing when there is none, and a refused launch throws, so the first value is never read"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/control.ahk",
@@ -2719,13 +2487,6 @@
 			"reason": "the default is only tested with IsObject: 0 and 1 are both no function, so both call shell32"
 		},
 		{
-			"file": "{ergoptia.windows}/platform/system/app_identity.ahk",
-			"source": "Actual := RegRead(Key, Name, \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the read-back follows a RegWrite that succeeded or threw, or a read that found the value: the value is never absent there, so the default is never returned"
-		},
-		{
 			"file": "{ergoptia.windows}/platform/system/locale.ahk",
 			"source": "Buf := Buffer(32, 0)",
 			"original": "0",
@@ -2766,27 +2527,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "the flag is read only in the branch that has just set it"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook.ahk",
-			"source": "if _KH_CB_CHAR = 0",
-			"original": "_KH_CB_CHAR = 0",
-			"replacement": "(true)",
-			"reason": "a stop forgets the callback and a second start returns at once, so there is never one here"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook.ahk",
-			"source": "if _KH_CB_KEY_DOWN = 0",
-			"original": "_KH_CB_KEY_DOWN = 0",
-			"replacement": "(true)",
-			"reason": "a stop forgets the callback and a second start returns at once, so there is never one here"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/keyboard_hook.ahk",
-			"source": "if _KH_CB_KEY_UP = 0",
-			"original": "_KH_CB_KEY_UP = 0",
-			"replacement": "(true)",
-			"reason": "a stop forgets the callback and a second start returns at once, so there is never one here"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/keyboard_hook.ahk",
@@ -2944,48 +2684,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if Title != \"\"",
-			"original": "Title != \"\"",
-			"replacement": "(true)",
-			"reason": "an empty title writes the empty text the field already holds"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if Title != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an empty title writes the empty text the field already holds"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if ProcName != \"\"",
-			"original": "ProcName != \"\"",
-			"replacement": "(true)",
-			"reason": "an empty name writes the empty text the field already holds"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if ProcName != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an empty name writes the empty text the field already holds"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if ProcPath != \"\"",
-			"original": "ProcPath != \"\"",
-			"replacement": "(true)",
-			"reason": "an empty path writes the empty text the field already holds"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if ProcPath != \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "an empty path writes the empty text the field already holds"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
 			"source": "if (PathChars <= 0 || PathChars >= WI_FOCUS_PROCESS_PATH_MAX_CHARS)",
 			"original": "<=",
 			"replacement": "<",
@@ -2997,7 +2695,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "an empty Critical setting means On, so the remembered process is touched as uninterrupted as before"
+			"reason": "an empty Critical setting means On, so the handles still to close are touched as uninterrupted as before"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
@@ -3005,7 +2703,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "an empty Critical setting means On, so the remembered process is touched as uninterrupted as before"
+			"reason": "an empty Critical setting means On, so the handles still to close are touched as uninterrupted as before"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
@@ -3013,7 +2711,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 3,
-			"reason": "an empty Critical setting means On, so the remembered process is touched as uninterrupted as before"
+			"reason": "an empty Critical setting means On, so the handles still to close are touched as uninterrupted as before"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
@@ -3021,7 +2719,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 4,
-			"reason": "an empty Critical setting means On, so the remembered process is touched as uninterrupted as before"
+			"reason": "an empty Critical setting means On, so the handles still to close are touched as uninterrupted as before"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
@@ -3029,7 +2727,7 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 5,
-			"reason": "an empty Critical setting means On, so the remembered process is touched as uninterrupted as before"
+			"reason": "an empty Critical setting means On, so the handles still to close are touched as uninterrupted as before"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
@@ -3038,14 +2736,6 @@
 			"replacement": "\"\"",
 			"occurrence": 6,
 			"reason": "an empty Critical setting means On, so the remembered process is touched as uninterrupted as before"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "WIFocusProcessCache.generation += 1",
-			"original": "+=",
-			"replacement": "-=",
-			"occurrence": 1,
-			"reason": "the generation is only compared for equality with a value taken from it, so any step retires an older acquisition"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
@@ -3131,22 +2821,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if InheritedCritical",
-			"original": "InheritedCritical",
-			"replacement": "(true)",
-			"occurrence": 1,
-			"reason": "turning Critical off in a thread that is not critical changes nothing"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
-			"source": "if InheritedCritical",
-			"original": "InheritedCritical",
-			"replacement": "(true)",
-			"occurrence": 2,
-			"reason": "giving back the setting 0 to a thread that is not critical changes nothing"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/focus/window_info.ahk",
 			"source": "static Info := Buffer(8 + 6 * A_PtrSize + 16, 0)",
 			"original": "0",
 			"replacement": "1",
@@ -3201,6 +2875,100 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the function is only asked IsObject, which 1 fails as 0 does"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Text := \"\", Published := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without a file there is no process id either, and the date is only read beside one"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Text := FileRead(Path, \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "only a session file of plain ASCII characters is accepted, and both encodings read those alike"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "SessionId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a call that succeeds writes the session and one that fails throws, so the first value is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Times := Buffer(32, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a call that succeeds writes the four dates and one that fails throws, so the filling is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Data := Buffer(36, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a call that succeeds writes every attribute and one that fails throws, so the filling is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Size := 32767, Name := Buffer((Size + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only the characters Windows counted are read, and it writes each of them"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Info := Buffer(Size, 0), Value := 0, Length := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows fills the whole version block or refuses, which ends the reading"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Info := Buffer(Size, 0), Value := 0, Length := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the address is read only once a query has succeeded, which writes it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
+			"source": "Info := Buffer(Size, 0), Value := 0, Length := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the length is read only once a query has succeeded, which writes it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/accessibility.ahk",
+			"source": "Info := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Windows reads only the size, which is written by hand, and writes the rest when it answers"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/accessibility.ahk",
+			"source": "Running := Buffer(4, 0)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "the answer takes the first four bytes, and the fifth is never read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/accessibility.ahk",
+			"source": "Running := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a call that succeeds writes the answer, and a failed one returns before it is read"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/accessibility.ahk",
+			"source": "PropId := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a property that parses fills the sixteen bytes, and one that does not is refused"
 		}
 	]
 }
