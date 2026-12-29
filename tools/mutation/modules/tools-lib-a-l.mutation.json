@@ -89,7 +89,9 @@
 				"{tools.test}/test-layout-source-emulation.cjs",
 				"{tools.test}/test-linux-menu-parts.cjs",
 				"{tools.test}/test-log-vocabulary-scan.cjs",
-				"{tools.test}/test-logger-lifecycle-pairing.cjs"
+				"{tools.test}/test-logger-lifecycle-pairing.cjs",
+				"{tools.test}/test-key-use.cjs",
+				"{tools.test}/test-format-versions.cjs"
 			]
 		}
 	],
@@ -104,13 +106,6 @@
 		{
 			"file": "{tools.lib}/product/app-metadata.cjs",
 			"source": "const { github } = JSON.parse(fs.readFileSync(DEFAULTS, 'utf8'));",
-			"original": "'utf8'",
-			"replacement": "''",
-			"reason": "Without a name the bytes are read and written in the same encoding."
-		},
-		{
-			"file": "{tools.lib}/product/app-metadata.cjs",
-			"source": "const identifiers = JSON.parse(fs.readFileSync(IDENTIFIERS, 'utf8'));",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without a name the bytes are read and written in the same encoding."
@@ -882,13 +877,6 @@
 		},
 		{
 			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
-			"source": "for (let i = open; i < text.length && i < open + 4000; i++) {",
-			"original": "4000",
-			"replacement": "4001",
-			"reason": "The character on the bound can only close the span, and the span holds the same literals."
-		},
-		{
-			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
 			"source": "else if (c === ')' && --depth === 0) return text.slice(open, i + 1);",
 			"original": "1",
 			"replacement": "2",
@@ -1030,6 +1018,73 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The two marks never start at the same character."
+		},
+		{
+			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A ceiling of one more MiB would need 64 MiB of tracked driver paths to be told from the present one."
+		},
+		{
+			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "A larger first factor of 1024 in the ceiling would need 64 MiB of tracked driver paths to be told from the present one."
+		},
+		{
+			"file": "{tools.lib}/drivers/log-vocabulary-scan.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024,",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "A larger second factor of 1024 in the ceiling would need 64 MiB of tracked driver paths to be told from the present one."
+		},
+		{
+			"file": "{tools.lib}/text/locale-set.cjs",
+			"source": "const order = JSON.parse(fs.readFileSync(ORDER_FILE, 'utf8')).order;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse reads a buffer as the same text."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "const tables = values.filter(isTable).filter((table) => Object.keys(table).length > 0);",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty table then joins the others: it has no key, so it gives no field and never says that the keys are data."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "if (tables.length === 0) return;",
+			"original": "tables.length === 0",
+			"replacement": "false",
+			"reason": "Without a table the rest of the function groups no key and visits nothing."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two paths of one shape are never equal."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The answer for a path that comes first: sort() reads the sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.lib}/modules/format-versions.cjs",
+			"source": "return Object.fromEntries(Object.entries(shape).sort(([a], [b]) => (a < b ? -1 : 1)));",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The answer for a path that comes after: sort() reads the sign alone, and 2 has the sign of 1."
 		}
 	]
 }

@@ -555,6 +555,27 @@
 			"original": "256",
 			"replacement": "257",
 			"reason": "No name or number is that long."
+		},
+		{
+			"file": "{tools.lib}/repo-paths.cjs",
+			"source": ".find((id) => id.endsWith('.shared'))",
+			"original": "'.shared'",
+			"replacement": "''",
+			"reason": "The manifest lists the shared tree of the application first, so the first anchor of all is the one looked for."
+		},
+		{
+			"file": "{tools.lib}/text/text-escape.cjs",
+			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "JSON escapes only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
+		},
+		{
+			"file": "{tools.lib}/text/text-escape.cjs",
+			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
+			"original": "256",
+			"replacement": "257",
+			"reason": "JSON escapes only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
 		}
 	]
 }
