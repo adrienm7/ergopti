@@ -9,6 +9,9 @@
   turns it off.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
+- Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it,
+  a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release
+  publishes the words of the languages written; until then the lists shipped with the application do.
 - Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver »,
   « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.
 - A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).

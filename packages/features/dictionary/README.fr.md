@@ -33,6 +33,10 @@ langues utilisées, et répond par une correction ou une complétion. Sa version
 pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les
 applications où l’utilisateur ne veut aucune correction.
 
+Une fois téléchargés les mots des langues écrites, les ordinateurs interrogent plutôt le moteur des téléphones
+(`src/common/engine/words/`, tenu de répondre comme Android). macOS et Linux l’exécutent dans leur propre Lua. Windows
+l’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).
+
 `src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot
 suivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de
 l’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et

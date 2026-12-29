@@ -151,6 +151,56 @@ holds the decisions against the shipped dictionaries, read by
 `_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
 
+## The word engine shared with the phones
+
+The dictionaries above judge a word alone. The phones' engine judges it from the
+words before it, in seven languages, and learns; the computers run it as one Lua
+port, `packages/features/dictionary/src/common/engine/words/`, held to the
+phones' shared cases (`npm run test:word-context`, `test:word-engine-host`). This
+port is the computers' engine for 2.0; a Rust core that passes the same cases
+replaces the Lua, Java and Swift ones later.
+
+- **Words.** A release publishes one packed file per language
+  (`word_downloads.json`). The driver downloads those of the languages offered
+  and typed, checks size and SHA-256, and keeps them in its cache folder. A build
+  that no release publishes downloads nothing.
+- **Who answers.** The engine, once every language offered or typed is loaded;
+  the dictionaries above until then, and always in a build without words.
+- **Where it runs.** In the driver's own Lua on macOS and Linux. On Windows in
+  `words_host.exe` (`platform/script_native/words_host.c`, Lua 5.4.6), started by
+  `words_host.ahk` and asked on a named pipe with one line per request.
+- **When a correction is typed.** At the end character on macOS and Linux. On
+  Windows on a later turn, only if nothing was typed since and the field is the
+  same, so the key itself never waits for the engine.
+- **Learning.** A word left as typed is learned; a correction taken back with
+  Backspace makes the word typed a word. Both stay in `dictionary/learned_words.txt`
+  of the configuration folder.
+
+## Retiring the dictionaries
+
+The older engine (`src/common/engine/init.lua`, `store.lua`, `charset.lua`, and
+`src/windows/engine/dictionary.ahk`) goes once the new one really answers on the
+three computers. Two facts block it today:
+
+1. No published release holds the word files, so no computer can load them: the
+   older engine is the only one that answers for a user.
+2. `words_host.exe` is not committed: it must come from the Windows CI build of
+   the current `words_host.c`.
+
+Once a release publishes the files, the program ships and a real Windows PC, Mac
+and Linux machine each corrected, completed and learned a word:
+
+1. Read the languages of the menu from the published word files instead of the
+   dictionaries' `sources.json`: seven languages instead of two, each row saying
+   when its words are still coming.
+2. Move the application exclusion list and the ledger names out of the older
+   engine: typography, the magic key and the layers read them there.
+3. Make the layers ask the word engine alone, and silent until the words are
+   here. Remove the load job, the guard languages and the timing segment.
+4. Delete the older engine, its Windows port, `keyboard_neighbours.txt`, the
+   `[correction]` and `[completion]` thresholds, their generators, vectors and
+   tests, and the shipped lists where the npm package does not publish them.
+
 ## Measurements
 
 Taken on 2026-12-06 on the maintainer's machine while other worktrees ran
