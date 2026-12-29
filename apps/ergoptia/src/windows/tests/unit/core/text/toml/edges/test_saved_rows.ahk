@@ -3,9 +3,10 @@
 ; ==============================================================================
 ; MODULE: Rows a Save Must Not Lose
 ; DESCRIPTION:
-; A batch the writer refused as a whole. A key that ends with a line break was
-; written without quotes, so it named another setting and the last check stopped
-; the save.
+; Two batches the writer refused as a whole. A key that ends with a line break
+; was written without quotes, so it named another setting and the last check
+; stopped the save. A table that keeps its value, under a header of its own, was
+; written a second time, and every other change of the save was lost with it.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -19,3 +20,12 @@ _TSRW_LineBreakKey() {
 		['t = { b = 1,"a\n" = 2 }`n', "t = { b = 1 }`n", _TCWR_Set("t", "a`n", 2)]]), "the key keeps its line break")
 }
 Test("toml config edit: a key that ends with a line break is quoted (saved-rows)", _TSRW_LineBreakKey)
+
+_TSRW_UnchangedTable() {
+	Source := "[a]`n[a.b]`nx = 1`n", Same := _TCWR_Set("a", "b", Map("x", 1))
+	AssertEqual("", _TCWR_Mismatches([
+		["unchanged", Source, Same], [Source . "[s]`nk = 2`n", Source, [Same, _TCWR_Set("s", "k", 2)]],
+		["[a]`nc = 3`n[a.b]`nx = 1`n", Source, [Same, _TCWR_Set("a", "c", 3)]],
+		["[[r]]`nx = 1`n[s]`nk = 2`n", "[[r]]`nx = 1`n", [_TCWR_Set("", "r", [Map("x", 1)]), _TCWR_Set("s", "k", 2)]]]), "the other rows are saved")
+}
+Test("toml config edit: a table that keeps its value stops no other row (saved-rows)", _TSRW_UnchangedTable)
