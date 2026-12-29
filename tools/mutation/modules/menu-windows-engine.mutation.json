@@ -1086,6 +1086,110 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the presence of the label is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(Prefix, \".\", true, -1)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(Prefix, \".\", true, -1)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(V2Path, \".\", true, -1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(Prefix, \".\", true, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Only a path ending with a dot is cut elsewhere, and no manifest table holds an empty key: it is refused with the same message either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Dot := InStr(Prefix, \".\", true, -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Only a path ending with a dot is cut elsewhere, and the loop below refuses one whatever its prefix: the answer is false either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Parts := TOML_ParseKeyPath(V2Path, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The line above has just read the same path strictly, so only a path both readings cut alike comes here."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Visiting[ScopeId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the scope is ever asked (Has), until it is deleted; its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "ParameterDomains[Domain] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the domain is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Definitions[Definition] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the definition is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Emitted[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the path is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Emitted[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the presence of the path is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "Found[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the path is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "while Position <= Paths.Length && StrCompare(Paths[Position], Path, true) < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A path already found is not inserted again, so two compared paths are never equal."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
+			"source": "while Position <= Paths.Length && StrCompare(Paths[Position], Path, true) < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A comparison answers -1, 0 or 1 and two compared paths are never equal, so below 1 means below 0."
 		}
 	]
 }
