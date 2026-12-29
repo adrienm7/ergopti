@@ -1434,6 +1434,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal/test_sql_write_compensation.ahk"] := true
 		Names["unit/metrics/engine/journal/test_tail.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_append_edges.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_clean_held.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_day_change_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_document_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_fire_edges.ahk"] := true
@@ -1447,7 +1448,9 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_purge_files.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rows.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_rule.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_steps.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_purge_torn.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_purge_words.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_refusal_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_request_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_stage_edges.ahk"] := true
@@ -1549,6 +1552,8 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/privacy_edges/test_collection_choice.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_filter_edges.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_journal_edges.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_odd_bytes.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_stale_answers.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_attach.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_files.ahk"] := true
 		Names["unit/metrics/engine/reader/test_cache_save.ahk"] := true
@@ -3401,6 +3406,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_sql_write_compensation.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal/test_tail.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_append_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_clean_held.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_day_change_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_document_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_fire_edges.ahk
@@ -3414,7 +3420,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_files.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_rule.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_torn.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_purge_words.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_refusal_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_request_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_stage_edges.ahk
@@ -3516,6 +3524,8 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_collection_choice.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_filter_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_journal_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_odd_bytes.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_stale_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_attach.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_files.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader/test_cache_save.ahk

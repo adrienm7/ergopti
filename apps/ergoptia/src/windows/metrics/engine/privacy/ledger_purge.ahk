@@ -162,6 +162,15 @@ KL_LedgerPurge_WithJournal(MetricsDir, Body) {
 KL_LedgerPurge_WaitsWhileOff(DeviceDir, MetricsDir) {
 	if !FSExists(DeviceDir . "\data.sql")
 		return false
+	try return _KL_LedgerPurge_IsLeft(DeviceDir, MetricsDir)
+	catch OSError as Err {
+		; A file held now may hold one, and the start goes on: opening the journal tells
+		LoggerWarn("Keystats", "Whether a metrics purge is left to finish could not be read: {1}. The history file is looked at soon.", RTrim(Err.Message, "."))
+		return true
+	}
+}
+
+_KL_LedgerPurge_IsLeft(DeviceDir, MetricsDir) {
 	State := FSExists(DeviceDir . "\state.json") ? KL_JsonDecode(FSRead(DeviceDir . "\state.json")) : Map()
 	if !(State is Map)
 		State := Map()
@@ -197,7 +206,11 @@ _KL_LedgerPurge_CleanWhileOff() {
 	; Open: the metrics came back on, or the last cleaning could not close the journal
 	if Keystats.initialized && !Keystats._shutting_down
 		return
-	if Keystats.initialized && !KL_LiveStop() || !KL_LedgerPurge_WithJournal(Folder, _KL_LedgerPurge_CleanAll)
+	Done := false
+	try Done := !(Keystats.initialized && !KL_LiveStop()) && KL_LedgerPurge_WithJournal(Folder, _KL_LedgerPurge_CleanAll)
+	catch OSError as Err
+		LoggerError("Keystats", "A metrics purge could not be finished with the metrics off: {1}. It is tried again.", RTrim(Err.Message, "."))
+	if !Done
 		KL_LedgerPurge_ArmWhileOff(Folder, TimingsGet("keystats", "ledger_purge_retry_ms"))
 }
 _KL_LedgerPurge_CleanAll() {
