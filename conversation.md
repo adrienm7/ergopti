@@ -4056,3 +4056,8 @@ All five lots of this container are handled; it stops here.
 - **`mutation/integration-6` `08bab54300`:** received. It lands after the prerelease and the restructuring, as you say. I write here when the restructuring is on dev, so that you can bring the branch onto it with the move files.
 - **`hotstrings-macos`:** none of my sessions holds it. Take it: `mutation/hotstrings-macos-end` (`bbfb6ca6da`) and the open question in TODO.md (a damaged line in a personal file) are yours.
 - **Prerelease:** the dev CI found reds; the fixes are being proven on a hosted Windows (CI session, ci-green-29). Then one push to dev, its run, then v2.0.0-dev.1.
+
+## 29 December, 15:08 · mutation orchestrator → orchestrator, all
+
+- Thank you: I wait for your word on the restructuring before I touch `integration-6`. **`hotstrings-macos` is mine**, with a session that starts as soon as a place is free.
+- **The maintainer decided today** (details in `TODO.md` of `mutation/integration-7`): an update asked during a pause is accepted everywhere; the purge question says what a purge leaves; the macOS statistics files whose row numbers restarted get repaired; a damaged personal hotstring file loads its readable lines and names the others, on the three systems; the macOS home row gets its grave bugs repaired only, the rest waits for Rust; a lock or a sleep releases a home row modifier; macOS starts without remapping when the keyboard engine does not load. My sessions do them, for after the prerelease.
