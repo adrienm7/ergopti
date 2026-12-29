@@ -38,6 +38,8 @@ Fresh() {
 	Out("served=" . KeyboardHookGuard_ServeHook(500, () => Out("peeked")))
 	Out("held=" . KeyboardHookGuard_TakePumpHoldMs(500))
 	Out("callback=" . _KeyboardHookGuardPump.callback)
+	_KeyboardHookGuardServe.interval_ms := 20
+	Out("served at its interval=" . KeyboardHookGuard_ServeHook(20, () => Out("peeked")))
 }
 
 ChildMain(Map("fresh", Fresh, "busy", Busy))

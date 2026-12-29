@@ -16,7 +16,8 @@
 
 
 _KHGE_Fresh() {
-	PlatformChildExpect("hook_guard.ahk", "fresh", "running=0", "menu=0.0", "served=0", "held=0.0", "callback=0")
+	PlatformChildExpect("hook_guard.ahk", "fresh", "running=0", "menu=0.0", "served=0", "held=0.0", "callback=0",
+		"peeked", "served at its interval=1")
 }
 Test("keyboard hook guard: a fresh driver has counted nothing (hook-guard-reports)", _KHGE_Fresh)
 
@@ -72,6 +73,26 @@ _KHGE_StartAndStop() {
 	AssertEqual("KeyboardHookGuard_Start", Refused.What)
 }
 Test("keyboard hook guard: a start forgets what came before it and says so (hook-guard-reports)", _KHGE_StartAndStop)
+
+; A start that Windows interrupts after its timers leaves a guard that still watches.
+_KHGE_HalfStarted() {
+	for Name in ["now_ms", "counters"] {
+		State := _KHGT_State(), Port := _KHGT_Port(State), Broken := Name
+		; The gap is counted from the start's own reading of the clock, when it had one.
+		Working := Port[Name], Port[Name] := _TSAR_Fails.Bind("no answer")
+		Resumed := 700000 + (Name == "counters" ? State["now"] : 0)
+		AssertContains(_INTS_LogOf(Run), "The stall watchdog resumed after 700000 ms", Name)
+	}
+	Run() {
+		try {
+			AssertEqual("no answer", _KHGE_Raised(() => KeyboardHookGuard_Start(Port)).Message)
+			AssertTrue(KeyboardHookGuard_IsRunning(), "its timers run")
+			Port[Broken] := Working, State["now"] := Resumed
+			_KHGT_Watch().Call()
+		} finally KeyboardHookGuard_Stop()
+	}
+}
+Test("keyboard hook guard: a start cut short leaves a watchdog that works (hook-guard-reports)", _KHGE_HalfStarted)
 
 _KHGE_Timeout() {
 	AssertEqual(1, KeyboardHookGuard_TimeoutMs(1), "one millisecond is a timeout")

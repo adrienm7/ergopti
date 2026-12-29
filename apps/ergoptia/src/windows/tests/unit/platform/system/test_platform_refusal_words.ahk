@@ -22,6 +22,8 @@ Test("platform refusals: a notice that is not shown is logged under its own name
 
 _PRW_Identity() {
 	PlatformChildExpect("notice_labels.ahk", "readback", "write REG_SZ DisplayName", "write REG_SZ IconUri",
+		"Error The application identity value DisplayName of 'root\fr.example.app' reads '' after the write",
+		"write REG_SZ DisplayName", "write REG_SZ IconUri",
 		"Error The application identity value DisplayName of 'root\fr.example.app' reads 'lost' after the write",
 		"write REG_SZ DisplayName", "write REG_SZ IconUri", "-> 1",
 		"ValueError The application identity icon must be an absolute .ico path: 'logo.ico'",

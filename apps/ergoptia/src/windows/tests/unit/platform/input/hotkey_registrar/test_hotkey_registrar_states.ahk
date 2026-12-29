@@ -378,7 +378,7 @@ Test("hotkey registrar: a bound chord is live in Windows until it is switched of
 
 _HRSB_PortNames() {
 	_HKRT_Reset()
-	Handle := ADAPTER_HOTKEY_REGISTRAR["bind"].Call("Ctrl+Alt+Shift+F13", _HKRT_First)
+	Handle := ADAPTER_HOTKEY_REGISTRAR["bind"].Call("Ctrl+Alt+Shift+F15", _HKRT_First)
 	Assert(Handle != "")
 	AssertEqual(true, ADAPTER_HOTKEY_REGISTRAR["setEnabled"].Call(Handle, false))
 	AssertEqual(true, ADAPTER_HOTKEY_REGISTRAR["unbind"].Call(Handle))

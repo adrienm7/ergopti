@@ -27,6 +27,7 @@ Test("hotkey registrar: every spelling of a key names that key (registrar-key-na
 
 _HRKN_SpecRefusals() {
 	AssertEqual("^s", HotkeyRegistrarNativeSpec(["ctrl"], "s"))
+	AssertEqual("^tab", HotkeyRegistrarNativeSpec(["ctrl"], "Tab"))
 	AssertEqual("", HotkeyRegistrarNativeSpec("ctrl", "s"), "the modifiers are a list")
 	AssertEqual("", HotkeyRegistrarNativeSpec([["ctrl"]], "s"), "of names")
 	AssertEqual("", HotkeyRegistrarNativeSpec(["ctrl"], ""), "a modifier alone is no hotkey")
@@ -96,6 +97,9 @@ Test("hotkey registrar: a spec that names no single key is refused (registrar-ke
 _HRKN_ResolverAnswers() {
 	AssertEqual(false, HotkeyRegistrarResolvedNativeDescriptor("a", Map("get_layout", (*) => 0)),
 		"without a layout nothing is frozen")
+	Asked := []
+	AssertEqual(false, HotkeyRegistrarResolvedNativeDescriptor("", Map("get_layout", (*) => (Asked.Push(1), 1))))
+	AssertEqual(0, Asked.Length, "a spec without a key asks no layout")
 	; [spec, resolver's answer, whether it is taken]
 	for Row in [["f5", Map("axis", "vk", "implicit_modifiers", ""), false],
 			["f5", Map("axis", "vk", "code", 1, "implicit_modifiers", ""), true],
@@ -127,6 +131,11 @@ _HRKN_DescriptorFields() {
 			AssertEqual(false, HotkeyRegistrarResolvedDescriptorIsValid(Descriptor), Field . " " . Type(Value))
 		}
 	}
+	Asked := [], Descriptor := Good()
+	Descriptor["implicit_modifiers"] := "^!"
+	Descriptor["resolver"] := (*) => (Asked.Push(1), 0)
+	AssertEqual(false, HotkeyRegistrarResolvedDescriptorIsValid(Descriptor), "AltGr is no layout modifier")
+	AssertEqual(0, Asked.Length, "a descriptor refused by its own fields asks nobody")
 	; [what is wrong, descriptor]
 	Rows := [["a code in text", _HRIDM_Valid("character", "vk", "54", "^vk36", "^6", "^vk0036")],
 		["an unknown kind", _HRIDM_Valid("other", "vk", 0x36, "^6", "^6", "^vk0036")],
@@ -156,7 +165,13 @@ _HRKN_ResolverConfirms() {
 Test("hotkey registrar: the resolver of a descriptor must confirm it (registrar-key-names)", _HRKN_ResolverConfirms)
 
 _HRKN_Startup() {
-	PlatformChildExpect("registrar_startup.ahk", "startup", "chord=", "identity=", "live=Array 0")
+	PlatformChildExpect("registrar_startup.ahk", "startup", "chord=", "identity=", "live=Array 0", "released 0",
+		"switched 0", "activated 0", "given back 0", "bound <>")
 }
 Test("hotkey registrar: a question asked while the driver starts finds nothing bound (registrar-key-names)",
 	_HRKN_Startup)
+
+_HRKN_FirstHandle() {
+	PlatformChildExpect("registrar_startup.ahk", "first", "hotkey#1", "hotkey#2")
+}
+Test("hotkey registrar: the first binding of the driver is number one (registrar-key-names)", _HRKN_FirstHandle)

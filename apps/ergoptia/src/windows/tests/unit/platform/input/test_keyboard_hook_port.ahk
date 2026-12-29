@@ -100,6 +100,14 @@ _KHP_Edges() {
 Test("keyboard hook port: Escape has a position too, and a start without callbacks keeps the ones it had",
 	_KHP_Edges)
 
+_KHP_Retried() {
+	Lines := ["register char #1 KeyboardHook", "no log"]
+	_KHP_Subscriptions(Lines, "register", 1)
+	_KHP_Subscriptions(Lines, "unregister", 1)
+	PlatformChildExpect("input_hooks.ahk", "retried", Lines*)
+}
+Test("keyboard hook port: a start tried again keeps the subscribers it had", _KHP_Retried)
+
 _KHP_GuardAndDeliveryFailures() {
 	Enrol := "register down #1 KeyboardHookPosition", Leave := "unregister down #1"
 	PlatformChildExpect("input_hooks.ahk", "failing", "error KeyboardHook The position capture guard failed: {1}. | page gone", "0", "1",
