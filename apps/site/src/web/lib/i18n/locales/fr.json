@@ -2041,8 +2041,8 @@
 					"text": "Rien n’est mesuré avant d’activer les statistiques dans le menu."
 				},
 				"local": {
-					"title": "Sur l’ordinateur",
-					"text": "Les mesures sont des fichiers sur le disque. L’application ne les envoie à personne."
+					"title": "Sur l’appareil",
+					"text": "Les mesures sont des fichiers sur l’ordinateur ou sur le téléphone. L’application ne les envoie à personne."
 				},
 				"skipped": {
 					"title": "Les moments privés sont ignorés",
@@ -2424,7 +2424,8 @@
 				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Un mot de passe copié reste une heure, chiffré, sauf autre choix. Il en va de même dans une fenêtre privée.",
 				"images": "Les images copiées dans les autres applications, pendant une semaine et cinquante au plus, sauf autre choix.",
 				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée.",
-				"names": "Les noms des contacts, seulement si ce choix est activé : dans la mémoire du clavier tant qu’il l’est, sans être écrits nulle part ni envoyés à personne."
+				"names": "Les noms des contacts, seulement si ce choix est activé : dans la mémoire du clavier tant qu’il l’est, sans être écrits nulle part ni envoyés à personne.",
+				"stats": "Des nombres pour chaque jour, seulement si ce choix est activé : les touches, les erreurs et le temps de frappe. Jamais le texte ni l’application, et rien dans un mot de passe ou un champ privé. Ils peuvent être effacés à tout moment."
 			},
 			"gifs": {
 				"title": "Ce qu’envoie la recherche de GIF, une fois activée",
