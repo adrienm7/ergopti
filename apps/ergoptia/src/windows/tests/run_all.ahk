@@ -1611,6 +1611,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/test_startup_commands_edges_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_edges_behaviour.ahk
 #Include unit/menu/engine/test_reload_replay_answers_behaviour.ahk
+#Include unit/menu/engine/test_reload_replay_boundaries_behaviour.ahk
 #Include unit/menu/engine/test_item_ref_run_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_click_behaviour.ahk
 #Include unit/menu/engine/test_dispatcher_registry_behaviour.ahk
