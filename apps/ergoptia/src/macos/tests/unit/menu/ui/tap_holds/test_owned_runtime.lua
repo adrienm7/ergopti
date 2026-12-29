@@ -1,14 +1,14 @@
 --- tests/unit/menu/ui/tap_holds/test_owned_runtime.lua
 
 --- ==============================================================================
---- MODULE: Tap-Holds Rows Of Ergopti's Own Karabiner Runtime
+--- MODULE: Tap-Holds Rows Of the app's Own Karabiner Runtime
 --- DESCRIPTION:
---- With Ergopti's own Karabiner runtime, the Tap-Holds submenu says what the
+--- With the app's own Karabiner runtime, the Tap-Holds submenu says what the
 --- runtime did to the user's Mac: that their Karabiner-Elements is closed while
---- Ergopti runs and comes back on pause or quit, and why the runtime cannot run
+--- the app runs and comes back on pause or quit, and why the runtime cannot run
 --- when the one-driver-version rule of the VirtualHIDDevice blocks it.
 ---
---- ROOT CAUSE ENCODED: a user whose Karabiner disappeared while Ergopti ran, or
+--- ROOT CAUSE ENCODED: a user whose Karabiner disappeared while the app's ran, or
 --- whose tap-holds stopped because of a driver conflict, had only the log to
 --- learn why.
 --- ==============================================================================
@@ -18,7 +18,7 @@ local helpers = require("tests.helpers")
 local LABEL = "notify.karabiner.user_closed"
 
 --- Loads the menu module over a fresh picker cache and a remap double.
---- @param integration_enabled boolean « Ergopti uses Karabiner ».
+--- @param integration_enabled boolean « The app uses Karabiner ».
 --- @param extra table|nil Facade fields added to the double.
 --- @return table menu
 --- @return table karabiner
@@ -60,7 +60,7 @@ local function menu_over_double(integration_enabled, extra)
 end
 
 --- Builds the Tap-Holds submenu over a remap double.
---- @param integration_enabled boolean « Ergopti uses Karabiner ».
+--- @param integration_enabled boolean « The app uses Karabiner ».
 --- @param extra table|nil Facade fields added to the double.
 --- @return table rows
 local function tap_hold_rows(integration_enabled, extra)
@@ -81,8 +81,8 @@ local function consent_row(rows)
 	return nil
 end
 
-helpers.describe("Tap-Holds: Ergopti's own Karabiner runtime", function()
-	helpers.it("says the user's Karabiner is closed only while Ergopti holds it closed", function()
+helpers.describe("Tap-Holds: the app's own Karabiner runtime", function()
+	helpers.it("says the user's Karabiner is closed only while the app holds it closed", function()
 		helpers.assert_nil(consent_row(tap_hold_rows(true)))
 		helpers.assert_nil(consent_row(tap_hold_rows(true, { user_karabiner_closed = function() return false end })))
 		local row = consent_row(tap_hold_rows(true, { user_karabiner_closed = function() return true end }))

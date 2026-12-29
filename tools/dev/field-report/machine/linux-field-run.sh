@@ -48,7 +48,7 @@ field_run_ready_pid() {
 	[ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null && printf '%s\n' "${pid}"
 }
 
-# Installs Ergopti's Python before the field run, so the composer check runs
+# Installs the app's Python before the field run, so the composer check runs
 # without a click: the maintainer who runs the collector gave the consent, said
 # in one line before the download. A failure is printed and the composer check
 # then reports SKIP python_not_installed with its reason.

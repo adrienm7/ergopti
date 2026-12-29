@@ -174,7 +174,7 @@ helpers.describe("the remap owner imports the wizard's checked keys", function()
 			helpers.assert_eq(saved.tap_holds_enabled, true)
 			helpers.assert_eq(saved.tap_hold_config.caps_lock, { tap = "return", hold = "cmd" })
 			helpers.assert_eq(saved.tap_hold_config.left_shift.tap, "paste", "an unchecked key keeps its binding")
-			helpers.assert_nil(saved.enabled, "the save carries no « Ergopti uses Karabiner » decision")
+			helpers.assert_nil(saved.enabled, "the save carries no « The app uses Karabiner » decision")
 			helpers.assert_eq(deploy.regenerations, 0, "nothing is live there to deploy")
 			helpers.assert_eq(remap.get_tap_action("caps_lock"), "none", "the running bridge is left alone")
 

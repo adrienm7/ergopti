@@ -6170,7 +6170,7 @@
 						"name": "DEFAULT_UNDO_WINDOW_MS",
 						"kind": "value",
 						"signature": "DEFAULT_UNDO_WINDOW_MS",
-						"description": "Ergopti's default window, hotstrings.backspace_restore_window_ms.",
+						"description": "The app's default window, hotstrings.backspace_restore_window_ms.",
 						"params": [],
 						"returns": null,
 						"throws": [],
@@ -52934,7 +52934,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1323,
+			"js_checks": 1324,
 			"windows_ahk_files": 3788,
 			"macos_lua_files": 5194,
 			"linux_lua_files": 3121,

@@ -2,7 +2,7 @@
 
 # @ergopti/actions-catalog
 
-The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them.
+The actions any Ergoptia binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them.
 
 ## Purpose
 
@@ -219,7 +219,7 @@ run in `packages/features/actions/src/windows/engine/user_actions.ahk`, which ow
 
 - A `run_command` binding runs anything its text says, with the user's
   rights, as soon as its gesture, key or menu fires: it is exactly as
-  trusted as `config.toml`. Ergopti never writes one on its own; a config
+  trusted as `config.toml`. Ergoptia never writes one on its own; a config
   file from someone else must be read before it is used.
 - The command text is user configuration and may hold secrets: it never
   reaches the log, the native task log (macOS `run_private`, payload-free) or

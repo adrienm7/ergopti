@@ -129,7 +129,7 @@ case(function()
 	-- the resolver does not even name it (owned-runtimes row "Ollama"), and the
 	-- stock composition is reached only through an explicit non-native source.
 	local path, err, source = Binary.resolve()
-	check(path, nil); check(err, "Ergopti's own Ollama runtime is not installed"); check(source, nil)
+	check(path, nil); check(err, "The app's own Ollama runtime is not installed"); check(source, nil)
 	check(Binary.find_user_installation, nil); check(Binary.candidates, nil)
 	local user_path = "/Applications/Ollama.app/Contents/Resources/ollama"
 	local command = assert(ActualBuilder.build(user_path, "/private/logs/Ergoptia_2099-01-01.log", 45678, "app"))
@@ -165,7 +165,7 @@ case(function()
 	binary_present = false
 	check(Binary.native_candidate(), nil)
 	local absent_path, absent_err = Binary.resolve()
-	check(absent_path, nil); check(absent_err, "Ergopti's own Ollama runtime is not installed")
+	check(absent_path, nil); check(absent_err, "The app's own Ollama runtime is not installed")
 	binary_present = true
 	files[receipt_path] = string.rep("x", 1048577)
 	check(Binary.native_candidate(), nil); seed()

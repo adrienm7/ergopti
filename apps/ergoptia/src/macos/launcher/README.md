@@ -1,7 +1,7 @@
-# Ergopti macOS Launcher
+# Ergoptia macOS Launcher
 
 Tiny Swift app that wraps a vendored Hammerspoon into `Ergopti.app`. The user
-sees only "Ergopti" in the menubar — Hammerspoon is fully hidden inside
+sees only "Ergoptia" in the menubar — Hammerspoon is fully hidden inside
 `Contents/Frameworks/ErgoptiaEngine.app`.
 
 The launcher's job is to:
@@ -83,7 +83,7 @@ DriverKit VirtualHID process.
 
 These rules describe the shared Karabiner mode shipped today. The owned mode
 decided in [ADR 011](../../../docs/adr/011-owned-karabiner-runtime.md) will add
-Ergopti's own headless runtime. This launcher owns that runtime's console
+Ergoptia's own headless runtime. This launcher owns that runtime's console
 user server: the `--installed-physical-source` role starts it with the capture
 stream and ends it with the stream, so the daemon stops grabbing, and the
 keyboard returns to native input, when Hammerspoon's stdin closes. The lease
@@ -114,11 +114,11 @@ timeouts therefore converge on the same token-scoped fence.
 
 The GUI launcher never registers this LaunchAgent: it starts Hammerspoon at
 once and exports `ERGOPTI_REMAP_GUARDIAN_STATUS=not_requested`. Only the driver
-reads « Ergopti uses Karabiner », so the driver registers the guardian through
+reads « Ergoptia uses Karabiner », so the driver registers the guardian through
 the headless `--register-remap-guardian` role, on the first guardian
 observation of a lifecycle, which it reaches only while that switch is on. A
 user who never turns the integration on never gets a Background Item from
-ErgoptiPlus. Turning it off, or removing Ergopti from Karabiner with the switch
+ErgoptiPlus. Turning it off, or removing Ergoptia from Karabiner with the switch
 already off, joins exact lease retirement and calls the headless
 `--unregister-remap-guardian` role. The driver keeps its transition exclusive
 until the child actually settles; accepted termination is not an exit receipt.

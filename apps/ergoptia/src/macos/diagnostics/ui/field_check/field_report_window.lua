@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The window is built by the shared factory (ui_builder.show_webview): its
----    canonical title, the chrome of every Ergopti window, the locale strings
+---    canonical title, the chrome of every app window, the locale strings
 ---    and the tracking of the reading choices (core.ui.ui.reading_views).
 --- 2. This module only creates the window and forwards messages: the run's
 ---    progress and the actions are field_report_progress.lua's.

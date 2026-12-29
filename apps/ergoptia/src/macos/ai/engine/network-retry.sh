@@ -373,7 +373,7 @@ EOF_ROUTE_PLAN
 	return 0
 }
 
-# Runs "$@" (the stock Ollama daemon) under Ergopti's local sign-in relay when
+# Runs "$@" (the stock Ollama daemon) under Ergoptia's local sign-in relay when
 # the relay HTTPS_PROXY names answers 407 with NTLM or Negotiate
 # (apps/ergoptia/docs/design/proxy-auth-relay.md); the daemon cannot answer
 # that sign-in itself. Only a plain http relay without credentials is probed:
@@ -739,17 +739,17 @@ apply_route_override_activation() {
 	case "$OPAQUE_NETWORK_ROUTE_OVERRIDE" in
 		"") return 0 ;;
 		direct)
-			log_info "Downloads go direct: the proxy override in the Ergopti settings says so."
+			log_info "Downloads go direct: the proxy override in the Ergoptia settings says so."
 			apply_client_network_environment
 			export NO_PROXY="*" no_proxy="*"
 			return 0 ;;
 		relay)
-			log_info "Downloads use the relay the proxy override in the Ergopti settings names."
+			log_info "Downloads use the relay the proxy override in the Ergoptia settings names."
 			return 0 ;;
 		*)
 			OPAQUE_NETWORK_FAILURE_PROVENANCE=verified
 			OPAQUE_NETWORK_PROXY_RESOLUTION_STATUS=unavailable
-			log_error "The proxy override in the Ergopti settings is not valid. No download was started."
+			log_error "The proxy override in the Ergoptia settings is not valid. No download was started."
 			return "$OPAQUE_NETWORK_REFUSAL_EXIT_CODE" ;;
 	esac
 }

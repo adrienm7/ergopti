@@ -267,7 +267,7 @@ local function load_mlx_checker(state)
 	})
 end
 
---- Starts the plain check over Ergopti's own resolved runtime: the verifier
+--- Starts the plain check over the app's own resolved runtime: the verifier
 --- task every bootstrap stream and terminal goes through. The stock download
 --- entry that tests once used is retired (owned-runtimes row "Ollama
 --- installers (legacy)").

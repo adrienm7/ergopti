@@ -966,7 +966,7 @@ function M.install(ctx)
 			if type(ApiMlx) == "table" and type(ApiMlx.set_model_hf_path) == "function" then
 				ApiMlx.set_model_hf_path(repo)
 			end
-			-- All MLX server output is funneled into the unified Ergopti log so
+			-- All MLX server output is funneled into the unified app log so
 			-- the user has a single tail target. Each line is prefixed
 			-- [MLX-SERVER] downstream so it stands out from Hammerspoon's own
 			-- log entries.
@@ -1241,7 +1241,7 @@ function M.install(ctx)
 			--      not supported by macOS' default BWK awk — the awk crashed
 			--      on the first line, the pipe closed, and the whole MLX
 			--      server died on SIGPIPE before producing any output.
-			--   2. appended to the unified Ergopti log via `tee -a`
+			--   2. appended to the unified app log via `tee -a`
 			--   3. ALSO emitted on the bash task's stdout (tee writes both)
 			--      so the existing stream callback (server_log_buffer /
 			--      crash detector / ready probe) keeps working unchanged.

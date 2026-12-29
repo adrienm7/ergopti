@@ -5,7 +5,7 @@
  * MODULE: Application Folders for Node Tools
  * DESCRIPTION:
  * Reads _shared/core/fs/data/paths/app_dirs.toml, the one declaration of the
- * Ergopti folders, for the Node tests and tools that must name a folder of a
+ * the app's folders, for the Node tests and tools that must name a folder of a
  * driver (a startup smoke's logs, a fixture home) without spelling it.
  *
  * FEATURES & RATIONALE:

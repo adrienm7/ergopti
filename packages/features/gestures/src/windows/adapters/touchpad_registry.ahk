@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Precision Touchpad Registry Owner
 ; DESCRIPTION:
-; The one owner of Ergopti's writes to the Windows Precision Touchpad registry
+; The one owner of the app's writes to the Windows Precision Touchpad registry
 ; key. Before the first write it backs up the prior value of every name it is
 ; about to write; it applies the generated value table, in the resident
 ; process for the tray action and the first-run wizard alike; and the Gestures
@@ -22,7 +22,7 @@
 ;    backup is removed only once every value was restored, so a failed restore
 ;    can be retried and the next configuration backs up the values then current.
 ;    Without a backup the generated factory_defaults are written instead, and
-;    every other name Ergopti writes is deleted; the log says which path ran.
+;    every other name the app writes is deleted; the log says which path ran.
 ; 4. Functions only, no top-level state: the first-run wizard calls this owner
 ;    before gestures/engine/init.ahk runs, when a top-level global of this
 ;    file would still be unset. Every I/O boundary is injectable so the unit
@@ -282,7 +282,7 @@ _TouchpadRegistryFactoryEntries(Data) {
 }
 
 ; Puts the touchpad back to its system state, then restarts it so its driver
-; reloads the values: the values backed up before Ergopti's first write when
+; reloads the values: the values backed up before the app's first write when
 ; that backup exists (it is removed afterwards), the Windows factory defaults
 ; otherwise.
 ; @param OnDone {Func|0} Touchpad-restart completion, fn(Ok).
@@ -347,7 +347,7 @@ TouchpadRegistryRestore(OnDone := 0, Io := 0) {
 }
 
 ; The system half of the Gestures and global « Tout effacer » on Windows: the
-; touchpad goes back to the values from before Ergopti, or to the Windows
+; touchpad goes back to the values from before the app, or to the Windows
 ; factory defaults without a backup, and the user is told which. A failure is
 ; already an ERROR, which the shared error UI surfaces.
 ; @param RestoreFn {Func} The restore, fn() returning TouchpadRegistryRestore's result.

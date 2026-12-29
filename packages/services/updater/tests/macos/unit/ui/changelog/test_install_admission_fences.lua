@@ -4,7 +4,7 @@
 --- MODULE: Versions Window Install Admission Fences
 --- DESCRIPTION:
 --- A click installs only what the window still shows, to the page that asked,
---- while Ergopti is not paused. Each fence is crossed by the window changing
+--- while the app is not paused. Each fence is crossed by the window changing
 --- under a native read, and nothing may be backed up, handed off or told to a
 --- successor.
 --- ==============================================================================

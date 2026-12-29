@@ -1,7 +1,7 @@
 --- layouts/engine/managed_python.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's Own Python (Linux)
+--- MODULE: The app's Own Python (Linux)
 --- DESCRIPTION:
 --- The Python that runs the user XKB installer: the python-build-standalone
 --- build of the shared managed Python release, pinned in the runtime manifest
@@ -113,7 +113,7 @@ end
 local function settle(ok, value, detail)
 	local waiters, progress = _waiters, _progress
 	_waiters, _progress = nil, nil
-	if not ok then Logger.error(LOG, "Ergopti's Python is not installed: %s (%s).", tostring(value), tostring(detail)) end
+	if not ok then Logger.error(LOG, "The app's Python is not installed: %s (%s).", tostring(value), tostring(detail)) end
 	if progress then
 		local told, err = pcall(progress.finished, ok, value, detail)
 		if not told then Logger.error(LOG, "The Python install window could not be told the outcome: %s.", tostring(err)) end
@@ -198,7 +198,7 @@ local function install(deps, key, archive)
 		deps.remove_tree(stage, function() settle(false, code, detail) end)
 	end
 	do
-		Logger.start(LOG, "Downloading Ergopti's Python (%d bytes) for %s…", archive.bytes, key)
+		Logger.start(LOG, "Downloading the app's Python (%d bytes) for %s…", archive.bytes, key)
 		local function downloaded(result)
 			report("step", "verify")
 			if not current() then fail(M.FAILURE_PUBLISH, "the staging folder changed"); return end
@@ -233,7 +233,7 @@ local function install(deps, key, archive)
 						fail(M.FAILURE_PUBLISH, tostring(rename_err))
 						return
 					end
-					Logger.success(LOG, "Ergopti's Python %s installed in %s.", deps.pin.version, root)
+					Logger.success(LOG, "The app's Python %s installed in %s.", deps.pin.version, root)
 					retire_superseded(deps, key, root)
 				end)
 			end)
@@ -293,7 +293,7 @@ local function install(deps, key, archive)
 	end
 end
 
---- Calls on_done(true, interpreter) with Ergopti's Python, installing it first
+--- Calls on_done(true, interpreter) with the app's Python, installing it first
 --- when the user agrees, or on_done(false, failure_code, detail).
 --- @param deps table { pin, data_dir, machine, exists, confirm, download, size,
 ---   sha256, unpack, create_stage, remove_tree, delete, rename, list,

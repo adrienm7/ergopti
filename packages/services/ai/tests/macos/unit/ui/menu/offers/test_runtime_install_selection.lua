@@ -153,7 +153,7 @@ helpers.describe("Ollama selection: without a question", function()
 			helpers.assert_eq(#world.installs, 1)
 			helpers.assert_true(rawequal(world.installs[1].done, done))
 			helpers.assert_eq(world.take_logs(TAG),
-				{ "info: Installing Ergopti's own Ollama 0.40.6: the install button was the user's choice." })
+				{ "info: Installing the app's own Ollama 0.40.6: the install button was the user's choice." })
 		end)
 		with_router(function(Offer, world)
 			Offer.select_ollama(done, { install_consented = "yes" })

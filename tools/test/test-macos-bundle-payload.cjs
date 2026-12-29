@@ -909,7 +909,7 @@ function buildScriptProblems(source, externals) {
 		)
 	) {
 		problems.push(
-			`${BUILD_REL}: the Ollama binary is back in the bundle; the first Ollama selection installs Ergopti's own runtime (ai/engine/ensure-ollama-native-deps.sh)`
+			`${BUILD_REL}: the Ollama binary is back in the bundle; the first Ollama selection installs the app's own runtime (ai/engine/ensure-ollama-native-deps.sh)`
 		);
 	}
 	// Maximum deflate is still the plain zip ditto, Sparkle and Homebrew read

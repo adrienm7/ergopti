@@ -14,7 +14,7 @@
  *    key), `backspace` answers null and the caller deletes one character.
  */
 
-/** Ergopti's default window, hotstrings.backspace_restore_window_ms. */
+/** The app's default window, hotstrings.backspace_restore_window_ms. */
 export const DEFAULT_UNDO_WINDOW_MS = 500;
 
 /** One expansion an undo can revert. */

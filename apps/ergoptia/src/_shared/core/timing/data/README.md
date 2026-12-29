@@ -4,7 +4,7 @@
 
 `constants.toml` is the **single source of truth** for every timing constant
 (debounce delays, poll intervals, timeouts, TTLs, animation durations) used
-across the Ergopti drivers.
+across the Ergoptia drivers.
 
 Before this file existed, timing values were scattered as magic numbers or
 duplicated local constants in dozens of AHK and Lua files. Changes required

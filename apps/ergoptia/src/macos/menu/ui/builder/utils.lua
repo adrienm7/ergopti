@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Menu Utils
 --- DESCRIPTION:
---- Shared helpers for building macOS menubar items in Ergopti submenus.
+--- Shared helpers for building macOS menubar items in the app's submenus.
 ---
 --- FEATURES & RATIONALE:
 --- 1. build_section_header provides a uniform disabled separator label.

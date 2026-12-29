@@ -753,7 +753,7 @@ runs:
 
         **Installation — app:**
         1. Open the downloaded package with your distribution's software installer and install it.
-        2. Open **Ergoptia** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergopti opens a graphical administrator prompt.
+        2. Open **Ergoptia** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergoptia opens a graphical administrator prompt.
         3. Follow the first-use window. If group membership changed, sign out and back in when prompted.
         4. Choose **Global actions → Start at login** to enable or disable automatic startup.
         5. Your personal configuration is stored in \`~/.config/ergoptia/\` (\`\$XDG_CONFIG_HOME/ergoptia/\` when it is set).

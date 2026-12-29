@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local PrivateCopy = require("tests.support.ai.private_copy")
 
 local MODULE = "ai.engine.ollama.runtime_uninstall_ports"
-local LABEL = "Ergopti's Ollama"
+local LABEL = "The app's Ollama"
 
 local pack = PrivateCopy.pack
 
@@ -64,7 +64,7 @@ helpers.describe("Linux managed Ollama uninstall port outcomes", function()
 			ports.delete_models(done)
 			helpers.assert_eq(deleted, { "a:1", "b:2" })
 			helpers.assert_eq(got, { { n = 1, true } })
-			helpers.assert_eq(lines, { line("info", "Deleted 2 model(s) of Ergopti's Ollama.") })
+			helpers.assert_eq(lines, { line("info", "Deleted 2 model(s) of the app's Ollama.") })
 		end)
 	end)
 
@@ -76,7 +76,7 @@ helpers.describe("Linux managed Ollama uninstall port outcomes", function()
 					delete_model = function() error("no model may be deleted") end }, deps()).delete_models(done)
 				helpers.assert_eq(got, { { n = 1, false } })
 				helpers.assert_eq(table.remove(lines),
-					line("error", "The models to delete are not known: Ergopti's Ollama is not running."))
+					line("error", "The models to delete are not known: the app's Ollama is not running."))
 			end
 			helpers.assert_eq(lines, {})
 		end)
@@ -99,7 +99,7 @@ helpers.describe("Linux managed Ollama uninstall port outcomes", function()
 				Ports.new({ stop_runtime = function() return case[1] end }, deps()).stop(done)
 				helpers.assert_eq(got, { { n = 1, case[2] } })
 			end
-			local refused = line("error", "Ergopti's Ollama did not stop; nothing is removed.")
+			local refused = line("error", "The app's Ollama did not stop; nothing is removed.")
 			helpers.assert_eq(lines, { refused, refused }, "a stopped daemon logs no error")
 		end)
 	end)
@@ -135,7 +135,7 @@ helpers.describe("Linux managed Ollama uninstall port outcomes: refusals", funct
 			local got, done = answers()
 			Ports.new({}, deps({ retention = { remove = function() return nil end } })).remove_files(true, done)
 			helpers.assert_eq(got, { { n = 1, false } })
-			helpers.assert_eq(lines, { line("error", "The removal of Ergopti's Ollama could not start.") })
+			helpers.assert_eq(lines, { line("error", "The removal of the app's Ollama could not start.") })
 		end)
 	end)
 
@@ -197,12 +197,12 @@ helpers.describe("Linux managed Ollama uninstall port outcomes: verdicts", funct
 		with_ports({}, function(Ports, lines)
 			for _, case in ipairs({
 				{ models = false, stop = true, kept = "kept", level = "success", title = "ollama.uninstall.done_title",
-					text = "ollama.uninstall.done", log = line("success", "Ergopti's Ollama is uninstalled.") },
+					text = "ollama.uninstall.done", log = line("success", "The app's Ollama is uninstalled.") },
 				{ models = true, stop = true, kept = "removed", level = "success", title = "ollama.uninstall.done_title",
-					text = "ollama.uninstall.done_models", log = line("success", "Ergopti's Ollama is uninstalled."), before = 1 },
+					text = "ollama.uninstall.done_models", log = line("success", "The app's Ollama is uninstalled."), before = 1 },
 				{ models = false, stop = false, kept = "kept", level = "error", title = "ollama.uninstall.failed_title",
 					text = "ollama.uninstall.reason_stop",
-					log = line("error", "The uninstall of Ergopti's Ollama stopped at its 'stop' step."), before = 1 },
+					log = line("error", "The uninstall of the app's Ollama stopped at its 'stop' step."), before = 1 },
 			}) do
 				while #lines > 0 do table.remove(lines) end
 				local llm = { runtime_pending = function() return false end, stop_runtime = function() return case.stop end,
@@ -213,7 +213,7 @@ helpers.describe("Linux managed Ollama uninstall port outcomes: verdicts", funct
 				helpers.assert_eq(shown, { { n = 2, case.text, { title = case.title, level = case.level } } })
 				helpers.assert_eq(#results, 1)
 				helpers.assert_eq(results[1].message, case.text)
-				helpers.assert_eq(lines[1], line("start", "Uninstalling Ergopti's Ollama (models " .. case.kept .. ")…"))
+				helpers.assert_eq(lines[1], line("start", "Uninstalling the app's Ollama (models " .. case.kept .. ")…"))
 				helpers.assert_eq(lines[2 + (case.before or 0)], case.log)
 				helpers.assert_eq(#lines, 2 + (case.before or 0))
 			end

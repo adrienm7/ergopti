@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: macOS Managed Ollama Uninstall
 --- DESCRIPTION:
---- Drives the « Ergopti's Ollama » uninstall over scripted owners: the two
+--- Drives the « The app's Ollama » uninstall over scripted owners: the two
 --- questions, the models deleted one after the other only when chosen, the
 --- owned daemon retired before ollama-native-http/ goes in one rm child, and
 --- each refusal ending the sequence with its message. Nothing real is stopped

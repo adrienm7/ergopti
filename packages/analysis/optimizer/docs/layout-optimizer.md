@@ -273,7 +273,7 @@ What the runs show:
 maintainer): late acceptance, the best by median score at equal CPU in the
 most cases. No method wins everywhere, so the choice follows the most common
 case, the page's defaults (letters only) on a French corpus: late acceptance
-wins all four starts on Nemolivier and both Ergopti cases, and loses to
+wins all four starts on Nemolivier and both Ergoptia cases, and loses to
 annealing on Don Quichotte from AZERTY, bépo and QWERTY (there by 0.08
 point). Annealing stays one choice away in the list. The page lists the
 methods best first.

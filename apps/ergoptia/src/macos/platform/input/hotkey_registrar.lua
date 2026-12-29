@@ -228,7 +228,7 @@ local function bind_native(chord, callback, native_key, conditional, admit_capsl
 	end
 	-- Keep a Lua-side delivery fence in front of the native callback. Native
 	-- :disable()/:delete() can raise during teardown; without this independent
-	-- fence, a retained Hammerspoon hotkey could still execute an Ergopti action
+	-- fence, a retained Hammerspoon hotkey could still execute an app action
 	-- after the owning feature had reported itself disabled.
 	local entry = {
 		hotkey = nil,

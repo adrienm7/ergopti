@@ -127,7 +127,7 @@ local HS_MODIFIERS = { ctrl = "ctrl", alt = "alt", shift = "shift", meta = "cmd"
 -- ===================================
 -- ===================================
 
---- The Karabiner event of one physical key on Ergopti's board, as a fresh table.
+--- The Karabiner event of one physical key on the app's board, as a fresh table.
 --- @param code string A registry key code.
 --- @param registry table Decoded physical_keys.json.
 --- @return table event { key_code | consumer_key_code | pointing_button = name }
@@ -666,7 +666,7 @@ function M.import_owned(opts)
 end
 
 --- Runs a hold setter with the layer its action enters. A hold on the
---- navigation layer creates the folder's layers.toml from Ergopti's
+--- navigation layer creates the folder's layers.toml from the app's
 --- recommended layer when there is none, before the setter saves: a key set
 --- to hold the layer in a folder without that file entered a layer that binds
 --- no key. An existing file is the user's and stays; a setter that does not

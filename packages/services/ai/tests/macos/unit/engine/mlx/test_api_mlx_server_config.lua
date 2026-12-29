@@ -60,7 +60,7 @@ helpers.describe("api_mlx — MLX server address getters", function()
 		helpers.assert_eq(ApiMlx.get_base_url(), expected)
 	end)
 
-	helpers.it("falls back to Ergopti's dedicated 127.0.0.1:3460 default (NOT 8080) when no config/override is present", function()
+	helpers.it("falls back to the app's dedicated 127.0.0.1:3460 default (NOT 8080) when no config/override is present", function()
 		-- The test box has no _shared/ai/data/mlx_server.json reachable from hs.configdir
 		-- and no hs.settings override, so the loader must fall back to the dedicated
 		-- default rather than mlx_lm.server's collision-prone 8080.

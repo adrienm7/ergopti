@@ -151,7 +151,7 @@ try {
 	}
 	assert.notEqual(run('--yes').status, 0, 'an unrelated wrapper must prevent removal');
 	assert.ok(fs.existsSync(library), 'refusal preserves the installation');
-	// The failure is shown in Ergopti's own dialog host, run by the source
+	// The failure is shown in the app's own dialog host, run by the source
 	// install's LuaJIT here (no private runtime beside the script); when that
 	// dialog cannot open, stderr and notify-send still report the failure.
 	const dialogHostLog = path.join(sandbox, 'dialog-host.log');

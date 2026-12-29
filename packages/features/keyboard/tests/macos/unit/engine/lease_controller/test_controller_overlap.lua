@@ -27,7 +27,7 @@ helpers.describe("lease controller overlapping failures", function()
 				"cancel 5s",
 				"lease.phase -> phase fencing A",
 				"error | A | unknown watchdog protocol line: HELLO",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted unknown watchdog protocol line: HELLO",
 				"memory of it",
 				"warn | A | unknown watchdog protocol line: HELLO",
@@ -118,7 +118,7 @@ helpers.describe("lease controller failure of a generation others rely on", func
 				"lease.start -> started false invalid-phase",
 				"start = false",
 				"error | A | unknown watchdog protocol line: HELLO",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted unknown watchdog protocol line: HELLO",
 				"memory of it",
 				"warn | A | unknown watchdog protocol line: HELLO",
@@ -142,7 +142,7 @@ helpers.describe("lease controller failure beside another generation", function(
 			rig:forget()
 			rig:fire(7)
 			helpers.assert_eq(rig.trace[3].text,
-				"exposure a Karabiner lease fence that switched Ergopti's rules off")
+				"exposure a Karabiner lease fence that switched the app's rules off")
 		end)
 	end)
 
@@ -157,7 +157,7 @@ helpers.describe("lease controller failure beside another generation", function(
 			rig:expect("only the older one is fenced", {
 				"warn | A | 7.00 s | STOPPED | 0.00 s late",
 				"error | A | timeout waiting for STOPPED",
-				"exposure a Karabiner lease fence that switched Ergopti's rules off",
+				"exposure a Karabiner lease fence that switched the app's rules off",
 				"counted timeout waiting for STOPPED",
 				"memory of it",
 				"warn | A | timeout waiting for STOPPED",

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Linux Menu Dialogs
 --- DESCRIPTION:
---- The native dialogs (Ergopti's own, core/ui/ui/native_dialog.lua), prompts and
+--- The native dialogs (the app's own, core/ui/ui/native_dialog.lua), prompts and
 --- binding helpers the tray's section builders share: placeholder filling, shell quoting, exit-status normalization, text
 --- prompts, error and information messages, the yes/no question, and the action
 --- picker and slot-binding rows.

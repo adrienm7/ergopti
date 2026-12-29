@@ -51,7 +51,7 @@ _TRP_ApplyWritesEveryValue() {
 		"info Backed up " . Total . " touchpad value(s) to '" . Path . "' before the first write.",
 		Family, Up, "success " . Total . " touchpad value(s) written.", "apply 1",
 		"writes " . Total . " deletes 0",
-		Start, "debug Keeping the touchpad backup of the values from before Ergopti's first write.",
+		Start, "debug Keeping the touchpad backup of the values from before the app's first write.",
 		Family, Up, "error 2 of " . Total . " touchpad value(s) could not be written.", "apply 0",
 		"writes " . Total . " deletes 0",
 		Start, "error The touchpad values could not be backed up: the backup header is not "

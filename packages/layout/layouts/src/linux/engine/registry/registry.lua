@@ -350,7 +350,7 @@ local function file_sha256(dir, timeout_ms)
 	end
 end
 
---- Asks before the one download of Ergopti's own Python, through the menu's
+--- Asks before the one download of the app's own Python, through the menu's
 --- yes/no question (the owned dialog, under the modal keyboard release).
 --- @param bytes number The archive's size.
 --- @return boolean accepted
@@ -370,7 +370,7 @@ local PYTHON_FAILURE_KEYS = {
 	python_publish_failed = "layouts.managed_python_error_publish",
 }
 
---- Opens the install window of Ergopti's Python (the shared download page's
+--- Opens the install window of the app's Python (the shared download page's
 --- python_install kind): the bytes received, each step, then the outcome
 --- with its cause. A refused window leaves the install running unseen.
 --- @return table|nil port { transfer, step, finished } of ../managed_python.lua.
@@ -391,7 +391,7 @@ local function python_install_window()
 	}
 end
 
---- Ergopti's own Python: the installed interpreter, or one downloaded on
+--- The app's own Python: the installed interpreter, or one downloaded on
 --- consent (layouts/engine/managed_python.lua, pinned in the runtime manifest).
 --- @param confirm function|nil The consent; the owned dialog by default.
 --- @return function python(callback) -> callback(ok, interpreter_or_code, detail)
@@ -648,7 +648,7 @@ function M._managed_python_for_probe(confirm)
 	return managed_python(confirm)
 end
 
---- Installs Ergopti's Python ahead of a layout install, for the field report
+--- Installs the app's Python ahead of a layout install, for the field report
 --- collector (tools/dev/field-report/machine/linux-field-run.sh): the maintainer who runs it gave the
 --- consent, which the collector states in one line from confirm(bytes) before
 --- the download. An installed interpreter answers without calling confirm.
@@ -726,7 +726,7 @@ local function version_probe_args()
 	}
 end
 
---- Runs a Python helper on Ergopti's own interpreter (deps.python: installed,
+--- Runs a Python helper on the app's own interpreter (deps.python: installed,
 --- or downloaded on consent, layouts/engine/managed_python.lua) after checking
 --- that it runs: the host's python3 is never used.
 --- on_done(ok, result_or_code, detail) is called exactly once.

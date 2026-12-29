@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dialog Host Guard (Linux tests)
 --- DESCRIPTION:
---- Every native dialog is Ergopti's own GTK host (core/ui/ui/dialog_host.lua),
+--- Every native dialog is the app's own GTK host (core/ui/ui/dialog_host.lua),
 --- started as a child that blocks until the user answers. A fixture that forgets
 --- to stub it opens a real modal window on any desktop with a display, and the
 --- run then waits for a click: one forgotten stub held a unit run for sixteen

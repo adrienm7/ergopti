@@ -19,9 +19,9 @@
 ; =====================================
 ; =====================================
 
-; Port of the Ollama Ergopti runs itself. The default lives in exactly ONE place —
+; Port of the Ollama the app runs itself. The default lives in exactly ONE place —
 ; _shared/ai/data/defaults.json (llm_ollama_owned_port); a user's own Ollama
-; keeps the stock port and is never contacted. The user can move Ergopti's daemon
+; keeps the stock port and is never contacted. The user can move the app's daemon
 ; from the tray menu (persisted under [llm] ollama_port in config.toml), never onto
 ; the stock port. Sentinel 0 — sourced at boot from
 ; LLM_Defaults by LLM_Ollama_LoadDefaults() (well before any request fires).

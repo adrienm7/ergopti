@@ -21,7 +21,7 @@
 ---    runner (gestures/engine/background_commands.lua) still logs a command
 ---    that fails, with its exit status.
 --- 3. A catalogue action with `confirm = true` gets its question from
----    confirmed_command(): Ergopti's own dialog (core/ui/ui/native_dialog.lua) in the
+---    confirmed_command(): the app's own dialog (core/ui/ui/native_dialog.lua) in the
 ---    same background shell, chained to the command with &&, so Cancel (or a
 ---    dialog that cannot open) runs nothing. The window an action targets (TARGETS) is read before the
 ---    question, so a confirmed force quit kills the application the user acted

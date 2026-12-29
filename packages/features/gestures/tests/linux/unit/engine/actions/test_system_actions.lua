@@ -6,7 +6,7 @@
 --- Runs every system action through the real gesture executor with a recording
 --- shell and asserts the exact command it backgrounds; empty_trash and
 --- force_quit_frontmost, the ones the catalogue asks to confirm here, are
---- chained behind Ergopti's own dialog and run nothing when it cannot ask;
+--- chained behind the app's own dialog and run nothing when it cannot ask;
 --- make_executable_selection reads the file manager's text/uri-list and chmods
 --- exactly the paths it names.
 ---

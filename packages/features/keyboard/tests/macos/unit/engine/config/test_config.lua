@@ -114,7 +114,7 @@ helpers.describe("Config.build_default_state", function()
 		helpers.assert_eq(type(state.combo_symmetric), "boolean")
 	end)
 
-	helpers.it("starts with Ergopti using Karabiner: the switch defaults to on", function()
+	helpers.it("starts with the app using Karabiner: the switch defaults to on", function()
 		local state = Config.build_default_state({}, {})
 		helpers.assert_eq(state.enabled, true)
 		helpers.assert_eq(Config.INTEGRATION_ENABLED_DEFAULT, true,
@@ -257,7 +257,7 @@ local function encoded_document(state, merge_existing)
 	return encoded
 end
 
-helpers.describe("Config: the « Ergopti uses Karabiner » switch", function()
+helpers.describe("Config: the « The app uses Karabiner » switch", function()
 	helpers.it("reads an absent [karabiner] section as the default: on", function()
 		local state, status = load_document({ tap_holds = { config = {} }, mod_combos = { config = {} } })
 		helpers.assert_eq(status, "ok")

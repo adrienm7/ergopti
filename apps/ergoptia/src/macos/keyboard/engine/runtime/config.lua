@@ -283,7 +283,7 @@ local function combinations_symmetric(section, path)
 		"a combination symmetry switch is boolean; the canonical default is used")
 end
 
---- « Ergopti uses Karabiner »: `[karabiner] integration_enabled` in
+--- « The app uses Karabiner »: `[karabiner] integration_enabled` in
 --- tap_hold.toml. On by default; off means no lease worker, no guardian
 --- registration and no ErgoptiPlus rule left in karabiner.json. Karabiner
 --- itself is never touched.
@@ -292,7 +292,7 @@ local INTEGRATION_SECTION = "karabiner"
 local INTEGRATION_KEY = "integration_enabled"
 --- Hidden `[karabiner] runtime`: which Karabiner runtime the generated rules
 --- target (ADR 011). `owned` (the absent default, the maintainer's decision for
---- the release after 1.0.9) is the Ergopti background runtime and its own
+--- the release after 1.0.9) is the app's background runtime and its own
 --- complete configuration; `shared` is the official application and the user's
 --- karabiner.json, kept as a hand-written fallback until shared mode is retired.
 --- It is deliberately not a menu row and not in the shared manifest. A value
@@ -305,7 +305,7 @@ local RUNTIME_KEY = "runtime"
 --- an official Karabiner-Elements that is running to quit (ADR 011, decision 3).
 --- It is the user's consent: `true` (the absent default, as the maintainer
 --- decided) lets the owned runtime close it, `false` makes the owned runtime
---- report `other_karabiner_running` instead, so Ergopti's runtime never runs
+--- report `other_karabiner_running` instead, so the app's runtime never runs
 --- beside theirs. It is the Tap-Holds row « close other Karabiner apps while
 --- Ergopti is running » on an owned boot; a value that is not a boolean refuses
 --- the file. It is written only once it differs from the default or is already
@@ -1010,7 +1010,7 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 	local key_combinations_enabled = combinations_master(categories or {}, user_config_path)
 	local mod_combos_enabled = combinations_enabled(combos, user_config_path)
 
-	Logger.info(LOG, "User config loaded (Ergopti uses Karabiner: %s).", tostring(integration_enabled))
+	Logger.info(LOG, "User config loaded (the app uses Karabiner: %s).", tostring(integration_enabled))
 	local status = source.status == "absent" and "absent" or "ok"
 	return {
 		enabled                   = integration_enabled,

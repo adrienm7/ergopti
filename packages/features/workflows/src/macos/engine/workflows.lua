@@ -8,7 +8,7 @@
 --- approvals in the config folder (atomic FileSystem writes), keys and text
 --- through the gesture registry's synthetic input, `open` for an app, a URL
 --- or a file, the clipboard adapter, the pointer adapter, the gesture
---- registry for Ergopti actions, the notification owner and a plain /bin/sh
+--- registry for the app's actions, the notification owner and a plain /bin/sh
 --- (never a login shell) for a shell step.
 ---
 --- FEATURES & RATIONALE:

@@ -15,7 +15,7 @@
 ---    which source is allowed to credit?
 --- 4. toolchain: do the timer service, the Apple Shortcuts tool, Homebrew and the
 ---    installed Karabiner-Elements package behave as the driver assumes?
---- 5. login_items: what starts Ergopti or Hammerspoon at login (login item state,
+--- 5. login_items: what starts the app or Hammerspoon at login (login item state,
 ---    background items, launch agents), and does each entry belong to the
 ---    running copy or to another one?
 --- The checks only the developer field run asks for live in
@@ -666,7 +666,7 @@ local BTM_TIMEOUT = 20
 -- Longest identifier a listed entry carries, so that "<id>:other:off" fits the report grammar.
 local LISTED_ID_LENGTH = 36
 
---- True when text names Ergopti or Hammerspoon.
+--- True when text names the app or Hammerspoon.
 --- @param text any Text.
 --- @return boolean
 local function mentions_ours(text)
@@ -698,7 +698,7 @@ function M.classify_copy(location, app_path)
 	return "other"
 end
 
---- Reads the entries of `sfltool dumpbtm` that concern Ergopti or Hammerspoon.
+--- Reads the entries of `sfltool dumpbtm` that concern the app or Hammerspoon.
 ---
 --- Assumptions about the format (macOS 13 and later; written from knowledge of the
 --- tool, not from a Mac in this session, and to be confirmed by the first real run):
@@ -819,7 +819,7 @@ local function read_agent(ports, file, callback)
 	end)
 end
 
---- Finds the launch agent files that mention Ergopti or Hammerspoon.
+--- Finds the launch agent files that mention the app or Hammerspoon.
 --- @param ports table Ports.
 --- @param callback function fn(files) with the paths found; never reported.
 local function find_agent_files(ports, callback)
@@ -838,7 +838,7 @@ local function find_agent_files(ports, callback)
 	end, function() callback(files) end)
 end
 
---- What starts Ergopti or Hammerspoon at login. Read-only: nothing is removed,
+--- What starts the app or Hammerspoon at login. Read-only: nothing is removed,
 --- written or unregistered. It names states, bundle identifiers and labels, and
 --- counts entries as belonging to the running copy or to another one.
 function M.login_items(ports, report, finish)

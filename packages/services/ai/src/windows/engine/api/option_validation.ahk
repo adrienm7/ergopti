@@ -315,7 +315,7 @@ LLM_Option_IsStockOllamaPort(Value) {
 /**
  * Normalizes the one Ollama port domain shared by menu, engine and client. The
  * stock port (llm_ollama_port) is refused: a user's own Ollama keeps it, and
- * Ergopti's daemon must never meet that Ollama.
+ * the app's daemon must never meet that Ollama.
  */
 LLM_Option_TryNormalizeOllamaPort(Value, &Normalized) {
 	global LLM_OLLAMA_PORT_MIN, LLM_OLLAMA_PORT_MAX

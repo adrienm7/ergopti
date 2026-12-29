@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The tray's prompts must not block the daemon's event loop: a blocking dialog
 --- hands the grabbed keyboard to the desktop, so neither the emulation nor the
---- hotstrings type in it (maintainer decision of 2026-11-25, Ergopti's own
+--- hotstrings type in it (maintainer decision of 2026-11-25, the app's own
 --- fields type like any other). Drives text_prompt.ask_async through the shell
 --- owner's asynchronous test seam: the dialog host is started without a shell
 --- and without core/ui/ui/modal.lua, and its answer arrives later.
@@ -53,7 +53,7 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 			helpers.assert_eq(started.args[1], "/driver/core/ui/ui/dialog_host.lua")
 			helpers.assert_eq(started.args[2], "--entry")
 			helpers.assert_eq(started.args[3], "--title=" .. require("core.ui.engine.window_titles").compose("Magic key"),
-				"the dialog carries the composed Ergopti caption")
+				"the dialog carries the composed app caption")
 			helpers.assert_eq(started.args[4], "--text=Which key?")
 			helpers.assert_eq(started.args[5], "--entry-text=★")
 			helpers.assert_eq(table.concat(started.args, " ", 6), "-- a b")

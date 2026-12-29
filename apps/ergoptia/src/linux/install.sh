@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # apps/ergoptia/src/linux/install.sh
 #
-# Standalone installer for the Ergopti hotstring expansion daemon.
+# Standalone installer for the Ergoptia hotstring expansion daemon.
 #
 # Designed for users who prefer not to use a package manager (.deb/.rpm).
 # Installs to the XDG user directories (~/.local/) so no root is required
@@ -1664,7 +1664,7 @@ fi
 
 
 # GNOME and KDE tell a Wayland client nothing about the focused window; the
-# Ergopti Shell extension and KWin script, installed and enabled here for the
+# Ergoptia Shell extension and KWin script, installed and enabled here for the
 # running desktop, report it to the daemon. launch.sh refreshes them at every
 # start, which is how package installs get them too.
 echo ""

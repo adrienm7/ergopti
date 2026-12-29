@@ -1261,7 +1261,7 @@ local function open_window(opts)
 	end)
 	if not ok_cb then return abandon_open_window("The diagnostics message handler was refused", cb_err) end
 
-	-- The same chrome as every other Ergopti window (title bar, drop shadow,
+	-- The same chrome as every other app window (title bar, drop shadow,
 	-- normal level), from the one function that defines it.
 	local masks = hs.webview.windowMasks
 	for _, step in ipairs(ui_builder.window_chrome_steps(wv, {

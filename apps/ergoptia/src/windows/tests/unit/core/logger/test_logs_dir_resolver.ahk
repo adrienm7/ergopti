@@ -11,7 +11,7 @@
 ; ROOT CAUSES ENCODED (logs-dir-resolver):
 ; 1. The folder was <ConfigDir>\autohotkey\logs\, re-derived in four places;
 ;    it is now %LOCALAPPDATA%\<app folder>\logs\, or the LogsDirPath override.
-; 2. An override naming a folder the user merely picked gets an Ergopti
+; 2. An override naming a folder the user merely picked gets an app
 ;    subfolder (AppDirsFolderName), so retention never deletes in the user's
 ;    own folder. The fixtures below spell that name through the generated
 ;    accessor, so a renamed folder keeps them meaningful.

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Dialog File Chooser (Linux)
 --- DESCRIPTION:
---- The file, folder and save panels of Ergopti's own dialog program
+--- The file, folder and save panels of the app's own dialog program
 --- (dialog_host.lua, which binds GTK and owns the command line).
 --- ==============================================================================
 

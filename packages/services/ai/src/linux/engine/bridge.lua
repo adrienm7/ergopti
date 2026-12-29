@@ -35,13 +35,13 @@ M.OLLAMA_DELETE_PATH = "/api/delete"
 --- and prediction_engine.lua must read it here rather than re-typing "localhost".
 M.OLLAMA_DEFAULT_HOST = "127.0.0.1"
 
---- Port of the Ollama Ergopti installs and runs itself. Mirrors the
+--- Port of the Ollama the app installs and runs itself. Mirrors the
 --- cross-driver canonical _shared/ai/data/defaults.json
 --- (llm_ollama_owned_port) — pinned equal by
 --- tools/test/test-linux-llm-defaults-single-source.cjs so it cannot drift.
 M.OLLAMA_OWNED_PORT = 11435
 
---- The stock Ollama port, which a user's own Ollama keeps: Ergopti never
+--- The stock Ollama port, which a user's own Ollama keeps: the app never
 --- contacts, starts, stops or reuses a daemon there. Mirrors defaults.json
 --- (llm_ollama_port), pinned by the same gate.
 M.OLLAMA_STOCK_PORT = 11434
@@ -88,7 +88,7 @@ M.CONTEXT_TAIL_WORDS = PromptBuilder.CONTEXT_TAIL_WORDS
 
 --- Resolves the Ollama origin from port and host overrides. The stock port is
 --- refused like an invalid one: a daemon answering there is the user's own
---- Ollama, which Ergopti must never select or reuse.
+--- Ollama, which the app must never select or reuse.
 --- @param port_override number|nil Port override (tests, acceptance runs).
 --- @param host_override string|nil User-configured host override.
 --- @return string Origin with no operation path, or empty string on invalid port.

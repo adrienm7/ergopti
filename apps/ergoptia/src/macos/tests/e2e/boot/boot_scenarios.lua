@@ -196,7 +196,7 @@ end
 
 --- The neutral defaults on a Mac that keeps Karabiner-Elements by hand
 --- (`[karabiner] runtime = "shared"`): the scenarios about the shared lease and
---- the rules merged into the user's own karabiner.json. Ergopti's own runtime is
+--- the rules merged into the user's own karabiner.json. The app's own runtime is
 --- the default, and the E2E Mac has none installed.
 --- @param ctx table Scenario context.
 local function kept_shared_runtime(ctx)
@@ -435,9 +435,9 @@ local function scenarios(repo)
 		{ name = "the recommended preset imported from the menu boots and opens its windows",
 			setup = kept_shared_runtime, steps = { "restore_recommended", "open_windows" }, marker = BOOTED_MARKER,
 			recommended = true },
-		-- The default: Ergopti's own runtime, absent from this Mac. The edit is saved for the
+		-- The default: the app's own runtime, absent from this Mac. The edit is saved for the
 		-- runtime's admission, with no error, dialog or reverted setting.
-		{ name = "the recommended preset imported without Ergopti's own runtime installed boots and saves",
+		{ name = "the recommended preset imported without the app's own runtime installed boots and saves",
 			setup = neutral_defaults, steps = { "restore_recommended" }, marker = BOOTED_MARKER },
 		-- macOS keeps a three-finger tap it runs itself: the slot is held and
 		-- greyed, and the boot shows no dialog, since only macOS would react.

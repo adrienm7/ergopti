@@ -101,7 +101,7 @@ helpers.describe("owned runtime owner: a named refusal", function()
 		end)
 	end
 
-	Scope.it("explains a Karabiner the user does not let Ergopti close", function(logs)
+	Scope.it("explains a Karabiner the user does not let the app close", function(logs)
 		local settled, owner, world = start(function(w) w.others = 1 end, false)
 		assert_refused(logs, settled, owner, { "unavailable", "other_karabiner_running",
 			"Another Karabiner is running and the option to close other Karabiner instances is off, "

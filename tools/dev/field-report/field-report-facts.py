@@ -16,7 +16,7 @@
 # 1. One grammar for every OS: a step output line
 #    "fact<TAB><type><TAB>key=value<TAB>key=value..." (types in FACT_TYPES).
 #    The rest of a step output stays the raw evidence a person reads. The
-#    2026-11-15 macOS report could not tell whether two Ergopti drivers ran
+#    2026-11-15 macOS report could not tell whether two app drivers ran
 #    (release and developer app) nor which process spent the 785 ms of idle CPU
 #    no timer explained: the instance and CPU facts answer both.
 # 2. step_times.tsv (one line per collector step: name, kind, start, end,

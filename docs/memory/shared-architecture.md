@@ -608,7 +608,7 @@ held paused the driver. Windows reads AutoHotkey's key history
 modifier role of the key pressed before, modifiers included), macOS a Karabiner
 sequence variable (`script_chord_rules.lua` `apply_sequence`). Paused on macOS
 the chords keep the real Option key without a sequence rule: once Karabiner is
-bundled with Ergopti, pausing pauses Karabiner and the chord key moves to the
+bundled with Ergoptia, pausing pauses Karabiner and the chord key moves to the
 physical Alt (Option) position. Action: a new chord or chord path checks the
 key pressed just before, and `test-script-chords-three-os.cjs` pins all three.
 
@@ -1175,7 +1175,7 @@ environment relay for a whole download: the Ollama daemon and uv. Their
 origins, redirect targets included, are listed in
 `_shared/core/network/data/route_origins.json`. Each origin is looked up natively.
 The result is exported as `HTTPS_PROXY` plus `NO_PROXY` for the origins sent
-direct; two relays are refused. Ergopti's own managed HTTP clients (Linux
+direct; two relays are refused. Ergoptia's own managed HTTP clients (Linux
 `infra/managed_http.lua`, Windows WinHTTP worker, macOS native workers)
 re-resolve the route at every redirect hop, so a precomputed plan would only
 weaken them. On Windows the managed Ollama daemon
@@ -1416,7 +1416,7 @@ requested again (Windows; `Gui_Create` refuses a topmost option) and
 `tools/test/test-ui-focus-fix.cjs` (tooltips, previews, WPM widget, spotlight)
 may stay on top, each entry pinned to its exact site count; the overlay
 adapters are topmost by default, so every file loading one is listed. That
-gate scans the three drivers, the shared Lua, extensions and Ergopti's own
+gate scans the three drivers, the shared Lua, extensions and Ergoptia's own
 vendor scripts.
 
 ### project-streaming-multi-polarity

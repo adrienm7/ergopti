@@ -453,7 +453,7 @@ logs after readiness.
 
 The isolated startup fixture still installs the real native keyboard owner:
 private code and configuration paths do not isolate desktop hooks. Receive it
-with one active Ergopti driver; another driver must not be assumed harmless
+with one active Ergoptia driver; another driver must not be assumed harmless
 because the fixture lives under `%TEMP%`.
 
 AHK v2's `Func` is a class, not the v1 string resolver: `Func("Callback")`

@@ -80,7 +80,7 @@ helpers.describe("daemon restart", function()
 			local cgroup = "0::/user.slice/app.slice/" .. Restarter.UNIT .. suffix .. "\n"
 			local opts, record = fixture(cgroup, { kind = "standalone", wrapper = LAUNCHER, launcher = LAUNCHER })
 			helpers.assert_eq(DaemonRestart.restart(opts), "relay",
-				"a similarly named cgroup cannot restart this process through Ergopti's service")
+				"a similarly named cgroup cannot restart this process through the app's service")
 			helpers.assert_eq(record.resolved, 1, "the actual standalone installation must be resolved")
 			helpers.assert_contains(record.commands[1], "/usr/bin/setsid /bin/sh -c")
 		end

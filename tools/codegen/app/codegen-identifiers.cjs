@@ -68,7 +68,7 @@ const GROUPS = [
 // AutoHotkey projections: the bytecode package is the LuaJIT daemon's alone, and
 // so is the name its atomic-write stages carry (linux/core/lifecycle/engine/stage_owner.lua). The
 // catalogue shown for a system language without one also reaches AutoHotkey.
-// The Linux desktop names (the Ergopti GNOME Shell extension's D-Bus switch, the
+// The Linux desktop names (the app's GNOME Shell extension's D-Bus switch, the
 // Compose state file the user installer writes, the Wayland protocols of the
 // COSMIC focus worker, the environment variables of the dialog host's test
 // guard) are the Linux daemon's: its Python installer and the extension pin the

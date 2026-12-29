@@ -373,7 +373,7 @@ helpers.describe("tray_menu: the icon is named for screen readers (a11y-tray-des
 end)
 
 
-helpers.describe("tray_menu: the icon is the Ergopti logo", function()
+helpers.describe("tray_menu: the icon is the app's logo", function()
 
 	helpers.it("shows the bundled logo from the shared tree", function()
 		-- The candidates used to hang off "<driver root>/../_shared/tray/data", a
@@ -384,7 +384,7 @@ helpers.describe("tray_menu: the icon is the Ergopti logo", function()
 		local tray, log = with_indicator(true)
 		tray.setMenu({})
 		helpers.assert_eq(log.created.icon, expected,
-			"the tray must be created with the bundled Ergopti logo")
+			"the tray must be created with the bundled app logo")
 		local fh = io.open(log.created.icon, "rb")
 		helpers.assert_true(fh ~= nil, "the logo must exist on disk: " .. tostring(log.created.icon))
 		local magic = fh:read(8)

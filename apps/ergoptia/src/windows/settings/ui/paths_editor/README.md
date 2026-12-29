@@ -2,7 +2,7 @@
 
 ## Purpose
 
-WebView2 host for the config-folder editor. Loads the shared `_shared/ui/paths_editor/` frontend via a virtual-host mapping; allows the user to browse for and confirm the Ergopti configuration directory. Saving rewrites `paths.toml` and reloads the driver.
+WebView2 host for the config-folder editor. Loads the shared `_shared/ui/paths_editor/` frontend via a virtual-host mapping; allows the user to browse for and confirm the Ergoptia configuration directory. Saving rewrites `paths.toml` and reloads the driver.
 
 ## Key files
 

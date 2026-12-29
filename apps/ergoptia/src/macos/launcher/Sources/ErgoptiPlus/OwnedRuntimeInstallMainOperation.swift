@@ -75,7 +75,7 @@ enum OwnedRuntimeInstallMainOperation {
 		return hashes.isEmpty || Set(hashes).count != hashes.count ? nil : hashes
 	}
 
-	/// The staged helper's requirement: Ergopti's installer identifier, this launcher's leaf and one slice's cdhash.
+	/// The staged helper's requirement: the app's installer identifier, this launcher's leaf and one slice's cdhash.
 	/// - Parameters:
 	///   - leaf: The launcher's certificate leaf.
 	///   - slices: The helper's slice hashes (sliceCodeHashes).

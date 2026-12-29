@@ -416,7 +416,7 @@ function M.refresh_managed_set(tap_hold_config, available_actions)
 end
 
 --- Releases every output-keycode claim without stopping the physical ledger.
---- Personal Karabiner may emit the same virtual keycodes as an Ergopti action;
+--- Personal Karabiner may emit the same virtual keycodes as an app action;
 --- therefore an inert, disabled or failed Ergopti lease must leave this set empty.
 function M.clear_managed_set()
 	_managed_output_kcs = {}

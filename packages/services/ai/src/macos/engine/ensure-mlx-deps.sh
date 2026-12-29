@@ -50,9 +50,9 @@
 #    fast path proves the same before trusting an installed venv.
 # 11. Owned locations: uv's own interpreter (Apple Silicon, never a system or
 #    Homebrew Python), and under the launcher uv, its interpreters and its
-#    cache in Ergopti's Application Support folder, so a ~/.local or ~/.cache
+#    cache in Ergoptia's Application Support folder, so a ~/.local or ~/.cache
 #    that belongs to another account cannot refuse the installation.
-# 12. Repair: ERGOPTI_MLX_REPAIR=1 removes Ergopti's own venv (only that
+# 12. Repair: ERGOPTI_MLX_REPAIR=1 removes Ergoptia's own venv (only that
 #    folder, never a link or a folder without a Python environment) and
 #    rebuilds it from freshly downloaded packages.
 # 13. Never Rosetta: a uv or a venv interpreter whose Mach-O lacks a slice for
@@ -252,7 +252,7 @@ if [ -n "${ERGOPTI_CONFIG_DIR:-}" ]; then
 	VENV_DIR="$APP_SUPPORT_DIR/mlx-venv"
 	UV_SYNC_FROZEN_FLAG="--frozen"
 	log_info "Mode bundle détecté — venv redirigé vers $VENV_DIR"
-	# uv, its interpreters and its cache live in Ergopti's folder: a ~/.local
+	# uv, its interpreters and its cache live in Ergoptia's folder: a ~/.local
 	# or ~/.cache owned by another account (a former "sudo pip") refused them.
 	UV_OWNED_DIR="$APP_SUPPORT_DIR/mlx-uv"
 	export UV_INSTALL_DIR="$UV_OWNED_DIR/bin"
@@ -527,7 +527,7 @@ if ! DEPS_FINGERPRINT="$(dependency_fingerprint)"; then
 	exit 1
 fi
 
-# Repair: remove Ergopti's own venv, and the staging leftovers of an
+# Repair: remove Ergoptia's own venv, and the staging leftovers of an
 # interrupted run, before anything else can reuse them. Only the folder this
 # script derived, and only when it is a real folder holding a Python
 # environment (or nothing): never a link, a file, or a foreign folder.

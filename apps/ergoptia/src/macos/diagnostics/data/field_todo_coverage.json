@@ -203,7 +203,7 @@
 			"id": "hotstrings_taps_down_dot",
 			"title": "Hotstrings red dot while a typing event tap cannot restart",
 			"checks": [],
-			"not_testable": "A run cannot withdraw its own Accessibility or Input Monitoring permission: withdraw one while Ergopti runs and read the menu-bar menu, then allow it again and reload. The watchdog outage, the dot and the row are unit-tested (test_event_taps_recover_when_disabled, test_master_tick)."
+			"not_testable": "A run cannot withdraw its own Accessibility or Input Monitoring permission: withdraw one while the app runs and read the menu-bar menu, then allow it again and reload. The watchdog outage, the dot and the row are unit-tested (test_event_taps_recover_when_disabled, test_master_tick)."
 		},
 		{
 			"id": "hotstrings_unread_focus_window_mode",
@@ -313,7 +313,7 @@
 			"id": "managed_ollama_proxy_relay",
 			"title": "Managed Ollama behind a Negotiate proxy",
 			"checks": [],
-			"not_testable": "Needs a corporate proxy that answers 407 with Negotiate and a Kerberos ticket: launchctl setenv HTTPS_PROXY http://<proxy>:<port>, restart Ergopti, pull a model with Ergopti's own Ollama, then repeat after kdestroy."
+			"not_testable": "Needs a corporate proxy that answers 407 with Negotiate and a Kerberos ticket: launchctl setenv HTTPS_PROXY http://<proxy>:<port>, restart the app, pull a model with the app's own Ollama, then repeat after kdestroy."
 		},
 		{
 			"id": "physical_shortcut_delivery",
@@ -1169,7 +1169,7 @@
 			"id": "field_report_interrupted_notice",
 			"title": "Interrupted field report told at the next start (2026-12-09)",
 			"checks": [],
-			"not_testable": "Needs Ergopti quit or reloaded during a run and the next start's window looked at; the run that would check it is the one cut short. Finding the step and cause from the results folder is unit-tested (test_interrupted_in_app, test_field_report)."
+			"not_testable": "Needs the app quit or reloaded during a run and the next start's window looked at; the run that would check it is the one cut short. Finding the step and cause from the results folder is unit-tested (test_interrupted_in_app, test_field_report)."
 		},
 		{
 			"id": "new_catalogue_actions",

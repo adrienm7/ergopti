@@ -417,7 +417,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			-- a clean downscale so any image (27×27, 512×512, SVG-export, …)
 			-- displays at the exact menubar size.
 			-- Per-variant target sizes — the simple logo is a tight glyph that
-			-- reads well at the standard menubar height; the complex Ergopti
+			-- reads well at the standard menubar height; the complex app
 			-- logo carries finer detail and needs a couple more pixels to stay
 			-- legible. Keep both constants here so future tweaks live in one spot
 			local TARGET_SIMPLE  = 19

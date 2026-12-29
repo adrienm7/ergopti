@@ -39,7 +39,7 @@ local function scoped_name(logical_name, token)
 end
 
 --- Replays a newer OFF write before an older delayed ON write.
---- @param logical_name string Logical Ergopti runtime-variable name.
+--- @param logical_name string Logical app runtime-variable name.
 --- @param personal_value number Sentinel owned by an untagged personal rule.
 --- @return table engine Final shared Karabiner variable store.
 local function replay_old_writer_after_reload(logical_name, personal_value)

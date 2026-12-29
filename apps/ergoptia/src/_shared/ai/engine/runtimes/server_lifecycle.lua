@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local Model Server Lifecycle
 --- DESCRIPTION:
---- One local inference server Ergopti starts for a (runtime, model) pair: it
+--- One local inference server the app starts for a (runtime, model) pair: it
 --- launches the server's command, waits until its readiness endpoint answers,
 --- and stops it. The driver injects the process, HTTP and timer ports, so the
 --- same state machine runs an MTPLX server on macOS, a benchmark server, or a

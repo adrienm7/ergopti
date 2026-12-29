@@ -46,7 +46,7 @@ brew install --cask ergoptia@dev      # dev channel: every X.Y.Z-dev.N prereleas
   the app became Ergoptia. The release job writes `cask_renames.json` to the tap,
   so `brew upgrade` moves an installed old cask to `ergoptia` or `ergoptia@dev`.
 - **Uninstall.** `brew uninstall --cask ergoptia` removes the app;
-  `--zap` also removes the Ergopti folders
+  `--zap` also removes the Ergoptia folders
   (`~/Library/Application Support/Ergoptia/`, `~/.config/ergoptia/`,
   `~/Library/Logs/Ergoptia/`, `~/Library/Caches/Ergoptia/`, which also holds the
   owned Karabiner runtime's per-user `karabiner` folder), and the launcher's
@@ -85,7 +85,7 @@ feature logic lives in the modules it loads.
 > packages stop importing (a `uv.lock` bump in an update, a partial venv), the
 > model check marks it not installed and the next MLX selection rebuilds it.
 > A backend row switches only after its runtime install succeeds. The first
-> selection of the Ollama backend reuses Ergopti's own installed runtime
+> selection of the Ollama backend reuses Ergoptia's own installed runtime
 > (`ai/engine/ollama/binary.lua`; a user's own Ollama is never used) or offers
 > to install it (`ai/engine/ensure-ollama-native-deps.sh`).
 > `ai/ui/menu/runtime_install_offer.lua` is the only caller of the

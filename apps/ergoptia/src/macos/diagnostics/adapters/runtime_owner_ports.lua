@@ -21,7 +21,7 @@
 ---    vendor/remap-runtime/manifest.json pins completely; an unpinned manifest is a
 ---    named refusal, never a guessed driver version.
 --- 5. One Command Runner: bounded commands reuse the field check's runner.
---- 6. Fetched Into Ergopti's Folder: the first admission downloads and verifies
+--- 6. Fetched Into the app's Folder: the first admission downloads and verifies
 ---    the pinned artifact through keyboard/adapters/runtime/artifact_fetch.lua,
 ---    then every later one reuses that copy without the network.
 --- 7. Driver-Only Update On Request: the pinned VirtualHIDDevice replaces an
@@ -226,7 +226,7 @@ function M.repair_runtime(callback)
 	installer().repair(callback)
 end
 
---- The persisted record that Ergopti closed the user's own Karabiner.
+--- The persisted record that the app closed the user's own Karabiner.
 --- @return table marker { get, set, clear }.
 function M.marker()
 	local path = FileSystem.expand_path(require("keyboard.adapters.karabiner.ke_paths").OWNED.CLOSED_OTHER_MARKER)
@@ -272,7 +272,7 @@ function M.install_journal()
 	}
 end
 
---- Tells the user that Ergopti closed their Karabiner and when it comes back.
+--- Tells the user that the app closed their Karabiner and when it comes back.
 local function announce_closed()
 	local i18n = require("core.i18n.engine.i18n")
 	require("core.ui.engine.notifications").notify(i18n.get("notify.karabiner.user_closed"), nil, "info")

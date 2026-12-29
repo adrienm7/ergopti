@@ -367,7 +367,7 @@ end
 
 --- Retires the owned Ollama daemon and sweeps the local expander/HTTP helpers. Called by the root
 --- teardown shared by every controlled reload and quit path, so the quit entry
---- points can never drift. Stock Karabiner processes are never owned by Ergopti.
+--- points can never drift. Stock Karabiner processes are never owned by the app.
 --- The sweeps are asynchronous: this runs on the Hammerspoon main thread during
 --- Quit and must never wait for a subprocess.
 --- @return boolean started True when every sweep was dispatched.
@@ -376,7 +376,7 @@ function M.terminate_helper_processes()
 	local ApiOllama = require("ai.engine.api.ollama")
 	local ok, settled = pcall_log("owned Ollama retirement", ApiOllama.stop_owned_server)
 	local all_started = ok == true and settled == true
-	-- The MTPLX servers Ergopti started (only when the runtime module was ever
+	-- The MTPLX servers the app started (only when the runtime module was ever
 	-- loaded: requiring it here would cost every reload for nothing).
 	local Mtplx = package.loaded["ai.engine.runtimes.mtplx"]
 	if type(Mtplx) == "table" then
@@ -1370,7 +1370,7 @@ local function create_menu(deps)
 
 				child_group_for("llm_navigation", ManifestMenu.render_rows(nav_rows, "llm_navigation"), MenuLayout.row_disabled("llm_navigation", is_disabled, paused))
 
-				-- Ergopti's Ollama (llm_ollama_runtime_rows, OLL-11): each row runs
+				-- The app's Ollama (llm_ollama_runtime_rows, OLL-11): each row runs
 				-- the owner that already did it; ai/ui/menu/ollama_runtime.lua says which.
 				do
 					local OllamaRuntime = require("ai.ui.menu.ollama_runtime")

@@ -24,7 +24,7 @@ The analysis has four parts:
   tap restarts, and the verdict lines of the field checks;
 - what to fix first: the ten items ranked by severity weight times frequency;
 - the machine, from env.json and timeline.json that
-  tools/dev/field-report/field-report-facts.py wrote beside the logs: two Ergopti drivers
+  tools/dev/field-report/field-report-facts.py wrote beside the logs: two app drivers
   at once or a restart during the run, another remapper or text expander, a
   missing permission or a foreign Secure Event Input, the process that spent
   the idle CPU against the idle budget the code declares, and the slowest
@@ -1265,7 +1265,7 @@ def machine_findings(env, timeline, idle_budget):
                 {
                     "score": SCORE_MULTIPLE_DRIVERS,
                     "kind": "multiple_drivers",
-                    "what": "{} Ergopti drivers ran at once ({} phase): every key and expansion check of "
+                    "what": "{} app drivers ran at once ({} phase): every key and expansion check of "
                     "this run is suspect".format(
                         len(overlapping), instances.get("max_drivers_at", {}).get("phase")
                     ),

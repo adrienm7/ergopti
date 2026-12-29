@@ -372,7 +372,7 @@ local function import_tap_holds(state, target_dir, keys)
 	return false
 end
 
---- Imports Ergopti's recommended navigation layer into the chosen folder when
+--- Imports the app's recommended navigation layer into the chosen folder when
 --- an imported key's recommended hold enters it and the folder has no
 --- layers.toml: an existing one is the user's and stays as it is.
 --- @param state table Daemon state and optional test-injected authorities.

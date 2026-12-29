@@ -663,7 +663,7 @@ function M.new(deps)
 
 	--- Prompts for the local MLX server port and applies it. The port lives in
 	--- api_mlx (persisted to hs.settings), NOT in the LLM state table, because it is
-	--- a property of Ergopti's own MLX server — the one we launch with `--port` — and
+	--- a property of the app's own MLX server — the one we launch with `--port` — and
 	--- is read by the launcher, the health probe, and the boot cleanup. On a valid
 	--- change the caller first joins the exact server-stop transaction. It receives
 	--- a one-shot commit callback and may return true to defer persistence until the

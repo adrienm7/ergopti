@@ -209,7 +209,7 @@ disabled_reason_key = "menu.hotstrings.personal_directory_unavailable"
 # per capability its `platforms` name (the menu-capability-gating check);
 # the probe is read at every build, so the next open or refresh follows it.
 #
-# remap_runtime: the engine that remaps keys. macOS: Ergopti's own Karabiner
+# remap_runtime: the engine that remaps keys. macOS: the app's own Karabiner
 # runtime (ADR 011), unavailable while its owner reports a block the Tap-Holds
 # title shows red. Linux: the daemon's evdev capture, which remaps only while
 # it runs grabbed. Windows has no such engine to lose: its tap-holds and chords
@@ -454,7 +454,7 @@ platforms = ["ahk"]
 reason_key = "platform_reason.tray_top_level_rows_are_each_drivers"
 
 # The macOS and Linux twin of the Windows « Suspendre » row, right before
-# Reload (maintainer, 2026-11-24): ticked while Ergopti is paused, a click
+# Reload (maintainer, 2026-11-24): ticked while the app is paused, a click
 # pauses or resumes it. The macOS « Ergoptia » title pill and the Linux paused
 # header row keep toggling too.
 [[menu.top_level]]
@@ -686,7 +686,7 @@ i18n = "menu.llm.nav_menu_title"
 disabled_when_off = true
 platforms = ["ahk", "hs", "linux"]
 
-# The lifecycle of the Ollama Ergopti installs and runs on its own port (OLL-11
+# The lifecycle of the Ollama the app installs and runs on its own port (OLL-11
 # of the 2026-11-20 managed Ollama campaign): one row per action, wired on each
 # driver to the owner that already ran it from the model page or a consent
 # dialog, so the parity table checks them. Its rows are in
@@ -769,7 +769,7 @@ type = "command"
 id = "about_releases_page"
 i18n = "menu.about.open_releases_page"
 
-# Removing Ergopti closes the submenu that names the installed build, set apart
+# Removing the app closes the submenu that names the installed build, set apart
 # by a separator so it is never clicked on the way to Versions. It sat at the
 # bottom of Configuration until 2026-09, where it read as one more setting.
 [[menu.about_menu]]
@@ -1938,8 +1938,8 @@ i18n = "menu.tapholds.legacy_rules_pending"
 platforms = ["hs"]
 unavailable = "hide"
 
-# Ergopti's own Karabiner runtime (ADR 011): the user's Karabiner-Elements is
-# closed while Ergopti runs, or the one-driver-version rule blocks the runtime.
+# The app's own Karabiner runtime (ADR 011): the user's Karabiner-Elements is
+# closed while the app runs, or the one-driver-version rule blocks the runtime.
 [[menu.tap_hold_close_other_karabiner_rows]]
 type = "check"
 id = "tap_hold_close_other_karabiner"
@@ -1979,7 +1979,7 @@ i18n = "menu.tapholds.vhid_not_active"
 platforms = ["hs"]
 unavailable = "hide"
 
-# Why Ergopti's own runtime does not run, by the owner's stable reason.
+# Why the app's own runtime does not run, by the owner's stable reason.
 [[menu.tap_hold_owned_not_installed_rows]]
 type = "label"
 id = "tap_hold_owned_not_installed"
@@ -2761,11 +2761,11 @@ i18n = "common.clear_to_system"
 type = "---"
 
 # 1. The system's keyboard layouts, under a header of their own (« Sources de
-# saisie »): without it the list read as more Ergopti settings. The active one
+# saisie »): without it the list read as more the app's settings. The active one
 # is ticked and choosing another switches the system layout, on every driver
 # (maintainer, 2026-11-06): macOS selects the input source through TIS, Windows
 # requests the user's installed layout (WM_INPUTLANGCHANGEREQUEST) and Linux
-# asks the desktop's own owner (the Ergopti GNOME Shell extension, the KDE
+# asks the desktop's own owner (the app's GNOME Shell extension, the KDE
 # keyboard daemon or setxkbmap). Installing and removing them follows.
 [[menu.layout_menu]]
 type = "section_header"
@@ -3869,7 +3869,7 @@ submenu_off_reason_key = "menu.category_off_reason"
 requires = ["remap_runtime"]
 # macOS switches the feature, not its remap engine: off stops generating the
 # per-key rules while keeping every assignment, like a pause. The engine has
-# its own switch, « Ergopti uses Karabiner » (on by default); while it is off
+# its own switch, « The app uses Karabiner » (on by default); while it is off
 # the key and chord rows are greyed under the karabiner_off_hint row.
 # Linux takes the engine out of its keyboard hook, keeping every assignment.
 

@@ -81,7 +81,7 @@ const LIVE_STEP = 'AI predictions against a real Ollama';
 const OLLAMA_DEFAULTS = repoPaths.rel('ai', 'data/defaults.json');
 
 /**
- * The live step serves, polls and pulls on Ergopti's own Ollama port, read
+ * The live step serves, polls and pulls on the app's own Ollama port, read
  * from its one source: since the Linux client asks only that port, a daemon
  * on the stock one answered nothing and the model list held 0 models.
  * @param {string} run The step's run text.

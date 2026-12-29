@@ -400,7 +400,7 @@ window and prove changes with `tests/hardware/core/run_atspi_focus.sh`.
 
 ### project-linux-gnome-focus-extension-state-is-asked
 
-The Ergopti GNOME Shell extension reports the focused window as soon as
+The Ergoptia GNOME Shell extension reports the focused window as soon as
 `fr.ergopti.Focus` appears, so a GNOME worker that hears nothing is a fact
 about the Shell, not a quiet desktop. `org.gnome.Shell.Extensions
 GetExtensionInfo` answers an empty dictionary for an extension the running Shell
@@ -960,7 +960,7 @@ depends on.
 
 The Linux JSON store requires an object root, creates its per-process stage
 `storage.json.ergopti-<pid>-<start>.tmp` exclusively (a foreign file under that
-name blocks the mutation and is never removed; a dead Ergopti process's stage
+name blocks the mutation and is never removed; a dead Ergoptia process's stage
 is reaped at start, CFD-1, `core/lifecycle/engine/stage_owner.lua`) and publishes backups by no-replace rename on LuaJIT or checked
 link and unlink on stock Lua. The updater downloads into the inode reserved by
 `os.tmpname`, publishes with no-replace, and reuses its cache on a 304 only
@@ -1288,7 +1288,7 @@ Two boundaries silently broke every tray UI on Linux while unit tests stayed
 green. (1) A native dialog runs inside a menu callback and blocks the event
 loop that forwards the grabbed keyboard, so nothing could be typed into it:
 every blocking dialog must go through `core/ui/ui/modal.lua`
-(`keyboard_hook.while_released`). The dialog is Ergopti's own GTK 3 child
+(`keyboard_hook.while_released`). The dialog is Ergoptia's own GTK 3 child
 process (`core/ui/ui/dialog_host.lua`, LuaJIT FFI, started by `core/ui/ui/native_dialog.lua`
 with the daemon's interpreter), never zenity or kdialog: its command line is
 the zenity subset the sites wrote, exit 0 accepted, 1 canceled, 69 no display
@@ -1489,7 +1489,7 @@ trusting its "first error", which is only the first stderr line.
 ### project-linux-xkb-installer-runs-on-ergopti-python
 
 The user XKB installer (`ergopti/linux/xkb_installation/user_layout_installer.py`)
-runs on Ergopti's own Python, never the host's python3 (maintainer decision, 1
+runs on Ergoptia's own Python, never the host's python3 (maintainer decision, 1
 November): the python-build-standalone build of the shared managed Python
 release, pinned by SHA-256 and size per machine and C library in
 `_shared/core/network/data/linux_native_runtime.json` `managed_python` (the codegen refuses a
@@ -1582,7 +1582,7 @@ domain.
 
 ### project-linux-owned-ollama-gets-the-desktop-proxy-as-https-proxy
 
-The Ollama daemon Ergopti starts cannot evaluate a PAC, so a pull behind a
+The Ollama daemon Ergoptia starts cannot evaluate a PAC, so a pull behind a
 PAC-only network failed. `ai/engine/ollama/managed_ollama_proxy.lua` runs a stage in
 the shared runtime repair before the daemon starts: the shared proxy policy
 routes the registry URL, and only a `system` route calls the owned GIO lookup
@@ -1593,7 +1593,7 @@ machine without a desktop proxy add nothing. A GIO lookup that fails or times
 out (an unusable PAC: GIO names no finer step) sends that origin direct with one
 WARNING naming `native_proxy_lookup` or `native_proxy_budget`, stages the shared
 policy's `falls_back_direct` admits from `pac_unavailable_fallback`; a failure of
-Ergopti's own helper child still refuses the start (`runtime_proxy_unavailable`).
+Ergoptia's own helper child still refuses the start (`runtime_proxy_unavailable`).
 Ollama has no failover, so the PAC list is walked before the start like a
 browser does: a relay followed by another entry is kept only when a TCP connect
 completes within `llm.managed_proxy_probe_timeout_ms` (1 s,
@@ -1603,7 +1603,7 @@ than its first PAC entry.
 
 ### project-linux-ollama-runs-on-the-owned-port-only
 
-Ergopti's Linux Ollama listens on `llm_ollama_owned_port` (11435), mirrored as
+Ergoptia's Linux Ollama listens on `llm_ollama_owned_port` (11435), mirrored as
 `ai/engine/bridge.lua` `OLLAMA_OWNED_PORT` and pinned to `defaults.json` by
 `tools/test/test-linux-llm-defaults-single-source.cjs`. The engine origin feeds
 the repair's serve address (`OLLAMA_HOST`) and its `/api/version` readiness
@@ -1612,7 +1612,7 @@ probe, so an origin on the stock port 11434 adopted a user's own daemon there;
 it as an override. The binary is only the per-user pinned runtime of
 `ollama_install_resolver`, and a PATH `ollama` never makes the model page treat
 Ollama as available. Linux has no saved port setting, so no key migrates. Never
-point a test at 11434 to stand for Ergopti's own daemon:
+point a test at 11434 to stand for Ergoptia's own daemon:
 `test_owned_ollama_coexistence.lua` holds a fake system daemon there.
 
 ### project-linux-published-updaters-run-against-today-s-package

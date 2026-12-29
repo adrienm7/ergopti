@@ -272,7 +272,7 @@ return function(helpers, Json, ports)
 			helpers.assert_true(not result.passed)
 		end)
 
-		-- Linux installs through Ergopti's own Python, downloaded on consent. A
+		-- Linux installs through the app's own Python, downloaded on consent. A
 		-- run without it (a headless field run, a failed download) did not test
 		-- the composer: a skip carrying the download's own closed reason.
 		if ports.prerequisite_code ~= nil then

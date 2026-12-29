@@ -112,7 +112,7 @@ function appDirsConstant(name) {
 	return match[1];
 }
 
-// The Ergopti folders --zap removes: the support root, which holds paths.toml
+// The app's folders --zap removes: the support root, which holds paths.toml
 // and the managed runtimes, the default configuration folder (outside the root
 // since 2026-12-01), the logs and the cache, then the per-user folder of the
 // owned Karabiner runtime while that runtime is still compiled with a folder

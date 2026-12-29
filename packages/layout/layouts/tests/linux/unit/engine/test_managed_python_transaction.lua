@@ -1,7 +1,7 @@
 --- tests/unit/layouts/engine/test_managed_python_transaction.lua
 
 --- ==============================================================================
---- MODULE: Ergopti's Own Python, Whole Transaction (Linux)
+--- MODULE: The app's Own Python, Whole Transaction (Linux)
 --- DESCRIPTION:
 --- test_managed_python.lua replays the outcomes a user meets. These cases write
 --- down every effect in order, because the module's promise is about effects: a

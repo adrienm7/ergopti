@@ -239,7 +239,7 @@ Test("persist saved: the absent sentinel is neither an option nor an error", _Pe
 
 _Persist_CacheStockPort() {
 	_Persist_AssertCache(Map("llm", Map("ollama_port", 11434)), Map(),
-		["[INFO] [LLM] Saved Ollama port 11434 is the stock port; Ergopti's own Ollama keeps its port."])
+		["[INFO] [LLM] Saved Ollama port 11434 is the stock port; the app's own Ollama keeps its port."])
 	_Persist_AssertCache(Map("llm", Map("ollama_port", 80)), Map(),
 		[_Persist_InvalidValueLine("llm.ollama_port", "80")])
 }
