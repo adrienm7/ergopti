@@ -1090,20 +1090,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "WPMWidget._last_ai := is_ai",
-			"original": "WPMWidget._last_ai := is_ai",
-			"replacement": "",
-			"reason": "the field is read by tests only"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "latest   := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "any sample is later than 1 ms after the start of Windows"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "if (EventTick < earliest)",
 			"original": "<",
 			"replacement": "<=",
@@ -1118,45 +1104,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "wpm := (count / 5) / (elapsed_ms / 60000)",
-			"original": "60000",
-			"replacement": "60001",
-			"reason": "below the rounding of the speed"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "Candidate := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the refused surface is dropped the same way"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "Candidate := 0",
-			"original": "Candidate := 0",
-			"replacement": "",
-			"reason": "the refused surface is dropped the same way"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_hs) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_ai) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "&& _WPMWidget_TickDelta(now, last_ac) < WPMWidgetConst.COLOR_HOLD_MS",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "the exact millisecond of the real clock, which a test cannot choose"
+			"reason": "read only when a builder threw: the current surface and its labels are already false then, and neither 0 nor 1 has a Destroy, whose error the try drops"
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/menu/actions.ahk",
@@ -2224,20 +2175,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "an empty folder does not exist either, which the second check says"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/purge_receipts.ahk",
-			"source": "return RegExReplace(KLPF_PrefetchPath(\"typing\", metrics_dir), \"_typing\\.json$\", \"_purges_\" . Kind . \".txt\")",
-			"original": "\"_purges_\"",
-			"replacement": "\"\"",
-			"reason": "the name of a private file, written and read by this one function"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/purge_receipts.ahk",
-			"source": "return RegExReplace(KLPF_PrefetchPath(\"typing\", metrics_dir), \"_typing\\.json$\", \"_purges_\" . Kind . \".txt\")",
-			"original": "\".txt\"",
-			"replacement": "\"\"",
-			"reason": "the name of a private file, written and read by this one function"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/rollover.ahk",
@@ -6249,7 +6186,7 @@
 			"original": "1048576",
 			"replacement": "1048577",
 			"occurrence": 1,
-			"reason": "how much is read at once: the text is cut after a line that ends a statement, and a purge row holds no line end, so none is cut"
+			"reason": "how much is read at once: the text is cut after a line that ends a statement, and a purge row holds no line end, so none is cut (for a history whose statements are whole)"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
@@ -6385,7 +6322,7 @@
 			"original": "-",
 			"replacement": "",
 			"occurrence": 1,
-			"reason": "the cut then falls after the first statement and not the last: the others wait for the next piece, the last one takes them all, and each purge row is counted once wherever the cut is"
+			"reason": "the cut then falls after the first statement and not the last: the others wait for the next piece, the last one takes them all, and each purge row is counted once wherever the cut is (for a history whose statements are whole)"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
@@ -6393,7 +6330,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "the cut may only fall earlier: what is left waits for the next piece, and each purge row is counted once wherever the cut is"
+			"reason": "the cut may only fall earlier: what is left waits for the next piece, and each purge row is counted once wherever the cut is (for a history whose statements are whole)"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
@@ -6441,7 +6378,7 @@
 			"original": "-",
 			"replacement": "+",
 			"occurrence": 1,
-			"reason": "the two letters more are the start of the BEGIN or INSERT word, after the end of the comment line or block that is looked for, and only whether it is there is asked"
+			"reason": "the two letters more are the start of the word that follows, after the line end of the comment that is looked for, and only whether that comment is there is asked"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
@@ -6477,30 +6414,6 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
-			"source": "static ACTION := \"'\" . KLMaintenance.TOMBSTONE_ACTION . \"'\", INSERT := KL_MIG_INSERT_PREFIX . \"events_system \"",
-			"original": "\"'\"",
-			"replacement": "\"\"",
-			"occurrence": 1,
-			"reason": "what is looked for then also matches longer words, and a row counts only once it was read as a purge"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
-			"source": "static ACTION := \"'\" . KLMaintenance.TOMBSTONE_ACTION . \"'\", INSERT := KL_MIG_INSERT_PREFIX . \"events_system \"",
-			"original": "\"'\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "what is looked for then also matches longer words, and a row counts only once it was read as a purge"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
-			"source": "while At := InStr(Part, ACTION, true, At) {",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "what is looked for then also matches other letter cases, and a row counts only once it was read as a purge"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/privacy/ledger_purge.ahk",
 			"source": "Row := Start ? SubStr(Part, Start) : \"\", End := Start + _KL_Mig_StatementEnd(Row)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -6529,7 +6442,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "the generation is only compared with an earlier reading of itself, so where it starts is not seen"
+			"reason": "only compared with an earlier reading of itself, or with the one each prefetch job was built with, so where it starts is not seen"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/maintenance.ahk",
@@ -6538,14 +6451,6 @@
 			"replacement": "true",
 			"occurrence": 1,
 			"reason": "_KL_ForgetPurgedCopies, the only step before the one place that reads it, sets it to false on its first line"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
-			"source": "if !Lines.Length",
-			"original": "!Lines.Length",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "without a line the loop does nothing, and none left out of none returns a few lines below"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
@@ -6569,7 +6474,7 @@
 			"original": "true",
 			"replacement": "false",
 			"occurrence": 1,
-			"reason": "two times hold digits, marks and at most a T, which sorts after each of them in either case"
+			"reason": "the times this driver writes hold digits, marks and at most a T, which sorts after each of them in either case"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
@@ -6653,19 +6558,19 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
-			"source": "if !gui_ref {",
-			"original": "!gui_ref",
-			"replacement": "(true)",
-			"occurrence": 1,
-			"reason": "_WPMWidget_RebuildSurface answers true at once for a surface that is there, and the same surface is read again"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "if gui_ref",
 			"original": "gui_ref",
 			"replacement": "(true)",
 			"occurrence": 4,
 			"reason": "_WPMWidget_HideSurface only asks Hide of it, which false has not, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if !gui_ref {",
+			"original": "!gui_ref",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "a hide or a pause has just returned above, so _WPMWidget_RebuildSurface answers true for a surface that is there, and the same surface is read again"
 		}
 	]
 }
