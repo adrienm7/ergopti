@@ -1070,6 +1070,9 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/test_legacy_folder_paths_publication.ahk
 #Include unit/settings/engine/migration/test_legacy_folder_clones_and_store.ahk
 #Include unit/settings/engine/migration/test_unused_keys_boundaries.ahk
+#Include unit/settings/engine/migration/test_unused_keys_receipts.ahk
+#Include unit/settings/engine/migration/test_unused_keys_scan.ahk
+#Include unit/settings/engine/migration/test_unused_keys_removal.ahk
 #Include unit/settings/engine/migration/test_transition_runtime_answers.ahk
 #Include unit/settings/engine/migration/test_journal_boot.ahk
 #Include unit/settings/engine/migration/test_journal_ai_admission.ahk
