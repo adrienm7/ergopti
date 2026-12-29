@@ -91,4 +91,35 @@ helpers.describe("Linux tap-hold copy, revoked proofs (tap-copy-raised-proof)", 
 				label .. " during the last proof")
 		end
 	end)
+
+	helpers.it("ends the check of a copy asked for while a refused copy withdrew the one before", function()
+		for label, refused in pairs({
+			["a copy that raises"] = function() error("no device", 0) end,
+			["a copy that is refused"] = function() return false end,
+		}) do
+			local owner
+			local live, retries, nested = {}, 0, false
+			owner = TapCopy.new({
+				verify_ms = 10,
+				read_counter = function() return 1 end,
+				send_copy = function() retries = retries + 1; return true end,
+				capture_destination = function() return { current = yes } end,
+				after = function(_, callback) live[callback] = true; return callback end,
+				cancel = function(handle)
+					live[handle] = nil
+					if not nested then
+						nested = true
+						owner:run("nested", yes, yes)
+					end
+				end,
+				log = function() end,
+				warn_user = function() end,
+			})
+			owner:run("first", yes, yes)
+			pcall(owner.run, owner, "refused", refused, yes)
+			helpers.assert_eq(nested, true, label)
+			for check in pairs(live) do check() end
+			helpers.assert_eq({ next(live), retries }, { nil, 0 }, label)
+		end
+	end)
 end)
