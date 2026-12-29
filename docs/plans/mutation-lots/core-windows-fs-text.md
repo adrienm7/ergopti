@@ -31,19 +31,15 @@ measuring copy) settles nearly everything in minutes: a kill there is a kill. Wh
 | `text/engine/utils.ahk`                |     547 |    520 |         27 |       0 |    0 |
 | `text/engine/toml/config_loader.ahk`   |   1,322 |  1,278 |         43 |       1 |    0 |
 | `text/engine/toml/config_snapshot.ahk` |     645 |    612 |         32 |       1 |    0 |
-| `text/engine/toml/document.ahk`        |   2,914 |  2,754 |        153 |       6 |    1 |
-| `text/engine/toml/helpers.ahk`         |   1,614 |  1,552 |         60 |       1 |    1 |
+| `text/engine/toml/document.ahk`        |   2,914 |  2,755 |        153 |       6 |    0 |
+| `text/engine/toml/helpers.ahk`         |   1,614 |  1,553 |         60 |       1 |    0 |
 | `text/engine/toml/inline_tables.ahk`   |     237 |    228 |          9 |       0 |    0 |
 | `text/engine/toml/loader.ahk`          |   1,546 |  1,472 |         74 |       0 |    0 |
 | `text/engine/toml/refusals.ahk`        |      54 |     52 |          2 |       0 |    0 |
 | `text/engine/toml/text_forms.ahk`      |     201 |    186 |         14 |       1 |    0 |
-| Total                                  |  15,873 | 15,112 |        748 |      11 |    2 |
+| Total                                  |  15,873 | 15,114 |        748 |      11 |    0 |
 
-A mutant that made the tests hang counts as killed. The tests of `core/text` and `core/fs` gave these verdicts, file by file; a mutant they left open got a new test, or a reason a second reader checked. The equivalents met those two folders only: a closing run of
-the command above, with every test, is still to be made.
-
-Under way, to be judged with every test: `document.ahk` line 16 (`0` to `1`) and `helpers.ahk` line 389
-(`IsSet(PerfCount)` to `true`). No test of the two folders judges them.
+A mutant that made the tests hang counts as killed. The tests of `core/text` and `core/fs` gave these verdicts, file by file; a mutant they left open got a new test, or a reason a second reader checked. The equivalents met those two folders only: a run of the command above, with every test, is still to be made. It is long, since a mutant nothing kills meets the whole suite (over fifty minutes for two of them).
 
 ## Traps
 
