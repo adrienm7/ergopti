@@ -311,6 +311,11 @@ function labelColon(tokens, start) {
 	return -1;
 }
 
+/** The index of the sign closing the Lua label (`::name::`) a token opens, or -1. */
+function luaLabelEnd(tokens, start) {
+	return tokens[start].text === '::' && tokens[start + 2]?.text === '::' ? start + 2 : -1;
+}
+
 /** Whether another statement can follow a token. */
 function endsStatement(rules, token) {
 	return endsValue(rules, token) || rules.enders.has(token.text.toLowerCase());
@@ -358,7 +363,7 @@ function assignmentSign(tokens, start, language) {
 function leavesValue({ tokens, rules, language }, start, index) {
 	const { type, text, line } = tokens[index];
 	const before = tokens[index - 1];
-	if (text === ';' || text === '}') return true;
+	if (text === ';' || text === '}' || text === '::') return true;
 	const below = line > before.endLine;
 	if (type === 'operator')
 		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
@@ -420,9 +425,8 @@ function listMutants(source, language) {
 	const mutants = [];
 	const add = recorder(source, tokens, rawLines(source, language), mutants);
 	const tables = tableTokens(tokens, language);
-	// Lua has no switch: `case` and `default` are names there.
-	const colons = language === 'ahk' ? tokens.map((_, index) => labelColon(tokens, index)) : [];
-	const labels = new Set(colons);
+	const labelEnd = language === 'lua' ? luaLabelEnd : labelColon;
+	const labels = new Set(tokens.map((_, index) => labelEnd(tokens, index)));
 	const context = { tokens, rules, language, add, tables, labels, kept: protectedStrings(tokens) };
 	tokens.forEach(({ type, text }, index) => {
 		if (type === 'operator') return operatorMutants(context, index);

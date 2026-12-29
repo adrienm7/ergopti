@@ -164,6 +164,11 @@ test('a word only AutoHotkey reserves is a name like another', () => {
 	assert.deepEqual(only('x = global - 1', 'sign'), []);
 });
 
+test('a label ends the assignment before it and opens the statement after it', () => {
+	assert.deepEqual(only('x = 1\n::next::\nf()', 'assignment'), ['x = 1 -> do end']);
+	assert.deepEqual(only('x = 1\n::next::\nf()', 'statement'), ['f() -> do end']);
+});
+
 test('statements sharing a line are removed one by one', () => {
 	assert.deepEqual(only('x = y f()', 'statement'), ['f() -> do end']);
 	assert.deepEqual(only('f(); g() h()', 'statement'), [
