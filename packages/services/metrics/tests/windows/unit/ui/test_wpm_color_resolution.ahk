@@ -108,6 +108,17 @@ _WCR_FallbackCannotShadowTheResolver() {
 }
 Test("WPM widget: a memoized fallback never shadows the resolver (wpm-color-cache)", _WCR_FallbackCannotShadowTheResolver)
 
+; A line that opens another section ends this one, whatever stands after the bracket.
+_WCR_SectionEnds() {
+	_WCR_WithCategory(_Body)
+	_Body(Category, File) {
+		FileAppend('[_meta]`n# color = "DD0001"`n[# x`ncolor = "DD0002"`n', File, "UTF-8")
+		_WCR_BreakResolver(Category)
+		AssertEqual("", _WPMWidget_ReadTomlColor(Category))
+	}
+}
+Test("WPM widget: only the color of its own section is read (wpm-color-cache)", _WCR_SectionEnds)
+
 ; The tick must not read the file again: a changed file proves no second read.
 _WCR_FallbackReadsTheFileOnce() {
 	_WCR_WithCategory(_Body)
