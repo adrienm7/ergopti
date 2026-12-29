@@ -38,7 +38,12 @@ _LPSW_ErasedLastWord() {
 		["il a dit di", "il a dit", "! que oui", "3 < ! que oui> < oui> cb =[dit] +[ ! que]"],
 		["peut- xx", "peut-", "être là", "3 <être là> < là> cb =[peut-] +[être]"],
 		["il a dit di", "il a dit", "’ oui non", "3 < ’ oui non> < oui non> cb =[dit] +[ ’]"],
-		["ca", "cela", "va", "2 <cela va> < va> cb +[cela]"]
+		["ca", "cela", "va", "2 <cela va> < va> cb +[cela]"],
+		["»’", "«", "!", "2 <« !> < !> cb +[«]"],
+		; Another word takes the place of the typed one, never its end
+		["le.", "un.", "là", "3 <un. là> < là> c- +[un] =[.]"],
+		["a.", "un.", "là", "2 <un. là> < là> c- +[un] =[.]"],
+		["(chat", "(’tit chat", "dort", "4 <’tit chat dort> < dort> c- =[(] +[’tit ] =[chat]"]
 	])
 }
 Test("LLM parser shown: a word erased for good starts the continuation after its replacement", _LPSW_ErasedLastWord)
@@ -50,6 +55,8 @@ _LPSW_Endings() {
 		["un mot" . NoBreak, "un mot" . NoBreak, "là", "0 <là> <~là> --"],
 		["il y mange", "il a mange", "hier", "7 <a mange hier> < hier> c- =[il ] +[a] =[ mange]"],
 		["je vai ", "je vais", "vais", "1 <s > <> c- =[vai] +[s] =[ ]"],
+		["ok. y mange", "a mange", "hier", "7 <a mange hier> < hier> c- =[ok. ] +[a] =[ mange]"],
+		["le mutated", "", "mutated", "0 <> <> --"],
 		["la fin", "la fin", "fin !", "0 < !> < !> --"],
 		["bonjour messieu", "bonjour messieurs", ", oui", "0 <rs, oui> <, oui> cb =[messieu] +[rs]"],
 		["a la", "à la", "fin", "4 <à la fin> < fin> c- +[à] =[ la]"],
@@ -107,7 +114,14 @@ Test("LLM parser shown: a tail shorter than the context, missing or quoted", _LP
 ; An answer that offers nothing is the empty text, never another one: the caller
 ; would type it.
 _LPSW_NothingOffered() {
+	_LPCR_CheckRewrites([
+		["je sui la", "je sui la", "je suis la" . Chr(0x00A0), "3 <s la> <> c- =[sui] +[s] =[ la]"],
+		["x »)", "x »)", "»", "4 <»> <> c- +[»]"],
+		["ok " . Chr(0x202F), "ok " . Chr(0x202F), "", "none"]
+	])
 	_LPSW_CheckBlocks([
+		["mot", "mot", "http://x.fr", "none"], ["mot", "mot", "...", "none"], ["mot", "mot", _LPCR_Repeat("a", 4097), "none"],
+		["(oui non", "(oui non", _LPCR_Tagged("bref non", "dort"), "none"],
 		["plan a", "plan a", _LPCR_Tagged("plan b", "dort"), "none"],
 		["il a a montré", "il a a montré", _LPCR_Tagged("il a montré", "là"), "none"],
 		["les chats", "les chats", "REWRITE: les chat", "none"],
@@ -117,6 +131,7 @@ _LPSW_NothingOffered() {
 	; A word like any other
 	for Block in ["mutated", "NEXT_WORDS: mutated"]
 		AssertEqual(" mutated", LLM_Parser_ProcessPrediction("le", "le", Block)["to_type"], Block)
+	AssertEqual("", LLM_Parser_ProcessPrediction("mot", "mot", "un deux", 3), "fewer words than asked for")
 }
 Test("LLM parser shown: an answer that offers nothing is empty", _LPSW_NothingOffered)
 
@@ -130,14 +145,19 @@ _LPSW_Warnings(Text, Tail, Block) {
 }
 
 _LPSW_Refusals() {
-	Long := _LPCR_Repeat("a", 4097)
+	Long := _LPCR_Repeat("a", 4097), Wide := _LPCR_Repeat("a", 510)
 	for Row in [["mot", "mot", Map(), "", "an object is no model text"], ["mot", "mot", 12, "", "nor is a number"],
 			["trois.", "trois.", "trois", "", "an answer that repeats the text"],
 			["les chats", "les chats", "REWRITE: les chat", "", "a letter to erase and nothing to type"],
 			["mot", "mot", Long, "Prediction refused: raw text exceeds the shared parser resource limits.", "a runaway answer"],
+			["je vais ", "je vais", "REWRITE: ", "", "an empty rewrite"],
+			[Wide . " ", Wide . " ", "REWRITE: b" . Wide, "Prediction refused: normalized correction exceeds the shared diff resource limits.",
+				"a rewrite too wide once the typed space is added"],
 			["  ", "", _LPCR_Tagged("x", "là"), "Prediction refused: nothing tells which typed words the correction replaces.",
 				"a correction without a place"]] {
 		Lines := _LPSW_Warnings(Row[1], Row[2], Row[3])
+		if Row[4] != ""
+			AssertEqual("none", _LPCR_Line(LLM_Parser_ProcessPrediction(Row[1], Row[2], Row[3])), Row[5] . " offers nothing")
 		AssertEqual(Row[4] == "" ? 0 : 1, Lines.Length, Row[5] . (Lines.Length ? ": " . Lines[1] : ""))
 		if Row[4] != ""
 			AssertContains(Lines[1], Row[4], Row[5])
