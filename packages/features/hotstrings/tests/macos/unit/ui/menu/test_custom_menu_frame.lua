@@ -356,6 +356,30 @@ helpers.describe("personal hotstrings menu: saved preferences", function()
 		end)
 	end)
 
+	helpers.it("draws nothing, and logs nothing more, when a personal frame is refused", function()
+		for _, frame in ipairs({ "hotstring_personal_default_frame", "hotstring_personal_controls_frame" }) do
+			for _, paused in ipairs({ false, true }) do
+				World.run(function(w)
+					standard(w)
+					w.ctx.paused = paused
+					local Logger = require("core.logger.engine.logger")
+					local Manifest = require("menu.engine.manifest_menu")
+					local log_error, template = Logger.error, Manifest.template_rows
+					local lines = {}
+					Logger.error = function(_, format, ...) lines[#lines + 1] = string.format(format, ...) end
+					Manifest.template_rows = function(key, ...)
+						if key == frame then return nil end
+						return template(key, ...)
+					end
+					local built = table.pack(pcall(w.build, COUNTS))
+					Manifest.template_rows, Logger.error = template, log_error
+					helpers.assert_eq(built, { true, nil, n = 2 }, frame)
+					helpers.assert_eq(lines, {}, frame)
+				end)
+			end
+		end
+	end)
+
 	helpers.it("opens a personal file whatever word its path is", function()
 		World.run(function(w)
 			standard(w)
