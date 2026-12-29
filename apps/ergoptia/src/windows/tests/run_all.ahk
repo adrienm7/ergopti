@@ -1260,6 +1260,7 @@ global _AhkSubDir := ""
 #Include unit/platform/system/test_accessibility.ahk
 #Include unit/platform/system/test_native_keyboard_walk.ahk
 #Include unit/tray/test_notify_icon.ahk
+#Include unit/tray/test_notify_icon_gdi_calls.ahk
 #Include unit/tray/test_menu_font.ahk
 #Include unit/tray/test_menu_font_pixels.ahk
 #Include unit/tray/test_menu_style.ahk
