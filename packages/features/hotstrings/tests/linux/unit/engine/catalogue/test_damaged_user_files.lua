@@ -83,6 +83,17 @@ helpers.describe("a damaged line of a file of the user's own (damaged-user-files
 		end)
 	end)
 
+	helpers.it("leaves a section name TOML refuses bare as it is written", function()
+		for _, name in ipairs({ "Équipe d'été", "with spaces", ".probe", "a..b" }) do
+			with_files({ ["hotstrings/work.toml"] = "[_meta]\ndelay = 1\n[[" .. name .. "]] # mine\n" .. row("zzfirst")
+				.. "\nbroken\n" .. row("zzlast") .. "\n" }, function(w, sent)
+				start(w)
+				helpers.assert_true(group_of(w, "zzfirst") ~= nil and group_of(w, "zzlast") ~= nil, name)
+				helpers.assert_eq(sent, { LINES .. "|work.toml|5" }, name)
+			end)
+		end
+	end)
+
 	helpers.it("costs only itself in the user's copy of a shipped category", function()
 		with_files({ ["hotstrings/magickey.toml"] = damaged("text_expansion_symbols") }, function(w, sent)
 			start(w)

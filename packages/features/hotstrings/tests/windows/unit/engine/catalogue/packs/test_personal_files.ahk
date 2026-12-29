@@ -111,8 +111,8 @@ _PFI_Scans() {
 		Found := _PFI_Held(Folder . "b.toml", () => PersonalFileControls.Scan())
 		for Record in Found
 			Text .= Record["source"]["label"] . " " . Record["admitted"] . Record["exclusive"] . " " . Record["count"] . " " . Record.Get("reason", "-") . "`n"
-		AssertEqual("a 11 3 -`nb 00 0 unreadable-source`nc 11 0 -`nd 00 2 ambiguous-section-owner`ne 00 0 unaddressable-section`n"
-			. "f 11 1 -`ng 11 0 -`nh 11 1 -`ni 00 0 unaddressable-section`nj 00 0 unaddressable-section`n", Text, "each file with its hotstrings, or its reason")
+		AssertEqual("a 11 3 -`nb 00 0 unreadable-source`nc 11 0 -`nd 00 2 ambiguous-section-owner`ne 11 1 -`n"
+			. "f 11 1 -`ng 11 0 -`nh 11 1 -`ni 00 0 unaddressable-section`nj 11 1 -`n", Text, "each file with its hotstrings, or its reason")
 		AssertEqual(Folder . "a.toml", Found[1]["path"])
 		AssertEqual(Folder . "a.toml", Found[1]["pack"]["Path"])
 		AssertEqual(Words, Found[1]["content"])

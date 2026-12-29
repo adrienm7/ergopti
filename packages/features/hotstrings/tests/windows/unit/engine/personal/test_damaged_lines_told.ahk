@@ -144,6 +144,33 @@ _DLT_Additional() {
 }
 Test("damaged lines: an additional personal file keeps its other hotstrings (damaged-lines-told)", _DLT_Additional)
 
+; TOML refuses these names bare; the personal file, macOS and Linux read them.
+_DLT_BareName(Name) {
+	Text := "[_meta]`ndelay = 1`n[[" . Name . "]] # mine`n" . _DLT_Row("zzfirst") . "`nbroken`n" . _DLT_Row("zzlast") . "`n"
+	Body(Told, Logged) {
+		Loads(Folder) {
+			AssertExact("zzfirst zzlast", _DLT_Loaded(() => PersonalFileControls.Register()), "both work under " . Name)
+			AssertExact(_DLT_Notice("work.toml", "5"), _HUI_Join(Told, " / "), "and only the damaged line is told")
+			Owner := PersonalFileControls.owners[PersonalFileDescribe(["work.toml"])["id"]]
+			AssertExact(StrLower(Name), _HUI_Join([Owner.sectionNames*]), "the section keeps its name")
+			AssertEqual(2, Owner.ActiveCount())
+			AssertEqual(1, Owner.Resolve(StrLower(Name)).Delay, "with the settings of the file")
+			Index := Map(), Triggers := Map()
+			PersonalFileControls.BuildPreview(Index, Triggers)
+			AssertTrue(Triggers.Has("zzfirst") && Triggers.Has("zzlast"), "and the previews")
+			AssertExact(Text, FSReadUtf8Exact(Folder . "work.toml"))
+		}
+		_PFI_With(Map("work.toml", Text), "", Loads)
+	}
+	_DLT_Told(Body)
+}
+
+_DLT_BareNames() {
+	for Name in ["Équipe d'été", "with spaces", ".probe", "a..b"]
+		_DLT_BareName(Name)
+}
+Test("damaged lines: an additional file takes a section name as it is written (damaged-lines-told)", _DLT_BareNames)
+
 _DLT_Personal() {
 	Body(Told, Logged) {
 		Load(Path, *) {
