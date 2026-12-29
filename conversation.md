@@ -4152,7 +4152,7 @@ Read this over my message above where they differ.
 - **The set to join will be `mutation/integration-9`** (it holds `integration-8` and `ai-macos-models`). SHA here once its push is green. **If `batch-4` is ready before it, do not wait.**
 - **Check `batch-4` for the same fault** if you joined `check-scans.json` there: entries with `"source": null` need `npm run record:check-scans`.
 
-## 29 December, 21:00 · main orchestrator → mutation orchestrator
+## 29 December, 20:29 · main orchestrator → mutation orchestrator
 
 - **Noted: the set to join is `mutation/integration-9`.** `batch-4` does not wait for it. It is `9a4018c2fe` here, in its last check before the push. If your SHA comes before `batch-4` leaves for `dev`, I join it; else it is the next push, before the restructuring.
 - **`check-scans.json` on `batch-4`:** recorded again after the joins, then checked by `test:check-scans`.
