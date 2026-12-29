@@ -402,7 +402,6 @@ function clearSecErrors() {
  */
 function updateCbDescs() {
 	const w = document.getElementById('cb-word').checked;
-	const a = document.getElementById('cb-auto').checked;
 	const c = document.getElementById('cb-case').checked;
 	const f = document.getElementById('cb-final').checked;
 
@@ -412,13 +411,7 @@ function updateCbDescs() {
 		: _t('editor.hotstrings.desc_word_off') ||
 			'Triggers anywhere, even inside a word.<br>Ex: will trigger inside <em>hotel</em>';
 
-	document.getElementById('desc-auto').innerHTML = a
-		? (
-				_t('editor.hotstrings.desc_auto_on') ||
-				'Expands immediately (ideal for triggers ending with %s).'
-			).replace('%s', escapeHtml(magicKeyDisplay(TRIGGER_CHAR)))
-		: _t('editor.hotstrings.desc_auto_off') ||
-			'Requires Space or Enter to expand (recommended for autocorrect).';
+	updateAutoDesc();
 
 	document.getElementById('desc-case').innerHTML = c
 		? _t('editor.hotstrings.desc_case_on') ||
@@ -436,12 +429,11 @@ function updateCbDescs() {
 			'The result can trigger other hotstrings in a chain.';
 }
 
-/**
- * Shows the configured magic key on the button that inserts it.
- */
+/** Shows the configured magic key on its button and in the form, which may be open. */
 function updateHints() {
 	const mb = document.getElementById('magic-btn');
 	if (mb) mb.textContent = magicKeyDisplay(TRIGGER_CHAR);
+	updateAutoDesc();
 }
 
 function updateCompactBtn() {
@@ -460,9 +452,13 @@ function toggleCompact() {
 }
 
 function checkPh() {
-	const ed = document.getElementById('e-out');
+	const ed = SPACE_MARKS.holdFinalBreak(document.getElementById('e-out'));
 	const ph = document.getElementById('e-out-ph');
-	const isEmpty = ed.textContent.length === 0 && ed.innerHTML.indexOf('<kbd') === -1;
+	// A chip or a line break the user typed (data-enter) is content without text.
+	const isEmpty =
+		ed.textContent.length === 0 &&
+		ed.innerHTML.indexOf('<kbd') === -1 &&
+		ed.innerHTML.indexOf('data-enter') === -1;
 	ph.style.display = isEmpty ? 'block' : 'none';
 }
 
@@ -566,7 +562,7 @@ function serializeEditor(el, plain) {
 		if (n.nodeType === 3) s += toCanonical(n.textContent);
 		else if (n.nodeType === 1 && n.classList.contains('token-chip'))
 			s += plain ? templateSpellingOf(n.dataset.token) : '{' + n.dataset.token + '}';
-		else if (n.nodeType === 1 && n.tagName === 'BR') s += plain ? '{enter}' : '{Enter}';
+		else if (n.tagName === 'BR') s += n.dataset.filler ? '' : plain ? '{enter}' : '{Enter}';
 		else s += toCanonical(n.textContent || '');
 	});
 	return s;
@@ -911,9 +907,8 @@ function onDragEnd() {
 }
 
 /**
- * Moves a section one place up or down from the keyboard, the way a drag
- * does (WCAG 2.1.1, 2.5.7), keeps the focus on its handle and says where it
- * now stands.
+ * Moves a section one place up or down from the keyboard, as a drag does
+ * (WCAG 2.1.1, 2.5.7), keeps the focus on its handle and says where it is.
  * @param {number} si - The section's index.
  * @param {number} step - -1 to move it up, 1 to move it down.
  */
@@ -925,10 +920,10 @@ function moveSection(si, step) {
 	persist();
 	const handle = document.getElementById('dh-' + to);
 	if (handle) handle.focus();
-	document.getElementById('move-status').textContent = _t('editor.hotstrings.section_moved')
-		.replace('{name}', moved.description || moved.name)
-		.replace('{n}', String(to + 1))
-		.replace('{total}', String(D.sections.length));
+	const shown = { name: moved.description || moved.name, n: to + 1, total: D.sections.length };
+	document.getElementById('move-status').textContent = _t(
+		'editor.hotstrings.section_moved'
+	).replace(/\{(name|n|total)\}/g, (_, slot) => String(shown[slot]));
 }
 
 function cleanDrag() {
@@ -1217,7 +1212,10 @@ function render(first = Infinity) {
 		// Reordering is meaningless on a filtered view, so hide the handle. It
 		// drags with the mouse and moves with the Up and Down arrows.
 		if (!narrowed) {
-			const move = _t('editor.hotstrings.move_section').replace('{name}', s.description || s.name);
+			const move = _t('editor.hotstrings.move_section').replace(
+				'{name}',
+				() => s.description || s.name
+			);
 			html += `<button type="button" class="drag-handle" id="dh-${si}" title="${_t('editor.hotstrings.drag_handle_title') || 'Drag'}" aria-label="${escapeHtml(move)}" aria-keyshortcuts="ArrowUp ArrowDown">☰</button>`;
 		}
 		const remove = escapeHtml(_t('common.delete'));
@@ -1350,7 +1348,7 @@ function saveSec() {
 			setFieldError(
 				'sec-id',
 				'sec-id-err',
-				(_t('editor.hotstrings.err_id_exists') || '« %s » already exists.').replace('%s', id)
+				(_t('editor.hotstrings.err_id_exists') || '« %s » already exists.').replace('%s', () => id)
 			);
 			document.getElementById('sec-id').focus();
 			return;
@@ -1369,7 +1367,7 @@ function delSec(si) {
 	showConfirm(
 		(
 			_t('editor.hotstrings.confirm_del_section') || 'Delete « %s » and all its hotstrings?'
-		).replace('%s', s.description || s.name),
+		).replace('%s', () => escapeHtml(s.description || s.name)),
 		function () {
 			D.sections.splice(si, 1);
 			persist();
@@ -1517,7 +1515,7 @@ function showAddEntry(si, fromClipboard = true) {
 	const secName = D.sections[si].description || D.sections[si].name;
 	document.getElementById('entry-modal-title').textContent = (
 		_t('editor.hotstrings.add_entry_title') || 'New hotstring — Section « %s »'
-	).replace('%s', secName);
+	).replace('%s', () => secName);
 	resetEntryForm();
 	EDITOR_STORE.showVersions(null);
 	EDITOR_STORE.formOpened();
@@ -1533,7 +1531,7 @@ function showEditEntry(si, ei, focusField) {
 	const secName = D.sections[si].description || D.sections[si].name;
 	document.getElementById('entry-modal-title').textContent = (
 		_t('editor.hotstrings.edit_entry_title') || 'Edit hotstring — Section « %s »'
-	).replace('%s', secName);
+	).replace('%s', () => secName);
 
 	fillEntryForm(e, { trigger: true });
 	CLIPBOARD_PREFILL.reset();
@@ -1560,7 +1558,9 @@ function delEntryStop(e, si, ei) {
 function delEntry(si, ei, after) {
 	const trig = toShown(D.sections[si].entries[ei].trigger);
 	showConfirm(
-		(_t('editor.hotstrings.confirm_del_entry') || 'Delete « %s »?').replace('%s', escapeHtml(trig)),
+		(_t('editor.hotstrings.confirm_del_entry') || 'Delete « %s »?').replace('%s', () =>
+			escapeHtml(trig)
+		),
 		function () {
 			D.sections[si].entries.splice(ei, 1);
 			persist();
@@ -1955,6 +1955,7 @@ function isTemplateMode() {
 
 /** Shows or hides what only a template has, and judges the output as typed. */
 function refreshTemplateState() {
+	refreshTransformSamples();
 	const on = isTemplateMode();
 	const pending = templatePendingReason() !== null;
 	document.getElementById('results-box').hidden = pending;
@@ -2166,7 +2167,6 @@ function buildDateTokens() {
 function initTemplatePanel() {
 	// The host may send its data again: rebuild the lists, wire the controls once.
 	buildTemplatePanel();
-	refreshTransformSamples();
 	buildDateTokens();
 	if (!tplPanelWired) wireTemplatePanel();
 	applyTemplatePlatformGate();
@@ -2333,7 +2333,8 @@ document.getElementById('sec-modal').addEventListener('keydown', (e) => {
 
 document.getElementById('entry-modal').addEventListener('keydown', (e) => {
 	if (imeComposing || e.isComposing || e.keyCode === 229) return;
-	if (e.key === 'Escape') closeModal('entry-modal');
+	// An Escape the replacement field used to close its suggestions stops there.
+	if (e.key === 'Escape' && !e.defaultPrevented) closeModal('entry-modal');
 });
 
 document.getElementById('sec-id').addEventListener('input', function () {
@@ -2689,3 +2690,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	LIBRARY_HISTORY.wire();
 	toLua('ready', {});
 });
+
+// A host that seeds only the locale (Windows) fetches the strings after the page is ready.
+document.addEventListener('i18n:applied', () => D && updateCbDescs());

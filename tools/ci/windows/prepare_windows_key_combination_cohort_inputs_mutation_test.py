@@ -233,6 +233,11 @@ class ManifestModel(unittest.TestCase):
         self.assertTrue(manifest.registered)
         self.assertNotIn(self.NAME, sys.modules)
 
+    def test_the_resolver_runs_as_the_module_of_its_own_private_name(self):
+        running = f"assert sys.modules[{self.NAME!r}].__dict__ is globals()"
+        with tempfile.TemporaryDirectory(prefix="cohort-mutation-") as folder:
+            self.model(Path(folder), f"{BUILDER_SOURCE}\n{running}\n")
+
     def test_a_prior_module_of_that_name_is_restored_even_on_failure(self):
         prior = types.ModuleType(self.NAME)
         with (

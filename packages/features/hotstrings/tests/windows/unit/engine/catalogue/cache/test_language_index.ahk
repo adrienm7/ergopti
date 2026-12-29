@@ -40,6 +40,7 @@ _LGI_Languages() {
 	AssertExact(Both, _LGI_Packs(StrReplace("# top`n`n  " . Order . _LGI_FRENCH . "# other`n[other] # note`norder = []`nlocale = " . Chr(34) . "xx" . Chr(34) . "`n" . _LGI_ENGLISH, "`n", " # note`r`n")))
 	AssertExact(Both, _LGI_Packs('title = "x"`r`norder = ["y"]`r`n' . StrReplace(Order . _LGI_FRENCH . _LGI_ENGLISH, "`n", "`r`n")), "lines above the first table")
 	AssertExact("french:fr:words,magic_key", _LGI_Packs(StrReplace(Order, '"english_2", ') . _LGI_FRENCH . _LGI_ENGLISH), "a language outside the list is not used")
+	AssertExact(Both, _LGI_Packs(StrReplace(Order . _LGI_FRENCH . _LGI_ENGLISH, "`n", " `r`n")), "a blank before the carriage return of each line")
 	AssertExact("", _LGI_Packs(_LGI_FRENCH), "no list, no language")
 	AssertExact("french:fr:words,magic_key", _LGI_Packs('[languages]`norder=["french"]`n' . StrReplace(_LGI_FRENCH, " = ", "=") . 'other = "x"`n[order]`norder = ["x"]`n'))
 	Refused(Id, Content) => AssertExact("Error: Hotstring index declares language '" . Id . "' without a locale or categories: C:\index.toml", _EXP_Answer(() => _LGI_Packs(Content)))
@@ -82,6 +83,7 @@ _LGI_Common() {
 		_HotstringsCommonCategoriesFrom({ path: "", content: '[menu]`ncategories_order = ["b"]`n' }).Push("mine")
 		AssertExact("b", _HUI_Join(HS_BUNDLED_CATEGORIES, ","), "a reader cannot change the list of the others")
 		AssertExact("c", Read('  [menu]`r`n  categories_order=["c"]`r`n'))
+		AssertExact("c", Read('[menu] `r`ncategories_order = ["c"] `r`n'), "a blank before the carriage return")
 		for Content in ["", '[menu]`ncategories_order = []`n', '[other]`ncategories_order = ["x"]`n', 'categories_order = ["x"]`n']
 			AssertExact("Error: Hotstring index has no common category order: C:\index.toml", _EXP_Answer(Read.Bind(Content)))
 	} finally HS_BUNDLED_CATEGORIES := Saved
@@ -141,6 +143,8 @@ _LGI_Routes() {
 		AssertExact(Root . "rolls.toml", _HotstringsCacheTomlPath("rolls"), "the cache keeps the shipped files")
 		AssertExact("E:\a.toml 1", HotstringsBoundSections("French_Words")["a"] . " " . HotstringsBoundSections("french_words").Count)
 		AssertEqual(0, HotstringsBoundSections("other").Count)
+		_HotstringBoundSources["frenchwords"]["sections"]["mutated"] := "E:\m.toml"
+		AssertExact("", HotstringsBoundTomlPath("french_words"), "a category asked without a section names no section's file")
 		PersonalFileControls.owners := Map("rolls", { path: "U:\mine.toml" })
 		AssertExact("U:\mine.toml", HotstringsBundledTomlPath("rolls"), "the user's own file comes first")
 		for Wrong in [0, "x"] {

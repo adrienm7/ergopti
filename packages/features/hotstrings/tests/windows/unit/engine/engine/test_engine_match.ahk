@@ -850,6 +850,28 @@ TestHSE_PlainSpaceColonDDoesNotFire() {
 Test("HSE plain-space colon-D does not fire the comma hotstring (':D' emoji preserved)",
     TestHSE_PlainSpaceColonDDoesNotFire)
 
+; The apostrophe key shifts to a no-break space and « ? »: its uppercase form is
+; either no-break space followed by the question mark, and that sign, which an
+; uppercase trigger needs, is part of both.
+TestHSE_ApostropheShiftCaseVariantsFire() {
+    for _, Space in [Chr(0x202F), Chr(0xA0)] {
+        HSE_TestReset()
+        CreateCaseSensitiveHotstrings("*?", "'d", "ds")
+        HSE_FeedChar(Space)
+        HSE_FeedChar("?")
+        Match := HSE_FeedChar("D")
+        AssertTrue(Match != "",
+            "shifted-apostrophe variant " . A_Index . " must fire after its no-break space and question mark")
+        AssertExact("DS", Match.Replacement, "uppercase D yields DS after shifted-apostrophe variant " . A_Index)
+        HSE_TestReset()
+        CreateCaseSensitiveHotstrings("*?", "'d", "ds")
+        HSE_FeedChar(Space)
+        AssertExact("", HSE_FeedChar("D"), "the no-break space alone is no shifted apostrophe (variant " . A_Index . ")")
+    }
+}
+Test("HSE apostrophe-shift case variants fire on either no-break space + question mark",
+    TestHSE_ApostropheShiftCaseVariantsFire)
+
 ; hotstring-deferred-rank-2026-11-11: the boot registers the emoji and symbol
 ; rows after ready, but a trigger they share with a later registration (a
 ; dynamic hotstring, the repeat key) must still resolve to the row that wins

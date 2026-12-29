@@ -133,6 +133,15 @@ Before the final measure, merge `origin/dev` (`a8492b5ee3` or newer).
 Every measure ran before the repair of the Windows runner (`tools/mutation/ahk-runner.cjs` of
 `9111a20c`): measure again with it.
 
+To try on a real Windows, neither killed nor equivalent (8 mutants):
+
+- `GestureScreenshotRegion` in `adapters/screenshots.ahk`, the guard right after the capture is
+  published (7 mutants): only another thread ending the capture at that instant tells them apart.
+- `engine/init.ahk`, the `hmodWinEventProc` argument of `SetWinEventHook` given 1 instead of 0.
+
+The final run with `--check-equivalents --rejudge-unnamed` and the tool of `56288bac93` was stopped
+part-way for lack of quota.
+
 To resume: check out the branch, run `npm ci`, and measure with a copy of
 `tools/mutation/modules/gestures-windows.mutation.json` kept outside the checkout and narrowed to
 one source file and the gesture tests that reach it (the coverage pass of the full configuration
