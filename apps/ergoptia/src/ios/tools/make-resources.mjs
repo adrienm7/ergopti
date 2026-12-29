@@ -17,11 +17,13 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
 
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
+const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'layout-pack.mjs')));
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const TOUCH = path.join(
 	repoPaths.abs('packages'),
@@ -76,36 +78,17 @@ function leaveBigKeysOut() {
 
 /**
  * Gives every layout a file of its own again: Android carries them several to a file, with signs
- * no text holds between their parts (« flat » in make-assets.mjs), which only its own reader takes.
+ * no text holds between their parts (layout-pack.mjs), which only its own reader takes.
  */
 function unpackLayouts() {
-	const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
 	const folder = path.join(RESOURCES, 'layouts');
-	const lists = (text) =>
-		text
-			.split(LIST)
-			.filter(Boolean)
-			.map((list) => list.split(VALUE).map((value) => (value === NOTHING ? null : value)));
-	const layout = (text) => {
-		const parts = text.split(PART);
-		if (parts.length !== 4) throw new Error(`a layout has ${parts.length} parts, not 4`);
-		const [name, language, rows, dead] = parts;
-		const table = (pairs) =>
-			Object.fromEntries(pairs.flatMap((sign, i) => (i % 2 ? [] : [[sign, pairs[i + 1]]])));
-		return JSON.stringify({
-			name,
-			language,
-			rows: Object.fromEntries(lists(rows).map(([code, ...levels]) => [code, levels])),
-			dead: Object.fromEntries(lists(dead).map(([key, ...pairs]) => [key, table(pairs)]))
-		});
-	};
 	for (const pack of fs.readdirSync(folder)) {
 		for (const line of fs.readFileSync(path.join(folder, pack), 'utf8').split('\n')) {
 			if (!line) continue;
 			const tab = line.indexOf('\t');
 			const text = line.slice(tab + 1);
 			// The boards of big keys stay JSON: they hold more than a layout.
-			const json = text.startsWith('{') ? text : layout(text);
+			const json = text.startsWith('{') ? text : JSON.stringify(readLayout(text));
 			fs.writeFileSync(path.join(folder, `${line.slice(0, tab)}.json`), json);
 		}
 		fs.rmSync(path.join(folder, pack));

@@ -14,6 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 import repoPaths from '#paths';
+import { DEAD, writeLayout } from './layout-pack.mjs';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
@@ -31,8 +32,6 @@ const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
-// A value that starts with this character names a dead key (Layout.java isDead).
-const DEAD = '\u0001';
 
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
 const { default: penNet } = await import(
@@ -66,28 +65,6 @@ function pack(texts, usual) {
 	}
 }
 
-/** One layout as Layout.carried() reads it: signs no text holds stand between its values, its lists and its parts. */
-function flat({ name, language, rows, dead, ansi }) {
-	const [NOTHING, PART, LIST, VALUE] = ['\u001c', '\u001d', '\u001e', '\u001f'];
-	const LEVELS = 4;
-	const checked = (text) => {
-		// The mark of a dead key is the one sign of this kind a value may hold.
-		if ([...text].some((c) => c < ' ' && c !== DEAD))
-			throw new Error(`${name}: a sign that parts values`);
-		return text;
-	};
-	const list = (values) => values.map((v) => (v === null ? NOTHING : checked(v))).join(VALUE);
-	const keys = Object.entries(rows).map(([code, levels]) =>
-		list([code, ...Array.from({ length: LEVELS }, (_, i) => levels[i] ?? null)])
-	);
-	const tables = Object.entries(dead).map(([key, table]) =>
-		list([key, ...Object.entries(table).flat()])
-	);
-	const parts = [checked(name), checked(language), keys.join(LIST), tables.join(LIST)];
-	// A last part, which few have: made for a keyboard without a key after the left Shift.
-	return [...parts, ...(ansi ? ['ansi'] : [])].join(PART);
-}
-
 /** The packs, and the index the lists read. */
 function layouts() {
 	const data = systemLayouts.library();
@@ -116,7 +93,7 @@ function layouts() {
 		const ansi = layout.geometry === 'ansi';
 		texts.set(
 			layout.id,
-			flat({ name: layout.name, language: layout.language ?? '', rows, dead, ansi })
+			writeLayout({ name: layout.name, language: layout.language ?? '', rows, dead, ansi })
 		);
 		return [layout.id, layout.name, layout.language ?? '', source];
 	});
