@@ -15,7 +15,7 @@
  *    included), and an independent project its own package-lock.json;
  * 2. the repository root holds only apps/, packages/, manifest/, tools/,
  *    docs/ and the tool folders, packages/ only the four groups, and every
- *    folder under apps/ is a module;
+ *    folder of a group or under apps/ is a module;
  * 3. the folders that predate the template are allowed by the legacy list of
  *    manifest/paths.json, which only shrinks: an entry whose folder has moved
  *    into the new tree, or no longer exists, must leave the list; an entry
@@ -273,6 +273,12 @@ function checkStructure({ files, modules, legacy, resolve, independent = [], mir
 			problems.push(
 				`${packages}/${d}/: unknown folder; a package lives in ${PACKAGE_GROUPS.join(', ')}`
 			);
+	for (const group of PACKAGE_GROUPS)
+		for (const d of childrenOf(files, `${packages}/${group}`).dirs)
+			if (!moduleDirs.includes(`${packages}/${group}/${d}`))
+				problems.push(
+					`${packages}/${group}/${d}/: every folder of a package group is a module with a ${MODULE_FILE}`
+				);
 	for (const d of appChildren)
 		if (!moduleDirs.includes(`${APPS_DIR}/${d}`) && !legacyApps.has(`${APPS_DIR}/${d}`))
 			problems.push(`${APPS_DIR}/${d}/: every app folder is a module with a ${MODULE_FILE}`);
