@@ -340,7 +340,7 @@
 			"source": "global _TrayRootLifecycleEpoch := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The epoch is only compared with an earlier reading of itself and incremented: where it starts changes no comparison."
+			"reason": "The epoch is compared for equality with an earlier reading, incremented, and range-checked from 0 by NumberRowPolicyReady: starting at 0 or 1 passes each alike."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
@@ -383,7 +383,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "A separator never reads its target, and Menu.Add refuses any string as the target of a labeled row."
+			"reason": "Only a separator is staged without a target, and its target is never read: every caller that gives a label gives a target."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/ui/builder/rebuild.ahk",
