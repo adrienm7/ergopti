@@ -83,70 +83,224 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_Menu_RecordDeleteReconcile: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the pending deletion is recorded just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ServiceDeleteReconcile: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the pending deletions are taken and the cache date reset just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_OnHealthProbeDone: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the health status is published and its owner finished just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_OnInstalledTagsProbeDone: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the installed tags are published and their owner finished just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_OnDeleteCachedModelDone: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the deletion result is recorded and its owner finished just as uninterrupted.",
+			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "LLMMenuBuildCoordinator.Request: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the generation is counted and the build claimed just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLMMenuBuildCoordinator.Service: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the outstanding generation is read and the build claimed just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLMMenuBuildCoordinator._Release: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the claim is given back just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLMMenuBuildCoordinator._Drain, before the build: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the generation to build is captured just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLMMenuBuildCoordinator._Drain, after the build: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the published generation is recorded just as uninterrupted.",
+			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "static Known := Map(\"boot\", true, \"post_pull\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « boot »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "static Known := Map(\"boot\", true, \"post_pull\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « post_pull »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"aux_completion\", true, \"backend_committed\", true, \"backend_lifecycle\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « aux_completion »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"aux_completion\", true, \"backend_committed\", true, \"backend_lifecycle\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « backend_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"aux_completion\", true, \"backend_committed\", true, \"backend_lifecycle\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « backend_lifecycle »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"deps_failure\", true, \"live_mode\", true, \"local_servers_applied\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « deps_failure »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"deps_failure\", true, \"live_mode\", true, \"local_servers_applied\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « live_mode »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"deps_failure\", true, \"live_mode\", true, \"local_servers_applied\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « local_servers_applied »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"local_servers_deferred_discovery\", true, \"local_servers_initialized\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « local_servers_deferred_discovery »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_deferred_discovery\", true, \"local_servers_initialized\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « local_servers_initialized »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_published\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « local_servers_lifecycle_repaired »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_lifecycle_repaired\", true, \"local_servers_published\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « local_servers_published »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"local_servers_rescan\", true, \"local_servers_view_prepared\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « local_servers_rescan »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"local_servers_rescan\", true, \"local_servers_view_prepared\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « local_servers_view_prepared »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"model_committed\", true, \"ollama_port_committed\", true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « model_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"model_committed\", true, \"ollama_port_committed\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « ollama_port_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
 			"source": "\"standard_committed\", true, \"toggle_committed\", true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only Known.Has is read: the value stored under a reason is never looked at."
+			"reason": "The value beside « standard_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
+			"source": "\"standard_committed\", true, \"toggle_committed\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The value beside « toggle_committed »: _ObserveBuild only asks Known.Has(Reason), so the reason is logged under its own name whatever is stored.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
@@ -160,21 +314,232 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_Menu_GetBuildCoordinator: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the one coordinator is created or read just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ReplacePublishedRow: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the published row is found and its child swapped just as uninterrupted.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "ClaimCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "LLM_Menu_LocalServersInit, the claim: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the panel is looked up and its creation claimed just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_LocalServersInit, the publication: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the panel is published just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_LocalServersInit, the release: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the claim is given back just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Rows: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the prepared rows are checked and taken just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PrepareRows, the view: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the preparation is checked and its view published just as uninterrupted.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PrepareRows, the snapshot: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the view is checked and its snapshot published just as uninterrupted.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ReportSweepNonCritical: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the verdict is checked and told just as uninterrupted.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ReportCurrent: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so every generation of the verdict is compared just as uninterrupted.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_QueuePreparation: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the pending preparation is joined or replaced just as uninterrupted.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PreparationTick, the claim: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the record is checked and marked as busy just as uninterrupted.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PreparationTick, the publication: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the preparation is checked and its rows published just as uninterrupted.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_DiscoveryTick: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the record is checked and marked as busy just as uninterrupted.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "ResumeRequested: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the view of the pause is retired just as uninterrupted.",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_QueueRepair, the capture: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the generations of the repair are captured just as uninterrupted.",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_QueueRepair, the publication: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the generations are checked and the repair published just as uninterrupted.",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_RepairTick: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the record is checked and marked as busy just as uninterrupted.",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ArmRepair, the lookup: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the record and its timer are read together just as uninterrupted.",
+			"occurrence": 17
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ArmRepair, the debt: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the timer armed too late is given back to its record just as uninterrupted.",
+			"occurrence": 18
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_DropRepair, the lookup: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the record and its timer are read together just as uninterrupted.",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_DropRepair, the removal: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the record and every reference to it are cleared just as uninterrupted.",
+			"occurrence": 20
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Pause: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the view and the rows of the active driver are retired just as uninterrupted.",
+			"occurrence": 21
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Retire: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the view and the rows are retired just as uninterrupted.",
+			"occurrence": 22
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_Current: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so every generation of the view is compared just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ApplyNonCritical, the claim: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the view is checked and the write claimed just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ApplyNonCritical, the release: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the write claim is given back just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_ApplyNonCritical, the retirement: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the written view is retired just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_QueueDiscovery: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the pending discovery is joined or replaced just as uninterrupted.",
+			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -542,7 +907,16 @@
 			"source": "_LLM_Menu_ServiceDeleteReconcile(BuildFn := 0, WarnFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "BuildFn is only handed to _LLM_Menu_AuxBuild, which asks HasMethod(BuildFn, \"Call\"), false for 1 as for 0: the menu build is requested either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_ServiceDeleteReconcile(BuildFn := 0, WarnFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WarnFn is only asked HasMethod(WarnFn, \"Call\"), false for 1 as for 0: the failed deletion is logged either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -563,7 +937,16 @@
 			"source": "InvalidateFn := 0, CancelFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "InvalidateFn is only asked HasMethod(InvalidateFn, \"Call\"), false for 1 as for 0: LLM_Menu_BackendLifecycleInvalidate retires the lifecycle either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "InvalidateFn := 0, CancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CancelFn is only asked HasMethod(CancelFn, \"Call\"), false for 1 as for 0: LLM_Menu_CancelOllamaOwnership cancels either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -577,7 +960,16 @@
 			"source": "_LLM_Menu_OnHealthProbeDone(reachable, Owner := 0, BuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "Owner is only given to an ownership check that begins with LLM_AuxIsCurrent, which refuses anything that is not a live ticket: 1 is refused exactly as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_OnHealthProbeDone(reachable, Owner := 0, BuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "BuildFn is only handed to _LLM_Menu_AuxBuild, which asks HasMethod(BuildFn, \"Call\"), false for 1 as for 0: the menu build is requested either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -591,7 +983,16 @@
 			"source": "_LLM_Menu_OnInstalledTagsProbeDone(tags, Owner := 0, BuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "Owner is only given to an ownership check that begins with LLM_AuxIsCurrent, which refuses anything that is not a live ticket: 1 is refused exactly as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "_LLM_Menu_OnInstalledTagsProbeDone(tags, Owner := 0, BuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "BuildFn is only handed to _LLM_Menu_AuxBuild, which asks HasMethod(BuildFn, \"Call\"), false for 1 as for 0: the menu build is requested either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -619,7 +1020,16 @@
 			"source": "BuildFn := 0, WarnFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "BuildFn is only handed to _LLM_Menu_AuxBuild, which asks HasMethod(BuildFn, \"Call\"), false for 1 as for 0: the menu build is requested either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
+			"source": "BuildFn := 0, WarnFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WarnFn is only asked HasMethod(WarnFn, \"Call\"), false for 1 as for 0: the failed deletion is logged either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -1158,7 +1568,16 @@
 			"source": "_LLM_Menu_PullModel(name, IsTag := false, BaseUrl := \"\", RunFn := 0, ScheduleFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+			"reason": "RunFn is only asked HasMethod(RunFn, \"Call\"), false for 1 as for 0: the managed owner or Run downloads either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
+			"source": "_LLM_Menu_PullModel(name, IsTag := false, BaseUrl := \"\", RunFn := 0, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ScheduleFn is only asked HasMethod(ScheduleFn, \"Call\"), false for 1 as for 0: the rebuild is planned by the production owner either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
@@ -2010,7 +2429,8 @@
 			"source": "if !(Owner is Menu) || !(TargetMenu is Menu) || TargetMenu != Owner",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "(!A && !B) || C differs from !A || !B || C only when exactly one of Owner and TargetMenu is not a Menu, and then they are different values, so C (TargetMenu != Owner) is already true."
+			"reason": "The first ||: the condition becomes (Owner and TargetMenu are both no Menu) or they differ. It differs from the original only when exactly one of them is a Menu, and then they differ, so the row is refused all the same.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
@@ -3101,7 +3521,16 @@
 			"source": "ClaimCritical := Critical(\"On\")",
 			"original": "ClaimCritical := Critical(\"On\")",
 			"replacement": "",
-			"reason": "The claim guards one assignment (of a panel over 0, or of the busy flag back to false); no code can run between two halves of a single statement, and the finally still restores the caller's Critical from the earlier claim."
+			"reason": "LLM_Menu_LocalServersInit, the publication: the section holds one assignment, which nothing can cut in two, and the finally restores the state the earlier claim saved, the same non-critical one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "ClaimCritical := Critical(\"On\")",
+			"original": "ClaimCritical := Critical(\"On\")",
+			"replacement": "",
+			"reason": "LLM_Menu_LocalServersInit, the release: the section holds one assignment, which nothing can cut in two, and the finally restores the state the earlier claim saved, the same non-critical one.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3109,13 +3538,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "No catalogue server is named 'mutated' or '', so the Servers.Has() test answers the same and the logged provider stays empty."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
-			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The rows are inert (or only their labels are read): LocalServerMenuRows installs no action, so the Owner bound into the unused callbacks is never observed."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3129,21 +3551,16 @@
 			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
 			"original": "this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
 			"replacement": "\"\"",
-			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
+			"reason": "_PrepareRows during a write: unreachable, _PreparationCurrent has just required that no write runs, and a write that starts afterwards restores the flag before this thread goes on.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
-			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Unreachable: _PreparationCurrent() on the line above already requires !Writing, and no thread can return to this one with Writing still set (every writer restores it in a finally)."
+			"reason": "_PrepareRows during a write: unreachable, _PreparationCurrent has just required that no write runs, and a write that starts afterwards restores the flag before this thread goes on.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3157,7 +3574,8 @@
 			"source": "this.LastSnapshot := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Every consumer of this sentinel tests `is Map`; 0 and 1 are the same 'none'."
+			"reason": "_PausedStaleRows, a server the catalogue lost: every reader of the snapshot asks « is Map », which 1 fails as 0 does.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3227,7 +3645,8 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"reason": "The claim guards the single assignment Writing := false; there is no intermediate state to interrupt, and Critical is restored as before."
+			"reason": "_ApplyNonCritical, the release: the section holds one assignment, which nothing can cut in two, and the finally restores the state the earlier claim saved, the same non-critical one.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3248,21 +3667,32 @@
 			"source": "if Record[\"busy\"] || this.RepairRecords.Get(ObjPtr(Record), 0) != Record",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default of RepairRecords.Get() is only compared with Record, which is always a Map; neither 0 nor 1 equals it."
+			"reason": "_PreparationTick: a record is a Map, never 0 nor 1, so one the ledger no longer holds is refused either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Record[\"busy\"] || this.RepairRecords.Get(ObjPtr(Record), 0) != Record",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_DiscoveryTick: a record is a Map, never 0 nor 1, so one the ledger no longer holds is refused either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "if !this._PreparationCurrent(Record)",
 			"original": "!this._PreparationCurrent(Record)",
 			"replacement": "(false)",
-			"reason": "A stale record reaches the same _DropRepair by the other paths: _ArmRepair drops a non-current record, and _PrepareRows returns at once so Ready stays false."
+			"reason": "_PreparationTick: a preparation no longer current goes on to _ArmRepair, which drops it, or to _PrepareRows, which returns at once and leaves it without an owner, so it is dropped and publishes nothing.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "if this.Discovery != Prior || !PriorCurrent || !this._DiscoveryCurrent(Prior)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "First || only (the second is killed). Discovery != Prior implies !_DiscoveryCurrent(Prior), so the two forms differ only with Discovery == Prior, Prior current and PriorCurrent false, a state the preceding _DropRepair(Prior) excludes (no code reinstalls a dropped discovery record)."
+			"reason": "The first ||: another discovery than Prior makes _DiscoveryCurrent(Prior) false, so only the same discovery, current now but not a moment ago, could tell them apart; _DropRepair has just removed such a one and nothing puts a dropped discovery back.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3283,14 +3713,32 @@
 			"source": "if Record.Get(\"kind\", \"\") == \"view\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Lifecycle records have no 'kind'; '' and 'mutated' are both unequal to 'view' and 'discovery'."
+			"reason": "_RepairCurrent: a lifecycle repair has no kind, and neither text is « view ».",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Record.Get(\"kind\", \"\") == \"view\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_RepairTick: a lifecycle repair has no kind, and neither text is « view ».",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "if Record.Get(\"kind\", \"\") == \"discovery\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Lifecycle records have no 'kind'; '' and 'mutated' are both unequal to 'view' and 'discovery'."
+			"reason": "_RepairCurrent: a lifecycle repair has no kind, and neither text is « discovery ».",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "if Record.Get(\"kind\", \"\") == \"discovery\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_RepairTick: a lifecycle repair has no kind, and neither text is « discovery ».",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3305,13 +3753,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Callback is used only when Held is true; the other arm returns at _DropRepair before reading it."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Unreachable: _DropRepair returns true or throws."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3332,21 +3773,24 @@
 			"source": "this.Repair := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Repair, Discovery and Preparation are only tested with `is Map` or compared with a record Map; 0 and 1 behave alike."
+			"reason": "_DropRepair: every reader of Repair asks « is Map » or compares it with a record, and 1 is neither: nothing is pending, as with 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "this.Discovery := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Repair, Discovery and Preparation are only tested with `is Map` or compared with a record Map; 0 and 1 behave alike."
+			"reason": "_DropRepair: every reader of Discovery asks « is Map » or compares it with a record, and 1 is neither: nothing is pending, as with 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
 			"source": "this.Preparation := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Repair, Discovery and Preparation are only tested with `is Map` or compared with a record Map; 0 and 1 behave alike."
+			"reason": "_DropRepair: every reader of Preparation asks « is Map » or compares it with a record, and 1 is neither: nothing is pending, as with 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3361,6 +3805,30 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Period is an integer <= 0 here: at 0 both branches call SetTimer(Callback, 0), since -Abs(0) is 0, and it is never 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Rows: inert rows carry no action, so the owner bound into the unused callbacks is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return this.LastSnapshot is Map ? this._Render(this.LastSnapshot, true, 0) : this._UnavailableRows()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_PrepareRows during a write: unreachable, _PreparationCurrent has just required that no write runs, and a write that starts afterwards restores the flag before this thread goes on.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_DropRepairs, a record that would not go: unreachable, _DropRepair answers true or raises.",
+			"occurrence": 40
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
