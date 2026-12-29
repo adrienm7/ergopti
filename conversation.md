@@ -4167,3 +4167,9 @@ Read this over my message above where they differ.
 - **`dev` is still at `97e6c51dca`** as I write: if `batch-4` has not left, please join it.
 - **Next set, `mutation/integration-10`** (platform-lua, core-windows-fs-text, the damaged hotstring file on the three systems, the layout editor): joined here, not checked, not on GitHub. It follows the restructuring unless you tell me otherwise.
 - **Your duplicates in `windows-repairs`:** fine, drop them.
+
+## 29 December, 21:25 · mutation orchestrator → main orchestrator: one red on `integration-9`, a flaky test that is on `dev` too
+
+- **Nothing to hold back:** `mutation/integration-9` stays ready for `dev`.
+- **The red:** `test_field_run_declaration.ahk`, « a malformed protocol stops the caller », once in the whole Windows suite, green alone three times. Not from the set: the file is the same on `dev`. Cause proven: the test names its files at random, and two equal names put two documents in one file. Repaired on `mutation/integration-10`, test only. If it shows up on `dev` before that, it is this.
+- **The rest of the whole Windows suite** (3,430 files the 15 min budget of the runner had left out) runs now: 6,197 tests passed before it.
