@@ -2589,7 +2589,7 @@ function consumesProfileFrameCommand(source, file, menu, section, id) {
 			'tap_hold_key_tap',
 			'tap_hold_key_hold_action',
 			'_TH_KeyRows(Hand) {',
-			'; Return the "none" hold option'
+			'; ---- Global tap-hold actions'
 		],
 		[
 			'macos/tap_hold/ui/menu_tap_holds.lua',

@@ -56,6 +56,7 @@ for (const flags of [[], ['--check-equivalents']]) {
 		assert.equal(report.broad, 1);
 		assert.deepEqual(report.refused, []);
 		assert.match(said, /^1 equivalent entries name several mutants/m);
+		assert.doesNotMatch(said, /^UNPROVEN/m);
 	});
 
 	test(`${mode}: one killed mutant refuses the broad entry and names the others`, { skip }, () => {
@@ -69,7 +70,8 @@ for (const flags of [[], ['--check-equivalents']]) {
 		);
 		assert.doesNotMatch(said, /^STALE/m);
 		assert.equal(report.states.equivalent, undefined);
-		assert.equal(report.refused.length, 1);
+		const { reason: _, ...listed } = entry();
+		assert.deepEqual(report.refused, [{ ...listed, killed: [1], survived: [2], unjudged: [] }]);
 		assert.ok(report.score < 100);
 	});
 }
@@ -77,7 +79,10 @@ for (const flags of [[], ['--check-equivalents']]) {
 test('a broad entry whose mutants are all killed is refused, to be removed', { skip }, () => {
 	const { status, said } = judge({}, [entry()]);
 	assert.equal(status, 1, said);
-	assert.match(said, /^REFUSED equivalent: .* are killed; remove the entry$/m);
+	assert.match(
+		said,
+		/^REFUSED equivalent: .*: occurrence 1 \(line 1\), 2 \(line 1\) are killed; remove the entry$/m
+	);
 	assert.doesNotMatch(said, /^STALE/m);
 });
 
@@ -88,6 +93,13 @@ test('a partial run refuses on one kill, and says what it did not judge', { skip
 		said,
 		/^REFUSED equivalent: .*: occurrence 1 \(line 1\) is killed; name by « occurrence »: none yet; occurrence 2 \(line 1\) is not judged$/m
 	);
+});
+
+test('a broad entry of which nothing passed on its word is silent', { skip }, () => {
+	// A sample of one takes the returned value and neither argument.
+	const { said, report } = judge({ [NUMBER]: SURVIVES }, [entry()], '--sample=1');
+	assert.equal(report.broad, 1);
+	assert.doesNotMatch(said, /^(UNPROVEN|REFUSED)/m);
 });
 
 test('an entry naming its occurrence stands beside a killed look-alike', { skip }, () => {

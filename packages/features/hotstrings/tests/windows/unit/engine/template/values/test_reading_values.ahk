@@ -94,6 +94,21 @@ _TRV_LateAnswers() {
 }
 Test("template values: a late or repeated answer changes nothing (template-reading-values)", _TRV_LateAnswers)
 
+; The values belong to whoever the fetch handed them to: a deadline that fires
+; after the end neither warns nor writes its reason into them.
+_TRV_DeadlineAfterTheEnd() {
+	Give := (Argument, Request, Answer) => Answer.Call(Map("value", "x"))
+	Box := _TRV_Fetch(["user", "title"], Map("user", Give, "title", Give))
+	Box.Do.Call(() => Box.Fetch.Start())
+	AssertExact("title:=x user:=x", _TRV_Shown(Box.Values))
+	; The consumer takes the values out once it has read them.
+	Box.Values.Clear()
+	Box.Do.Call(() => Box.Armed[1].Call())
+	AssertExact("armed:1000 / disarmed / done", Box.Text.Call(), "a late deadline neither warns nor ends again")
+	AssertExact("", _TRV_Shown(Box.Values), "a late deadline writes nothing into the values handed out")
+}
+Test("template values: a deadline after the end changes nothing (template-reading-values)", _TRV_DeadlineAfterTheEnd)
+
 _TRV_Clock() {
 	Slow := (Took) => (Argument, Request, Answer) => (Box.Clock += Took, Answer.Call(Map("value", "x")))
 	Box := _TRV_Fetch(["user", "host"], Map("user", Slow(999), "host", Slow(0)))
