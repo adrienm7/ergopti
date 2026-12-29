@@ -170,3 +170,38 @@ helpers.describe("personal info: changes from inside a callback (personal-info-r
 		helpers.assert_eq(old("@p"), nil)
 	end)
 end)
+
+helpers.describe("personal info: what a key cannot open (personal-info-reset)", function()
+	helpers.it("asks nothing of the keymap or the filter while disabled (personal-info-reset)", function()
+		local w = started()
+		w.info.disable()
+		helpers.assert_eq(w.key("@", ""), nil)
+		helpers.assert_eq(w.classified, nil)
+		helpers.assert_eq(w.asked_personal, nil)
+		w.info.enable()
+		w.key("@", "")
+		helpers.assert_eq(w.classified, "@")
+		helpers.assert_eq(w.asked_personal, true)
+	end)
+
+	helpers.it("ends it on a key whose characters are not text (personal-info-reset)", function()
+		helpers.assert_eq(reopened(started(), function(w) helpers.assert_eq(w.key(true, "@"), nil) end), nil)
+	end)
+
+	helpers.it("listens again when a start made during its own replacement succeeds (personal-info-reset)", function()
+		local w = started()
+		local inject = w.keymap.inject_dynamic
+		local asked
+		w.keymap.inject_dynamic = function(...)
+			w.keymap.inject_dynamic = inject
+			w.info.stop()
+			assert(w.start() == true)
+			w.classified = nil
+			w.key("@", "")
+			asked = w.classified
+			return inject(...)
+		end
+		helpers.assert_eq(w.combo("p"), "consume")
+		helpers.assert_eq(asked, "@")
+	end)
+end)
