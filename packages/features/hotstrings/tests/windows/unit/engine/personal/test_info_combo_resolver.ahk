@@ -232,6 +232,43 @@ Test("combo resolver: a blank field declines the whole combo",
 	_PICR_EmptyFieldDeclinesWholeCombo)
 
 
+; An alias to a field the user never filled answers the empty text, not merely
+; something that is no Spec: the matcher compares the answer with "" and would
+; otherwise skip the user's own hotstrings and dispatch the answer itself.
+_PICR_UnfilledFieldAnswersEmpty() {
+	global HSE_Buffer, PersonalInformation, PersonalInformationLetters
+	global HSE_PersonalInfoCombosEnabled, HSE_Suppressed, HSE_RebuildInProgress, _PICR_MK
+	InfoWasSet := IsSet(PersonalInformation)
+	LettersWereSet := IsSet(PersonalInformationLetters)
+	PrevBuf := HSE_Buffer
+	PrevInfo := InfoWasSet ? PersonalInformation : 0
+	PrevLetters := LettersWereSet ? PersonalInformationLetters : 0
+	PrevEnabled := HSE_PersonalInfoCombosEnabled, PrevSup := HSE_Suppressed, PrevReb := HSE_RebuildInProgress
+	PersonalInformation := Map("last_name", "Dupont")
+	PersonalInformationLetters := Map("n", "last_name", "p", "first_name")
+	HSE_PersonalInfoCombosEnabled := true
+	HSE_Suppressed := false
+	HSE_RebuildInProgress := false
+	HSE_Buffer := "@np" . _PICR_MK
+	try {
+		AssertExact("", HSE_TryPersonalInfoCombo(_PICR_MK), "a field missing from the file declines the combo with the empty text")
+	} finally {
+		HSE_Buffer := PrevBuf
+		if InfoWasSet
+			PersonalInformation := PrevInfo
+		else
+			PersonalInformation := unset
+		if LettersWereSet
+			PersonalInformationLetters := PrevLetters
+		else
+			PersonalInformationLetters := unset
+		HSE_PersonalInfoCombosEnabled := PrevEnabled, HSE_Suppressed := PrevSup, HSE_RebuildInProgress := PrevReb
+	}
+}
+Test("combo resolver: a field missing from the file answers the empty text",
+	_PICR_UnfilledFieldAnswersEmpty)
+
+
 ; The resolver is a fallback on a keystroke path. Everything that means "not now"
 ; has to stop it, or a live rebuild expands a combo that a registered tag is
 ; about to reclaim.

@@ -118,6 +118,30 @@ _HWL_Groups() {
 }
 Test("hotstring window lists: one group for each extension after the two of the driver (hotstring-window-lists)", _HWL_Groups)
 
+; An empty folder name is no folder: the scan must not fall back on the working
+; folder, whose own .toml files are not the user's hotstrings.
+_HWL_UnnamedPersonalFolder() {
+	Body(Folder) {
+		global ScriptInformation
+		Personal(Dir) {
+			global ScriptInformation
+			ScriptInformation := Map("PersonalHotstringsDir", Dir)
+			Before := A_WorkingDir
+			SetWorkingDir(Folder . "\personal")
+			try List := _HCW_BuildCategoryList(false)
+			finally SetWorkingDir(Before)
+			Count := 0
+			for Entry in List
+				Count += Entry.IsPersonal
+			return Count
+		}
+		AssertEqual(1, Personal(Folder . "\personal\"), "the named folder lists its file")
+		AssertEqual(0, Personal(""), "an empty name lists no file of the working folder")
+	}
+	_HUI_With(_HWL_Catalogue(), () => _HWL_WithFolder(Map("personal\a.toml", "x"), Body))
+}
+Test("hotstring window lists: an empty personal folder name lists no file (hotstring-window-lists)", _HWL_UnnamedPersonalFolder)
+
 _HWL_Labels() {
 	global _HCW_CATEGORY_LABELS, _HCW_COLOR_PRESETS
 	Body(Folder) {

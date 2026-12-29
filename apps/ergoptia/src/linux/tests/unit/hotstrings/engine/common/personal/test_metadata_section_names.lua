@@ -39,6 +39,18 @@ helpers.describe("personal metadata: a section the editor named", function()
 		end)
 	end
 
+	helpers.it("joins the names of a file that starts with a byte order mark", function()
+		local mark = "\239\187\191"
+		local content = mark .. '[_meta.sections]\nwords = "Mots"\n[_meta.sections.words]\ndelay = 1\n[[words]]\n"a" = { output = "b" }\n'
+		helpers.assert_eq(Metadata.readonly_fields(content, "words").delay, false)
+		local plan = assert(Metadata.prepare(content, "words", "delay", 2))
+		helpers.assert_eq(plan.content:sub(1, 3), mark)
+		helpers.assert_not_nil(Codec.decode(plan.content), "the saved file is TOML")
+		local parsed = Reader.parse_text(plan.content)
+		helpers.assert_eq(parsed.meta.sections.words.description, "Mots")
+		helpers.assert_eq(parsed.meta.sections.words.delay, 2)
+	end)
+
 	helpers.it("keeps the name the section's table already has", function()
 		local content = file('words = "Old"', '[_meta.sections.words]\ndescription = "Kept"\n')
 		local plan = assert(Metadata.prepare(content, "words", "priority", 3))
