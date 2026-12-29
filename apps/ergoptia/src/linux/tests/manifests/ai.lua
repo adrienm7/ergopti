@@ -311,4 +311,5 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_shared_tooltip",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_reading_leftovers",
 	"tests.unit.ai.engine.settings.entries.test_api_token_store_default_keyring",
+	"tests.unit.ai.engine.settings.entries.test_api_key_migration_no_keyring",
 }
