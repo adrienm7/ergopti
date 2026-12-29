@@ -148,8 +148,10 @@ helpers.describe("the timers of a managed history", function()
 			w.source.shutdown = function(_, _, observer) observer(true); return true end
 		end)
 	end)
+end)
 
-	helpers.it("tell the stop observer once a stop the native timer first refused is proven", function()
+helpers.describe("the end a managed history announces", function()
+	helpers.it("tells the stop observer once a stop the native timer first refused is proven", function()
 		world.managed(function(w, manager)
 			w.answers.stop_lease = false
 			admit(w, manager)

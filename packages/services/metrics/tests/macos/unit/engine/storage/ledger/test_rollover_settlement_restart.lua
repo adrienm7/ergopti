@@ -4,7 +4,7 @@
 if arg and arg[0] and arg[0]:match("test_rollover_settlement_restart%.lua$") then
  local driver = assert(arg[3]) .. "/apps/ergoptia/src/macos"
  package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
- require("tests.support.keystats.rollover_marker_process")(); os.exit(true, true)
+ require("tests.support.keystats.rollover_marker_process")(); return
 end
 local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote

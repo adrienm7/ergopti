@@ -95,7 +95,9 @@ helpers.describe("the start of the hardware watchers", function()
 			end)
 		end
 	end)
+end)
 
+helpers.describe("what the start of the hardware watchers asks of the system", function()
 	helpers.it("needs every method of the sound watcher before it touches it", function()
 		for _, method in ipairs({ "setCallback", "start", "stop", "isRunning" }) do
 			world.run(function(watchers, w)
