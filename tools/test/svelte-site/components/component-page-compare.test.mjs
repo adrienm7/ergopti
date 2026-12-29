@@ -33,8 +33,8 @@ const STUBS = [
 	'Section'
 ];
 /** A name long enough to need its column widened, and one just not. */
-const LONG = 'x'.repeat(31);
-const SHORT = 'y'.repeat(30);
+const LONG = 'x'.repeat(25);
+const SHORT = 'y'.repeat(24);
 
 const RANKING = {
 	head: '<meta data-compare content="x">',
@@ -88,9 +88,12 @@ function rankingSections(out, t) {
 	]);
 }
 
-/** The figures of one language, with the better value in bold. */
+/** The figures of one language, ours in the head that stays in sight, the better value in bold. */
 function rankingTable(out, t, number) {
-	const head = only(out, 'thead').inner;
+	assert.deepEqual(classes(only(out, 'section')), ['scroll', 'stuck']);
+	const [titles, ours, ...more] = elements(only(out, 'thead').inner, 'tr');
+	assert.deepEqual(more, []);
+	const head = titles.inner;
 	assert.deepEqual(texts(head, 'th'), [
 		t('compare.layouts.layout'),
 		t('compare.layouts.score'),
@@ -104,9 +107,11 @@ function rankingTable(out, t, number) {
 		['amount']
 	]);
 	const rows = elements(only(out, 'tbody').inner, 'tr');
-	assert.deepEqual(rows.map(classes), [['ours'], []]);
-	assert.equal(only(rows[0].inner, 'th').text, 'Ours');
-	const [best, other] = elements(rows[0].inner, 'td');
+	assert.deepEqual(classes(ours), ['ours']);
+	assert.equal(only(ours.inner, 'th').text, 'Ours');
+	assert.deepEqual(rows.map(classes), [[]]);
+	assert.equal(only(rows[0].inner, 'th').text, 'Other');
+	const [best, other] = elements(ours.inner, 'td');
 	assert.equal(only(best.inner, 'strong').text, number(1234.5, { minimumFractionDigits: 2 }));
 	assert.equal(elements(other.inner, 'strong').length, 0);
 	assert.equal(other.text, number(2, { minimumFractionDigits: 1 }));

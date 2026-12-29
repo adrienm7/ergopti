@@ -3,61 +3,61 @@
 	"ergopti": [
 		{
 			"key": "free",
-			"support": "yes",
+			"project": ["free"],
 			"fact": "Free and open source under the MIT license.",
 			"source": "LICENSE"
 		},
 		{
 			"key": "cross-platform",
-			"support": "yes",
+			"user_features": ["text-expansion"],
 			"fact": "One hotstring catalog for Windows, macOS and Linux, with shared vectors every engine replays.",
 			"source": "{hotstrings}/module.json"
 		},
 		{
 			"key": "autocorrection",
-			"support": "yes",
+			"user_features": ["offline-dictionary"],
 			"fact": "A dictionary layer autocorrects and completes words as you type.",
 			"source": "{dictionary.package}/module.json"
 		},
 		{
 			"key": "palette",
-			"support": "yes",
+			"user_features": ["hotstring-search"],
 			"fact": "Has a window that searches the texts.",
 			"source": "{hotstrings}/README.md"
 		},
 		{
 			"key": "fill-in-forms",
-			"support": "no",
+			"absent": true,
 			"fact": "No form asks for a value during the expansion.",
 			"source": "{hotstrings}/docs/hotstring-templates.md"
 		},
 		{
 			"key": "dynamic-variables",
-			"support": "yes",
+			"user_features": ["live-hotstrings"],
 			"fact": "A text can hold the current date.",
 			"source": "{hotstrings}/docs/hotstring-templates.md"
 		},
 		{
 			"key": "scripts",
-			"support": "yes",
+			"user_features": ["personal-hotstrings"],
 			"fact": "A text can run a script.",
 			"source": "{hotstrings}/docs/programmable-hotstrings.md"
 		},
 		{
 			"key": "case-propagation",
-			"support": "yes",
+			"user_features": ["text-expansion"],
 			"fact": "The text follows the capitals that were typed.",
 			"source": "{hotstrings}/README.md"
 		},
 		{
 			"key": "per-application-rules",
-			"support": "yes",
+			"user_features": ["hotstring-exceptions"],
 			"fact": "Can be limited to chosen applications, or kept out of them.",
-			"source": "{i18n}/locales/en.json"
+			"source": "{i18n}/data/locales/en.json"
 		},
 		{
 			"key": "sync",
-			"support": "no",
+			"absent": true,
 			"fact": "Has no sync of its own.",
 			"source": "{hotstrings}/README.md"
 		}

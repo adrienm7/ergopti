@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
+import products from '../../../../manifest/products.json' with { type: 'json' };
 import { test } from 'node:test';
 import { APP_ROUTE, headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 import { loadSite, ROOT, WEB } from '../support/site-routes-loader.mjs';
@@ -48,7 +49,7 @@ test('each Lab page is that of its own tool', async () => {
 });
 
 test('the comparisons of products list them by category and feature', async () => {
-	for (const [folder, path, section, categories, features] of [
+	for (const [folder, path, section, categories, features, module] of [
 		[
 			'apps',
 			'/compare/apps',
@@ -63,8 +64,10 @@ test('the comparisons of products list them by category and feature', async () =
 				'text_expansion',
 				'gui_configuration',
 				'keyboard_layout_install',
-				'ai_features'
-			]
+				'ai_features',
+				'open_source'
+			],
+			products.products.app.current.folder
 		],
 		[
 			'trainers',
@@ -80,16 +83,22 @@ test('the comparisons of products list them by category and feature', async () =
 				'statistics_history',
 				'accounts_required',
 				'ads',
-				'multiplayer'
-			]
+				'multiplayer',
+				'open_source'
+			],
+			'ergotype'
 		]
 	]) {
 		const { load } = await loadRoute(`${PAGES}/compare/${folder}/+page.server.js`, {
-			'#lib/server/catalogue.server.js': { catalogueEntries: (...args) => args }
+			'#lib/server/catalogue.server.js': {
+				catalogueEntries: (...args) => args,
+				ourEntry: (...args) => args
+			}
 		});
 		assert.deepEqual(load({ params: { lang: 'fr' } }), {
 			head: headOf('fr', path, section),
 			features,
+			ours: ['fr', module, features],
 			entries: ['fr', categories, features]
 		});
 	}

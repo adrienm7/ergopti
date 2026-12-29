@@ -51653,6 +51653,104 @@
 	"comparison_ours": [
 		{
 			"module": "ergoptia",
+			"systems": [
+				"windows",
+				"macos",
+				"linux",
+				"android"
+			],
+			"features": [
+				{
+					"key": "key-remapping",
+					"support": "partial",
+					"systems": [],
+					"limit": "The keys around the letters"
+				},
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "home-row-mods",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "opposite-hand",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "prior-idle",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "layers",
+					"support": "partial",
+					"systems": [],
+					"limit": "One layer"
+				},
+				{
+					"key": "combos-chords",
+					"support": "partial",
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"limit": "Not the letters"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "partial",
+					"systems": [],
+					"limit": "For abbreviations and games"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "keyboard-layout-install",
+					"support": "partial",
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"limit": null
+				},
+				{
+					"key": "ai-features",
+					"support": "partial",
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"limit": null
+				},
+				{
+					"key": "open-source",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				}
+			],
 			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
 			"strengths": [
 				"Works with any keyboard, and is set from a menu.",
@@ -51667,48 +51765,141 @@
 				"One navigation layer, where other tools allow as many as needed.",
 				"A tap-hold cannot differ from one application to another."
 			],
-			"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file.",
+			"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file."
+		},
+		{
+			"module": "ergotype",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "key-remapping",
-					"support": "partial"
+					"key": "custom-layouts",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "tap-hold",
-					"support": "yes"
+					"key": "french-language",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "home-row-mods",
-					"support": "yes"
+					"key": "adaptive-lessons",
+					"support": "no",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "opposite-hand",
-					"support": "yes"
+					"key": "ngram-drills",
+					"support": "partial",
+					"systems": [],
+					"limit": "Pairs of letters"
 				},
 				{
-					"key": "prior-idle",
-					"support": "yes"
+					"key": "offline",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "layers",
-					"support": "partial"
+					"key": "statistics-history",
+					"support": "partial",
+					"systems": [],
+					"limit": "The last exercise only"
 				},
 				{
-					"key": "combos-chords",
-					"support": "partial"
+					"key": "accounts-required",
+					"support": "no",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "per-application-rules",
-					"support": "no"
+					"key": "ads",
+					"support": "no",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "gui-configuration",
-					"support": "yes"
+					"key": "multiplayer",
+					"support": "no",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "open-source",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				}
 			]
 		},
 		{
 			"module": "analyzer",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "modifier-cost",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "share-link",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				}
+			],
 			"description": "Our own analyzer, on this site and inside Ergoptia.",
 			"strengths": [
 				"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.",
@@ -51720,48 +51911,53 @@
 				"It does not say where a figure stands among all layouts, as the Layouts Wiki does.",
 				"Its many panels and settings take time to learn."
 			],
-			"best_for": "Measuring a complete layout, in French or English, then installing it.",
-			"features": [
-				{
-					"key": "in-browser",
-					"support": "yes"
-				},
-				{
-					"key": "own-text",
-					"support": "yes"
-				},
-				{
-					"key": "dead-keys",
-					"support": "yes"
-				},
-				{
-					"key": "modifier-cost",
-					"support": "yes"
-				},
-				{
-					"key": "french-text",
-					"support": "yes"
-				},
-				{
-					"key": "layout-editing",
-					"support": "yes"
-				},
-				{
-					"key": "tunable-weights",
-					"support": "yes"
-				},
-				{
-					"key": "single-score",
-					"support": "yes"
-				},
-				{
-					"key": "share-link",
-					"support": "yes"
-				}
-			]
+			"best_for": "Measuring a complete layout, in French or English, then installing it."
 		},
 		{
 			"module": "optimizer",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "pinned-keys",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "desktop-app",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				}
+			],
 			"description": "Our own optimizer, on this site and inside Ergoptia.",
 			"strengths": [
 				"Keeps chosen keys in place, and can limit how far the result is from a known layout.",
@@ -51772,36 +51968,150 @@
 				"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.",
 				"It looks for what our own score rewards, with weights we chose."
 			],
-			"best_for": "Improving an existing layout with a few changes.",
+			"best_for": "Improving an existing layout with a few changes."
+		},
+		{
+			"module": "apps",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "in-browser",
-					"support": "yes"
+					"key": "app-instances",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "tunable-weights",
-					"support": "yes"
+					"key": "file-encryption",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "layers",
-					"support": "yes"
+					"key": "free",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				}
+			]
+		},
+		{
+			"module": "dictionary",
+			"systems": [
+				"windows",
+				"macos",
+				"linux",
+				"android"
+			],
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "french-text",
-					"support": "yes"
+					"key": "word-completion",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				},
 				{
-					"key": "pinned-keys",
-					"support": "yes"
-				},
+					"key": "offline",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				}
+			]
+		},
+		{
+			"module": "gestures",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
 				{
-					"key": "desktop-app",
-					"support": "yes"
+					"key": "touchpad-gestures",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				}
 			]
 		},
 		{
 			"module": "hotstrings",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "free",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "cross-platform",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "no",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "scripts",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "sync",
+					"support": "no",
+					"systems": [],
+					"limit": null
+				}
+			],
 			"description": "Text expansion inside Ergoptia, our own app.",
 			"strengths": [
 				"Ready-made corrections and abbreviations in French and English, each family with its own switch.",
@@ -51813,52 +52123,69 @@
 				"No sync service and no shared library for teams: the files have to be copied.",
 				"No version for iPhone or iPad."
 			],
-			"best_for": "French and English typing on several systems, corrections included.",
+			"best_for": "French and English typing on several systems, corrections included."
+		},
+		{
+			"module": "workflows",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "free",
-					"support": "yes"
-				},
-				{
-					"key": "cross-platform",
-					"support": "yes"
-				},
-				{
-					"key": "autocorrection",
-					"support": "yes"
-				},
-				{
-					"key": "palette",
-					"support": "yes"
-				},
-				{
-					"key": "fill-in-forms",
-					"support": "no"
-				},
-				{
-					"key": "dynamic-variables",
-					"support": "yes"
-				},
-				{
-					"key": "scripts",
-					"support": "yes"
-				},
-				{
-					"key": "case-propagation",
-					"support": "yes"
-				},
-				{
-					"key": "per-application-rules",
-					"support": "yes"
-				},
-				{
-					"key": "sync",
-					"support": "no"
+					"key": "workflows",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				}
 			]
 		},
 		{
 			"module": "editor",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "windows-layout",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "macos-layout",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "linux-layout",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "phone-layout",
+					"support": "no",
+					"systems": [],
+					"limit": null
+				}
+			],
 			"description": "The layout editor of Ergopti Lab, on this site and in our app.",
 			"strengths": [
 				"One layout is written for Windows, macOS and Linux.",
@@ -51870,31 +52197,37 @@
 				"No layout for phones.",
 				"What a system cannot hold is left out of its file, and the page lists it."
 			],
-			"best_for": "Improving a layout and measuring it at the same time.",
+			"best_for": "Improving a layout and measuring it at the same time."
+		},
+		{
+			"module": "ai",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "windows-layout",
-					"support": "yes"
-				},
+					"key": "local-models",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				}
+			]
+		},
+		{
+			"module": "metrics",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
 				{
-					"key": "macos-layout",
-					"support": "yes"
-				},
-				{
-					"key": "linux-layout",
-					"support": "yes"
-				},
-				{
-					"key": "dead-keys",
-					"support": "yes"
-				},
-				{
-					"key": "gui-configuration",
-					"support": "yes"
-				},
-				{
-					"key": "phone-layout",
-					"support": "no"
+					"key": "privacy-controls",
+					"support": "yes",
+					"systems": [],
+					"limit": null
 				}
 			]
 		}
@@ -52239,6 +52572,7 @@
 			"Focused n-gram drills.": "Des exercices ciblés sur des suites de lettres.",
 			"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.": "Suit une disposition telle qu’on la tape vraiment : Maj, AltGr et touches mortes enchaînées compris.",
 			"Follows dead keys exactly, even when one leads to another.": "Suit exactement les touches mortes, même quand l’une mène à une autre.",
+			"For abbreviations and games": "Pour les abréviations et les jeux",
 			"Forms, and a question before the text expands when wanted.": "Des formulaires et, au choix, une question avant le remplacement.",
 			"Forms, scripts and per-app configurations for advanced snippets.": "Des formulaires, des scripts et des réglages par application pour les extraits avancés.",
 			"Forms, scripts and regular expressions.": "Formulaires, scripts et expressions régulières.",
@@ -52523,6 +52857,7 @@
 			"Not free after the 14-day trial.": "Payant après 14 jours d’essai.",
 			"Not free after the 21-day trial.": "Payant après 21 jours d’essai.",
 			"Not free after the trial.": "Payant après l’essai.",
+			"Not the letters": "Pas les lettres",
 			"Nothing to install.": "Rien à installer.",
 			"Obsidian forum": "Forum d’Obsidian",
 			"Offers a leader key, tap dance and a one-shot tap toggle.": "Propose une touche leader, le tap dance et la bascule d’une touche rémanente.",
@@ -52547,6 +52882,7 @@
 			"One file gives layouts for Windows, macOS and Linux.": "Un seul fichier donne des dispositions pour Windows, macOS et Linux.",
 			"One key can hold two shortcuts, one tapped and one held.": "Une touche peut porter deux raccourcis : un appui bref, un appui long.",
 			"One language for Windows, macOS and Linux.": "Un seul langage pour Windows, macOS et Linux.",
+			"One layer": "Une seule couche",
 			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
 			"One layout is written for Windows, macOS and Linux.": "Une même disposition s’exporte pour Windows, macOS et Linux.",
 			"One navigation layer, where other tools allow as many as needed.": "Une seule couche de navigation, là où d’autres outils en acceptent autant que l’on veut.",
@@ -52576,6 +52912,7 @@
 			"Packages of abbreviations shared by its users on Espanso Hub.": "Des paquets d’abréviations partagés par ses utilisateurs sur Espanso Hub.",
 			"Paid by the year or once for good.": "Payé à l’année ou une fois pour toutes.",
 			"Paid once, without a subscription.": "Payé une seule fois, sans abonnement.",
+			"Pairs of letters": "Paires de lettres",
 			"Palette behavior": "Comportement de la palette",
 			"Part of a suite many Windows users already install.": "Fait partie d’un ensemble d’outils que beaucoup d’utilisateurs de Windows ont déjà.",
 			"Patorjk’s analyzer with an effort model in place of the plain distance.": "L’analyseur de Patorjk avec un modèle d’effort à la place de la simple distance.",
@@ -52751,6 +53088,8 @@
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
 			"The keys are drawn in the text file, so it can be read at a glance.": "Les touches sont dessinées dans le fichier texte, qui se lit donc d’un coup d’œil.",
+			"The keys around the letters": "Les touches autour des lettres",
+			"The last exercise only": "Le dernier exercice seulement",
 			"The layout editor of Ergopti Lab, on this site and in our app.": "Notre éditeur de dispositions, dans Ergopti Lab, sur ce site et dans notre application.",
 			"The leading open-source cross-platform text expander.": "La référence des logiciels d’abréviations libres sur les trois systèmes.",
 			"The lightweight Linux daemon many Linux users already run.": "Le service léger que beaucoup d’utilisateurs de Linux ont déjà.",
@@ -52936,7 +53275,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1463,
+			"js_checks": 1464,
 			"windows_ahk_files": 3908,
 			"macos_lua_files": 5466,
 			"linux_lua_files": 3361,

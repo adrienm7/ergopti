@@ -3,57 +3,85 @@
 	"ergopti": [
 		{
 			"key": "key-remapping",
-			"support": "partial",
+			"user_features": ["tap-hold-keys"],
+			"limit": "The keys around the letters",
 			"fact": "On all keyboards at once, a fixed set of keys: Escape, Tab, Caps Lock, Space, Enter, Backspace, Delete and the modifiers. On one chosen keyboard, any key, on macOS and Linux.",
 			"source": "{ergoptia.shared}/tap_hold/data/SCHEMA.md"
 		},
 		{
 			"key": "tap-hold",
-			"support": "yes",
+			"user_features": ["tap-hold-keys"],
 			"fact": "Tap-hold keys, layers and shortcuts are built into the app on Windows, macOS and Linux.",
 			"source": "{ergoptia.shared}/tap_hold"
 		},
 		{
 			"key": "home-row-mods",
-			"support": "yes",
+			"user_features": ["home-row-modifiers"],
 			"fact": "Letters of the home row are modifiers while held, in four ready-made orders or one of your own, on Windows, macOS and Linux.",
 			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "opposite-hand",
-			"support": "yes",
+			"user_features": ["home-row-modifiers"],
 			"fact": "A held letter is a modifier only for the keys of the other hand; the hands follow the physical keys and can be changed.",
 			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "prior-idle",
-			"support": "yes",
+			"user_features": ["home-row-modifiers"],
 			"fact": "A letter struck just after another is always a letter, with no wait; the time can be changed.",
 			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "layers",
-			"support": "partial",
+			"user_features": ["navigation-layer"],
+			"limit": "One layer",
 			"fact": "One navigation layer.",
 			"source": "{docs}/guides/import/kanata.md"
 		},
 		{
 			"key": "combos-chords",
-			"support": "partial",
+			"user_features": ["key-combinations"],
+			"limit": "Not the letters",
 			"fact": "Two modifier keys pressed together can have an action of their own; letters cannot.",
 			"source": "{ergoptia.shared}/tap_hold"
 		},
 		{
 			"key": "per-application-rules",
-			"support": "no",
-			"fact": "A tap-hold applies to every application.",
-			"source": "{i18n}/locales/en.json"
+			"user_features": ["hotstring-exceptions", "game-keys"],
+			"limit": "For abbreviations and games",
+			"fact": "Abbreviations can be limited to chosen applications and keys can differ in a game; a tap-hold applies to every application.",
+			"source": "{i18n}/data/locales/en.json"
 		},
 		{
 			"key": "gui-configuration",
-			"support": "yes",
+			"user_features": ["own-windows", "phone-settings-search"],
 			"fact": "Every tap-hold is set from the menu.",
 			"source": "{docs}/guides/import/kanata.md"
+		},
+		{
+			"key": "text-expansion",
+			"user_features": ["text-expansion"],
+			"fact": "A few letters and one key write a whole text, in any program.",
+			"source": "{hotstrings}/README.md"
+		},
+		{
+			"key": "keyboard-layout-install",
+			"user_features": ["layout-lab"],
+			"fact": "A layout made or chosen in the app installs on Windows, macOS and Linux.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "ai-features",
+			"user_features": ["ai-suggestions"],
+			"fact": "A model on the computer suggests the next words, once turned on.",
+			"source": "{packages}/services/ai/README.md"
+		},
+		{
+			"key": "open-source",
+			"project": ["free"],
+			"fact": "Free and open source under the MIT license.",
+			"source": "LICENSE"
 		}
 	],
 	"ours": {

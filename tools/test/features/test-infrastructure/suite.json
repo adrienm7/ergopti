@@ -2321,6 +2321,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
+		},
+		{
+			"id": "lib-own-side",
+			"ordinal": 1464,
+			"name": "our own answers in the comparisons are computed from what each product does",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-own-side.cjs"],
+			"repro": "npm run test:lib-own-side"
 		}
 	]
 }

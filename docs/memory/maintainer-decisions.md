@@ -4973,6 +4973,8 @@ from the file (`npm run gen:competitors-readme`), the site comparison tables rea
 `tools/lib/site/competitors/competitors.cjs`, and `tools/test/test-competitors.cjs` refuses a missing file, a schema break or a
 diverging fact. Links are checked offline for form; `npm run check:competitor-links` fetches them on demand. Action:
 add a studied competitor or a taken idea to the module's file, never to a memory page or a site-only data file.
+Our own answers are computed, never typed (2026-12-29): the `ergopti` list ties each column to user features or
+project facts, and `own-side.cjs` answers yes, partly (with the systems) or no for the published systems.
 
 ## The source reorganization is a priority and does not wait for v1.3 (2026-12-22)
 

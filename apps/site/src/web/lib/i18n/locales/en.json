@@ -884,7 +884,7 @@
 				"title": "Which one for which use.",
 				"lead": "The first is ours. The others are in alphabetical order."
 			},
-			"table_lead": "A dash means that we found no answer, not that the feature is missing.",
+			"table_lead": "A dash means that we found no answer, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
 			"each": {
 				"kicker": "One by one",
 				"title": "Strengths and weaknesses.",
@@ -924,7 +924,8 @@
 			"unknown": "Not found",
 			"kicker": "Side by side",
 			"title": "Who has what.",
-			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing."
+			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
+			"why": "Why “partly”"
 		},
 		"read_on": "Read on {date}",
 		"undated": "no version number",
@@ -973,7 +974,8 @@
 			"fill_in_forms": "Forms",
 			"scripts": "Scripts",
 			"case_propagation": "Follows capitals",
-			"sync": "Sync"
+			"sync": "Sync",
+			"open_source": "Open source"
 		},
 		"os": {
 			"windows": "Windows",
