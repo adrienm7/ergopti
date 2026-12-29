@@ -23,7 +23,8 @@
  *    « not judged », named with the number of those tests, and the run fails.
  * 5. A mutant listed as equivalent is not run again (equivalents.cjs): the summary
  *    counts those, and only a run with --check-equivalents, which judges them all
- *    and names the stale entries, can be the module's final one.
+ *    and names the stale entries, can be the module's final one. A run of some files
+ *    names the stale entries of these files only.
  * 6. An equivalent entry that names several mutants holds only if all of them
  *    survive: one kill refuses it and fails the run, naming the « occurrence » to
  *    write instead, and the summary counts such entries (equivalents.cjs).
@@ -450,10 +451,11 @@ async function main() {
 	} finally {
 		sandboxes.dispose();
 	}
-	const partial =
-		options.file || options.sample || options.shard || options.budget || options.quick;
+	const partial = options.sample || options.shard || options.budget || options.quick;
 	const judged = broad.map(judgeBroadEntry);
-	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]);
+	// A file named by the run is judged whole: what is said of its entries holds.
+	const chosen = ({ file }) => !options.file || path.posix.matchesGlob(file, options.file);
+	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]).filter(chosen);
 	return report({ mutants, total, stale: partial ? [] : stale, broad: judged }, options);
 }
 
