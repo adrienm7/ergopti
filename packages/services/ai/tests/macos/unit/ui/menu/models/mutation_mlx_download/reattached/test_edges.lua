@@ -115,6 +115,7 @@ helpers.describe("MLX reattached download shared slot", function()
 			world.on[remove] = nil
 			world.fire(0.25)
 			eq(world.obj.has_reattached_download(), false)
+			eq(world.slots(), "download=free tail=free", "a slot nobody else took is given back")
 		end)
 	end)
 
