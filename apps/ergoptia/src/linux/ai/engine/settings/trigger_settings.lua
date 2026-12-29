@@ -276,6 +276,14 @@ local function set(name, value, expected_source, admission, on_notice, publicati
 		Logger.error(LOG, "Refused invalid trigger setting %s=%s.", tostring(name), tostring(value))
 		return false, "invalid"
 	end
+	if _values[name] == EXCLUSIONS_REFUSED then
+		-- The menu showed the shipped list, so this one lacks every application the
+		-- stored value names. The next read sees a file corrected meanwhile.
+		_values[name] = nil
+		Logger.error(LOG, "Trigger exclusions refused: the stored list is unreadable and would be erased; "
+			.. "correct it in config.toml or remove it with the config cleanup first.")
+		return false, "unconfirmed"
+	end
 	value = detached(name, value)
 	local ok, Storage = pcall(require, "ai.engine.preferences")
 	if not ok or not Storage then

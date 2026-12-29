@@ -85,6 +85,7 @@ local ApiModelListing = require("ai.engine.api.model_listing")
 local UrlTemplate    = require("ai.engine.api.url_template")
 local TokenExchange  = require("ai.engine.api.token_exchange")
 local AccessTokens   = require("ai.engine.api.access_tokens")
+local SentSecrets    = require("ai.engine.api.sent_secrets")
 local LOG            = "llm.api_remote"
 -- One probe client per local server, created at its first sweep with the
 -- registry's local_server_probe_timeout_ms and pinned for the life of the
@@ -1608,6 +1609,8 @@ local function extract_server_message(body)
 	return nil
 end
 M.__extract_server_message_for_test = extract_server_message
+-- A provider may repeat the key it refuses: its words are kept through this only
+local refusal_text = SentSecrets.explainer(extract_server_message)
 
 --- The reasoning control of every model family (thinking_off.json), shared
 --- with every Ollama body (ai/engine/api/thinking_families.lua).
@@ -1749,11 +1752,10 @@ M.__apply_thinking_off_for_test = apply_thinking_off
 --- Builds the failure detail a caller shows: the status and the provider's own message.
 --- @param reason string Short reason.
 --- @param response table|nil The HTTP response, when one came back.
+--- @param token string|nil The key the request carried, masked in the message.
 --- @return table detail { reason, status, message }
-local function failure_detail(reason, response)
-	local status = type(response) == "table" and tonumber(response.status) or 0
-	local body = type(response) == "table" and response.body or nil
-	return { reason = reason, status = status or 0, message = extract_server_message(body) or "" }
+local function failure_detail(reason, response, token)
+	return { reason = reason, status = type(response) == "table" and tonumber(response.status) or 0, message = refusal_text(response, token, true) }
 end
 
 --- Decodes a JSON response body.
@@ -1828,8 +1830,7 @@ local function ensure_backboard_assistant(client, base, token, on_id, on_fail, c
 		Logger.pcall(LOG, function()
 			if type(r) ~= "table" or r.ok ~= true then
 				local status = type(r) == "table" and r.status or nil
-				Logger.error(LOG, "Backboard assistant creation failed: HTTP %s (%s).", tostring(status),
-					tostring(type(r) == "table" and (extract_server_message(r.body) or r.error) or ""))
+				Logger.error(LOG, "Backboard assistant creation failed: HTTP %s (%s).", tostring(status), refusal_text(r, token))
 				on_fail("assistant_http_" .. tostring(status or "unknown"), r)
 				return
 			end
@@ -1880,7 +1881,7 @@ local function post_backboard_message(client, base, token, spec, on_response, on
 		if not request_authorized("Backboard", current, on_fail) then return end
 		client.post(request.url, build_headers("backboard", token), encoded, on_response)
 	end, function(reason, r)
-		on_fail(reason, failure_detail(reason, r))
+		on_fail(reason, failure_detail(reason, r, token))
 	end, current)
 end
 
@@ -2571,7 +2572,7 @@ local function post_and_parse_resolved(entry, model_name, system_prompt, full_te
 				local detail = {
 					reason = "http_" .. tostring(status or "unknown"),
 					status = tonumber(status) or 0,
-					message = extract_server_message(body) or "",
+					message = refusal_text(r, entry.token, true),
 				}
 				if provider.local_server == true then
 					LocalServers.report_failure(entry.provider, detail.status, detail.message, model)
@@ -3023,11 +3024,10 @@ local function request_prebuilt(client, label, use, provider_id, model, body, on
 					if resend(on_answer) then return end
 				end
 				if not r.ok then
-					local message = extract_server_message(r.body)
 					Logger.error(LOG, "%s request to provider '%s' failed in %dms: HTTP %s (%s).",
-						label, provider_id, ms, tostring(r.status), tostring(message or r.error or ""))
+						label, provider_id, ms, tostring(r.status), refusal_text(r, token))
 					if provider.local_server == true then
-						LocalServers.report_failure(provider_id, r.status, message, model)
+						LocalServers.report_failure(provider_id, r.status, refusal_text(r, token, true), model)
 					end
 					fail("http_" .. tostring(r.status or "unknown"))
 					return
@@ -3113,7 +3113,7 @@ function M.request_backboard(provider_id, spec, on_answer, on_fail, use, current
 				local ms = math.floor((TimerScheduler.now() - t0) * 1000)
 				if not r.ok then
 					Logger.error(LOG, "Agent request to provider '%s' failed in %dms: HTTP %s (%s).",
-						provider_id, ms, tostring(r.status), tostring(extract_server_message(r.body) or r.error or ""))
+						provider_id, ms, tostring(r.status), refusal_text(r, token))
 					fail("http_" .. tostring(r.status or "unknown"))
 					return
 				end
@@ -3158,8 +3158,8 @@ local function post_decisions(client, provider_id, base, token, body, on_answers
 			local ms = math.floor((TimerScheduler.now() - t0) * 1000)
 			if not r.ok then
 				Logger.error(LOG, "Decisions request to provider '%s' failed in %dms: HTTP %s (%s).",
-					provider_id, ms, tostring(r.status), tostring(extract_server_message(r.body) or r.error or ""))
-				fail("http_" .. tostring(r.status or "unknown"), failure_detail("http_" .. tostring(r.status), r))
+					provider_id, ms, tostring(r.status), refusal_text(r, token))
+				fail("http_" .. tostring(r.status or "unknown"), failure_detail("http_" .. tostring(r.status), r, token))
 				return
 			end
 			local decoded = decode_body(r.body)
