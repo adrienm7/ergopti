@@ -15,12 +15,13 @@
 #Requires AutoHotkey v2.0
 
 ; The graph's own text, each module replaced by a note when it holds a landmark.
+; Its modules are named from its folder: a file given by a whole path is no module.
 _LAGS_Graph() {
 	File := _DriverProductionFileForSymbol("AiGraph_IsOff")
 	SplitPath(File, , &Folder)
 	Text := ""
 	for Line in StrSplit(FileRead(File, "UTF-8"), "`n", "`r") {
-		if !RegExMatch(Line, "^#Include (.+)$", &Found) {
+		if !RegExMatch(Line, "^#Include (?![A-Za-z]:)(.+)$", &Found) {
 			Text .= Line . "`n"
 			continue
 		}
