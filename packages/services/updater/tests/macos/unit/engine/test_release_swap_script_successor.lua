@@ -49,6 +49,17 @@ helpers.describe("release swap: the boot report", function()
 		end)
 	end)
 
+	helpers.it("keeps a healthy build whose report folder cannot be removed", function()
+		with_sleeper(function(pid)
+			swap({ report = pid, before_report = function(world) return "chmod 500 '" .. world.tmp .. "'" end },
+				function(result, world)
+					World.sh("chmod 700 '" .. world.tmp .. "'")
+					helpers.assert_eq({ result.status, result.app, result.previous }, { 0, "chosen" }, result.output)
+					printed(result, "The installed app reported a healthy start.")
+				end)
+		end)
+	end)
+
 	helpers.it("waits for a report longer than a busy loop would last", function()
 		with_sleeper(function(pid)
 			-- An inherited counter must not shorten the wait.
