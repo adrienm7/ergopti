@@ -130,3 +130,19 @@ _RQL_Carry(Home) {
 	AssertEqual("{carry: error:no parser progress nul_bytes:0 ok:0}", Parse({Statement: 8, Past: 0}), "parser stuck")
 }
 Test("Reader stream: only what a statement still misses is carried (reader-stream-carry)", ReaderLedger_Build.Bind(_RQL_Carry))
+
+; Reads what waits after Sql, whose code the parser answers with Code.
+; @returns {String} The bytes asked for, then the text that waits.
+_RQL_Asked(Sql, Code) {
+	Asked := ""
+	Prepare(This, Name, Types*) => InStr(Name, "complete") ? 0 : Code
+	Waiting := StandIns_Run([DllCall, {call: Prepare}, StrGet, (Source, Length, Encoding) => (Asked .= Length . " " . Encoding, "what waits --")],
+		() => SQLite_ExecReturnCarry(1, Sql))
+	return Asked . " / " . Waiting["carry"]
+}
+
+_RQL_Bounds() {
+	AssertEqual("4 UTF-8 / what waits --", _RQL_Asked("a é", SQLiteConst.ERROR), "a statement cut short")
+	AssertEqual("5 UTF-8 / what waits --", _RQL_Asked("-- é", SQLiteConst.OK), "a comment cut short")
+}
+Test("Reader stream: what waits is read up to its last byte, never past it (reader-stream-bounds)", _RQL_Bounds)
