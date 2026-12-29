@@ -56,6 +56,12 @@ const CommonScope = require('./common-scope.cjs');
 const { narrowing } = require('./run-level.cjs');
 const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
+const {
+	CODE_FILE,
+	RELATIVE_REQUIRE,
+	DIRNAME_JOIN,
+	requiredFrom
+} = require('./script-requires.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
 const Android = require('../../lib/android-app.cjs');
@@ -185,7 +191,8 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 	)
 		return result('infrastructure', [...LANES], true, [], 'shared infrastructure');
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file)) {
-		const lanes = readers(namesOf(file));
+		// The application's folder is too broad a name to count as a read of its docs.
+		const lanes = readers(namesOf(file).filter((name) => name !== APP));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
 	}
 	if (file.startsWith(APP + '/')) {
@@ -218,6 +225,8 @@ function result(kind, lanes, full, features, reason) {
 
 // The shared tree's tests build no page unless a site source names one.
 const SHARED_TEST = new RegExp('^' + SHARED_TREE + 'tests/');
+// Sources only a driver or a phone keyboard compiles or runs.
+const NATIVE_SOURCE = /\.(?:ahk|lua|swift|java|kt)$/;
 // Files a browser loads as they are: one in a driver tree still reaches a page.
 const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
 
@@ -229,11 +238,13 @@ const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
  * @param {Set<string>} ports.siteClosure Tools files the site jobs run.
  * @param {(file: string) => boolean} ports.siteRead Whether a site or web
  *   source reads the file (a quoted path, a glob over it or its manifest id).
+ * @param {string[]} [ports.testCounts] Generated site data where the number of tests
+ *   alone changed. Every added test moves it; Common checks it against its generator.
  * @returns {{site: boolean, reason: string}}
  */
 function classifySiteFile(
 	file,
-	{ siteClosure, siteRead, scriptLanes = null, siteScripts = false }
+	{ siteClosure, siteRead, scriptLanes = null, siteScripts = false, testCounts = [] }
 ) {
 	const verdict = (site, reason) => ({ site, reason });
 	const known = Classes.impactClass(file, { readers: () => [], featuresOf: () => [], scriptLanes });
@@ -244,6 +255,7 @@ function classifySiteFile(
 	if (file === 'package.json' && scriptLanes)
 		return verdict(siteScripts, siteScripts ? 'an npm script the site jobs run' : 'npm scripts');
 	if (Classes.BASELINE.test(file)) return verdict(false, 'a ratchet Common checks');
+	if (Classes.REGISTERS.includes(file)) return verdict(false, 'a register Common checks');
 	if (
 		INFRASTRUCTURE_FILES.includes(file) ||
 		INFRASTRUCTURE_PREFIXES.some((p) => file.startsWith(p))
@@ -251,11 +263,16 @@ function classifySiteFile(
 		return verdict(true, 'shared infrastructure');
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file))
 		return siteRead(file) ? verdict(true, 'read by a site source') : verdict(false, 'docs');
+	if (testCounts.includes(file)) return verdict(false, 'the number of tests the site states');
 	if (file.startsWith(SITE_PREFIX)) return verdict(true, 'site source');
 	if (Classes.HOTSTRING_DATA.test(file) || SHARED_TEST.test(file))
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
 			: verdict(false, 'shared data no site page reads');
+	if (NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/'))
+		return siteRead(file)
+			? verdict(true, 'read by a site source')
+			: verdict(false, 'package driver source no site page reads');
 	if (Object.values(PHONES).some(({ scope }) => file.startsWith(scope.APP)))
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
@@ -370,10 +387,7 @@ function trackedUnder(prefix) {
 		.filter((line) => line !== '');
 }
 
-const CODE_FILE = /\.(?:cjs|mjs|js|sh|ps1|py)$/;
 const TOOLS_MENTION = /\{tools(?:\.[a-z]+)?\}\/[A-Za-z0-9_./-]+|tools\/[A-Za-z0-9_./-]+/g;
-const RELATIVE_REQUIRE = /(?:require\(|import\(|from\s)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
-const DIRNAME_JOIN = /path\.(?:join|resolve)\(\s*__dirname\s*,([^)]*)\)/g;
 
 /**
  * The tools files a text names: tools/ paths, manifest placeholders, and
@@ -450,8 +464,10 @@ function npmScriptsOf(text, scripts) {
  * and post hooks, which npm runs around it), and the transitive requires of
  * every reached script. A data file a reached script names by its basename
  * joins too. Each script's own reads are computed once across closures.
- * @returns {(seeds: {text: string, from: string}[], options?: {through?: (file: string) => boolean}) => Set<string>}
- *   options.through decides whether a reached script's own reads join.
+ * @returns {(seeds: {text: string, from: string}[], options?: {through?: (file: string) => boolean,
+ *   skipped?: (file: string) => boolean}) => Set<string>}
+ *   options.through decides whether a reached script's own reads join;
+ *   options.skipped names the files that never join, nor what they read.
  */
 function toolCloser() {
 	const tools = toolsIndex(trackedUnder(rel('tools')));
@@ -483,11 +499,11 @@ function toolCloser() {
 			);
 		return spellings.get(file);
 	};
-	return (seeds, { through = () => true } = {}) => {
+	return (seeds, { through = () => true, skipped = () => false } = {}) => {
 		const reached = new Set();
 		const queue = [];
 		const reach = (file) => {
-			if (!reached.has(file)) {
+			if (!reached.has(file) && !skipped(file)) {
 				reached.add(file);
 				queue.push(file);
 			}
@@ -507,7 +523,7 @@ function toolCloser() {
 			if (CODE_FILE.test(file)) for (const word of spelledIn(file)) spelled.add(word);
 		for (const file of tools.files) {
 			if (reached.has(file) || CODE_FILE.test(file)) continue;
-			if (spelled.has(path.posix.basename(file))) reached.add(file);
+			if (spelled.has(path.posix.basename(file)) && !skipped(file)) reached.add(file);
 		}
 		return reached;
 	};
@@ -534,17 +550,21 @@ function laneToolClosure(closeOver = toolCloser()) {
 			rel('github.workflows', 'ci-' + lane + '.yml'),
 			rel('github') + '/actions/build-' + lane + '/action.yml'
 		];
-		closure[lane] = closeOver([
-			...entries.map((entry) => ({ text: readRepoFile(entry), from: entry })),
+		closure[lane] = closeOver(
+			[
+				...entries.map((entry) => ({ text: readRepoFile(entry), from: entry })),
+				{
+					text: [...sharedMentions, ...mentionsIn([APP + '/' + lane])].join('\n'),
+					from: 'package.json'
+				}
+			],
 			{
-				text: [...sharedMentions, ...mentionsIn([APP + '/' + lane])].join('\n'),
-				from: 'package.json'
+				skipped: unexecuted(
+					common,
+					entries.flatMap((entry) => executedBy(readRepoFile(entry), entry))
+				)
 			}
-		]);
-		const executed = requiredFrom(
-			entries.flatMap((entry) => executedBy(readRepoFile(entry), entry))
 		);
-		for (const file of common) if (!executed.has(file)) closure[lane].delete(file);
 	}
 	return closure;
 }
@@ -560,9 +580,11 @@ function commonChecks() {
 	const { checks } = require('../../test/lib/js-feature-inventory.cjs').loadInventory(REPO_ROOT);
 	return new Set([
 		...checks.flatMap((check) => check.args.filter((arg) => CODE_FILE.test(arg))),
-		...['browser', 'features', 'run-js-suite.cjs', 'verify-change.cjs'].flatMap((name) =>
+		...['features', 'run-js-suite.cjs', 'verify-change.cjs'].flatMap((name) =>
 			trackedUnder(rel('tools.test') + '/' + name)
-		)
+		),
+		// The baselines beside the browser tests are read by those a job runs.
+		...trackedUnder(rel('tools.test') + '/browser').filter((file) => CODE_FILE.test(file))
 	]);
 }
 
@@ -578,26 +600,15 @@ function executedBy(text, from) {
 	];
 }
 
-/** Those files and what they require, transitively. */
-function requiredFrom(files) {
-	const reached = new Set();
-	const queue = [...files];
-	while (queue.length > 0) {
-		const file = queue.pop();
-		if (reached.has(file)) continue;
-		reached.add(file);
-		if (!CODE_FILE.test(file)) continue;
-		for (const [, target] of readRepoFile(file).matchAll(RELATIVE_REQUIRE)) {
-			const joined = path.posix.join(path.posix.dirname(file), target);
-			for (const suffix of ['', '.cjs', '.js', '.mjs'])
-				if (
-					fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&
-					path.posix.extname(joined + suffix)
-				)
-					queue.push(joined + suffix);
-		}
-	}
-	return reached;
+/**
+ * The checks of Common that some jobs do not run, though what they read names them.
+ * @param {Set<string>} common From commonChecks.
+ * @param {string[]} commands What the jobs run, from executedBy.
+ * @returns {(file: string) => boolean}
+ */
+function unexecuted(common, commands) {
+	const executed = requiredFrom(commands, REPO_ROOT);
+	return (file) => common.has(file) && !executed.has(file);
 }
 
 /** The web source root: the site and the shared web modules beside it. */
@@ -632,9 +643,10 @@ function siteJobsText(text) {
  */
 function siteToolClosure(closeOver = toolCloser()) {
 	const workflow = rel('github.workflows', 'ci-common.yml');
+	const jobs = siteJobsText(readRepoFile(workflow));
 	return closeOver(
 		[
-			{ text: siteJobsText(readRepoFile(workflow)), from: workflow },
+			{ text: jobs, from: workflow },
 			// Its comments name maintainer tools a folder move uses; the build runs none.
 			...SITE_CONFIG_FILES.map((file) => ({
 				text: readRepoFile(file).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''),
@@ -647,7 +659,10 @@ function siteToolClosure(closeOver = toolCloser()) {
 		{
 			// The shared infrastructure's path tables name every maintainer tool in
 			// prose, and a change to it runs the chain whatever it reads.
-			through: (file) => !INFRASTRUCTURE_PREFIXES.some((prefix) => file.startsWith(prefix))
+			through: (file) => !INFRASTRUCTURE_PREFIXES.some((prefix) => file.startsWith(prefix)),
+			// A web source names the selection of the checks in a comment, and through it
+			// every driver test tool: each AutoHotkey test ran the whole site (2026-12-29).
+			skipped: unexecuted(commonChecks(), executedBy(jobs, workflow))
 		}
 	);
 }
@@ -970,6 +985,7 @@ function repositoryPorts(files, base = null) {
 			docs(file) ||
 			Classes.HOTSTRING_DATA.test(file) ||
 			SHARED_TEST.test(file) ||
+			(NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/')) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
 	const closeOver = toolCloser();
@@ -980,8 +996,17 @@ function repositoryPorts(files, base = null) {
 		named: quotedReadPort(guarded),
 		siteClosure,
 		siteRead: siteReadPort(siteGuarded, siteClosure),
-		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {})
+		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {}),
+		testCounts: base === null ? [] : files.filter((file) => testCountsAlone(file, base))
 	};
+}
+
+/** Whether a site data file differs from a base by the number of tests alone. */
+function testCountsAlone(file, base) {
+	if (!Classes.COUNTED_DATA.includes(file) || !fs.existsSync(path.join(REPO_ROOT, file)))
+		return false;
+	if (git(['ls-tree', '--name-only', base, '--', file]) === '') return false;
+	return Classes.sameButTestCounts(git(['show', base + ':' + file]), readRepoFile(file));
 }
 
 /**

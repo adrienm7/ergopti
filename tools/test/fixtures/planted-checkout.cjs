@@ -93,6 +93,9 @@ function plantCheckout() {
 	write(tool('codegen/dep.cjs'), `run('npm run lint');\n`);
 	write(tool('codegen/named.sh'), `node ${tool('codegen/from-shell.cjs')}\n`);
 	plantTools();
+	// What a check no job runs reads is no job's; a runner starts one by its path.
+	write(tool('test/verify-change.cjs'), `spawn('${tool('test/deep/helper.cjs')}');\n`);
+	write(tool('build/win.cjs'), `spawn('${tool('build/before-mac.cjs')}');\n`);
 	write(
 		tool('test/check.cjs'),
 		"require('./browser/common');\nrequire('./features');\nrequire('./ghost');\n"
@@ -102,7 +105,10 @@ function plantCheckout() {
 		`/* ${tool('build/in-comment.cjs')} */\nimport x from './${tool('build/by-vite.cjs')}';\n` +
 			`// node ${tool('build/in-comment.cjs')}\n`
 	);
-	write(`${WEB}/web/build.js`, `spawn('node', ['${tool('build/by-web.cjs')}']);\n`);
+	write(
+		`${WEB}/web/build.js`,
+		`// ${tool('test/verify-change.cjs')} knows it\nspawn('node', ['${tool('build/by-web.cjs')}']);\n`
+	);
 	for (const lane of LANES) write(`${APP}/${lane}/feature/init.lua`, '\n');
 	// Each runner's own test groups, which the Unit rows come from.
 	// The distributions the Linux Unit stage also has a row for.

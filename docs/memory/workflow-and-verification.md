@@ -464,6 +464,16 @@ run a job that only a branch has (2026-10-24, the macOS Swift, Go and Karabiner
 header cells), push a throwaway `push`-triggered workflow to a
 `tmp/ci-validate-*` ref and delete the ref afterwards; never add it to dev.
 
+### project-planner-named-is-not-run
+
+A path in a comment is no read (2026-12-29). A web source names `verify-change.cjs`
+in prose, and the planner followed it to every tool the checks know: each AutoHotkey
+test ran the site, and each new test, through `check-scans.json`, ran three systems.
+A check of Common a job does not run joins neither that job's closure nor what it
+reads (`unexecuted` in `change-impact.cjs`); what a job runs is what its commands
+name, require or start by a whole path (`script-requires.cjs`). To find why a part
+runs, read the reason in the run's plan, then look for who names the file.
+
 ### project-pre-push-verdict-reuse
 
 The pre-push hook keeps each passing verify-change verdict in the Git common

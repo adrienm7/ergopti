@@ -47,6 +47,14 @@ const LANE_TEST = new RegExp('^' + TREES_REL + '/(windows|macos|linux)/tests/(?:
 const BASELINE = new RegExp(
 	'^' + rel('tools') + '/lint/baselines/[a-z0-9-]+-(?:baseline|exceptions)\\.json$'
 );
+// The versions of the formats and their shapes: one check of Common reads them.
+const REGISTERS = Object.freeze(['manifest/formats.json', 'manifest/format-shapes.json']);
+// The generated site data that states how many tests there are, among the rest.
+const COUNTED_DATA = Object.freeze(
+	['site_content.json', 'data_keys.json'].map((name) =>
+		rel('site', 'content/data/_generated/' + name)
+	)
+);
 // The composite actions a lane's own jobs run.
 const LANE_ACTIONS = Object.freeze({
 	'build-windows': 'windows',
@@ -152,6 +160,7 @@ const CLASSES = Object.freeze([
 		}
 	],
 	[(file) => BASELINE.test(file), () => record('tools', [], 'a ratchet Common checks')],
+	[(file) => REGISTERS.includes(file), () => record('tools', [], 'a register Common checks')],
 	[
 		(file) => file.startsWith(rel('packages') + '/'),
 		quotedOnly('package', 'a package: its mounts carry it to the drivers')
@@ -207,4 +216,29 @@ function changedScripts(before, after) {
 	return [...names].filter((name) => old.scripts?.[name] !== now.scripts?.[name]).sort();
 }
 
-module.exports = { BASELINE, HOTSTRING_DATA, impactClass, changedScripts };
+/**
+ * Whether two texts of the site data say the same but for the number of tests.
+ * @param {string} before
+ * @param {string} after
+ * @returns {boolean}
+ */
+function sameButTestCounts(before, after) {
+	const rest = (text) => {
+		const data = JSON.parse(text);
+		if (data.counts) delete data.counts.tests;
+		for (const key of Object.keys(data.keys ?? {}))
+			if (key.startsWith('counts.tests.')) delete data.keys[key];
+		return JSON.stringify(data);
+	};
+	return rest(before) === rest(after);
+}
+
+module.exports = {
+	COUNTED_DATA,
+	REGISTERS,
+	sameButTestCounts,
+	BASELINE,
+	HOTSTRING_DATA,
+	impactClass,
+	changedScripts
+};

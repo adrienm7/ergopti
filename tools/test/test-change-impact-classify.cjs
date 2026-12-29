@@ -22,6 +22,7 @@ const { rel, expand } = require('#paths');
 const { sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
+const { COUNTED_DATA } = require('../ci/scope/impact-classes.cjs');
 const { narrowing } = require('../ci/scope/run-level.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
@@ -129,6 +130,14 @@ function tools() {
 	gives(file, 'tools', ['windows', 'linux'], 'run by the lane', {}, ports({}, { closure }));
 }
 
+/** The folder of the application is too broad a name to count as a read of its docs. */
+function applicationDocs() {
+	const folder = expand('{ergoptia.docs}');
+	const file = folder + '/features.md';
+	gives(file, 'docs', [], 'docs', {}, ports({ linux: [APP] }));
+	gives(file, 'docs', ['linux'], READ, {}, ports({ linux: [folder] }));
+}
+
 /** A lane source reading a package counts, whatever narrower class takes the file. */
 function packages() {
 	const file = rel('packages') + '/group/name/index.js';
@@ -181,6 +190,16 @@ function siteChain() {
 	siteIfRead(rel('docs') + '/a.json', 'docs');
 	siteIfRead('README.md', 'docs');
 	siteSays(rel('site') + '/a.js', true, 'site source');
+	const [data] = COUNTED_DATA;
+	siteSays(data, true, 'site source');
+	siteSays(data, false, 'the number of tests the site states', { testCounts: [data] });
+	siteSays('manifest/formats.json', false, 'a register Common checks');
+	// What a package's drivers and keyboards compile, tests included, builds no page.
+	const inPackage = rel('packages') + '/group/name/';
+	for (const name of ['tests/a.ahk', 'a.lua', 'A.swift', 'a.java', 'a.kt'])
+		siteIfRead(inPackage + name, 'package driver source no site page reads');
+	for (const name of ['a.js', 'a.css', 'a.json', 'a.lua.js'])
+		siteSays(inPackage + name, true, 'unclassified path');
 	const unread = 'shared data no site page reads';
 	siteIfRead(SHARED + 'hotstrings/data/a.toml', unread);
 	siteIfRead(SHARED + 'tests/a.json', unread);
@@ -401,6 +420,7 @@ documents();
 site();
 drivers();
 tools();
+applicationDocs();
 packages();
 siteChain();
 plans();

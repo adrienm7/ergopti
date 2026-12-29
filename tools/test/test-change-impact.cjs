@@ -676,6 +676,11 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	for (const file of ['browser/hotstring-editor-search.cjs', 'features/menus/suite.json'])
 		for (const lane of Impact.LANES)
 			assert.ok(!closure[lane].has(rel('tools.test') + '/' + file), lane + ' runs ' + file);
+	// Nor is what it reads: the record of the scans ran every lane for each new test.
+	for (const lane of Impact.LANES)
+		assert.ok(!closure[lane].has(rel('tools') + '/data/check-scans.json'), lane);
+	// A check a lane's runner starts by its path is the lane's.
+	assert.ok(closure.linux.has(rel('tools.test', 'test-linux-network-runtime.cjs')));
 	checks++;
 }
 
@@ -696,6 +701,11 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	// npm runs prebuild before build: the site build's tools are in.
 	assert.ok(closure.has(rel('tools.build', 'build-site-static.cjs')));
 	assert.ok(!closure.has(rel('tools.test', 'test-change-impact.cjs')));
+	// The baselines its browser tests read are in; the driver runners are not, though a
+	// web source names the selection that knows them.
+	assert.ok(closure.has(rel('tools.test', 'browser/app-windows-zoom-baseline.json')));
+	for (const file of ['ahk-parallel.cjs', 'verify-change.cjs', 'lib/check-scans.cjs'])
+		assert.ok(!closure.has(rel('tools.test', file)), 'the site runs ' + file);
 	checks++;
 }
 // The real read guard: docs no site source reads and driver sources leave the
@@ -706,12 +716,13 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 		'TODO.md',
 		expand('{ergoptia.linux}/init.lua'),
 		expand('{ergoptia.windows}/hotstrings/engine/matcher/engine_main.ahk'),
+		expand('{ergoptia.windows}/tests/run_all.ahk'),
 		expand(`{ergoptia.windows}/${WINDOWS_ENTRY}`)
 	];
 	const real = Impact.repositoryPorts(files);
 	assert.deepEqual(
 		files.map((file) => Impact.classifySiteFile(file, real).site),
-		[false, false, false, false, true]
+		[false, false, false, false, false, true]
 	);
 	checks++;
 }
