@@ -29,8 +29,6 @@ const ROUTE = Object.freeze(
 // The new pages' header, by the names of the site's navigation.js, and
 // the sections of the two product pages, in order. Their words come from the catalogue.
 const NEW_HEADER = Object.freeze([
-	['layout', ROUTE.layout],
-	['app', ROUTE.app],
 	['lab', ROUTE.lab],
 	['learn', '/learn'],
 	['compare', '/compare'],
@@ -74,7 +72,7 @@ const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
 const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
 /** The pages of the header that have a script of their own. */
 const PAGE_SCRIPTS = Object.freeze({
-	'/': ['find.js'],
+	'/': ['find.js', 'taphold.js'],
 	'/search': ['search.js'],
 	[ROUTE.layout]: ['board.js'],
 	[ROUTE.lab]: ['lab.js'],
@@ -192,7 +190,7 @@ async function homeCards(page, origin, basePath, t) {
 			name: t(`products.${id}`),
 			href: origin + basePath + route
 		})),
-		'Home presents the four tools in order'
+		'Home presents the two tools of the site in order'
 	);
 	return rows.map((row) => row.box);
 }
@@ -213,17 +211,14 @@ async function expectDrawnLayout(page) {
 		assert.ok(drawn.includes(text), `The board shows « ${text} » of the layout's file`);
 }
 
-/** Home: the title, the board drawn from the layout's file and the four tools. */
+/** Home: the title, the board drawn from the layout's file and the two tools of the site. */
 async function exerciseHome(page, origin, basePath) {
 	const t = await siteWords();
 	await expectNewPage(page, origin, basePath, t, '/', PAGE_SCRIPTS['/']);
 	assert.equal(await page.locator('h1').textContent(), t('home.hero.title'));
 	await expectDrawnLayout(page);
 	const boxes = await homeCards(page, origin, basePath, t);
-	assert.ok(
-		boxes[0].y === boxes[1].y && boxes[2].y === boxes[3].y && boxes[2].y > boxes[0].y,
-		'Desktop shows the four tools two by two'
-	);
+	assert.equal(boxes[0].y, boxes[1].y, 'Desktop shows the two tools side by side');
 }
 
 /** A name in the first column of a table is broken between words or after a hyphen only. */

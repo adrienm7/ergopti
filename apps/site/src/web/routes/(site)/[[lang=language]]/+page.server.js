@@ -3,26 +3,32 @@
 import { figures } from '../../../content/data/catalog/app_figures.json';
 import { home as SHOWN } from '../../../content/data/catalog/shown_features.json';
 import {
-	betterOn,
 	board,
 	content,
-	homeRow,
 	hotstring,
 	layoutVersion,
-	ranking
+	ranking,
+	requiredValue
 } from '#lib/server/data.server.js';
 import { mainDownload } from '#lib/server/downloads.server.js';
 import { shownFeatures } from '#lib/server/features.server.js';
 import { hotstringFamilies } from '#lib/server/hotstring-catalogue.server.js';
 import { pageHead } from '#lib/server/head.server.js';
 import { card } from '#lib/server/learn.server.js';
+import { phonePictures } from '#lib/server/phone-pictures.server.js';
 import { DEFAULT_LANGUAGE, inLanguage } from '#lib/i18n/languages.js';
 import { ROUTES } from '#lib/navigation.js';
 import { translator } from '#lib/i18n/index.js';
 import { shareImage } from '#lib/js/shareImage.js';
+import products from '#manifest/products.json' with { type: 'json' };
+
+// The data keys name the app by its folder.
+const app = products.products.app.current.slug;
 
 const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', 'qwerty', 'azerty'];
 const FRENCH = 'fr_wikipedia_1m';
+/** The pictures of the phone keyboard: a common layout beside the title, the others in its own part. */
+const SCENES = ['azerty', 'star', 'drawn'];
 const ARTICLES = [
 	'what-are-home-row-mods',
 	'what-is-keyboard-layout-optimization',
@@ -48,18 +54,20 @@ export function load({ params }) {
 		svg: board({ single: 'base' }),
 		version: layoutVersion,
 		main: mainDownload(params.lang),
-		homeRow: homeRow(),
+		expansions: list('app.expansion.shown').map(hotstring),
+		computer: shownFeatures(SHOWN.computer, 'windows', params.lang),
+		phone: shownFeatures(SHOWN.phone, 'android', params.lang),
+		pictures: phonePictures(SCENES),
+		threshold: requiredValue(`tap_hold.${app}.default_activation_ms`),
 		tools: Object.fromEntries(
-			Object.entries(SHOWN).map(([tool, ids]) => [
+			Object.entries(SHOWN.tools).map(([tool, ids]) => [
 				tool,
 				shownFeatures(ids, 'windows', params.lang)
 					.map(({ summary }) => summary)
 					.join(' ')
 			])
 		),
-		expansion: hotstring(list('app.expansion.shown')[0]),
 		french: ranking(FRENCH, RANKED, params.lang),
-		sfb: betterOn(FRENCH, 'sfb', RANKED),
 		entries: hotstringFamilies().reduce((sum, { count }) => sum + count, 0),
 		counts: {
 			hotstrings: counts.hotstrings,

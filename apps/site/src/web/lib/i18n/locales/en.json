@@ -176,33 +176,21 @@
 		"download": "Download",
 		"search": "Search",
 		"playground": "Playground",
-		"docs": "Documentation"
+		"docs": "Documentation",
+		"phone": "Phone keyboard"
 	},
 	"home": {
-		"title": "{@layout}: ergonomic keyboard layout for French and English",
-		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and AI predictions to any layout.",
+		"title": "{@app}: save time at the keyboard, on computer and Android",
+		"description": "{@app} completes words, fixes typos and starts actions in a few keys. A free app for computers and Android, with any keyboard layout.",
 		"hero": {
-			"title": "Let your fingers rest.",
-			"lead": "A free keyboard layout for French, English and code, and an app that speeds up any layout.",
-			"layout": "See the layout",
-			"board": "The letters of {@layout} on an ISO keyboard",
-			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers."
+			"title": "Fewer keys. More time.",
+			"lead": "{@app} is a free app. It writes whole sentences from a few letters, fixes your typos and starts actions from the keyboard. On computers and on Android, with the layout you already use.",
+			"app": "See what it does"
 		},
 		"tools": {
-			"title": {
-				"one": "One tool. One project.",
-				"other": "{Words} tools. One project."
-			},
-			"lead": "Each one works alone.",
-			"layout": {
-				"kind": "The layout",
-				"text": "Frequent letters on the home row, French accents within reach, code symbols grouped by family.",
-				"link": "Explore {@layout}"
-			},
-			"app": {
-				"kind": "The app",
-				"link": "Discover {@app}"
-			},
+			"kicker": "On this site",
+			"title": "Try without installing anything.",
+			"lead": "Two free tools, in your browser.",
 			"lab": {
 				"kind": "The workshop",
 				"link": "Open the {@lab}"
@@ -210,18 +198,11 @@
 			"trainer": {
 				"kind": "The trainer",
 				"link": "Practice with {@trainer}"
-			},
-			"kicker": "The project"
+			}
 		},
 		"measure": {
-			"title": "Measured, not promised.",
-			"lead": "Every layout scored on the same text. QWERTY is 100, higher is better.",
 			"french": "French",
-			"corpus": "One million sentences of Wikipedia",
-			"honest": "{other} has fewer same-finger bigrams than {@layout} in French: {theirs}% of letter pairs against {ours}%. The score weighs {metrics} measures, and we chose the weights.",
-			"link": "How we score a layout",
-			"kicker": "The layout",
-			"all": "All measures, in French and English"
+			"corpus": "One million sentences of Wikipedia"
 		},
 		"learn": {
 			"title": "Understand your keyboard.",
@@ -231,7 +212,7 @@
 		},
 		"expansion": {
 			"kicker": "Text expansion",
-			"title": "Type less. Write the same.",
+			"title": "Look for a word, see its abbreviation.",
 			"lead": "See what comes with {@app}.",
 			"link": "All {count} entries"
 		},
@@ -264,6 +245,26 @@
 					"text": "Developers use ours from the repository."
 				}
 			}
+		},
+		"computer": {
+			"kicker": "On a computer",
+			"title": "Time saved, all day long.",
+			"lead": "In every program, on Windows, macOS and Linux. Turn each feature on or off on its own.",
+			"link": "All the features"
+		},
+		"phone": {
+			"kicker": "On a phone",
+			"title": "The same comfort, for your thumbs.",
+			"lead": "A touch keyboard for Android, still an alpha version. Suggested words, abbreviations and copied texts stay within reach."
+		},
+		"layout": {
+			"kicker": "The layout",
+			"title": "Move the letters too.",
+			"lead": "{@app} works with every layout. {@layout} is ours, free and optional: for French, English and code.",
+			"board": "The letters of {@layout} on an ISO keyboard",
+			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers.",
+			"link": "Explore {@layout}",
+			"compare": "Compare the layouts"
 		}
 	},
 	"app": {

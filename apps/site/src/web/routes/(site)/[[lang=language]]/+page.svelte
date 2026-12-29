@@ -2,29 +2,33 @@
 
 <script>
 	import { resolve } from '$app/paths';
+	import AppFeatures from '#lib/components/site/AppFeatures.svelte';
 	import Board from '#lib/components/site/Board.svelte';
 	import Community from '#lib/components/site/Community.svelte';
+	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
+	import Expansions from '#lib/components/site/Expansions.svelte';
+	import FeatureIdeas from '#lib/components/site/FeatureIdeas.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
-	import EntryFinder from '#lib/components/site/EntryFinder.svelte';
-	import Keys from '#lib/components/site/Keys.svelte';
 	import MainDownload from '#lib/components/site/MainDownload.svelte';
+	import PhonePictures from '#lib/components/site/PhonePictures.svelte';
 	import Pledge from '#lib/components/site/Pledge.svelte';
-	import Ranking from '#lib/components/site/Ranking.svelte';
 	import Section from '#lib/components/site/Section.svelte';
+	import TapHold from '#lib/components/site/TapHold.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
 	import { LEGAL_PUBLISHED, REPOSITORY, ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
 	const { t, number, link } = pageTranslator();
 	const TOOLS = [
-		{ id: 'layout', route: ROUTES.layout },
-		{ id: 'app', route: ROUTES.app },
 		{ id: 'lab', route: ROUTES.lab },
 		{ id: 'trainer', route: ROUTES.trainer }
 	];
 	const LIMITS = ['phone', 'cloud', 'signature', 'packages'];
-	const percent = (value) => number(value, { minimumFractionDigits: 2 });
+	const pictures = (...scenes) => scenes.map((scene) => data.pictures[scene]);
+	/** The trainer's sketch: a sentence, typed as far as this letter. */
+	const SENTENCE = t('home.hero.title');
+	const TYPED = 9;
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -37,7 +41,11 @@
 		data-geometry-intended="two-looks: the page's one download is larger than its tools"
 	>
 		<MainDownload {...data.main} />
-		<a class="more" {...link(ROUTES.layout)}>{t('home.hero.layout')}</a>
+		<a class="more" {...link(ROUTES.app)}>{t('home.hero.app')}</a>
+	</div>
+	<div class="shows">
+		<Expansions entries={data.expansions} />
+		<PhonePictures pictures={pictures('azerty')} />
 	</div>
 	<Pledge
 		text={t('pledge.home')}
@@ -47,50 +55,17 @@
 			...(LEGAL_PUBLISHED ? [{ route: ROUTES.privacy, label: t('pledge.policy') }] : [])
 		]}
 	/>
-	<Board
-		stage
-		svg={data.svg}
-		label={t('home.hero.board')}
-		caption={t('home.hero.caption', { version: data.version })}
-	/>
 </div>
 
 <Section
+	id="computer"
 	tone="alt"
-	kicker={t('home.tools.kicker')}
-	title={t('home.tools.title', { count: TOOLS.length })}
-	lead={t('home.tools.lead')}
+	kicker={t('home.computer.kicker')}
+	title={t('home.computer.title')}
+	lead={t('home.computer.lead')}
 >
-	<ul class="tools">
-		{#each TOOLS as { id, route } (id)}
-			<li class="card">
-				<div class="sketch" aria-hidden="true">
-					{#if id === 'layout'}
-						<Keys keys={data.homeRow} />
-					{:else if id === 'app'}
-						<Keys keys={data.expansion.keys} /><samp class="typed">{data.expansion.output}</samp>
-					{:else if id === 'lab'}
-						<span class="columns">
-							{#each data.french as row (row.id)}<span
-									class:ours={row.ours}
-									style="--share: {row.share}%"
-								></span>{/each}
-						</span>
-					{:else}
-						<span class="typed"
-							><span class="done">{t('home.hero.title').slice(0, 13)}</span><span class="next"
-								>{t('home.hero.title').slice(13, 14)}</span
-							>{t('home.hero.title').slice(14)}</span
-						>
-					{/if}
-				</div>
-				<p class="kind">{t(`home.tools.${id}.kind`)}</p>
-				<h3>{t(`products.${id}`)}</h3>
-				<p>{data.tools[id] ?? t(`home.tools.${id}.text`)}</p>
-				<a class="more" {...link(route)}>{t(`home.tools.${id}.link`)}</a>
-			</li>
-		{/each}
-	</ul>
+	<AppFeatures features={data.computer} />
+	<p class="next-page"><a class="more" {...link(ROUTES.features)}>{t('home.computer.link')}</a></p>
 </Section>
 
 <Section
@@ -108,26 +83,23 @@
 
 <Section
 	tone="alt"
-	kicker={t('home.measure.kicker')}
-	title={t('home.measure.title')}
-	lead={t('home.measure.lead')}
+	kicker={t('app.taphold.kicker')}
+	title={t('app.taphold.title')}
+	lead={t('app.taphold.lead', { ms: data.threshold })}
 >
-	<article class="chart">
-		<Ranking title={t('home.measure.french')} note={t('home.measure.corpus')} rows={data.french} />
-		{#if data.sfb}
-			<p class="honest">
-				{t('home.measure.honest', {
-					...data.sfb,
-					ours: percent(data.sfb.ours),
-					theirs: percent(data.sfb.theirs)
-				})}
-			</p>
-		{/if}
-		<p class="actions">
-			<a class="more" {...link(ROUTES.compare)}>{t('home.measure.all')}</a>
-			<a class="more" {...link(ROUTES.scoring)}>{t('home.measure.link')}</a>
-		</p>
-	</article>
+	<TapHold threshold={data.threshold} />
+	<p class="next-page"><a class="more" {...link(ROUTES.keys)}>{t('app.taphold.link')}</a></p>
+</Section>
+
+<Section
+	id="phone"
+	kicker={t('home.phone.kicker')}
+	title={t('home.phone.title')}
+	lead={t('home.phone.lead')}
+>
+	<PhonePictures pictures={pictures('star', 'drawn')} />
+	<FeatureIdeas features={data.phone} />
+	<p class="next-page"><a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a></p>
 </Section>
 
 <Section
@@ -149,6 +121,57 @@
 			}))
 		]}
 	/>
+</Section>
+
+<Section
+	id="layout"
+	kicker={t('home.layout.kicker')}
+	title={t('home.layout.title')}
+	lead={t('home.layout.lead')}
+>
+	<Board
+		svg={data.svg}
+		label={t('home.layout.board')}
+		caption={t('home.layout.caption', { version: data.version })}
+	/>
+	<p class="actions">
+		<a class="more" {...link(ROUTES.layout)}>{t('home.layout.link')}</a>
+		<a class="more" {...link(ROUTES.compare)}>{t('home.layout.compare')}</a>
+	</p>
+</Section>
+
+<Section
+	tone="alt"
+	kicker={t('home.tools.kicker')}
+	title={t('home.tools.title')}
+	lead={t('home.tools.lead')}
+>
+	<ul class="tools">
+		{#each TOOLS as { id, route } (id)}
+			<li class="card">
+				<div class="sketch" aria-hidden="true">
+					{#if id === 'lab'}
+						<span class="columns">
+							{#each data.french as row (row.id)}<span
+									class:ours={row.ours}
+									style="--share: {row.share}%"
+								></span>{/each}
+						</span>
+					{:else}
+						<span class="typed"
+							><span class="done">{SENTENCE.slice(0, TYPED)}</span><span class="next"
+								>{SENTENCE.slice(TYPED, TYPED + 1)}</span
+							>{SENTENCE.slice(TYPED + 1)}</span
+						>
+					{/if}
+				</div>
+				<p class="kind">{t(`home.tools.${id}.kind`)}</p>
+				<h3>{t(`products.${id}`)}</h3>
+				<p>{data.tools[id]}</p>
+				<a class="more" {...link(route)}>{t(`home.tools.${id}.link`)}</a>
+			</li>
+		{/each}
+	</ul>
 </Section>
 
 <Section kicker={t('home.limits.kicker')} title={t('home.limits.title')}>
@@ -175,6 +198,17 @@
 
 <style>
 	@layer page {
+		/* The computer, then the phone: side by side once both fit. */
+		.shows {
+			align-items: center;
+			display: grid;
+			gap: 0 var(--gap-large);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+			margin-inline: auto;
+			max-inline-size: 68rem;
+			text-align: start;
+		}
+
 		.tools {
 			display: grid;
 			gap: var(--gap);
@@ -246,16 +280,6 @@
 		.tools .more {
 			margin-block-start: auto;
 			padding-block-start: 0.75rem;
-		}
-
-		.chart {
-			margin: var(--gap-large) auto 0;
-			max-inline-size: 36rem;
-		}
-
-		.honest {
-			color: var(--muted);
-			margin-block: 2rem 1rem;
 		}
 
 		.articles {

@@ -176,33 +176,21 @@
 		"download": "Télécharger",
 		"search": "Rechercher",
 		"playground": "Essai en ligne",
-		"docs": "Documentation"
+		"docs": "Documentation",
+		"phone": "Clavier de téléphone"
 	},
 	"home": {
-		"title": "{@layout} : disposition de clavier ergonomique pour le français",
-		"description": "{@layout} est une disposition de clavier gratuite pour le français, l’anglais et le code. {@app} y ajoute abréviations, touches tap-hold et prédictions par IA.",
+		"title": "{@app} : gagner du temps au clavier, sur ordinateur et Android",
+		"description": "{@app} complète les mots, corrige les fautes et lance des actions en quelques touches. Application gratuite, sur ordinateur et Android, avec tous les claviers.",
 		"hero": {
-			"title": "Les doigts au repos.",
-			"lead": "Une disposition de clavier gratuite pour le français, l’anglais et le code, et une application qui accélère toutes les dispositions.",
-			"layout": "Voir la disposition",
-			"board": "Les lettres d’{@layout} sur un clavier ISO",
-			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous les doigts au repos."
+			"title": "Moins de touches. Plus de temps.",
+			"lead": "{@app} est une application gratuite. Elle écrit des phrases entières à partir de quelques lettres, corrige les fautes et lance des actions depuis le clavier. Sur ordinateur et sur Android, avec n’importe quelle disposition.",
+			"app": "Voir ce qu’elle fait"
 		},
 		"tools": {
-			"title": {
-				"one": "Un outil. Un projet.",
-				"other": "{Words} outils. Un projet."
-			},
-			"lead": "Chacun fonctionne seul.",
-			"layout": {
-				"kind": "La disposition",
-				"text": "Lettres fréquentes sur la rangée de repos, accents français à portée, symboles de code rangés par famille.",
-				"link": "Découvrir {@layout}"
-			},
-			"app": {
-				"kind": "L’application",
-				"link": "Découvrir {@app}"
-			},
+			"kicker": "Sur ce site",
+			"title": "Essayer sans rien installer.",
+			"lead": "Deux outils gratuits, dans le navigateur.",
 			"lab": {
 				"kind": "L’atelier",
 				"link": "Ouvrir {@lab}"
@@ -210,18 +198,11 @@
 			"trainer": {
 				"kind": "L’entraînement",
 				"link": "S’entraîner avec {@trainer}"
-			},
-			"kicker": "Le projet"
+			}
 		},
 		"measure": {
-			"title": "Mesuré, pas promis.",
-			"lead": "Toutes les dispositions notées sur le même texte. QWERTY vaut 100, plus haut est mieux.",
 			"french": "Français",
-			"corpus": "Un million de phrases de Wikipédia",
-			"honest": "{other} fait mieux qu’{@layout} en français sur un point : {theirs} % des paires de lettres y sont tapées par un seul doigt, contre {ours} %. La note pèse {metrics} mesures, et nous avons choisi les poids.",
-			"link": "Comment nous notons une disposition",
-			"kicker": "La disposition",
-			"all": "Toutes les mesures, en français et en anglais"
+			"corpus": "Un million de phrases de Wikipédia"
 		},
 		"learn": {
 			"title": "Comprendre son clavier.",
@@ -231,7 +212,7 @@
 		},
 		"expansion": {
 			"kicker": "Abréviations",
-			"title": "Taper moins. Écrire autant.",
+			"title": "Chercher un mot, voir son abréviation.",
 			"lead": "Un aperçu de ce que contient {@app}.",
 			"link": "Les {count} entrées"
 		},
@@ -264,6 +245,26 @@
 					"text": "Les développeurs utilisent les nôtres depuis le dépôt."
 				}
 			}
+		},
+		"computer": {
+			"kicker": "Sur ordinateur",
+			"title": "Du temps gagné, toute la journée.",
+			"lead": "Dans tous les programmes, sur Windows, macOS et Linux. Chaque fonction s’active ou se coupe à part.",
+			"link": "Toutes les fonctions"
+		},
+		"phone": {
+			"kicker": "Sur téléphone",
+			"title": "Le même confort, au bout des pouces.",
+			"lead": "Un clavier tactile pour Android, encore en version alpha. Les mots proposés, les abréviations et les textes copiés restent à portée."
+		},
+		"layout": {
+			"kicker": "La disposition",
+			"title": "Changer aussi la place des lettres.",
+			"lead": "{@app} fonctionne avec toutes les dispositions. {@layout} est la nôtre, gratuite et facultative : pour le français, l’anglais et le code.",
+			"board": "Les lettres d’{@layout} sur un clavier ISO",
+			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous les doigts au repos.",
+			"link": "Découvrir {@layout}",
+			"compare": "Comparer les dispositions"
 		}
 	},
 	"app": {

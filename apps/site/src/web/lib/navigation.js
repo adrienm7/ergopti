@@ -142,12 +142,15 @@ export function isUnder(id, route) {
 	return addressOf(id).startsWith(`${route}/`);
 }
 
-/** The header's pages, in order. */
-export const HEADER = Object.freeze(['layout', 'app', 'lab', 'learn', 'compare', 'search']);
+/** The header's pages, in order: the app first, which is what most visitors come for. */
+export const HEADER = Object.freeze(['app', 'layout', 'lab', 'learn', 'compare', 'search']);
 
 /** The footer's pages, in order. */
 export const FOOTER = Object.freeze([
-	...HEADER.slice(0, 3),
+	'app',
+	'phone',
+	'layout',
+	'lab',
 	'trainer',
 	'playground',
 	'download',
