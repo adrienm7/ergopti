@@ -18,6 +18,8 @@
  * 3. Case: strict compares exactly; the default conforms the output to a lower,
  *    Title or UPPER typed trigger and fires nothing on another casing; the
  *    literal mode (`conformCase: false`) folds and keeps the output verbatim.
+ *    A sign of a Title or UPPER trigger is accepted as it is and as the French
+ *    Shift level types it, a no-break space and another sign (SHIFTED_SIGNS).
  * 4. Word start: the character before the trigger must not be a word character
  *    (ASCII letter, digit, `_`, `@`, or any non-ASCII character, the magic key
  *    included); the start of `before` is a word start.
@@ -55,6 +57,8 @@ type CaseMode = 'exact' | 'fold' | 'conform';
 
 interface Entry {
 	hotstring: Hotstring;
+	/** The output to conform in `mode`, already conformed for a shifted form. */
+	output: string;
 	seq: number;
 	mode: CaseMode;
 	/** The trigger compared in `mode`: as written, folded, or lower-cased. */
@@ -213,6 +217,37 @@ function conform(output: string, typed: string, lower: string): string | null {
 	return null;
 }
 
+/**
+ * What the French Shift level types for a sign, either no-break space accepted
+ * (UPPER_TRIGGERS in utils_core.lua).
+ */
+const SHIFTED_SIGNS = new Map([
+	["'", [`${NNBSP}?`, `${NBSP}?`]],
+	[',', [`${NNBSP}:`, `${NNBSP};`, `${NBSP}:`, `${NBSP};`]],
+	['.', [`${NNBSP}:`, `${NBSP}:`]]
+]);
+
+/**
+ * The Title and UPPER forms of a lower-cased trigger with its signs shifted, each
+ * with its output. `conform` answers for the signs typed as they are.
+ */
+function shiftedForms(output: string, lower: string): Map<string, string> {
+	const forms = new Map<string, string>();
+	const points = codePoints(lower);
+	const rest = points.slice(1).join('');
+	for (const sign of SHIFTED_SIGNS.get(points[0]!) ?? [])
+		forms.set(sign + rest, titleOutput(output));
+	if (!points.some((point) => SHIFTED_SIGNS.has(point))) return forms;
+	let uppers = [''];
+	for (const point of points) {
+		const typed = SHIFTED_SIGNS.get(point) ?? [upperPoint(point)];
+		uppers = uppers.flatMap((beginning) => typed.map((end) => beginning + end));
+	}
+	const upper = upperOutput(output);
+	for (const form of uppers) if (!forms.has(form)) forms.set(form, upper);
+	return forms;
+}
+
 /** Throws on a shape the matcher cannot run. */
 function validate(hotstring: Hotstring, index: number): void {
 	if (typeof hotstring.trigger !== 'string' || hotstring.trigger === '') {
@@ -268,10 +303,25 @@ export class HotstringMatcher {
 		const compared = mode === 'exact' ? hotstring.trigger : lowerCase(hotstring.trigger);
 		const folded = foldCase(hotstring.trigger);
 		const priority = hotstring.priority ?? 0;
-		const entry: Entry = { hotstring, seq, mode, compared, folded, priority };
+		const { output } = hotstring;
+		this.place({ hotstring, output, seq, mode, compared, folded, priority });
+		if (mode !== 'conform') return;
+		for (const [form, conformed] of shiftedForms(output, compared))
+			this.place({
+				hotstring,
+				output: conformed,
+				seq,
+				mode: 'exact',
+				compared: form,
+				folded: foldCase(form),
+				priority
+			});
+	}
+
+	private place(entry: Entry): void {
 		this.entries.push(entry);
 		let node = this.root;
-		const points = codePoints(folded);
+		const points = codePoints(entry.folded);
 		for (let i = points.length - 1; i >= 0; i -= 1) {
 			const point = points[i]!;
 			let child = node.children.get(point);
@@ -281,7 +331,7 @@ export class HotstringMatcher {
 			}
 			node = child;
 		}
-		(hotstring.expand === 'immediate' ? node.immediate : node.ending).push(entry);
+		(entry.hotstring.expand === 'immediate' ? node.immediate : node.ending).push(entry);
 	}
 
 	private sortNode(node: TrieNode): void {
@@ -332,12 +382,12 @@ export class HotstringMatcher {
 		let output: string | null = null;
 		const { hotstring } = entry;
 		if (entry.mode === 'exact') {
-			if (typed === entry.compared) output = hotstring.output;
+			if (typed === entry.compared) output = entry.output;
 		} else if (entry.mode === 'fold') {
 			// The trie walk compared the folded trigger already.
-			output = hotstring.output;
+			output = entry.output;
 		} else {
-			output = conform(hotstring.output, typed, entry.compared);
+			output = conform(entry.output, typed, entry.compared);
 		}
 		if (hotstring.wordStart && prev !== null && isWordChar(prev)) return null;
 		return output;

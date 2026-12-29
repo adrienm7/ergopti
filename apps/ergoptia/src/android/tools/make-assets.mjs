@@ -220,7 +220,11 @@ function hotstrings() {
 	return kept.length;
 }
 
-/** What the web engine answers for every shipped trigger, in four casings and five contexts. */
+/** What the French Shift level types for a sign of a trigger; vectors.json holds the other no-break space. */
+const SHIFTED = { "'": '\u202f?', ',': '\u202f;', '.': '\u00a0:' };
+const shifted = (text) => text.replace(/[',.]/g, (sign) => SHIFTED[sign]);
+
+/** What the web engine answers for every shipped trigger, in four to six casings and five contexts. */
 function cases(list, options) {
 	const matcher = new HotstringMatcher(list, options);
 	const lines = [];
@@ -229,7 +233,10 @@ function cases(list, options) {
 			trigger,
 			trigger.toUpperCase(),
 			trigger[0].toUpperCase() + trigger.slice(1),
-			trigger.slice(0, -1) + trigger.slice(-1).toUpperCase()
+			trigger.slice(0, -1) + trigger.slice(-1).toUpperCase(),
+			...(/[',.]/.test(trigger)
+				? [shifted(trigger.toUpperCase()), shifted(trigger[0]) + trigger.slice(1)]
+				: [])
 		])
 			for (const lead of ['', 'le ', 'x', '(', '«\u00a0'])
 				for (const end of expand === 'immediate' ? [''] : [' ', '.', '★', '\n']) {
