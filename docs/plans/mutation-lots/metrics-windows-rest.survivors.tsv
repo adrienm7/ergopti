@@ -92,26 +92,30 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/metrics/ui/wpm/config.ahk	677	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/config.ahk	684	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	275	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	303	equivalent-recorded	condition	A_IsSuspended	(false)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	305	equivalent-recorded	condition	!_WPMWidget_Collecting()	(false)
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	316	equivalent-recorded	string	"On"	""
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	330	equivalent-recorded	assignment	WPMWidget._last_ai := is_ai	
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	365	equivalent-recorded	string	"On"	""
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	383	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	387	equivalent-recorded	string	"On"	""
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	404	equivalent-recorded	comparison	<	<=
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	406	equivalent-recorded	comparison	>	>=
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	421	equivalent-recorded	number	60000	60001
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	441	equivalent-recorded	condition	(SectionHint != "")	(true)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	441	equivalent-recorded	string	""	"mutated"
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	650	equivalent-recorded	string	"On"	""
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	670	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	683	equivalent-recorded	condition	WPMWidget._gui	(true)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	685	equivalent-recorded	condition	WPMWidget._graph_gui	(true)
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	696	equivalent-recorded	string	"On"	""
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	718	equivalent-recorded	string	"On"	""
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	762	equivalent-recorded	string	"On"	""
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	793	equivalent-recorded	string	"On"	""
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	820	equivalent-recorded	assignment	Candidate := 0	
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	807	equivalent-recorded	condition	Candidate	(true)
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	820	equivalent-recorded	number	0	1
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	861	equivalent-recorded	string	"On"	""
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	885	equivalent-recorded	comparison	<	<=
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	887	equivalent-recorded	comparison	<	<=
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	889	equivalent-recorded	comparison	<	<=
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	853	equivalent-recorded	condition	gui_ref	(true)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	862	equivalent-recorded	string	"On"	""
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	904	equivalent-recorded	condition	gui_ref	(true)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	911	equivalent-recorded	condition	!gui_ref	(true)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	1033	equivalent-recorded	condition	gui_ref	(true)
 {ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	285	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	310	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	315	equivalent-recorded	number	1	2
@@ -384,6 +388,8 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/llm_journal.ahk	123	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/llm_journal.ahk	127	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/journal/llm_journal.ahk	128	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	52	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/journal/maintenance.ahk	54	equivalent-recorded	boolean	false	true
 {metrics}/src/windows/engine/journal/maintenance.ahk	154	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/maintenance.ahk	154	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/maintenance.ahk	198	equivalent-recorded	string	";"	""
@@ -407,8 +413,6 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/prefetch.ahk	778	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/prefetch.ahk	883	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/prefetch.ahk	960	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/purge_receipts.ahk	18	equivalent-recorded	string	"_purges_"	""
-{metrics}/src/windows/engine/journal/purge_receipts.ahk	18	equivalent-recorded	string	".txt"	""
 {metrics}/src/windows/engine/journal/purge_receipts.ahk	70	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/rollover.ahk	10	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/rollover.ahk	12	equivalent-recorded	number	0	1
@@ -431,11 +435,15 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/rollover.ahk	148	equivalent-recorded	condition	IsSet(Reader)	(false)
 {metrics}/src/windows/engine/journal/row_format.ahk	76	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/row_format.ahk	76	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/set_aside.ahk	27	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/set_aside.ahk	58	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/set_aside.ahk	62	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/set_aside.ahk	68	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/journal/set_aside.ahk	78	equivalent-recorded	string	"The sealed row set aside holds no event."	""
 {metrics}/src/windows/engine/journal/set_aside.ahk	99	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/set_aside.ahk	124	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/set_aside.ahk	124	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/journal/set_aside.ahk	126	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/set_aside.ahk	142	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/set_aside.ahk	143	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/sql.ahk	35	equivalent-recorded	string	"On"	""
@@ -547,14 +555,11 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	236	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	324	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	327	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	equivalent-recorded	string	"'"	""
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	equivalent-recorded	string	"'"	""
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	347	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	355	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	355	equivalent-recorded	sign	-	
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	355	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	357	equivalent-recorded	number	1	2
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	358	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	360	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	365	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	404	equivalent-recorded	string	""	"mutated"
@@ -564,9 +569,6 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	472	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	486	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	535	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	362	survived	comparison	>	>=
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	363	survived	assignment	Next := End	
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	364	survived	arithmetic	-	+
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	18	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	33	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	45	equivalent-recorded	string	"On"	""
