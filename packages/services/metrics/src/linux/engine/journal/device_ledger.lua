@@ -187,13 +187,15 @@ function M.vault_opened() _state.reread = true end
 function M.request_export() _state.pending = true end
 
 --- Runs one step of the export and reports a refusal once. A refused export is
---- started again at the pace of the foreign scan, never at every tick.
+--- started again at the pace of the foreign scan, never at every tick. A step that
+--- raises is a refusal too, or a purge waiting for it would never be answered.
 local function export_step()
 	if _state.retry_at and Monotonic.now_ms() >= _state.retry_at then
 		_state.retry_at = nil
 		_state.exporter:retry()
 	end
-	local status, reason = _state.exporter:step()
+	local called, status, reason = pcall(_state.exporter.step, _state.exporter)
+	if not called then status, reason = "failed", status end
 	if status ~= "failed" then
 		_state.retry_at = nil
 	elseif not _state.retry_at then
