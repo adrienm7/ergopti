@@ -18,27 +18,26 @@ progress: a change of a global constant is otherwise judged by the whole suite.
 
 ## State
 
-Measured file by file on 29 December with `--mutant-budget=30`, so without judging the listed
-equivalents. The run of the whole lot with `--check-equivalents` is **not finished**: a first one
-was stopped at its two-hour limit with 11 of the last 238 mutants run (mostly the equivalents, each
-of which every test near it has to pass). Its verdicts stay in `.mutation-cache`.
+**100 %**: 5,487 mutants, 5,283 killed (15 by timeout), 1 that does not compile, no survivor. The
+command above has the listed equivalents judged too; it was run in slices with `--budget`, whose
+verdicts add up in `.mutation-cache`. **Under way**: 194 of the 203 equivalents are confirmed and none is refused; the last nine are being judged: `menu.ahk` (1, line 396 or 419), `menu_font.ahk` 57 and 271, `menu_style.ahk` 73, `clipboard.ahk` 57, 58 and 65, `editor_replace.ahk` 14 and 15.
 
-| File                   | Score               | Killed             | Equivalents |
-| ---------------------- | ------------------- | ------------------ | ----------- |
-| `notify_icon.ahk`      | 100 %               | 508                | 13          |
-| `menu.ahk`             | 100 %               | 591                | 21          |
-| `menu_font.ahk`        | 100 % of the judged | 958                | 41          |
-| `menu_style.ahk`       | 100 %               | 248 + 3 timeouts   | 7           |
-| `startup_click.ahk`    | 100 %               | 209 + 1 timeout    | 14          |
-| `startup_commands.ahk` | 100 %               | 144                | 4           |
-| `bootstrap.ahk`        | 100 %               | 163                | 15          |
-| `state_tip.ahk`        | 100 %               | 93                 | 7           |
-| `clipboard.ahk`        | 99.85 %             | 1945 + 11 timeouts | 71          |
-| `editor_replace.ahk`   | 100 %               | 403                | 12          |
+| File                   | Score | Killed               | Equivalents confirmed | Left |
+| ---------------------- | ----- | -------------------- | --------------------- | ---- |
+| `menu.ahk`             | 100 % | 591                  | 20                    | 1    |
+| `menu_font.ahk`        | 100 % | 960                  | 38                    | 2    |
+| `menu_style.ahk`       | 100 % | 252 (3 by timeout)   | 5                     | 1    |
+| `notify_icon.ahk`      | 100 % | 508                  | 13                    | 0    |
+| `startup_click.ahk`    | 100 % | 210 (1 by timeout)   | 14                    | 0    |
+| `startup_commands.ahk` | 100 % | 144                  | 4                     | 0    |
+| `bootstrap.ahk`        | 100 % | 163                  | 15                    | 0    |
+| `state_tip.ahk`        | 100 % | 93                   | 7                     | 0    |
+| `clipboard.ahk`        | 100 % | 1959 (11 by timeout) | 68                    | 3    |
+| `editor_replace.ahk`   | 100 % | 403                  | 10                    | 2    |
 
-- `clipboard.ahk`: three mutants survived that measure (lines 737 and 1468). Tests were written
-  for them afterwards and the file has not been measured whole since.
-- `menu_font.ahk`: one mutant (line 273, `+` -> `-`) was not judged, for want of time only.
+A change of a value computed while the script loads is judged by the whole suite, which takes
+half an hour or more for each. To see the others first, add `--mutant-budget=120`: it leaves only
+those, « not judged ».
 
 ## How the tests reach Windows
 
