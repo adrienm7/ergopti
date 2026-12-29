@@ -1450,19 +1450,11 @@ _TH_CloneData(Value) {
 
 
 
-; =========================================================================
-; =========================================================================
-; ======= 5/ Legacy compat stubs (no longer called by the new menu) =======
-; =========================================================================
-; =========================================================================
-
-; No-op stub kept so that path_translator.ahk routing code does not crash
-; if reached by a stale caller. The new tray menu uses WriteTapHoldTap and
-; WriteTapHoldHold directly via callbacks; WriteTapHoldBatch is dead code.
-WriteTapHoldBatch(BatchEntries) {
-	try LoggerDebug("TapHoldWriter", "WriteTapHoldBatch called — no-op in new menu architecture.")
-	return 0
-}
+; =====================================
+; =====================================
+; ======= 5/ Whole-preset scope =======
+; =====================================
+; =====================================
 
 /**
  * Publishes the tap-hold preset and its config master in one terminal transition.

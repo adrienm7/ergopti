@@ -49,13 +49,13 @@ function findBanner(content, title) {
  * The part of the section body that stays public.
  * @param {string} body What stands between the two banners.
  * @param {number} firstLine The line number of its first line.
- * @returns {{kept: string, problems: string[]}}
+ * @returns {{kept: string, problems: string[], reread: number[]}}
  */
 function publicPart(body, firstLine) {
 	const lines = linesOf(body);
 	const directive = lines.findIndex((line) => /^#InputLevel\b/.test(line));
 	// Without a directive nothing of the body is published.
-	if (directive === -1) return { kept: '', problems: [] };
+	if (directive === -1) return { kept: '', problems: [], reread: [] };
 	const problems = lines
 		.slice(0, directive)
 		.flatMap((line, index) =>
@@ -63,9 +63,13 @@ function publicPart(body, firstLine) {
 				? []
 				: [`line ${firstLine + index} is code above the first #InputLevel of the personal section`]
 		);
+	// These comments are published: the person is told where they are.
+	const reread = lines
+		.slice(0, directive)
+		.flatMap((line, index) => (/^\s*;/.test(line) ? [firstLine + index] : []));
 	let end = directive + 1;
 	while (end < lines.length && lines[end].trim() === '') end += 1;
-	return { kept: lines.slice(0, end).join(''), problems };
+	return { kept: lines.slice(0, end).join(''), problems, reread };
 }
 
 /**
@@ -81,8 +85,9 @@ function hasSectionTitle(content) {
 /**
  * Removes the personal section, or says why it cannot.
  * @param {string} content The whole file.
- * @returns {{content: string|null, problems: string[]}} `content` is null as
- *   soon as there is one problem.
+ * @returns {{content: string|null, problems: string[], reread: number[]}}
+ *   `content` is null as soon as there is one problem; `reread` numbers the
+ *   comment lines of the section that stay public.
  */
 function stripPersonalSection(content) {
 	const two = findBanner(content, PERSONAL);
@@ -101,7 +106,8 @@ function stripPersonalSection(content) {
 	if (part.problems.length) return { content: null, problems: part.problems };
 	return {
 		content: content.slice(0, headerEnd) + part.kept + content.slice(start),
-		problems: []
+		problems: [],
+		reread: part.reread
 	};
 }
 

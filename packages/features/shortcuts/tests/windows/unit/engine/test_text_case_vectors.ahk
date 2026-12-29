@@ -100,3 +100,11 @@ _TCV_OneShotTitlesWithTheSharedRule() {
 }
 Test("one-shot Shift: the captured character is titled with the shared rule (one-shot-unicode-title)",
 	_TCV_OneShotTitlesWithTheSharedRule)
+
+; An empty selection titles to an empty text: the loop over its characters never
+; runs, so the result must start empty rather than be read before any write.
+_TCV_TitleOfAnEmptyText() {
+	AssertExact("", TextCaseTitle(""), "an empty text titles to an empty text")
+	AssertExact("A", TextCaseTitle("a"), "control: one letter is capitalized")
+}
+Test("text case: title case of an empty text is empty", _TCV_TitleOfAnEmptyText)

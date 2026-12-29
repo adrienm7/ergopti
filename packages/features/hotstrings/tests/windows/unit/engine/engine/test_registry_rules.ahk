@@ -162,6 +162,8 @@ _HRR_Groups() {
 		HSE_EnableGroup("later")
 		AssertEqual(Before + 2, HSE_RegistryGeneration, "nothing changed")
 		HSE_RegistryClear()
+		; The diagnostics report writes this number as it is: a clear counts one.
+		AssertExact(Before + 3, HSE_RegistryGeneration, "a clear moves the generation by one")
 		AssertTrue(_HRR_Live() == "" && HSE_Size() == 0 && HSE_StarSpecs.Length == 0 && HSE_RegistryByGroup.Count == 0 && Typed("na ") == "" && Typed("c★") == "")
 	}
 }

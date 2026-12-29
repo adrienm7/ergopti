@@ -53,7 +53,6 @@ import container_session as cs  # noqa: E402
 import linux_full_catalogue  # noqa: E402
 
 KEYBOARD = "Ergopti Bench Keyboard"
-EV_KEY = 1
 # Letters that start no trigger of tests/e2e/fixtures/daemon_keys.toml.
 PLAIN_KEYS = (35, 36, 37, 38, 23, 24, 25)  # h j k l i o p
 KEY_X, KEY_Z, KEY_SPACE, KEY_CAPSLOCK = 45, 44, 57, 58
@@ -147,7 +146,7 @@ def summarize(values):
     if not values:
         return {"n": 0}
     ordered = sorted(values)
-    p95 = ordered[min(len(ordered) - 1, int(round(0.95 * (len(ordered) - 1))))]
+    p95 = ordered[int(round(0.95 * (len(ordered) - 1)))]
     return {
         "n": len(ordered),
         "median": round(statistics.median(ordered), 2),
@@ -236,7 +235,6 @@ PINNED_TRIGGERS = str(cs.DRIVER / "tests/e2e/fixtures/daemon_keys.toml")
 def start_daemon(session, every_trigger=False):
     """Spawns the daemon on the pinned triggers, or on the user's own choices
     when `every_trigger`; returns the spawn to ready time in milliseconds."""
-    session.log.write_text("")
     entry, cwd = "ergopti_hotstrings.lua", cs.DRIVER
     if DAEMON_DRIVER is not None:
         entry, cwd = str(DAEMON_DRIVER / "ergopti_hotstrings.lua"), DAEMON_DRIVER
@@ -317,7 +315,7 @@ LAYOUT_RESOLVE = "Resolving the active keyboard layout"
 
 def layout_resolves_before_ready(log):
     """How many times a boot resolved the layout before it reported ready."""
-    return log.split("Daemon ready", 1)[0].count(LAYOUT_RESOLVE)
+    return log.partition("Daemon ready")[0].count(LAYOUT_RESOLVE)
 
 
 def first_key(session):
@@ -358,8 +356,8 @@ def bench_tap_hold(session, count):
         time.sleep(0.04)
         cursor = session.cursor()
         released = session.press_at(KEY_CAPSLOCK, 0)
-        arrived, rows = wait_quiet(session, cursor, quiet=0.15)
-        if arrived is not None and rows:
+        _, rows = wait_quiet(session, cursor, quiet=0.15)
+        if rows:
             first = session.rows_after(cursor)[0][0]
             latencies.append((first - released) * 1000)
             first_rows = first_rows or rows

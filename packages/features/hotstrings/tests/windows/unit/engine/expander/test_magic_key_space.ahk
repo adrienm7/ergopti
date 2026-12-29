@@ -71,6 +71,29 @@ class _MagicSpaceScreen {
 		return this.Apply()
 	}
 
+	; Presses a key as the watcher's key-down callback sees it, in the field typed in.
+	static Press(VK, SC) {
+		_HUI_With([[WIGetFocusedControlToken, () => 1]], () => _OnPrefixKeyDown(0, VK, SC))
+	}
+
+	; Presses Backspace: the application deletes a character, then the watcher's own
+	; key-down callback decides what the press does.
+	static BackspaceKey() {
+		this.Text := SubStr(this.Text, 1, -1)
+		this.Press(0x08, 0x0E)
+		return this.Apply()
+	}
+
+	; Presses Enter as its hotkey does: the press is claimed and completed by the
+	; driver, or the application types the key.
+	static EnterKey() {
+		Completed() => _PrefixClaimEndKey(0x0D, "`n") && HotstringCompleteEndKey("`n")
+		if _HUI_With([[WIGetFocusedControlToken, () => 1]], Completed)
+			return this.Apply()
+		this.Text .= "`n"
+		return this.Text
+	}
+
 	; Lets the typing pause expire: the next key finds an emptied buffer.
 	static Pause() {
 		global _PrefixLastKeyTick
@@ -225,6 +248,22 @@ TestMagicKeySpace_NextSign() {
 }
 Test("(magic-key-space) a sign of the word takes it back", TestMagicKeySpace_NextSign)
 
+TestMagicKeySpace_ExpiredWinner() {
+	Check(Screen) {
+		global LastSentCharacterKeyTime
+		; The comma completes « k » and the space, out of its time gate: no key
+		; time is known for it, so the sign is no end character of that hotstring.
+		CreateHotstring("?C", "k ", "K", Map("TimeActivationSeconds", 1))
+		Screen.Type("fb★")
+		Saved := LastSentCharacterKeyTime
+		LastSentCharacterKeyTime := Map()
+		try AssertExact("Facebook,", Screen.Type(","), "the sign takes the space back alone")
+		finally LastSentCharacterKeyTime := Saved
+	}
+	_MagicSpaceWith(Check)
+}
+Test("(magic-key-space) a hotstring too late to fire leaves the sign its own", TestMagicKeySpace_ExpiredWinner)
+
 TestMagicKeySpace_Kept() {
 	global HSE_Buffer
 	Check(Screen) {
@@ -247,6 +286,13 @@ Test("(magic-key-space) Space is not doubled and other keys leave it", TestMagic
 TestMagicKeySpace_Typography() {
 	AssertEqual("Facebook’", _MagicSpaceTyped("fb★'", Map("typography", true)))
 	AssertEqual("Facebook" . Chr(0x202F) . "!", _MagicSpaceTyped("fb★!", Map("typography", true)))
+	; A remote desktop takes the space but no typography: the sign stays as typed.
+	Remote(Screen) {
+		global _TypographyLayer
+		_TypographyLayer.AppFn := () => "mstsc.exe"
+		AssertExact("Facebook'", Screen.Type("fb★'"), "the apostrophe stays straight")
+	}
+	_MagicSpaceWith(Remote, Map("typography", true, "app", "mstsc.exe"))
 }
 Test("(magic-key-space) the sign keeps its typography", TestMagicKeySpace_Typography)
 
@@ -300,6 +346,94 @@ TestMagicKeySpace_Enter() {
 	_MagicSpaceWith(Refused)
 }
 Test("(magic-key-space) Enter ends the line without it", TestMagicKeySpace_Enter)
+
+TestMagicKeySpace_RealKeys() {
+	global HSE_Buffer
+	Backspaces(Screen) {
+		Screen.Type("fb★")
+		AssertExact("Facebook", Screen.BackspaceKey(), "the space goes first")
+		AssertExact("Facebook", HSE_Buffer, "the watcher follows the Backspace")
+		AssertExact("fb", Screen.BackspaceKey(), "then the expansion is undone")
+	}
+	_MagicSpaceWith(Backspaces)
+	Enter(Screen) {
+		Screen.Type("fb★")
+		AssertExact("Facebook`n", Screen.EnterKey(), "the space goes before the line is submitted")
+		AssertExact("Facebook`n`n", Screen.EnterKey(), "the next Enter is the application's")
+	}
+	_MagicSpaceWith(Enter)
+	Field(Screen) {
+		global HSE_Undoable
+		Screen.Type("@n★")
+		Assert(IsObject(HSE_Undoable) && HSE_Undoable.HasOwnProp("SpaceOnly"),
+			"a personal field typed as keys keeps no undo, only the record of its space")
+		Said := []
+		Pressed() => Screen.BackspaceKey()
+		AssertExact("Moi", _HUI_With([[LoggerError, (Module, Words, Args*) => Said.Push(Format(Words, Args*))]], Pressed))
+		AssertExact("", _HUI_Join(Said), "the press is followed without an error")
+		AssertExact("|0", HSE_Buffer . "|" . HSE_StartIsWordBoundary,
+			"the caret is back after the field: no word starts there")
+	}
+	_MagicSpaceWith(Field)
+}
+Test("(magic-key-space) the Backspace and Enter keys themselves", TestMagicKeySpace_RealKeys)
+
+; Fires Spec after « x » in the application of Desk, which types its output
+; itself, then lets the output finish. Tells what was typed, what is known after and
+; whether the next key is told of a space: « typed|known|noted ».
+_MagicSpaceOwned(Desk, Spec) {
+	global HSE_MagicKeySpaceEnabled, _MagicKeySpaceAppProbe
+	Saved := [HSE_MagicKeySpaceEnabled, _MagicKeySpaceAppProbe]
+	Told := ""
+	try _HDR_With(Desk, () => _HUI_With([[HSE_InlineCompletionSchedule,
+		(Owner, Host, Run, Wait) => (Desk.Later := Run, true)]], Body))
+	finally HSE_MagicKeySpaceEnabled := Saved[1], _MagicKeySpaceAppProbe := Saved[2]
+	return Told
+	Body() {
+		global HSE_Undoable, HSE_Buffer
+		HSE_MagicKeySpaceEnabled := true, _MagicKeySpaceAppProbe := () => Desk.Exe
+		HSE_Undoable := ""
+		Typed := ""
+		; Notepad's sender types the text, then the owner commits it.
+		Native(Text, Options, Done) {
+			Typed := Text
+			_HNO_Held(() => Options["atomic_commit"].Call())
+			Done.Call(true, "")
+		}
+		_HTT_Set("x " . Spec.Trigger, true)
+		HSE_DispatchMatch(Spec, "", &Effect, false, Native)
+		if Desk.HasOwnProp("Later") {
+			Desk.Later.Call()
+			for Call in Desk.Calls
+				if RegExMatch(Call, "^SendInlineCompletionResult\|(.*)\|0( open)?$", &Found)
+					Typed := Found[1]
+			Assert(Typed != "", "the address bar is typed in: " . _HUI_Join(Desk.Calls, " / "))
+		}
+		Noted := IsObject(HSE_Undoable) && HSE_Undoable.HasOwnProp("MagicKeySpace")
+		Told := Typed . "|" . HSE_Buffer . "|" . Noted
+	}
+}
+
+TestMagicKeySpace_OwnedOutputs() {
+	Bar() {
+		Desk := _HTO_Desk(), Desk.Inline := true
+		return Desk
+	}
+	Notepad() {
+		Desk := _HTO_Desk(), Desk.Exe := "notepad.exe"
+		return Desk
+	}
+	Magic := _HNO_Spec("Trigger", "ab★", "Length", 3)
+	AssertExact("{BackSpace}{BackSpace}{BackSpace}{Text}out |x out |1", _MagicSpaceOwned(Bar(), Magic),
+		"an address bar types the space and the next key is told of it")
+	AssertExact("{BackSpace}{BackSpace}{Text}out|x out|0", _MagicSpaceOwned(Bar(), _HNO_Spec()),
+		"another key fired it: no space to tell of")
+	AssertExact("out |x out |1", _MagicSpaceOwned(Notepad(), Magic), "Notepad types it as one edit")
+	AssertExact("out|x out|0", _MagicSpaceOwned(Notepad(), _HNO_Spec()), "nor in Notepad")
+	AssertExact("raw|x araw|0", _MagicSpaceOwned(Notepad(), _HDO_Raw(_HDO_Edit())),
+		"an entry that types by itself adds no space either")
+}
+Test("(magic-key-space) the outputs typed by their own owner", TestMagicKeySpace_OwnedOutputs)
 
 TestMagicKeySpace_Applications() {
 	AssertEqual("Facebook", _MagicSpaceTyped("fb★", Map("app", "WindowsTerminal.exe")), "none in a terminal")

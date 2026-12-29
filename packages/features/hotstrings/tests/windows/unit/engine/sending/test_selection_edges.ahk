@@ -266,3 +266,117 @@ _HSG_Notices() {
 	AssertExact("^c", _HUI_Join(Sent))
 }
 Test("selection edges: a clipboard in use is logged, its notice too when it fails (selection-edges)", _HSG_Notices)
+
+
+
+
+
+; =========================================
+; =========================================
+; ======= 4/ Replaced within a step =======
+; =========================================
+; =========================================
+
+; Runs Body on a started reading of Desk whose observer ports count their calls.
+_HSG_Started(Desk, Body, More := 0) {
+	Asked := { Count: 0 }
+	Ports := Map("control", () => (Asked.Count += 1, Desk.Control), "physical_generation", () => (Asked.Count += 1, Desk.Keys))
+	if IsObject(More)
+		for Name, Value in More
+			Ports[Name] := Value
+	_HSC_With(Desk, Started)
+	Started() {
+		global _SelectionCaptureJob
+		AssertTrue(_HSC_Start(Desk, Ports) == true)
+		_HSC_Told(Desk)
+		Asked.Count := 0
+		Body(_SelectionCaptureJob, Asked)
+	}
+}
+
+; Calls Fn when Desk notes the step Step.
+_HSG_At(Desk, Step, Fn) {
+	Desk.Calls.DefineProp("Push", { Call: (This, Call) => (Array.Prototype.Push.Call(This, Call), InStr(Call, Step) ? Fn.Call() : 0) })
+}
+
+; The reading being replaced gives its clipboard back, and a newer request is made
+; meanwhile: the request that replaced it no longer owns the clipboard.
+_HSG_NewerDuringTheHandOver() {
+	Desk := _HSC_Desk()
+	_HSC_With(Desk, Body)
+	Body() {
+		global _SelectionCaptureJob
+		AssertTrue(_HSC_Start(Desk) == true)
+		_HSC_Told(Desk)
+		_HSG_At(Desk, "selection_capture_superseded", GetSelectionCancel)
+		Keys := 0
+		AssertTrue(_HSC_Start(Desk, Map("physical_generation", () => (Keys += 1, Desk.Keys))) == false, "the replacing request does not start")
+		Told := _HSC_Told(Desk)
+		AssertFalse(InStr(Told, "begin selection_capture"), "and takes no clipboard: " . Told)
+		AssertExact(0, Keys, "nor asks the keyboard anything")
+		AssertFalse(IsObject(_SelectionCaptureJob), "no reading is left under way")
+	}
+}
+Test("selection edges: a request made while the old reading hands over wins (selection-edges)", _HSG_NewerDuringTheHandOver)
+
+; A reading that already ended asks its ports nothing more.
+_HSG_EndedAsksNothing() {
+	_HSG_Started(_HSC_Desk(), Body)
+	Body(Job, Asked) {
+		global _SelectionCaptureJob
+		AssertTrue(_SelectionCaptureStartCurrent(Job) == true, "control: the reading under way")
+		AssertTrue(Asked.Count > 0, "control: its observers were asked")
+		Asked.Count := 0
+		_SelectionCaptureJob := false
+		AssertTrue(_SelectionCaptureStartCurrent(Job) == false)
+		_SelectionCapturePoll(Job)
+		Sequences := 0
+		AssertTrue(_SelectionCaptureReadReady(Job, () => "text", () => (Sequences += 1, 10)) == false, "an ended reading reads nothing")
+		AssertExact("0 0", Asked.Count . " " . Sequences, "neither the window, the keys nor the clipboard are asked")
+	}
+}
+Test("selection edges: a reading that ended asks nothing more (selection-edges)", _HSG_EndedAsksNothing)
+
+; The window is asked while another request takes the reading's place.
+_HSG_ReplacedWhileAsked() {
+	global _SelectionCaptureJob
+	Replace := false
+	_HSG_Started(_HSC_Desk(), Body, Map("control", () => (Replace ? (_SelectionCaptureJob := false) : 0, 80)))
+	Body(Job, Asked) {
+		Replace := true
+		AssertTrue(_SelectionCaptureStartCurrent(Job) == false, "an observer that ends the reading ends it")
+	}
+}
+Test("selection edges: a reading ended while its window is asked is not current (selection-edges)", _HSG_ReplacedWhileAsked)
+
+; The reading ends while a refusal is logged or while its text is read: it is
+; neither finished again nor read further.
+_HSG_ReplacedWhileRead() {
+	Desk := _HSC_Desk()
+	_HSG_Started(Desk, Unknown)
+	Unknown(Job, Asked) {
+		global _SelectionCaptureJob
+		_HSG_At(Desk, "warned", () => _SelectionCaptureJob := false)
+		AssertTrue(_SelectionCaptureReadReady(Job, () => "text", () => 0) == false, "no sequence, ended while logged")
+		AssertExact("warned", _HSC_Told(Desk), "nothing is given back by an ended reading")
+	}
+	Desk := _HSC_Desk()
+	_HSG_Started(Desk, Changed)
+	Changed(Job, Asked) {
+		global _SelectionCaptureJob
+		Turn := 0
+		_HSG_At(Desk, "warned", () => _SelectionCaptureJob := false)
+		AssertTrue(_SelectionCaptureReadReady(Job, () => "text", () => (Turn += 1, 9 + Turn)) == false, "the clipboard changed, ended while logged")
+		AssertExact("warned", _HSC_Told(Desk), "nothing is given back by an ended reading")
+	}
+	Desk := _HSC_Desk()
+	_HSG_Started(Desk, WhileRead)
+	WhileRead(Job, Asked) {
+		global _SelectionCaptureJob
+		Sequences := 0
+		AssertTrue(_SelectionCaptureReadReady(Job, () => (_SelectionCaptureJob := false, "text"), () => (Sequences += 1, 10)) == false)
+		AssertExact(1, Sequences, "the clipboard is not asked again once the reading ended")
+		AssertExact("", _HSC_Told(Desk))
+	}
+}
+Test("selection edges: a reading ended while its text is read stops there (selection-edges)", _HSG_ReplacedWhileRead)

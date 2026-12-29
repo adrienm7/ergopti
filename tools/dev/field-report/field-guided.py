@@ -46,7 +46,7 @@ import time
 import urllib.parse
 
 MODES = ("probe", "observe", "attest")
-ANSWERS = {"y": "pass", "n": "fail", "s": "skip"}
+ANSWERS = {"y": "pass", "n": "fail"}
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 COMMAND_SECONDS = 10
 
