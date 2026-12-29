@@ -618,13 +618,17 @@ local function _track_modifier(source, code, value, role)
 	return true
 end
 
-local function _reset_modifier_state()
+--- Forgets every held modifier, and the presses with them.
+--- @param keep_presses boolean|nil True when the fingers stay on their keys: a press
+---   keeps the consumer that took it, the key held in its place and its hold time.
+local function _reset_modifier_state(keep_presses)
 	_modifier_down = {}
 	_modifier_count = { shift = 0, ctrl = 0, alt = 0, altgr = 0, meta = 0 }
 	_modifier_order = {}
 	_last_down_role, _prior_down_role = nil, nil
 	_held.shift, _held.ctrl, _held.alt = false, false, false
 	_held.altgr, _held.meta = false, false
+	if keep_presses then return end
 	_consumed_down = {}
 	_consumed_release = {}
 	_consumed_hold = {}
@@ -1405,6 +1409,27 @@ local function consumption_detail(ev, source, identity, char)
 	}
 end
 
+--- Ends a press its consumer took: the key held in its place goes up first, so the
+--- wire never keeps a key the hand released, then the consumer hears of the release.
+--- @param key string The press's source key.
+--- @param ev table Its key-up.
+--- @param source string Owned device path.
+--- @param identity string|nil Native layout identity.
+--- @param char string|nil Native layout character.
+function _source_recovery.end_press(key, ev, source, identity, char)
+	local session = _capture_session
+	local held, release_callback = _consumed_hold[key], _consumed_release[key]
+	_consumed_down[key], _consumed_hold[key], _consumed_release[key] = nil, nil, nil
+	if held ~= nil then
+		_forward_hold_edge(held, InputEvent.VALUE_UP, source)
+		if _capture_session ~= session then return end
+	end
+	if release_callback ~= nil then
+		_call_callback("consumed-key release callback", release_callback,
+			consumption_detail(ev, source, identity, char))
+	end
+end
+
 --- Internal Hook consumer of the actual receiving-row producer.
 --- The original Hook supplies event_current/owner_current/shift_codes closures,
 --- real installed broker/emitter, and commits native Compose only after delivery.
@@ -2003,22 +2028,10 @@ local function _dispatch_post_remap(ev, source)
 
 	local consumed_key = source_key(source, ev.code)
 	if _consumed_down[consumed_key] then
-		local held = _consumed_hold[consumed_key]
 		if ev.value == InputEvent.VALUE_UP then
-			_consumed_down[consumed_key] = nil
-			local release_callback = _consumed_release[consumed_key]
-			_consumed_release[consumed_key] = nil
-			-- The held key's up first: the wire never keeps a key the hand released.
-			if held ~= nil then
-				_consumed_hold[consumed_key] = nil
-				_forward_hold_edge(held, InputEvent.VALUE_UP, source)
-				if not _running or _capture_session ~= session then return end
-			end
-			if release_callback ~= nil then
-				_call_callback("consumed-key release callback", release_callback,
-					consumption_detail(ev, source, identity, char))
-			end
+			_source_recovery.end_press(consumed_key, ev, source, identity, char)
 		else
+			local held = _consumed_hold[consumed_key]
 			-- XKB read each auto-repeat of the consumed press too, a dead key's
 			-- included, and the application saw none of them.
 			local compose_cancelled = _withdraw_capture_compose(compose_mark)
@@ -3749,6 +3762,49 @@ function _source_recovery.any_open(paths)
 	return false
 end
 
+--- The presses consumers took that are still held on the keyboards a new set keeps.
+--- The application never saw those presses: each keeps its suppression, the key held in
+--- its place and the owner of its release until the finger lifts; its repeats end here.
+--- @param paths table Keyboard source paths now open.
+--- @return table kept { consumed, releases, holds, modifiers, physical }, by source key.
+function _source_recovery.kept_presses(paths)
+	local kept = { consumed = {}, releases = {}, holds = {}, modifiers = {}, physical = {} }
+	local sources, snapshots, lifted = {}, {}, {}
+	for _, path in ipairs(paths) do sources[path] = true end
+	for key, down in pairs(_physical_down) do
+		-- A retained remap hold still needs its original physical source
+		-- for later unplug retirement, even when no consumer swallowed it.
+		if _remap_owned[key] and sources[down.source] then kept.physical[key] = down end
+		local modifier = _locks.held_modifier_keys[key]
+		if (_consumed_down[key] or modifier) and sources[down.source] then
+			local snapshot = snapshots[down.source]
+			if snapshot == nil then
+				local keys, query_err = EvdevReader.pressed_keys(keyboard_slot(down.source), KEY_MAX)
+				snapshot = { keys = keys }
+				snapshots[down.source] = snapshot
+				if keys == nil then
+					Logger.warn(LOG, "Suppressed-key state unavailable on recovered source %s — "
+						.. "retaining consumed presses until release (%s).", down.source, tostring(query_err))
+				end
+			end
+			-- The kernel can prove a release whose event was lost while the
+			-- descriptor was closed. An unavailable query proves no release.
+			if snapshot.keys ~= nil and snapshot.keys[down.code] ~= true then lifted[key] = down
+			else
+				kept.physical[key], kept.modifiers[key] = down, modifier
+				kept.consumed[key] = _consumed_down[key] and true or nil
+				kept.releases[key], kept.holds[key] = _consumed_release[key], _consumed_hold[key]
+			end
+		end
+	end
+	for key, down in pairs(lifted) do
+		local key_up = { code = down.code, value = InputEvent.VALUE_UP }
+		if _locks.held_modifier_keys[key] then _locks.take_held_modifier_key(key_up, down.source)
+		else _source_recovery.end_press(key, key_up, down.source) end
+	end
+	return kept
+end
+
 local function _all_pointers_open(paths)
 	for _, path in ipairs(paths) do
 		if not EvdevReader.is_open(pointer_slot(path)) then return false end
@@ -4285,13 +4341,11 @@ function M.refresh_capture(layout, refresh, selected)
 			if _forwarded_down[key] ~= row.original or row.original.code ~= row.code
 				or (row.original.owner_source or row.original.source) ~= row.source or _output_owners[key] ~= row.owner then return false end
 		end
-		local consumed, pressed_at, hold_owners = _consumed_down, _pressed_at, _hold_owners
-		_reset_modifier_state()
-		_consumed_down, _pressed_at, _hold_owners = consumed, pressed_at, hold_owners
+		_reset_modifier_state(true)
 		local captured_codes = {}
 		for _, key in ipairs(ordered) do
 			local row, output = rows[key], view.owners[rows[key].owner]
-			if output and output.state == "held" and not consumed[key] then
+			if output and output.state == "held" and not _consumed_down[key] then
 				local role, failed = _modifier_role(row.code)
 				if failed then return false end
 				if role then
@@ -4451,30 +4505,7 @@ function M.check_device()
 			-- A source/capture change retires every old repeat callback, but the
 			-- application still never saw its consumed down. Keep that debt only
 			-- on committed source/key owners until an actual release arrives.
-			local sources, suppressed, physical, snapshots = {}, {}, {}, {}
-			for _, path in ipairs(_devices) do sources[path] = true end
-			for key, down in pairs(_physical_down) do
-				-- A retained remap hold still needs its original physical source
-				-- for later unplug retirement, even when no consumer swallowed it.
-				if _remap_owned[key] and sources[down.source] then physical[key] = down end
-				if _consumed_down[key] and sources[down.source] then
-					local snapshot = snapshots[down.source]
-					if snapshot == nil then
-						local keys, query_err = EvdevReader.pressed_keys(keyboard_slot(down.source), KEY_MAX)
-						snapshot = { keys = keys }
-						snapshots[down.source] = snapshot
-						if keys == nil then
-							Logger.warn(LOG, "Suppressed-key state unavailable on recovered source %s — "
-								.. "retaining consumed presses until release (%s).", down.source, tostring(query_err))
-						end
-					end
-					-- The kernel can prove a release whose event was lost while the
-					-- descriptor was closed. An unavailable query proves no release.
-					if snapshot.keys == nil or snapshot.keys[down.code] == true then
-						suppressed[key], physical[key] = true, down
-					end
-				end
-			end
+			local kept = _source_recovery.kept_presses(_devices)
 			_reset_modifier_state()
 			local captured = {}
 			for _, modifier in ipairs(modifiers) do
@@ -4485,7 +4516,8 @@ function M.check_device()
 				end
 				_track_modifier(modifier.source, modifier.code, InputEvent.VALUE_DOWN, modifier.role)
 			end
-			_consumed_down, _physical_down = suppressed, physical
+			_consumed_down, _consumed_release, _consumed_hold = kept.consumed, kept.releases, kept.holds
+			_locks.held_modifier_keys, _physical_down = kept.modifiers, kept.physical
 			_sync_dropped = {}
 			if _acquire_pointers(pointers, tx) == false then return false end
 			if not _source_cohort_current(tx) then return false end
