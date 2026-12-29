@@ -60,7 +60,7 @@ jobs:
         timeout-minutes: 10
         run: sudo python3 "$GITHUB_WORKSPACE/tools/ci/runner/ubuntu_apt.py" -y lua5.4 lua-luv lua-filesystem libxml2-utils luajit sqlite3 nsis
 
-      - name: Move every ready root and keep the moved tree
+      - name: Move every movable root and keep the moved tree
         run: node tools/ci/drills/rename-drill.cjs --skip-build --emit "$RUNNER_TEMP/moved.tar"
 
       - uses: actions/upload-artifact@v4

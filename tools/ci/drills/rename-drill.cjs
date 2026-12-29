@@ -6,15 +6,16 @@
  * DESCRIPTION:
  * Proves on every CI run that the repository survives a folder move (restructure
  * plan section 1.8): exports HEAD to a scratch folder, makes it a Git
- * repository, moves every movable root that no file outside the literal
- * holders spells any more to a throwaway name with tools/maintainer/move-folder.cjs,
- * regenerates, then runs the path ratchet, the site build and a fast subset of
- * Node gates in the scratch copy.
+ * repository, moves every movable root to a throwaway place with
+ * tools/maintainer/move-folder.cjs, regenerates, then runs the path ratchet, the
+ * site build and a fast subset of Node gates in the scratch copy.
  *
- * WHY ONLY THE ROOTS AT ZERO:
- * A root that code still spells literally would break on the move by design;
- * the path ratchet already tracks those. The drill's reach grows as the
- * baseline shrinks, and phase 1 is done when every movable root is in it.
+ * TWO WAYS TO MOVE:
+ * A root that no file outside the literal holders spells moves with the
+ * manifest alone: a reader that spells it again breaks here. The others move as
+ * the mover moves them for good, with --rewrite-literals; until 2026-12-29 the
+ * drill left them out, so the largest one, the application, was never moved.
+ * A root that cannot move by itself is listed with its reason (fixedRoots).
  *
  * PLATFORM GATES:
  * `--platform windows` also builds the native helpers with the PowerShell
@@ -262,12 +263,41 @@ function readyRoots() {
 	return { ready, blocked };
 }
 
+// The roots a tool looks for by name, or that only hold modules, each with its reason.
+const FIXED_BY_NAME = {
+	tools: 'its files find the repository root by their depth, and package.json names it',
+	docs: 'GitHub and the package readers look for this folder by name',
+	github: 'GitHub reads its workflows and actions in this folder only',
+	agents: 'the coding agents look for their skills in this folder only',
+	packages: 'it only holds modules, whose folders are their names'
+};
+
+/**
+ * The roots that cannot move by themselves, each with its reason.
+ * @returns {Record<string, string>}
+ */
+function fixedRoots() {
+	const fixed = {};
+	for (const id of Object.keys(repoPaths.manifest.roots)) {
+		if (repoPaths.manifest.movable.includes(id)) continue;
+		const root = repoPaths.rel(id);
+		if (fs.existsSync(repoPaths.abs(id, 'module.json')))
+			fixed[id] = 'its folder is the name of the module';
+		else if (/\/src\/[a-z]+$/.test(root) && fs.existsSync(repoPaths.abs(id, '../../module.json')))
+			fixed[id] = 'the module template fixes the place of its code';
+		else if (Object.hasOwn(FIXED_BY_NAME, id)) fixed[id] = FIXED_BY_NAME[id];
+		else
+			throw new Error(`${id} (${root}) is neither movable in the manifest nor fixed for a reason.`);
+	}
+	return fixed;
+}
+
 /**
  * The throwaway path a root moves to. A root the public map serves moves
  * inside the folder that serves it, so it stays published (at a new URL) and
  * the generators that derive its URLs from the map still resolve it; any other
- * root moves under zz_drill/. A module root never moves: its folder is its
- * name.
+ * root keeps its own name in a throwaway folder, since the application's folder is
+ * the application's name. A module root never moves: its folder is its name.
  * @param {string} id A movable root id.
  * @param {string} suffix The run's unique suffix.
  * @returns {string} Repository-relative target path.
@@ -285,7 +315,9 @@ function drillTarget(id, suffix) {
 		.map((entry) => repoPaths.rel(entry.from))
 		.filter((from) => root.startsWith(`${from}/`))
 		.sort((a, b) => b.length - a.length);
-	return servers.length ? `${servers[0]}/${name}` : `zz_drill/${name}`;
+	return servers.length
+		? `${servers[0]}/${name}`
+		: `zz_drill_${suffix}/${path.posix.basename(root)}`;
 }
 
 function run(cwd, cmd, args, env = {}) {
@@ -373,14 +405,11 @@ function main() {
 		return;
 	}
 	const { ready, blocked } = readyRoots();
-	console.log(`Movable roots ready for the drill: ${ready.join(', ') || '(none)'}`);
+	console.log(`Roots that move with the manifest alone: ${ready.join(', ') || '(none)'}`);
 	for (const [id, n] of Object.entries(blocked))
-		console.log(`  not yet: ${id} (${n} literal(s) left)`);
+		console.log(`  moves with its literals rewritten: ${id} (${n} left)`);
+	for (const [id, why] of Object.entries(fixedRoots())) console.log(`  stays: ${id} (${why})`);
 	if (opts.list) return;
-	if (!ready.length) {
-		console.log('No root is ready yet; the drill has nothing to move.');
-		return;
-	}
 
 	const scratch = emptyScratch(opts.scratch);
 	const root = repoPaths.REPO_ROOT;
@@ -396,11 +425,24 @@ function main() {
 	linkPackages(scratch);
 
 	const suffix = process.env.GITHUB_RUN_ID || String(process.pid);
-	const plan = ready.map((id) => ({ id, to: drillTarget(id, suffix) }));
-	const planFile = path.join(scratch, '..', `rename-drill-plan-${suffix}.json`);
-	fs.writeFileSync(planFile, JSON.stringify(plan));
+	const planOf = (ids) => ids.map((id) => ({ id, to: drillTarget(id, suffix) }));
+	const plan = [...planOf(ready), ...planOf(Object.keys(blocked))];
 	const mover = path.join(scratch, repoPaths.rel('tools.maintainer', 'move-folder.cjs'));
-	run(scratch, process.execPath, [mover, '--plan', planFile, '--apply', '--allow-remote-break']);
+	const move = (moves, ...options) => {
+		const planFile = path.join(scratch, '..', `rename-drill-plan-${suffix}.json`);
+		fs.writeFileSync(planFile, JSON.stringify(moves));
+		const always = ['--plan', planFile, '--apply', '--allow-remote-break'];
+		run(scratch, process.execPath, [mover, ...always, ...options]);
+		fs.rmSync(planFile);
+	};
+	const rest = plan.slice(ready.length);
+	// The generators read the whole tree: they run once, after the last move.
+	if (ready.length) move(plan.slice(0, ready.length), ...(rest.length ? ['--no-gen'] : []));
+	if (rest.length) {
+		// The mover refuses a folder that holds uncommitted changes.
+		run(scratch, 'git', [...DRILL_IDENT, 'commit', '-q', '-m', 'drill: roots at zero']);
+		move(rest, '--rewrite-literals');
+	}
 	for (const [id, file, ...args] of FAST_SUBSET)
 		run(scratch, process.execPath, [path.join(scratch, repoPaths.rel(id, file)), ...args]);
 	if (opts.platform) runPlatformGates(scratch, opts.platform);
@@ -416,7 +458,9 @@ function main() {
 	// restructure batch M2; until then a moved served root would 404 at
 	// prerender, so the build proves only moves of unserved roots.
 	const servedRoot = repoPaths.rel('site.assets');
-	const served = ready.filter((id) => repoPaths.rel(id).startsWith(`${servedRoot}/`));
+	const served = plan
+		.map(({ id }) => id)
+		.filter((id) => repoPaths.rel(id).startsWith(`${servedRoot}/`));
 	if (opts.build && served.length)
 		console.log(
 			`Site build skipped: ${served.join(', ')} is served by the site and has no public map yet (batch M2).`
@@ -474,4 +518,4 @@ function productDrill(opts) {
 
 if (require.main === module) main();
 
-module.exports = { readyRoots, drillTarget, parseArgs, PLATFORM_GATES };
+module.exports = { readyRoots, fixedRoots, drillTarget, parseArgs, PLATFORM_GATES };
