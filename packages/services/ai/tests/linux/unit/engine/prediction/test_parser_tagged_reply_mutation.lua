@@ -248,6 +248,7 @@ helpers.describe("parser tagged reply: rewrites", function()
 		{ "reads a bracketed tag and ignores next words", "ok pr", "[Rewrite] ok pour\nNEXT_WORDS: toi", "delete 2, type [pour], new [], corrected=true, regular=false, rewrite=true, chunks {equal:ok |insert:pour}" },
 		{ "reads a lowercase tag with a space", "ok pr", "rewrite : ok pour ]", "delete 2, type [pour], new [], corrected=true, regular=false, rewrite=true, chunks {equal:ok |insert:pour}" },
 		{ "takes one line", "ok pr", "REWRITE: ok pour\r\ntoi", "delete 2, type [pour], new [], corrected=true, regular=false, rewrite=true, chunks {equal:ok |insert:pour}" },
+		{ "leaves out the no-break spaces around the answer", "ok", "REWRITE:" .. NBSP .. "«a" .. NBSP, "delete 2, type [«a], new [], corrected=true, regular=false, rewrite=true, chunks {insert:«a}" },
 		{ "erases a first word left out", "oui non", "REWRITE: non", "delete 7, type [non], new [], corrected=true, regular=false, rewrite=true, chunks {equal:non}" },
 		{ "erases the last words left out", "a b c", "REWRITE: a", "delete 5, type [a], new [], corrected=true, regular=false, rewrite=true, chunks {insert:a}" },
 		{ "adds a word", "a b", "REWRITE: a b c", "delete 0, type [ c], new [], corrected=true, regular=false, rewrite=true, chunks {insert: c}" },

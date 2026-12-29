@@ -197,6 +197,64 @@
 			"reason": "After an opening tag the thinking filter keeps the tag's last two bytes, 'k>', in the pending text while it is inside the block. The closing tag starts with '<', so neither its search nor held_back can start in them, and text inside the block is never emitted, flush included."
 		},
 		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if not diff_within_limits(\"\", tc) or not diff_within_limits(\"\", nw) then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The placeholder is seven bytes, and a correction reaches the limit of one text long before the limit of the product of both, so diff_within_limits answers the same for it as for the empty text."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if not diff_within_limits(\"\", tc) or not diff_within_limits(\"\", nw) then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The placeholder is seven bytes, and the next words reach the limit of one text long before the limit of the product of both, so diff_within_limits answers the same for it as for the empty text."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "if not diff_within_limits(full_text, tc) or not diff_within_limits(\"\", nw) then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The placeholder is seven bytes, and the cleaned next words reach the limit of one text long before the limit of the product of both, so the last size check answers the same for it as for the empty text."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
+			"original": "#ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2)",
+			"replacement": "false",
+			"reason": "The first operation that carries corrected text carries the first word of the correction, which was stripped of its leading blanks, so this loop never runs."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "An operation that is no insertion carries at the front either the first word of the correction, never a blank, or no corrected text at all, so the loop does not run for it either."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
+			"original": "\"ins\"",
+			"replacement": "\"\"",
+			"reason": "No operation has an empty type, so the loop never runs, and it never runs with the right type either: the first inserted word is never a blank."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "table.remove(ops, 1)",
+			"original": "table.remove(ops, 1)",
+			"replacement": "do end",
+			"reason": "The loop holding this removal never runs, since the first inserted word is the first of the correction, which was stripped of its leading blanks."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
+			"source": "table.remove(ops, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The loop holding this removal never runs, since the first inserted word is the first of the correction, which was stripped of its leading blanks; so which operation it would remove is never seen."
+		},
+		{
 			"file": "{ai.package}/src/common/engine/api/parser_diff.lua",
 			"source": "while p_len < #c1 and p_len < #c2 and c1[p_len+1] == c2[p_len+1] do",
 			"original": "<",
@@ -371,6 +429,41 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A missing placeholder makes the whole form refused, so the replacement text is never read."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "if fields == nil then fields = key_fields(key) end",
+			"original": "fields == nil",
+			"replacement": "true",
+			"reason": "Reading the same key again gives the same fields."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "local called, armed = pcall(schedule, function() if active then tick() end end)",
+			"original": "active",
+			"replacement": "true",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "active = false",
+			"original": "active = false",
+			"replacement": "do end",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
+			"source": "for index = 1, 5 do",
+			"original": "5",
+			"replacement": "6",
+			"reason": "There is no sixth candidate, and a missing one is skipped."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/ollama/install_phase.lua",
@@ -806,6 +899,27 @@
 			"reason": "A row is only built for a model with a string source for this backend, so the fallback is never taken."
 		},
 		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if not upper:find(\"B\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "if upper:find(\"M\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
+			"source": "elseif upper:find(\"K\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+		},
+		{
 			"file": "{ai.package}/src/common/engine/local_servers/model_identifier.lua",
 			"source": "if segment == \"\" then return false end",
 			"original": "\"\"",
@@ -886,6 +1000,13 @@
 			"reason": "The pattern of split_address captures the host and the port together and the port is only digits, which tonumber always reads. Both are therefore missing or both present, and a missing pair still returns before the range test."
 		},
 		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "Logger.info(LOG, \"Local server ports: %s.\", #summary > 0 and table.concat(summary, \", \") or \"no server\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A scan without an entry is refused by the process lookup before it can report."
+		},
+		{
 			"file": "{ai.package}/src/common/engine/local_servers/auth.lua",
 			"source": "if type(raw) ~= \"string\" or raw:find(\"[%c%s]\") or raw:find(\"\\\\\", 1, true) then return nil end",
 			"original": "1",
@@ -940,41 +1061,6 @@
 			"original": "\":\"",
 			"replacement": "\"\"",
 			"reason": "The value is only compared with another of its kind, and no scheme ends in a digit."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
-			"source": "if fields == nil then fields = key_fields(key) end",
-			"original": "fields == nil",
-			"replacement": "true",
-			"reason": "Reading the same key again gives the same fields."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
-			"source": "local called, armed = pcall(schedule, function() if active then tick() end end)",
-			"original": "active",
-			"replacement": "true",
-			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
-			"source": "active = false",
-			"original": "active = false",
-			"replacement": "do end",
-			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
-			"source": "active = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The exchange is marked finished right after, and a finished exchange ignores every later tick."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/token_exchange.lua",
-			"source": "for index = 1, 5 do",
-			"original": "5",
-			"replacement": "6",
-			"reason": "There is no sixth candidate, and a missing one is skipped."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/api/url_template.lua",
@@ -1664,13 +1750,6 @@
 			"reason": "When a port of M.run raises, finish is called right after this assignment and marks the whole uninstall finished before it tells anyone. With 'answered' set to false a late answer of that port is still refused by the 'finished' half of the guard in done, its only reader."
 		},
 		{
-			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
-			"source": "Logger.info(LOG, \"Local server ports: %s.\", #summary > 0 and table.concat(summary, \", \") or \"no server\")",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A scan without an entry is refused by the process lookup before it can report."
-		},
-		{
 			"file": "{ai.package}/src/common/engine/runtimes/server_lifecycle.lua",
 			"source": "if type(cancel) == \"function\" then pcall(cancel) end",
 			"original": "type(cancel) == \"function\"",
@@ -1715,25 +1794,19 @@
 			"reason": "A server leaves the stopping state only when its process exits, so both conditions hold together."
 		},
 		{
-			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
-			"source": "if not upper:find(\"B\", 1, true) then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+			"file": "{ai.package}/src/common/engine/api/parser_overlap.lua",
+			"source": "run = { word = \"\", head = \"\", tail = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The marks after a word are only read from a run that holds a word, and the first letter of that word empties them."
 		},
 		{
-			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
-			"source": "if upper:find(\"M\", 1, true) then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/local_servers/model_catalogue.lua",
-			"source": "elseif upper:find(\"K\", 1, true) then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A lone capital letter has no special meaning in a Lua pattern, so the plain and pattern searches find the same character."
+			"file": "{ai.package}/src/common/engine/api/parser_overlap.lua",
+			"source": "local marks = last > 0 and runs[last].tail or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only repeats_opening asks for the closing marks of a text without a word, and it looks at their last character, which is the guillemet itself or nothing that could be one."
 		}
 	]
 }
