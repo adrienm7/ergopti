@@ -627,13 +627,16 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_gate_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_accept.ahk"] := true
+		Names["unit/dictionary/test_dictionary_layer_edges.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_log.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
+		Names["unit/dictionary/test_dictionary_whole_answers.ahk"] := true
 		Names["unit/dictionary/test_learned.ahk"] := true
+		Names["unit/dictionary/test_learned_host.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
@@ -2612,13 +2615,16 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_gate_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_accept.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_edges.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_log.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_whole_answers.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned_host.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk

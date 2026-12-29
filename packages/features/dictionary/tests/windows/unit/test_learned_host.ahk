@@ -1,0 +1,93 @@
+﻿; tests/unit/dictionary/test_learned_host.ahk
+
+; ==============================================================================
+; MODULE: What AutoHotkey Provides To The Learned Words
+; DESCRIPTION:
+; Each function of dictionary/engine/learned_host.ahk on its own, at the inputs
+; the shared stories do not name: an empty text, a letter in the other case, a
+; straight apostrophe, two words that differ by where one stops.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+
+
+
+
+; ========================
+; ========================
+; ======= 1/ Texts =======
+; ========================
+; ========================
+
+TestLearnedHost_Case() {
+	Letters := _DCS_Charset()
+	for Row in [["", "", "", ""], ["aÉ", "aé", "AÉ", "ae"], ["B-é", "b-é", "B-É", "b-e"], ["a'É", "aé", "A'É", "a’e"]] {
+		if A_Index < 4
+			AssertEqual(Row[2], _LearnedHost_Lower(Letters, Row[1]), "lower « " . Row[1] . " »")
+		AssertEqual(Row[3], _LearnedHost_Upper(Letters, Row[1]), "upper « " . Row[1] . " »")
+		AssertEqual(Row[4], _LearnedHost_Fold(Letters, Row[1]), "key of « " . Row[1] . " »")
+	}
+	AssertEqual(_LearnedHost_Fold(Letters, "a’b"), _LearnedHost_Fold(Letters, "a'b"),
+		"a word is the same word whichever apostrophe was typed")
+}
+Test("learned host: the letters come from the charset, both apostrophes are one", TestLearnedHost_Case)
+
+TestLearnedHost_Search() {
+	AssertEqual(0, _LearnedHost_Find("ABC", "b"), "the case counts")
+	AssertEqual(2, _LearnedHost_Find("abc", "b"))
+	AssertEqual(false, _LearnedHost_HasAny("ABC", "xb"), "the case counts")
+	AssertEqual(true, _LearnedHost_HasAny("abc", "xb"))
+	AssertEqual(false, _LearnedHost_HasAny("abc", ""))
+	Empty := _LearnedHost_Split("", ",")
+	AssertEqual(1, Empty.Length, "an empty text is one part")
+	AssertEqual("", Empty[1], "which is empty")
+	AssertEqual("a||b", _LearnedHost_Join(_LearnedHost_Split("a,,b", ","), "|"))
+	for Row in [["0", 0], ["999999999", 999999999], ["1000000000", -1], ["", -1], ["-1", -1], ["1x", -1]]
+		AssertEqual(Row[2], _LearnedHost_ToNumber(Row[1]), "the number « " . Row[1] . " »")
+}
+Test("learned host: a search counts the case and a wrong number is minus one", TestLearnedHost_Search)
+
+
+
+
+
+; ========================
+; ========================
+; ======= 2/ Lists =======
+; ========================
+; ========================
+
+TestLearnedHost_Order() {
+	Entry(Times, Day, Word, Before := "") => { Times: Times, Day: Day, Word: Word, Before: Before }
+	; The words in the order Sort gives them, with the word before each.
+	Order(Entries*) {
+		_LearnedHost_Sort(Entries)
+		Text := ""
+		for One in Entries
+			Text .= One.Before . ">" . One.Word . " "
+		return Text
+	}
+	AssertEqual("z>a a>ab ", Order(Entry(1, 1, "ab", "a"), Entry(1, 1, "a", "z")),
+		"a word ends before the one that goes on, whatever came before them")
+	AssertEqual("a>x b>x ", Order(Entry(1, 1, "x", "b"), Entry(1, 1, "x", "a")), "then the word before")
+	AssertEqual(">c >b >a ", Order(Entry(9, 5, "a"), Entry(10, 1, "b"), Entry(100, 1, "c")), "the most typed first")
+	AssertEqual(">b >a ", Order(Entry(2, 9, "a"), Entry(2, 10, "b")), "then the latest")
+	Many := []
+	loop 12
+		Many.Push(Entry(A_Index, 1, "w" . A_Index))
+	AssertEqual(">w12 >w11 >w10 >w9 >w8 >w7 >w6 >w5 >w4 >w3 >w2 >w1 ", Order(Many*), "more than nine words keep their places")
+	AssertEqual("", Order(), "nothing to sort")
+}
+Test("learned host: the most typed, then the latest, then by letters", TestLearnedHost_Order)
+
+; The day is whatever the caller's clock says: one far before the first day
+; still sorts after it.
+TestLearnedHost_FarDays() {
+	Letters := _DCS_Charset(), Memory := Learned_Create()
+	Limits := { Times: 1, Shortest: 1, Longest: 9, MostWords: 9, MostPairs: 9, MostAddresses: 9 }
+	Learned_Learn(Memory, Limits, Letters, "", "a", false, -80000000000)
+	Learned_Learn(Memory, Limits, Letters, "", "b", false, 0)
+	AssertEqual("b,a", _DT_Text(_LearnedTest_Words(Learned_Known(Memory, Limits))), "the latest word first")
+}
+Test("learned host: a day far in the past stays the older one", TestLearnedHost_FarDays)
