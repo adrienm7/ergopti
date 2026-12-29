@@ -718,6 +718,39 @@ _DriverExtractDefinedBody(&Src, Definition) {
 ; it runs in another process. Read, it would double whatever a scan counts.
 _DriverIsPrivateRunner(FileName) => SubStr(FileName, 1, 1) == "."
 
+; The name of a private runner. A tool that runs this suite in several Windows at
+; once says who owns it: a process id then means nothing to the others
+; (tools/test/lib/private-runners.cjs).
+; @param Purpose {String} What the copy is for, in lower case.
+; @param Id {String} "process id_tick_random" of the test that makes it.
+_TestPrivateRunnerName(Purpose, Id) {
+	Owner := EnvGet("ERGOPTI_TEST_RUN_OWNER")
+	return ".ergopti_" . Purpose . "_child_" . (Owner == "" ? "" : Owner . "_") . Id . ".ahk"
+}
+
+; Deletes the private runners whose test never came back to do it: its process was
+; stopped, or the machine was. One whose process lives is another run's, and one
+; with an owner is that tool's.
+; @param Folder {String} The folder of run_all.ahk.
+; @param IsAlive {Func} Whether a process id is taken.
+; @returns {Array} The names deleted.
+_TestPrivateRunnersSweep(Folder := A_ScriptDir, IsAlive := ProcessExist) {
+	Deleted := []
+	Loop Files, Folder . "\.ergopti_*_child_*.ahk", "F" {
+		if RegExMatch(A_LoopFileName, "^\.ergopti_[a-z_]+_child_(\d+)_\d+_\d+\.ahk$", &Runner) && !IsAlive(Integer(Runner[1]))
+			Deleted.Push(A_LoopFileName)
+	}
+	for Name in Deleted {
+		; A run started at the same moment may delete it first.
+		try FileDelete(Folder . "\" . Name)
+		catch OSError {
+			if FileExist(Folder . "\" . Name)
+				throw
+		}
+	}
+	return Deleted
+}
+
 ; Reads every .ahk under a windows/-relative directory (recursive), concatenated
 ; into one string. Use for source-introspection tests that scan a specific
 ; module's files (e.g. "core/ui/ui/tooltip") regardless of how that module is internally

@@ -2730,4 +2730,6 @@ SetTimer(_WatchdogFire, -_SUITE_TIMEOUT_MS)
 TEST_RESIDUE_PROBE := ProcessResidueHeld
 TEST_STATE_PUT_BACK := ProcessStatePutBack
 _LLM_RemoteCapabilities := TestProviderListingsRead()
+if EnvGet("ERGOPTI_TEST_RUN_OWNER") == ""
+	_TestPrivateRunnersSweep()
 RunTests()

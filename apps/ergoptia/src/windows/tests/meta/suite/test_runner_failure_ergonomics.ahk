@@ -1088,3 +1088,33 @@ _TRFE_PrivateRunnerIsNoSource() {
 	AssertFalse(_DriverIsPrivateRunner("ordinary source.ahk"), "a file with an ordinary name is one")
 }
 Test("driver sources: a private runner of another process is not read (private-runner-scan)", _TRFE_PrivateRunnerIsNoSource)
+
+; A stopped run never reached the deletion of its private runner, which stayed in
+; the checkout.
+_TRFE_LeftRunnersAreDeleted() {
+	Folder := A_Temp . "\ergopti-left-runners-" . DllCall("GetCurrentProcessId", "UInt") . "-" . A_TickCount
+	DirCreate(Folder)
+	SavedOwner := EnvGet("ERGOPTI_TEST_RUN_OWNER")
+	try {
+		EnvSet("ERGOPTI_TEST_RUN_OWNER", "")
+		Left := _TestPrivateRunnerName("native_retirement", "41_5_6")
+		Used := _TestPrivateRunnerName("start_custody", "42_5_6")
+		EnvSet("ERGOPTI_TEST_RUN_OWNER", "wine41-0")
+		Owned := _TestPrivateRunnerName("start_custody", "41_7_8")
+		AssertEqual(".ergopti_start_custody_child_wine41-0_41_7_8.ahk", Owned)
+		Kept := [Used, Owned, ".ergopti_startup_smoke_41.ahk", "run_all.ahk"]
+		for Name in [Left, Kept*]
+			FileAppend("", Folder . "\" . Name)
+		Deleted := _TestPrivateRunnersSweep(Folder, (Pid) => Pid == 42 ? Pid : 0)
+		AssertEqual(1, Deleted.Length, "only the runner of an ended process goes")
+		AssertEqual(Left, Deleted[1])
+		AssertFalse(FileExist(Folder . "\" . Left))
+		for Name in Kept
+			AssertTrue(FileExist(Folder . "\" . Name), Name . " is not ours to delete")
+		AssertEqual(0, _TestPrivateRunnersSweep(Folder, (Pid) => 1).Length)
+	} finally {
+		EnvSet("ERGOPTI_TEST_RUN_OWNER", SavedOwner)
+		DirDelete(Folder, true)
+	}
+}
+Test("runner: what a stopped run left beside it is deleted, and nothing else (left-runners)", _TRFE_LeftRunnersAreDeleted)
