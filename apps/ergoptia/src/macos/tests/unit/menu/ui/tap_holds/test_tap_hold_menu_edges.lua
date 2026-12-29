@@ -246,6 +246,19 @@ helpers.describe("the submenu's context", function()
 		end)
 	end)
 
+	helpers.it("logs which status it repaints from and to, the runtime beside it", function()
+		run(function(world)
+			world.native.lease_phase = answers("starting")
+			world.menu.build(world.ctx)
+			world.native.lease_phase = answers("active")
+			world.menu._status_watch.check()
+			helpers.assert_eq(world.refreshes, 1)
+			local runtime = tostring(require("menu.engine.capabilities").read("remap_runtime"))
+			helpers.assert_true(World.logged(world, "debug", ("Tap-Holds status changed from warming|%s to ready|%s: "
+				.. "repainting its title."):format(runtime, runtime)))
+		end)
+	end)
+
 	helpers.it("saves the switch of a facade that deploys on its own", function()
 		run(function(world)
 			world.native.regenerate = nil

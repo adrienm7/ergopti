@@ -45,6 +45,26 @@ helpers.describe("the hotstring index", function()
 	end
 end)
 
+helpers.describe("an index with an entry that is no name", function()
+	helpers.it("loads the categories around it", function()
+		local world = World.booted({ dirs = { [OWN] = { "b.toml", "a.toml" } },
+			files = { [OWN .. "_index.toml"] = "i" },
+			modules = { [CODEC] = { decode = function() return { menu = { categories_order = { "b", 0 / 0, "a" } } } end } } })
+		helpers.assert_true(world:called("menu.ui.start"))
+		local loads = world:calls("hotstrings.engine.common_hotstrings_boot.load")
+		helpers.assert_eq({ loads[1][2], loads[2][2] }, { "b", "a" })
+	end)
+end)
+
+helpers.describe("a folder that is not there", function()
+	helpers.it("is never listed, which would log an error", function()
+		local world = World.booted({ dirs = { [BUNDLED] = { "a.toml" } } })
+		for _, args in ipairs(world:calls("core.fs.engine.dir.entries")) do
+			helpers.assert_true(args[1] ~= OWN, "the missing folder was listed")
+		end
+	end)
+end)
+
 helpers.describe("a folder that is not resolved", function()
 	helpers.it("leaves the bundled catalogue in use", function()
 		local world = World.booted({ dirs = { [BUNDLED] = { "a.toml" } }, modules = { [PATHS] = {

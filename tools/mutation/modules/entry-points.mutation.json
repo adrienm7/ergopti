@@ -412,7 +412,7 @@
 			"source": "{ keep_without_dot = true })",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The watched text joins two tostring() with \"|\", so it is never nil, and the option only matters for a nil one."
+			"reason": "This menu always watches a text made of two tostring(), never nil, and the option only matters for a nil one."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
@@ -477,7 +477,7 @@
 			"source": "local combo_submenu = ManifestMenu.build(\"key_combination_pair_menu\", \"KeyCombinations\", nil, nil,",
 			"original": "\"KeyCombinations\"",
 			"replacement": "\"\"",
-			"reason": "The renderer names the category only in the error for a missing switch command, and this menu has no switch."
+			"reason": "The shared renderer never reads its category parameter."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
@@ -569,21 +569,14 @@
 			"source": "local children = ManifestMenu.build(\"tap_holds_menu\", \"TapHolds\", nil, nil, render_ctx, providers)",
 			"original": "\"TapHolds\"",
 			"replacement": "\"\"",
-			"reason": "The renderer names the category only in the error for a missing switch command, which this menu always defines."
+			"reason": "The shared renderer never reads its category parameter."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
 			"source": "if row then TitleStatus.decorate(row, status) end",
 			"original": "row",
 			"replacement": "true",
-			"reason": "TitleStatus.decorate() itself leaves what is no table alone."
-		},
-		{
-			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
-			"source": "return tostring(read_status()) .. \"|\" .. tostring(require(\"menu.engine.capabilities\").read(\"remap_runtime\"))",
-			"original": "\"|\"",
-			"replacement": "\"\"",
-			"reason": "The status is nil, ready, warming or unreachable and the capability nil, true or false: no two pairs join into the same text."
+			"reason": "TitleStatus.decorate() returns what is no table unchanged; before that it only reads the loaded manifest."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
@@ -591,7 +584,7 @@
 			"original": "render_ctx[key] = value",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "key_combinations_group has no section header and no feature row, the only rows for which the renderer reads another field of the context."
+			"reason": "key_combinations_group holds only toggle, command, check, separator and list rows: the renderer reads no other field of the context for them, and its three list providers ignore it."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
@@ -599,7 +592,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 2,
-			"reason": "key_combinations_group has no section header and no feature row, the only rows for which the renderer reads another field of the context."
+			"reason": "key_combinations_group holds only toggle, command, check, separator and list rows: the renderer reads no other field of the context for them, and its three list providers ignore it."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
@@ -614,7 +607,7 @@
 			"source": "return ManifestMenu.build(\"key_combinations_group\", \"KeyCombinations\", nil, nil, render_ctx, providers)",
 			"original": "\"KeyCombinations\"",
 			"replacement": "\"\"",
-			"reason": "The renderer names the category only in the error for a missing switch command, which this group always defines."
+			"reason": "The shared renderer never reads its category parameter."
 		},
 		{
 			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua",
@@ -715,14 +708,14 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
-			"reason": "finish(true) asks current() itself, so a replaced session is refused the same way."
+			"reason": "finish(true) asks current() itself, so a replaced session is refused the same way, and a query that raised leaves its error in complete, which is not true."
 		},
 		{
 			"file": "{ergoptia.macos}/init.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
-			"reason": "finish() asks current() itself, which has just answered no."
+			"reason": "finish() asks current() itself, which has just answered no, and canceling a timer never puts a replaced owner back."
 		},
 		{
 			"file": "{ergoptia.macos}/init.lua",
@@ -752,7 +745,7 @@
 			"source": "boot_llm_enabled = false",
 			"original": "boot_llm_enabled = false",
 			"replacement": "do end",
-			"reason": "The three readers test for true or for truth, and nil is neither."
+			"reason": "Its two later readers test for true or for truth, and nil is neither."
 		},
 		{
 			"file": "{ergoptia.macos}/init.lua",
@@ -784,24 +777,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/init.lua",
-			"source": "if not ok_attr or type(attr) ~= \"table\" or attr.mode ~= \"directory\" then",
-			"original": "not ok_attr or type(attr) ~= \"table\" or attr.mode ~= \"directory\"",
-			"replacement": "false",
-			"reason": "What is no readable folder has no entry, so the loop below finds no group and answers false."
-		},
-		{
-			"file": "{ergoptia.macos}/init.lua",
 			"source": "table.sort(private_fnames)",
 			"original": "table.sort(private_fnames)",
 			"replacement": "do end",
 			"reason": "Only the personal stem is private, so the list never holds two names."
-		},
-		{
-			"file": "{ergoptia.macos}/init.lua",
-			"source": "if toml_set[name] then",
-			"original": "toml_set[name]",
-			"replacement": "true",
-			"reason": "Inserting nil at the end of a list and clearing an absent key change nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/init.lua",
