@@ -149,6 +149,8 @@ function M.new(ports)
 		if not called then
 			listeners[id] = nil
 			Logger.error(LOG, "Workflow %s could not be started by a step: %s.", id, tostring(started))
+			-- One that raised once it began would stay running for ever, with nobody waiting for it.
+			runner.abort(id)
 		end
 		done({ ok = false, reason = RUN_REASON.step_failed })
 	end

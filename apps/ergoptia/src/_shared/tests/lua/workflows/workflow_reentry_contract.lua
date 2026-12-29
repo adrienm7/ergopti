@@ -103,13 +103,17 @@ end
 --- An owner of wf_1, which runs wf_2, itself a wait; `on_notice` runs inside the
 --- first notice only.
 local function nesting_owner(context)
-	local world = { notices = {}, approval_reads = 0 }
+	local world = { notices = {}, approval_reads = 0, timers_asked = 0 }
 	local effects = {}
 	for _, name in ipairs({ "send_shortcut", "type_text", "open", "focus_app", "clipboard_get", "clipboard_set",
 		"mouse_move", "mouse_click", "run_action", "menu_command", "notify", "shell", "app_front" }) do
 		effects[name] = nothing
 	end
-	effects.after = function() return nothing end
+	effects.after = function()
+		world.timers_asked = world.timers_asked + 1
+		if world.timers_asked == world.timer_broken_at then error("no timer left") end
+		return nothing
+	end
 	local text = Json.encode({ schema_version = 1, workflows = Json.array({
 		{ id = "wf_1", name = "One", origin = "local",
 			steps = Json.array({ { kind = "run_action", action = "run_workflow", parameter = "wf_2" } }) },
@@ -167,6 +171,17 @@ local function register_owner(helpers, context)
 		helpers.assert_eq(world.notices, { "workflows.notice.failed" })
 		helpers.assert_true(owner.start("wf_1"))
 		helpers.assert_eq({ owner.is_running("wf_1"), owner.is_running("wf_2") }, { true, true })
+	end)
+
+	helpers.it("workflows: a child that raises once it began does not stay running after its parent", function()
+		local owner, world = nesting_owner(context)
+		-- The first timer is the parent step's own deadline, the second the child's.
+		world.timer_broken_at = 2
+		owner.start("wf_1")
+		helpers.assert_eq(world.timers_asked, 2, "the child began")
+		helpers.assert_eq({ owner.is_running("wf_1"), owner.is_running("wf_2") }, { false, false })
+		helpers.assert_eq(world.notices, { "workflows.notice.aborted", "workflows.notice.failed" })
+		helpers.assert_true(owner.start("wf_2"), "it can be started again")
 	end)
 end
 
