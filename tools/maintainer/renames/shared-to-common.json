@@ -206,6 +206,96 @@
 			"reason": "Stages the installed tree."
 		},
 		{
+			"file": "{ergoptia.linux}/tests/support/updater/**",
+			"mode": "package-tests",
+			"reason": "The updater tests stage a release and the tree it installs."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/settings/test_paths_shared_root_layouts.lua",
+			"mode": "package-tests",
+			"reason": "Stages both layouts of a package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/settings/test_shared_probe_native.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/lifecycle/daemon/test_daemon_boot_entry.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/network/adapters/test_policy_read_admission.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/unit/core/ui/webview/test_dialog_host.lua",
+			"mode": "package-tests",
+			"reason": "Stages both layouts of a package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/fixtures/core/native_shared_loader.lua",
+			"mode": "package-tests",
+			"reason": "Reads the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/fixtures/literal_appdir_contract.py",
+			"line": "symlink_to\\(\"\\.\\./_shared\"",
+			"reason": "The link inside the staged AppImage."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/fixtures/literal_appdir_contract.py",
+			"mode": "package-tests",
+			"reason": "Stages an AppImage."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/core/run_native_path_literal_receipts.py",
+			"line": "expected_shared = ",
+			"reason": "The staged package beside the driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/core/run_native_path_literal_receipts.py",
+			"mode": "package-tests",
+			"reason": "Stages both layouts of a package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/core/run_managed_ollama_route_plan.py",
+			"mode": "package-tests",
+			"reason": "Stages the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/run_owned_ollama_container.py",
+			"mode": "package-tests",
+			"reason": "Stages the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/run_bytecode_installed_tree.py",
+			"mode": "package-tests",
+			"reason": "Stages the tree install.sh lays out."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/run_x11_input_source_switch.py",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/installed_layout_check.lua",
+			"mode": "package-tests",
+			"reason": "Checks an installed package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/updater/run_archive_pipeline.lua",
+			"mode": "package-tests",
+			"reason": "Runs inside an installed tree."
+		},
+		{
+			"file": "{ai.package}/tests/linux/unit/engine/runtime/test_shared_loader_sources.lua",
+			"mode": "package-tests",
+			"reason": "Stages the packaged tree inside a driver."
+		},
+		{
 			"file": "{ergoptia.linux}/tests/unit/platform/system/test_bytecode_compiler_script.lua",
 			"mode": "package-tests",
 			"reason": "Stages the installed tree."

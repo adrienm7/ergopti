@@ -130,7 +130,9 @@ function checkoutPath(move, before, mode) {
 	// whose resolvers accept either name beside the driver.
 	return (
 		mode === 'package-tests' &&
-		/(?:\.\.[/\\]|\.\.['"],\s*['"]|\bDRIVER\.parent\s*\/\s*['"])$/.test(before)
+		/(?:\.\.[/\\]|\.\.['"],\s*['"]|\b(?:DRIVER|driver|source|root)\.parent\s*\/\s*['"])$/.test(
+			before
+		)
 	);
 }
 
