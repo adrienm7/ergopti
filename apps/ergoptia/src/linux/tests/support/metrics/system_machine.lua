@@ -39,6 +39,18 @@ M.COMMANDS = {
 local PROBED = { nmcli = "nmcli", iwgetid = "iwgetid", loginctl = "loginctl", pactl = "pactl", wpctl = "wpctl",
 	master = "amixer", pcm = "amixer" }
 
+--- The files of /proc as the machine shows them; any other file is this host's.
+local function kernel_files(machine, original_open)
+	return function(path, mode)
+		if path:sub(1, 6) ~= "/proc/" then return original_open(path, mode) end
+		machine.opened[path] = true
+		local listing = path == WIRELESS_PATH and machine.wireless
+		if not listing then return nil end
+		local index = 0
+		return { read = function() index = index + 1; return listing[index] or nil end, close = function() return true end }
+	end
+end
+
 --- Runs a body with a sampler over a machine of its own.
 --- @param body function body(metrics, machine, lines)
 function M.with(body)
@@ -107,14 +119,7 @@ function M.with(body)
 	}
 	local ok, failure = pcall(World.with, doubles, { M.MODULE }, function(lines)
 		-- The kernel's own files answer what the case says, never this host's.
-		io.open = function(path, mode)
-			if path:sub(1, 6) ~= "/proc/" then return original_open(path, mode) end
-			machine.opened[path] = true
-			local listing = path == WIRELESS_PATH and machine.wireless
-			if not listing then return nil end
-			local index = 0
-			return { read = function() index = index + 1; return listing[index] or nil end, close = function() return true end }
-		end
+		io.open = kernel_files(machine, original_open)
 		local metrics = require(M.MODULE)
 		metrics.bind_event_capture(function() return true end)
 		body(metrics, machine, lines)

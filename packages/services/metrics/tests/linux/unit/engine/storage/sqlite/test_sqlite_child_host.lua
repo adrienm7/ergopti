@@ -180,7 +180,9 @@ helpers.describe("sqlite child: beside the daemon's other processes", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("sqlite child: how one that is gone or deaf is told", function()
 	helpers.it("gives no status for a child the kernel already collected", function()
 		with_child(function(child, _, db)
 			local ffi = require("ffi")

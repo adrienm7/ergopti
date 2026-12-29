@@ -269,7 +269,9 @@ helpers.describe("A join that fails before it is finished", function()
 		join_vanishing_field(guard, state)
 		helpers.assert_nil(guard.admitted_text_identity())
 	end)
+end)
 
+helpers.describe("A field lost while it is checked", function()
 	for _, failure in ipairs({ { "the field vanished", join_vanishing_field },
 		{ "the watcher was lost", join_losing_the_watcher } }) do
 		it("names no text target when " .. failure[1] .. " during its own check", function()

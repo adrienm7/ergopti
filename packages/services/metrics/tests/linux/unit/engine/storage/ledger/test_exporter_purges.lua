@@ -94,7 +94,9 @@ helpers.describe("ledger purges: a purge the file has not followed yet", functio
 			helpers.assert_eq(world.meta[world.Ledger.META.purges], "1", "the file still holds what it erased")
 		end)
 	end)
+end)
 
+helpers.describe("ledger purges: the safety copy and the recorded position", function()
 	helpers.it("is not finished while the safety copy could not be told, and tells it again", function()
 		World.with(function(world, exporter)
 			exported(world, exporter, 1)

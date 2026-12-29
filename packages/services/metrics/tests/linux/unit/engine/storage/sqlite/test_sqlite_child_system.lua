@@ -166,8 +166,8 @@ helpers.describe("sqlite child: what a leaving child left in its diagnostics", f
 				return count
 			end
 			calls.poll = function(real, fds, count, timeout)
-				-- A wait on no pipe is for the child itself to leave.
-				if ended and count > 0 and timeout ~= 0 then waits = waits + 1 end
+				-- A wait on a closed pipe is for the child itself to leave.
+				if ended and fds[0].fd >= 0 and timeout ~= 0 then waits = waits + 1 end
 				return real(fds, count, timeout)
 			end
 			local program = Host.stand_in(dir, "leaves", "while [ -d '" .. dir .. "' ]; do sleep 0.1; done >/dev/null </dev/null &"
@@ -230,7 +230,9 @@ helpers.describe("sqlite child: how one ends", function()
 			helpers.assert_eq(Store.count(lines, "error", "missed its 300 ms deadline"), 1)
 		end)
 	end)
+end)
 
+helpers.describe("sqlite child: how one that misbehaves is ended", function()
 	-- What the stand-ins below would still do if they were left to end by themselves.
 	local AFTERWARDS = " esac; done; sleep 1; : > 'DIR/afterwards'"
 

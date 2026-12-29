@@ -55,9 +55,6 @@ local SIGKILL, SIGPIPE = 9, 13
 local POSIX_SPAWN_SETSIGDEF, POSIX_SPAWN_SETSIGMASK = 4, 8
 local WNOHANG = 1
 
--- Between two looks at a child that is leaving.
-local EXIT_POLL_MS = 5
-
 -- The FFI bindings, resolved once; false when this runtime has none.
 local _native = nil
 
@@ -165,30 +162,6 @@ local function reap(n, child, kill)
 	if _child == child then _child = nil end
 	if waited ~= child.pid then return nil end
 	return exit_code_of(tonumber(status[0]))
-end
-
---- Lets a child that ended its output leave, then reaps it. One still there at the
---- end of the time left is killed: waiting for it would hold the whole daemon.
---- @param budget_ms number The time left; a child already gone is seen even without any.
---- @return boolean left False when it was killed.
---- @return number|nil exit_code
-local function reap_leaving(n, child, budget_ms)
-	close_pipes(n, child)
-	local started, status = now_ms(n), n.ffi.new("int[1]")
-	while true do
-		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
-		if waited == child.pid then
-			child.pid = -1
-			reap(n, child, false)
-			return true, exit_code_of(tonumber(status[0]))
-		end
-		if waited == -1 and n.ffi.errno() ~= EINTR then return true, reap(n, child, false) end
-		if now_ms(n) - started >= budget_ms then
-			reap(n, child, true)
-			return false
-		end
-		n.C.ergopti_sqlite_child_poll(nil, 0, EXIT_POLL_MS)
-	end
 end
 
 
@@ -375,6 +348,30 @@ local function drain_now(n, fd)
 	return table.concat(parts), parts.eof == true
 end
 
+--- Lets a child leave, then reaps it, reading meanwhile what it still says. One still
+--- there at the end of the budget is killed: waiting for it would hold the whole daemon.
+--- @return boolean left False when it was killed.
+--- @return number|nil exit_code
+local function await_exit(n, child, budget_ms)
+	local started, status = now_ms(n), n.ffi.new("int[1]")
+	local fds = n.ffi.new("struct ergopti_sqlite_child_pollfd[1]")
+	repeat
+		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
+		if waited == child.pid then
+			child.pid = -1
+			reap(n, child, false)
+			return true, exit_code_of(tonumber(status[0]))
+		end
+		if waited == -1 and n.ffi.errno() ~= EINTR then return true, reap(n, child, false) end
+		drain_now(n, child.stdout)
+		drain_now(n, child.stderr)
+		-- Pipes already closed are ignored by the kernel, which then only waits
+		fds[0].fd, fds[0].events = child.stdout, POLLIN
+		n.C.ergopti_sqlite_child_poll(fds, 1, 5)
+	until now_ms(n) - started >= budget_ms
+	reap(n, child, true)
+	return false
+end
 
 
 
@@ -460,7 +457,8 @@ function M.run(program, db_path, script, deadline_ms)
 	if outcome == "deadline" then
 		reap(n, child, true)
 	else
-		left, code = reap_leaving(n, child, deadline_ms - (now_ms(n) - started))
+		close_pipes(n, child)
+		left, code = await_exit(n, child, deadline_ms - (now_ms(n) - started))
 	end
 	if not left then
 		Logger.error(LOG, "The persistent sqlite3 child missed its %d ms deadline; it was ended.", deadline_ms)
@@ -478,25 +476,11 @@ function M.close(deadline_ms)
 	local child = _child
 	close_fd(n, child.stdin)
 	child.stdin = -1
-	local started, status = now_ms(n), n.ffi.new("int[1]")
-	local budget = deadline_ms or 1000
-	while now_ms(n) - started < budget do
-		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
-		if waited == child.pid then
-			close_fd(n, child.stdout); close_fd(n, child.stderr)
-			_child = nil
-			Logger.debug(LOG, "Persistent sqlite3 child ended.")
-			return true
-		end
-		if waited == -1 and n.ffi.errno() ~= EINTR then break end
-		drain_now(n, child.stdout)
-		drain_now(n, child.stderr)
-		local fds = n.ffi.new("struct ergopti_sqlite_child_pollfd[1]")
-		fds[0].fd, fds[0].events = child.stdout, POLLIN
-		n.C.ergopti_sqlite_child_poll(fds, 1, 5)
+	if await_exit(n, child, deadline_ms or 1000) then
+		Logger.debug(LOG, "Persistent sqlite3 child ended.")
+	else
+		Logger.warn(LOG, "The persistent sqlite3 child did not end at end of input; it was killed.")
 	end
-	reap(n, child, true)
-	Logger.warn(LOG, "The persistent sqlite3 child did not end at end of input; it was killed.")
 	return true
 end
 
