@@ -471,8 +471,8 @@ end
 --- @return table|nil source
 --- @return table|nil document
 local function guarded_store_readback(read_source)
-	-- No test reaches this: every caller refuses a store in use before it reads.
-	-- Kept because a nested readback would lower the fence of the write around it.
+	-- Settling an earlier write can be asked while the file is being written or
+	-- read: a nested readback would lower the fence of the one around it.
 	if _owned_io_busy then return nil end
 	_owned_io_busy = true
 	-- Left up by an error, the fence would refuse every later change of a setting.
@@ -785,10 +785,11 @@ local function settle_ordinary_record(record)
 	return true
 end
 
---- Attempts a pending terminal under the same actual-effect reentry fence.
+--- Attempts a pending terminal under the same actual-effect reentry fence. An
+--- owner's cleanup still owed does not refuse it: that owner's restore, the only
+--- one to end the cleanup, waits for this settlement.
 --- @return boolean terminal No new publication occurs here.
 settle_ordinary_debt = function()
-	if native_busy() then return false end
 	_ordinary_commit_busy = true
 	local okay, terminal = pcall(settle_ordinary_record, _ordinary_debt)
 	_ordinary_commit_busy = false
