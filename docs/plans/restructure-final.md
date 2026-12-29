@@ -233,7 +233,8 @@ per move, plus its gates.
   (`_shared`). The files are the entry point, `core/fs/engine/paths.lua`,
   `core/ui/ui/webkit_host.lua`, the hotstring engine, `install.sh` and
   `install/launch.sh`. The rename then changes only `CHECKOUT`, and the
-  rename gate checks both files.
+  rename gate checks both files. `install/ergopti-hotstrings` takes both
+  names from there too.
 - **Proof.**
   - A drill on the branch head: the apply, then the commit with every hook,
     then `verify-change` over that commit, which runs every gate because
@@ -243,70 +244,48 @@ per move, plus its gates.
     branch. On Linux this goes through `tests/hardware/updater/run_updater_live.sh`.
     On macOS and Windows it goes through `macos-update-proof.yml` and the
     Windows upgrade drill.
-- **Drill of 2026-12-28 (branch head `24ca536b`).** The apply took 94 s,
-  the commit with every hook 99 s and the check-scans record 15 min. Then
-  `verify-change` over the rename commit ran these suites green: the
-  AutoHotkey suite under Wine (903 s), its parse and end-to-end runs, the
-  macOS Lua suite (957 s), both end-to-end runs and the native Linux lanes
-  this host can run. Still red, so the rename is not yet replayable:
-  - 44 JS checks. Most model the Linux package tree, where `_shared`
-    stays: the `test-linux-*` packaging, install, uninstall and ownership
-    tests, and `test-package-builds-stamp-commit`. Some pin historical
-    sources through inverse projections and need a rename layer:
-    `macos_native_http_receiving_facts_test.py` (through
-    `test-managed-ollama-protocol`) and `test-menu-parity`. Others are
-    structure-plan audit tools that name the old tree on purpose:
-    `test-structure-path-forms`, `test-structure-shared-root-switch`,
-    `test-structure-run-phase2` and `test-structure-repin`. The rest need
-    a reading one by one: `test-dictionaries`, `test-tools-behaviour`,
-    `test-svelte-site-behaviour`, `test-lib-driver-roots`,
-    `test-lib-commit-scopes`, `test-config-schema` and
-    `test-hotstring-palette-limits-single-source`.
-  - 26 Linux Lua test files. They are the updater's installer and
-    ownership tests (`packages/services/updater/tests/linux/unit/engine/`),
-    the bytecode package tests, the paths and WebKit host tests, and
-    `test_policy_read_admission`. They also stage a package tree.
+- **Drills.** The first drills of 2026-12-28 left 44 JS checks and 26 Linux
+  Lua files red, nearly all because a line named the checkout and the
+  installed package at once. The move file now decides that token by token
+  (`installed`), keeps the finished migration as written (`as-written`) and
+  runs the builders whose products record a rewritten file (`builds`).
 
-  A second loop over those reds alone ran on 2026-12-28 with the
-  package-tests keeps and driver discovery by the manifest name in place.
-  It left 28 JS checks to fix one by one:
-  - historical inverse tables that need a rename layer:
-    `macos_native_http_receiving_facts_test.py` (through
-    `test-managed-ollama-protocol`), `test-menu-parity`,
-    `test-number-row-current-test-causal` and the derivation pin that
-    `test-structure-repin` checks;
-  - pinned build outputs to rebuild through their owner: the Windows proxy
-    relay (`build_windows_proxy_relay.ps1 -Publish`), the Windows Lua
-    export (`test-windows-lua-export-identity`) and the dictionaries
-    (`test-dictionaries`);
-  - structure-plan audit tools that name the old tree on purpose:
-    `test-structure-path-forms`, `test-structure-shared-root-switch` and
-    `test-structure-run-phase2`;
-  - Linux package checks that still mix the two names:
-    `test-linux-package-layout` (with `build-linux-driver.sh`'s
-    required-file list), `test-shell-identifiers-sourcing`, the install and
-    uninstall sandboxes, `test-linux-legacy-update-probes` and
-    `test-linux-ci-evidence`;
-  - the rest, to read one by one: `test-convention-p-platform-only`,
-    `test-config-schema` and the `build-domain` private copy,
-    `test-svelte-site-behaviour`, `test-app-windows-semantic-markup`,
-    `test-hotstring-palette-limits-single-source`,
-    `test-untracked-driver-artifacts-do-not-affect-gates`,
-    `test-tools-behaviour`, `test-lib-commit-scopes` and
-    `test-literal-inventory-report`.
+#### Replay on a newer `dev`
 
-  The Lua run stopped at `test_bytecode_package.lua`, which waited for 47
-  minutes on an installed tree it could not compile.
-  The tool stays (5.1): its test runs on a planted checkout, and a move file
-  once applied records its commit instead of planning again.
+Everything below is a command, so nothing is merged by hand. On a branch
+that holds the commits before the rename:
 
-  Next: mark the files that describe only the package tree as
-  `package-tree` keeps, give the files that mix checkout and package a
-  `common_folder` constant, and add a rename layer to the historical
-  inverse tables. Then drill again until every gate is green.
+1. `git switch -C restructure-land origin/dev`, then cherry-pick the
+   preparing commits with
+   `bash tools/dev/coordinator/cherry-pick-list.sh <list>`. Leave out the
+   commits that only record what the checks read, the ratchet baselines and
+   the rename itself;
+2. initialize the three shared-first ratchets again, because the new `dev`
+   brings new files: delete the three baselines, then run
+   `npm run test:adapter-only-folders -- --init`,
+   `npm run test:cross-language-duplicates -- --init` and
+   `npm run test:phone-setting-ids -- --init`, and commit;
+3. `node tools/maintainer/rename-folder.cjs --move=tools/maintainer/renames/shared-to-common.json`
+   plans only. When a keep rule matches nothing, `dev` moved the line: correct
+   the rule before the next step;
+4. the same command with `--apply` on the clean tree, then commit what it
+   staged;
+5. `npm run record:check-scans -- --moved-since=HEAD~1`, then commit
+   `tools/data/check-scans.json`;
+6. write the rename commit in the move file's `applied` field and commit;
+7. `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD`, then push.
 
-- **Time to replay** (measured on 2026-12-28): about 1.5 min for the apply
-  and 1.7 min for the commit and its hooks. The gates take longer.
+#### Bring another branch over the rename
+
+A branch that left before the rename first runs the rename itself, so both
+sides hold the same paths. From its tip, with the move file of `dev` whose
+`applied` field is removed in the working copy:
+
+1. commit everything, then run the renamer with `--apply` and commit. New
+   files under `_shared/` move with the folder and their mentions of the
+   name are rewritten by the same rules;
+2. merge or rebase on `origin/dev`: only true conflicts are left;
+3. `npm run gen`, then `npm run merge:check-scans`.
 
 ### 5.1 One reusable folder renamer (maintainer, 2026-12-28; _additive_)
 
@@ -404,6 +383,24 @@ readers. Until step 2 is over, it rewrites the literals left.
 - **Proof.** `test-js-feature-inventory.cjs`, `test-verify-change-features.cjs`,
   the complete driver suites and `test-module-structure.cjs` with a
   shorter `legacy` list.
+
+## 6b. What does not land with the rename (2026-12-29)
+
+The rename lands alone and first, because about fifteen branches wait
+behind it. Each move below stays to do, on a second branch, for its reason:
+
+| Move                                                           | Why not in the same landing                                                                                                                                      |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Loaders and data reads through the module roots (3.1, 3.2)     | It changes which file each installed driver loads. The bundles hold no package before 3.3, so it cannot be switched on alone.                                    |
+| Packages in the bundles (3.3)                                  | The Windows executable, the macOS seal and the updates from each published version must be proven on those systems.                                              |
+| Mount copies deleted, one module per commit (3.4)              | It needs 3.3. The 138 includes from packages back into the app and the web pages of the three WebView hosts have no answer yet.                                  |
+| Prepared package moves (4)                                     | Done: all are on `dev`. The views and menu rows left in the app's feature folders belong to the app (structure plan, section 9.13).                              |
+| The app's own `catalog/`, `module.json`, `package.json` (4)    | The menus and defaults have readers in five languages by path, and the bundles list them; it follows 5.2, which gives each language its reader.                  |
+| Tests beside each module (6)                                   | About 8,900 files, whose folders also name the CI shards and the recorded durations. A landing of that size would hide a fault of the rename.                    |
+| The structure tools read rule files (5.1b)                     | Kept and working after the rename: the move file keeps their finished edits as written. Turning each rule into data changes no path, so it can land at any time. |
+| `tools/build`, `tools/diagnostics` and `tools/test` by folders | The maintainer put it after the mutation campaign, whose configurations name these files.                                                                        |
+| Frozen Linux layout folder (`xkb_installation`)                | The pasted install command already published reads it at this path; it stays until that contract ends (`remote_contracts`).                                      |
+| `_shared` inside the Linux packages                            | Every installed 1.x updater refuses an archive without a top-level `_shared` folder; it stays until updates from 1.x end.                                        |
 
 ## 7. The Rust core
 
