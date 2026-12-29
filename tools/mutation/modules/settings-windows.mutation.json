@@ -127,13 +127,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _Config",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if !_ConfigWriteLeaseStateIsData(State) || !_ConfigWriteLeaseOwns(Token)",
 			"original": "||",
 			"replacement": "&&",
@@ -148,24 +141,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
-			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLiv",
-			"replacement": "(false)",
-			"reason": "The slow path below answers the same, only with more walks."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
 			"reason": "The issuer proved every sibling token just before, so OwnsOwner cannot fail here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
-			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssue",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
@@ -271,13 +250,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Neither is an object, and the request already carries callbacks, so it is never treated as plain."
-		},
-		{
-			"file": "{i18n.package}/src/windows/i18n.ahk",
-			"source": "HasFlag := false",
-			"original": "HasFlag := false",
-			"replacement": "",
-			"reason": "Both branches of the try assign HasFlag."
 		},
 		{
 			"file": "{i18n.package}/src/windows/locale.ahk",
@@ -614,20 +586,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "every caller passes PublishOnFinalizeFailure explicitly, so the default is never used"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.preserve == ConfigFullSnapshotPreserveObsoleteSource",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "&& ReconcileOwners.request_owner == _ConfigFullSaveRequest",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "ReconcileOwnersLive compares each function with itself: AHK functions cannot be rebound, so every operand is always true"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -1298,6 +1256,965 @@
 			"replacement": "3",
 			"occurrence": 1,
 			"reason": "Ord reads one character at the start of the text it gets: the first unit, or the first two when they are a surrogate pair. A third unit is never read, so the comparison answers the same for every text. The other « 2 » of the line (occurrence 2) is the width itself and is tested."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject\n\t\t\t|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"replacement": "(false)",
+			"reason": "Function references cannot be rebound, so the identity guard is never true.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject\n\t\t\t|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"replacement": "(false)",
+			"reason": "Function references cannot be rebound, so the identity guard is never true.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
+			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()\n\t\t\t&& DataOwner.Call(OwnerOrBundle, [\"id\", \"kind\", \"tokens\", \"authorized\", \"shutdown_claimed\"])",
+			"replacement": "(false)",
+			"reason": "The slow path below answers the same, only with more walks."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
+			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire\n\t\t\t|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"replacement": "(false)",
+			"reason": "Function references cannot be rebound, so the identity guard is never true."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "_Onboarding_ReserveGestureAuto(Candidate, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "TimerFn is only given to HasMethod(TimerFn, \"Call\"), which is false for the Integer 1 as for 0: SetTimer is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "global _OnboardingGestureJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"script\"",
+			"replacement": "\"\"",
+			"reason": "The initial job is idle (pid 0) and every read of \"script\" needs a pid; _Onboarding_StartGestureAuto replaces the whole map with a complete candidate before any pid is set, so this initial key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "global _OnboardingGestureJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"result\"",
+			"replacement": "\"\"",
+			"reason": "The initial job is idle (pid 0) and every read of \"result\" needs a pid; _Onboarding_StartGestureAuto replaces the whole map with a complete candidate before any pid is set, so this initial key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "global _OnboardingGestureJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The initial job is idle (pid 0) and every read of \"script\" needs a pid; _Onboarding_StartGestureAuto replaces the whole map with a complete candidate before any pid is set, so this initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "global _OnboardingGestureJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The initial job is idle (pid 0) and every read of \"result\" needs a pid; _Onboarding_StartGestureAuto replaces the whole map with a complete candidate before any pid is set, so this initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "global _OnboardingGestureJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "\"done\"",
+			"replacement": "\"\"",
+			"reason": "The initial job is idle (pid 0) and every read of \"done\" needs a pid; _Onboarding_StartGestureAuto replaces the whole map with a complete candidate before any pid is set, so this initial key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "global _OnboardingGestureJob := Map(\"epoch\", 0, \"pid\", 0, \"script\", \"\", \"result\", \"\", \"done\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The initial job is idle (pid 0) and every read of \"done\" needs a pid; _Onboarding_StartGestureAuto replaces the whole map with a complete candidate before any pid is set, so this initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "\"starting\", false)",
+			"original": "\"starting\"",
+			"replacement": "\"\"",
+			"reason": "Every reader asks .Get(\"starting\", false), so an initial job without the key reads false as well; the abort writes the key only when it already reads true."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/gesture_registration.ahk",
+			"source": "if IsObject(Done)",
+			"original": "IsObject(Done)",
+			"replacement": "(true)",
+			"reason": "The guarded statement is « try Done.Call(Ok) »: for the 0 of a job without callback the call raises a MethodError the try swallows, and nothing follows."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/engine/start_at_login.ahk",
+			"source": "loop files Path, \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A blank Loop Files mode includes files only and no subfolders, which is what \"F\" means: same matches for a file, a folder and a wildcard path, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/engine/start_at_login.ahk",
+			"source": "loop files Path, \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A blank Loop Files mode includes files only and no subfolders, which is what \"F\" means: same matches for a file, a folder and a wildcard path, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/engine/start_at_login.ahk",
+			"source": "&& Identity[\"github\"].Get(\"owner\", \"\") == UPDATER_GH_OWNER",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of an absent owner is only compared with UPDATER_GH_OWNER, a non-empty constant of the updater that is neither \"\" nor \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/engine/start_at_login.ahk",
+			"source": "&& Identity[\"github\"].Get(\"repo\", \"\") == UPDATER_GH_REPO",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of an absent repository is only compared with UPDATER_GH_REPO, a non-empty constant of the updater that is neither \"\" nor \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/engine/start_at_login.ahk",
+			"source": "StartAtLoginToggle(RebuildFn := RebuildTrayMenu, NoticeFn := Ui_MsgBox, SendFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SendFn only reaches _NotifierDeliver through NotifyStartAtLogin, which asks IsObject(SendFn): false for the Integer 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/engine/start_at_login.ahk",
+			"source": "throw StartupApprovalPending(\"Windows Startup Apps requires user approval\")",
+			"original": "\"Windows Startup Apps requires user approval\"",
+			"replacement": "\"\"",
+			"reason": "The error is always caught in the same function by _StartAtLoginReportFailure, whose StartupApprovalPending branch reads the class only: neither the log line nor the notice quotes the message."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "global _OnboardingCatalogue := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The initial value is only tested with « is Map », which both texts fail alike, and the first use replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "if !(Catalogue is Map) || Catalogue.Get(\"schema_version\", \"\") != ONBOARDING_CATALOGUE_SCHEMA_VERSION",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with the Integer constant ONBOARDING_CATALOGUE_SCHEMA_VERSION, from which both texts differ."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "Platforms := Catalogue.Get(\"platforms\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only tested with « is Map », which both texts fail alike."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "Platform := (Platforms is Map) ? Platforms.Get(ONBOARDING_CATALOGUE_DRIVER, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default is only tested with « is Map », which both texts fail alike."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "Platform := (Platforms is Map) ? Platforms.Get(ONBOARDING_CATALOGUE_DRIVER, \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The default is only tested with « is Map », which both texts fail alike."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "if !(Platform is Map) || !(Platform.Get(\"pages\", \"\") is Array)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only tested with « is Array », which both texts fail alike. The || then stops before the value is used."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "if !(Control is Map) || !(Control.Get(\"choices\", \"\") is Array) || Control[\"choices\"].Length < 2",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only tested with « is Array », which both texts fail alike. The || then stops before the value is used."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "if !(Choice is Map) || !(Choice.Get(\"writes\", \"\") is Array) || Choice[\"writes\"].Length == 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only tested with « is Array », which both texts fail alike. The || then stops before the value is used."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "Allowed := Row.Get(\"members\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only tested with « is Array », which both texts fail alike. The || then stops before the value is used."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "!(Item is Map) ? \"choice\" : Item.Has(\"tap_hold_key\") ? \"tap_hold_key\" : Item.Has(\"member\") ? \"members\" : \"choice\")",
+			"original": "\"choice\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "For an item that is no Map, _OnboardingClaim gives Path \"\" and throws « unnamed row » before it reads the kind."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "Seen[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is a set: only Has(Path) is asked, its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/answers.ahk",
+			"source": "Left[Member] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Left is a set: only Has and Delete are asked, its values are never read."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if SavedGui",
+			"original": "SavedGui",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "The guarded statement is SavedGui.Destroy() alone in a try without catch: for 0 the call raises a MethodError the try swallows, and the same « throw Err » follows."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if SavedGui",
+			"original": "SavedGui",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "The guarded statement is SavedGui.Destroy() alone in a try without catch: for 0 the call raises a MethodError the try swallows, and the same « return false » follows."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if SavedGui",
+			"original": "SavedGui",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "The guarded statement is SavedGui.Destroy() alone in a try without catch: for 0 the call raises a MethodError the try swallows, and the function ends."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if !IsSet(Msg)",
+			"original": "!IsSet(Msg)",
+			"replacement": "(false)",
+			"reason": "With Msg unset, « try Payload := JsonParse(Msg) » raises an UnsetError the try swallows before JsonParse is entered; Payload stays unset and the next check returns."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "Action := Payload.Has(\"action\") ? Payload[\"action\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The action is only compared with the known action names, none of which is \"\" or \"mutated\"; the pause refusal does not quote it."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "_OnbWeb_PreviewLocale(Payload.Has(\"locale\") ? Payload[\"locale\"] : \"\", SessionEpoch)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the code of a shipped locale, so _OnbWeb_PreviewLocale returns at _OnbWeb_LocaleShipped for both, before any log or script."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "Locale := Payload.Get(\"locale\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the code of a shipped locale, so _OnbWeb_LocaleShipped refuses both and Locale is not used again."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "Locale := Answers.Get(\"locale\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the code of a shipped locale, so both are refused with the same reason, which does not quote the value."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "Rows := OnboardingAnswerRows(Index, Answers.Get(\"operations\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Absent operations are refused because they must be an Array, which neither text is, and the refusal does not quote the value."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "TapHoldKeys := OnboardingTapHoldKeys(Index, Answers.Get(\"operations\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without operations the previous OnboardingAnswerRows call has already refused the payload and returned: this default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if !(TapHoldKeys is Array)",
+			"original": "!(TapHoldKeys is Array)",
+			"replacement": "(false)",
+			"reason": "Both functions read the one deterministic _OnboardingSplitAnswers(Index, Operations): once the rows are an Array, the keys are one too, so this check never succeeds. It stays as a guard."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "return TapHoldKeys",
+			"original": "TapHoldKeys",
+			"replacement": "\"\"",
+			"reason": "Both functions read the one deterministic _OnboardingSplitAnswers(Index, Operations): once the rows are an Array, the keys are one too, so this return is unreachable. It stays as a guard."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "ImportNow := Answers.Get(\"import_now\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_OnboardingIsBoolean refuses any text alike, and the refusal does not quote the value."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if !FileExist(path)",
+			"original": "!FileExist(path)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "In _OnbWeb_LocaleFlag a missing file makes FileRead throw inside the try, and the function returns the same \"\" after it."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if (data.Has(\"_meta.flag\"))",
+			"original": "(data.Has(\"_meta.flag\"))",
+			"replacement": "(true)",
+			"reason": "Reading the missing key throws inside the try (the decoded Map has no Default), and the function returns the same \"\" after it."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if FileExist(path) {",
+			"original": "FileExist(path)",
+			"replacement": "(true)",
+			"reason": "A missing file makes FileRead throw inside the try, and the function returns the same \"{}\" after it."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if !(Code is String) || Code == \"\"",
+			"original": "!(Code is String) || Code == \"\"",
+			"replacement": "(false)",
+			"reason": "The loop then compares the value with the codes of the shipped locales, non-empty words: \"\" and any value that is no String (number, Array, Map: == answers 0 without throwing, measured) match none, and the answer is false as well."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if !(Code is String) || Code == \"\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "With && the check never succeeds, since a value that is no String never equals \"\". The loop then compares the value with the codes of the shipped locales, non-empty words: \"\" and any value that is no String match none, and the answer is false as well."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if !(Code is String) || Code == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The loop then compares the value with the codes of the shipped locales, non-empty words: \"\" and \"mutated\" match none of them, so the answer is false whether the guard or the loop gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "if IsSet(_OnbWeb_Controller)",
+			"original": "IsSet(_OnbWeb_Controller)",
+			"replacement": "(true)",
+			"reason": "The guarded statement is a try: reading the unset controller raises an UnsetError it swallows before WebView_FitToWindow is entered, and nothing follows."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "SavedController := IsSet(_OnbWeb_Controller) ? _OnbWeb_Controller : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without a controller the value only reaches « try SavedController.Close() », whose MethodError on an Integer is swallowed; the same window is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "SavedWebView := IsSet(_OnbWeb_WebView) ? _OnbWeb_WebView : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SavedWebView is never read: it only keeps a live view until the function returns, and an Integer keeps nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "SavedSubscription := IsSet(_OnbWeb_MsgSub) ? _OnbWeb_MsgSub : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SavedSubscription is never read: it only holds a live subscription until « SavedSubscription := unset », and an Integer releases nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/cleanup.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned previous value and same A_IsCritical of 16, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/cleanup.ahk",
+			"source": "Action := Message.Get(\"action\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Action is only compared with \"close\", \"refresh\" and \"clean\": either default differs from all three."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/cleanup.ahk",
+			"source": "if (Message is Map) && Message.Get(\"action\", \"\") == \"clean\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with \"clean\", from which either text differs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/cleanup.ahk",
+			"source": "Deliver(Message, BusyFn := 0, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "BusyFn only goes to MenuCommandRun, which tests it with HasMethod(BusyFn, \"Call\"): false for 1 as for 0, there and in the retry it binds."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/cleanup.ahk",
+			"source": "Deliver(Message, BusyFn := 0, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "ArmFn only goes to MenuCommandRun, which tests it with HasMethod(ArmFn, \"Call\"): false for 1 as for 0, there and in the retry it binds."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/cleanup.ahk",
+			"source": "Host.Close()",
+			"original": "Host.Close()",
+			"replacement": "",
+			"reason": "A new host fails only inside WebViewHost._Build, whose finally closes it (Completed is false), which marks it as given up; the finally of ConfigCleanupWindow._Build then closes it for good. When the catch runs, Gui is 0, ResetDone is true and Current is 0, so this second Close changes nothing; it stays as a guard."
+		},
+		{
+			"file": "{apps.package}/src/windows/cloner_core.ahk",
+			"source": "AppCloner_Family(Catalogue, Program, HasMarker := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMarker is only tested with HasMethod(HasMarker, \"Call\"), which is false for the integer 1 as for 0."
+		},
+		{
+			"file": "{apps.package}/src/windows/cloner_core.ahk",
+			"source": "Family := AppCloner_Family(Catalogue, Request[\"program\"], Request.Get(\"has_marker\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only goes to AppCloner_Family, which tests it with HasMethod(HasMarker, \"Call\"): false for 1 as for 0."
+		},
+		{
+			"file": "{apps.package}/src/windows/cloner_core.ahk",
+			"source": "if Argument.Get(\"user_folder\", \"\") == \"extensions\" && IsObject(Folders)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only compared with \"extensions\", from which both defaults differ."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "_I18nDetectSystemLocale(LocaleProbe := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LocaleProbe is only tested with HasMethod(LocaleProbe, \"Ui\"), which is false for 1 as for 0."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "Len := (Code is String) ? StrLen(Code) + 1 : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Len is only read by \"if Len > 1\", false for 1 as for 0."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "I18nInit(Cache, LocaleProbe := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LocaleProbe only goes to _I18nDetectSystemLocale, which tests it with HasMethod(LocaleProbe, \"Ui\"): false for 1 as for 0."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "WriterFn only goes to ConfigCommitUpdates, which carries it to _ConfigInvokeCommitWriter, where HasMethod(WriterFn, \"Call\") is false for 1 as for 0."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "NotifyFn only goes to ConfigCommitUpdates, which carries it to ConfigReportPersistenceFailure, where HasMethod(NotifyFn, \"Call\") is false for 1 as for 0."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "TimerFn is only tested with HasMethod(TimerFn, \"Call\"), which is false for 1 as for 0."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{i18n.package}/src/windows/i18n.ahk",
+			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LoadFn is only tested with HasMethod(LoadFn, \"Call\"), which is false for 1 as for 0."
+		},
+		{
+			"file": "{apps.package}/src/windows/encryptor_core.ahk",
+			"source": "if Kind == \"foreign\"",
+			"original": "Kind == \"foreign\"",
+			"replacement": "(false)",
+			"reason": "Defensive refusal of a foreign file, equivalent today: Encryptor_Kind already found that the bytes at offset 0 are not envelope_magic; without this return Start is 0 and End the whole size, so the next condition finds no body or repeats that comparison, and returns the same \"\" before any key is derived."
+		},
+		{
+			"file": "{apps.package}/src/windows/encryptor_core.ahk",
+			"source": "Bytes := Buffer(Length, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fill byte is never read: StrPut on the next line writes exactly the Length bytes measured for the same password."
+		},
+		{
+			"file": "{apps.package}/src/windows/encryptor_core.ahk",
+			"source": "Encryptor_Seal(Envelope, Plain, Password, Salt := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Salt is only tested with \"is Buffer\", which no string passes: random bytes replace either default."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "DICTIONARY_WORD_JOINERS holds the two apostrophes only: without a letter in the haystack, the case option of InStr decides nothing."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "DICTIONARY_HELD_END_KEYS holds CR, LF and Tab only: without a letter in the haystack, the case option of InStr decides nothing."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Rest := Tables.Length > 2",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With exactly two tables, _Dictionary_AnyAbove only reads again the two tables First and Second, which both just answered below the floor for the same candidate: false. Other table counts are unaffected."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Shard := Dict.Lexicon.Get(ShardKey, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "\"mutated\" holds no space, so the space-framed needle is never found in it: the function returns the same false as for \"\"."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "if !Seen.Has(Letter)",
+			"original": "!Seen.Has(Letter)",
+			"replacement": "(true)",
+			"reason": "The guard only spares work: a letter tried twice gives the same candidates at the same costs, _Dictionary_Record keeps the cheapest, so the Costs map is the same."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "seen[focused_proc] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "seen is local and is only read with Has, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Seen[App[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is local and is only read with Has, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Exact[Platform == \"windows\" ? StrLower(Identity) : Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Exact is bound into _Dictionary_MatchesApp, where it is only read with Has, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Has[Language] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The local Map named Has is only read with its Has method, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Seen[Language] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is local and is only read with Has, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "GuardSeen[Language] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GuardSeen is local and is only read with Has, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Seen[Letter] := true, Alphabet.Push(Letter)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Seen is local and is only read with Has, which answers on the key whatever value it holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "if FirstScore == \"\" || Score > FirstScore || (Score == FirstScore && StrCompare(Candidate, First, true) < 0) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "A Map enumerates each key once and First is an earlier key, so the case-sensitive StrCompare of Candidate and First is never 0."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "PrevCh := I > 1 ? Lower[I - 1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "PrevCh is only compared with one letter and looked up in a neighbor set of single letters: \"mutated\" matches neither, as \"\" does not."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "NextCh := I < N ? Lower[I + 1] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "At I = N, NextCh is only compared with one letter and looked up in a neighbor set of single letters, where \"mutated\" matches no more than \"\"; the transposition that types it is guarded by I < N."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "NearCh := Near.Get(Ch, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every use of NearCh is behind IsObject(NearCh), false for both strings."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "Layer.DisabledApps[StrLower(App)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "DisabledApps is only read with Has and Count, which do not depend on the stored value."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "Engine: 0, Loaded: [], Job: 0, Generation: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Generation is only incremented and compared for equality with an earlier value of the same layer object: its starting value decides nothing."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "ExpectedCount := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ExpectedCount is only tested with \">= 0\" before its comparison with the count: -2 says \"no end mark read\" exactly as -1 does."
+		},
+		{
+			"file": "{apps.package}/src/windows/encryptor_core.ahk",
+			"source": "if Size <= 0 || Mod(Size, Envelope[\"iv_bytes\"]) != 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The two bounds differ for a Size of 1 alone, which is not a whole block of iv_bytes (16): the second half of the condition returns the same \"\"."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "In AppPicker_IssueReceipt, Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "In AppPicker_AdvanceOwner, Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "In AppPicker_ClaimReceipt, Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "In AppPicker_RetireReceipt, Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "In _AppPicker_RearmReceipt, Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "In AppPicker_InvokeSave, Critical(\"\") turns Critical on exactly as \"On\" does: same returned value and same A_IsCritical (16) from Off, On and 50, measured on AutoHotkey 2.0.26."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "seen[proc] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "seen is local and is only read with Has, which answers on the key whatever value it holds. This is the line of the running windows."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "info := Buffer(size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetFileVersionInfoW overwrites the block it is given, and nothing reads the block unless that call succeeded."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "if !DllCall(\"version\\GetFileVersionInfoW\", \"Str\", path, \"UInt\", 0, \"UInt\", size, \"Ptr\", info, \"Int\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The dwHandle parameter of GetFileVersionInfoW is documented as ignored."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "pair := 0, pairBytes := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "VerQueryValueW writes pair when it succeeds; when it fails the first half of the condition returns \"\" before pair is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "pair := 0, pairBytes := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "VerQueryValueW writes pairBytes when it succeeds; when it fails the first half of the condition short-circuits before pairBytes is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "text := 0, chars := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "VerQueryValueW writes text when it succeeds; when it fails the first half of the condition returns \"\" before text is read."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "text := 0, chars := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "VerQueryValueW writes chars when it succeeds; when it fails the first half of the condition short-circuits before chars is read."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "Wanted[Language] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Wanted is local and is only read with Has, which answers on the key whatever value it holds. This is the line of the selected and global typed languages."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "Wanted[Language] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Wanted is local and is only read with Has, which answers on the key whatever value it holds. This is the line of the per-application typed languages."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "global _DictionaryLayer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of the variable tests it with IsObject before using it: false for 1 as for 0."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "while I > 1 && StrCompare(Copy[I - 1], Copy[I], true) > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "Two strings a case-sensitive StrCompare finds equal are the same text: exchanging them leaves the same sorted list, and the loop still stops at I = 1 or at a smaller neighbor."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Suffix.Length := N + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The extra slot is never read and Suffix is never enumerated: the highest index asked is I + 2 for I < N, that is N + 1."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "return SubStr(Dict.Accents, Start, InStr(Dict.Accents, \"`n\", true, Start) - Start)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle is a newline, which has no case."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "if Known == \"\" || Cost < Known",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "For an equal cost the assignment writes the value the map already holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "_Dictionary_Frequency(Engine, Word, Languages, &BestLanguage := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The body assigns BestLanguage := \"\" on its first line, before any read or return."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Dictionary_Correct(Engine, Typed, Active, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The body assigns Reason := \"\" on its first line, before any read or return."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "} else if SecondScore == \"\" || Score > SecondScore {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an equal score the assignment writes the value SecondScore already holds."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "if InStr(Lower, Fragment, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both sides are lower case: Lower comes from StrLower, and Dictionary_AppMatcher, the only builder of this matcher, refuses a Linux fragment that is not equal to its StrLower form."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Best := \"\", BestZ := \"\", BestLanguage := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "In Dictionary_Correct, BestLanguage is only returned when Best is not \"\", and Best is only ever set together with BestLanguage."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "Best := \"\", BestZ := \"\", BestLanguage := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 6,
+			"reason": "In Dictionary_Complete, BestLanguage is only returned when Best is not \"\", and Best is only ever set together with BestLanguage."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "First := \"\", FirstScore := \"\", FirstLanguage := \"\", SecondScore := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "First is only read once FirstScore is not \"\" (the comparison short-circuits before), and both are set together."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "First := \"\", FirstScore := \"\", FirstLanguage := \"\", SecondScore := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "FirstLanguage is only read once FirstScore is not \"\", and both are set together."
 		}
 	]
 }
