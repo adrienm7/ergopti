@@ -41,30 +41,6 @@ helpers.describe("progress window: install steps", function()
 		end)
 	end)
 
-	helpers.it("draws, once the page loads, only the last step log given before", function()
-		with_window(function(Window, world)
-			helpers.assert_eq(Window.show({ kind = "remap_runtime_install" }), true)
-			Window.set_step_log({ { state = "running", text = "a" } })
-			Window.set_step_log({ { state = "done", text = "a" } })
-			helpers.assert_eq(world.sent(), {})
-			world.options.on_navigation("didFinishNavigation")
-			local logs = {}
-			for _, code in ipairs(world.sent()) do if code:find("^setStepLog") then logs[#logs + 1] = code end end
-			helpers.assert_eq(logs, { 'setStepLog([["done","a"]])' })
-		end)
-	end)
-
-	helpers.it("names no model in an install window opened after a closed download", function()
-		with_window(function(Window, world)
-			world.open("ollama_model", { model = "m" })
-			helpers.assert_eq(Window.hide(), true)
-			world.read = 0
-			for _, code in ipairs(world.open("mlx_install")) do
-				helpers.assert_nil(code:find("setModel", 1, true), code)
-			end
-		end)
-	end)
-
 	helpers.it("draws a step log, refusing a malformed one", function()
 		opened("remap_runtime_install", function(Window, world, lines)
 			local mark = Window.progress_mark()
@@ -242,6 +218,32 @@ helpers.describe("progress window: errors and retired windows", function()
 				if line == "Discarding updates to a retired progress window (session=1)." then discards = discards + 1 end
 			end
 			helpers.assert_eq(discards, 1, "said once")
+		end)
+	end)
+end)
+
+helpers.describe("progress window: page not loaded or reopened", function()
+	helpers.it("draws, once the page loads, only the last step log given before", function()
+		with_window(function(Window, world)
+			helpers.assert_eq(Window.show({ kind = "remap_runtime_install" }), true)
+			Window.set_step_log({ { state = "running", text = "a" } })
+			Window.set_step_log({ { state = "done", text = "a" } })
+			helpers.assert_eq(world.sent(), {})
+			world.options.on_navigation("didFinishNavigation")
+			local logs = {}
+			for _, code in ipairs(world.sent()) do if code:find("^setStepLog") then logs[#logs + 1] = code end end
+			helpers.assert_eq(logs, { 'setStepLog([["done","a"]])' })
+		end)
+	end)
+
+	helpers.it("names no model in an install window opened after a closed download", function()
+		with_window(function(Window, world)
+			world.open("ollama_model", { model = "m" })
+			helpers.assert_eq(Window.hide(), true)
+			world.read = 0
+			for _, code in ipairs(world.open("mlx_install")) do
+				helpers.assert_nil(code:find("setModel", 1, true), code)
+			end
 		end)
 	end)
 end)
