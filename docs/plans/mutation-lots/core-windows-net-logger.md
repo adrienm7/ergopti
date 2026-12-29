@@ -22,3 +22,6 @@ One file at a time, reports outside the checkout:
 
 - `crypto.ahk`: `CryptoAesCbc` ignored a refused `BCryptGetProperty(ObjectLength)` and went on with
   a key object of zero bytes. It now refuses, names the step and answers no bytes.
+- `i18n.ahk`: a text asked for before the configuration was read marked both fallback tables as
+  loaded, and `I18nInit` then changed the language without loading them again: a key missing from
+  the chosen language showed the raw key. `I18nInit` now loads them anew.
