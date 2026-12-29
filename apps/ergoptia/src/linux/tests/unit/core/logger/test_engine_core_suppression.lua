@@ -59,6 +59,22 @@ end
 -- ====================================
 -- ====================================
 
+helpers.describe("logger core: a new session", function()
+	helpers.it("has lost no line before it has a sink", function()
+		helpers.assert_eq({ dofile(CORE_PATH).sink_refusals() }, { 0 })
+	end)
+
+	helpers.it("closes a streak when any part of the date changes, a corrected clock included", function()
+		for _, date in ipairs({ "1026-03-04", "2027-03-04", "2026-04-04", "2026-03-05" }) do
+			local core, state = fresh(true)
+			streak(core, "a")
+			state.date = date
+			core.info("m", "next")
+			helpers.assert_eq(summaries(state), { "a" }, date)
+		end
+	end)
+end)
+
 helpers.describe("logger core: consecutive dedup", function()
 	helpers.it("swallows an identical line for under five seconds, whatever the stamp", function()
 		local core, state = fresh()
