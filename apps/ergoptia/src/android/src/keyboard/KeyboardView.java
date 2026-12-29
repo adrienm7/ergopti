@@ -1976,18 +1976,9 @@ final class KeyboardView extends View {
 		boolean typing = !tips.isEmpty() && !still && !prefs().getBoolean("barStay", false),
 			all = !typing || shownTools,
 			row = tips.isEmpty() || (typing && shownTools);
-		if (named && all) {
-			float nw = nameWidth();
-			end(nameBox, nw, top, bottom, first);
-			p.setColor(see(colors.special));
-			c.drawRoundRect(nameBox, round, round, p);
-			edge(c, nameBox, see(colors.special), round);
-			text(c, shortName(), nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
-		}
-		float across = tipGap(true),
-			over = tipGap(false);
 		// What can be done to a selection takes the whole bar.
 		boolean changes = !tips.isEmpty() && tips.get(0).change;
+		// At the very end, before the name of the layout, which leaves while words are offered: the speed never moves.
 		if (speed != NO_SPEED && !changes) {
 			end(speedBox, SPEED_WIDTH * dp, top, bottom, first);
 			text(
@@ -2001,6 +1992,16 @@ final class KeyboardView extends View {
 				false
 			);
 		}
+		if (named && all) {
+			float nw = nameWidth();
+			end(nameBox, nw, top, bottom, first);
+			p.setColor(see(colors.special));
+			c.drawRoundRect(nameBox, round, round, p);
+			edge(c, nameBox, see(colors.special), round);
+			text(c, shortName(), nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
+		}
+		float across = tipGap(true),
+			over = tipGap(false);
 		float three = SHOWN * (TIP_LEAST + 30) * dp;
 		boolean world = all && signs && prefs().getBoolean("tool" + KEYBOARDS_TOOL, true);
 		int ends = (world ? 1 : 0) + (geared ? 1 : 0);
