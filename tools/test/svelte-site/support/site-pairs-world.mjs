@@ -191,10 +191,14 @@ export function loadPairs(given = world()) {
 				isOnLetterRows: (code) => !code.startsWith('D'),
 				letterKeys: (model) => new Map(Object.entries(LETTERS[model.name])),
 				modelOfKeys: (name, keys) => ({ name, keys }),
-				registryLayout: (id) => ({ name: id }),
+				registryLayout: (id, convention) => ({ name: id, convention }),
 				sharedLetters: shared,
 				stillBoard: (model, options, id) => ({ model: model.name, options, id }),
 				wayToType: (model, character) => given.ways[model.name][character] ?? null
+			},
+			'./pressed-boards.server.js': {
+				pressedBoard: (id, geometry, language, page) =>
+					given.pressed?.includes(id) ? { svg: { id, geometry, ...page }, pressed: language } : null
 			}
 		},
 		globOf({ [`${FOLDER}/*/*.json`]: words })

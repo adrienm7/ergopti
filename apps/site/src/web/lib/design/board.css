@@ -208,6 +208,15 @@
 		color: var(--on-action);
 	}
 
+	/* The system's colors keep a pressed button apart from the others. */
+	@media (forced-colors: active) {
+		.board-keys [aria-pressed='true'] {
+			background: SelectedItem;
+			color: SelectedItemText;
+			forced-color-adjust: none;
+		}
+	}
+
 	/* The playground's layers lie on each other: each is painted once, and a key only composites another. */
 	.board .layers {
 		display: grid;

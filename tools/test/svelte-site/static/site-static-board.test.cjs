@@ -95,12 +95,8 @@ function drawn(id) {
 
 const option = (value) => ({ value, text: `Layer ${value}`, dataset: { caption: `is ${value}` } });
 
-/**
- * A figure over the drawings, and board.js run on it, its requests held for the test to answer.
- * @param {{list?: boolean, buttons?: 'shown'|'hidden', source?: boolean}} [given] A list of
- *   layers with a drawing for each width, or buttons; a figure without a source is a picture.
- */
-function board({ list: hasList = false, buttons = 'hidden', source = true } = {}) {
+/** The figure of a page: its drawings, the one to replace them, its list or its buttons. */
+function pageFigure({ hasList, buttons, source }) {
 	const drawings = [
 		el('div', { dataset: { layer: 'base' }, offsetParent: {} }, drawn('base')),
 		...(hasList
@@ -134,6 +130,20 @@ function board({ list: hasList = false, buttons = 'hidden', source = true } = {}
 		caption
 	);
 	if (source) Object.assign(figure.dataset, { source: '/layers', words: JSON.stringify(words) });
+	return { figure, drawings, chosen, caption, list, pressed };
+}
+
+/**
+ * A figure over the drawings, and board.js run on it, its requests held for the test to answer.
+ * @param {{list?: boolean, buttons?: 'shown'|'hidden', source?: boolean}} [given] A list of
+ *   layers with a drawing for each width, or buttons; a figure without a source is a picture.
+ */
+function board({ list: hasList = false, buttons = 'hidden', source = true } = {}) {
+	const { figure, drawings, chosen, caption, list, pressed } = pageFigure({
+		hasList,
+		buttons,
+		source
+	});
 	const document = new Element('document', { activeElement: null }).on('.board', figure);
 	TreeElement.prototype.focus = function () {
 		document.activeElement = this;
