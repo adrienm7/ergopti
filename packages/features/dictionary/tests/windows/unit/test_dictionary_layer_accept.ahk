@@ -79,6 +79,17 @@ TestDictionaryAccept_Rewrites(Steps) {
 Test("dictionary accept: a word whose accents differ replaces the prefix (dictionary-autocorrect)",
 	_DAC_With.Bind("bonj", 1, TestDictionaryAccept_Rewrites))
 
+; The key-down was seen before the offer was taken: that sighting serves once.
+TestDictionaryAccept_KeyDownSeen(Steps) {
+	global _DictionaryLayer
+	_DictionaryLayer.TabKeyDownSeen := true
+	AssertEqual(true, DictionaryLayer_CompletionTryAccept())
+	AssertTrue(_DictionaryLayer.TabKeyDownSeen == false, "the next Tab is its own press")
+	AssertFalse(_DictionaryLayer.TabClaimed, "nothing is left to claim")
+}
+Test("dictionary accept: a key-down already seen is used once (dictionary-autocorrect)",
+	_DAC_With.Bind("bonj", 1, TestDictionaryAccept_KeyDownSeen))
+
 ; A press the dispatcher finishes later is consumed, and settles its own effects.
 TestDictionaryAccept_Pending(Steps) {
 	global _DictionaryLayer

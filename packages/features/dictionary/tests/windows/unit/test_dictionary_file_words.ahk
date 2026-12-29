@@ -56,6 +56,8 @@ _DFW_Store() {
 	Dict := _DCS_Load(Head . "@lexicon`na`ta ab`n@completions`na`ta`tà`n@end`n")
 	AssertEqual(" a ab ", Dict.Lexicon["a"], "a key of one letter is a key")
 	AssertEqual("à", Dictionary_Bucket(Dict, "a").Words[1])
+	Dict := _DCS_Load(Head . "@frequent`n0xa`tab`n0xB`tab`n@end`n")
+	AssertEqual(10, Dict.Frequent["ab"], "a word listed twice keeps the last of its frequencies in byte order")
 }
 Test("dictionary words: each refusal of a language file is whole (dictionary-autocorrect)", _DFW_Store)
 

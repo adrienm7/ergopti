@@ -281,7 +281,6 @@ _DictionaryLayer_ForegroundApp() {
 ; and whether the buffer saw where it starts.
 _DictionaryLayer_TrailingWord(Buffer, &StartKnown) {
 	global HSE_StartIsWordBoundary
-	StartKnown := false
 	Boundaries := _HSE_WordBoundarySet()
 	Position := StrLen(Buffer)
 	while Position > 0 {
@@ -361,8 +360,7 @@ DictionaryLayer_CorrectionSpec(Char) {
 	Result := Dictionary_Correct(Layer.Engine, Word, Active, &Reason)
 	HotPath_LogIfSlow("Dictionary.Correct", Started, "letters=" . StrLen(Word))
 	if !IsObject(Result) {
-		if LoggerIsDebugEnabled()
-			LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
+		LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
 		return ""
 	}
 	LoggerDebug("Dictionary", "Correction ({1}, {2}) of a {3}-letter word.", Result.Kind, Result.Language, StrLen(Word))

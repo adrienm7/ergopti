@@ -312,8 +312,6 @@ _Dictionary_HashFrequent(Frequent, Body, Path) {
 			throw Error("Dictionary " . Path . ": malformed frequent line.")
 		Pairs .= StrReplace(Words, " ", "`t" . Z . "`n") . "`t" . Z . "`n"
 	}
-	if Pairs == ""
-		return
 	Flat := StrSplit(Sort(RTrim(Pairs, "`n"), "C"), ["`t", "`n"])
 	; Converted once, so every comparison reads integers.
 	loop Flat.Length // 2
@@ -345,7 +343,7 @@ Dictionary_Accent(Dict, Key) {
  */
 Dictionary_Contains(Dict, Word, ShardKey) {
 	Shard := Dict.Lexicon.Get(ShardKey, "")
-	return Shard != "" && InStr(Shard, " " . Word . " ", true) > 0
+	return InStr(Shard, " " . Word . " ", true) > 0
 }
 
 /**
@@ -835,8 +833,7 @@ Dictionary_Correct(Engine, Typed, Active, &Reason := "") {
 			continue
 		Score := Z - Cost
 		if FirstScore == "" || Score > FirstScore || (Score == FirstScore && StrCompare(Candidate, First, true) < 0) {
-			if FirstScore != ""
-				SecondScore := FirstScore
+			SecondScore := FirstScore
 			First := Candidate, FirstScore := Score, FirstLanguage := Language
 		} else if SecondScore == "" || Score > SecondScore {
 			SecondScore := Score
