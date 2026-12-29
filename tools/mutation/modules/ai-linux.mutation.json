@@ -955,6 +955,141 @@
 			"reason": "The engine's timer is already detached, so the plan's leftover token can only add a cancel decision, which schedule() ignores without a pending timer, and the next arm overwrites the token."
 		},
 		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if timer then _debounce.retire(timer) end",
+			"original": "timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "_debounce.retire returns true at once for a nil timer, without any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "with no pacing timer the block only sets _rate_timer to nil again and calls _debounce.retire(nil), which returns true without any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "_tone_generation only ever grows and is only compared for equality with a value captured earlier, so a larger step supersedes exactly the same steps."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local observed_focus = focus ~= \"\" and current_focus() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "current_focus() always returns a string, so this fallback is taken only when focus is empty, and observed_focus is read only after `focus == \"\" or`, which already refused."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #candidates > 0 then publish() else clear_offer() end",
+			"original": "#candidates > 0",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "finish_failed runs only when concurrent.answered is false, and in concurrent mode candidates receives an entry only after the same callback set answered to true, so the list is always empty here and the original already clears the offer, as the mutant does."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #candidates > 0 then publish() else clear_offer() end",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "finish_failed runs only when concurrent.answered is false, and in concurrent mode candidates receives an entry only after the same callback set answered to true, so its length is 0 here and is above neither 0 nor 1."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the next statement is dispatch(), whose first test in request_current(true) returns false on the same _runtime_closed or _scope_owner before any effect, so removing this return changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "with only one of _runtime_closed and _scope_owner set the timer goes on to dispatch(), whose first test in request_current(true) returns false on either one before any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if concurrent.on then",
+			"original": "concurrent.on",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "concurrent.on never changes after creation; when it is false the added writes leave streaming empty for publish() and only lower concurrent.inflight, which every other line reads under concurrent.on."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return \"empty_context\", \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "run_manual is the only caller that takes manual_refusal's second value, and it returns before using it whenever a reason such as empty_context is given."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local refusal = M.predict(context, _debounce.request_context(output_context, false, true), override)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_debounce.request_context reads live only in `not live and not explicit`, and explicit is already true because asked is true."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"occurrence": 12,
+			"reason": "start_live is a local reached only from M.toggle_live and M.set_live, each just after the same test, with only a read of _live and the callback-free PromptAction.parse between, so the condition is always false here."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 12,
+			"reason": "start_live is a local reached only from M.toggle_live and M.set_live, each just after the same test, with only a read of _live and the callback-free PromptAction.parse between, so both _runtime_closed and _scope_owner are unset here and `and` answers as `or` does."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 12,
+			"reason": "start_live is a local reached only from M.toggle_live and M.set_live, each just after the same test, with only a read of _live and the callback-free PromptAction.parse between, so this return, whatever its value, never runs."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "M.drop_tone(\"superseded\")",
+			"original": "\"superseded\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "M.drop_tone never reads its parameter, named _, which only documents the call."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "with no agent timer the block only sets _agent_timer to nil again and calls _debounce.retire(nil), which returns true without any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then _debounce.retire(_agent_timer) end",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "_debounce.retire returns true at once for a nil or false timer, without any effect, and its result is not read here."
+		},
+		{
 			"file": "{ai.package}/src/linux/engine/prediction/translation.lua",
 			"source": "local at = template:find(\"{1}\", 1, true)",
 			"original": "true",
