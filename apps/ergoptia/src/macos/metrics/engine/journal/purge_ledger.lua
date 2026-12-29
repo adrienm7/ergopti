@@ -136,6 +136,8 @@ local function start(owner, mark, purges)
 	_job = { owner = owner, mark = mark }
 	local migration = package.loaded["metrics.engine.privacy.text_migration"]
 	if migration then migration.forget_rewrite() end
+	local repair = package.loaded["metrics.engine.journal.id_repair"]
+	if repair then repair.cancel() end
 	if not clean_sources(owner, purges) then
 		return false, settle("refused", "a journal file could not be cleaned")
 	end

@@ -62,6 +62,7 @@ local TextCipher = require("metrics.engine.privacy.text_cipher")
 local RebuildSnapshot = require("metrics.engine.reader.rebuild_snapshot")
 local PurgeRows = require("metrics.engine.journal.purge_rows")
 local PurgeLedger = require("metrics.engine.journal.purge_ledger")
+local IdRepair = require("metrics.engine.journal.id_repair")
 local LedgerCursor = require("metrics.engine.journal.ledger_cursor")
 local SqliteWriter = require("metrics.engine.journal.sqlite_writer")
 local Aggregator   = require("metrics.engine.aggregator.aggregator")
@@ -2020,7 +2021,7 @@ function M.ledger_for_rewrite()
 	if not _paths or type(_paths.data_sql_path) ~= "string" then return nil end
 	return {
 		path = _paths.data_sql_path,
-		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() end,
+		is_idle = function() return _ledger_idle() and not PurgeLedger.is_running() and not IdRepair.is_running() end,
 	}
 end
 
@@ -2452,6 +2453,7 @@ end
 _advance_maintenance = function(db, settled)
 	local removed = _forget_new_purge(db)
 	local rewrite = PurgeLedger.advance(_purge_owner(db))
+	if settled and rewrite ~= "running" then IdRepair.advance(db, _paths, _device_id, _ledger_idle) end
 	local request = _maintenance_request
 	if not request then return end
 	if request.kind == "purge" then
@@ -3080,6 +3082,7 @@ local function _init(core_state)
 	require("metrics.adapters.private_copies").start(_paths.sqlite_path, M.kept_cache_copies(),
 		require("metrics.engine.journal.purge_sources").rewritten_files(_paths))
 	PurgeLedger.sweep(_paths.data_sql_path)
+	IdRepair.sweep(_paths.data_sql_path)
 
 	-- Initialise submodules.
 	SqliteWriter.init({ paths = _paths, device_obj = _device_obj, device_id = _device_id })
@@ -3099,6 +3102,7 @@ local function _init(core_state)
 			_paths.today_log_path, _reset_rollover_cache) then
 			error("pending canonical ledger recovery was refused", 0)
 		end
+		if db and _get_local_outbox(db) == "" then db = IdRepair.renewed_cache(db, _paths) end
 		local replay_state, cache_is_fresh
 		if db then replay_state, cache_is_fresh = _admit_cache(db) end
 		local recovery_due = db and (replay_state ~= nil or _aggregate_cache_revision(db) ~= AGGREGATE_CACHE_REVISION)
@@ -3338,6 +3342,7 @@ function M.stop(opts)
 	end
 	-- After the final ingest, which may have started one: the next start resumes it
 	PurgeLedger.cancel()
+	IdRepair.cancel()
 	if not recovery_settled then
 		Logger.error(LOG, "Database close waits for exact recovery cleanup.")
 		return false
