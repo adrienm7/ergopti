@@ -1,0 +1,61 @@
+﻿; tests/unit/apps/test_bundled_app_process.ahk
+
+; ==============================================================================
+; MODULE: Bundled App Process (Windows)
+; DESCRIPTION:
+; The process a row of the Applications menu starts, for real: the driver's own
+; command runs the entry script, which shows its dialog and ends. An entry that
+; only loads would leave the user with a menu row that does nothing.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/long_temp.ahk
+
+; Waits for the first titled window of a process and closes it.
+; @returns {Object} title and text, or empty ones when the process ended first.
+_ABP_FirstWindow(Pid) {
+	Seen := { title: "", text: "" }
+	Begin := A_TickCount
+	while ProcessExist(Pid) && TickElapsed(Begin) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
+		for Hwnd in WinGetList("ahk_pid " . Pid) {
+			Title := WinGetTitle("ahk_id " . Hwnd)
+			if Title == "" || !DllCall("IsWindowVisible", "Ptr", Hwnd)
+				continue
+			Seen.title := Title, Seen.text := WinGetText("ahk_id " . Hwnd)
+			WinClose("ahk_id " . Hwnd)
+			return Seen
+		}
+		Sleep(20) ; host-bound: another process opens its window
+	}
+	return Seen
+}
+
+TestBundledAppProcess_Runs() {
+	_ABP_Strings()
+	Env := BundledApps_Environment()
+	; The tests run beside the driver's folder, not in it.
+	Env["entry"] := _BAT_EntryPath("bundled_app_entry.ahk")
+	Env["locale"] := "en"
+	Command := BundledApps_Command(BUNDLED_APPS[2], Env)
+	Missing := TestLongTemp() . "\abp_absent_" . A_TickCount . ".pdf"
+	Command["args"].Push("--", Missing)
+	Pid := BundledAppsNative_Start(Command["executable"], Command["args"])
+	try {
+		Seen := _ABP_FirstWindow(Pid)
+		AssertEqual(WindowTitle(AppText("apps.encryptor.title_encrypt")), Seen.title, "the app answers in its own window")
+		AssertContains(Seen.text, Missing, "about the file it was given")
+		ProcessWaitClose(Pid, 20) ; host-bound: the app ends once its message is read
+		AssertEqual(0, ProcessExist(Pid), "the process ends with its last file")
+	} finally {
+		if ProcessExist(Pid)
+			ProcessClose(Pid)
+	}
+}
+Test("bundled app process: the menu's command opens the app, which then ends (bundled-apps)",
+	TestBundledAppProcess_Runs)
+
+_ABP_Strings() {
+	global _SharedDir
+	if !BundledAppStrings.loaded
+		BundledAppStrings_Load(_SharedDir . "\core\i18n\data\locales", "en")
+}

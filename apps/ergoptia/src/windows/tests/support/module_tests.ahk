@@ -595,12 +595,16 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_app_picker_gaps.ahk"] := true
 		Names["unit/apps/test_app_picker_order.ahk"] := true
 		Names["unit/apps/test_app_picker_receipts.ahk"] := true
+		Names["unit/apps/test_app_picker_refusals.ahk"] := true
 		Names["unit/apps/test_app_picker_rows.ahk"] := true
 		Names["unit/apps/test_app_picker_window.ahk"] := true
 		Names["unit/apps/test_apps_menu_gaps.ahk"] := true
 		Names["unit/apps/test_apps_native_gaps.ahk"] := true
 		Names["unit/apps/test_apps_reports_gaps.ahk"] := true
+		Names["unit/apps/test_apps_system_requests.ahk"] := true
+		Names["unit/apps/test_bundled_app_process.ahk"] := true
 		Names["unit/apps/test_bundled_apps.ahk"] := true
+		Names["unit/apps/test_bundled_apps_answers.ahk"] := true
 		Names["unit/apps/test_bundled_apps_launch.ahk"] := true
 		Names["unit/apps/test_bundled_apps_ports.ahk"] := true
 		Names["unit/apps/test_bundled_apps_start.ahk"] := true
@@ -610,6 +614,7 @@ IsModuleTest(Name) {
 		Names["unit/apps/test_cloner_flow_gaps.ahk"] := true
 		Names["unit/apps/test_encryptor_empty_file.ahk"] := true
 		Names["unit/apps/test_encryptor_gaps.ahk"] := true
+		Names["unit/apps/test_encryptor_known_file.ahk"] := true
 		Names["unit/apps/test_encryptor_secrets.ahk"] := true
 		Names["unit/apps/test_encryptor_short_write.ahk"] := true
 		Names["unit/apps/test_encryptor_stage.ahk"] := true
@@ -2575,12 +2580,16 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_order.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_receipts.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_refusals.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_rows.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_app_picker_window.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_menu_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_native_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_reports_gaps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_apps_system_requests.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_app_process.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_answers.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_launch.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_ports.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_bundled_apps_start.ahk
@@ -2590,6 +2599,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_cloner_flow_gaps.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_empty_file.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_gaps.ahk
+#Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_known_file.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_secrets.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_short_write.ahk
 #Include ../../../../../../packages/features/apps/tests/windows/unit/test_encryptor_stage.ahk
