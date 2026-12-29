@@ -41,13 +41,6 @@
 		},
 		{
 			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
-			"source": "local source = debug.getinfo(1, \"S\").source",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The function is only called from its own file, so the caller's source is the same file as its own."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
 			"source": "local min_w = tonumber(opts.min_words) or 0",
 			"original": "0",
 			"replacement": "1",
@@ -930,6 +923,14 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty name splits into one empty segment, which is refused."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
+			"source": "for line in tostring(text or \"\"):gmatch(\"[^\\r\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "With no text parse_processes reads one line 'mutated', which starts with no process number, so no process is listed."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/local_servers/ports_core.lua",
