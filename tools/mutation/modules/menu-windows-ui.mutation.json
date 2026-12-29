@@ -676,6 +676,71 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "The one reader asks HasMethod of this port, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "|| !(_PersonalShortcutsRegistry.Get(\"__Order\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked « is Array », and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "global _MI_LayoutDeferred := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Its one reader asks « is Map », and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "if !(Row is Map) || Row.Get(\"submenu\", false) != Child",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is compared with the submenu just built, a Menu object, which neither false nor true equals: the row is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_BuildAboutMenu(StartupCommand := 0, StartupState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The body asks IsObject of this port, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_BuildAboutMenu(StartupCommand := 0, StartupState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The body asks IsObject of this port, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "IdentityFn := Updater_BuildIdentity, SetIntervalFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of this port asks IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_UpdateModeRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of this port asks IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_FrequencyPickerRow(SetIntervalFn := 0, IsLocal := Updater_IsLocalSource()) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of this port asks IsObject, and neither 0 nor 1 is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
+			"source": "_MI_BuildDebuggingMenu(LogLevelCommand := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The body asks HasMethod of this port, and neither 0 nor 1 is callable."
 		}
 	]
 }
