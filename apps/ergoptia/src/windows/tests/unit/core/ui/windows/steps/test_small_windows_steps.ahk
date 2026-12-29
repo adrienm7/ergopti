@@ -18,9 +18,13 @@ class _SWSPiece {
 	static Drawn := "draw(memory,5,7) GetWindowRect(Ptr,w,Ptr,<0x16>,Int) UpdateLayeredWindow(Ptr,w,Ptr,0,Ptr,<30 0x3 40 0x3>,Ptr,<5 0x3 7 0x3>,Ptr,memory,Ptr,<0x8>,UInt,0,Ptr,<0x2 255 1 >,UInt,2,Int) "
 	static LetGo := "SelectObject(Ptr,memory,Ptr,old,Ptr) "
 	static Gone := "DeleteObject(Ptr,picture,Int) DeleteDC(Ptr,memory,Int) ReleaseDC(Ptr,0,Ptr,screen,Int)"
-	static Made := "new(+AlwaysOnTop -Caption +E0x20 +E0x80 +LastFound,) BackColor=BG MarginX=6 MarginY=4 style(norm cTEXT s10,Font) add(Text,BackgroundTrans,hello) show(Hide AutoSize NoActivate) place(mine) region(0-0 w300 h61 R8-8) "
-	static Main := "room 2 show(x1149 y107 NoActivate) reader timer(-1)"
-	static First := "room 1 show(x249 y7 NoActivate) reader timer(-1)"
+	; The radius and the margin of the style are layout units, scaled to the screen of this PC.
+	static Margin := Round(5 * A_ScreenDPI / 96)
+	static Region := Format("region(0-0 w300 h61 R{1}-{1}) ", Round(8 * A_ScreenDPI / 96))
+	static Placed := Format("room 2 show(x1149 y{1} NoActivate) reader", 102 + this.Margin)
+	static Made := "new(+AlwaysOnTop -Caption +E0x20 +E0x80 +LastFound,) BackColor=BG MarginX=6 MarginY=4 style(norm cTEXT s10,Font) add(Text,BackgroundTrans,hello) show(Hide AutoSize NoActivate) place(mine) " . this.Region
+	static Main := this.Placed . " timer(-1)"
+	static First := Format("room 1 show(x249 y{1} NoActivate) reader timer(-1)", 2 + this.Margin)
 	static Two := "text(w440,Text) button(Default w210,Yes) on Click of Yes button(x+20 w210,No) on Click of No on Close on Escape show present"
 	static Popup := ",Str,Static,Str,,UInt,2147483648,Int,"
 	static Round := "DwmSetWindowAttribute(Ptr,w,UInt,33,Ptr,<1 0x3>,UInt,4)"
@@ -95,10 +99,10 @@ __SWS_Pictures() {
 __SWS_Notices() {
 	P := _SWSPiece
 	return ["notice", "1 hello | " . P.Made . P.Main,
-		"notice without new1", "1 hello | BackColor=BG MarginX=6 MarginY=4 style(norm cTEXT s10,Font) add(Text,BackgroundTrans,hello) show(Hide AutoSize NoActivate) place(mine) region(0-0 w300 h61 R8-8) " . P.Main,
-		"notice without style1", "1 hello | add(Text,BackgroundTrans,hello) show(Hide AutoSize NoActivate) place(mine) region(0-0 w300 h61 R8-8) " . P.Main,
-		"notice without add1", "1 hello | show(Hide AutoSize NoActivate) place(mine) region(0-0 w300 h61 R8-8) " . P.Main,
-		"notice without show1", "1 hello | place(mine) region(0-0 w300 h61 R8-8) " . P.Main,
+		"notice without new1", "1 hello | BackColor=BG MarginX=6 MarginY=4 style(norm cTEXT s10,Font) add(Text,BackgroundTrans,hello) show(Hide AutoSize NoActivate) place(mine) " . P.Region . P.Main,
+		"notice without style1", "1 hello | add(Text,BackgroundTrans,hello) show(Hide AutoSize NoActivate) place(mine) " . P.Region . P.Main,
+		"notice without add1", "1 hello | show(Hide AutoSize NoActivate) place(mine) " . P.Region . P.Main,
+		"notice without show1", "1 hello | place(mine) " . P.Region . P.Main,
 		"notice without place1", "raised UnsetError This local variable has not been assigned a value. at  [W] | destroy",
 		"notice without region1", "1 hello | " . P.Main,
 		"notice without show2", "1 hello | reader timer(-1)",
@@ -115,12 +119,12 @@ __SWS_Notices() {
 		"notice without timer1 raising", "raised Error no timer1 |",
 		"notice of nothing", "raised ValueError A notice banner needs a line to show. |",
 		"notice twice", "hello | " . P.Made . P.Main,
-		"notice changed", "other | " . P.Made . P.Main . " destroy new(+AlwaysOnTop -Caption +E0x20 +E0x80 +LastFound,) BackColor=BG MarginX=6 MarginY=4 style(norm cTEXT s10,Font) add(Text,BackgroundTrans,other) show(Hide AutoSize NoActivate) place(mine) region(0-0 w300 h61 R8-8) " . P.Main,
+		"notice changed", "other | " . P.Made . P.Main . " destroy new(+AlwaysOnTop -Caption +E0x20 +E0x80 +LastFound,) BackColor=BG MarginX=6 MarginY=4 style(norm cTEXT s10,Font) add(Text,BackgroundTrans,other) show(Hide AutoSize NoActivate) place(mine) " . P.Region . P.Main,
 		"notice closed", "0 | " . P.Made . P.Main . " destroy",
 		"notice closed twice", "0 | " . P.Made . P.Main . " destroy",
 		"notice that stays", "raised Error no | " . P.Made . P.Main . " destroy",
 		"notice told", "told | " . P.Made . P.Main . " announce(g,hello)",
-		"notice without a reader", "1 hello | " . P.Made . "room 2 show(x1149 y107 NoActivate) reader",
+		"notice without a reader", "1 hello | " . P.Made . P.Placed,
 		"notice nobody made", "0 |",
 		"notice for a window gone", "1 hello | " . P.Made . P.Main,
 		"notice near above the next screen", "1 hello | " . P.Made . "place(ahk_id 5) " . P.Main,

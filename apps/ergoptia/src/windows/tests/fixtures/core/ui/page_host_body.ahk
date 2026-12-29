@@ -160,6 +160,8 @@ Size(AppId := "page") => (Answer := WebViewHost.AppGeometry(AppId), Answer.w . "
 Run("size", Size, , true), Run("size twice", () => (Size(), Size())), Run("size of nothing", () => Size("")), Run("size of a number", () => Size(5)), Run("size of another", () => Size("other"))
 for Name, Text in Map("no pages", "{}", "a list of pages", '{"apps":[]}', "a list", "[]", "broken", "{", "a page that is a text", '{"apps":{"page":"x"}}', "no width", '{"apps":{"page":{"height":5}}}', "no height", '{"apps":{"page":{"width":5}}}', "a width of nothing", '{"apps":{"page":{"width":0,"height":5}}}', "a height of one", '{"apps":{"page":{"width":1,"height":1}}}', "a broken height", '{"apps":{"page":{"width":1,"height":1.5}}}')
 	Run("size, " . Name, Size, Declared(Text)), Run("window, " . Name, Fitted, Declared(Text))
+; The screen is a stand-in, so are its dots: a page opens the same on a PC at 175 %.
+WebViewHost.Prototype.DefineProp("_ScreenDpi", {value: 96})
 Bare(Opts := Map()) {
 	global Host := WebViewHost()
 	Host.AppId := "page", Host.Opts := Opts
