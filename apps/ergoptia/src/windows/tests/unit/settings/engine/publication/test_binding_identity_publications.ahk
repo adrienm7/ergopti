@@ -156,3 +156,22 @@ _TBIP_TapPublication() {
 	AssertEqual("retired", ConfigBindingIdentityTapStatus("tap_key__b", Published.Catalogue))
 }
 Test("binding identity: the tap-key publication needs one distinct scan for each slot", _TBIP_TapPublication)
+
+class _TBIP_NativeList extends Array {
+}
+
+_TBIP_KeyboardPublication() {
+	Named := ["a"]
+	Named.DefineProp("Note", { value: 1 })
+	Bad := _TBIP_BadIdLists()
+	Bad.Push(["sparse", _TBIP_SparseIds()], ["a list of another class", _TBIP_NativeList("a")], ["a list with a property", Named])
+	for Row in Bad
+		AssertRefused("ValueError", "config_binding_identity: invalid native keyboard catalogue",
+			ConfigBindingIdentityKeyboardCatalogue.Bind(Row[2]))
+	Catalogue := ConfigBindingIdentityKeyboardCatalogue(["a", "A"])
+	AssertEqual("keyboard__", Catalogue["prefix"])
+	AssertEqual(2, Catalogue["slots"].Count, "names differing by case are two slots")
+	AssertEqual("current", ConfigBindingIdentityKeyboardStatus("keyboard__A", Catalogue))
+	AssertEqual("retired", ConfigBindingIdentityKeyboardStatus("keyboard__b", Catalogue))
+}
+Test("binding identity: the keyboard publication admits only a complete plain slot list", _TBIP_KeyboardPublication)

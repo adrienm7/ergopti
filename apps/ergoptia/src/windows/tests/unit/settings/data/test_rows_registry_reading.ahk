@@ -48,6 +48,8 @@ _TLRR_OnlyCharacterKeysLeftToRight() {
 	AssertEqual("empty_send", _TLRR_Join(Rows["home_row"]))
 	AssertEqual("bottom", _TLRR_Join(Rows["bottom_row"]))
 	AssertEqual(4, Rows.Count)
+	Same := LayoutRowsPolicyKeys(Map("keys", Map("n", _TLRR_Key(1, 2), "m", _TLRR_Key(1, 2), "z", _TLRR_Key(1, 1))))
+	AssertEqual("z,m,n", _TLRR_Join(Same["number_row"]), "two keys of one column keep the registry's order")
 	Empty := LayoutRowsPolicyKeys(Map("keys", Map()))
 	for Row in ["number_row", "top_row", "home_row", "bottom_row"]
 		AssertEqual(0, Empty[Row].Length, Row)
