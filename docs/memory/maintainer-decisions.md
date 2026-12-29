@@ -2031,8 +2031,10 @@ OS, as the shared pair policy (`packages/features/tap-hold/src/common/engine/key
 `activity`) and Karabiner's `to_if_alone` already did. Windows
 `TapHoldOwnImmediateLayer` judged that tap on its release time alone (a
 defect); it now takes an optional `CancelTapFn`, which the pair's `own_layer`
-port fills with `TapHoldShouldCancelTap`, as `TapHoldOwnImmediateModifier`
-does. The keys' own layer hotkeys keep asking the tracker in
+port fills, as `TapHoldOwnImmediateModifier` does. Since 2026-12-29 both holds
+of a pair ask `_KeyCombinationHoldWatch.CancelTap`: the tracker, the key history
+(a key the layer hides never reaches the tracker) and the first key let go before
+the second. Windows replays `key_pairs/owner_vectors.json` with both holds. The keys' own layer hotkeys keep asking the tracker in
 `TapHoldDispatchTap`. Regression: `pair-layer-hold-activity`.
 
 ## The macOS thumb Backspace follows BackSpaceLogic (2026-11-21)

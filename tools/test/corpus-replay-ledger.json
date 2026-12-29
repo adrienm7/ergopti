@@ -1,5 +1,5 @@
 {
-	"_comment": "The shared tables an OS does not replay, by reason (test-corpus-replayed.cjs). It only shrinks: replay a table on the OS named, then take its line away. to_replay is owed work, not a justification.",
+	"_comment": "The shared tables an OS does not replay, by reason (test-corpus-replayed.cjs). It only shrinks: replay a table on the OS named, then take its line away.",
 	"reasons": {
 		"shared_page": {
 			"why": "A shared page or a build tool holds this code, once for every OS, and a JS check replays it.",
@@ -91,12 +91,6 @@
 			"tables": {
 				"menu_row_text_allowlist.json": ["windows"],
 				"network/download_retry_vectors.json": ["windows", "macos"]
-			}
-		},
-		"to_replay": {
-			"why": "The OS named implements the rule and does not replay the table yet.",
-			"tables": {
-				"tap_hold/key_pairs/owner_vectors.json": ["windows"]
 			}
 		}
 	}
