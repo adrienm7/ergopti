@@ -1570,6 +1570,22 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "Only the letter after the next lone ampersand is read, and the replacement holds none."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "ThemeOpened: false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "TrayMenuFont_Install, which TrayMenuFont_Init calls before it returns, sets this field to false (_TrayMenuFont_ReleaseTheme). Only the paint of a converted row reads it, and no row is converted before: the tray opens no menu while the boot runs Init."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "ThemeDark: false,    ; whether Theme is the dark popup menu's class",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Read only after _TrayMenuFont_Theme has written it: that function sets ThemeOpened to true, which guards the first read, and this field in the next statement; the paint reads it after calling it."
 		}
 	]
 }
