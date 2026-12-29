@@ -2813,6 +2813,20 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 3,
 			"reason": "FirstLanguage is only read once FirstScore is not \"\", and both are set together."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "if !size",
+			"original": "!size",
+			"replacement": "(false)",
+			"reason": "A file without a version resource gives a size of 0; GetFileVersionInfoW then fails for that same file and the next condition returns the same \"\". Seen under Wine on a file without a resource: size 0, then 0."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "if !DllCall(\"version\\GetFileVersionInfoW\", \"Str\", path, \"UInt\", 0, \"UInt\", size, \"Ptr\", info, \"Int\")",
+			"original": "!DllCall(\"version\\GetFileVersionInfoW\", \"Str\", path, \"UInt\", 0, \"UInt\", size, \"Ptr\", info, \"Int\")",
+			"replacement": "(false)",
+			"reason": "It can fail after a size only when the file changes in between. The block then keeps the zeros it was created with, and the next call, VerQueryValueW, finds no translation in it, so the function returns the same \"\". Seen under Wine on a zeroed block of the size of a real resource: 0."
 		}
 	]
 }
