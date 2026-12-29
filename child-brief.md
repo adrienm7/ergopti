@@ -8,6 +8,8 @@ One session = one goal = one branch. Your prompt gives the goal, the branch and 
 3. Read `AGENTS.md`, `docs/memory/README.md` and only the topics it routes for your surface, `docs/memory/maintainer-decisions.md`, and the skills `quality-bar`, `verify-change`, `commit-and-push`, plus those of your surface.
 4. Read your items in full in `TODO.md` of dev. **That list is partly stale: check in the code first whether each item is already done.** Done: say so in the report with the proof, and go on.
 
+5. iOS: the Swift packages without UIKit compile on Linux (seen on 29 December with the dictionary engine). Swift 6.0.3 for Ubuntu 24.04: `https://download.swift.org/swift-6.0.3-release/ubuntu2404/swift-6.0.3-RELEASE/swift-6.0.3-RELEASE-ubuntu24.04.tar.gz`, unpacked in `/opt/swift`, then `swift build --scratch-path <folder outside the checkout>` beside a `Package.swift`. Compile there before reporting.
+
 ## 2. Work
 - Finish the whole goal: code, tests, texts, site data and documentation the gates ask for. Not a study, unless an item is one.
 - A shared behavior covers Windows, macOS and Linux (and both phones where it applies), or the parity table says why it cannot.
