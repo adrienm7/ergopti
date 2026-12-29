@@ -308,8 +308,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         differences to decide.
   - [ ] **A damaged personal hotstring file, on real machines** (written on the three systems): the notice that names the
         lines left out, at the start and at a reload, for the personal file and an additional one; the macOS editor on a
-        damaged file; on macOS, a programmable output with two pastes, then the clipboard. Left on Windows: an additional
-        file with a section name such as `[[Équipe d'été]]` is refused whole and only logged.
+        damaged file; on macOS, a programmable output with two pastes, then the clipboard. On the Windows PC, an additional file
+        with a section `[[Équipe d'été]]` must load.
   - [ ] **The home row, on real machines**: hold a modifier, lock or put to sleep, let go, then type the password. On a
         Mac with either hand allowed, fast overlaps of one hand must leave no modifier. The slow rolls wait for Rust.
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
