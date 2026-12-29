@@ -89,6 +89,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_lost_with_its_mouse",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_first_failure_named",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_row_refusals",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_held_when_unplugged",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_hook_queries",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_journal_refusals",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_reports",

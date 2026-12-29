@@ -3226,11 +3226,12 @@ local function _read_source(source)
 			M.emergency_stop("could not retire the failed source remapper")
 			return nil
 		end
-		local released, release_err = _release_forwarded_sources({ source.path })
+		local released, release_err = _source_recovery.release_departed({ source.path })
 		if not released then
 			M.emergency_stop("could not release keys from failed source: " .. tostring(release_err))
 			return nil
 		end
+		if not _running or _capture_session ~= session then return nil end
 		local any_open = _source_recovery.any_open(_devices)
 		if not any_open and not LayerPointer.release_for_recovery(session) then return nil end
 		_running = any_open
@@ -3772,6 +3773,22 @@ _release_forwarded_sources = function(paths)
 	return true
 end
 
+--- Releases what keyboards that leave held, then ends the presses taken on them:
+--- no key-up will come, and an owner that heard of none would hold its key for good.
+--- @param paths table Keyboard source paths being retired.
+--- @return boolean released
+--- @return string|nil detail
+function _source_recovery.release_departed(paths)
+	local departing, taken = {}, {}
+	for _, path in ipairs(paths) do departing[path] = true end
+	for key, down in pairs(_physical_down) do
+		if departing[down.source] and (_consumed_down[key] or _locks.held_modifier_keys[key]) then taken[key] = down end
+	end
+	local released, detail = _release_forwarded_sources(paths)
+	_source_recovery.end_lifted(taken)
+	return released, detail
+end
+
 local function _all_keyboards_open(paths)
 	if #paths == 0 then return false end
 	for _, path in ipairs(paths) do
@@ -4137,7 +4154,7 @@ local function _acquire(paths, force_path, tx)
 		local slot = keyboard_slot(path)
 		if path == force_path then
 			if _source_recovery.retire_remaps({ path }) ~= true then return false, "reconnected source remapper retirement refused" end
-			local released, release_err = _release_forwarded_sources({ path })
+			local released, release_err = _source_recovery.release_departed({ path })
 			if not released then return false, release_err end
 			_close_paths({ path }, keyboard_slot, tx)
 		end
@@ -4184,7 +4201,7 @@ local function _acquire(paths, force_path, tx)
 	end
 	local retired = TableUtil.sorted_keys(retained)
 	if _source_recovery.retire_remaps(retired) ~= true then return false, "departed source remapper retirement refused" end
-	local released, release_err = _release_forwarded_sources(retired)
+	local released, release_err = _source_recovery.release_departed(retired)
 	if not released then
 		_close_paths(opened, keyboard_slot, tx)
 		return false, release_err
