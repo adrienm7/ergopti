@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_unused_keys_removal.ahk
+﻿; tests/unit/settings/engine/migration/records/test_unused_keys_removal.ahk
 
 ; ==============================================================================
 ; MODULE: Unused Key Removal Outcomes

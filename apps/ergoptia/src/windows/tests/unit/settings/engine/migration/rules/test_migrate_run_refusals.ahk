@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_run_refusals.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_run_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Run Refusals

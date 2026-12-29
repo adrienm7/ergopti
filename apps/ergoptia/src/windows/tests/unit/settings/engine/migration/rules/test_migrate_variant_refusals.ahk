@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_variant_refusals.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_variant_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Variant Refusals
@@ -21,6 +21,10 @@
 ; ==========================
 
 _MVR_PREFIX() => "Ergopti variant migration refused: "
+
+; The former switch of the layout, and the choice it became.
+_MVR_Old() => _CMG_VariantOperation()["key"]
+_MVR_Choice() => _CMG_VariantOperation()["true_variant"]
 
 _MVR_Flag(Value) {
 	Flag := TOML_Bool(true)
@@ -54,15 +58,15 @@ _MVR_HandoffRefusals() {
 		[Source, Map("emulated_layout", "Azerty FR")],
 		[Choice, Map("ergopti_variant", "ERGOPTI")],
 		[Choice, Map("ergopti_variant", 5)],
-		[Legacy, Map("ergopti_plus", 1)],
-		[Legacy, Map("ergopti_plus", _MVR_Flag(2))],
+		[Legacy, Map(_MVR_Old(), 1)],
+		[Legacy, Map(_MVR_Old(), _MVR_Flag(2))],
 		[_MVR_PREFIX() . "recognized old and new variants conflict",
-			Map("ergopti_plus", TOML_Bool(true), "ergopti_variant", "ergopti")]
+			Map(_MVR_Old(), TOML_Bool(true), "ergopti_variant", "ergopti")]
 	]
 		AssertEqual(Row[1], _MVR_Moved(Row[2]), "handoff row " . A_Index)
 	; Choices are compared exactly, so two that differ by case still conflict.
 	AssertEqual(_MVR_PREFIX() . "recognized old and new variants conflict",
-		_MVR_Moved(Map("ergopti_plus", TOML_Bool(true), "ergopti_variant", "plain"),
+		_MVR_Moved(Map(_MVR_Old(), TOML_Bool(true), "ergopti_variant", "plain"),
 			"false_variant", "plain", "true_variant", "Plain"))
 }
 Test("config migrate variant: each refusal names the setting at fault (config-migrate-variant-words)",
@@ -79,19 +83,19 @@ _MVR_Witness(Source, Before := 0, Pairs*) {
 }
 
 _MVR_Witnesses() {
-	Good := "[layout]`nergopti_plus = true`n"
-	Tables := "[[layout]]`nergopti_plus = true`n"
+	Good := "[layout]`n" . _MVR_Old() . " = true`n"
+	Tables := "[[layout]]`n" . _MVR_Old() . " = true`n"
 	Disagree := _MVR_PREFIX() . "joint source ownership disagrees"
 	AssertEqual("accepted", _MVR_Witness(Good))
 	AssertEqual(Disagree, _MVR_Witness(Tables))
 	AssertEqual("accepted", _MVR_Witness(Tables, 0, 0, "ahk"), "a step already applied reads nothing")
 	AssertEqual("accepted", _MVR_Witness(Tables, 0, 1, "hs"), "another driver's step reads nothing here")
 	AssertEqual(_MVR_PREFIX() . "joint source types disagree",
-		_MVR_Witness(Good, Map("layout", Map("ergopti_plus", 1))))
+		_MVR_Witness(Good, Map("layout", Map(_MVR_Old(), 1))))
 	; TOML names are exact: a table or key in another case is another owner.
-	AssertEqual("accepted", _MVR_Witness("[Layout]`nergopti_plus = false`n" . Good . "Ergopti_plus = false`n"))
+	AssertEqual("accepted", _MVR_Witness("[Layout]`n" . _MVR_Old() . " = false`n" . Good . StrUpper(_MVR_Old()) . " = false`n"))
 	AssertEqual(_MVR_PREFIX() . "joint source is not one addressable physical leaf",
-		_MVR_Witness('[layout]`n"ergopti_plus" = true`n'))
+		_MVR_Witness('[layout]`n"' . _MVR_Old() . '" = true`n'))
 }
 Test("config migrate variant: the choice is read from one physical record (config-migrate-variant-witness)",
 	_MVR_Witnesses)
@@ -125,9 +129,9 @@ _MVR_BootVerdicts() {
 	AssertEqual("", _MVR_Boot("x = 1", Map("detail", "another reason")))
 	Variant := (Name) => 'ergopti_variant = "' . Name . '"'
 	for Row in [
-		["", "x = 1"], ["", Variant("none")], ["", Variant("ergopti")], ["", Variant("ergopti_plus")],
-		[Owned, "ergopti_plus = false"],
-		[Choice, Variant("None")], [Choice, Variant("Ergopti")], [Choice, Variant("Ergopti_Plus")],
+		["", "x = 1"], ["", Variant("none")], ["", Variant("ergopti")], ["", Variant(_MVR_Choice())],
+		[Owned, _MVR_Old() . " = false"],
+		[Choice, Variant("None")], [Choice, Variant("Ergopti")], [Choice, Variant(StrUpper(_MVR_Choice()))],
 		[Choice, Variant("future")], [Choice, "ergopti_variant = 5"],
 		["", Variant("none") . '`nemulated_layout = ""'], ["", Variant("none") . '`nemulated_layout = "azerty_fr2"'],
 		[Source, Variant("none") . '`nemulated_layout = "Azerty FR"'], [Source, Variant("none") . "`nemulated_layout = 5"],

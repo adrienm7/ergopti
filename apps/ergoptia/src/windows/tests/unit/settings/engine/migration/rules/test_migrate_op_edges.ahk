@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_op_edges.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_op_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Op Edges

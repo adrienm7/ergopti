@@ -3577,21 +3577,21 @@
 			"source": "if Read[\"blocked\"]",
 			"original": "Read[\"blocked\"]",
 			"replacement": "(false)",
-			"reason": "A lookup below layout is blocked exactly when layout exists and is not a table; the lookup of ergopti_plus in the same document was then blocked too and the function returned before this loop, so this test is always false."
+			"reason": "A lookup below layout is blocked exactly when layout exists and is not a table; the lookup of the former switch in the same document was then blocked too and the function returned before this loop, so this test is always false."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "return Prefix . \" an independent intent participant has an occupied namespace\"",
 			"original": "Prefix . \" an independent intent participant has an occupied namespace\"",
 			"replacement": "\"\"",
-			"reason": "This line is never reached: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of ergopti_plus in the same document then made the function return before this loop."
+			"reason": "This line is never reached: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of the former switch in the same document then made the function return before this loop."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "return Prefix . \" an independent intent participant has an occupied namespace\"",
 			"original": "\" an independent intent participant has an occupied namespace\"",
 			"replacement": "\"\"",
-			"reason": "These words are never returned: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of ergopti_plus in the same document then made the function return before this loop."
+			"reason": "These words are never returned: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of the former switch in the same document then made the function return before this loop."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",

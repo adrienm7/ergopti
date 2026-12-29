@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_registry_rules.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_registry_rules.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Registry Rules

@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_record_scan_bytes.ahk
+﻿; tests/unit/settings/engine/migration/records/test_record_scan_bytes.ahk
 
 ; ==============================================================================
 ; MODULE: Migration Record Scan and Render Bytes

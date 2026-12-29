@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_record_refusals.ahk
+﻿; tests/unit/settings/engine/migration/records/test_record_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Migration Record Refusals
@@ -97,6 +97,7 @@ _RCR_Model(Source, Current := true) {
 
 _RCR_OnlyUnreadStringsMayStay() {
 	Consumed := "the native multiline string model has consumed physical ownership"
+	Triple := Chr(34) . Chr(34) . Chr(34)
 	for Row in [
 		["an unknown value is the user's", "[future]`nt = '''a`nb'''`n", ""],
 		["an unknown member of a known inline table is too", "layout = { future = '''a`nb''' }`n", ""],
@@ -106,7 +107,7 @@ _RCR_OnlyUnreadStringsMayStay() {
 		["a string inside an array on several lines", "[future]`na = [`n'''x`ny'''`n]`n",
 			"physical current ownership has 1 unterminated array(s)"],
 		; Every line below reads the same to both readers, so nothing is supplied by the string.
-		["a string whose last line looks like a comment", '[future]`na = ["""x`n# """]`nz = "]"`n', ""],
+		["a string whose last line looks like a comment", '[future]`na = [' . Triple . 'x`n# ' . Triple . ']`nz = "]"`n', ""],
 		["a file with a second byte order mark", Chr(0xFEFF) . Chr(0xFEFF) . "[x]`nq = 1`n[future]`nt = '''a`nb'''`n", ""]
 	]
 		AssertEqual(Row[3], _RCR_Model(Row[2]), Row[1])

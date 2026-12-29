@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_chord_moves.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_chord_moves.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Chord Moves

@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_respell_edges.ahk
+﻿; tests/unit/settings/engine/migration/records/test_migrate_respell_edges.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Respelling Edges

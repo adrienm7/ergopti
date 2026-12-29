@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_proof_scopes.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_proof_scopes.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Proof Scopes and Source Doors

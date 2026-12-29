@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_migrate_plan_refusals.ahk
+﻿; tests/unit/settings/engine/migration/rules/test_migrate_plan_refusals.ahk
 
 ; ==============================================================================
 ; MODULE: Config Migration Plan Refusals
@@ -9,6 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+global _MPR_TRIPLE := Chr(34) . Chr(34) . Chr(34)
 
 
 
@@ -91,7 +93,7 @@ _MPR_SourceRefusals() {
 	Record := "the migration source is not an addressable physical TOML record"
 	_MPR_Refused(_MPR_Plan("[a]`nold = [1,`n"),
 		"the file is not valid TOML: config.toml has 1 unterminated array(s)", "open array")
-	_MPR_Refused(_MPR_Plan('[a]`nold = """x"""`n'), "the migration record owner refused: "
+	_MPR_Refused(_MPR_Plan("[a]`nold = " . _MPR_TRIPLE . "x" . _MPR_TRIPLE . "`n"), "the migration record owner refused: "
 		. "the native TOML reader cannot represent multiline string ownership", "multiline string")
 	_MPR_Refused(_MPR_Plan("[[a]]`nold = 1`n"), "the migration record source refused: " . Record, "table array")
 	; A quoted stamp key is no record the migration may edit, even for the stamp alone.
@@ -109,9 +111,9 @@ Test("config migrate plan: a source without proof is refused by name (config-mig
 _MPR_VariantRefusalIsInvalid() {
 	Registry := ConfigMigrateValidateRegistry(Map("registry", Map("current_version", 2, "unstamped_version", 1),
 		"steps.v1_to_v2", Map("from", 1, "to", 2, "drivers", ["ahk"], "reason", "r", "ops", [_CMG_VariantOperation()])))
-	_MPR_Refused(_MPR_Plan("[[layout]]`nergopti_plus = true`n", Registry),
+	_MPR_Refused(_MPR_Plan("[[layout]]`n" . _CMG_VariantOperation()["key"] . " = true`n", Registry),
 		"Ergopti variant migration refused: joint source ownership disagrees", "table array variant", "invalid")
-	_MPR_Refused(_MPR_Plan("[layout]`nergopti_plus = 1`n", Registry),
+	_MPR_Refused(_MPR_Plan("[layout]`n" . _CMG_VariantOperation()["key"] . " = 1`n", Registry),
 		"Ergopti variant migration refused: the historical variant is not an exact TOML boolean", "integer", "invalid")
 }
 Test("config migrate plan: an ambiguous variant makes the file invalid (config-migrate-plan-variant)",
@@ -124,7 +126,7 @@ _MPR_RespellRefusals() {
 		_MPR_Refused(_MPR_Plan("[a]`nold = 1`n"),
 			"the hand-edited tables could not be respelled: no exact image", "respell failure")
 		for Row in [["[a]`nold = [1,`n", "config.toml has 1 unterminated array(s)"],
-			['[a]`nold = """x"""`n', "the native TOML reader cannot represent multiline string ownership"]] {
+			["[a]`nold = " . _MPR_TRIPLE . "x" . _MPR_TRIPLE . "`n", "the native TOML reader cannot represent multiline string ownership"]] {
 			Seams.Stub(ConfigMigrateRespell, _TXM_Spy([], "respell", Row[1]))
 			_MPR_Refused(_MPR_Plan("[a]`nold = 1`n"), "the respelled configuration refused: " . Row[2], Row[1])
 		}
@@ -179,7 +181,7 @@ _MPR_RendererRefusals() {
 			"the rewritten file would not read back as the migrated configuration", "another value")
 		; Valid TOML, whose inner quote the flat reader takes for the end of the string.
 		Seams.Stub(_ConfigMigrateRenderRecords, _TXM_Spy([], "render",
-			Map("status", "ok", "content", Good . 'x = ["""a"b"""]`n')))
+			Map("status", "ok", "content", Good . "x = [" . _MPR_TRIPLE . 'a"b' . _MPR_TRIPLE . "]`n")))
 		_MPR_Refused(_MPR_Plan(Source, Registry), "the migrated candidate does not parse: "
 			. "the migrated candidate has 1 unterminated array(s)", "open array")
 	}

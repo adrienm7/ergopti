@@ -1,4 +1,4 @@
-﻿; tests/unit/settings/engine/migration/test_unused_keys_scan.ahk
+﻿; tests/unit/settings/engine/migration/records/test_unused_keys_scan.ahk
 
 ; ==============================================================================
 ; MODULE: Unused Key Scan Answers
@@ -54,7 +54,7 @@ Test("unused keys: a file one reader cannot follow offers nothing (unused-scan-m
 
 ; Text in brackets inside a string is no section: the scan at startup raised on it.
 _UKS_BracketedTextIsNoSection() {
-	Quotes := '"""'
+	Quotes := Chr(34) . Chr(34) . Chr(34)
 	for Line in ["[Do this now!]", "[done, next]", "[]", "[a.]"] {
 		Source := "[note]`ns = " . Quotes . "`n" . Line . "`n" . Quotes . "`n[stale]`nk = 1`n"
 		Answer := _UKS_Scan(Source)
