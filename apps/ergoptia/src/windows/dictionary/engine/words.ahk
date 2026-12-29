@@ -19,8 +19,8 @@
 ; 3. The words learned stay on this computer, in the configuration folder,
 ;    written after a few new ones, when a correction is taken back and when the
 ;    layer is turned off.
-; 4. A host that fails is logged and leaves the dictionaries answering alone;
-;    the next change of the settings starts another one.
+; 4. A host that stops is logged and started again later, as a download that
+;    failed is asked again, or at once by a change of the settings.
 ; 5. Typed text is never logged.
 ; 6. The menu says which languages still wait for their words (Waiting), and is
 ;    told when that changes.
@@ -48,7 +48,7 @@ class WordsOwner {
 	 *   Version: the release that runs, "" for a build that no release publishes,
 	 *   KeyboardFn: () → the id of the layout in use, "" when it is not known,
 	 *   HostFn: (Folders, OnFailed) → a WordsHost, or why this build has none,
-	 *   FetchFn, LaterFn: the download and the retry of WordFiles,
+	 *   FetchFn: the download of WordFiles, LaterFn: what tries again a download or a host that failed,
 	 *   ChangedFn: () → told when the languages that wait for their words change }
 	 */
 	__New(Ports) {
@@ -71,6 +71,8 @@ class WordsOwner {
 		this.Hostless := false
 		; What the menu shows: at first no language waits, and a layer that is off at the start redraws nothing.
 		this.Told := this._WaitingNow()
+		; Whether a new start of the host is already planned.
+		this.Reopening := false
 	}
 
 	/**
@@ -242,7 +244,8 @@ class WordsOwner {
 			this._Ask(["offers", this.Ports.Version, Data["downloads"]], ObjBindMethod(this, "_Offered"))
 		} catch as Err {
 			this._Close()
-			LoggerError("Dictionary", "The word engine was not started: {1}.", Err.Message)
+			LoggerError("Dictionary", "The word engine was not started: {1}. It is started again later.", Err.Message)
+			this._ReopenLater()
 			return false
 		}
 		return true
@@ -253,7 +256,9 @@ class WordsOwner {
 		if Answer.Kind == "ok"
 			return
 		this._Close()
-		LoggerError("Dictionary", "The word engine could not be opened; the dictionaries answer alone.")
+		LoggerError("Dictionary", "The word engine could not be opened. It is started again later.")
+		this._ReopenLater()
+		this._Tell()
 	}
 
 	; The release's files are known: the engine is open, and its languages come.
@@ -367,7 +372,26 @@ class WordsOwner {
 
 	_HostFailed(Why) {
 		this._Forget()
-		LoggerError("Dictionary", "The word engine stopped: {1}. The dictionaries answer alone.", Why)
+		LoggerError("Dictionary", "The word engine stopped: {1}. It is started again later.", Why)
+		this._ReopenLater()
+		this._Tell()
+	}
+
+	; Plans one new start: a host that cannot run is asked again at the pace of the downloads, not in a loop.
+	_ReopenLater() {
+		if this.Reopening
+			return
+		this.Reopening := true
+		this.Ports.LaterFn.Call(ObjBindMethod(this, "_Reopen"))
+	}
+
+	; Starts the host again, unless a change of the settings did or turned the layer off meanwhile.
+	_Reopen() {
+		this.Reopening := false
+		if IsObject(this.Host) || !this.Offered.Length
+			return
+		this._Open()
+		this._Tell()
 	}
 }
 

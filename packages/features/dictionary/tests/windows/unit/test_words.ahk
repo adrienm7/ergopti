@@ -325,17 +325,41 @@ TestWords_AHostThatStops() {
 		_WDT_Ready(Trial)
 		Log := _DCL_Log(() => Trial.Fail.Call("it did not answer in time"))
 		AssertContains(Log, "it did not answer in time")
-		AssertFalse(Trial.Owner.IsReady(), "the dictionaries answer alone")
+		AssertFalse(Trial.Owner.IsReady(), "nothing is asked of it any more")
+		AssertEqual("fr", _WDT_Lines(Trial.Owner.Waiting().Coming), "the menu says that its words come")
 		Trial.Owner.Keep("tres")
 		Trial.Owner.Release()
 		AssertEqual(0, Trial.Asked.Length, "nothing is asked of a host that stopped")
 		Trial.Owner.Follow(["fr"], [[]])
 		AssertEqual(2, Trial.Started, "the next change of the settings starts another")
+		Trial.Laters[1].Call()
+		AssertEqual(2, Trial.Started, "the start planned finds it running")
 	}
 	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
 }
-Test("words: a host that stops leaves the dictionaries, then starts again with the settings (windows-words)",
+Test("words: a host that stops is asked nothing, then starts again with the settings (windows-words)",
 	TestWords_AHostThatStops)
+
+TestWords_AHostThatStopsStartsAgainAlone() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Changes := Trial.Changes
+		_DCL_Log(() => Trial.Fail.Call("it did not answer in time"))
+		AssertEqual(1, Trial.Laters.Length, "a new start is planned, without a change of the settings")
+		AssertEqual(1, Trial.Started, "never at once: a host that cannot run is not started in a loop")
+		AssertEqual(Changes + 1, Trial.Changes, "the menu is told that the words come again")
+		Trial.Laters[1].Call()
+		AssertEqual(2, Trial.Started)
+		_WDT_Answer(Trial, "open|||charset.txt|context.toml", "refused", ["no memory"])
+		AssertEqual(2, Trial.Laters.Length, "an engine that does not open is asked again too")
+		Trial.Owner.Release()
+		Trial.Laters[2].Call()
+		AssertEqual(2, Trial.Started, "nothing starts once the layer is off")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: a host that stops is started again later, once, while its words are wanted (windows-words)",
+	TestWords_AHostThatStopsStartsAgainAlone)
 
 TestWords_ARefusalNeverLogsTheText() {
 	Check(Trial) {
