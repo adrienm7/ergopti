@@ -495,9 +495,7 @@ local function new_manager(capacity, on_refused, native_ports)
 	local function event(record)
 		wrapped(function()
 			if events.cancel(record) ~= true then stop("physical_history_scheduler_refused"); return end
-			if record.kind == "continuation" then
-				if rawequal(deferred, record) then deferred = nil end
-			elseif not terminal and rawequal(lease, record.request) then
+			if not terminal and rawequal(lease, record.request) then
 				local candidate = record.request
 				if record.kind == "rotation" then consume_action(policy.rotate(owner, candidate.request), candidate)
 				elseif record.kind == "retry" then consume_action(policy.retry_ready(owner, candidate.request), candidate) end
@@ -507,7 +505,9 @@ local function new_manager(capacity, on_refused, native_ports)
 	events = event_owner(Scheduler, event, signal, refuse)
 	local final_observer = function() signal() end
 	schedule = function()
-		if deferred and deferred.settled then deferred = nil end
+		-- A fired continuation whose native stop was refused holds this place only
+		-- until that stop is proven: the announcement of it needs a new one.
+		if deferred and (deferred.settled or deferred.delivered and events.cancel(deferred)) then deferred = nil end
 		if hint_due and not finished and deferred == nil and (terminal or lease and lease.stopped) then
 			hint_due = false
 			frames = frames + 1
@@ -520,7 +520,6 @@ local function new_manager(capacity, on_refused, native_ports)
 		if frames > 0 or pumping or finished or source == nil then return end
 		pumping, frames = true, frames + 1
 		local ok = pcall(function()
-			if deferred and deferred.delivered and events.cancel(deferred) == true then deferred = nil end
 			if terminal then
 				if lease then retire(lease) end
 				if not events.cancel_all() or not lease_retired(lease) then return end
@@ -634,7 +633,7 @@ local function legacy_forwarder(session, handlers, native_ports, on_refused)
 		return finished
 	end
 	signal = function()
-		if finished or deferred ~= nil then return end
+		if finished or deferred ~= nil and not (deferred.delivered and events.cancel(deferred)) then return end
 		local record = events.arm("legacy_continuation", 0)
 		deferred = record
 	end
