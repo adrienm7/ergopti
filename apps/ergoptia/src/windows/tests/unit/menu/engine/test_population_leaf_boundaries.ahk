@@ -97,9 +97,11 @@ _PLB_Pump(State) {
 	Owner := MenuPopulation()
 	Leaf := Owner.Create(_PEB_Rows(), "plb", 1)
 	Owner.Start()
-	Owner.Stop()
-	Sleep(80)
-	AssertEqual(1, _MenuItemCount(Leaf), "a stopped owner draws nothing more")
+	Timer := Owner.Timer, Set := []
+	_MWT_Override(SetTimer, (Self, Fn, Period) => (Set.Push({Fn: Fn, Period: Period}), Self.DeleteProp("Call"),
+		Self(Fn, Period)), () => Owner.Stop())
+	AssertEqual(1, Set.Length)
+	AssertTrue(Set[1].Fn == Timer && Set[1].Period == 0, "a stopped owner withdraws the timer it armed")
 	Runs := "menu.leaf_background_runs.plb", Before := _PEB_Counted(Runs)
 	Owner.Pump()
 	AssertEqual(Before + 1, _PEB_Counted(Runs), "a pump is background work")

@@ -146,25 +146,20 @@ Test("dispatcher boundaries: only a command that waited says how long (dispatche
 
 _DBB_Retries(Menus) {
 	global _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens, _MenuDispatchCallbacks
-	global _MENU_RETRY_DELAY_MS
 	Runs := []
 	Row := _DCB_Row(Menus, (*) => Runs.Push(1))
-	Id := Row.ItemId, Delay := _MENU_RETRY_DELAY_MS
+	Id := Row.ItemId
 	_MenuDispatcherEpoch := 5
 	_DispatchIfMissed(Id, 0)
 	AssertEqual(1, Runs.Length, "a retry that names no epoch runs in any")
-	_MENU_RETRY_DELAY_MS := 10
-	try {
-		_MenuDispatchLastFire.Delete(Id)
-		_OnMenuCommandWmCommand(Id, 0, 0x111, 0)
-		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
-		while Runs.Length < 2 && A_TickCount < Deadline
-			Sleep(5)
-		AssertEqual(2, Runs.Length, "a row that never fired is retried")
-		_MenuDispatchLastFire[Id] := 0
-		Sleep(100)
-		AssertEqual(2, Runs.Length, "one click arms one retry")
-	} finally _MENU_RETRY_DELAY_MS := Delay
+	_MenuDispatchLastFire.Delete(Id)
+	Armed := []
+	_MWT_Override(SetTimer, (Self, Fn, Period) => Armed.Push({Fn: Fn, Period: Period}),
+		() => _OnMenuCommandWmCommand(Id, 0, 0x111, 0))
+	AssertEqual(1, Armed.Length)
+	AssertEqual(-_MENU_RETRY_DELAY_MS, Armed[1].Period, "one click arms one retry, never a repeated one")
+	Armed[1].Fn.Call()
+	AssertEqual(2, Runs.Length, "a row that never fired is retried")
 	_MenuDispatchCallbacks[777] := (*) => Runs.Push(1)
 	_DispatchIfMissed(777, 0)
 	AssertEqual(3, Runs.Length, "a command without a registration still runs")
