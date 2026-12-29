@@ -2390,6 +2390,13 @@
 			"occurrence": 3
 		},
 		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "if !(SourceOwner is LLM_Menu_ApiPrivateSourceOwner) || !HasMethod(AdmissionFn, \"Call\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A request that fails only one of the two conditions goes on to the third operand of the same `||`: _LLM_Menu_ApiRetainedSourceAdmitted begins with these same two conditions, answers false for either one before it reads the owner or calls the admission, and the same refusal is returned."
+		},
+		{
 			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
 			"source": "global _LLM_MenuBuildCoordinator := 0",
 			"original": "0",
