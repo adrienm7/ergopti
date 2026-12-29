@@ -49,6 +49,21 @@ helpers.describe("keyboard hook: recovering beside another keyboard", function()
 			end)
 		end
 	end)
+
+	-- The held keys come from a table without an order of its own, so each round
+	-- holds another run of keys: one of them alone could be read in order by luck.
+	helpers.it("reads them in order whichever keys are held", function()
+		Dispatch.session(nil, function(s)
+			for first = 2, 28 do
+				for last = first + 3, 28 do
+					local down, expected = { SHIFT }, { SHIFT .. ":1" }
+					for code = first, last do down[#down + 1] = code; expected[#expected + 1] = code .. ":1" end
+					recover(s, { [Dispatch.KEYBOARD_SLOT] = down })
+					assert_eq(s.captures, expected, ("keys %d to %d"):format(first, last))
+				end
+			end
+		end)
+	end)
 end)
 
 helpers.describe("keyboard hook: recovering without the grab", function()

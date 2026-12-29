@@ -3766,7 +3766,7 @@
 			"source": "if left.code ~= right.code then return left.code < right.code end",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "Two keyboards holding the same key give the same answer in either order."
+			"reason": "The two codes compared here differ, the test before them saw to it: < and <= agree."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -6951,13 +6951,6 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "Two is only compared with one."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "table.sort(entries, function(left, right) return left.key < right.key end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Two entries never have the same key."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
