@@ -63,7 +63,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
-const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
+const { RENAME_DRILL_RULE, addSiteGate } = require('./lib/dev-push-gates.cjs');
 const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
@@ -429,17 +429,8 @@ function isSharedAhkSource(f) {
 	return f.startsWith(repoExpand('{ergoptia.shared}/')) && f.endsWith('.ahk');
 }
 
-// What the Rename drill workflow runs for on a dev push.
-const RENAME_DRILL_FILES = require('../ci/scope/workflow-path-filters.json')['rename-drill.yml'][
-	'rename-drill'
-].map((glob) => globToRegExp(repoExpand(glob)));
-
 const RULES = [
-	{
-		gate: 'rename-drill',
-		why: 'the manifests, the maintainer movers or the drill changed: every root is moved and the application renamed in a copy',
-		match: (f) => RENAME_DRILL_FILES.some((pattern) => pattern.test(f))
-	},
+	RENAME_DRILL_RULE,
 	{
 		gate: 'format',
 		why: 'CI checks actual Prettier/Ruff formatting before suites; formatter self-tests do not validate source files',
@@ -1277,20 +1268,6 @@ function addToolingGates(selected, files) {
 	}
 }
 
-/**
- * Builds and walks the site for a change to a file its pages are built from.
- * @param {Map<string, object>} selected Gates chosen so far.
- * @param {string[]} files Changed repo-relative paths.
- */
-function addSiteGate(selected, files) {
-	const pages = Impact.pageSources(files);
-	if (pages.length > 0)
-		selected.set('site', {
-			why: "a file the site's pages are built from changed; CI walks and measures the built site",
-			sample: pages.slice(0, 3)
-		});
-}
-
 const featureTestCache = new Map();
 /**
  * The runnable tests of a feature on one driver, with the tests that load the
@@ -1371,7 +1348,7 @@ function selectGates(files, options = {}) {
 		sample: [`${always.length} "always" checks of the JS feature inventory`]
 	});
 	addToolingGates(selected, files);
-	addSiteGate(selected, files);
+	addSiteGate(selected, files, Impact);
 	const features = changedFeatures(files, options.changedText);
 	const scanning = checksScanning(
 		inventory.checks.filter((check) => check.always !== true),

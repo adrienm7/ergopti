@@ -19,12 +19,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const {
-	drillTarget,
-	fixedRoots,
-	parseArgs,
-	PLATFORM_GATES
-} = require('../ci/drills/rename-drill.cjs');
+const { parseArgs, PLATFORM_GATES } = require('../ci/drills/rename-drill.cjs');
+const { drillTarget, fixedRoots } = require('../ci/drills/rename-drill-roots.cjs');
 
 // A served root stays below its longest serving folder; an unserved one leaves it.
 const servers = repoPaths.manifest.public.map((entry) => repoPaths.rel(entry.from));

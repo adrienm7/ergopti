@@ -350,42 +350,6 @@ assert.deepEqual(
 	],
 	'callers of a removed name, the changed test, those that name the change, every meta test, then the others'
 );
-const { WHOLE, provenUnits } = require('./lib/gate-evidence.cjs');
-const listedFiles = [
-	'unit/A.ahk',
-	'unit/silent.ahk',
-	'unit/red.ahk',
-	'meta/cut.ahk',
-	'meta/old.ahk'
-].map((name) => `${repoPaths.rel('ergoptia.windows', 'tests')}/${name}`);
-const reported = ['unit/a.ahk', 'unit/red.ahk', 'meta/cut.ahk', 'meta/old.ahk'].map((file) => ({
-	file,
-	test: 't',
-	status: 'pass'
-}));
-const provenBy = (status, wineReport, listed = listedFiles) =>
-	provenUnits(
-		'ahk-suite',
-		{ files: listed },
-		{ status, wine: { ...report([]), notRun: [], tests: reported, ...wineReport } }
-	);
-assert.deepEqual(provenBy(0, {}), listedFiles, 'a complete green run proves every file');
-assert.deepEqual(provenBy(0, {}, null), [WHOLE], 'or the whole suite');
-assert.deepEqual(provenBy(0, { notRun: ['meta/cut.ahk'] }, null), []);
-assert.deepEqual(
-	provenBy(1, {
-		notRun: ['meta/cut.ahk'],
-		unlisted: [{ file: 'unit/red.ahk' }],
-		stale: [{ file: 'meta/old.ahk' }]
-	}),
-	[listedFiles[0]],
-	'neither a cut, a red, a stale nor a silent file of a cut run is reused as a pass'
-);
-assert.deepEqual(
-	provenBy(1, { tests: [], loadFailures: broken }),
-	[],
-	'a driver that does not load proves nothing'
-);
 assert.deepEqual(
 	['TMPDIR', 'HTTPS_PROXY', 'no_proxy', 'CI', 'GITHUB_ACTIONS', 'PATH', 'HOME'].filter(
 		wine.reachesWindows

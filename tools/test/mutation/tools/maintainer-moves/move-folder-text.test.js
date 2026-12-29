@@ -13,10 +13,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import movedText from '../../../../lib/modules/moved-text.cjs';
 import mover from '../../../../maintainer/move-folder.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
-const { rewriteJoined, rewritePaths, fixRelative, outsideHistory, strayUnderFormer } = mover;
+const { rewritePaths, fixRelative, strayUnderFormer } = mover;
+const { rewriteJoined, outsideHistory } = movedText;
 
 const MOVES = [
 	{ from: 'old/app', to: 'dest/app' },

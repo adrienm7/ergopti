@@ -23,7 +23,7 @@ on:
       # BEGIN GENERATED path filter: rename-drill
       - 'manifest/**'
       - 'tools/maintainer/**'
-      - 'tools/ci/drills/rename-drill.cjs'
+      - 'tools/ci/drills/rename-drill*.cjs'
       - '.github/workflows/rename-drill.yml'
       # END GENERATED path filter: rename-drill
   workflow_call:

@@ -22,6 +22,7 @@ const { rel, expand } = require('#paths');
 const { sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
+const { pageSources } = require('../ci/scope/page-sources.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const SHARED = sharedRel() + '/';
@@ -165,7 +166,7 @@ function sitePages() {
 	const driver = expand('{ergoptia.linux}/init.lua');
 	const asked = [];
 	const readPort = (read) => (files) => (asked.push(...files), () => read);
-	const said = (files, read = false) => Impact.pageSources(files, readPort(read));
+	const said = (files, read = false) => pageSources(files, Impact, readPort(read));
 	assert.deepEqual(said([page, driver]), [page]);
 	assert.deepEqual(said([rel('tools') + '/a.js', 'package.json', expand('{site}/tests/a.js')]), []);
 	assert.deepEqual(said([SHARED + 'a.toml', 'a.js']), []);

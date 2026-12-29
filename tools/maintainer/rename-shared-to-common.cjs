@@ -45,7 +45,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { globToRegExp, readText } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
-const { outsideHistory } = require('./move-folder.cjs');
+const { outsideHistory } = require('../lib/modules/moved-text.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const MANIFEST_ABS = path.join(ROOT, repoPaths.MANIFEST_REL);
