@@ -770,6 +770,7 @@
 			"source": "Key := \"\"",
 			"original": "Key := \"\"",
 			"replacement": "",
+			"occurrence": 2,
 			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
 		},
 		{
