@@ -113,7 +113,10 @@ By hand, with the maintainer, in short groups. Only emulators and tests have see
 - [ ] **GIF and stickers:** Klipy and GIPHY with real keys, a sticker in WhatsApp and Signal, a picture shared by the
       gallery in « Mes images ».
 - [ ] **Dictation:** does the engine beep at each pause?
-- [ ] **Physical keyboard:** a Bluetooth one, a folding case, an Apple ISO one.
+- [ ] **Physical keyboard:** a Bluetooth one, a folding case, an Apple ISO one; an action on Ctrl or Alt with a key and
+      on two modifiers together, and the other shortcuts still reach the application.
+- [ ] **Slides and actions:** from ?123 to a sign, on Space by letter and by line, fast and slow, with a selection after
+      Shift; a letter missed for Enter or ★; an application, a link and a workflow with a wait.
 - [ ] **Boards of big keys:** slides, chords, drawn letters and loops around a circle, one hour each; note the missed
       gestures and whether the lengths suit (`bigSlide` 28 %, `penPause` 600 ms, `loopRest` 30 %).
 - [ ] **Speed:** the first drawing after the process starts, several times (117 ms once against 67 ms before the

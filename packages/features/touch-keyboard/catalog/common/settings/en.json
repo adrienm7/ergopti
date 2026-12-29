@@ -27,6 +27,14 @@
 			"label": "Slide on Space",
 			"help": "Moves the cursor"
 		},
+		"glideFar": {
+			"label": "Slide further on Space",
+			"help": "Up or down, the cursor changes line. The faster the finger, the further it goes. After Shift, the text is selected"
+		},
+		"signSlide": {
+			"label": "Slide from ?123 to a sign",
+			"help": "Writes the sign where the finger lifts, then the letters come back"
+		},
 		"reach": {
 			"label": "Help with aiming"
 		},
@@ -428,6 +436,10 @@
 		},
 		"morseSound": {
 			"label": "Sound of the dot and the dash"
+		},
+		"brailleCode": {
+			"label": "Code",
+			"help": "With contractions, the word is read as it comes and is settled by the space"
 		},
 		"braillePause": {
 			"label": "Wait for the other dots",
@@ -852,6 +864,9 @@
 		"physicalShortcuts": {
 			"label": "Ctrl and Alt shortcuts",
 			"help": "Sent to the application with the letter Android gives to the key, or that of our layout."
+		},
+		"shortcuts": {
+			"label": "Shortcuts to an action"
 		},
 		"roles": {
 			"label": "Two-role keys"

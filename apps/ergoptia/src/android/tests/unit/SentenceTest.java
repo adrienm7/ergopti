@@ -205,6 +205,134 @@ public class SentenceTest extends Bench {
 		Assert.assertFalse(k.f.e.toString(), k.f.e.toString().contains("connexion"));
 	}
 
+	/** Under « é » and « à » here, ★ writes the letter before it once more: a finger on its edge wanted the letter above. */
+	@Test
+	public void aTouchOnTheStarIsTheLetterBesideIt() throws Exception {
+		open();
+		k.f.e.clear();
+		field();
+		write("un ");
+		letters("gén");
+		slip(Board.STAR, codeOf("é"));
+		eq("un génn");
+		letters("ral");
+		k.value(" ");
+		eq("un général ");
+		k.back();
+		eq("un génnral ");
+		// The first letter of a word: nothing stands before to be doubled.
+		k.f.e.clear();
+		field();
+		write("un ");
+		slip(Board.STAR, codeOf("é"));
+		letters("tudiant");
+		k.value(" ");
+		eq("un étudiant ");
+		// Asked for in the middle of its key, or where a word has two of the letter, the star stays what it is.
+		k.f.e.clear();
+		field();
+		write("une ");
+		letters("bon");
+		slip(Board.STAR, codeOf("é"));
+		letters("e");
+		k.value(" ");
+		eq("une bonne ");
+	}
+
+	/** Enter on its edge after no word, after a number, before a space, before a number, or in a field of code: a line all the same. */
+	@Test
+	public void aLineThatCutNoWordStays() throws Exception {
+		open();
+		for (String[] lines : new String[][] {
+			{ "un ", "ing " },
+			{ "par3", "ing " },
+			{ "par", " " },
+			{ "par", "i3g " },
+		}) {
+			k.f.e.clear();
+			field();
+			write(lines[0]);
+			slip(Board.ENTER, codeOf("k"));
+			String first = k.f.e.toString();
+			Assert.assertTrue(first, first.endsWith("\n"));
+			write(lines[1]);
+			Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith(first));
+		}
+		k.f.e.clear();
+		k.i.inputType |= android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+		field();
+		write("par");
+		slip(Board.ENTER, codeOf("k"));
+		write("ing ");
+		eq("par\ning ");
+	}
+
+	/** What the keys touched is told from what stands in the text, and only while the two agree. */
+	@Test
+	public void theStarIsReadBackOnlyWhereItWas() throws Exception {
+		open();
+		Predictor p = k.words();
+		p.lift();
+		Assert.assertEquals("bonnour", p.starred("bonnour"));
+		for (String x : new String[] { "b", "o", "n", "★", "o", "u", "r" }) p.touch(x, 1, 1);
+		Assert.assertEquals("bon★our", p.starred("bonnour"));
+		Assert.assertEquals("another word stands there", "bonjour", p.starred("bonjour"));
+		Assert.assertEquals("the star came before it", "our", p.starred("our"));
+		Assert.assertEquals("★our", p.starred("★our"));
+	}
+
+	/** Two halves the engine cannot read, or written on purpose, stay on their lines. */
+	@Test
+	public void aLineIsJoinedOnlyInAWord() throws Exception {
+		open();
+		Predictor p = k.words();
+		float[] at = { 14, 4 };
+		Assert.assertNull(p.unbroken("un ", "par", at, "i-ng", Predictor.OPEN));
+		Assert.assertNull(p.unbroken("un ", "cœ", at, "ur", Predictor.OPEN));
+		Assert.assertEquals("PARKING", p.unbroken("UN ", "PAR", at, "ING", Predictor.OPEN));
+		Assert.assertEquals("parking", p.unbroken("un ", "par", at, "Ing", Predictor.OPEN));
+	}
+
+	/** Under « k » here, Enter cut the word in two lines: a finger on its edge wanted the letter above. */
+	@Test
+	public void aTouchOnEnterIsTheLetterBesideIt() throws Exception {
+		open();
+		k.f.e.clear();
+		field();
+		write("un ");
+		letters("par");
+		slip(Board.ENTER, codeOf("k"));
+		eq("un part\n");
+		letters("ing");
+		k.value(" ");
+		eq("un parking ");
+		k.back();
+		eq("un part\ning ");
+		// Given back once, it stays as it was written while the field is there.
+		k.f.e.clear();
+		write("un ");
+		letters("par");
+		slip(Board.ENTER, codeOf("k"));
+		letters("ing");
+		k.value(" ");
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().contains("\n"));
+		// In the middle of its key it was meant, and two words are two lines.
+		for (String[] lines : new String[][] {
+			{ "par", "ing", "", "un part\n" },
+			{ "bon", "jour", "edge", "un bon\n" },
+		}) {
+			k.f.e.clear();
+			field();
+			write("un ");
+			letters(lines[0]);
+			if (lines[2].isEmpty()) tap(Board.ENTER, null);
+			else slip(Board.ENTER, codeOf("k"));
+			letters(lines[1]);
+			k.value(" ");
+			Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith(lines[3]));
+		}
+	}
+
 	private String codeOf(String letter) throws Exception {
 		for (Board.Key q : ((Board) g("board")).keys)
 			if (q.kind == Board.CHAR && letter.equals(((Layout) g("layout")).at(q.code, 0))) return q.code;

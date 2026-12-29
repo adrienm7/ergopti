@@ -183,7 +183,9 @@ public class Pictures extends Bench {
 			for (int i = 1; i < Places.CODES; i++) {
 				String place = Places.name(i);
 				if (place == null || !letter.equals(l.at(place, 0))) continue;
-				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));
+				KeyEvent e = new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i);
+				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, e));
+				k.onKeyUp(KeyEvent.KEYCODE_A, e);
 				break;
 			}
 		settle();

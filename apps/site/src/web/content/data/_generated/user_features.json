@@ -692,6 +692,16 @@
 			},
 			"settings": [
 				{
+					"id": "brailleCode",
+					"name": {
+						"en": "Code",
+						"fr": "Code"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
 					"id": "braillePause",
 					"name": {
 						"en": "Wait for the other dots",
@@ -711,25 +721,30 @@
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
-					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
+					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
 					"keywords": [
 						"braille",
 						"six dots",
 						"perkins",
-						"accessibility"
+						"accessibility",
+						"contracted",
+						"grade 2",
+						"UEB"
 					]
 				},
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
-					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
+					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
 					"keywords": [
 						"braille",
 						"six points",
 						"perkins",
-						"accessibilité"
+						"accessibilité",
+						"abrégé",
+						"intégral"
 					]
 				}
 			}
@@ -1361,6 +1376,26 @@
 						"android",
 						"ios"
 					]
+				},
+				{
+					"id": "glideFar",
+					"name": {
+						"en": "Slide further on Space",
+						"fr": "Glisser plus loin sur Espace"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "signSlide",
+					"name": {
+						"en": "Slide from ?123 to a sign",
+						"fr": "Glisser de ?123 à un signe"
+					},
+					"systems": [
+						"android"
+					]
 				}
 			],
 			"repeated": {
@@ -1372,7 +1407,7 @@
 				"en": {
 					"name": "Slides on a key",
 					"summary": "Sliding on Space moves the cursor, and sliding on a letter gives its other signs.",
-					"details": "Each direction of a finger that starts on a letter can also run an action you choose.",
+					"details": "On Space, up or down changes line, a fast finger goes further, and Shift first selects the text. Sliding from ?123 to a sign writes it, then the letters come back. Each direction of a finger that starts on a letter can also run an action you choose.",
 					"example": "Slide left on Space: the cursor goes back.",
 					"keywords": [
 						"cursor",
@@ -1383,7 +1418,7 @@
 				"fr": {
 					"name": "Glisser sur une touche",
 					"summary": "Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.",
-					"details": "Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
+					"details": "Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.",
 					"example": "Glisser vers la gauche sur Espace : le curseur recule.",
 					"keywords": [
 						"curseur",
@@ -12190,6 +12225,16 @@
 					"systems": [
 						"android"
 					]
+				},
+				{
+					"id": "shortcuts",
+					"name": {
+						"en": "Shortcuts to an action",
+						"fr": "Activer"
+					},
+					"systems": [
+						"android"
+					]
 				}
 			],
 			"repeated": {
@@ -12201,7 +12246,7 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -12211,7 +12256,7 @@
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": [
 						"bluetooth",
 						"usb",

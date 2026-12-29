@@ -97,14 +97,14 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.
 
-For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”.
+For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.
 
-Settings: Wait for the other dots
+Settings: Code · Wait for the other dots
 
 <a id="one-button"></a>
 
@@ -157,7 +157,7 @@ Settings: Learn where the fingers land
 
 ### Slides on a key
 
-Sliding on Space moves the cursor, and sliding on a letter gives its other signs. Each direction of a finger that starts on a letter can also run an action you choose.
+Sliding on Space moves the cursor, and sliding on a letter gives its other signs. On Space, up or down changes line, a fast finger goes further, and Shift first selects the text. Sliding from ?123 to a sign writes it, then the letters come back. Each direction of a finger that starts on a letter can also run an action you choose.
 
 For example: Slide left on Space: the cursor goes back.
 
@@ -165,7 +165,7 @@ On at the start.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Slide on a key · Slide on Space
+Settings: Slide on a key · Slide on Space · Slide further on Space · Slide from ?123 to a sign
 
 <a id="erase-by-words"></a>
 
@@ -1215,13 +1215,13 @@ Settings: Split the keyboard in two on a wide screen · Gap between the two halv
 
 ### A real keyboard too
 
-A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
+A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
 
 On at the start.
 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
-Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts
+Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts · Shortcuts to an action
 
 <a id="keyboard-shapes"></a>
 

@@ -65,7 +65,7 @@ android = { status = "have", evidence = "android/Store.java#\"layout\"" }
 ios = { status = "have", evidence = "ios/app/LayoutsView.swift#LayoutsView" }
 
 [rules."category_enabled.shortcuts"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "have", evidence = "android/Shortcuts.java#ON = \"shortcuts\"" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."category_enabled.tap_holds"]
@@ -73,7 +73,7 @@ android = { status = "have", evidence = "android/Roles.java#ON = \"roles\"" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."category_enabled.key_combinations"]
-android = { status = "could", reason = "Our keyboard hears the modifiers of a physical keyboard, but no action is bound to two of them yet." }
+android = { status = "have", evidence = "android/Shortcuts.java#PAIRS" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 # ----- Hotstrings -----
@@ -321,11 +321,11 @@ ios = { status = "could", reason = "Once the statistics are counted: iOS already
 # What iOS lets such a keyboard reach is in {ergoptia.docs}/research/ios-keyboard.md, part 6, with its sources.
 
 [rules."shortcuts"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "partial", evidence = "android/Shortcuts.java#ON = \"shortcuts\"", reason = "Ctrl or Alt with a key of a physical keyboard runs an action the user chooses; no shortcut of the computers is bound there at first, for each would take one from the applications." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.enabled"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "have", evidence = "android/Shortcuts.java#ON = \"shortcuts\"" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.keyboard.meta_a"]
@@ -374,11 +374,11 @@ android = { status = "cannot", reason = "Android keeps the shortcuts of the Wind
 android = { status = "cannot", reason = "Android keeps the shortcuts of the Windows key before a keyboard app hears them." }
 
 [rules."shortcuts.wrap_text_if_selected"]
-android = { status = "partial", evidence = "android/Selected.java#guillemets", reason = "The bar offers to put a selection in guillemets; typing another symbol replaces the selection." }
+android = { status = "have", evidence = "android/Wrap.java#ON =" }
 ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
 
 [rules."shortcuts.keys.wrap_text_if_selected"]
-android = { status = "partial", evidence = "android/Selected.java#guillemets", reason = "The bar offers to put a selection in guillemets; typing another symbol replaces the selection." }
+android = { status = "partial", evidence = "android/Wrap.java#groups", reason = "Each group of signs has a switch, not each sign." }
 ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
 
 [rules."shortcuts.search"]
@@ -386,7 +386,7 @@ android = { status = "partial", evidence = "android/Actions.java#ACTION_WEB_SEAR
 ios = { status = "could", reason = "The app with full access could open a search of the selection." }
 
 [rules."shortcuts.chatgpt_url"]
-android = { status = "could", reason = "An action of the keyboard could open the user's chat address in the browser." }
+android = { status = "have", evidence = "android/Needs.java#LINK" }
 ios = { status = "could", reason = "The app could open the user's chat address." }
 
 [rules."shortcuts.take_note"]
@@ -434,7 +434,7 @@ android = { status = "have", evidence = "android/Board.java#CAPS" }
 ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#caps" }
 
 [rules."shortcuts.keyboard.secondary_a"]
-android = { status = "could", reason = "A gesture could select the whole line." }
+android = { status = "have", evidence = "android/Actions.java#selectline" }
 ios = { status = "cannot", reason = "A keyboard extension moves the caret but cannot select text." }
 
 [rules."shortcuts.keyboard.secondary_space"]
@@ -446,11 +446,11 @@ android = { status = "could", reason = "The AI prediction is not on the phones y
 ios = { status = "could", reason = "The AI prediction is not on the phones yet (see llm)." }
 
 [rules."shortcuts.keyboard.secondary_g"]
-android = { status = "could", reason = "An action of the keyboard could open the user's chat address in the browser." }
+android = { status = "have", evidence = "android/Needs.java#LINK" }
 ios = { status = "could", reason = "The app could open the user's chat address." }
 
 [rules."shortcuts.keyboard.primary_g"]
-android = { status = "could", reason = "An action of the keyboard could open the user's chat address in the browser." }
+android = { status = "have", evidence = "android/Needs.java#LINK" }
 ios = { status = "could", reason = "The app could open the user's chat address." }
 
 [rules."shortcuts.keyboard.meta_star"]
@@ -470,19 +470,23 @@ android = { status = "cannot", reason = "Keeping the computer awake: a keyboard 
 ios = { status = "cannot", reason = "Keeping the computer awake: a keyboard extension cannot hold the screen on." }
 
 [rules."shortcuts.keyboard.secondary_b"]
-android = { status = "could", reason = "The bar could wrap the selection in parentheses, as it does with guillemets." }
+android = { status = "have", evidence = "android/Actions.java#parens" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text to wrap a line." }
 
 [rules."shortcuts.keyboard.primary_b"]
-android = { status = "could", reason = "The bar could wrap the selection in parentheses, as it does with guillemets." }
+android = { status = "have", evidence = "android/Actions.java#parens" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text to wrap a line." }
 
+[rules."shortcuts.sequences"]
+android = { status = "could", reason = "Two modifiers together and Ctrl or Alt with a key run an action; a double tap or keys struck one after the other are not told apart yet." }
+ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
+
 [rules."shortcuts.sequence_settings"]
-android = { status = "could", reason = "Our keyboard hears Ctrl and Alt of a physical keyboard first and leaves them to the application: an action could be bound there." }
+android = { status = "could", reason = "Two modifiers together and Ctrl or Alt with a key run an action; a double tap or keys struck one after the other are not told apart yet." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."mod_combos"]
-android = { status = "could", reason = "Our keyboard hears the modifiers of a physical keyboard, but no action is bound to two of them yet." }
+android = { status = "have", evidence = "android/Shortcuts.java#PAIRS" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."tap_holds"]
@@ -640,7 +644,7 @@ android = { status = "have", evidence = "android/Board.java#ALL" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.find"]
-android = { status = "could", reason = "Ctrl F could be sent to the application, as the terminal row does." }
+android = { status = "have", evidence = "android/Actions.java#find" }
 ios = { status = "cannot", reason = "A keyboard extension sends no shortcut to the application." }
 
 [rules."sg_actions.enter"]
@@ -728,11 +732,11 @@ android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_END" 
 ios = { status = "could", reason = "The caret could jump to the end of the line after it." }
 
 [rules."sg_actions.para_prev"]
-android = { status = "could", reason = "The caret could jump to the previous paragraph of the text before it." }
+android = { status = "have", evidence = "android/Actions.java#paraprev" }
 ios = { status = "could", reason = "The caret could jump to the previous paragraph of the text before it." }
 
 [rules."sg_actions.para_next"]
-android = { status = "could", reason = "The caret could jump to the next paragraph of the text after it." }
+android = { status = "have", evidence = "android/Actions.java#paranext" }
 ios = { status = "could", reason = "The caret could jump to the next paragraph of the text after it." }
 
 [rules."sg_actions.doc_start"]
@@ -744,11 +748,11 @@ android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_END" 
 ios = { status = "could", reason = "The caret could jump to the end of the text." }
 
 [rules."sg_actions.page_up"]
-android = { status = "could", reason = "Page Up could be sent to the application, as the terminal row sends arrows." }
+android = { status = "have", evidence = "android/Actions.java#pageup" }
 ios = { status = "cannot", reason = "A keyboard extension sends no key event to the application." }
 
 [rules."sg_actions.page_down"]
-android = { status = "could", reason = "Page Down could be sent to the application, as the terminal row sends arrows." }
+android = { status = "have", evidence = "android/Actions.java#pagedown" }
 ios = { status = "cannot", reason = "A keyboard extension sends no key event to the application." }
 
 [rules."sg_actions.sel_left"]
@@ -780,7 +784,7 @@ android = { status = "have", evidence = "shared/gestures.json#selectword" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.select_line"]
-android = { status = "could", reason = "A gesture could select the whole line." }
+android = { status = "have", evidence = "android/Actions.java#selectline" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text." }
 
 [rules."sg_actions.ctrl_backspace"]
@@ -864,11 +868,11 @@ android = { status = "have", evidence = "android/Selected.java#casing" }
 ios = { status = "have", evidence = "ios/core/Casing.swift#Casing" }
 
 [rules."sg_actions.wrap_selection"]
-android = { status = "partial", evidence = "android/Selected.java#guillemets", reason = "The bar puts the selection in guillemets; other pairs are not offered." }
+android = { status = "have", evidence = "android/Needs.java#WRAP" }
 ios = { status = "cannot", reason = "A keyboard extension cannot read the selection." }
 
 [rules."sg_actions.surround_parens"]
-android = { status = "could", reason = "The bar could wrap the selection in parentheses, as it does with guillemets." }
+android = { status = "have", evidence = "android/Actions.java#parens" }
 ios = { status = "cannot", reason = "A keyboard extension cannot read the selection." }
 
 [rules."sg_actions.paste_plain"]
@@ -944,15 +948,15 @@ android = { status = "have", evidence = 'android/Actions.java#"search"' }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_url"]
-android = { status = "could", reason = "An action of the keyboard could open a link the user set." }
+android = { status = "have", evidence = "android/Needs.java#LINK" }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_chatgpt"]
-android = { status = "could", reason = "An action of the keyboard could open the user's chat address in the browser." }
+android = { status = "have", evidence = "android/Needs.java#LINK" }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_app"]
-android = { status = "could", reason = "An action of the keyboard could open an application the user chose (getLaunchIntentForPackage)." }
+android = { status = "have", evidence = "android/Needs.java#APP" }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.take_note"]
@@ -960,7 +964,7 @@ android = { status = "could", reason = "The selection or the field could be kept
 ios = { status = "could", reason = "The text before the caret could be kept as a dated note in the app group." }
 
 [rules."sg_actions.run_workflow"]
-android = { status = "could", reason = "A workflow made of the keyboard's own actions (text, keys, case changes) could run from a key." }
+android = { status = "partial", evidence = "android/WorkflowRun.java#WorkflowRun", reason = "A workflow of the phone types a text, waits, opens an application or a link and runs an action; the conditions, the repeats and the variables of the computers are not there." }
 ios = { status = "could", reason = "A workflow made of the keyboard's own actions could run from a key." }
 
 [rules."sg_actions.run_apple_shortcut"]

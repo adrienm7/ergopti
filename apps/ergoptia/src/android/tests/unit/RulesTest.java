@@ -263,18 +263,21 @@ public class RulesTest extends Bench {
 		return Keylayout.read(mac.getBytes("UTF-8")).getJSONObject("rows");
 	}
 
-	/** Files with too many levels are refused, whatever their keys write: a « > » in an attribute closes nothing. */
+	/** However many levels a file has, it is read tag by tag: it never fills the stack, nor hides its keys. */
 	@Test
 	public void levels() throws Exception {
-		for (int n : new int[] { 32, 33 }) {
-			StringBuilder b = new StringBuilder();
-			for (int i = 1; i < n; i++) b.insert(0, "<x a='1'>").append("</x>");
-			try {
-				Keylayout.read(("<keyboard>" + b + "<x/></keyboard>").getBytes("UTF-8"));
-				Assert.fail("no layout in it");
-			} catch (java.io.IOException e) {
-				Assert.assertEquals(n + " levels", n > 32, e.getMessage().contains("niveaux"));
-			}
+		String deep = new String(new char[100000]).replace("\0", "<x a='1'>");
+		Assert.assertEquals(
+			"a",
+			rows(mac("", deep + "<keyMapSet id='s0'><keyMap index='9'><key code='0' output='a'/></keyMap></keyMapSet>"))
+				.getJSONArray("KeyA")
+				.getString(0)
+		);
+		try {
+			Keylayout.read(("<keyboard>" + deep).getBytes("UTF-8"));
+			Assert.fail("no layout in it");
+		} catch (java.io.IOException e) {
+			Assert.assertTrue(e.getMessage(), e.getMessage().contains("aucune disposition"));
 		}
 		for (String q : new String[] { "'", "\"" }) {
 			StringBuilder keys = new StringBuilder();
@@ -309,7 +312,7 @@ public class RulesTest extends Bench {
 			{ "2:anyOption?", "[\"2\",\"9\",\"2\",\"9\"]" },
 			{ "3:shift option?", "[\"9\",\"3\",\"9\",\"3\"]" },
 			{ "4:command", "[\"9\",\"9\",\"9\",\"9\"]" },
-			{ "5:rightShift? leftOption", "[\"9\",\"9\",\"5\",\"5\"]" },
+			{ "5:rightShift? option", "[\"9\",\"9\",\"5\",\"5\"]" },
 		};
 		for (String[] w : wanted) {
 			StringBuilder select = new StringBuilder();

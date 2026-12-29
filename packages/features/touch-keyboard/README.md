@@ -76,7 +76,7 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
 - `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.
 - `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
   (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
-- `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
+- `morse.json`, `braille*.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
   ([how](docs/ways.md)).
 - `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
 - `practice.json`: the words of the training on these boards.

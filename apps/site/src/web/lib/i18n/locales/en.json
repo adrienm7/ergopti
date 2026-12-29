@@ -2152,7 +2152,7 @@
 				"caption": "“jesuis” is typed: Space writes “je suis”."
 			},
 			"themes": {
-				"alt": "The page of themes in the app: twelve themes, each with a sample of its keys. Below, the emoji style, the accent colors and the round button that shows the keyboard.",
+				"alt": "The page of themes in the app: twelve themes, each with a sample of its keys. Below, ready light themes, a field to try the keyboard and the round button that shows it.",
 				"caption": "The themes"
 			},
 			"list": {
@@ -2201,7 +2201,7 @@
 			},
 			"braille": {
 				"alt": "Six big numbered dots, three for each hand. Dots 1 and 2 are pressed.",
-				"caption": "Dots 1 and 2 together write “b”."
+				"caption": "Dots 1 and 2 together: “b”, or the word “bien” in contracted French."
 			},
 			"pen": {
 				"alt": "A large area in place of the letters, where a finger has just drawn an “m”. The bar offers m, n and a.",

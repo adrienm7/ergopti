@@ -129,36 +129,21 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
       `CAPS_WORD`): `test-phone-setting-defaults.cjs` sees only literal keys.
 - [ ] **One source for the 30 days of the clipboard:** `clipDays` of `pages.json` and `usualDays` of `clipboard.json`
       both say 30.
-- [ ] **One casing rule:** `Selected.turned` capitalizes after an apostrophe, follows the language of the device and
-      uses the title form; use `Words.recased`. Then Shift on a word with the complete Unicode mappings (straße →
-      STRASSE, final ς), and empty `phone_differences` in `text_case/vectors.json`.
-- [ ] **Replace `Keylayout.java` by the canonical reader.** On `keylayout/edge_cases.json` it reads no key of the
-      fixture that has every feature, and reads 3 of the 9 files the canonical reader refuses.
-- [ ] **A letter touched in place of Enter or ★** is not repaired as one touched in place of Backspace or the comma
-      is; measure first which neighbor was meant.
 - [ ] **An application's own « Send » button** does not tell the keyboard, so only the Enter key corrects the last
       word.
 - [ ] **Words offered with the right capital:** none after « : », « ; », « … » and an abbreviation; check it with
       cases (`Capitals`, shared with iOS).
-- [ ] **Space bar as a cursor:** up and down, faster when the finger is faster, a selection with Shift. It only goes
-      left and right.
-- [ ] **Slide from ?123 to a sign,** then the letters come back.
 - [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
-- [ ] **Several pictures chosen together** in the history of copies: `ClipPage.choose` takes texts only.
-- [ ] **Dates in words beyond French and English** (`parts` of `clipboard.json`, five languages).
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **Physical keyboard:** actions on Ctrl or Alt with a key, and on two modifiers together, as on the computers.
-- [ ] **Actions with a parameter:** open an application or a link, run a workflow, wrap in parentheses, select a line,
-      Page Up and Down, Ctrl F, moves by paragraph.
+- [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.
+- [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
 - [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
-- [ ] **Keys of several letters:** order the words with the sentence before (`Guess.java`, `WordEngine.rank`), kept
-      only if `MeasureKeys.java` finds more first words than today (93.2 % French and 94.6 % English on nine keys).
-- [ ] **Drawn letters:** measure `Pen.java` with the words of the phone; only two letters of context were (94.2 % in
-      French). `train-pen.cjs` takes the UJI Pen Characters 2 file (CC BY 4.0), not in the repository.
-- [ ] **Braille:** contracted French and the English code; `braille.json` has the uncontracted French code only.
-- [ ] **Speed and weight:** the first opening after an install (window 51 of 123 ms, languages 14 ms: start their
-      network watch after the first drawing), the preparation of the words (0.6 to 0.8 s on another thread), the names
-      of the emojis (175 KiB packed) and the objects of their page.
+- [ ] **First opening after an install:** the window, 51 of 123 ms.
+- [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
+      now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
+      demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,
+      weight and time on a phone. Otherwise offer ML Kit (subject segmentation) as an option, off by default: closed
+      code, needs the Google Play services, which download its model. Android has no API of its own for it.
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
@@ -483,7 +468,6 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
-- [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
 
 ## Maintainer decisions pending
 

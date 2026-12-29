@@ -2152,7 +2152,7 @@
 				"caption": "Après « jesuis », la touche Espace écrit « je suis »."
 			},
 			"themes": {
-				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches. Dessous, le style des emojis, les couleurs d’accent et le bouton rond qui montre le clavier.",
+				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches. Dessous, des thèmes clairs tout prêts, un champ pour essayer le clavier et le bouton rond qui le montre.",
 				"caption": "Les thèmes"
 			},
 			"list": {
@@ -2201,7 +2201,7 @@
 			},
 			"braille": {
 				"alt": "Six grands points numérotés, trois pour chaque main. Les points 1 et 2 sont pressés.",
-				"caption": "Les points 1 et 2 ensemble écrivent « b »."
+				"caption": "Les points 1 et 2 ensemble : « b », ou le mot « bien » en braille abrégé."
 			},
 			"pen": {
 				"alt": "Une grande zone à la place des lettres, où un doigt vient de dessiner un « m ». La barre propose m, n et a.",

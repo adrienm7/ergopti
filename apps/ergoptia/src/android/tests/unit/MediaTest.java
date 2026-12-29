@@ -315,20 +315,20 @@ public class MediaTest extends Bench {
 	public void layoutsOfMac() throws Exception {
 		String file =
 			"<keyboard name='Mac'><layouts><layout first='0' last='17' modifiers='other' mapSet='none'/>" +
-			"<layout first='18' last='18' modifiers='m' mapSet='small'/></layouts>" +
+			"<layout first='0' last='18' modifiers='m' mapSet='small'/></layouts>" +
 			"<modifierMap id='m' defaultIndex='0'><keyMapSelect mapIndex='0'><modifier keys=''/><modifier keys='command anyShift?'/></keyMapSelect>" +
 			"<keyMapSelect mapIndex='1'><modifier keys='anyShift caps?'/></keyMapSelect>" +
 			"<keyMapSelect mapIndex='2'><modifier keys='anyOption'/></keyMapSelect></modifierMap>" +
 			"<keyMapSet id='base'><keyMap index='0'>" +
 			keys(
-				"<key code='32' action='u'/><key code='34' action='gone'/><key code='31' output=''/><key code='35'><action><when state='none' output='p'/></action></key>"
+				"<key code='32' action='u'/><key code='34' action='gone'/><key code='31' output=''/><key code='35' action='p'/>"
 			) +
 			"</keyMap><keyMap index='1'><key code='0' output='A'/></keyMap><keyMap index='2'><key code='0' action='dead'/></keyMap></keyMapSet>" +
 			"<keyMapSet id='small'><keyMap index='0' baseMapSet='base' baseIndex='0'><key code='1' output='S!'/></keyMap>" +
 			"<keyMap index='1' baseMapSet='base' baseIndex='1'><key code='1' output='Z'/></keyMap>" +
 			"<keyMap index='2' baseMapSet='base' baseIndex='2'><key code='1' output='z'/></keyMap></keyMapSet>" +
 			"<actions><action id='u'><when state='none' output='u'/><when state='trema' output='ü'/><when state='trema2' next='chain'/><when state='x'/></action>" +
-			"<action id='dead'><when state='none' next='trema'/></action><action id='empty'><when state='trema' output='x'/></action></actions>" +
+			"<action id='p'><when output='p'/></action><action id='dead'><when state='none' next='trema'/></action><action id='empty'><when state='trema' output='x'/></action></actions>" +
 			"<terminators><when state='trema' output='¨'/><when state='mute' output=''/><when state='lone' output='~'/></terminators></keyboard>";
 		String first = file.replace("<layout first='0' last='17' modifiers='other' mapSet='none'/>", "");
 		for (byte[] bytes : new byte[][] {
@@ -354,9 +354,9 @@ public class MediaTest extends Bench {
 		}
 		try {
 			Keylayout.read(file.getBytes("UTF-8"));
-			Assert.fail("its first layout has no modifiers");
+			Assert.fail("its first layout has no keys");
 		} catch (IOException e) {
-			Assert.assertTrue(e.getMessage(), e.getMessage().contains("Modificateurs"));
+			Assert.assertTrue(e.getMessage(), e.getMessage().contains("Touches"));
 		}
 		// Two maps that borrow from each other end.
 		String loop = first.replace(

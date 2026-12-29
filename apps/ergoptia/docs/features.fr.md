@@ -97,14 +97,14 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
 
-Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».
+Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.
 
-Réglages : Attente des autres points
+Réglages : Code · Attente des autres points
 
 <a id="one-button"></a>
 
@@ -157,7 +157,7 @@ Réglages : Apprendre où se posent les doigts
 
 ### Glisser sur une touche
 
-Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.
+Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes. Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.
 
 Par exemple : Glisser vers la gauche sur Espace : le curseur recule.
 
@@ -165,7 +165,7 @@ Active au départ.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Glisser sur une touche · Glisser sur Espace
+Réglages : Glisser sur une touche · Glisser sur Espace · Glisser plus loin sur Espace · Glisser de ?123 à un signe
 
 <a id="erase-by-words"></a>
 
@@ -1215,13 +1215,13 @@ Réglages : Couper le clavier en deux sur un écran large · Écart entre les de
 
 ### Un vrai clavier aussi
 
-Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
+Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
 
 Active au départ.
 
 - iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
 
-Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt
+Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt · Activer
 
 <a id="keyboard-shapes"></a>
 

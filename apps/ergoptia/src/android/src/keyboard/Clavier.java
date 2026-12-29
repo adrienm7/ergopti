@@ -1187,6 +1187,7 @@ public class Clavier
 	@Override
 	public void onWindowHidden() {
 		super.onWindowHidden();
+		workflow.stop();
 		if (view != null) view.quiet = false;
 	}
 
@@ -1373,6 +1374,7 @@ public class Clavier
 			layout.big.way,
 			this,
 			view.likely,
+			plain && !secret ? line() : null,
 			new Way.Host() {
 				public void wrote(String text) {
 					Way w = way;
@@ -1397,6 +1399,34 @@ public class Clavier
 			}
 		);
 		return way;
+	}
+
+	private Way.Line line() {
+		return new Way.Line() {
+			public String before() {
+				return Clavier.this.before();
+			}
+
+			public void write(int remove, String text) {
+				last = null;
+				words.lift();
+				put(remove, text);
+				view.buzz(android.view.HapticFeedbackConstants.CLOCK_TICK);
+				done();
+			}
+
+			public int shift() {
+				return view.shift;
+			}
+
+			public boolean ready() {
+				return words.ready();
+			}
+
+			public int likely(String word) {
+				return words.likely(word);
+			}
+		};
 	}
 
 	/** The signals waiting, and the letters they lead to. */
@@ -1459,6 +1489,8 @@ public class Clavier
 	@Override
 	public void beside(int kind, float x, float y) {
 		if (kind == Board.BACK) edge = new float[] { x, y };
+		else if (kind == Board.ENTER) brushed = new float[] { x, y };
+		else if (kind == Board.STAR) words.touch(Hotstrings.MAGIC, x, y);
 		else words.slip(new float[] { x, y });
 	}
 
@@ -1595,6 +1627,9 @@ public class Clavier
 
 	@Override
 	public void enter() {
+		float[] at = brushed;
+		brushed = null;
+		broken = null;
 		if (way != null) way.end();
 		if (selected.making()) {
 			selected.save();
@@ -1609,6 +1644,7 @@ public class Clavier
 		int act = Enter.action(a);
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
+		String line = before();
 		boolean fixed = ends(lines(a));
 		InputConnection c = getCurrentInputConnection();
 		if (c != null && act != 0) c.performEditorAction(act);
@@ -1618,6 +1654,54 @@ public class Clavier
 		// Most of these fields send or search, and what was sent must not come back.
 		if (!multi || !no) history.clear();
 		done();
+		if (at != null && c != null && lines(a)) broken = Break.of(line, c.getTextBeforeCursor(BEFORE, 0), at);
+	}
+
+	/** Where the finger fell that pressed Enter near the edge of its key; or null. */
+	private float[] brushed;
+	/** The word that such a line break may have cut; or null. */
+	private Break broken;
+
+	/** A word before a line break: what the keys wrote of it, what stood once the line ended, and the line before it. */
+	private static final class Break {
+
+		final String line, typed, stood;
+		final float[] at;
+
+		private Break(String line, String typed, String stood, float[] at) {
+			this.line = line;
+			this.typed = typed;
+			this.stood = stood;
+			this.at = at;
+		}
+
+		/** The end of a line as it was typed, and the text that ends with its break; null when no word stood there. */
+		static Break of(String line, CharSequence text, float[] at) {
+			String all = text == null ? "" : text.toString();
+			if (!all.endsWith(LINE)) return null;
+			String after = line(all.substring(0, all.length() - LINE.length())),
+				typed = last(line),
+				stood = last(after);
+			if (typed.isEmpty() || !lettered(typed) || !lettered(stood)) return null;
+			return new Break(after.substring(0, after.length() - stood.length()), typed, stood, at);
+		}
+
+		private static String last(String line) {
+			int from = line.length();
+			while (from > 0 && !Character.isWhitespace(line.charAt(from - 1))) from--;
+			return line.substring(from);
+		}
+	}
+
+	/** The word that the last line break cut, when a finger missed one of its letters for Enter; or null. */
+	private Part unbroken(String before, String next) {
+		Break b = broken;
+		if (b == null || !knownWords || !prose || before.isEmpty() || !lettered(before)) return null;
+		String stood = b.stood + LINE + before;
+		if (!stands(stood)) return null;
+		String typed = b.typed + Predictor.BREAK + before,
+			good = refused.contains(typed) ? null : words.unbroken(b.line, b.typed, b.at, before, next);
+		return good == null || !learned().offers(good) ? null : new Part("", stood, typed, good);
 	}
 
 	/** Whether this text is still just before the cursor, however long it is. */
@@ -1767,9 +1851,8 @@ public class Clavier
 
 	/** Whether « Coller » leaves out bold, colors and sizes. */
 	static final String PLAIN_PASTE = "plainPaste";
-	private static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
-
-	private static final int SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+	private static final int CONTROL = Modifiers.CONTROL,
+		SHIFTED = Modifiers.SHIFTED;
 
 	/** What a gesture of several fingers, or a key on another layer, does. */
 	@Override
@@ -1782,16 +1865,19 @@ public class Clavier
 			return;
 		}
 		if (Actions.has(a)) {
+			int[] keys = Actions.keys(a);
+			if (keys != null) {
+				go(keys[0], keys[1]);
+				return;
+			}
 			last = null;
 			if (Actions.edits(a)) remember(History.DELETE);
 			Actions.run(this, c, a, current());
 			done();
 			return;
 		}
-		if (a.startsWith(Bottom.TEXT + "=")) {
-			last = null;
-			put(0, a.substring(Bottom.TEXT.length() + 1));
-			done();
+		if (Needs.asks(Needs.id(a))) {
+			given(c, Needs.id(a), Needs.given(a));
 			return;
 		}
 		if (a.equals("escape")) go(KeyEvent.KEYCODE_ESCAPE, 0);
@@ -1863,6 +1949,24 @@ public class Clavier
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
 		else throw new IllegalArgumentException("action " + a);
+	}
+
+	/** The workflow under way, if one waits. */
+	private final WorkflowRun workflow = new WorkflowRun(this);
+
+	/** Does an action that needs something, with what the user gave; without it, there is nothing to do. */
+	private void given(InputConnection c, String id, String given) {
+		if (given == null) return;
+		last = null;
+		if (id.equals(Needs.WORKFLOW)) workflow.start(given);
+		else if (id.equals(Needs.WRAP)) {
+			remember(History.OTHER);
+			Needs.wrap(given).around(c);
+			done();
+		} else if (id.equals(Bottom.TEXT)) {
+			put(0, given);
+			done();
+		} else Actions.open(this, id, given);
 	}
 
 	/** Selects the word at the cursor; what is selected already grows to its sentence, then to the whole text. */
@@ -2032,7 +2136,7 @@ public class Clavier
 		// What was selected stays so, for the next tap; the cursor goes back into its word.
 		if (marked) c.setSelection(t.startOffset + from, t.startOffset + from + now.length());
 		else {
-			int at = t.startOffset + Math.min(t.selectionEnd, from + now.length());
+			int at = t.startOffset + from + Words.recased(was, t.selectionEnd - from);
 			c.setSelection(at, at);
 		}
 		c.endBatchEdit();
@@ -2654,6 +2758,13 @@ public class Clavier
 		String w = doubtful(before),
 			stood = words.word(before);
 		Mend m = new Mend();
+		Part cut = unbroken(before, next);
+		if (cut != null) {
+			m.parts.add(cut);
+			// The words before it stand on the line that ended.
+			m.again = ended.size();
+			return m;
+		}
 		Part missed = missed(before, 0, next);
 		if (missed != null) {
 			m.parts.add(missed);
@@ -2701,6 +2812,8 @@ public class Clavier
 			typed.startsWith(x.good) &&
 			!lettered(typed.substring(0, x.good.length() + 1))
 		) typed = x.typed + typed.substring(x.good.length());
+		// ★ wrote the letter before it once more, unless a word is written so: « bonnour » is « bon★our ».
+		if (at == 0 && !words.lists(typed) && !words.lacksAccents(typed)) typed = words.starred(typed);
 		String good = refused.contains(typed) ? null : words.unsigned(before.substring(0, from), typed, next);
 		return good == null || !learned().offers(good) ? null : new Part("", stood, typed, good);
 	}
@@ -2842,7 +2955,9 @@ public class Clavier
 		for (Part p : m.parts) end(lettered(p.typed) && lettered(p.good) ? p : new Part(p.lead, p.good, p.good, p.good));
 		Part last = m.parts.getLast();
 		if (last.changes()) view.aims.mended(last.typed, last.good, view.placed(), layout);
-		if (studies()) learn(text.substring(0, text.length() - m.from().length()) + m.to());
+		// A word that Enter had cut began on the line before.
+		String start = m.from().indexOf('\n') < 0 ? text.substring(0, text.length() - m.from().length()) : broken.line;
+		if (studies()) learn(start + m.to());
 		this.last = corrected = e;
 		undoing = m;
 		lastAt = SystemClock.uptimeMillis();
@@ -3042,56 +3157,115 @@ public class Clavier
 	}
 
 	/** Gives a picture in its own form, or in one the field takes. */
-	private void fit(final java.io.File f, final String mime, final String name, final String copied) {
-		String other = Fit.asked(this, mime);
-		if (other == null) {
-			give(f, mime, takes(mime), name, copied);
-			return;
-		}
+	private void fit(java.io.File f, String mime, final String name, final String copied) {
+		final List<Fit.Ready> one = java.util.Collections.singletonList(new Fit.Ready(f, mime));
 		final int here = visit;
-		Fit.make(
+		Fit.ready(
 			this,
-			f,
-			other,
-			new Fit.Then() {
-				public void fits(java.io.File made, String type) {
-					if (here == visit) give(made, type, true, name, copied);
-				}
-
-				public void lost() {
-					if (here == visit) give(f, mime, false, name, copied);
+			this,
+			one,
+			new Runnable() {
+				public void run() {
+					Fit.Ready r = one.get(0);
+					if (here == visit) give(r.file, r.mime, r.taken, name, copied);
 				}
 			}
 		);
 	}
 
+	/**
+	 * Gives the copies chosen together, in their order: the texts that follow each other as one, and each picture in the
+	 * field. The clipboard gets, together, the pictures the field did not take.
+	 */
+	@Override
+	public void give(final List<Clips.Clip> all, final String join) {
+		closeList();
+		last = null;
+		final List<Fit.Ready> pictures = new ArrayList<Fit.Ready>();
+		for (Clips.Clip k : all) if (!k.picture.isEmpty()) pictures.add(new Fit.Ready(clips.picture(k), k.mime));
+		final int here = visit;
+		Fit.ready(
+			this,
+			this,
+			pictures,
+			new Runnable() {
+				public void run() {
+					if (here == visit) give(all, join, pictures);
+				}
+			}
+		);
+	}
+
+	private void give(List<Clips.Clip> all, String join, List<Fit.Ready> pictures) {
+		List<Fit.Ready> left = new ArrayList<Fit.Ready>();
+		java.util.Iterator<Fit.Ready> next = pictures.iterator();
+		StringBuilder text = null;
+		for (Clips.Clip k : all) {
+			if (k.picture.isEmpty()) {
+				text = text == null ? new StringBuilder() : text.append(join);
+				text.append(ClipLinks.given(Store.prefs(this), k.text));
+				continue;
+			}
+			if (text != null) put(0, text.toString());
+			text = null;
+			Fit.Ready r = next.next();
+			if (!r.taken || !commit(r.file, r.mime, "Image")) left.add(r);
+		}
+		if (text != null) put(0, text.toString());
+		done();
+		int n = left.size();
+		if (n > 0) copy(left, "Image", (n > 1 ? n + " images copiées" : "Image copiée") + " : à coller dans le champ");
+	}
+
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
-		android.net.Uri u = Partage.uri(this, f);
-		android.content.ClipDescription d = new android.content.ClipDescription(name, new String[] { mime });
-		if (Sealed.is(f)) {
+		if (direct && commit(f, mime, name)) done();
+		else copy(java.util.Collections.singletonList(new Fit.Ready(f, mime)), name, copied);
+	}
+
+	/** Puts a picture in the field; tells whether the application took it. */
+	private boolean commit(java.io.File f, String mime, String name) {
+		InputConnection c = getCurrentInputConnection();
+		return (
+			c != null &&
+			c.commitContent(
+				new android.view.inputmethod.InputContentInfo(
+					Partage.uri(this, f),
+					described(name, Sealed.is(f), new String[] { mime })
+				),
+				InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+				null
+			)
+		);
+	}
+
+	/** Puts pictures in the clipboard as one copy, and says so. */
+	private void copy(List<Fit.Ready> all, String name, String copied) {
+		java.util.Set<String> types = new java.util.LinkedHashSet<String>();
+		boolean sensitive = false;
+		for (Fit.Ready r : all) {
+			types.add(r.mime);
+			sensitive |= Sealed.is(r.file);
+		}
+		android.content.ClipData d = null;
+		for (Fit.Ready r : all) {
+			android.content.ClipData.Item i = new android.content.ClipData.Item(Partage.uri(this, r.file));
+			if (d != null) d.addItem(i);
+			else d = new android.content.ClipData(described(name, sensitive, types.toArray(new String[0])), i);
+		}
+		((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(d);
+		said(copied);
+	}
+
+	private static android.content.ClipDescription described(String name, boolean sensitive, String[] types) {
+		android.content.ClipDescription d = new android.content.ClipDescription(name, types);
+		if (sensitive) {
 			// Android then hides it where it shows what was copied.
 			android.os.PersistableBundle x = new android.os.PersistableBundle();
 			x.putBoolean(Clips.SENSITIVE, true);
 			d.setExtras(x);
 		}
-		InputConnection c = getCurrentInputConnection();
-		if (
-			direct &&
-			c != null &&
-			c.commitContent(
-				new android.view.inputmethod.InputContentInfo(u, d),
-				InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
-				null
-			)
-		) {
-			done();
-			return;
-		}
-		((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(
-			new android.content.ClipData(d, new android.content.ClipData.Item(u))
-		);
-		said(copied);
+		return d;
 	}
 
 	@Override
@@ -3482,10 +3656,31 @@ public class Clavier
 	private void closeList() {
 		if (list != null) {
 			frame.removeView(list);
+			hand.postDelayed(new Fading(list), Fading.MS);
 			list = null;
 			typing = null;
 			drawable();
 			frame.above = 0;
+		}
+	}
+
+	/**
+	 * Holds a page that has just closed. Android still fades the thumb of its list, and when the memory of the page is
+	 * taken back meanwhile that fading never ends: it asks for frames as long as the keyboard lives.
+	 */
+	private static final class Fading implements Runnable {
+
+		/** Longer than the thumb of Android stays, then fades: a second and a half, then a third of one. */
+		static final long MS = 2500L;
+		private View page;
+
+		Fading(View page) {
+			this.page = page;
+		}
+
+		@Override
+		public void run() {
+			page = null;
 		}
 	}
 
@@ -3563,25 +3758,52 @@ public class Clavier
 	/**
 	 * Closes what nobody waits for. When the screen turns, Android opens the keyboard again by itself: the page that is
 	 * made anew then finds its keys, and asks for none. But the Home key turns the screen upright too, before Android tells
-	 * us to close, and the keyboard stayed over the home screen. The page left behind may still answer what its text is; only
-	 * one that is on the screen draws its cursor, and tells where.
+	 * us to close, and the keyboard stayed over the home screen. The page left behind may still answer what its text is, and
+	 * even where its cursor is: Android 16 lets it. But only a page on the screen takes the new size.
 	 */
 	private final Runnable unwanted = new Runnable() {
 		public void run() {
-			InputConnection c = field();
-			answered = awaited();
-			hand.postDelayed(unseen, SEEN_MS);
-			// A field that cannot say it is believed.
-			if (
-				answered && (c == null || !c.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE))
-			) hand.removeCallbacks(unseen);
+			twice = false;
+			locate();
 		}
 	};
-	private boolean answered;
+	/** Whether the field has answered, whether it keeps the size of the former screen, and whether it was asked twice. */
+	private boolean answered, outside, twice;
+
+	/** Gives the field some time to say where it is. One that cannot say it is believed. */
+	private void locate() {
+		InputConnection c = field();
+		outside = false;
+		answered = awaited();
+		hand.postDelayed(unseen, SEEN_MS);
+		if (answered && !tells(c)) stays("cannot say where it is");
+	}
+
+	/** Keeps the keys for the field, and says why: a keyboard left over another screen is understood by this line alone. */
+	private void stays(String why) {
+		hand.removeCallbacks(unseen);
+		android.util.Log.i("Clavier", "kept once the screen has turned: its field " + why);
+	}
+
+	/** Asks the field where it is; false when it cannot say it. */
+	private static boolean tells(InputConnection c) {
+		int now = InputConnection.CURSOR_UPDATE_IMMEDIATE;
+		return (
+			(Build.VERSION.SDK_INT >= 33 &&
+				c.requestCursorUpdates(now, InputConnection.CURSOR_UPDATE_FILTER_EDITOR_BOUNDS)) ||
+			c.requestCursorUpdates(now)
+		);
+	}
+
 	private final Runnable unseen = new Runnable() {
 		public void run() {
-			// A slow application has a second time to answer.
-			if (!answered && awaited()) return;
+			// A slow application has a second time to answer, or to take the new size.
+			if (!twice && (outside || !answered)) {
+				twice = true;
+				locate();
+				if (answered) return;
+				hand.removeCallbacks(this);
+			}
 			android.util.Log.i("Clavier", "closed: no field waits for the keys once the screen has turned");
 			requestHideSelf(0);
 			// Android 16 believes the keyboard already hidden, and does nothing: its window has to leave by itself.
@@ -3592,7 +3814,20 @@ public class Clavier
 	@Override
 	public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo i) {
 		super.onUpdateCursorAnchorInfo(i);
-		hand.removeCallbacks(unseen);
+		outside = outside(i);
+		if (!outside) stays("is on the screen");
+	}
+
+	/** Whether the field reaches out of the screen, as that of a page made for the screen before it turned. */
+	private boolean outside(android.view.inputmethod.CursorAnchorInfo i) {
+		if (Build.VERSION.SDK_INT < 33 || i.getEditorBoundsInfo() == null) return false;
+		android.graphics.RectF editor = i.getEditorBoundsInfo().getEditorBounds();
+		if (editor == null) return false;
+		android.graphics.RectF at = new android.graphics.RectF(editor);
+		i.getMatrix().mapRect(at);
+		android.graphics.Rect screen = getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
+		android.util.Log.i("Clavier", "field at " + at.toShortString() + " of a screen " + screen.toShortString());
+		return at.right > screen.width() || at.bottom > screen.height();
 	}
 
 	/** Whether a field waits for the keys. */

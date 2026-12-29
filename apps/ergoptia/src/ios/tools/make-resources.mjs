@@ -52,7 +52,6 @@ const SHARED = [
 	'boards.json',
 	'scores.tsv',
 	'emoji-list.txt',
-	'emoji-words.txt',
 	'emoji-license.txt'
 ];
 /** The languages with a vocabulary, and the folder of their context. */
@@ -102,6 +101,8 @@ function shared() {
 		fs.cpSync(path.join(PREPARED, 'assets', name), path.join(RESOURCES, name), {
 			recursive: true
 		});
+	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
+	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
 	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));

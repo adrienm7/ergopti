@@ -105,6 +105,22 @@
 						"label": "Glisser sur Espace",
 						"help": "Déplace le curseur",
 						"default": true
+					},
+					{
+						"type": "switch",
+						"id": "glideFar",
+						"label": "Glisser plus loin sur Espace",
+						"help": "Vers le haut ou le bas, le curseur change de ligne. Plus le doigt va vite, plus il avance. Après Maj, le texte est sélectionné",
+						"default": true,
+						"platforms": ["android"]
+					},
+					{
+						"type": "switch",
+						"id": "signSlide",
+						"label": "Glisser de ?123 à un signe",
+						"help": "Écrit le signe où le doigt se lève, puis les lettres reviennent",
+						"default": true,
+						"platforms": ["android"]
 					}
 				]
 			},
@@ -157,6 +173,15 @@
 					"in": ["board-braille"]
 				},
 				"rows": [
+					{
+						"type": "choice",
+						"id": "brailleCode",
+						"label": "Code",
+						"help": "En abrégé, le mot se lit au fur et à mesure et se fixe avec l’espace",
+						"choices": "choices.brailleCode",
+						"default": "fr",
+						"platforms": ["android"]
+					},
 					{
 						"type": "slider",
 						"id": "braillePause",
@@ -2461,6 +2486,31 @@
 					{
 						"type": "slot",
 						"slot": "keyboards"
+					}
+				]
+			},
+			{
+				"title": "Raccourcis vers une action",
+				"help": "Ctrl ou Alt avec une touche, ou deux modificateurs appuyés puis relâchés ensemble, font une action du clavier. L’application ne reçoit plus ce raccourci.",
+				"when": {
+					"id": "physical",
+					"in": [true]
+				},
+				"rows": [
+					{
+						"type": "switch",
+						"id": "shortcuts",
+						"label": "Activer",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "slot",
+						"slot": "shortcuts",
+						"when": {
+							"id": "shortcuts",
+							"in": [true]
+						}
 					}
 				]
 			},

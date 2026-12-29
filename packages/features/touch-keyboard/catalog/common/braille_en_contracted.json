@@ -1,0 +1,959 @@
+{
+	"_comment": "Unified English Braille with its contractions (grade 2): which cells stand for which letters, from The Rules of Unified English Braille, third edition 2024, International Council on English Braille, https://iceb.org/ueb.html, section 10. Only the code is here, no text of the rules. Same fields as braille_fr_contracted.json; apostrophe.after: what may follow the apostrophe of a word written by its sign, with what comes before it.",
+	"groups": [
+		{
+			"text": "and",
+			"dots": "12346",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "for",
+			"dots": "123456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "of",
+			"dots": "12356",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "the",
+			"dots": "2346",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "with",
+			"dots": "23456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ch",
+			"dots": "16",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "gh",
+			"dots": "126",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "sh",
+			"dots": "146",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "th",
+			"dots": "1456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "wh",
+			"dots": "156",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ed",
+			"dots": "1246",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "er",
+			"dots": "12456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ou",
+			"dots": "1256",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ow",
+			"dots": "246",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "st",
+			"dots": "34",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ar",
+			"dots": "345",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "æ",
+			"dots": "1 45 235 15",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "œ",
+			"dots": "135 45 235 15",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ing",
+			"dots": "346",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "be",
+			"dots": "23",
+			"left": "start",
+			"right": "letter"
+		},
+		{
+			"text": "con",
+			"dots": "25",
+			"left": "start",
+			"right": "letter"
+		},
+		{
+			"text": "dis",
+			"dots": "256",
+			"left": "start",
+			"right": "letter"
+		},
+		{
+			"text": "ea",
+			"dots": "2",
+			"left": "after",
+			"right": "letter"
+		},
+		{
+			"text": "bb",
+			"dots": "23",
+			"left": "after",
+			"right": "letter"
+		},
+		{
+			"text": "cc",
+			"dots": "25",
+			"left": "after",
+			"right": "letter"
+		},
+		{
+			"text": "ff",
+			"dots": "235",
+			"left": "after",
+			"right": "letter"
+		},
+		{
+			"text": "gg",
+			"dots": "2356",
+			"left": "after",
+			"right": "letter"
+		},
+		{
+			"text": "en",
+			"dots": "26",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "in",
+			"dots": "35",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "upon",
+			"dots": "45 136",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "these",
+			"dots": "45 2346",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "those",
+			"dots": "45 1456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "whose",
+			"dots": "45 156",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "word",
+			"dots": "45 2456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "cannot",
+			"dots": "456 14",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "had",
+			"dots": "456 125",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "many",
+			"dots": "456 134",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "spirit",
+			"dots": "456 234",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "their",
+			"dots": "456 2346",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "world",
+			"dots": "456 2456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "day",
+			"dots": "5 145",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ever",
+			"dots": "5 15",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "father",
+			"dots": "5 124",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "here",
+			"dots": "5 125",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "know",
+			"dots": "5 13",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "lord",
+			"dots": "5 123",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "mother",
+			"dots": "5 134",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "name",
+			"dots": "5 1345",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "one",
+			"dots": "5 135",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "part",
+			"dots": "5 1234",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "question",
+			"dots": "5 12345",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "right",
+			"dots": "5 1235",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "some",
+			"dots": "5 234",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "time",
+			"dots": "5 2345",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "under",
+			"dots": "5 136",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "young",
+			"dots": "5 13456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "there",
+			"dots": "5 2346",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "character",
+			"dots": "5 16",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "through",
+			"dots": "5 1456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "where",
+			"dots": "5 156",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ought",
+			"dots": "5 1256",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "work",
+			"dots": "5 2456",
+			"left": "any",
+			"right": "any"
+		},
+		{
+			"text": "ound",
+			"dots": "46 145",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ance",
+			"dots": "46 15",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "sion",
+			"dots": "46 1345",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "less",
+			"dots": "46 234",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ount",
+			"dots": "46 2345",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ence",
+			"dots": "56 15",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ong",
+			"dots": "56 1245",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ful",
+			"dots": "56 123",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "tion",
+			"dots": "56 1345",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ness",
+			"dots": "56 234",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ment",
+			"dots": "56 2345",
+			"left": "after",
+			"right": "any"
+		},
+		{
+			"text": "ity",
+			"dots": "56 13456",
+			"left": "after",
+			"right": "any"
+		}
+	],
+	"prefixes": [],
+	"plural": "",
+	"spelledNames": false,
+	"emphasis": "",
+	"apostrophe": {
+		"elided": false,
+		"after": ["'d", "'ll", "'re", "'s", "'t", "'ve", "n't"],
+		"short": []
+	},
+	"opens": [
+		{
+			"text": "\"",
+			"dots": "236"
+		}
+	],
+	"closes": [
+		{
+			"text": ",",
+			"dots": "2"
+		},
+		{
+			"text": ";",
+			"dots": "23"
+		},
+		{
+			"text": ":",
+			"dots": "25"
+		},
+		{
+			"text": ".",
+			"dots": "256"
+		},
+		{
+			"text": "!",
+			"dots": "235"
+		},
+		{
+			"text": "?",
+			"dots": "236"
+		},
+		{
+			"text": "\"",
+			"dots": "356"
+		},
+		{
+			"text": ")",
+			"dots": "5 345"
+		},
+		{
+			"text": "—",
+			"dots": "6 36"
+		},
+		{
+			"text": "'",
+			"dots": "3"
+		},
+		{
+			"text": "-",
+			"dots": "36"
+		}
+	],
+	"endings": [
+		{
+			"dots": "234",
+			"after": "",
+			"text": "s"
+		}
+	],
+	"words": [
+		{
+			"text": "but",
+			"dots": "12"
+		},
+		{
+			"text": "can",
+			"dots": "14"
+		},
+		{
+			"text": "do",
+			"dots": "145"
+		},
+		{
+			"text": "every",
+			"dots": "15"
+		},
+		{
+			"text": "from",
+			"dots": "124"
+		},
+		{
+			"text": "go",
+			"dots": "1245"
+		},
+		{
+			"text": "have",
+			"dots": "125"
+		},
+		{
+			"text": "just",
+			"dots": "245"
+		},
+		{
+			"text": "knowledge",
+			"dots": "13"
+		},
+		{
+			"text": "like",
+			"dots": "123"
+		},
+		{
+			"text": "more",
+			"dots": "134"
+		},
+		{
+			"text": "not",
+			"dots": "1345"
+		},
+		{
+			"text": "people",
+			"dots": "1234"
+		},
+		{
+			"text": "quite",
+			"dots": "12345"
+		},
+		{
+			"text": "rather",
+			"dots": "1235"
+		},
+		{
+			"text": "so",
+			"dots": "234"
+		},
+		{
+			"text": "that",
+			"dots": "2345"
+		},
+		{
+			"text": "us",
+			"dots": "136"
+		},
+		{
+			"text": "very",
+			"dots": "1236"
+		},
+		{
+			"text": "it",
+			"dots": "1346"
+		},
+		{
+			"text": "you",
+			"dots": "13456"
+		},
+		{
+			"text": "as",
+			"dots": "1356"
+		},
+		{
+			"text": "will",
+			"dots": "2456"
+		},
+		{
+			"text": "child",
+			"dots": "16"
+		},
+		{
+			"text": "shall",
+			"dots": "146"
+		},
+		{
+			"text": "this",
+			"dots": "1456"
+		},
+		{
+			"text": "which",
+			"dots": "156"
+		},
+		{
+			"text": "out",
+			"dots": "1256"
+		},
+		{
+			"text": "still",
+			"dots": "34"
+		},
+		{
+			"text": "be",
+			"dots": "23"
+		},
+		{
+			"text": "enough",
+			"dots": "26"
+		},
+		{
+			"text": "were",
+			"dots": "2356"
+		},
+		{
+			"text": "his",
+			"dots": "236"
+		},
+		{
+			"text": "in",
+			"dots": "35"
+		},
+		{
+			"text": "was",
+			"dots": "356"
+		},
+		{
+			"text": "about",
+			"dots": "1 12"
+		},
+		{
+			"text": "above",
+			"dots": "1 12 1236"
+		},
+		{
+			"text": "according",
+			"dots": "1 14"
+		},
+		{
+			"text": "across",
+			"dots": "1 14 1235"
+		},
+		{
+			"text": "after",
+			"dots": "1 124"
+		},
+		{
+			"text": "afternoon",
+			"dots": "1 124 1345"
+		},
+		{
+			"text": "afterward",
+			"dots": "1 124 2456"
+		},
+		{
+			"text": "again",
+			"dots": "1 1245"
+		},
+		{
+			"text": "against",
+			"dots": "1 1245 34"
+		},
+		{
+			"text": "also",
+			"dots": "1 123"
+		},
+		{
+			"text": "almost",
+			"dots": "1 123 134"
+		},
+		{
+			"text": "already",
+			"dots": "1 123 1235"
+		},
+		{
+			"text": "altogether",
+			"dots": "1 123 2345"
+		},
+		{
+			"text": "although",
+			"dots": "1 123 1456"
+		},
+		{
+			"text": "always",
+			"dots": "1 123 2456"
+		},
+		{
+			"text": "blind",
+			"dots": "12 123"
+		},
+		{
+			"text": "braille",
+			"dots": "12 1235 123"
+		},
+		{
+			"text": "could",
+			"dots": "14 145"
+		},
+		{
+			"text": "declare",
+			"dots": "145 14 123"
+		},
+		{
+			"text": "declaring",
+			"dots": "145 14 123 1245"
+		},
+		{
+			"text": "deceive",
+			"dots": "145 14 1236"
+		},
+		{
+			"text": "deceiving",
+			"dots": "145 14 1236 1245"
+		},
+		{
+			"text": "either",
+			"dots": "15 24"
+		},
+		{
+			"text": "friend",
+			"dots": "124 1235"
+		},
+		{
+			"text": "first",
+			"dots": "124 34"
+		},
+		{
+			"text": "good",
+			"dots": "1245 145"
+		},
+		{
+			"text": "great",
+			"dots": "1245 1235 2345"
+		},
+		{
+			"text": "him",
+			"dots": "125 134"
+		},
+		{
+			"text": "himself",
+			"dots": "125 134 124"
+		},
+		{
+			"text": "herself",
+			"dots": "125 12456 124"
+		},
+		{
+			"text": "immediate",
+			"dots": "24 134 134"
+		},
+		{
+			"text": "little",
+			"dots": "123 123"
+		},
+		{
+			"text": "letter",
+			"dots": "123 1235"
+		},
+		{
+			"text": "myself",
+			"dots": "134 13456 124"
+		},
+		{
+			"text": "much",
+			"dots": "134 16"
+		},
+		{
+			"text": "must",
+			"dots": "134 34"
+		},
+		{
+			"text": "necessary",
+			"dots": "1345 15 14"
+		},
+		{
+			"text": "neither",
+			"dots": "1345 15 24"
+		},
+		{
+			"text": "paid",
+			"dots": "1234 145"
+		},
+		{
+			"text": "perceive",
+			"dots": "1234 12456 14 1236"
+		},
+		{
+			"text": "perceiving",
+			"dots": "1234 12456 14 1236 1245"
+		},
+		{
+			"text": "perhaps",
+			"dots": "1234 12456 125"
+		},
+		{
+			"text": "quick",
+			"dots": "12345 13"
+		},
+		{
+			"text": "receive",
+			"dots": "1235 14 1236"
+		},
+		{
+			"text": "receiving",
+			"dots": "1235 14 1236 1245"
+		},
+		{
+			"text": "rejoice",
+			"dots": "1235 245 14"
+		},
+		{
+			"text": "rejoicing",
+			"dots": "1235 245 14 1245"
+		},
+		{
+			"text": "said",
+			"dots": "234 145"
+		},
+		{
+			"text": "such",
+			"dots": "234 16"
+		},
+		{
+			"text": "today",
+			"dots": "2345 145"
+		},
+		{
+			"text": "together",
+			"dots": "2345 1245 1235"
+		},
+		{
+			"text": "tomorrow",
+			"dots": "2345 134"
+		},
+		{
+			"text": "tonight",
+			"dots": "2345 1345"
+		},
+		{
+			"text": "itself",
+			"dots": "1346 124"
+		},
+		{
+			"text": "its",
+			"dots": "1346 234"
+		},
+		{
+			"text": "your",
+			"dots": "13456 1235"
+		},
+		{
+			"text": "yourself",
+			"dots": "13456 1235 124"
+		},
+		{
+			"text": "yourselves",
+			"dots": "13456 1235 1236 234"
+		},
+		{
+			"text": "themselves",
+			"dots": "2346 134 1236 234"
+		},
+		{
+			"text": "children",
+			"dots": "16 1345"
+		},
+		{
+			"text": "should",
+			"dots": "146 145"
+		},
+		{
+			"text": "thyself",
+			"dots": "1456 13456 124"
+		},
+		{
+			"text": "ourselves",
+			"dots": "1256 1235 1236 234"
+		},
+		{
+			"text": "would",
+			"dots": "2456 145"
+		},
+		{
+			"text": "because",
+			"dots": "23 14"
+		},
+		{
+			"text": "before",
+			"dots": "23 124"
+		},
+		{
+			"text": "behind",
+			"dots": "23 125"
+		},
+		{
+			"text": "below",
+			"dots": "23 123"
+		},
+		{
+			"text": "beneath",
+			"dots": "23 1345"
+		},
+		{
+			"text": "beside",
+			"dots": "23 234"
+		},
+		{
+			"text": "between",
+			"dots": "23 2345"
+		},
+		{
+			"text": "beyond",
+			"dots": "23 13456"
+		},
+		{
+			"text": "conceive",
+			"dots": "25 14 1236"
+		},
+		{
+			"text": "conceiving",
+			"dots": "25 14 1236 1245"
+		},
+		{
+			"text": "oneself",
+			"dots": "5 135 124"
+		}
+	]
+}

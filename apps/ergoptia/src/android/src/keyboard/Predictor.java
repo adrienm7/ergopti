@@ -26,6 +26,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,6 +71,8 @@ final class Predictor {
 	private static final Pattern PAIR = Pattern.compile("(?:^|\\s)(\\p{L}+) (\\p{L}+)$");
 
 	private static final int LONGEST = 40;
+	/** Languages read together: each takes a core, and megabytes until it is prepared. */
+	private static final int READ_TOGETHER = 2;
 
 	private final Context c;
 	private volatile WordEngine engine;
@@ -133,13 +138,13 @@ final class Predictor {
 		List<Region> written = new ArrayList<Region>();
 		Set<String> left = new HashSet<String>();
 		Map<String, List<String>> coarse = new HashMap<String, List<String>>();
+		Map<String, Future<Vocabulary>> reading = vocabularies(l);
 		for (String[] g : Languages.ALL) {
 			if (!uses(c, g[0])) continue;
 			Collections.addAll(dots, r.shortened(g[0]));
-			File words = Languages.stored(c, g[0]);
-			if (words == null) continue;
+			if (!reading.containsKey(g[0])) continue;
 			try {
-				offered.add(vocabulary(words, l));
+				offered.add(Store.waited(reading.get(g[0])));
 				codes.add(g[0]);
 				if (!Store.prefs(c).getBoolean(FIXES + g[0], true)) left.add(g[0]);
 				Region own = Region.of(c, g[0], r);
@@ -171,6 +176,28 @@ final class Predictor {
 			loaded = codes;
 			notifyAll();
 		}
+	}
+
+	/** The words of the languages the user writes, two read at a time: after an install, preparing them takes a moment each. */
+	private Map<String, Future<Vocabulary>> vocabularies(final Letters l) {
+		Map<String, Future<Vocabulary>> r = new HashMap<String, Future<Vocabulary>>();
+		ExecutorService readers = Executors.newFixedThreadPool(READ_TOGETHER);
+		for (String[] g : Languages.ALL) {
+			final File words = uses(c, g[0]) ? Languages.stored(c, g[0]) : null;
+			if (words == null) continue;
+			r.put(
+				g[0],
+				readers.submit(
+					new Callable<Vocabulary>() {
+						public Vocabulary call() throws IOException {
+							return vocabulary(words, l);
+						}
+					}
+				)
+			);
+		}
+		readers.shutdown();
+		return r;
 	}
 
 	/**
@@ -355,6 +382,11 @@ final class Predictor {
 		return l != null && engine.knows(l);
 	}
 
+	/** How likely a word in small letters is without its sentence, 0 when it does not exist. */
+	int likely(String word) {
+		return engine == null ? 0 : engine.likely(word);
+	}
+
 	/** Whether a language has this word, whatever the user types. */
 	boolean lists(String word) {
 		String l = engine == null ? null : letters.toLower(apart(word));
@@ -391,7 +423,7 @@ final class Predictor {
 	/** The words the keys may have meant at the end of this text. */
 	List<KeySearch.Found> meant(String before, int count) {
 		List<KeySearch.Found> r = new ArrayList<KeySearch.Found>();
-		for (KeySearch.Found f : search.words(context(before), count)) r.add(f.written(mark(f.text, before)));
+		for (KeySearch.Found f : search.words(context(before), count, engine)) r.add(f.written(mark(f.text, before)));
 		return r;
 	}
 
@@ -531,6 +563,46 @@ final class Predictor {
 		if (fell.places == null && earlier.containsKey(typed)) fell = earlier.get(typed);
 		WordEngine.Correction k = engine.mend(apart(before) + typed, lower, strength(), fell.places);
 		return k == null ? null : mark(k.text, before + typed);
+	}
+
+	/** This word as the keys were touched, when ★ was, near its edge, and wrote again the letter before; or the word itself. */
+	String starred(String word) {
+		int from = touched.length() - word.length(),
+			at = touched.lastIndexOf(Hotstrings.MAGIC);
+		if (from < 0 || at <= from) return word;
+		String keys = touched.substring(from);
+		at -= from;
+		return keys.replace(Hotstrings.MAGIC.charAt(0), word.charAt(at - 1)).equals(word) ? keys : word;
+	}
+
+	/** What stands for Enter among the keys, where a finger may miss a letter for it. */
+	static final String BREAK = "⏎";
+
+	/**
+	 * The one word that a line break cut in two when a finger missed a letter for Enter, or null.
+	 *
+	 * @param before The text of the line that ended, up to its last space.
+	 * @param left What the keys wrote of the word before the break, and `right` after it.
+	 * @param at Where the finger fell on Enter.
+	 * @param next As correct() is told it.
+	 */
+	String unbroken(String before, String left, float[] at, String right, String next) {
+		if (engine == null || ligated(left + right)) return null;
+		// Enter leaves the touches of the word before it: those of both halves follow each other.
+		float[] both = fell(left + right).places,
+			all = null;
+		if (both != null) {
+			int cut = 2 * left.length();
+			all = new float[both.length + 2];
+			System.arraycopy(both, 0, all, 0, cut);
+			System.arraycopy(at, 0, all, cut, 2);
+			System.arraycopy(both, cut, all, cut + 2, both.length - cut);
+		}
+		// The capital of a line that begins came by itself.
+		String lower = letters.shape(left) == ergopti.dictionary.Letters.Shape.UPPER ? right : letters.toLower(right);
+		if (lower == null) return null;
+		WordEngine.Correction k = engine.mend(apart(before) + left + BREAK + lower, next, strength(), all);
+		return k == null ? null : mark(k.text, before + left);
 	}
 
 	/**
