@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import { childFile } from '../../../../mutation/ahk-child.cjs';
+import { childFile, tellChildren } from '../../../../mutation/ahk-child.cjs';
 import { Coverage, listDigest } from '../../../../mutation/ahk-coverage.cjs';
 import { listFunctions } from '../../../../mutation/ahk-syntax.cjs';
 import { digest } from '../../../../mutation/digest.cjs';
@@ -158,6 +158,12 @@ test('the tests after one that ends the process run without it', async () => {
 		once: ['4: 5,6'],
 		failing: [`${at('a')}: ends`]
 	});
+	const cut = recorded([
+		['a', 'ends', 'unfinished'],
+		['a', 'last', 'unfinished']
+	]);
+	const { asked } = await measured(['a'], [cut, recorded([['a', 'last']])]);
+	assert.deepEqual(asked, ['unit/a.ahk', 'unit/a.ahk: last']);
 	const last = recorded([
 		['a', 'one'],
 		['a', 'ends', 'unfinished']
@@ -227,6 +233,7 @@ const filled = (count, look = () => {}) =>
 		const sizes = [];
 		coverage.run = async (batch) => {
 			sizes.push(batch.length);
+			tellChildren(root);
 			look(root);
 			const tests = batch.map((file) => ({ file, test: file, ms: 1, reached: [1] }));
 			return { tests, loading: [2], once: new Map() };
@@ -286,13 +293,15 @@ test('the caches kept so far are read, whatever state named them', async () => {
 	assert.ok(cache.has(`coverage:6:${at('a')}:narrow`), [...cache.keys()].join('\n'));
 	const wide = new Map([...cache].map(([key, value]) => [key.replace(':narrow', ':wide'), value]));
 	const hashes = new Map([[at('a'), 'wide']]);
-	const over = await kept(wide, { hashes });
+	const over = await kept(new Map(wide), { hashes });
 	assert.deepEqual([over.asked, over.lines.length], [[], 1], 'its red test is taken over too');
 	const both = new Map([...cache, [`coverage:6:${at('a')}:wide`, [{ test: 'old', ms: 1 }]]]);
 	assert.deepEqual((await kept(both, { hashes })).asked, [], 'never over what is newer');
-	const part = new Map([[`coverage:6:${at('a')}:wide`, [{ test: 'one', ms: 1 }]]]);
-	await kept(part, { hashes });
-	assert.ok(![...part.values()].includes(undefined), 'nothing is made up for what is missing');
+	// An earlier tool kept no list of the red tests.
+	wide.delete(`coverage:6:${at('a')}:wide:failing`);
+	const part = await kept(wide, { hashes });
+	assert.deepEqual(part.asked, []);
+	assert.ok(![...wide.values()].includes(undefined), 'nothing is made up for what is missing');
 });
 
 test('a changed source nobody enters is measured by one file, for what loads', async () => {

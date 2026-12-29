@@ -86,6 +86,8 @@ test('a process gets its tests with their pace and tries, and its mutants', { sk
 	assert.equal(seen.at, 'mutation_batch_0.ahk');
 	assert.match(seen.runner, /^; unit\/Quick\.ahk,unit\/slow\.ahk\nMutationJudge\(\)\n/);
 	assert.equal((await launched(LOOK, { budget: 5000 })).seen.budget, '5000');
+	const alone = await launched(LOOK, { plan: PLAN.slice(0, 1) });
+	assert.match(alone.seen.runner, /\nMutationJudge\(\)\n/);
 	assert.match((await launched(LOOK, { plan: [] })).seen.runner, /\nMutationProbe\(\)\n/);
 });
 
@@ -138,6 +140,13 @@ test('the files a mutant changed are put back and said', { skip }, async () => {
 	const { lines } = await launched('', { mended: ['one.ahk', 'two.ahk'] });
 	assert.deepEqual(lines, [
 		'  windows: mutants of f.ahk changed 2 driver files, put back: one.ahk'
+	]);
+});
+
+test('one file put back is said too', { skip }, async () => {
+	const { lines } = await launched('', { mended: ['one.ahk'] });
+	assert.deepEqual(lines, [
+		'  windows: mutants of f.ahk changed 1 driver files, put back: one.ahk'
 	]);
 });
 

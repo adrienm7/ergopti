@@ -12,13 +12,14 @@
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 
 import { isolatedGitEnv } from '../../../../lib/isolated-git-env.cjs';
-import wine from '../../../../lib/wine-host.cjs';
 import repoPaths from '../../../../../lib/repo-paths.cjs';
 import { writeFiles } from './suite.js';
+import { CACHE } from './wine-here.js';
+
+export { skip } from './wine-here.js';
 
 const { expand, REPO_ROOT } = repoPaths;
 const CONFIG = 'shop.mutation.json';
@@ -34,13 +35,6 @@ const COPIED = [
 	expand('{updater}/data/windows_release_toolchain.json'),
 	`${DRIVER}/tests/test_framework.ahk`
 ];
-
-/** Why this host cannot run AutoHotkey, or false: a test then says it was not run. */
-export const skip = wine.unavailable() ?? false;
-// Where this host keeps its Wine: see cacheDir of wine-host.cjs.
-const CACHE =
-	process.env.ERGOPTI_WINE_CACHE ||
-	path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'ergopti-wine');
 
 /** The runner of a suite, with the two lines the lane looks for. */
 export const RUNNER = [

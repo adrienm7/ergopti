@@ -236,8 +236,8 @@ function checkLogs() {
 	const logs = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-logs-'));
 	try {
 		assert.deepEqual(
-			readLogs(logs, 'log.txt').outside,
-			[],
+			readLogs(logs, 'log.txt'),
+			{ reached: readReached(''), outside: [] },
 			'a run that entered nothing wrote nothing'
 		);
 		fs.writeFileSync(path.join(logs, 'log.txt'), '1\t4\n');

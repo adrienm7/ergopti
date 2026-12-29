@@ -127,9 +127,12 @@ test('left-out tests that include each other hand over each source once', async 
 		],
 		'unit/test_c.ahk': ['#Include test_b.ahk', '#Include ../core/one.ahk']
 	};
-	const sources = (await kept(files)).filter((file) => file.startsWith('core/'));
 	const each = ['core/one.ahk', 'core/two.ahk'];
-	assert.deepEqual(sources, [...each, ...each], 'once for each of the two left out');
+	assert.deepEqual(
+		await kept(files),
+		[TEST, ...each, ...each],
+		'once for each of the two left out'
+	);
 });
 
 test('the rest of the runner stays as it is written', async () => {

@@ -73,6 +73,10 @@ test('a run keeps only what it noted, beside what is known', () => {
 	credit.keep(new Map([[1, new Set([3])]]));
 	credit.keep(new Map([[1, new Set([4])]]));
 	assert.deepEqual(cache.get(credit.key(sources[0], sources[1])), { 0: [0, 1] });
+	let written = 0;
+	credit.cache = { get: (key) => cache.get(key), set: () => (written += 1) };
+	credit.keep(new Map([[1, new Set([4])]]));
+	assert.equal(written, 0, 'what is known is not written again');
 });
 
 test('beside the judged source, only one whose values name its classes is read', () => {

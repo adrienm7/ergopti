@@ -26,6 +26,7 @@ test('a script gets its folder, its options and its variables', { skip }, () =>
 		console.error('and this');`,
 		async (session, folder) => {
 			const runner = path.join(folder, 'run.ahk');
+			const open = fs.readdirSync('/proc/self/fd').length;
 			const { end, output } = await runScript(session, session.desktops[0], runner, {
 				dir: session.root,
 				args: ['--one', '--two'],
@@ -43,6 +44,7 @@ test('a script gets its folder, its options and its variables', { skip }, () =>
 			]);
 			assert.deepEqual([second, end], ['and this', 'exit']);
 			assert.deepEqual(session.stopped, [], 'nothing was left behind');
+			assert.equal(fs.readdirSync('/proc/self/fd').length, open, 'every file is closed');
 		}
 	)
 );

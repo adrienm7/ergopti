@@ -53,6 +53,7 @@ test('a process that judged none is said with its last words, and its mutants pa
 		given: [[0, 1], [2]],
 		lines: [`  windows: a batch of 3 mutants judged none: ${'y'.repeat(300)}`]
 	});
+	assert.equal((await next([0], {})).lines.length, 1);
 	assert.deepEqual(await next([], {}), { given: [[]], lines: [] }, 'one that had none to judge');
 	const ended = await next([0, 1], { stopped: 1 });
 	assert.deepEqual(ended, { given: [[1]], lines: [] }, 'one that ended on its first mutant');

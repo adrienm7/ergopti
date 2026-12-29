@@ -63,6 +63,10 @@ test('what stands before the first statement has a state of its own', () => {
 		[true, digest('; one\n')],
 		[false, digest('F() => 1\n')]
 	]);
+	assert.deepEqual(states('#Requires AutoHotkey v2.0\nF() => 1\n')[0], [
+		true,
+		digest('#Requires AutoHotkey v2.0\n')
+	]);
 	assert.deepEqual(states('; alone\n'), [[true, digest('; alone\n')]]);
 });
 

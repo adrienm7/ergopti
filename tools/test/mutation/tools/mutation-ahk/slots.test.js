@@ -58,6 +58,7 @@ test('the value of one declared name is a place, a static one is set only once',
 	assert.deepEqual(places('static A := B + 1', 'G(1)'), ['s G(1)']);
 	assert.deepEqual(places('local A := 1, B := 2', 'G(1)'), ['s G(1)']);
 	assert.deepEqual(places('local A, B', 'global', 'G(1)'), ['s G(1)']);
+	assert.deepEqual(places('local A', 'G(1)', 'H(2)'), ['s G(1)', 's H(2)']);
 });
 
 test('statements a comma joins are one place, to their end', () => {
@@ -107,6 +108,8 @@ test('a function is read from its first character to its last', () => {
 	const at = (source) => listSlots(source).map(({ start, end }) => source.slice(start, end));
 	assert.deepEqual(at('F() {G(1)\n}\n'), ['G(1)']);
 	assert.deepEqual(at('F() {\n\tH() {\n\t\tG(1)\n}}\nK() {\n\tG(2)\n}'), ['G(1)', 'G(2)']);
+	assert.deepEqual(at('F() {\n\tH() {\n\t\tG(1)\n\t}G(2)\n}'), ['G(1)', 'G(2)']);
+	assert.deepEqual(at('F() =>\n\tH() => 1'), ['H() => 1'], 'one that ends with the other');
 	assert.deepEqual(at('F(A) => A + 1'), ['A + 1']);
 	assert.deepEqual(at('F(A) => A, 1'), []);
 });

@@ -158,6 +158,7 @@ test('the likeliest tests are those that fit two seconds, or the first alone', (
 	assert.deepEqual(chosen(1500, 500), [1500, 500]);
 	assert.deepEqual(chosen(1500, 501, 400), [1500, 400], 'a longer one leaves its place');
 	assert.deepEqual(chosen(2001, 2002), [2001]);
+	assert.deepEqual(chosen(2001, 500), [500]);
 	assert.deepEqual(chosen(), []);
 });
 

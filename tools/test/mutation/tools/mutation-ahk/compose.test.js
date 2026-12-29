@@ -43,6 +43,16 @@ test('a process takes five minutes of tries, or of runs, and no more', () => {
 	assert.deepEqual(share(0, FULL_MS / 2), [2, 2]);
 	assert.deepEqual(share(0, FULL_MS / 2 + 1), [1, 1, 1, 1]);
 	assert.deepEqual(share(0, FULL_MS / 3), [3, 1]);
+	const costs = (...runs) =>
+		sizes(
+			composeBatches(
+				jobs(runs.length),
+				(job) => [job],
+				(job) => ({ trial: 0, run: runs[job] })
+			)
+		);
+	assert.deepEqual(costs(FULL_MS - 1, 1), [2]);
+	assert.deepEqual(costs(FULL_MS - 1, 2), [1, 1]);
 });
 
 test('a mutant that costs nothing more never opens a process', () => {

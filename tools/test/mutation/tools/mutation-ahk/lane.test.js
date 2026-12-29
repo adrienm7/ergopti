@@ -201,24 +201,29 @@ test('a stage without a mutant may take ten minutes', { skip }, () =>
 );
 
 /** Judges a mutant over a stage, its runs answering in turn; tells what the lane did. */
-async function judged(tests, { baseline, runs = [], quick = false }) {
+async function judged(tests, { baseline, runs = [], budget = 0 }) {
 	const reds = [];
 	const lane = laneOver({
-		quick,
+		budget,
 		hashes: new Map(tests.map(({ file }) => [file, 'state'])),
 		coverage: { noteRed: (file, name) => reds.push(`${file} ${name}`) }
 	});
-	const [writes, stages] = [[], []];
+	const [writes, stages, alone] = [[], [], []];
 	lane.reaching = () => [tests, []];
 	lane.tree = {
 		write: (_worker, paths, text) => writes.push(`${paths} ${text}`),
 		mend: () => writes.push('mended')
 	};
-	lane.baseline = async (_worker, stage) => ({
-		names: new Set(stage.map(({ test: name }) => name).filter((name) => !baseline.includes(name))),
-		ms: 7,
-		why: new Map([['red', 'gone '.repeat(100)]])
-	});
+	lane.baseline = async (_worker, stage) => (
+		alone.push(stage.length),
+		{
+			names: new Set(
+				stage.map(({ test: name }) => name).filter((name) => !baseline.includes(name))
+			),
+			ms: 7,
+			why: new Map([['red', 'gone '.repeat(100)]])
+		}
+	);
 	const limits = [];
 	lane.launch = async (_worker, stage, { limitMs, watched }) => {
 		limits.push(limitMs);
@@ -234,7 +239,7 @@ async function judged(tests, { baseline, runs = [], quick = false }) {
 	};
 	const mutant = { ...mutantAt('1'), end: SOURCE.indexOf('1') + 1, line: 2, replacement: '9' };
 	const { lines, value } = await saying(() => lane.judgeMutant(0, mutant, ['given']));
-	return { ...value, lines, reds, stages, writes, limits, told: [...lane.told] };
+	return { ...value, alone, lines, reds, stages, writes, limits, told: [...lane.told] };
 }
 
 test('a mutant every test lets live survives, and the copy is whole again', async () => {
@@ -267,6 +272,12 @@ test('red tests are parted until each stands alone, the others judge', async () 
 	const reds = ['r1', 'r2', 'r3', 'r4', 'r5'].map((name) => named(name));
 	const all = await judged(reds, { baseline: ['r1', 'r2', 'r3', 'r4', 'r5'] });
 	assert.deepEqual([all.state, all.left, all.stages], ['not judged', 5, []]);
+	assert.deepEqual(all.alone, [5, 3, 2, 2, 1, 1, 1, 1, 1], 'halved each time');
+});
+
+test('a mutant whose time leaves one test out is not judged for want of time', async () => {
+	const verdict = await judged([TESTS.one, named('slow', 900)], { baseline: [], budget: 500 });
+	assert.deepEqual([verdict.state, verdict.left, verdict.capped], ['not judged', 1, true]);
 });
 
 test('an unstable test is named with the mutant it met, and the others judge', async () => {

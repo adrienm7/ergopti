@@ -17,13 +17,12 @@ import { runScript } from '../../../../../mutation/ahk-process.cjs';
 import wine from '../../../../lib/wine-host.cjs';
 import { inFolder, writeFiles } from './suite.js';
 
+export { skip } from './wine-here.js';
+
 const LIMIT_MS = 20000;
 let session = null;
 // The scripts of one test file share a desktop: opening it costs more than running them.
 after(() => session?.dispose());
-
-/** Why this host cannot run AutoHotkey, or false: a test then says it was not run. */
-export const skip = wine.unavailable() ?? false;
 
 // Nobody would close the window of an error: it is said, and the script ends.
 const QUIET = [
