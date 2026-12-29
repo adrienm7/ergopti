@@ -622,6 +622,44 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Both counts compared come from this function and double alike, and a line the package never makes still counts none."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "64",
+			"replacement": "65",
+			"reason": "A ceiling of one more MiB: 64 MiB of tracked driver paths would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "The first of the two factors of 1024 in the ceiling of the listing: 64 MiB of tracked driver paths would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "maxBuffer: 64 * 1024 * 1024",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "The second of the two factors of 1024 in the ceiling of the listing: 64 MiB of tracked driver paths would be needed to tell one ceiling from the other."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "if (key) largest.set(key, Math.max(largest.get(key) || 0, f.entries));",
+			"original": "key",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The folders without a counterpart are then recorded under null, a key the only reader refuses to look up."
+		},
+		{
+			"file": "{tools}/audit/structure/census.cjs",
+			"source": "if (key) largest.set(key, Math.max(largest.get(key) || 0, f.entries));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A folder of the table holds at least one entry, so the largest count is one or more either way."
 		}
 	]
 }
