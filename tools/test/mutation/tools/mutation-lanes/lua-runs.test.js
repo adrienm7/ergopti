@@ -11,6 +11,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -180,5 +181,93 @@ test('many texts are checked, and nothing of the check stays', { skip }, () =>
 		);
 		lane.interpreter = 'false';
 		assert.throws(() => lane.loads(['x = 1']), /the load check failed/);
+	})
+);
+
+// An interpreter that ends in time with status 0 can still have said more than the
+// buffer holds: Node then cuts the answers, and only its error says so. Just past
+// 64 MiB, under every larger size, so the buffer is held to its exact size too.
+test('a load check cut by the size of its answers is refused', { skip }, () =>
+	withRunner(RUNNER, {}, ({ lane, base }) => {
+		const flood = path.join(base, 'flood.sh');
+		fs.writeFileSync(
+			flood,
+			"#!/bin/sh\ntrap '' TERM\n/usr/bin/head -c 67150000 /dev/zero | /usr/bin/tr '\\0' '1'\nexit 0\n"
+		);
+		fs.chmodSync(flood, 0o755);
+		lane.interpreter = flood;
+		assert.throws(() => lane.loads(['x = 1']), /the load check failed: .*ENOBUFS/);
+	})
+);
+
+const needsLua = skip || (spawnSync('lua', ['-v']).error && 'needs lua');
+
+test('many texts are checked by an interpreter that flushes each answer', { skip: needsLua }, () =>
+	withRunner(RUNNER, {}, ({ lane }) => {
+		// Lua 5.4 flushes each print: a buffer too small for the answers ends it before it is done.
+		lane.interpreter = 'lua';
+		const texts = Array.from({ length: 200 }, (_, index) => (index % 3 ? 'x = 1' : 'return ('));
+		assert.deepEqual(
+			lane.loads(texts),
+			texts.map((text) => text === 'x = 1')
+		);
+	})
+);
+
+test('the texts are checked in a folder of their own, inside the sandboxes', { skip }, () =>
+	withRunner(RUNNER, {}, ({ lane, base }) => {
+		// This interpreter notes its list and removes its folder itself, which the lane allows.
+		const noted = path.join(base, 'noted');
+		const interpreter = path.join(base, 'interpreter');
+		fs.writeFileSync(
+			interpreter,
+			`#!/bin/sh\nprintf '%s' "$2" > '${noted}'\nrm -r "$(dirname "$2")"\necho 1\n`,
+			{ mode: 0o755 }
+		);
+		lane.interpreter = interpreter;
+		assert.deepEqual(lane.loads(['x = 1']), [true]);
+		const folder = path.dirname(fs.readFileSync(noted, 'utf8'));
+		assert.equal(path.dirname(folder), base);
+		assert.match(path.basename(folder), /^loads-/);
+	})
+);
+
+test('the coverage run of a file has ten minutes and says what to record', { skip }, () =>
+	withRunner(RUNNER, { test_a: '' }, async ({ lane, base, names }) => {
+		const launched = [];
+		lane.launch = async (worker, files, extra, timeoutMs) => {
+			launched.push({ worker, files, extra, timeoutMs });
+			return { status: 1, output: '' };
+		};
+		assert.equal(await lane.cover(names[0], 0, false), null);
+		assert.equal(await lane.cover(names[0], 0, true), null);
+		const hook = `@${path.join(path.dirname(MODULE), 'coverage.lua')}`;
+		const expected = (whole) => ({
+			worker: 0,
+			files: [names[0]],
+			extra: {
+				ERGOPTI_MUTATION_COVERAGE: path.join(base, 'coverage-0'),
+				ERGOPTI_MUTATION_COVERAGE_WHOLE: whole,
+				LUA_INIT: hook
+			},
+			timeoutMs: 600000
+		});
+		assert.deepEqual(launched, [expected('0'), expected('1')]);
+	})
+);
+
+test('a missing file or a split list never takes the state of another', { skip }, () =>
+	withRunner(RUNNER, { test_a: '' }, ({ lane, names }) => {
+		const [present] = names;
+		const content = createHash('sha256').update('').digest('hex');
+		// A missing file named after a present one and its digest must not read as that file.
+		assert.notEqual(lane.stateOf([`${present}${content}`]), lane.stateOf([present]));
+		// Two files are not the one file named by both together.
+		assert.notEqual(
+			lane.stateOf([present, 'absent']),
+			lane.stateOf([`${present}${content}absent`])
+		);
+		// The data digest is text, so a state made of it is the same on every run.
+		assert.match(lane.data, /^[0-9a-f]{64}$/);
 	})
 );
