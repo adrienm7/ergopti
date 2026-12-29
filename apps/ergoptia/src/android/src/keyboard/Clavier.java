@@ -3482,10 +3482,31 @@ public class Clavier
 	private void closeList() {
 		if (list != null) {
 			frame.removeView(list);
+			hand.postDelayed(new Fading(list), Fading.MS);
 			list = null;
 			typing = null;
 			drawable();
 			frame.above = 0;
+		}
+	}
+
+	/**
+	 * Holds a page that has just closed. Android still fades the thumb of its list, and when the memory of the page is
+	 * taken back meanwhile that fading never ends: it asks for frames as long as the keyboard lives.
+	 */
+	private static final class Fading implements Runnable {
+
+		/** Longer than the thumb of Android stays, then fades: a second and a half, then a third of one. */
+		static final long MS = 2500L;
+		private View page;
+
+		Fading(View page) {
+			this.page = page;
+		}
+
+		@Override
+		public void run() {
+			page = null;
 		}
 	}
 
