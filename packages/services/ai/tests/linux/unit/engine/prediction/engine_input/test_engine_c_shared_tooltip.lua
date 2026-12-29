@@ -57,7 +57,7 @@ end
 local ENDINGS = {
 	["fails"] = function(w) w.vision_sends[1].done(nil, "HTTP 500") end,
 	["holds no transcription"] = function(w) w.vision_sends[1].done("désolé") end,
-	["ends while Ergoptia is paused"] = function(w)
+	["ends during a pause"] = function(w)
 		w.paused = true
 		w.vision_sends[1].done(SCREEN)
 		w.paused = false
