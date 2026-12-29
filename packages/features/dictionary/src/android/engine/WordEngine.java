@@ -778,7 +778,8 @@ public final class WordEngine {
 	}
 
 	/**
-	 * Some words from the likeliest to the least here, for keys that each write several letters.
+	 * Some words from the likeliest to the least here, for keys that each write several letters. The kinds of the words
+	 * before count as they do for the ends of a word being typed: the words before alone say no more than KeySearch knows.
 	 *
 	 * @param candidates In lower case; those no language offers are left out.
 	 * @param count The most wanted.
@@ -787,7 +788,7 @@ public final class WordEngine {
 		Offers offers = new Offers();
 		Map<String, Integer> learnedAfter = user.after(context.second);
 		for (Vocabulary vocabulary : languages) {
-			Place place = new Place(vocabulary, context, learnedAfter);
+			Place place = new Place(vocabulary, context, learnedAfter, ending);
 			for (String word : candidates) {
 				int known = vocabulary.placeOf(word);
 				if (known >= 0) offers.add(word, vocabulary.shown(known), place.score(known));

@@ -274,15 +274,21 @@ public class WordDataTest {
 		Assert.assertEquals("alors", corrected(french, "fr", "alorsk", "je"));
 	}
 
-	/** The words that several letters by key may write, by how likely they are here. */
+	/** The words that several letters by key may write, by how likely they are here: « je suis » calls a participle. */
 	@Test
 	public void ranked() throws IOException {
 		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
-		Context at = Context.of("je suis ", rules().elisions("fr"), letters());
-		java.util.ArrayList<String> found = new java.util.ArrayList<>();
-		for (WordEngine.Suggestion s : french.rank(at, java.util.Arrays.asList("zzz", "banane", "allé", "un"), 2))
-			found.add(s.text);
-		Assert.assertEquals(java.util.Arrays.asList("un", "allé"), found);
+		for (String[] g : new String[][] {
+			{ "", "un", "allé" },
+			{ "c’est ", "un", "allé" },
+			{ "je suis ", "allé", "un" },
+		}) {
+			Context at = Context.of(g[0], rules().elisions("fr"), letters());
+			java.util.ArrayList<String> found = new java.util.ArrayList<>();
+			for (WordEngine.Suggestion s : french.rank(at, java.util.Arrays.asList("zzz", "banane", "allé", "un"), 2))
+				found.add(s.text);
+			Assert.assertEquals(g[0], java.util.Arrays.asList(g[1], g[2]), found);
+		}
 	}
 
 	/** A dot that shortens a word ends no sentence. */

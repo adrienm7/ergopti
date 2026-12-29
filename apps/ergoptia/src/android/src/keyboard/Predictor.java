@@ -391,7 +391,7 @@ final class Predictor {
 	/** The words the keys may have meant at the end of this text. */
 	List<KeySearch.Found> meant(String before, int count) {
 		List<KeySearch.Found> r = new ArrayList<KeySearch.Found>();
-		for (KeySearch.Found f : search.words(context(before), count)) r.add(f.written(mark(f.text, before)));
+		for (KeySearch.Found f : search.words(context(before), count, engine)) r.add(f.written(mark(f.text, before)));
 		return r;
 	}
 
