@@ -139,7 +139,7 @@ test(
 	test('the Windows finger map matches azerty.json', codegen.status === 0, codegen.stderr);
 
 	const helpers = fs.readFileSync(
-		repoPaths.abs('metrics', 'src/common/aggregator/helpers.lua'),
+		repoPaths.abs('metrics', 'src', 'common', 'aggregator', 'helpers.lua'),
 		'utf8'
 	);
 	const counted = /M\.CONTENT_KCS = \{([^}]*)\}/.exec(helpers)?.[1].match(/\d+/g) ?? [];

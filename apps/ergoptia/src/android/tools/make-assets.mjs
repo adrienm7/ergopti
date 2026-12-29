@@ -20,7 +20,7 @@ import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
 import products from '#products';
-import { createRequire } from 'node:module';
+import { createRequire, registerHooks } from 'node:module';
 
 /** The packed words of each language, which the computers download too. */
 const publishedWords = createRequire(import.meta.url)(
@@ -32,6 +32,14 @@ const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
+
+// A TypeScript file names its neighbors « .js », as the compiler wants; Node runs the sources.
+registerHooks({
+	resolve(specifier, context, nextResolve) {
+		const source = context.parentURL?.endsWith('.ts') && /^\.\/.*\.js$/.test(specifier);
+		return nextResolve(source ? specifier.replace(/\.js$/, '.ts') : specifier, context);
+	}
+});
 
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
 const { default: penNet } = await import(

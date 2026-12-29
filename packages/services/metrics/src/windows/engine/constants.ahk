@@ -12,7 +12,6 @@ class KeystatsConst {
     static THINK_PAUSE_MS           := 2000     ; Active vs thinking pause threshold.
     static WPM_MAX_DELAY_MS         := 5000     ; Outlier cap for WPM bucketing.
     static WPM_CHARS_PER_WORD       := 5        ; A word, as in _shared metrics.lua.
-    static MS_PER_MINUTE            := 60000
     static MIDNIGHT_CHECK_TICK_MS   := 60000    ; Day rollover check cadence.
     ; Min keyboard-idle window before the heavy SQL conversion and FileAppend
     ; to data.sql is allowed to run. A typing burst within this window defers
@@ -55,5 +54,5 @@ class KeystatsConst {
 KL_Wpm(Chars, DurationMs, CharsPerWord := KeystatsConst.WPM_CHARS_PER_WORD) {
 	if (Chars <= 0 || DurationMs <= 0)
 		return 0
-	return (Chars / CharsPerWord) / (DurationMs / KeystatsConst.MS_PER_MINUTE)
+	return (Chars / CharsPerWord) / (DurationMs / 60000)
 }

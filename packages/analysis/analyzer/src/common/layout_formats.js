@@ -194,6 +194,14 @@ var LAYOUT_FORMATS = (function () {
 	const ALTGR_LABEL = 'AltGr';
 	// The modifier name of a source's AltGr levels when it also declares levels of its own.
 	const ALTGR_MODIFIER = 'altgr';
+	// The keys of a one-line layout (three rows of 10), read as its three rows.
+	const ROWS_LINE = 30;
+	// Rows of a 3-row character block (DOF, cmini, plain text), by column.
+	const ROW_CODES = [
+		'KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight',
+		'KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash',
+		'KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash'
+	].map((row) => row.split(' '));
 	// XKB and Kalamine key names of the keys a layout defines.
 	const XKB_KEYS = (() => {
 		const out = { TLDE: 'Backquote', BKSL: 'Backslash', LSGT: 'IntlBackslash', SPCE: 'Space' };
@@ -205,100 +213,15 @@ var LAYOUT_FORMATS = (function () {
 			KPPT: 'NumpadComma',
 			I129: 'NumpadComma'
 		});
-		const rows = [
-			[
-				'AE',
-				[
-					'Digit1',
-					'Digit2',
-					'Digit3',
-					'Digit4',
-					'Digit5',
-					'Digit6',
-					'Digit7',
-					'Digit8',
-					'Digit9',
-					'Digit0',
-					'Minus',
-					'Equal'
-				]
-			],
-			[
-				'AD',
-				[
-					'KeyQ',
-					'KeyW',
-					'KeyE',
-					'KeyR',
-					'KeyT',
-					'KeyY',
-					'KeyU',
-					'KeyI',
-					'KeyO',
-					'KeyP',
-					'BracketLeft',
-					'BracketRight'
-				]
-			],
-			[
-				'AC',
-				[
-					'KeyA',
-					'KeyS',
-					'KeyD',
-					'KeyF',
-					'KeyG',
-					'KeyH',
-					'KeyJ',
-					'KeyK',
-					'KeyL',
-					'Semicolon',
-					'Quote',
-					'Backslash'
-				]
-			],
-			['AB', ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash']]
-		];
-		for (const [prefix, codes] of rows)
+		const digits = Array.from('1234567890', (digit) => `Digit${digit}`);
+		const rows = { AE: [...digits, 'Minus', 'Equal'] };
+		[rows.AD, rows.AC, rows.AB] = ROW_CODES;
+		for (const [prefix, codes] of Object.entries(rows))
 			codes.forEach((code, i) => {
 				out[`${prefix}${String(i + 1).padStart(2, '0')}`] = code;
 			});
 		return out;
 	})();
-	// The keys of a one-line layout (three rows of 10), read as its three rows.
-	const ROWS_LINE = 30;
-	// Rows of a 3-row character block (DOF, cmini, plain text), by column.
-	const ROW_CODES = [
-		[
-			'KeyQ',
-			'KeyW',
-			'KeyE',
-			'KeyR',
-			'KeyT',
-			'KeyY',
-			'KeyU',
-			'KeyI',
-			'KeyO',
-			'KeyP',
-			'BracketLeft',
-			'BracketRight'
-		],
-		[
-			'KeyA',
-			'KeyS',
-			'KeyD',
-			'KeyF',
-			'KeyG',
-			'KeyH',
-			'KeyJ',
-			'KeyK',
-			'KeyL',
-			'Semicolon',
-			'Quote',
-			'Backslash'
-		],
-		['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM', 'Comma', 'Period', 'Slash']
-	];
 	// The boards of libdof (src/keyboard.rs, PhysicalKeyboard from FormFactor):
 	// each row's keys from the left, null for a key without a character (Tab,
 	// Caps, Shift, Enter, Backspace, the modifiers, ortho thumbs), the default
@@ -737,7 +660,7 @@ var LAYOUT_FORMATS = (function () {
 	// (libX11's nls/en_US.UTF-8/Compose.pre, dead_<name> with one key): `from` and
 	// `to` pair characters one by one, `alone` is what the space types, and `carried`
 	// lists the bases that keep the combining mark because no single character exists.
-	// Checked against the whole table by tools/test/fixtures/layout-formats.
+	// layout_formats.read_xkb.test.cjs checks it against the whole table.
 	const X11_CARRIED = 'ɛƐɩƖɔƆǝƎʋƲʊƱ';
 	const X11_ACCENTS = {
 		grave: { from: 'Vv', to: 'Ǜǜ', carried: `${X11_CARRIED}MmŊŋАОРУаору` },
@@ -1182,29 +1105,35 @@ var LAYOUT_FORMATS = (function () {
 		return rules;
 	}
 
+	/** The character an XKB keysym types; undefined for a name of no known one. */
+	function xkbCharacter(sym) {
+		const unicode = /^U([0-9A-Fa-f]{4,6})$/.exec(sym);
+		const point = unicode ? parseInt(unicode[1], 16) : -1;
+		if (point >= 0 && point <= MAX_CODE_POINT) return String.fromCodePoint(point);
+		return KEYSYMS[sym] ?? accentedKeysym(sym) ?? (Array.from(sym).length === 1 ? sym : undefined);
+	}
+
 	/**
 	 * Fills an XKB accent's compositions with what X11 types: its own table
 	 * (X11_ACCENTS) first, then the letter with its mark (composeAccent).
 	 */
 	function composeX11Accent(layout, state, accent) {
 		const rules = layout.dead[state] || (layout.dead[state] = {});
-		const own = X11_ACCENTS[accent];
-		if (own) {
-			const from = Array.from(own.from || '');
-			const to = Array.from(own.to || '');
-			for (const cell of new Set(Object.values(layout.rows).flat())) {
-				if (typeof cell !== 'string') continue;
-				const at = from.indexOf(cell);
-				if (at >= 0) rules[cell] = to[at];
-				else if (cell !== '' && Array.from(own.carried || '').includes(cell))
-					rules[cell] = cell + ACCENTS[accent];
-			}
-			if (own.alone) rules[' '] = own.alone;
-		}
+		const mark = ACCENTS[accent];
+		const {
+			from = '',
+			to = '',
+			carried = '',
+			alone = ACCENT_ALONE[accent]
+		} = X11_ACCENTS[accent] || {};
+		const results = Array.from(to);
+		const composed = new Map(Array.from(from, (char, at) => [char, results[at]]));
+		for (const char of carried) composed.set(char, char + mark);
 		// A no-break space types the accent's own mark, for every accent the space types alone.
-		const alone = (own && own.alone) || ACCENT_ALONE[accent];
-		if (alone && Object.values(layout.rows).flat().includes(NO_BREAK_SPACE))
-			rules[NO_BREAK_SPACE] = ACCENTS[accent];
+		if (alone) composed.set(NO_BREAK_SPACE, mark);
+		for (const cell of Object.values(layout.rows).flat())
+			if (composed.has(cell)) rules[cell] = composed.get(cell);
+		if (alone) rules[' '] = alone;
 		return composeAccent(layout, state, accent);
 	}
 
@@ -1653,12 +1582,7 @@ var LAYOUT_FORMATS = (function () {
 						put(result, code, layer, { dead: accent });
 						return;
 					}
-					const unicode = /^U([0-9A-Fa-f]{4,6})$/.exec(sym);
-					const point = unicode ? parseInt(unicode[1], 16) : -1;
-					let char =
-						point >= 0 && point <= MAX_CODE_POINT ? String.fromCodePoint(point) : KEYSYMS[sym];
-					if (char === undefined) char = accentedKeysym(sym);
-					if (char === undefined && Array.from(sym).length === 1) char = sym;
+					const char = xkbCharacter(sym);
 					if (char === undefined)
 						result.unmapped.push({ what: 'keysym', detail: `${key[1]}:${sym}` });
 					else put(result, code, layer, char);

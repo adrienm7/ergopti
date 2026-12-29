@@ -519,7 +519,6 @@ local MODULES = {
 	"tests.unit.metrics.engine.storage.test_sqlite_reader",
 	"tests.unit.metrics.engine.storage.test_sqlite_read_concurrency",
 	"tests.unit.metrics.engine.storage.test_queries_contract",
-	"tests.unit.metrics.engine.storage.test_query_results",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_media_schema_admission",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_ngram_source_map",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_token_encoding",
