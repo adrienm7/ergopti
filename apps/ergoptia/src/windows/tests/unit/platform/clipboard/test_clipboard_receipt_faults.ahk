@@ -52,6 +52,7 @@ _CPR_After(State, Value) {
 
 _CPR_EachMissingProofIsNoReceipt() {
 	_CPR_NeitherIsOwned("a lease lost since", (State) => Map("GetOpenClipboardWindow", _Once.Bind(State)))
+	_CPR_NeitherIsOwned("a lease lost before its close", (State) => Map("GetOpenClipboardWindow", _Later.Bind(State)))
 	_CPR_NeitherIsOwned("another owner since", (State) => Map("GetClipboardOwner", _CPR_After(State, 0x99)))
 	_CPR_NeitherIsOwned("another change of the driver", (State) => Map("GetClipboardOwner", _Change.Bind(State)))
 	_CPR_NeitherIsOwned("a close Windows does not confirm",
@@ -64,6 +65,12 @@ _CPR_EachMissingProofIsNoReceipt() {
 			return 0
 		State.Read := 2
 		return { Value: 0x99 }
+	}
+	; The first look finds the lease, the one before the close does not.
+	_Later(State, *) {
+		if State.Read
+			State.Read += 1
+		return State.Read == 3 ? { Value: 0x99 } : 0
 	}
 	_Change(State, *) {
 		if State.Read == 1
@@ -113,6 +120,15 @@ _CPR_NothingIsReadFromAnothersClipboard() {
 		Outcome := _CRF_With(Map("GetClipboardData", (*) => { Value: 0 }),
 			() => CB_WriteTextWithReceipt("payload", &Sequence))
 		AssertTrue(Outcome.Value, "the text is published though it cannot be read back")
+		AssertEqual(0, Sequence)
+		; The second lock is the one of the text read back.
+		Outcome := _CRF_With(Map("GlobalLock", (Args, Nth) => Nth == 2 ? { Value: 0 } : 0),
+			() => CB_WriteTextWithReceipt("payload", &Sequence))
+		AssertTrue(Outcome.Value, "nor be locked")
+		AssertEqual(0, Sequence)
+		Answer := 0
+		_MWC_AtNextChange(() => _CBA_PublishText("another"), () => Answer := CB_WriteTextWithReceipt("payload", &Sequence))
+		AssertTrue(Answer, "it was published though another text took its place")
 		AssertEqual(0, Sequence)
 		Outcome := _CRF_With(Map(), () => CB_WriteTextWithReceipt("", &Sequence))
 		AssertTrue(Outcome.Value)

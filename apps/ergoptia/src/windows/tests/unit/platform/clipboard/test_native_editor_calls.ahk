@@ -42,7 +42,9 @@ _NEC_With(Answers, Body) {
 ; The three questions of a focus, answered from State.
 _NEC_Focus(State) {
 	Thread(Args) {
-		State.Asked := Args[3], Ref := Args[5], %Ref% := State.Pid
+		State.Asked := Args[3], Ref := Args[5]
+		if State.Pid != "unwritten"
+			%Ref% := State.Pid
 		return State.Thread
 	}
 	Info(Args) {
@@ -74,6 +76,8 @@ _NEC_FocusComesFromTheForegroundThread() {
 		AssertTrue(Outcome.Err is Error, Lost . " 0 is no focus")
 		AssertEqual("native editor focus unavailable", Outcome.Err.Message)
 	}
+	Outcome := _NEC_Focus({ Thread: 66, Pid: "unwritten", Control: 0x990, Known: 1 })
+	AssertTrue(Outcome.Err is Error, "a process Windows did not name is none")
 	Outcome := _NEC_Focus({ Thread: 66, Pid: 77, Control: 0, Known: 1 })
 	AssertEqual("native editor has no focused control", Outcome.Err.Message)
 }
@@ -110,3 +114,39 @@ _NEC_WorkerCallsKeepTheirSignature() {
 }
 Test("native editor calls: each worker call carries its request with its own signature (native-editor-calls)",
 	_NEC_WorkerCallsKeepTheirSignature)
+
+_NEC_AnAdmittedOutputIsNotCalledSuspended() {
+	_NEA_Isolate(_Body)
+	_Body() {
+		State := _NEA_State()
+		; A pause that lands during the last admission: the output was admitted before it.
+		State.Opts["admission"] := () => (State.Phase == 2 ? Suspend(true) : 0, true)
+		_NEA_Queue(State)
+		State.Phase := 1
+		State.Scheduled.Call()
+		State.Phase := 2
+		State.Scheduled.Call()
+		State.Phase := 5
+		State.Scheduled.Call()
+		AssertEqual("decide:1", State.Trace[2], "setup: the output was admitted")
+		AssertEqual("native editor precondition refused; Win32 1460", State.Message, "its refusal is the editor's own")
+	}
+}
+Test("native editor calls: an admitted output is not blamed on a later pause (native-editor-calls)",
+	_NEC_AnAdmittedOutputIsNotCalledSuspended)
+
+; The log itself folds repeated lines: the calls are counted, not the lines.
+_NEC_ALastingDebtIsSaidOnce() {
+	_NEA_Isolate(_Body)
+	_Body() {
+		State := _NEA_State(), Said := []
+		State.CloseStatus := 3
+		State.Port["poll"] := _CRF_Raise
+		_NEA_Queue(State)
+		State.Scheduled.Call()
+		_MWT_Override(LoggerError, (Self, Area, Text, *) => Said.Push(Text), () => (State.Scheduled.Call(),
+			State.Scheduled.Call(), State.Scheduled.Call()))
+		AssertEqual("Native editor cleanup remains pending: {1}.", _NIL_Join(Said), "said once, however long it lasts")
+	}
+}
+Test("native editor calls: a worker that does not close is said once (native-editor-calls)", _NEC_ALastingDebtIsSaidOnce)

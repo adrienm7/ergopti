@@ -1286,6 +1286,8 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_menu_destroy.ahk
 #Include unit/tray/test_notify_icon_worker_answers.ahk
 #Include unit/tray/test_menu_font_answers.ahk
+#Include unit/tray/test_menu_font_paint_calls.ahk
+#Include unit/tray/test_menu_font_row_calls.ahk
 #Include unit/tray/test_tray_menu_frame_intrinsics.ahk
 #Include unit/tray/test_tray_menu_native_calls.ahk
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk

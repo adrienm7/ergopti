@@ -49,6 +49,18 @@ _CPF_AnUnnumberedClipboardIsNotCaptured() {
 Test("plain paste faults: a clipboard without a sequence is not captured (plain-faults)",
 	_CPF_AnUnnumberedClipboardIsNotCaptured)
 
+_CPF_OnlyThePasteOwnerTakesASnapshot() {
+	_CBT_Isolate(_Body)
+	_Body() {
+		Other := CB_TryBeginOwnedTransaction("cpf_other"), Taken := { N: 0 }, Capture := 0, Answer := 1
+		_MWT_Override(CB_SaveAll, (*) => Taken.N += 1, () => Answer := CB_SavePlainSnapshot(Other, &Capture))
+		AssertFalse(Answer)
+		AssertEqual(0, Taken.N, "a transaction that pastes nothing does not have the clipboard read")
+	}
+}
+Test("plain paste faults: only the paste owner has the clipboard read (plain-faults)",
+	_CPF_OnlyThePasteOwnerTakesASnapshot)
+
 _CPF_WhatHappensDuringTheSnapshotVoidsIt() {
 	for Event in [["a debt", (Token) => CBClipboardOwner.restore_debt := Map("kind", "plain_native", "phase", "ready",
 				"owner_token", 0)],
@@ -270,13 +282,14 @@ Test("plain paste faults: a retired paste opens nothing, a refused one says it (
 
 _CPF_AnUnacknowledgedCloseProvesNothing() {
 	for Close in [(Args) => (_CRF_Native(Args), { Value: 0 }), (Args) => (_CRF_Native(Args), _CRF_Raise())]
-		_CBT_WithCapture(_Body.Bind(Close))
-	_Body(Close, Token, Capture) {
+		_CBT_WithCapture(_Body.Bind(Close, A_Index == 2))
+	_Body(Close, Raised, Token, Capture) {
 		Record := _CBT_PublishedRecord(Capture)
 		Record["reader_refused"] := true
 		Outcome := _CRF_With(Map("CloseClipboard", (Args, *) => Close(Args)), () => _CB_PlainAuthenticate(Record))
 		AssertTrue(Outcome.Value is Integer && Outcome.Value == 0, "a lease nobody saw closed proves nothing")
 		AssertEqual(1, Record["lease_unknown"])
+		AssertEqual(Raised ? "injected" : 0, Raised ? Record["failure"].Message : Record["failure"], "a close that raised says why")
 		AssertEqual(0, Record["reader_refused"], "no reader refused anything")
 	}
 	_CBT_WithCapture(_Whole)
