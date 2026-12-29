@@ -62,7 +62,8 @@ Test("raw input hub: a reader leaving from its callback hides no other reader", 
 
 _RIH_ARefusingReaderIsLoggedOncePerMessage() {
 	Refusal(Message) => "error RawInput A digitizer report was refused: {1}. | " . Message . " of 1"
-	PlatformChildExpect("raw_input_hub.ahk", "failures", _RIH_Listening("---", "describe 100", Refusal("first"), "b input 100", "b input 100",
+	PlatformChildExpect("raw_input_hub.ahk", "failures", _RIH_Listening("---", "describe 100", Refusal(""), "b input 100",
+		Refusal("first"), "b input 100", "b input 100",
 		Refusal("second"), "b input 100", Refusal("first"), "b input 100")*)
 }
 Test("raw input hub: a failing reader is logged once per message and the others still read",
