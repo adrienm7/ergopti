@@ -26,11 +26,23 @@ _TFFE_Read() {
 	Keep := (Section) => Section == "keep"
 	_TLSB_Rows(Flat, [["{a={#k=i:1}}", '[a]`n"#k" = 1`n# k = 2`n#`n'],
 		["{keep={y=i:1}|skip={}}", '[skip]`n"\u0000" = 1`n[keep]`ny = 1', Keep],
+		['{a={x=[s:a ]|z=i:3}}', '[a]`nx = ["a\`n"]`nz = 3'],
+		["ValueError: TOML string contains an unsupported Unicode scalar.", '"\u0000" = 1`n[a]'],
 		["{keep={y=i:1}|skip={}}", '[skip]`nx=[`n["a"]`n]`n[keep]`ny = 1', Keep]])
 	_TLSB_Rows(TOML_StripInlineComment, [['s:"""a""""', '"""a""""# c'], ['s:""""""', '""""""# c'], ["s:''''a'''", "''''a'''# c"]])
+	Cut := "a" . Chr(0) . "\n"
+	AssertEqual(4, StrLen(TOML_UnescapeBasicStringContents(Cut)), "a text TOML forbids comes back as written")
+	AssertEqual("ValueError", _TFFE_Raised(() => TOML_EscapeBasicStringContents(Cut)))
 	_TLSB_Rows(TOML_CoerceValue, [["s:mutated", "mutated"], ["s:", ""], ["s:", "  "]])
 }
 Test("toml flat reader: a skipped section is not judged and a comment starts after its quotes (flat-file-edges)", _TFFE_Read)
+
+_TFFE_Raised(Callback) {
+	try Callback.Call()
+	catch as Err
+		return Type(Err)
+	return ""
+}
 
 _TFFE_ConfigPath() {
 	_TLSB_Rows(ResolveConfigPath, [["s:C:\d", "", "C:\d"], ["s:C:\d", " _ ", "C:\d"], ["s:C:\own", " C:\own ", "C:\d"], ["s:_x", "_x", "C:\d"]])
@@ -72,6 +84,15 @@ _TFFE_Save(Folder) {
 		["s:1 ^[b]`nx = 1`n`n`n`n`n`n[c]`ny = 1`n", Folder, "[a]`nk = 1 # c`n[b]`nx = 1`n[c]`ny = 2`n", Two, ["a"]]])
 }
 Test("toml writer: a file of the driver's own is written in its own order (flat-file-edges)", () => _TFRB_InFolder(_TFFE_Save))
+
+; A save asks nobody when its caller names nobody to ask.
+_TFFE_Unasked(Folder) {
+	Path := Folder . "\unasked.toml"
+	AssertExact(true, _TOML_BatchWriteImpl(Path, [], [], "write"))
+	AssertExact(true, _TOML_BatchWriteImpl(Path, [_TCWR_Set("a", "x", 1)], [], "write"))
+	AssertEqual("^[a]`nx = 1`n", StrReplace(FSReadUtf8Exact(Path), Chr(0xFEFF), "^"))
+}
+Test("toml writer: a save without an admission to ask is written (flat-file-edges)", () => _TFRB_InFolder(_TFFE_Unasked))
 
 ; A replaced table is taken out of the text before the merge: one reading more, with
 ; the byte order mark when the file has one.
