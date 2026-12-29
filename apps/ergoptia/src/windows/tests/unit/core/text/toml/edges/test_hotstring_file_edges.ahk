@@ -20,9 +20,11 @@ _THFE_Lines() {
 		return Answer . " " . _TLSB_Show(Value)
 	}
 	_TLSB_Rows(Priority, [["s:1 i:75", " 75`t"], ["s:1 i:16", "0x10"], ["s:0 s:", "seven"]])
+	_TLSB_Rows(_ParseEntryPriority, [["i:30", 'x = { output = "a", "\u0070riority" = 5 }', 30]])
 	Entries(Text, Section) => HotstringsSectionEntries("hotstring-file-edges", Text, Section).Length
 	Text := 'k = { output = "x" }`n[one]`nl = { output = "y" }`nm = "z"`n'
-	_TLSB_Rows(Entries, [["i:1", Text, ""], ["i:2", Text, "one"], ["i:0", Text, "mutated"]])
+	About := '[_meta]`nk = { output = "x" }`nl = "y"`n[_meta.sections.one]`nk = { output = "x" }`n[_metab]`nk = { output = "x" }`n'
+	_TLSB_Rows(Entries, [["i:0", About, "_meta"], ["i:0", About, "_meta.sections.one"], ["i:1", About, "_metab"], ["i:1", Text, ""], ["i:2", Text, "one"], ["i:0", Text, "mutated"]])
 }
 Test("hotstring files: each line is an entry of its own table (hotstring-file-edges)", _THFE_Lines)
 
