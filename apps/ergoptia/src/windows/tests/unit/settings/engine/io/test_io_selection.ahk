@@ -189,6 +189,28 @@ _TIOB_NoFeatureTreeStillCollects() {
 }
 Test("io selection: rows are collected before the feature tree exists", _TIOB_NoFeatureTreeStillCollects)
 
+; « Ù » is another key than the « ù » an AZERTY layout gives by default.
+_TIOB_MagicKeyOfAnotherCaseIsSaved() {
+	global ScriptInformation, _IniCache
+	Saved := ScriptInformation, SavedCache := IsSet(_IniCache) ? _IniCache : unset
+	try {
+		_IniCache := Map()
+		ScriptInformation := Saved.Clone()
+		ScriptInformation["MagicKeyDefault"] := "ù"
+		ScriptInformation["MagicKey"] := "ù"
+		AssertEqual(0, _TIOB_Rows("hotstrings", ConfigLeaf.TRIGGER_CHAR).Length, "the layout's own key stays unwritten")
+		ScriptInformation["MagicKey"] := "Ù"
+		Rows := _TIOB_Rows("hotstrings", ConfigLeaf.TRIGGER_CHAR)
+		AssertEqual(1, Rows.Length, "the same letter in the other case is the user's choice")
+		AssertTrue(Rows[1].Value == "Ù", "written as it was chosen")
+	} finally {
+		ScriptInformation := Saved
+		_IniCache := IsSet(SavedCache) ? SavedCache : unset
+	}
+}
+Test("io selection: a magic key that differs from its default by its case is saved (magic-key-case)",
+	_TIOB_MagicKeyOfAnotherCaseIsSaved)
+
 _TIOB_TrayReadoutIsSaved() {
 	Saved := WPMTrayReadout.running
 	Default := ManifestDefaultFor("metrics." . ConfigLeaf.WPM_MENUBAR_VISIBLE)
