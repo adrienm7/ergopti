@@ -918,6 +918,29 @@ _Updater_SwapFailureTerminalPath() {
 	return AppFoldersRoot() . "updates\swap_update.ps1.log.terminal"
 }
 
+; Where the swap worker says each time the executable could not be replaced.
+_Updater_SwapAttemptsPath() {
+	return ResolveLocalAppDataDir() == "" ? "" : AppFoldersRoot() . "updates\swap_update.ps1.log.attempts"
+}
+
+; Logs what the swap worker met: it runs once the driver has left, so the next start,
+; of the new version or of the restored one, speaks for it. The file is read once.
+; @returns {Integer} How many refusals were logged.
+_Updater_ReportSwapAttempts(Path := _Updater_SwapAttemptsPath()) {
+	if (Path == "" || !FileExist(Path))
+		return 0
+	Text := FSReadBounded(Path, 8192), Count := 0
+	if (Text is String) {
+		loop parse Text, "`n", "`r"
+			if (A_LoopField != "")
+				Count += 1, LoggerWarn("Updater", "The executable was held during the last update, {1}.", A_LoopField)
+	} else
+		LoggerError("Updater", "The refusals of the last update could not be read from {1}.", Path)
+	if !FSDelete(Path)
+		LoggerError("Updater", "The refusals of the last update could not be deleted from {1}.", Path)
+	return Count
+}
+
 ; The inherited path is a capability, not an arbitrary file-read request. Only
 ; the exact bounded receipt owned by this updater installation is accepted.
 _Updater_LoadSwapFailureTerminal(CandidatePath, ExpectedPath := _Updater_SwapFailureTerminalPath()) {
@@ -2889,7 +2912,8 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			Owner["AckName"], Owner["FinalExitName"], LocalHandles["ParentHandle"], NewExe,
 			CurrentExe, UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
 			UPDATER_SWAP_RESTORE_ATTEMPTS,
-			UPDATER_SWAP_RESTORE_RETRY_MS, SwapScriptPath . ".log")
+			UPDATER_SWAP_RESTORE_RETRY_MS, SwapScriptPath . ".log",
+			UpdateExecutableSwapData()["replace_attempts"], UpdateExecutableSwapData()["replace_retry_ms"])
 		CommandLine := ""
 		for Arg in Args
 			CommandLine .= (CommandLine == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)

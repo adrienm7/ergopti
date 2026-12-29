@@ -48,6 +48,7 @@ const fixture = () => ({
 	},
 	check_state: { storage_key: 'state."key"' },
 	archive_transfer: { archive_idle_timeout_ms: 1111, phase_timeout_ms: { archive: 2222 } },
+	executable_swap: { windows: { replace_attempts: 61, replace_retry_ms: 62 } },
 	former_name_migration: {
 		windows: {
 			former_exe: 'Old.exe',
@@ -117,7 +118,7 @@ function returned(source, name) {
 // ==========================================
 // ==========================================
 
-test('the three data functions return exactly the values of the defaults', () => {
+test('the four data functions return exactly the values of the defaults', () => {
 	const data = fixture();
 	const [output, ...rest] = renderOutputs(data);
 	assert.equal(rest.length, 0);
@@ -130,6 +131,10 @@ test('the three data functions return exactly the values of the defaults', () =>
 		archive_idle_timeout_ms: 1111,
 		archive_phase_timeout_ms: 2222
 	});
+	assert.deepEqual(
+		returned(output.content, 'UpdateExecutableSwapData'),
+		data.executable_swap.windows
+	);
 	assert.deepEqual(
 		returned(output.content, 'UpdateFormerNameData'),
 		data.former_name_migration.windows
@@ -153,6 +158,10 @@ const NUMBERS = [
 	...['handoff_delay_ms', 'parent_wait_ms', 'delete_attempts', 'delete_retry_ms'].map((key) => [
 		key,
 		(d, v) => (d.former_name_migration.windows[key] = v)
+	]),
+	...['replace_attempts', 'replace_retry_ms'].map((key) => [
+		key,
+		(d, v) => (d.executable_swap.windows[key] = v)
 	])
 ];
 

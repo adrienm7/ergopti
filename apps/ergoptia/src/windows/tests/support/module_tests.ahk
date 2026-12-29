@@ -1959,6 +1959,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_swap_cleanup.ahk"] := true
 		Names["unit/updater/engine/test_swap_exit.ahk"] := true
 		Names["unit/updater/engine/test_swap_handles.ahk"] := true
+		Names["unit/updater/engine/test_swap_held_files.ahk"] := true
 		Names["unit/updater/engine/test_swap_interruptions.ahk"] := true
 		Names["unit/updater/engine/test_swap_receiving.ahk"] := true
 		Names["unit/updater/engine/test_swap_recovery.ahk"] := true
@@ -3926,6 +3927,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_cleanup.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_exit.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_handles.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_held_files.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_interruptions.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_recovery.ahk
