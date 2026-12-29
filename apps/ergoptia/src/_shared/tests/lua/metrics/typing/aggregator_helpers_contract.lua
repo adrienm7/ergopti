@@ -91,6 +91,13 @@ local function cursor_cases(helpers)
 			helpers.assert_eq({ batch.bursts, batch.sessions }, { {}, {} })
 		end)
 
+		helpers.it("never reports a longest burst or session longer than those recorded", function()
+			local batch = Helpers.new_batch()
+			Helpers.finalize_burst(batch, "d", "a", burst(0.5, 0))
+			Helpers.finalize_session(batch, "d", "a", { char_count = 0.5, total_ms = 9 })
+			helpers.assert_eq({ batch.bursts["d\1a"].max_chars, batch.sessions["d\1a"].longest_chars }, { 0.5, 0.5 })
+		end)
+
 		helpers.it("keeps the longest session, the total and the capped durations", function()
 			local batch = Helpers.new_batch()
 			Helpers.finalize_session(batch, "d", "a", { char_count = 1, total_ms = 500 }, 2)
@@ -98,6 +105,22 @@ local function cursor_cases(helpers)
 			Helpers.finalize_session(batch, "d", "a", { char_count = 2, total_ms = 100 }, 2)
 			helpers.assert_eq(batch.sessions["d\1a"], { date = "d", app = "a", count_total = 3, longest_ms = 500,
 				longest_chars = 9, total_active_ms = 800, durations = { 500, 200 } })
+		end)
+	end)
+end
+
+--- The live character window.
+local function window_cases(helpers)
+	local Metrics = require("metrics.engine.metrics")
+	helpers.describe("metrics.engine.metrics: the character window", function()
+		helpers.it("counts no sequence for a length that is not whole", function()
+			for _, size in ipairs({ 1.5, 2.5 }) do
+				local window, ngrams = {}, {}
+				for _, ch in ipairs({ "a", "b", "c" }) do
+					Metrics.record_ngram(window, size, ngrams, ch)
+				end
+				helpers.assert_eq(ngrams, {}, tostring(size))
+			end
 		end)
 	end)
 end
@@ -230,6 +253,7 @@ end
 function M.register(helpers)
 	constant_cases(helpers)
 	cursor_cases(helpers)
+	window_cases(helpers)
 	row_cases(helpers)
 	day_cases(helpers)
 	edge_cases(helpers)

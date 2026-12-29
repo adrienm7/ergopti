@@ -52,6 +52,18 @@ local function reading_cases(helpers)
 end
 
 local function ending_cases(helpers)
+	helpers.it("acknowledges no admission whose observation failed, whatever it raised", function()
+		local w = World.new({ port = { ["capture.admitted"] = function() error(true, 0) end } })
+		helpers.assert_eq(w.coordinator.capture_ready(), false)
+		helpers.assert_eq({ w.state(), w.reason() }, { "refused", "History baseline readiness failed" })
+	end)
+
+	helpers.it("lets the history it lent retire once every owner has let go", function()
+		local w = World.new()
+		w.coordinator.stop()
+		helpers.assert_eq({ w.history.retired(w.capture_token), w.history.retained_count() }, { true, 0 })
+	end)
+
 	helpers.it("announces its end only once it was asked to let go", function()
 		local w = World.new()
 		local inner, told = nil, 0
