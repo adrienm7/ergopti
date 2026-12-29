@@ -187,11 +187,7 @@ _GCW_Overtaken() {
 		"unmarked", () => _OnboardingGestureJob.Delete("starting")) {
 		_GCW_Slot(100 + 10 * A_Index, 0, "starting", false)
 		_GCW.onLaunch := Overtake
-		Said := "published"
-		try _GCW_Click()
-		catch as Err
-			Said := Err.Message
-		_GCW_Say(Label . ": " . Said . " pid=" . _OnboardingGestureJob["pid"])
+		_GCW_Say(Label . ": started=" . _GCW_Click() . " pid=" . _OnboardingGestureJob["pid"])
 	}
 }
 

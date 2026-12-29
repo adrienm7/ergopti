@@ -72,9 +72,9 @@ _OGC_SlowPrompt() {
 Test("onboarding gesture click: a prompt answered late still reports, once (onboarding-gesture-click)", _OGC_SlowPrompt)
 
 _OGC_Overtaken() {
-	Lost := ": Onboarding gesture reservation was lost before PID publication. pid=0"
-	_OGC_Expect("Overtaken", ["overtaken: started=0 written=0 launched=0 told=nothing", "aborted" . Lost,
-		"replaced" . Lost, "unmarked" . Lost])
+	Lost := "logged Gesture auto-config lost its reservation while its worker started."
+	_OGC_Expect("Overtaken", ["overtaken: started=0 written=0 launched=0 told=nothing",
+		Lost, "aborted: started=0 pid=0", Lost, "replaced: started=0 pid=0", Lost, "unmarked: started=0 pid=0"])
 }
 Test("onboarding gesture click: a click overtaken by another never takes its slot (onboarding-gesture-click)",
 	_OGC_Overtaken)

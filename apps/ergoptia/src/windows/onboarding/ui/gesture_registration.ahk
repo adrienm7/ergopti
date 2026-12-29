@@ -131,8 +131,11 @@ _Onboarding_StartGestureAuto(OnDone) {
 	PreviousCritical := Critical("On")
 	try {
 		if (_OnboardingGestureJob["epoch"] != Epoch
-				|| !_OnboardingGestureJob.Get("starting", false))
-			throw Error("Onboarding gesture reservation was lost before PID publication.")
+				|| !_OnboardingGestureJob.Get("starting", false)) {
+			; The page waits for an answer: a refusal like the others gives it one.
+			try LoggerError("Onboarding", "Gesture auto-config lost its reservation while its worker started.")
+			return false
+		}
 		_OnboardingGestureJob["pid"] := Pid
 		_OnboardingGestureJob["starting"] := false
 	} finally {
