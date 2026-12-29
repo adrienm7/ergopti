@@ -48,6 +48,21 @@ _EB_Halted() {
 }
 Test("entry boot: a forced AltGr family is named, and a menu that cannot be published stops the boot (entry-boot)", _EB_Halted)
 
+; ROOT CAUSE ENCODED: a pause during the menu build refuses the staged tray, which
+; the lifecycle keeps for its watchdog, but the entry took the refusal for a failure
+; and stopped the boot: no tray, no layout poll, no autocorrection until a restart.
+_EB_PausedBuild() {
+	Boot := _EB_BootOnce("paused", Map(), "")
+	Uncaught := Boot["facts"].Has("uncaught") ? Boot["facts"]["uncaught"] : ""
+	_EB_Fact(Boot, "paused_while_building", "1")
+	AssertEqual(0, Boot["code"], "a pause pressed while the tray is built must not stop the boot: " . Uncaught)
+	_EB_Fact(Boot, "phase", "ready")
+	_EB_Fact(Boot, "ready_flags", "1,0,0,1,1,1")
+	_EB_Logged(Boot["log"], "Boot stage 'tray menu' ", "publication refused (status 0); the build will be retried",
+		"Configured tray menu published", "Driver fully ")
+}
+Test("entry boot: a pause pressed while the tray menu is built delays the tray, not the driver (entry-boot)", _EB_PausedBuild)
+
 _EB_Uncommitted() {
 	Boot := _EB_Boot("uncommitted", Map())
 	AssertEqual(3, Boot["code"])

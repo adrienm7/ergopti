@@ -67,10 +67,24 @@ EntryProbe_Arm() {
 		EntryProbe_ArmRejections(), EntryProbe_ArmIncomplete()
 	else if EntryProbe.Scenario == "halted"
 		EntryReplace(BuildTrayMenuDeferred, (*) => false)
+	else if EntryProbe.Scenario == "paused"
+		EntryReplace(InitSubMenus, EntryProbe_PausedOnce)
 	else if EntryProbe.Scenario == "uncommitted"
 		EntryReplace(RegisterAllHotstrings, (*) => Map("committed", false))
 	else if EntryProbe.Scenario == "first"
 		EntryProbe_ArmDeadAltGr()
+}
+
+; The user pauses and resumes while the first tray menu is being built: the keys
+; are served by then. The smoke refuses that press, so its guard is lifted for it.
+EntryProbe_PausedOnce(*) {
+	global _DriverSmokeInputQuarantined
+	InitSubMenus.DeleteProp("Call")
+	InitSubMenus()
+	_DriverSmokeInputQuarantined := false
+	ToggleSuspend(), ToggleSuspend()
+	_DriverSmokeInputQuarantined := true
+	EntryFact("paused_while_building", A_IsSuspended)
 }
 
 ; A Kana AltGr whose key the layout gives no virtual key.
