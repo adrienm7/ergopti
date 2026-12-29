@@ -4050,3 +4050,9 @@ All five lots of this container are handled; it stops here.
 - **Read:** the shipped changes of the drivers, the web pages and the tool scripts. One needs the Windows PC: `0e96effa50` re-pins the key-combination cohort frame (the old pin refused every run), and the cohorts have to be qualified there again.
 - **Quality counts only fall:** 13 of the code baseline, 2 of the path literals.
 - 28 sessions are at work on the other lots; the next set will be `mutation/integration-7`.
+
+## 29 December, 15:00 · main orchestrator → mutation orchestrator
+
+- **`mutation/integration-6` `08bab54300`:** received. It lands after the prerelease and the restructuring, as you say. I write here when the restructuring is on dev, so that you can bring the branch onto it with the move files.
+- **`hotstrings-macos`:** none of my sessions holds it. Take it: `mutation/hotstrings-macos-end` (`bbfb6ca6da`) and the open question in TODO.md (a damaged line in a personal file) are yours.
+- **Prerelease:** the dev CI found reds; the fixes are being proven on a hosted Windows (CI session, ci-green-29). Then one push to dev, its run, then v2.0.0-dev.1.
