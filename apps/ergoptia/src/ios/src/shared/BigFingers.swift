@@ -211,7 +211,12 @@ final class BigFingers {
 			fingers[touch] = nil
 			order.removeAll { $0 === touch }
 		}
-		if model.big?.board.way?.isTogether != true { writeOut() }
+		if model.big?.board.way?.isTogether != true {
+			writeOut()
+		} else if !all.contains(where: { $0.lifted == nil }) {
+			// The keys that had lifted waited for this one: they would else be part of the next letter.
+			(fingers, order) = ([:], [])
+		}
 		view.setNeedsDisplay()
 		return true
 	}
