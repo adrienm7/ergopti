@@ -85,13 +85,25 @@ function M.os_port(world, options)
 	}
 end
 
---- The `io` library of the boot: only the files the test declares exist.
+--- The `io` library of the boot: only the files the test declares exist, and a
+--- mode or a format the real library refuses is refused here too.
 function M.io_port(world)
 	return {
-		open = function(path)
+		open = function(path, mode)
+			assert(mode == nil or mode:match("^[rwa]%+?b?$"), "bad argument #2 to 'open' (invalid mode)")
 			local text = world.files and world.files[path]
 			if text == nil then return nil, path .. ": No such file or directory" end
-			return { read = function() return text end, close = function() return true end }
+			world:record("io.open", path)
+			return {
+				read = function(_, format)
+					assert(format == "a" or format == "*a", "bad argument #1 to 'read' (invalid format)")
+					return text
+				end,
+				close = function()
+					world:record("io.close", path)
+					return true
+				end,
+			}
 		end,
 	}
 end
@@ -150,9 +162,9 @@ end
 local function logger_spec(world)
 	local spec = {}
 	for _, level in ipairs({ "trace", "debug", "done", "info", "start", "success", "warn", "error", "evidence" }) do
-		spec[level] = function(_, fmt, ...)
+		spec[level] = function(name, fmt, ...)
 			local text = select("#", ...) > 0 and string.format(fmt, ...) or tostring(fmt)
-			world.logs[#world.logs + 1] = { level = level, text = text }
+			world.logs[#world.logs + 1] = { level = level, name = name, text = text }
 		end
 	end
 	spec.classify_async_sink_boot_environment = function() return "managed" end

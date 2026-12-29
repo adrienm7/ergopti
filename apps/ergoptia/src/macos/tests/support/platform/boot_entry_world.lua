@@ -165,9 +165,9 @@ local function environment(world, options)
 	end
 
 	env.package = {
-		path = "",
+		path = options.package_path or "",
 		loaded = loaded,
-		searchers = { function() return nil end },
+		searchers = not options.no_searchers and { function() return nil end } or nil,
 		loadlib = function(path, symbol)
 			world:record("package.loadlib", path, symbol)
 			return nil
@@ -194,6 +194,9 @@ end
 ---   preload_raw table Values put in package.loaded as they are.
 ---   launcher_listens boolean False when no launcher receives a fatal report.
 ---   unguarded boolean Start as Hammerspoon does, without the guard marker.
+---   chunk_name string Name the entry point is loaded under, instead of its path.
+---   package_path string Initial package.path.
+---   no_searchers boolean A host without package.searchers.
 --- @return table world
 function M.boot(options)
 	options = options or {}
@@ -220,7 +223,15 @@ function M.boot(options)
 	for name, value in pairs(options.preload_raw or {}) do world.loaded[name] = value end
 	local path = helpers.driver_root() .. "init.lua"
 	world.entry = path
-	local chunk = assert(loadfile(path, "t", env))
+	local chunk
+	if options.chunk_name then
+		local file = assert(io.open(path, "r"))
+		local text = file:read("a")
+		file:close()
+		chunk = assert(load(text, options.chunk_name, "t", env))
+	else
+		chunk = assert(loadfile(path, "t", env))
+	end
 	world.ok, world.err = xpcall(chunk, debug.traceback, (not options.unguarded) and MARKER or nil)
 	return world
 end

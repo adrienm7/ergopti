@@ -650,6 +650,181 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "When the reader raised the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "LeaseController = nil",
+			"original": "LeaseController = nil",
+			"replacement": "do end",
+			"reason": "Its one reader refuses whatever is no table, and a failed require leaves the error text."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "local message = i18n.get(alert_key or \"dialog.fatal_error.cannot_start\")",
+			"original": "\"dialog.fatal_error.cannot_start\"",
+			"replacement": "\"\"",
+			"reason": "Every caller names its message."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if not reset_recovery_ok or reset_recovery_result ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The protected function returns true or raises, and what it raises is a traceback, never true: both halves are true together or false together."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "local callback_succeeded = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is read only once the completion has fired, which has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "physical.pending = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "finish() has just made the session settled or failed, and both are read before pending."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "finish() has just made the session settled or failed, and both are read before pending."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.settled = false",
+			"original": "physical.settled = false",
+			"replacement": "do end",
+			"reason": "The failure set above it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.settled = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The failure set above it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if not current() or not query_ok or complete ~= true then finish(false); return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "finish(true) asks current() itself, so a replaced session is refused the same way."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "finish() asks current() itself, which has just answered no."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The failure set after it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "physical.pending = false",
+			"original": "physical.pending = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The failure set after it is read first by every later pass."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "local exact_owner = tostring(owner or \"runtime_dependency\")",
+			"original": "\"runtime_dependency\"",
+			"replacement": "\"\"",
+			"reason": "Every caller names its owner."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "boot_llm_enabled = false",
+			"original": "boot_llm_enabled = false",
+			"replacement": "do end",
+			"reason": "The three readers test for true or for truth, and nil is neither."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "pending_llm_bootstrap = nil",
+			"original": "pending_llm_bootstrap = nil",
+			"replacement": "do end",
+			"reason": "The cleanup settles once, so the function is never reached again."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return false end",
+			"original": "type(dir) ~= \"string\" or dir == \"\"",
+			"replacement": "false",
+			"reason": "The system describes neither a missing nor an empty path, and the next condition answers false for both."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The system describes neither a missing nor an empty path, and the next condition answers false for both."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if type(dir) ~= \"string\" or dir == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The system describes neither a missing nor an empty path, and the next condition answers false for both."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if not ok_attr or type(attr) ~= \"table\" or attr.mode ~= \"directory\" then",
+			"original": "not ok_attr or type(attr) ~= \"table\" or attr.mode ~= \"directory\"",
+			"replacement": "false",
+			"reason": "What is no readable folder has no entry, so the loop below finds no group and answers false."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "table.sort(private_fnames)",
+			"original": "table.sort(private_fnames)",
+			"replacement": "do end",
+			"reason": "Only the personal stem is private, so the list never holds two names."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if toml_set[name] then",
+			"original": "toml_set[name]",
+			"replacement": "true",
+			"reason": "Inserting nil at the end of a list and clearing an absent key change nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\" then",
+			"original": "ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\"",
+			"replacement": "true",
+			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
+		},
+		{
+			"file": "{ergoptia.macos}/init.lua",
+			"source": "if ok_l and kl and type(kl.flush_pending_ready_notification) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The call it guards runs under a pcall that drops the error, and the module was already required above."
 		}
 	]
 }
