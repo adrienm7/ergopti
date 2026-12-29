@@ -93,7 +93,8 @@
 			"source": "Buffer.from(row.label_prefix, 'utf8').toString('utf8') !== row.label_prefix",
 			"original": "'utf8'",
 			"replacement": "''",
-			"reason": "Buffer.from reads an empty encoding name as utf8, its default"
+			"occurrence": 1,
+			"reason": "The prefix is written into bytes; Node reads an empty encoding name as utf8, its default."
 		},
 		{
 			"file": "{tools.lib}/menu/menu-row-availability.cjs",
