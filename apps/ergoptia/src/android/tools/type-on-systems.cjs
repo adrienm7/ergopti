@@ -192,7 +192,10 @@ function correct(api) {
 	}
 }
 
-/** Leaves for another keyboard and comes back, so that Android makes the window anew the way the screen is now. */
+/**
+ * Leaves for another keyboard and comes back, so that Android makes the window anew the way the screen is now.
+ * @returns {boolean} Whether Android took the keyboard back once, so that it was asked for again.
+ */
 function chooseAgain() {
 	const other = Phone.keyboards().find((id) => /latin/i.test(id));
 	if (!other) throw new Error(`no other keyboard among ${Phone.keyboards()}`);
@@ -207,6 +210,11 @@ function chooseAgain() {
 		return state;
 	});
 	sleep(SETTLE_MS);
+	// Android 14 once brought the keyboard and took it back at once: the request to show it had crossed the change
+	if (look()) return false;
+	until('The keyboard chosen again, once settled', shown);
+	sleep(SETTLE_MS);
+	return true;
 }
 
 /** Opens the keyboard again and again, and keeps the picture of the first time something is wrong. */
@@ -302,9 +310,9 @@ function measure(api, mode, turn) {
 			['reopened', ' once opened again', reopen],
 			['chosen', ' once chosen again', chooseAgain]
 		]) {
-			act();
+			const askedAgain = act();
 			const again = keep(`${name}-${way}`);
-			row[way] = figures(again);
+			row[way] = { ...figures(again), ...(askedAgain && { askedAgain }) };
 			problems.push(...placed(again, when));
 		}
 		if (turn.name === 'side') problems.push(...openOften(name));
