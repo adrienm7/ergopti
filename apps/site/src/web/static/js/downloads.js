@@ -63,22 +63,26 @@ function give(button, file) {
 	button.append(' ', size);
 }
 
-/** Look for a file the stable release lacks, from the newest release back. */
-async function search(button) {
-	const releases = await ask(button.dataset.releases);
+/** Look for the files the stable release lacks, from the newest release back. */
+async function search(buttons) {
+	const releases = await ask(buttons[0].dataset.releases);
 	if (!releases) return;
-	const file = releases.map(({ assets }) => fileOf(button, assets)).find(Boolean);
-	if (file) give(button, file);
-	else withdraw(button);
+	for (const button of buttons) {
+		const file = releases.map(({ assets }) => fileOf(button, assets)).find(Boolean);
+		if (file) give(button, file);
+		else withdraw(button);
+	}
 }
 
-/** Give each button the first of its files the release has. */
+/** Give each button the first of its files the release has, before any search for the others. */
 async function fill(assets) {
+	const lacking = [];
 	for (const button of document.querySelectorAll('[data-files]')) {
 		const file = fileOf(button, assets);
 		if (file) give(button, file);
-		else if (button.dataset.releases) await search(button);
+		else if (button.dataset.releases) lacking.push(button);
 	}
+	if (lacking.length > 0) await search(lacking);
 }
 
 try {

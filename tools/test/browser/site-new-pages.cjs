@@ -29,14 +29,14 @@ const ROUTE = Object.freeze(
 // The new pages' header, by the names of the site's navigation.js, and
 // the sections of the two product pages, in order. Their words come from the catalogue.
 const NEW_HEADER = Object.freeze([
+	['app', ROUTE.app],
+	['layout', ROUTE.layout],
 	['lab', ROUTE.lab],
 	['learn', '/learn'],
 	['compare', '/compare'],
 	['search', '/search']
 ]);
 const HOME_CARDS = Object.freeze([
-	['layout', ROUTE.layout],
-	['app', ROUTE.app],
 	['lab', ROUTE.lab],
 	['trainer', `${ROUTE.lab}/${products.name('trainer', 'route')}`]
 ]);
