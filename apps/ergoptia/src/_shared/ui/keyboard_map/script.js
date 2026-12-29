@@ -102,7 +102,7 @@
 		const levels = Object.keys(LEVEL_NAMES).filter((level) => map.levels[level]);
 		const layers = [...reader.layers, ...levels];
 		const sets = reader.modifierSets();
-		if (!layers.includes(state.layer)) state.layer = layers.length ? layers[0] : null;
+		if (!layers.includes(state.layer)) state.layer = layers[0];
 		if (!sets.includes(state.modifiers)) state.modifiers = sets.length ? sets[0] : null;
 		const box = $('narrow');
 		box.hidden = !['layers', 'shortcuts'].includes(state.view);
