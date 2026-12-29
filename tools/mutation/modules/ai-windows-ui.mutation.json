@@ -181,7 +181,40 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_Menu_ProfileClaimSnapshot: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the persisted fields are frozen just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ProfileSourceBound: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the frozen fields are compared with the live ones just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_BindProfileHotkeys, registration: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the variants are bound under their HotIf criterion just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_BindProfileHotkeys, native owner: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the owner or its failure is recorded just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ProfileHotkeyIndex: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the owner's plan is searched just as uninterrupted.",
+			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
@@ -1662,7 +1695,16 @@
 			"source": "&& Source.Get(\"menu\", 0) is Map && Source.Get(\"features\", 0) is Map",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default only meets \"is Map\"; neither 0 nor 1 is a Map."
+			"reason": "The default of a source without a menu only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "&& Source.Get(\"menu\", 0) is Map && Source.Get(\"features\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a source without features only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1677,13 +1719,6 @@
 			"original": "!RawRows.Has(Path)",
 			"replacement": "(false)",
 			"reason": "Without the guard RawRows[Path] throws inside the same try, whose catch returns the same false."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Unreachable: a physical Integer against a live Boolean is a leaf found under manifest namespaces, and the snapshot emits a raw row for every such leaf (inline tables are expanded into rows too, tried)."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1711,14 +1746,48 @@
 			"source": "_LLM_Menu_WriteProfileSource.Bind(Source), _LLM_Menu_ProfileNotifyFailure.Bind(Source, Options.Get(\"notify\", 0)),",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The bound NotifyFn is only used through HasMethod; 0 and 1 both fall back to NotifierSend."
+			"reason": "Choosing a profile: _LLM_Menu_ProfileNotifyFailure only asks its bound NotifyFn HasMethod(NotifyFn, \"Call\"), false for 1 as for 0: NotifierSend tells the failure.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "_LLM_Menu_WriteProfileSource.Bind(Source), _LLM_Menu_ProfileNotifyFailure.Bind(Source, Options.Get(\"notify\", 0)),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Deleting a profile: _LLM_Menu_ProfileNotifyFailure only asks its bound NotifyFn HasMethod(NotifyFn, \"Call\"), false for 1 as for 0: NotifierSend tells the failure.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
 			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
 			"original": "0",
 			"replacement": "1",
-			"reason": "CommitMutation calls AcquireFn and SettleFn only if HasMethod; 0 and 1 both select the production port."
+			"reason": "Choosing a profile, acquire: LLM_Menu_CommitMutation only asks HasMethod(AcquireFn, \"Call\"), false for 1 as for 0: the lifecycle bundle is acquired.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Choosing a profile, settle: LLM_Menu_CommitMutation only asks HasMethod(SettleFn, \"Call\"), false for 1 as for 0: the pending full save is settled.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Deleting a profile, acquire: LLM_Menu_CommitMutation only asks HasMethod(AcquireFn, \"Call\"), false for 1 as for 0: the lifecycle bundle is acquired.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Options.Get(\"acquire\", 0), Options.Get(\"settle\", 0), Options.Get(\"collect\", _LLM_Menu_ProfileProjectionUpdates),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Deleting a profile, settle: LLM_Menu_CommitMutation only asks HasMethod(SettleFn, \"Call\"), false for 1 as for 0: the pending full save is settled.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1802,7 +1871,8 @@
 			"source": "LLM_Menu_PromptEditProfile(profile, Port := 0, OpeningSource := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "OpeningSource is only tested with \"is Map\"; 0 and 1 both capture a new source."
+			"reason": "OpeningSource is only asked « is Map » before a source is captured: 1 captures one as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1830,21 +1900,48 @@
 			"source": "LLM_Menu_BindProfileHotkeys(HotkeyFn := 0, HotIfFn := 0, LogFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+			"reason": "HotkeyFn is only asked HasMethod(HotkeyFn, \"Call\"), false for 1 as for 0: the native owner stays selected.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "LLM_Menu_BindProfileHotkeys(HotkeyFn := 0, HotIfFn := 0, LogFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HotIfFn is only asked HasMethod(HotIfFn, \"Call\"), false for 1 as for 0: the native owner stays selected.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "LLM_Menu_BindProfileHotkeys(HotkeyFn := 0, HotIfFn := 0, LogFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LogFn is only handed to _LLM_Menu_LogProfileHotkeyFailure, which asks HasMethod(LogFn, \"Call\"): 1 writes the driver's log as 0 does.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
 			"source": "ResetFn := 0, SelectFn := 0, KeyResolverFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+			"reason": "ResetFn is only asked HasMethod(ResetFn, \"Call\"), false for 1 as for 0: the native owner stays selected and the native reset is used.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "if !HasMethod(SelectFn, \"Call\")",
-			"original": "!HasMethod(SelectFn, \"Call\")",
-			"replacement": "(false)",
-			"reason": "_LLM_Menu_MakeProfileHotkey and _LLM_Menu_OnProfileHotkey substitute the same native selection for a non-callable SelectFn."
+			"source": "ResetFn := 0, SelectFn := 0, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SelectFn is only asked HasMethod(SelectFn, \"Call\"), false for 1 as for 0: the native owner stays selected and LLM_Menu_SetProfile selects.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "ResetFn := 0, SelectFn := 0, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "KeyResolverFn is asked HasMethod(KeyResolverFn, \"Call\"), then handed to _LLM_Menu_HotkeyKeyResolverSnapshot, which uses it only if it is callable or a Map: 1 reads the running layout as 0 does.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1879,14 +1976,16 @@
 			"source": "_LLM_Menu_BuildProfileHotkeyPlan(SelectFn := 0, KeyResolverFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+			"reason": "SelectFn is only asked HasMethod(SelectFn, \"Call\"), false for 1 as for 0: _LLM_Menu_ProfileNativeSelect selects either way.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "if !HasMethod(SelectFn, \"Call\")",
-			"original": "!HasMethod(SelectFn, \"Call\")",
-			"replacement": "(false)",
-			"reason": "_LLM_Menu_MakeProfileHotkey substitutes the same native selection for a non-callable SelectFn."
+			"source": "_LLM_Menu_BuildProfileHotkeyPlan(SelectFn := 0, KeyResolverFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "KeyResolverFn is only handed to _LLM_Menu_AttachPlanPhysicalIdentities, whose resolver snapshot uses it only if it is callable or a Map: 1 reads the running layout as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1942,7 +2041,16 @@
 			"source": "Plan := _LLM_Menu_ProfileHotkeyOwner.Get(\"plan\", 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "\"Plan is Array\" is false for 0 and for 1."
+			"reason": "_LLM_Menu_PrepareProfileOwnerCandidate only asks an owner's missing plan « is Array », which 1 fails as 0 does: the swap is refused with the same reason.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Plan := _LLM_Menu_ProfileHotkeyOwner.Get(\"plan\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_LLM_Menu_ProfileHotkeyIndex only asks an owner's missing plan « is Array », which 1 fails as 0 does: no index is found.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -1960,17 +2068,134 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "if !HasMethod(SelectFn, \"Call\")",
-			"original": "!HasMethod(SelectFn, \"Call\")",
-			"replacement": "(false)",
-			"reason": "_LLM_Menu_OnProfileHotkey substitutes the same native selection for a non-callable SelectFn."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
 			"source": "_LLM_Menu_OnProfileHotkey(idx, SelectFn := 0) {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "The default only feeds a type or callability test (HasMethod, IsObject, 'is Map/Array/Object'), which answers the same for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_LLM_Menu_ProfileSourceProjectionMatches, a found Integer without its raw row: unreachable, the snapshot gives a raw row to every leaf it finds, the leaves of inline tables included (tried).",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !HasMethod(SelectFn, \"Call\")",
+			"original": "!HasMethod(SelectFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "LLM_Menu_BindProfileHotkeys: SelectFn only goes to _LLM_Menu_BuildProfileHotkeyPlan, which puts the same native selection in place of one that is not callable.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !HasMethod(SelectFn, \"Call\")",
+			"original": "!HasMethod(SelectFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_BuildProfileHotkeyPlan: SelectFn only goes to _LLM_Menu_MakeProfileHotkey, which puts the same native selection in place of one that is not callable.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !HasMethod(SelectFn, \"Call\")",
+			"original": "!HasMethod(SelectFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_MakeProfileHotkey: SelectFn only goes to _LLM_Menu_OnProfileHotkey, which puts the same native selection in place of one that is not callable.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "&& Source.Get(\"content\", 0) is String && Source.Get(\"present\", -1) is Integer",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a source without content only meets « is String », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Source := Map(\"path\", ConfigurationFile, \"menu\", _LLM_Menu, \"features\", Features, \"present\", 0, \"content\", \"\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first identity check accepts 0 and 1 alike, and the presence is read from the file system before anything else uses it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Source := Map(\"path\", ConfigurationFile, \"menu\", _LLM_Menu, \"features\", Features, \"present\", 0, \"content\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The identity checks only ask that the content is a String, and it is assigned from the file, or from its absence, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !(Candidate is Map) || !(ProfileId is String) || ProfileId == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty id then meets the profiles, each of which must have a non-empty one: none matches, and the function answers the same false before it changes anything."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if Overrides is Map {",
+			"original": "Overrides is Map",
+			"replacement": "(true)",
+			"reason": "Without overrides OverrideKeys is empty, so the loop inside runs no step on the 0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"id\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_LLM_Menu_NormalizeStoredUserProfiles only asks Allowed.Has: what is stored beside « id » is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"system_single\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_LLM_Menu_NormalizeStoredUserProfiles only asks Allowed.Has: what is stored beside « system_single » is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "\"system_multi_template\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_LLM_Menu_NormalizeStoredUserProfiles only asks Allowed.Has: what is stored beside « system_multi_template » is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "if !(Parsed is Array)",
+			"original": "!(Parsed is Array)",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_DeserializeUserProfiles: the normalizer called on the next line refuses a value that is no Array with the same false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "SkippedIds[ToneId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only SkippedIds.Has is asked: what is stored beside a tone is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "SkippedIds[TranslationId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only SkippedIds.Has is asked: what is stored beside a translation is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Ids[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A built-in id: every reader of these ids, the native owner's clone included, only asks .Has."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "Ids[Profile[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A user profile's id: every reader of these ids, the native owner's clone included, only asks .Has."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
