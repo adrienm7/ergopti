@@ -55,6 +55,7 @@ export const ROUTES = Object.freeze({
 	downloadMacos: '/download/macos',
 	downloadLinux: '/download/linux',
 	downloadAndroid: '/download/android',
+	downloadIos: '/download/ios',
 	developers: '/developers',
 	docs: '/docs',
 	accessibility: '/accessibility',
@@ -93,7 +94,8 @@ export const DOWNLOAD_PAGES = Object.freeze({
 	windows: ROUTES.downloadWindows,
 	macos: ROUTES.downloadMacos,
 	linux: ROUTES.downloadLinux,
-	android: ROUTES.downloadAndroid
+	android: ROUTES.downloadAndroid,
+	ios: ROUTES.downloadIos
 });
 
 /** The page of what the app does on each system, the iOS keyboard in preparation included. */

@@ -47,7 +47,7 @@ export function earlyPreferencesScript() {
 	return (
 		'<scr' +
 		`ipt>(function(){var r=document.documentElement,s,t,p,n;r.dataset.script="";` +
-		`r.dataset.system=(${visitorSystem})(navigator);` +
+		`r.dataset.system=(${visitorSystem})(navigator,window.matchMedia);` +
 		`r.dataset.distribution=(${visitorDistribution})(navigator);` +
 		`try{s=localStorage;t=s.getItem(${theme});if(t=="light"||t=="dark")r.dataset.theme=t;` +
 		`if(t=s.getItem(${distribution}))r.dataset.distribution=t;` +

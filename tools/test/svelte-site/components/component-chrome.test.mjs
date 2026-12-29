@@ -341,7 +341,8 @@ async function mainDownload() {
 		['macos', '/download/macos'],
 		['linux', '/download/linux'],
 		['arm', '/download/linux'],
-		['android', '/download/android']
+		['android', '/download/android'],
+		['ios', '/download/ios']
 	];
 	const line = ([id, href]) => [id, href, t(`download.main.${id}`, { stage })];
 	assert.ok(t('download.main.android', { stage }).endsWith(stage));

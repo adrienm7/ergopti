@@ -156,7 +156,8 @@
 		"windows": "Windows",
 		"macos": "macOS",
 		"linux": "Linux",
-		"android": "Android"
+		"android": "Android",
+		"ios": "iOS"
 	},
 	"nav": {
 		"label": "Main",
@@ -247,8 +248,8 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No iOS version yet",
-					"text": "{@app} runs on Windows, macOS, Linux and Android. The iOS keyboard is being written: there is nothing to download yet."
+					"title": "No file for iOS yet",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. A first version of the iOS keyboard is written, but no file is published yet."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
@@ -339,7 +340,7 @@
 			"link": "What the app and this site do with your data"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux, Android.",
+			"title": "Windows, macOS, Linux, Android, iOS.",
 			"lead": "On Windows and macOS, no administrator rights are needed.",
 			"windows": {
 				"detail": "One program, no installer.",
@@ -371,7 +372,15 @@
 				"other": "{count} differences with the other systems"
 			},
 			"all": "All files and versions",
-			"kicker": "Download"
+			"kicker": "Download",
+			"ios": {
+				"detail": "A touch keyboard, in an IPA file.",
+				"action": "Download for iOS",
+				"missing": "No file published yet",
+				"unknown": "See the published files",
+				"note": "For iOS 16 and later. It is not on the App Store: you install it with a free tool.",
+				"steps": "Step by step"
+			}
 		},
 		"subnav": {
 			"label": "{@app}"
@@ -1279,9 +1288,10 @@
 			"arm": "See {@app} for Linux",
 			"android": "See {@app} for Android{stage}",
 			"phone": "See {@app} for computers",
-			"send": "Email myself the link"
+			"send": "Email myself the link",
+			"ios": "See {@app} for iOS"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. The iOS keyboard is being written: there is nothing to download yet.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. For iOS, no file is published yet.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -1391,6 +1401,31 @@
 					"remove": {
 						"title": "Removing it",
 						"text": "Choose another keyboard, then uninstall it like any other app."
+					}
+				}
+			},
+			"ios": {
+				"title": "{@app} for iOS: the keyboard and how to install it",
+				"description": "The {@app} keyboard for iOS: where the first version stands, how to install it outside the App Store with a free tool, and what to renew every week.",
+				"heading": "{@app} for iOS.",
+				"lead": "A touch keyboard for iOS 16 and later. It is a very first version, not yet tried on a real device.",
+				"steps": [
+					"Install SideStore on your device. This free tool needs a computer, once, and a free Apple account.",
+					"Download the IPA file once it is published, and open it with SideStore. Keep the extensions if it offers to remove them: the keyboard is one of them.",
+					"In Settings, General, Keyboard, Keyboards, add {@app}."
+				],
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "Your other keyboards stay in place. The globe key moves from one to the next."
+					},
+					"update": {
+						"title": "Every week",
+						"text": "With a free Apple account, the app works for seven days. SideStore then renews it, without a computer."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Delete the app like any other, and the keyboard goes with it."
 					}
 				}
 			}
@@ -1527,6 +1562,18 @@
 				"missing_android": {
 					"question": "The keyboard does not appear",
 					"answer": "Open {@app} and press its two buttons again, in order: turning it on is not enough, you also have to choose it."
+				},
+				"week_ios": {
+					"question": "The app no longer opens after a week",
+					"answer": "Apple limits apps installed with a free account to seven days. Renew it in SideStore. AltStore and Sideloadly can do it too, but they need a computer each time."
+				},
+				"missing_ios": {
+					"question": "The keyboard is not in the list",
+					"answer": "Its extensions were probably removed during the install. Install the file again and keep them."
+				},
+				"limit_ios": {
+					"question": "Apple refuses one more app",
+					"answer": "A free Apple account allows three such apps on a device, and SideStore is one of them. Remove another one."
 				}
 			}
 		},
@@ -2386,7 +2433,7 @@
 				},
 				"iphone": {
 					"question": "Is there a version for iOS?",
-					"answer": "Not for now. The iOS keyboard is being written: there is nothing to download yet."
+					"answer": "A first version is written, but no file is published yet. The download page for iOS explains how to install it as soon as there is one."
 				},
 				"price": {
 					"question": "What does it cost?",

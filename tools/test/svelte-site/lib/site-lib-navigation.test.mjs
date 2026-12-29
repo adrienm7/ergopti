@@ -69,7 +69,8 @@ function tables(navigation) {
 			windows: '/download/windows',
 			macos: '/download/macos',
 			linux: '/download/linux',
-			android: '/download/android'
+			android: '/download/android',
+			ios: '/download/ios'
 		}
 	);
 	assert.deepEqual(

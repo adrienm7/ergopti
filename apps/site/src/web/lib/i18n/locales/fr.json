@@ -156,7 +156,8 @@
 		"windows": "Windows",
 		"macos": "macOS",
 		"linux": "Linux",
-		"android": "Android"
+		"android": "Android",
+		"ios": "iOS"
 	},
 	"nav": {
 		"label": "Principal",
@@ -247,8 +248,8 @@
 			"title": "Ce qui n’existe pas.",
 			"items": {
 				"phone": {
-					"title": "Pas encore de version pour iOS",
-					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+					"title": "Pas encore de fichier pour iOS",
+					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Une première version du clavier pour iOS est écrite, mais aucun fichier n’est publié pour l’instant."
 				},
 				"cloud": {
 					"title": "Ni compte, ni nuage",
@@ -339,7 +340,7 @@
 			"link": "Ce que l’application et ce site font des données"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux, Android.",
+			"title": "Windows, macOS, Linux, Android, iOS.",
 			"lead": "Sur Windows et macOS, aucun droit d’administrateur n’est nécessaire.",
 			"windows": {
 				"detail": "Un seul programme, sans installateur.",
@@ -371,7 +372,15 @@
 				"other": "{count} différences avec les autres systèmes"
 			},
 			"all": "Tous les fichiers et toutes les versions",
-			"kicker": "Télécharger"
+			"kicker": "Télécharger",
+			"ios": {
+				"detail": "Un clavier tactile, dans un fichier IPA.",
+				"action": "Télécharger pour iOS",
+				"missing": "Pas encore de fichier publié",
+				"unknown": "Voir les fichiers publiés",
+				"note": "Pour iOS 16 et suivants. L’application n’est pas sur l’App Store : elle s’installe avec un outil gratuit.",
+				"steps": "Étape par étape"
+			}
 		},
 		"subnav": {
 			"label": "{@app}"
@@ -1279,9 +1288,10 @@
 			"arm": "Voir {@app} pour Linux",
 			"android": "Voir {@app} pour Android{stage}",
 			"phone": "Voir {@app} pour ordinateur",
-			"send": "M’envoyer le lien par e-mail"
+			"send": "M’envoyer le lien par e-mail",
+			"ios": "Voir {@app} pour iOS"
 		},
-		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant.",
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Pour iOS, aucun fichier n’est publié pour l’instant.",
 		"systems": {
 			"others": "Les autres systèmes",
 			"layout": "Seulement la disposition {@layout}",
@@ -1391,6 +1401,31 @@
 					"remove": {
 						"title": "Le retirer",
 						"text": "Une fois un autre clavier choisi, l’application se désinstalle comme les autres."
+					}
+				}
+			},
+			"ios": {
+				"title": "{@app} pour iOS : le clavier et son installation",
+				"description": "Le clavier {@app} pour iOS : où en est la première version, comment l’installer sans l’App Store avec un outil gratuit, et ce qu’il faut refaire chaque semaine.",
+				"heading": "{@app} pour iOS.",
+				"lead": "Un clavier tactile pour iOS 16 et les versions suivantes. C’est une toute première version, jamais encore essayée sur un vrai appareil.",
+				"steps": [
+					"Installer SideStore sur l’appareil. Cet outil gratuit demande un ordinateur, une seule fois, et un compte Apple gratuit.",
+					"Télécharger le fichier IPA, dès qu’il est publié, et l’ouvrir avec SideStore. Garder les extensions s’il propose de les retirer : le clavier en est une.",
+					"Dans Réglages, Général, Clavier, Claviers, ajouter {@app}."
+				],
+				"after": {
+					"first": {
+						"title": "Le premier démarrage",
+						"text": "Les autres claviers restent en place. La touche en forme de globe passe de l’un à l’autre."
+					},
+					"update": {
+						"title": "Chaque semaine",
+						"text": "Avec un compte Apple gratuit, l’application fonctionne sept jours. SideStore la prolonge ensuite, sans ordinateur."
+					},
+					"remove": {
+						"title": "Le retirer",
+						"text": "L’application s’efface comme les autres, et le clavier part avec elle."
 					}
 				}
 			}
@@ -1527,6 +1562,18 @@
 				"missing_android": {
 					"question": "Le clavier n’apparaît pas",
 					"answer": "Le plus simple est de rouvrir {@app} et d’appuyer de nouveau sur ses deux boutons, dans l’ordre : activer le clavier ne suffit pas, il faut aussi le choisir."
+				},
+				"week_ios": {
+					"question": "L’application ne s’ouvre plus après une semaine",
+					"answer": "Apple limite à sept jours les applications installées avec un compte gratuit. Il suffit de la prolonger dans SideStore. AltStore et Sideloadly le font aussi, mais ils demandent un ordinateur à chaque fois."
+				},
+				"missing_ios": {
+					"question": "Le clavier n’est pas dans la liste",
+					"answer": "Ses extensions ont sans doute été retirées pendant l’installation. Il faut installer de nouveau le fichier, en les gardant."
+				},
+				"limit_ios": {
+					"question": "Apple refuse une application de plus",
+					"answer": "Un compte Apple gratuit permet trois applications de ce type par appareil, et SideStore en est une. Il faut en retirer une autre."
 				}
 			}
 		},
@@ -2386,7 +2433,7 @@
 				},
 				"iphone": {
 					"question": "Existe-t-il une version pour iOS ?",
-					"answer": "Pas encore. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+					"answer": "Une première version est écrite, mais aucun fichier n’est publié pour l’instant. La page de téléchargement pour iOS explique comment l’installer dès qu’il y en aura un."
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",

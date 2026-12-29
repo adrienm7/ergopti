@@ -13,15 +13,20 @@
  * 1. A doubt gives no answer: the page then offers every system alike.
  * 2. Each function stands alone, with nothing from outside it: its own text is
  *    what the pages run.
+ * 3. A tablet asks for the pages of a computer: Chrome, Firefox and Samsung Internet on
+ *    Android then say they are on Linux, and an iPad that it is a Mac. The screen tells
+ *    them apart: a finger is the main pointer of a tablet, and never of a laptop, even
+ *    one whose screen can be touched.
  * ==============================================================================
  */
 
-/** The answers that have a download, then « arm », Linux on a processor we have no file for, and « phone », an iPhone, an iPad or another phone we have no app for. */
+/** The answers that have a download, then « arm », Linux on a processor we have no file for, and « phone », a phone we have no app for. */
 export const VISITOR_SYSTEMS = Object.freeze([
 	'windows',
 	'macos',
 	'linux',
 	'android',
+	'ios',
 	'arm',
 	'phone'
 ]);
@@ -33,17 +38,25 @@ export const DISTRIBUTION_STORAGE_KEY = 'ergopti-distribution';
  * The visitor's system.
  * @param {{userAgent: string, platform?: string, maxTouchPoints?: number,
  *   userAgentData?: {mobile: boolean, platform: string}}} browser What `navigator` says.
+ * @param {(query: string) => {matches: boolean}} media The page's `matchMedia`.
  * @returns {string} One of VISITOR_SYSTEMS, or nothing when it is unknown or has no version of the app.
  */
-export function visitorSystem(browser) {
+export function visitorSystem(browser, media) {
 	const agent = browser.userAgent;
 	const hints = browser.userAgentData;
 	if ((hints && hints.platform === 'Android') || /Android/.test(agent)) return 'android';
-	if ((hints && hints.mobile) || /iPhone|iPad|iPod|Mobile/.test(agent)) return 'phone';
+	if ((hints && hints.platform === 'iOS') || /iPhone|iPad|iPod/.test(agent)) return 'ios';
+	if ((hints && hints.mobile) || /Mobile/.test(agent)) return 'phone';
 	// An iPad says it is a Mac; no Mac has a touch screen.
-	if (/Macintosh/.test(agent)) return browser.maxTouchPoints > 1 ? 'phone' : 'macos';
+	if (/Macintosh/.test(agent)) return browser.maxTouchPoints > 1 ? 'ios' : 'macos';
 	if (/Windows NT/.test(agent)) return 'windows';
 	if (/CrOS|Tizen|Web0S|SMART-TV|BSD/.test(agent) || !/Linux/.test(agent)) return '';
+	// The name Chrome gives every Android device, even with a mouse; or a screen made for fingers.
+	if (
+		browser.maxTouchPoints > 1 &&
+		(browser.platform === 'Linux armv81' || media('(pointer: coarse)').matches)
+	)
+		return 'android';
 	return /aarch64|arm/i.test(agent + (browser.platform || '')) ? 'arm' : 'linux';
 }
 

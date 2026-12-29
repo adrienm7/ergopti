@@ -851,6 +851,7 @@
 	:where([data-system='linux']) [data-for='linux'],
 	:where([data-system='arm']) [data-for='arm'],
 	:where([data-system='android']) [data-for='android'],
+	:where([data-system='ios']) [data-for='ios'],
 	:where([data-system='phone']) [data-for='phone'] {
 		display: inline-flex;
 	}

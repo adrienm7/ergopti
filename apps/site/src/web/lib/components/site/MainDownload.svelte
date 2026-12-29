@@ -12,7 +12,7 @@ paint): nothing moves, and without a script the first answer leads to them all.
 
 	/**
 	 * The address of the file a visitor on Windows takes at once. On the download page, `address`
-	 * is its own: no answer leads back to it, and an iPhone sends it to a computer. `stage` is what
+	 * is its own: no answer leads back to it, and a phone without the app sends it to a computer. `stage` is what
 	 * follows the name of Android.
 	 * @type {{windows: string, stage: string, address?: string}}
 	 */
@@ -25,6 +25,7 @@ paint): nothing moves, and without a script the first answer leads to them all.
 		{ id: 'linux', attributes: link(DOWNLOAD_PAGES.linux) },
 		{ id: 'arm', attributes: link(DOWNLOAD_PAGES.linux) },
 		{ id: 'android', attributes: link(DOWNLOAD_PAGES.android) },
+		{ id: 'ios', attributes: link(DOWNLOAD_PAGES.ios) },
 		...(address ? [] : [{ id: 'phone', attributes: link(ROUTES.download) }])
 	];
 	const mail = () =>

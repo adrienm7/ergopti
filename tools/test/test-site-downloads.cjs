@@ -24,10 +24,16 @@ const products = require('../lib/product/products.cjs');
 const GITHUB = path.resolve(__dirname, '../..', '.github');
 const GECKO = 'Gecko/20100101 Firefox/140.0';
 const BLINK = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0';
+const LINUX = `Mozilla/5.0 (X11; Linux x86_64) ${BLINK} Safari/537.36`;
+const LINUX_FIREFOX = `Mozilla/5.0 (X11; Linux x86_64; rv:140.0) ${GECKO}`;
+const WINDOWS = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) ${BLINK} Safari/537.36`;
+/** A screen made for fingers, and one that can be touched beside a touchpad. */
+const FINGER = { maxTouchPoints: 5, pointer: 'coarse' };
+const TOUCH_LAPTOP = { maxTouchPoints: 10, pointer: 'fine' };
 const SAFARI = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0';
 const MAC = `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) ${SAFARI} Safari/605.1.15`;
 
-/** Each browser, the system it is on, then its distribution when it names one. */
+/** Each browser, the system it is on, its distribution when it names one, then its screen and its other words. */
 const BROWSERS = [
 	[
 		'Chrome on Windows',
@@ -47,11 +53,26 @@ const BROWSERS = [
 		'macos'
 	],
 	['Firefox on a Mac', `Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) ${GECKO}`, 'macos'],
-	['Safari on an iPad, which says it is a Mac', MAC, 'phone', '', { maxTouchPoints: 5 }],
+	['Safari on an iPad, which says it is a Mac', MAC, 'ios', '', FINGER],
+	['Safari on an iPad with a trackpad', MAC, 'ios', '', { maxTouchPoints: 5, pointer: 'fine' }],
+	[
+		'Safari on an iPad, asking for the mobile site',
+		`Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X) ${SAFARI} Mobile/15E148 Safari/604.1`,
+		'ios',
+		'',
+		FINGER
+	],
+	[
+		'Chrome on an iPhone',
+		'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/145.0.0.0 Mobile/15E148 Safari/604.1',
+		'ios',
+		'',
+		FINGER
+	],
 	[
 		'Safari on an iPhone',
 		`Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) ${SAFARI} Mobile/15E148 Safari/604.1`,
-		'phone'
+		'ios'
 	],
 	[
 		'Chrome on Android',
@@ -68,8 +89,74 @@ const BROWSERS = [
 		'Mozilla/5.0 (Android 15; Mobile; rv:140.0) Gecko/140.0 Firefox/140.0',
 		'android'
 	],
-	['Chrome on Linux', `Mozilla/5.0 (X11; Linux x86_64) ${BLINK} Safari/537.36`, 'linux'],
-	['Firefox on Linux', `Mozilla/5.0 (X11; Linux x86_64; rv:140.0) ${GECKO}`, 'linux'],
+	[
+		'Samsung Internet on an Android tablet',
+		'Mozilla/5.0 (Linux; Android 14; SAMSUNG SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Safari/537.36',
+		'android',
+		'',
+		FINGER
+	],
+	[
+		'Chrome on an Android tablet, asking for the desktop site',
+		LINUX,
+		'android',
+		'',
+		{
+			...FINGER,
+			platform: 'Linux armv81',
+			userAgentData: { mobile: false, platform: 'Linux' }
+		}
+	],
+	[
+		'The same with a mouse, whose pointer comes first',
+		LINUX,
+		'android',
+		'',
+		{ maxTouchPoints: 5, pointer: 'fine', platform: 'Linux armv81' }
+	],
+	[
+		'Firefox on an Android tablet, asking for the desktop site',
+		LINUX_FIREFOX,
+		'android',
+		'',
+		{ ...FINGER, platform: 'Linux aarch64' }
+	],
+	[
+		'Samsung Internet on an Android tablet, asking for the desktop site',
+		'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 Safari/537.36',
+		'android',
+		'',
+		{ ...FINGER, platform: 'Linux armv8l' }
+	],
+	['Chrome on Linux', LINUX, 'linux'],
+	['Firefox on Linux', LINUX_FIREFOX, 'linux'],
+	[
+		'Chrome on a Linux laptop with a touch screen',
+		LINUX,
+		'linux',
+		'',
+		{ ...TOUCH_LAPTOP, platform: 'Linux x86_64' }
+	],
+	[
+		'Firefox on a Linux laptop with a touch screen',
+		LINUX_FIREFOX,
+		'linux',
+		'',
+		{ ...TOUCH_LAPTOP, platform: 'Linux x86_64' }
+	],
+	[
+		'Edge on a Windows laptop with a touch screen',
+		`${WINDOWS} Edg/145.0.0.0`,
+		'windows',
+		'',
+		TOUCH_LAPTOP
+	],
+	['Chrome on a Windows tablet', WINDOWS, 'windows', '', { ...FINGER, maxTouchPoints: 10 }],
+	[
+		'Firefox on a phone without the app',
+		'Mozilla/5.0 (Mobile; Nokia_8110_4G; rv:48.0) Gecko/48.0 Firefox/48.0 KAIOS/2.5',
+		'phone'
+	],
 	[
 		'Firefox on Ubuntu',
 		`Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:140.0) ${GECKO}`,
@@ -95,18 +182,26 @@ const BROWSERS = [
 		{ platform: 'Linux armv8l' }
 	],
 	['Chrome on a Chromebook', `Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) ${BLINK} Safari/537.36`, ''],
+	[
+		'Chrome on a Chromebook used as a tablet',
+		`Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) ${BLINK} Safari/537.36`,
+		'',
+		'',
+		FINGER
+	],
 	['Firefox on FreeBSD', `Mozilla/5.0 (X11; FreeBSD amd64; rv:140.0) ${GECKO}`, ''],
 	['A television', `Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) ${BLINK} Safari/537.36`, ''],
 	['A reader that says nothing', '', '']
 ];
 
 /** The two answers of the head's script, run as a page runs it. */
-function told(script, navigator) {
+function told(script, { pointer = 'fine', ...navigator }) {
 	const documentElement = { dataset: {}, setAttribute() {} };
 	vm.runInNewContext(script.replace(/^<script>|<\/script>$/g, ''), {
 		document: { documentElement },
 		localStorage: { getItem: () => null },
-		navigator
+		navigator,
+		window: { matchMedia: (query) => ({ matches: query === `(pointer: ${pointer})` }) }
 	});
 	return documentElement.dataset;
 }
@@ -129,7 +224,8 @@ async function checkBrowsers(table) {
 	const hinted = (platform) =>
 		told(script, { userAgent: '', userAgentData: { mobile: true, platform } }).system;
 	assert.equal(hinted('Android'), 'android', 'A browser that only gives hints');
-	assert.equal(hinted('iOS'), 'phone', 'Another phone');
+	assert.equal(hinted('iOS'), 'ios', 'The same on iOS');
+	assert.equal(hinted('Other'), 'phone', 'Another phone');
 }
 
 /** Every file of the table is attached to a release, every lot is one CI runs. */

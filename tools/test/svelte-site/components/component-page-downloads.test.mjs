@@ -128,7 +128,7 @@ function downloadPrintables(out, t) {
 	const problems = elements(out, 'a').filter((link) => link.attributes.href.includes('#problems'));
 	assert.deepEqual(
 		problems.map((link) => [link.attributes.href, link.text]),
-		['windows', 'macos', 'linux', 'android'].map((id) => [
+		['windows', 'macos', 'linux', 'android', 'ios'].map((id) => [
 			`/fr/download/${id}#problems`,
 			t(`platforms.${id}`)
 		])
@@ -165,7 +165,8 @@ const PROBLEMS = {
 	windows: ['blocked', 'missing_windows', 'excel'],
 	macos: ['unverified', 'permissions', 'missing_macos', 'variant', 'ansi', 'homebrew'],
 	linux: ['appimage', 'keyboard', 'missing_linux', 'command', 'diagnose', 'deadkeys', 'uninstall'],
-	android: ['source_android', 'missing_android', 'warning_android']
+	android: ['source_android', 'missing_android', 'warning_android'],
+	ios: ['week_ios', 'missing_ios', 'limit_ios']
 };
 
 /** What only the Android page is given: a file not every release has, no layout and a tour. */

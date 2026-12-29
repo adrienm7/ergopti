@@ -23,6 +23,9 @@ const STAGE_WORDS = require(repoPaths.abs('site.learn', 'statuses.json')).en;
 /** The stage of the Android app in the words of the site, empty once stable. */
 const STAGE = STAGE_WORDS[stageOf('android').shown] ?? '';
 const LINUX = 'X11; Linux x86_64; rv:140.0';
+/** What Chrome on an Android tablet keeps saying when it asks for the desktop site. */
+const TABLET = { platform: 'Linux armv81', maxTouchPoints: 5 };
+const ANDROID_LABEL = `See ${APP} for Android${STAGE && ` (${STAGE})`}`;
 /** The first button of the pages, by what a browser says of its computer. */
 const VISITORS = Object.freeze([
 	[
@@ -33,12 +36,16 @@ const VISITORS = Object.freeze([
 	['Macintosh; Intel Mac OS X 10.15; rv:140.0', 'Download for macOS', /download\/macos$/],
 	[LINUX, 'Download for Linux', /download\/linux$/],
 	['X11; Linux aarch64; rv:140.0', `See ${APP} for Linux`, /download\/linux$/],
+	['Android 15; Mobile; rv:140.0', ANDROID_LABEL, /download\/android$/],
+	['X11; Linux x86_64', ANDROID_LABEL, /download\/android$/, TABLET],
+	['iPhone; CPU iPhone OS 18_0 like Mac OS X', `See ${APP} for iOS`, /download\/ios$/],
 	[
-		'Android 15; Mobile; rv:140.0',
-		`See ${APP} for Android${STAGE && ` (${STAGE})`}`,
-		/download\/android$/
+		'Macintosh; Intel Mac OS X 10_15_7',
+		`See ${APP} for iOS`,
+		/download\/ios$/,
+		{ platform: 'MacIntel', maxTouchPoints: 5 }
 	],
-	['iPhone; CPU iPhone OS 18_0 like Mac OS X', `See ${APP} for computers`, /\/download$/],
+	['Mobile; rv:48.0', `See ${APP} for computers`, /\/download$/],
 	['X11; FreeBSD amd64; rv:140.0', `Download ${APP}`, /\/download$/]
 ]);
 const METHODS = '.methods > article';
@@ -76,8 +83,12 @@ const shownWays = (page) =>
 
 /** The main button of the home page and of the app's names the visitor's system. */
 async function exerciseMainButton(browser, address, routes) {
-	for (const [computer, text, target] of VISITORS)
+	for (const [computer, text, target, says = {}] of VISITORS)
 		await withVisitor(browser, computer, {}, async (page) => {
+			await page.addInitScript((words) => {
+				for (const [name, value] of Object.entries(words))
+					Object.defineProperty(Navigator.prototype, name, { get: () => value });
+			}, says);
 			for (const route of routes) {
 				await page.goto(address + route, { waitUntil: 'networkidle' });
 				const buttons = await page
