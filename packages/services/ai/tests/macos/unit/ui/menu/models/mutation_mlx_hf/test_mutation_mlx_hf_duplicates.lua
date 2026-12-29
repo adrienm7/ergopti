@@ -127,20 +127,22 @@ helpers.describe("MLX HuggingFace early window events", function()
 			helpers.assert_eq(fx.labels(), { CLOSE })
 		end)
 	end)
+end)
 
-	--- Opens a window whose factory fails after `act`, while its delete is refused.
-	local function fail_factory_after(fx, act)
-		fx.show_hook = function(options)
-			options.on_webview_created(fixture.new_webview(fx, options))
-			fx.delete_hook = refuse
-			act()
-			fx.delete_hook = nil
-			return false
-		end
-		fx.open_prompt()
-		helpers.assert_eq(fx.webview.deletes, 2)
+--- Opens a window whose factory fails after `act`, while its delete is refused.
+local function fail_factory_after(fx, act)
+	fx.show_hook = function(options)
+		options.on_webview_created(fixture.new_webview(fx, options))
+		fx.delete_hook = refuse
+		act()
+		fx.delete_hook = nil
+		return false
 	end
+	fx.open_prompt()
+	helpers.assert_eq(fx.webview.deletes, 2)
+end
 
+helpers.describe("MLX HuggingFace window factory that failed", function()
 	helpers.it("drops a token typed in a window whose factory then failed", function()
 		with(nil, function(fx)
 			local seen = fx.capture_token()

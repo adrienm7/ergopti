@@ -242,7 +242,9 @@ helpers.describe("MLX requirement whose caller went away", function()
 			helpers.assert_eq(#caller.successes, 0)
 		end)
 	end)
+end)
 
+helpers.describe("MLX requirement whose caller went away around the probe", function()
 	helpers.it("a caller gone stale during the probe reads no model cache", function()
 		with_world(function(world)
 			local current = true
