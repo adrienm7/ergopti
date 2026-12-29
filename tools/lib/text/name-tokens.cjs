@@ -113,6 +113,17 @@ function commentStart(line, openers) {
 }
 
 /**
+ * Whether a path separator, or a pattern's class of separators, is beside a token.
+ * @param {string} left The line before the token.
+ * @param {string} right The line after it.
+ * @returns {boolean}
+ */
+function besideSeparator(left, right) {
+	if (SEPARATORS.has(left.at(-1)) || SEPARATORS.has(right[0])) return true;
+	return CLASS_BEFORE.test(left) || CLASS_AFTER.test(right);
+}
+
+/**
  * The kind a token's two neighbors decide alone, or null.
  * @param {string} left The line before the token.
  * @param {string} right The line after it.
@@ -121,8 +132,7 @@ function commentStart(line, openers) {
 function neighborKind(left, right) {
 	const before = left.at(-1) ?? '';
 	const after = right[0] ?? '';
-	if (SEPARATORS.has(before) || SEPARATORS.has(after)) return 'path';
-	if (CLASS_BEFORE.test(left) || CLASS_AFTER.test(right)) return 'path';
+	if (besideSeparator(left, right)) return 'path';
 	if (QUOTES.has(before) && before === after) return 'quoted';
 	if (before === '<' && after === '>') return 'placeholder';
 	// A folder name among others in a regular expression or a case pattern.
