@@ -3770,13 +3770,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if left.code ~= right.code then return left.code < right.code end",
-			"original": "left.code ~= right.code",
-			"replacement": "true",
-			"reason": "Two keyboards holding the same key give the same answer in either order."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if next_plan then rows.retire(next_plan) end",
 			"original": "next_plan",
 			"replacement": "false",
@@ -6691,13 +6684,6 @@
 			"original": "false, \"row-repeat-source-refused\"",
 			"replacement": "nil",
 			"reason": "The caller only reads an outcome that is a table, and the other texts only word a log line."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return left.key < right.key",
-			"original": "left.key < right.key",
-			"replacement": "nil",
-			"reason": "Two keyboards holding the same key give the same answer in either order."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",

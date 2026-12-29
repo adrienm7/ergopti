@@ -38,25 +38,6 @@ helpers.describe("lost keyboard", function()
 		end)
 	end)
 
-	-- The held keys come from a table without an order of its own, so each round
-	-- holds another run of keys: one of them alone could be lifted in order by luck.
-	helpers.it("lifts its keys in order whichever are held", function()
-		for first = 16, 25 do
-			for last = first + 3, 28 do
-				Dispatch.session({ keyboards = BOTH }, function(s)
-					local lifted = {}
-					for code = first, last do
-						s.type({ code, 1 })
-						lifted[#lifted + 1] = code .. ":0"
-					end
-					s.queue(KEYBOARD, UNPLUGGED)
-					s.hook.pump()
-					assert_eq(s.written(#lifted + 1), lifted, ("keys %d to %d"):format(first, last))
-				end)
-			end
-		end
-	end)
-
 	helpers.it("lifts the engine's keys that went out on it", function()
 		local engine = Engines.new({ process = function(_, code) if code == KEY_A then return { { code = CTRL, value = 1, holder = "a" } } end end },
 			{ has_combinations = false })
@@ -114,6 +95,27 @@ helpers.describe("lost keyboard", function()
 			assert_eq({ s.hook.isRunning(), s.hook.isRecovering() }, { false, false }, "the number row stayed open")
 			rows.on.close = nil
 		end)
+	end)
+end)
+
+helpers.describe("lost keyboard with several keys down", function()
+	-- The held keys come from a table without an order of its own, so each round
+	-- holds another run of keys: one of them alone could be lifted in order by luck.
+	helpers.it("lifts its keys in order whichever are held", function()
+		for first = 16, 25 do
+			for last = first + 3, 28 do
+				Dispatch.session({ keyboards = BOTH }, function(s)
+					local lifted = {}
+					for code = first, last do
+						s.type({ code, 1 })
+						lifted[#lifted + 1] = code .. ":0"
+					end
+					s.queue(KEYBOARD, UNPLUGGED)
+					s.hook.pump()
+					assert_eq(s.written(#lifted + 1), lifted, ("keys %d to %d"):format(first, last))
+				end)
+			end
+		end
 	end)
 end)
 

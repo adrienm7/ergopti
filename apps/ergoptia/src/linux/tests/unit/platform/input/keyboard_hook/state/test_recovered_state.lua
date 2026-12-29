@@ -50,6 +50,22 @@ helpers.describe("keyboard hook: recovering beside another keyboard", function()
 		end
 	end)
 
+	helpers.it("times a key both hold from the first keyboard on, whichever key it is", function()
+		for code = 16, 25 do
+			Dispatch.session({ keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND } }, function(s)
+				-- Time passes between two readings of the clock.
+				require("core.logger.engine.monotonic").now_ms = function() s.now = s.now + 1; return s.now end
+				recover(s, { [Dispatch.KEYBOARD_SLOT] = { code }, [Dispatch.SECOND_SLOT] = { code } })
+				require("core.logger.engine.monotonic").now_ms = function() return s.now end
+				s.queue(Dispatch.SECOND_SLOT, { Dispatch.EV_KEY, code, 0 })
+				s.type({ code, 0 })
+				local held = {}
+				for _, hold in ipairs(s.holds) do held[hold[3]] = hold[2] end
+				assert_eq({ #s.holds, held[Dispatch.KEYBOARD] - held[Dispatch.SECOND] }, { 2, 1 }, "key " .. code)
+			end)
+		end
+	end)
+
 	-- The held keys come from a table without an order of its own, so each round
 	-- holds another run of keys: one of them alone could be read in order by luck.
 	helpers.it("reads them in order whichever keys are held", function()
