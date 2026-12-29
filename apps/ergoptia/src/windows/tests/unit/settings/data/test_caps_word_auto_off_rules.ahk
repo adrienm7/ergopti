@@ -126,6 +126,9 @@ _TCWR_TextAndPointer() {
 	Policy := _TCWR_Policy()
 	for Row in [[" ", true], ["a", false], ["ab c", true], ["abc", false], ["", false], [5, false], [Map(), false], ["`t", false]]
 		AssertEqual(Row[2], CapsWordAutoOffEndsOnText(Policy, Row[1]), "text " . A_Index)
+	Dots := CapsWordAutoOffCompile(_TCWR_Values("terminators", ["period"]), ["left", "motion"])
+	AssertTrue(CapsWordAutoOffEndsOnText(Dots, "1.5"))
+	AssertFalse(CapsWordAutoOffEndsOnText(Dots, 1.5), "a number is no typed text")
 	AssertTrue(CapsWordAutoOffEndsOnPointer(Policy, "left"))
 	AssertFalse(CapsWordAutoOffEndsOnPointer(Policy, "motion"))
 	AssertTrue(CapsWordAutoOffEndsOnKey(Policy, "space"))
