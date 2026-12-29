@@ -3602,7 +3602,13 @@ public class Clavier
 		outside = false;
 		answered = awaited();
 		hand.postDelayed(unseen, SEEN_MS);
-		if (answered && !tells(c)) hand.removeCallbacks(unseen);
+		if (answered && !tells(c)) stays("cannot say where it is");
+	}
+
+	/** Keeps the keys for the field, and says why: a keyboard left over another screen is understood by this line alone. */
+	private void stays(String why) {
+		hand.removeCallbacks(unseen);
+		android.util.Log.i("Clavier", "kept once the screen has turned: its field " + why);
 	}
 
 	/** Asks the field where it is; false when it cannot say it. */
@@ -3635,7 +3641,7 @@ public class Clavier
 	public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo i) {
 		super.onUpdateCursorAnchorInfo(i);
 		outside = outside(i);
-		if (!outside) hand.removeCallbacks(unseen);
+		if (!outside) stays("is on the screen");
 	}
 
 	/** Whether the field reaches out of the screen, as that of a page made for the screen before it turned. */
@@ -3646,6 +3652,7 @@ public class Clavier
 		android.graphics.RectF at = new android.graphics.RectF(editor);
 		i.getMatrix().mapRect(at);
 		android.graphics.Rect screen = getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
+		android.util.Log.i("Clavier", "field at " + at.toShortString() + " of a screen " + screen.toShortString());
 		return at.right > screen.width() || at.bottom > screen.height();
 	}
 
