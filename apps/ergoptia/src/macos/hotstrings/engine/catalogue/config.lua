@@ -1088,6 +1088,11 @@ function M.set_override(category, section, field, value)
 		Logger.error(LOG, "set_override(): priority '%s' is refused by its shared declaration.", tostring(value))
 		return false
 	end
+	-- Any other value would be written as bytes that refuse every later change.
+	if field == "show_tooltip" and value ~= nil and type(value) ~= "boolean" then
+		Logger.error(LOG, "set_override(): show_tooltip must be true or false.")
+		return false
+	end
 
 	local candidate = clone_value(_state.overrides)
 	candidate[category] = candidate[category] or { sections = {} }

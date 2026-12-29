@@ -99,6 +99,20 @@ helpers.describe("hotstrings config: what a change writes", function()
 		end)
 	end)
 
+	helpers.it("refuses a tooltip choice that is no truth value, and still saves the next change", function()
+		with_config({}, function(Config, world)
+			world.init()
+			helpers.assert_eq(Config.set_override("rolls", nil, "show_tooltip", true), true)
+			local before = read(world.path)
+			for _, value in ipairs({ "[", "a\nb", "true", 1, {} }) do
+				helpers.assert_eq(Config.set_override("rolls", nil, "show_tooltip", value), false, tostring(value))
+				helpers.assert_eq(read(world.path), before, "nothing is written")
+			end
+			helpers.assert_eq(Config.get_user_override("rolls", nil), { show_tooltip = true })
+			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#111111"), true, "the file still takes a change")
+		end)
+	end)
+
 	helpers.it("replaces one delay form with the other and keeps foreign bytes", function()
 		local foreign = HEADER .. "[rolls]\n# note\nunknown = 4\ndelay_offset = 0.100\n\n[other]\nkeep = 1\n"
 		with_config({ overrides = foreign }, function(Config, world)

@@ -54,6 +54,8 @@ helpers.describe("set_override: refusals", function()
 	for _, case in ipairs({
 		{ "an unknown field", "glyph", "x", "set_override(): 'glyph' is not an overridable field." },
 		{ "a priority out of range", "priority", 101, "set_override(): priority '101' is refused" },
+		{ "a tooltip choice that is a text", "show_tooltip", "[", "set_override(): show_tooltip must be true or false" },
+		{ "a tooltip choice that is a number", "show_tooltip", 1, "set_override(): show_tooltip must be true or false" },
 		{ "a delay above the schema", "delay", 1000000, "set_override(): delay '1000000' is refused" },
 		{ "a delay that is not a number", "delay", "2", "set_override(): delay '2' is refused" },
 		{ "a negative delay", "delay", -1, "set_override(): delay '-1' is refused" },
