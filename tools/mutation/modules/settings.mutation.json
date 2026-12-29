@@ -3966,6 +3966,121 @@
 			"original": "_deps ~= nil",
 			"replacement": "true",
 			"reason": "Before init no timer is pending, no word engine is started and no dictionary is loaded: release() then finds nothing to drop and returns before any port is used."
+		},
+		{
+			"file": "{i18n.package}/src/common/core.lua",
+			"source": "display_text = function(text) return text end,",
+			"original": "text",
+			"replacement": "nil",
+			"reason": "get() keeps the text it holds unless the provider answers a string: the first provider answering nil shows the same text as one answering it unchanged."
+		},
+		{
+			"file": "{i18n.package}/src/linux/i18n.lua",
+			"source": "local UNRANKED = 9999",
+			"original": "9999",
+			"replacement": "10000",
+			"reason": "The ranks are written on four digits, so every listed locale starts with a zero: both numbers place an unlisted one after them all, and every unlisted one gets the same."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/word_owner.lua",
+			"source": "if _ports == nil then return end",
+			"original": "_ports == nil",
+			"replacement": "false",
+			"reason": "Before init no language is loaded or loading and save() makes the same test itself: release() then does nothing either way."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/word_owner.lua",
+			"source": "_keyboards, _keyboard = nil, nil",
+			"original": "_keyboards, _keyboard = nil, nil",
+			"replacement": "do end",
+			"reason": "init() writes both before anything reads them, and refresh_keys() returns while the ports are nil: what a suite left there is never read."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/words/packed.lua",
+			"source": "local line = text:find(\"\\n\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A text whose first byte is the line break has no digit before any break, so the search from the second byte ends in the same « no length »."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/words/packed.lua",
+			"source": "local line = text:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line break is no pattern magic: the plain search and the pattern find the same byte."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned.lua",
+			"source": "local entry = { word = word, fold = fold, before = \"\", times = 0, day = 0 } --- @type Entry",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The day of a new word entry is written by its three callers (learn, keep, restore) right after they get it, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned.lua",
+			"source": "local entry = { word = word, fold = Host.fold(letters, word), before = before, times = 0, day = 0 } --- @type Entry",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The day of a new pair entry is written by its two callers (learn, restore) right after they get it, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned.lua",
+			"source": "if Host.length(typed) > 1 and typed == Host.upper(letters, typed) and typed ~= lower then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "dress() is only asked for a text of at least two characters: starting() has returned for a shorter one."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned.lua",
+			"source": "if entry.times < limits.times then entry.times = limits.times end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At equality the count is given the value it already has."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned.lua",
+			"source": "if after == nil then return end",
+			"original": "after == nil",
+			"replacement": "false",
+			"reason": "Both callers hand an entry they have just listed from memory.pairs, and a word before goes only with its last entry: its table is always there."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned.lua",
+			"source": "if after[word] == nil then return end",
+			"original": "after[word] == nil",
+			"replacement": "false",
+			"reason": "Both callers hand entries they have just listed from memory.pairs, each one once: the entry is always there."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned_host.lua",
+			"source": "parts[#parts + 1] = text:sub(from, (at or #text + 1) - 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The end past the last byte: string.sub stops at the end of the text for either number."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned_host.lua",
+			"source": "if a.times ~= b.times then return a.times > b.times end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line has just found the two counts different, and two different numbers compare alike with > and >=."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned_host.lua",
+			"source": "if a.day ~= b.day then return a.day > b.day end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The line has just found the two days different, and two different numbers compare alike with > and >=."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/learned_host.lua",
+			"source": "if a.word ~= b.word then return a.word < b.word end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The line has just found the two words different, and two different texts compare alike with < and <=."
 		}
 	]
 }
