@@ -48,6 +48,15 @@ helpers.describe("the repair of the history file", function()
 		end)
 	end)
 
+	helpers.it("clears at a start what a repair cut short left beside the file", function()
+		local swept = {}
+		World.with(function(world)
+			World.known_device(world)
+			package.loaded["metrics.engine.journal.id_repair"].sweep = function(path) swept[#swept + 1] = path end
+		end, function() end)
+		helpers.assert_eq(swept, { "/virtual/metrics/by_device/mine/data.sql" })
+	end)
+
 	helpers.it("ends with the metrics", function()
 		World.with(nil, function(manager)
 			local asked = repair()
