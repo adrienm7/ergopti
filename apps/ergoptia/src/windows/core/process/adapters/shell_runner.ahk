@@ -946,7 +946,9 @@ _SR_CompletionBegin(Claim) {
 }
 
 ; Whether a pause keeps the end of this task or claim until the resume.
-_SR_HeldByPause(Owner) => A_IsSuspended && !Owner.Get("AllowWhileSuspended", false)
+_SR_HeldByPause(Owner) {
+	return A_IsSuspended && !Owner.Get("AllowWhileSuspended", false)
+}
 
 ; Takes callback ownership immediately before dispatch. Detach remains able to
 ; clear the shared token while completion performs exit lookup or file I/O, but

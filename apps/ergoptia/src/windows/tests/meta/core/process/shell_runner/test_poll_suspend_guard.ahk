@@ -45,16 +45,17 @@ _SRPSG_TreePollHasSuspendGuard() {
 	Body := _DriverFuncBody("_SR_TreePoll")
 	Assert(Body != "", "_SR_TreePoll must exist in core/process/adapters/shell_runner.ahk")
 
-	GuardPos := InStr(Body, "A_IsSuspended")
+	GuardPos := InStr(Body, "_SR_HeldByPause(state)")
 	DispatchPos := InStr(Body, "_SR_TreeFinishClaim(claim)")
+	Assert(InStr(_DriverFuncBody("_SR_HeldByPause"), "A_IsSuspended") > 0, "the shared pause check must read A_IsSuspended")
 	Assert(GuardPos > 0,
-		"_SR_TreePoll must check A_IsSuspended — Job Object ownership does not disarm its SetTimer callback")
+		"_SR_TreePoll must ask the shared pause check — Job Object ownership does not disarm its SetTimer callback")
 	Assert(DispatchPos > 0,
 		"_SR_TreePoll must still hand completed tasks to the callback/output finalizer")
 	Assert(GuardPos < DispatchPos,
-		"_SR_TreePoll: the A_IsSuspended guard must appear BEFORE completion dispatch")
+		"_SR_TreePoll: the pause check must appear BEFORE completion dispatch")
 }
-Test("shell_runner: _SR_TreePoll has A_IsSuspended guard before completion dispatch",
+Test("shell_runner: _SR_TreePoll asks whether the pause holds a task before completion dispatch",
 	_SRPSG_TreePollHasSuspendGuard)
 
 
