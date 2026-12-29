@@ -337,7 +337,9 @@ helpers.describe("synthetic input batches: a dispatcher that keeps failing", fun
 			helpers.assert_eq(control.delays, {}, "only a later action wakes it again")
 		end)
 	end)
+end)
 
+helpers.describe("synthetic input batches: a new action after a dispatcher that failed", function()
 	helpers.it("gives a new action its own short delay and its own budget", function()
 		Batches.run(function(world)
 			world.input.register_action_listener("unit", function() end)

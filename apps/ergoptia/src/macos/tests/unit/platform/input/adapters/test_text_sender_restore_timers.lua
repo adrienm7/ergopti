@@ -92,6 +92,22 @@ helpers.describe("text sender restore: a retry that cannot be armed", function()
 		end)
 	end
 
+	helpers.it("waits for the paste's end, not for the current event, while Cmd+V is queued", function()
+		with_sender(function(sender, world)
+			helpers.assert_eq(sender.send("payload", CLIPBOARD), true)
+			world.hooks.after = no_timer
+			world.fire_timers(DELAY)
+			helpers.assert_eq(world.logger.count("error"), 1, "the missing timer is reported")
+			helpers.assert_eq({ world.text(), #world.deferred }, { "payload", 0 })
+			world.hooks = {}
+			world.settle_paste("complete", {}, "dispatched")
+			world.fire_timers(DELAY)
+			assert_given_back(world)
+		end)
+	end)
+end)
+
+helpers.describe("text sender restore: a retry refused while another paste is asked", function()
 	helpers.it("refuses the next paste while the copy it would lose is still not given back", function()
 		with_sender(function(sender, world)
 			paste(sender, world)
@@ -133,20 +149,6 @@ helpers.describe("text sender restore: a retry that cannot be armed", function()
 			end
 			sender.send("outer", CLIPBOARD)
 			helpers.assert_eq({ world.restores >= 1, world.payloads }, { true, { "outer", "inner" } })
-		end)
-	end)
-
-	helpers.it("waits for the paste's end, not for the current event, while Cmd+V is queued", function()
-		with_sender(function(sender, world)
-			helpers.assert_eq(sender.send("payload", CLIPBOARD), true)
-			world.hooks.after = no_timer
-			world.fire_timers(DELAY)
-			helpers.assert_eq(world.logger.count("error"), 1, "the missing timer is reported")
-			helpers.assert_eq({ world.text(), #world.deferred }, { "payload", 0 })
-			world.hooks = {}
-			world.settle_paste("complete", {}, "dispatched")
-			world.fire_timers(DELAY)
-			assert_given_back(world)
 		end)
 	end)
 end)
