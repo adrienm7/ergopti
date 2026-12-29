@@ -849,6 +849,9 @@
 			"label": "Ctrl and Alt shortcuts",
 			"help": "Sent to the application with the letter Android gives to the key, or that of our layout."
 		},
+		"shortcuts": {
+			"label": "Shortcuts to an action"
+		},
 		"roles": {
 			"label": "Two-role keys"
 		},

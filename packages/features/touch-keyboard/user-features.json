@@ -2626,6 +2626,8 @@
 					"physicalPick",
 					"physicalCaps",
 					"physicalShortcuts",
+					"shortcuts",
+					"slot:shortcuts",
 					"slot:keyboards",
 					"slot:system"
 				]
@@ -2649,13 +2651,13 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": ["bluetooth", "usb", "physical keyboard"]
 				},
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": ["bluetooth", "usb", "clavier physique"]
 				}
 			}

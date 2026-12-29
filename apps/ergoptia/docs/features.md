@@ -1215,13 +1215,13 @@ Settings: Split the keyboard in two on a wide screen · Gap between the two halv
 
 ### A real keyboard too
 
-A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
+A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
 
 On at the start.
 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
-Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts
+Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts · Shortcuts to an action
 
 <a id="keyboard-shapes"></a>
 

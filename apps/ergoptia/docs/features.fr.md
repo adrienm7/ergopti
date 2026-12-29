@@ -1215,13 +1215,13 @@ Réglages : Couper le clavier en deux sur un écran large · Écart entre les de
 
 ### Un vrai clavier aussi
 
-Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
+Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
 
 Active au départ.
 
 - iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
 
-Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt
+Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt · Activer
 
 <a id="keyboard-shapes"></a>
 

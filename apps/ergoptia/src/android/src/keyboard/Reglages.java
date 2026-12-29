@@ -1725,6 +1725,11 @@ public final class Reglages
 			for (int m = 0; m < Gestes.MOVES.length; m++) gesture(n, m);
 		}
 		ui.note("Un appui à deux doigts peut se confondre avec une frappe très rapide : il est libre au départ.");
+		ui.card(
+			"Mes workflows",
+			"Une suite d’étapes lancée d’un coup : des textes, des touches, des attentes, une application. Un geste, une touche ou un raccourci la lance."
+		);
+		ActionPick.workflows(ui, again);
 		ui.button(
 			"Remettre d’origine",
 			false,
@@ -1754,14 +1759,7 @@ public final class Reglages
 		for (String[] s : sets) {
 			ui.card(s[1]);
 			for (String[] k : Layers.KEYS) {
-				String now = Layers.action(prefs, s[0], k[0]);
-				action(
-					Bottom.name(k[0]),
-					now.equals(Gestes.NONE) ? usual[0] : Gestes.name(now),
-					usual,
-					now,
-					Layers.key(s[0], k[0])
-				);
+				action(Bottom.name(k[0]), usual, Layers.action(prefs, s[0], k[0]), Layers.key(s[0], k[0]));
 			}
 		}
 		ui.card("Quand");
@@ -1787,62 +1785,13 @@ public final class Reglages
 	}
 
 	private void gesture(int fingers, int move) {
-		String now = Gestes.action(prefs, fingers, Gestes.MOVES[move]);
-		action(Gestes.MOVE_NAMES[move], Gestes.name(now), Gestes.NAMES, now, Gestes.key(fingers, Gestes.MOVES[move]));
+		String m = Gestes.MOVES[move];
+		action(Gestes.MOVE_NAMES[move], Gestes.NAMES, Gestes.action(prefs, fingers, m), Gestes.key(fingers, m));
 	}
 
-	/** A line that chooses one of the actions, or a text of the user's own. */
-	private void action(final String title, String shown, final String[] names, final String now, final String key) {
-		ui.link(
-			title,
-			"",
-			shown,
-			new Act() {
-				void run() {
-					ui.pick(
-						title,
-						names,
-						now.startsWith(Bottom.TEXT + "=") ? Gestes.IDS.length - 1 : Arrays.asList(Gestes.IDS).indexOf(now),
-						new DialogInterface.OnClickListener() {
-							public void onClick(DialogInterface d, int i) {
-								d.dismiss();
-								if (!Gestes.IDS[i].equals(Bottom.TEXT)) {
-									prefs.edit().putString(key, Gestes.IDS[i]).apply();
-									show(page);
-								} else written(key, now);
-							}
-						}
-					);
-				}
-			}
-		);
-	}
-
-	/** Asks for the text an action writes. */
-	private void written(final String key, String now) {
-		LinearLayout v = new LinearLayout(this);
-		v.setOrientation(LinearLayout.VERTICAL);
-		v.setPadding(ui.px(20), ui.px(8), ui.px(20), 0);
-		ui.begin(v);
-		final EditText t = ui.field("Texte à écrire", true);
-		if (now.startsWith(Bottom.TEXT + "=")) t.setText(now.substring(Bottom.TEXT.length() + 1));
-		new AlertDialog.Builder(this)
-			.setTitle("Texte à écrire")
-			.setView(v)
-			.setNegativeButton("Annuler", null)
-			.setPositiveButton(
-				"Enregistrer",
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int w) {
-						if (t.getText().length() > 0) prefs
-							.edit()
-							.putString(key, Bottom.TEXT + "=" + t.getText())
-							.apply();
-						show(page);
-					}
-				}
-			)
-			.show();
+	/** A line that chooses one of the actions, with what some of them need. */
+	private void action(String title, String[] names, String usual, String key) {
+		ActionPick.line(ui, title, Gestes.IDS, names, usual, key, again);
 	}
 
 	// ----- Hotstrings -----
@@ -2046,6 +1995,7 @@ public final class Reglages
 		else if (slot.equals("feel")) FeelRows.tries(ui, picture.feel);
 		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
 		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
+		else if (slot.equals("shortcuts")) Shortcuts.rows(ui, again);
 		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
 		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);

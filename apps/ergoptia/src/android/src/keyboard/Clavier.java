@@ -1187,6 +1187,7 @@ public class Clavier
 	@Override
 	public void onWindowHidden() {
 		super.onWindowHidden();
+		workflow.stop();
 		if (view != null) view.quiet = false;
 	}
 
@@ -1767,9 +1768,8 @@ public class Clavier
 
 	/** Whether « Coller » leaves out bold, colors and sizes. */
 	static final String PLAIN_PASTE = "plainPaste";
-	private static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
-
-	private static final int SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+	private static final int CONTROL = Modifiers.CONTROL,
+		SHIFTED = Modifiers.SHIFTED;
 
 	/** What a gesture of several fingers, or a key on another layer, does. */
 	@Override
@@ -1782,16 +1782,19 @@ public class Clavier
 			return;
 		}
 		if (Actions.has(a)) {
+			int[] keys = Actions.keys(a);
+			if (keys != null) {
+				go(keys[0], keys[1]);
+				return;
+			}
 			last = null;
 			if (Actions.edits(a)) remember(History.DELETE);
 			Actions.run(this, c, a, current());
 			done();
 			return;
 		}
-		if (a.startsWith(Bottom.TEXT + "=")) {
-			last = null;
-			put(0, a.substring(Bottom.TEXT.length() + 1));
-			done();
+		if (Needs.asks(Needs.id(a))) {
+			given(c, Needs.id(a), Needs.given(a));
 			return;
 		}
 		if (a.equals("escape")) go(KeyEvent.KEYCODE_ESCAPE, 0);
@@ -1863,6 +1866,24 @@ public class Clavier
 		else if (a.equals("settings")) settings();
 		else if (a.equals("hide")) hide();
 		else throw new IllegalArgumentException("action " + a);
+	}
+
+	/** The workflow under way, if one waits. */
+	private final WorkflowRun workflow = new WorkflowRun(this);
+
+	/** Does an action that needs something, with what the user gave; without it, there is nothing to do. */
+	private void given(InputConnection c, String id, String given) {
+		if (given == null) return;
+		last = null;
+		if (id.equals(Needs.WORKFLOW)) workflow.start(given);
+		else if (id.equals(Needs.WRAP)) {
+			remember(History.OTHER);
+			Needs.wrap(given).around(c);
+			done();
+		} else if (id.equals(Bottom.TEXT)) {
+			put(0, given);
+			done();
+		} else Actions.open(this, id, given);
 	}
 
 	/** Selects the word at the cursor; what is selected already grows to its sentence, then to the whole text. */

@@ -778,7 +778,7 @@ final class KeyboardView extends View {
 					: ", active";
 		if (k.kind == Board.TEXT && k.label != null) return k.label.isEmpty() ? k.code : k.label;
 		String other = instead(k);
-		if (other != null) return Gestes.name(other);
+		if (other != null) return Gestes.name(getContext(), other);
 		if (k.kind == Board.ENTER && on.isEmpty()) return enter.name;
 		if (k.kind != Board.CHAR && k.kind != Board.TEXT) return Bottom.named(k.kind) + (mods.on(k.kind) ? ", active" : on);
 		return hidden() ? HIDDEN : named(value(k, level()));

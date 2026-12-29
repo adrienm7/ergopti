@@ -32,8 +32,8 @@ final class Modifiers {
 	private static final String BEFORE = "KeyT",
 		AFTER = "KeyY";
 	private static final float CUT = .3f;
-	private static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON,
-		OPTION = KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON,
+	private static final int OPTION = KeyEvent.META_ALT_ON | KeyEvent.META_ALT_LEFT_ON;
+	static final int CONTROL = KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON,
 		SHIFTED = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
 
 	private boolean ctrl, alt;
@@ -132,6 +132,12 @@ final class Modifiers {
 		int[] key = key(text);
 		if (key == null) clear();
 		else send(c, key[0], key[1] | (shift ? SHIFTED : 0));
+	}
+
+	/** A key pressed and released, whatever modifiers of the screen are armed. */
+	static void strike(InputConnection c, int key, int meta) {
+		emit(c, KeyEvent.ACTION_DOWN, key, meta);
+		emit(c, KeyEvent.ACTION_UP, key, meta);
 	}
 
 	private static void emit(InputConnection c, int action, int key, int meta) {
