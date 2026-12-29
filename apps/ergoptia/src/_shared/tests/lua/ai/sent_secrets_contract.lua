@@ -1,4 +1,4 @@
---- _shared/tests/lua/ai/api/sent_secrets_contract.lua
+--- _shared/tests/lua/ai/sent_secrets_contract.lua
 
 --- ==============================================================================
 --- MODULE: Secrets A Request Sent Contract

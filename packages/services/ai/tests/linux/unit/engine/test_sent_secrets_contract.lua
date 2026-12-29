@@ -9,6 +9,6 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.ai.api.sent_secrets_contract").run(helpers)
+require("tests.lua.ai.sent_secrets_contract").run(helpers)
 
 return true
