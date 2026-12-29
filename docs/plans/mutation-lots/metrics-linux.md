@@ -13,10 +13,13 @@ what `apps/ergoptia/src/linux/metrics` holds that is not a mounted copy
 node tools/mutation/run.cjs tools/mutation/modules/metrics-linux.mutation.json --workers=4 --file=<source> --report=<json>
 ```
 
-The configuration names every Linux unit test, which is too slow for this lot.
-Each file is measured in two passes with a copy of it outside the checkout, the
-tool unchanged: the first runs, for each mutant, the twelve short tests that
-cover most of the file; the second runs every statistics test on what survived.
+The configuration names every Linux unit test, the driver's and the package's
+(until 29 December it named only the driver's folder, which the statistics tests
+had left). That is too slow for this lot: each file is measured in two passes with
+a copy of it outside the checkout, the tool unchanged, that names the package's
+tests (`{metrics}/tests/linux/unit/**`). The first pass runs, for each mutant, the
+twelve short tests that cover most of the file; the second runs every statistics
+test on what survived. No figure below comes from the driver's folder alone.
 The nearest tests go first (`nearest-killers.cjs`, branch `coordination`).
 
 ## State on 29 December 2026: under way

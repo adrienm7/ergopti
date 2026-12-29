@@ -4,7 +4,7 @@
 		{
 			"lane": "linux",
 			"mutate": ["{metrics}/src/linux/**/*.lua", "{ergoptia.linux}/metrics/ui/**/*.lua"],
-			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua"]
+			"tests": ["{ergoptia.linux}/tests/unit/**/*.lua", "{metrics}/tests/linux/unit/**/*.lua"]
 		}
 	],
 	"equivalents": [
