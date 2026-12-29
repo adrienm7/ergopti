@@ -161,6 +161,7 @@ return {
 	"tests.unit.platform.input.keycodes.test_key_names_data_behaviour_contract",
 	"tests.unit.platform.input.test_modifier_custody_behaviour_contract",
 	"tests.unit.platform.input.test_modifier_custody_channel_behaviour_contract",
+	"tests.unit.platform.input.test_modifier_custody_channel_mixed_use_contract",
 	"tests.unit.platform.input.test_send_input_behaviour_contract",
 	"tests.unit.platform.input.devices.test_keysym_alphabet",
 	"tests.unit.platform.input.uinput_writer.test_kernel_source_issuer",
