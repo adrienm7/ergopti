@@ -1,4 +1,4 @@
---- _shared/tests/lua/core/key_order.lua
+--- _shared/tests/lua/runner/key_order.lua
 
 --- ==============================================================================
 --- MODULE: Order Of The Keys Of A Table, By A Seed

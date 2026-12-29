@@ -1,16 +1,16 @@
---- _shared/tests/lua/core/key_order_contract.lua
+--- _shared/tests/lua/runner/key_order_contract.lua
 
 --- ==============================================================================
 --- MODULE: Shared Lua Key Order Contract
 --- DESCRIPTION:
---- Pins tests.lua.core.key_order, the order --shuffle gives the text keys of a
+--- Pins tests.lua.runner.key_order, the order --shuffle gives the text keys of a
 --- table a test walks with pairs: one seed replays it, another seed changes it, and
 --- the walks of the product stay Lua's own.
 --- ==============================================================================
 
 local M = {}
 
-local KeyOrder = require("tests.lua.core.key_order")
+local KeyOrder = require("tests.lua.runner.key_order")
 
 --- Walks a table of text and other keys as a test does under one seed.
 --- @param helpers table The driver's test helpers.

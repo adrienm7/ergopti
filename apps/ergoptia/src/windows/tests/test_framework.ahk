@@ -732,7 +732,7 @@ _DriverIsPrivateRunner(FileName) => SubStr(FileName, 1, 1) == "."
 
 ; The name of a private runner. A tool that runs this suite in several Windows at
 ; once says who owns it: a process id then means nothing to the others
-; (tools/test/lib/private-runners.cjs).
+; (private-runners.cjs of the test tools).
 ; @param Purpose {String} What the copy is for, in lower case.
 ; @param Id {String} "process id_tick_random" of the test that makes it.
 _TestPrivateRunnerName(Purpose, Id) {
@@ -1421,7 +1421,7 @@ _TestReplayCommand(Interpreter, Entry, Arguments) {
 	return Command
 }
 
-; How many scenarios hold every timer back now (support/core/timers_due.ahk).
+; How many scenarios hold every timer back now (TestTimersHold).
 global TEST_TIMERS_HELD := 0
 
 ; Runs a wait for a timer, which timers held back would never end.
