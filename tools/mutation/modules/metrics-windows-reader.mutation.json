@@ -1,0 +1,157 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{metrics}/src/windows/engine/reader/**/*.ahk"],
+			"tests": [
+				"{metrics}/tests/windows/unit/**/*.ahk",
+				"{ai.package}/tests/windows/unit/api/test_token_crypto_receiving.ahk",
+				"{ergoptia.windows}/tests/unit/core/fs/sqlite/test_query_failure.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_worker_identity.ahk",
+				"{ergoptia.windows}/tests/unit/core/process/shell_runner/test_worker_spawn_args_are_strings.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_{profile_ownership,range_*,reading_preferences,script_outcomes,warm_hosts}.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_{app_picker_generation,bounded_focus_snapshot}.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk",
+				"{hotstrings}/tests/windows/unit/engine/catalogue/test_count_units.ahk",
+				"{hotstrings}/tests/windows/unit/engine/engine/test_fire_log_{callable_replacement,privacy,suspend_boundary}.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_{category_off_rule,command_deferral,live_apply}.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/test_metrics_path.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/dispatch/test_{hotpath_*,phase_stats}.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/test_keyboard_hook_guard.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/migration/test_{keystats_migration_read_refusal,native_write,open_refusal}.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/persistence/test_{shortcuts_types,snapshot_obsolete_parent,typed_producers}.ahk",
+				"{packages}/features/shortcuts/tests/windows/unit/engine/test_keepawake_session_parity.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ledger_catalog.ahk",
+			"source": "Data := Buffer(592)",
+			"original": "592",
+			"replacement": "593",
+			"reason": "the native record is 592 bytes long, so nothing reads or writes the byte after it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ledger_catalog.ahk",
+			"source": "if (NumGet(Data, 0, \"UInt\") & 0x10) && Name != \".\" && Name != \"..\" {",
+			"original": "0x10",
+			"replacement": "17",
+			"reason": "the added bit admits a read-only file, whose path followed by data.sql is absent and adds no ledger"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending := Buffer(0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reserve is grown to the first read before any byte is put in it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "if Pending.Size < Required",
+			"original": "Pending.Size < Required",
+			"replacement": "(true)",
+			"reason": "a reserve sized again is never smaller than what it must hold and keeps its bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "if Pending.Size < Required",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a reserve that is exactly full would only be sized again, and keeps its bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending.Size := Min(KLRRebuildConst.MAX_FRAME_BYTES + Count, Max(Required, Max(1, Pending.Size * 2)))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the floor of the reserve is under what the read already requires, or adds a spare byte"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending.Size := Min(KLRRebuildConst.MAX_FRAME_BYTES + Count, Max(Required, Max(1, Pending.Size * 2)))",
+			"original": "*",
+			"replacement": "/",
+			"reason": "half the old reserve is under what the read already requires, which is then the size taken"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending.Size := Min(KLRRebuildConst.MAX_FRAME_BYTES + Count, Max(Required, Max(1, Pending.Size * 2)))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "only the spare room of the reserve changes, and nothing reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "_KLR_RebuildFrameScan(StrGet(Pending, -Complete, \"UTF-8\"), Start, Start + Complete, Index)",
+			"original": "-",
+			"replacement": "",
+			"reason": "the read blanked every NUL, so a length that stops at one reads the same bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Sleep(-1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any negative pause answers the waiting messages and returns at once"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "if SubStr(Match[0], 1, 2) = \"--\" {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the pattern is one group, so the whole match and its group are the same text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Index[\"commit\"] := ByteCursor + StrPut(Match[0], \"UTF-8\") - 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the pattern is one group, so the whole match and its group are the same text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Index[\"commit\"] := ByteCursor + StrPut(Match[0], \"UTF-8\") - 1",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "a commit line holds ASCII alone, one byte per character in every encoding"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Buf := Buffer(Size + 4)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "only a spare byte after the closing mark changes, and nothing reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "StrPut(Closer, Buf.Ptr + Size, 4, \"UTF-8\")",
+			"original": "4",
+			"replacement": "5",
+			"reason": "the longest closing mark fills four bytes with its end, so a wider limit writes nothing more"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "StrPut(Closer, Buf.Ptr + Size, 4, \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "a closing mark holds ASCII alone, the same bytes in every ANSI code page"
+		}
+	]
+}
