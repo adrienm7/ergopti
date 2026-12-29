@@ -127,13 +127,35 @@ function parentsOfNextCommit(root) {
 }
 
 /**
- * The lines the next commit adds to a file. A merge adds none of the lines one of
+ * The old name of a file the next commit renames.
+ * @param {string} root The checkout.
+ * @param {string} parent The commit it is compared with.
+ * @param {string} file The file's new name.
+ * @param {Map<string, Map<string, string>>} known The renames read so far, by parent.
+ * @returns {string | undefined}
+ */
+function formerName(root, parent, file, known) {
+	if (!known.has(parent)) {
+		// Without a limit: past it Git stops looking, and a large move reads as new files.
+		const renames = ['diff', '--cached', '-M', '-l0', '--diff-filter=R', '--name-status', '-z'];
+		const cells = gitIn(root, ...renames, parent).split('\0');
+		const names = new Map();
+		for (let at = 0; at + 2 < cells.length; at += 3) names.set(cells[at + 2], cells[at + 1]);
+		known.set(parent, names);
+	}
+	return known.get(parent).get(file);
+}
+
+/**
+ * The lines the next commit adds to a file. A renamed file adds none of the lines it had. A merge adds none of the lines one of
  * its parents holds: they are that branch's, which its own commits checked.
  */
-function addedLines(file, root = REPO_ROOT) {
+function addedLines(file, root = REPO_ROOT, renames = new Map()) {
 	const [first, ...others] = parentsOfNextCommit(root).map((parent) => {
 		const lines = new Set();
-		const diff = gitIn(root, 'diff', '--cached', '-U0', parent, '--', file);
+		const former = formerName(root, parent, file, renames);
+		const names = former ? ['-M', '-l0', parent, '--', former, file] : [parent, '--', file];
+		const diff = gitIn(root, 'diff', '--cached', '-U0', ...names);
 		for (const [, start, count = '1'] of diff.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm))
 			for (let line = Number(start); line < Number(start) + Number(count); line++) lines.add(line);
 		return lines;
@@ -157,6 +179,7 @@ function candidates({ mode, prefixes }) {
 /** Reads the files; returns each British form left, rewriting them on demand. */
 function check(options) {
 	const left = [];
+	const renames = new Map();
 	for (const file of candidates(options)) {
 		const target = path.join(REPO_ROOT, file);
 		const status = fs.lstatSync(target, { throwIfNoEntry: false });
@@ -165,7 +188,7 @@ function check(options) {
 		let found = britishOf(file, text);
 		if (found.length === 0) continue;
 		if (options.mode === '--staged' && !isWhole(file)) {
-			const added = addedLines(file);
+			const added = addedLines(file, REPO_ROOT, renames);
 			found = found.filter(({ line }) => added.has(line));
 		}
 		if (options.write) fs.writeFileSync(target, americanized(text, found), 'utf8');

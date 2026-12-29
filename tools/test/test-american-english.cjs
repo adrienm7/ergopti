@@ -150,6 +150,18 @@ withScratchRepository(({ root, git, write, commit }) => {
 	assert.deepEqual(added(), [8], 'a line an ordinary commit adds is not read');
 });
 
+// A file moved keeps the lines it had, whatever they say: only the changed one is read.
+withScratchRepository(({ root, git, write, commit }) => {
+	const lines = ['one', 'the colour', 'three', 'four', 'five'];
+	write('old.md', `${lines.join('\n')}\n`);
+	commit('start');
+	git('mv', 'old.md', 'new.md');
+	assert.deepEqual([...addedLines('new.md', root)], [], 'a moved line is read as an added one');
+	write('new.md', `${lines.with(3, 'changed').join('\n')}\n`);
+	git('add', '-A');
+	assert.deepEqual([...addedLines('new.md', root)], [4], 'the line a move changes is not read');
+});
+
 // The list holds words both spellings share for neither.
 for (const word of ['analyses', 'exercise', 'four', 'controlled', 'promise', 'dialogue', 'your'])
 	assert.equal(pairs.has(word), false, `${word} is American too`);
