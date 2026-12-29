@@ -2117,6 +2117,101 @@
 			"reason": "A program or outcome list of another class is refused by the snapshot of the recipe below, which compares the base of each nested list."
 		},
 		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if (Disabled && ReasonKey != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "MenuItemRef_NoteGreyed keeps nothing for an empty reason, and an empty one is the only value for which this condition changes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive()",
+			"original": "!SourceLive()",
+			"replacement": "(false)",
+			"occurrence": 4,
+			"reason": "The same function is asked again by the last statement, and only two pure reads of the captured factory run in between."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 157,
+			"reason": "This line is never reached: the format was tried on two texts when the receipt was taken, the receipt was just proved current, and both values were proved texts."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Root != Receipt[\"root\"] || !(Root is Map) || ObjGetBase(Root) != Map.Prototype",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 4,
+			"reason": "A root of another class is refused by the same comparison made again after the caption is formatted, which reads nothing of the root."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 286,
+			"reason": "This line is never reached: _MR_RenderRows counts one for a record with a nonempty label and a built menu, which is what the lines above proved of the one row it is given."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Label := unset",
+			"original": "Label := unset",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Nothing assigns the local before this line, so it is already unset when the caption readers are asked."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Disabled && ReasonKey != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "MenuItemRef_NoteGreyed keeps nothing for an empty reason, and an empty one is the only value for which this condition changes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(Root is Map) || ObjGetBase(Root) != Map.Prototype",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A root of another class is refused by the currentness check that ends the function, which compares its base with Map.Prototype."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Root != Receipt[\"root\"] || !(Root is Map) || ObjGetBase(Root) != Map.Prototype",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A root of another class is refused by the same comparison made again after the caption is formatted, which reads nothing of the root."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || Count < 0",
+			"original": "!SourceLive() || Count < 0",
+			"replacement": "(false)",
+			"reason": "When the source moved the loop asks SourceLive again, and a menu that is gone or empty runs no turn, so no row matches and the slot is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !Guard.Call(TemplateOwner) || !Guard.Call(Admission)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "The template owner is guarded again just before its next call, and only the admission of the rows already read runs in between."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 179,
+			"reason": "This line is never reached: both formats were tried on their number of texts when the receipt was taken, the receipt was just proved current, and both values were proved texts."
+		},
+		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "if (Id and Id != 0xFFFFFFFF) {",
 			"original": "(Id and Id != 0xFFFFFFFF)",
