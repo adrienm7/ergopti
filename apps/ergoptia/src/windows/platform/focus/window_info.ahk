@@ -105,19 +105,13 @@ _WIInfoFromHwnd(HWND) {
 	local Info := _WIEmptyInfo()
 	local WinSpec := HWND = 0 ? "A" : "ahk_id " . HWND
 	try {
-		local Title := WinGetTitle(WinSpec)
-		if Title != ""
-			Info["windowTitle"] := Title
+		Info["windowTitle"] := WinGetTitle(WinSpec)
 	}
 	try {
-		local ProcName := WinGetProcessName(WinSpec)
-		if ProcName != ""
-			Info["appId"] := ProcName
+		Info["appId"] := WinGetProcessName(WinSpec)
 	}
 	try {
-		local ProcPath := WinGetProcessPath(WinSpec)
-		if ProcPath != ""
-			Info["executablePath"] := ProcPath
+		Info["executablePath"] := WinGetProcessPath(WinSpec)
 	}
 	return Info
 }
@@ -465,8 +459,7 @@ WICaptureBoundedFocusSnapshot(TitleTimeoutMs := WI_FOCUS_TITLE_TIMEOUT_MS) {
 	; resident caller. A future caller cannot accidentally stretch its own
 	; non-interruptible transaction across the target-window message.
 	InheritedCritical := A_IsCritical
-	if InheritedCritical
-		Critical("Off")
+	Critical("Off")
 	try {
 		HWND := DllCall("User32\GetForegroundWindow", "Ptr")
 		if !HWND
@@ -513,8 +506,7 @@ WICaptureBoundedFocusSnapshot(TitleTimeoutMs := WI_FOCUS_TITLE_TIMEOUT_MS) {
 	} catch {
 		return _WIRejectedFocusSnapshot("native_error")
 	} finally {
-		if InheritedCritical
-			Critical(InheritedCritical)
+		Critical(InheritedCritical)
 	}
 }
 
