@@ -38,7 +38,7 @@ private struct StatisticsView: View {
 				} header: {
 					Text("Comment c’est compté").aroundRows()
 				} footer: {
-					Text("Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe.").aroundRows()
+					Text("Ces nombres restent sur cet appareil : jamais le texte, ni rien d’un mot de passe. iOS ne signale au clavier que les champs de mot de passe. Le comptage, activé à l’origine, se désactive dans « Statistiques de frappe ».").aroundRows()
 				}
 			} else {
 				Section {

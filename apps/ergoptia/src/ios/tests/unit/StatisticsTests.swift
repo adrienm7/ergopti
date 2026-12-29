@@ -313,6 +313,14 @@ final class StatisticsTests: XCTestCase {
 
 	// ======= The page =======
 
+	func testOnAtFirstWithTheBarOff() throws {
+		var settings = try Settings(SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8)))
+		XCTAssertTrue(settings.flag("stats"))
+		XCTAssertFalse(settings.flag("statsBar"))
+		settings["stats"] = .flag(false)
+		XCTAssertFalse(settings.flag("stats"))
+	}
+
 	func testThePageSaysEachFigure() throws {
 		var day = Statistics.Day()
 		(day.keys, day.errors, day.time, day.produced, day.replaced) = (12_345, 617, 3_900_000, 700, 45)

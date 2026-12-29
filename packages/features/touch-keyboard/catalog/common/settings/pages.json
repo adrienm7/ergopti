@@ -2609,13 +2609,13 @@
 		"stats": [
 			{
 				"title": "Compter la frappe",
-				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ou un champ privé.",
+				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
 				"rows": [
 					{
 						"type": "switch",
 						"id": "stats",
 						"label": "Compter les touches et la vitesse",
-						"default": false,
+						"default": true,
 						"redraws": true
 					},
 					{

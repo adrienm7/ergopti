@@ -353,13 +353,14 @@ public class StatsTest extends Bench {
 	}
 
 	@Test
-	public void offAtFirstAndOnFromTheSettings() throws Exception {
+	public void onAtFirstAndOffFromTheSettings() throws Exception {
 		open(false);
 		Store.prefs(k).edit().remove(Stats.ON).commit();
 		ShadowLooper.idleMainLooper();
 		keys("ab");
-		Assert.assertEquals(0, today().keys);
-		Store.prefs(k).edit().putBoolean(Stats.ON, true).commit();
+		Assert.assertEquals(2, today().keys);
+		Assert.assertEquals("the bar waits to be asked", KeyboardView.NO_SPEED, g("speed"));
+		Store.prefs(k).edit().putBoolean(Stats.ON, false).commit();
 		ShadowLooper.idleMainLooper();
 		keys("ab");
 		Assert.assertEquals(2, today().keys);
