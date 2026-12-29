@@ -38,9 +38,9 @@ which is not in this lot: none of their mutants is here.
 
 ## How the files are judged
 
-Five child processes load the shipped source with recorded doubles of its neighbors
-(`tests/fixtures/menu/tray_{rebuild,feature_rows,submenus,root,menu}_body.ahk`), each run by a
-`*_child.ahk` test of `tests/unit/menu/builder/`. A case reads the calls a row, a click or a
+Six child processes load the shipped source with recorded doubles of its neighbors
+(`tests/fixtures/menu/tray_{actions,rebuild,feature_rows,submenus,root,menu}_body.ahk`), each run by a
+`*_child.ahk` test of `tests/unit/menu/builder/children/`. A case reads the calls a row, a click or a
 rebuild makes, in their order, and what it answers. They also see what the suite's own process
 cannot: the values a module starts with, because the suite has already rebuilt the tray when a
 test reads them.

@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/builder/test_menu_rebuild_child.ahk
+﻿; tests/unit/menu/builder/children/test_menu_rebuild_child.ahk
 
 ; ==============================================================================
 ; MODULE: Tray Rebuild With Recorded Neighbors

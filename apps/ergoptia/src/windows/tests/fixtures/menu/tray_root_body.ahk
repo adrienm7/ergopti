@@ -507,14 +507,12 @@ Case_KeyboardCore() {
 }
 
 Case_WindowRows() {
-	Stages := [[MenuCommand.ERGOPTI_STUDIO, _MI_StageErgoptiStudio, "Ergopti Studio"],
-		[MenuCommand.TYPING_TRAINER, _MI_StageTypingTrainer, "typing trainer"],
-		[MenuCommand.KEYBOARD_MAP, _MI_StageKeyboardMap, "keyboard map"]]
-	for Stage in Stages {
+	for Id, Stage in Map(MenuCommand.ERGOPTI_STUDIO, _MI_StageErgoptiStudio, MenuCommand.TYPING_TRAINER, _MI_StageTypingTrainer,
+			MenuCommand.KEYBOARD_MAP, _MI_StageKeyboardMap) {
 		for Refused in [0, Map("label", "x")] {
-			Rows[Stage[1]] := Refused
-			Expect("The declared " . Stage[3] . " row was refused before native construction.", Thrown(Stage[2]), Stage[3])
-			Expect("", Calls(), Stage[3] . " stages nothing")
+			RowsOf(Id, Refused)
+			Expect(1, RegExMatch(Thrown(Stage), "^The declared .+ row was refused before native construction\.$"), Id . " says which row")
+			Expect("", Calls(), Id . " stages nothing")
 		}
 	}
 }

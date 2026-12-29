@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/builder/test_menu_submenus_child.ahk
+﻿; tests/unit/menu/builder/children/test_menu_submenus_child.ahk
 
 ; ==============================================================================
 ; MODULE: Tray Submenus With Recorded Neighbors

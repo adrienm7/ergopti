@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/builder/test_tray_menu_child.ahk
+﻿; tests/unit/menu/builder/children/test_tray_menu_child.ahk
 
 ; ==============================================================================
 ; MODULE: Tray Menu Tables As Declared

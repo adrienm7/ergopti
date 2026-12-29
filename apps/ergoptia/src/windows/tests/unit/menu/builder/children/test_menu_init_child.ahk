@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/builder/test_menu_init_child.ahk
+﻿; tests/unit/menu/builder/children/test_menu_init_child.ahk
 
 ; ==============================================================================
 ; MODULE: Tray Root With Recorded Neighbors
