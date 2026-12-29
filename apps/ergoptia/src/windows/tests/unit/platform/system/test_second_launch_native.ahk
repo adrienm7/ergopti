@@ -29,7 +29,7 @@ _SLN_Join(Lists*) {
 	return All
 }
 
-_SLN_Product() => ["versize C:\x\driver.exe", "verread C:\x\driver.exe 100 100", "query \VarFileInfo\Translation",
+_SLN_Product() => ["versize C:\x\driver.exe", "verread C:\x\driver.exe 0 100 100", "query \VarFileInfo\Translation",
 	"query \StringFileInfo\040c04b0\ProductName",
 	"facts created=111;image=C:\x\driver.exe;own_session=1042;product=My Product;published=777;session=1005;title=the title;"]
 
@@ -76,21 +76,22 @@ Test("second launch: a close request is asked, denied by a higher owner, or fail
 _SLN_MainWindowOfTheProcessOnly() {
 	PlatformChildExpect("second_launch.ahk", "windows", "find AutoHotkey", "0 <>",
 		"find AutoHotkey", "find AutoHotkey", "title 32 65536 32767", "32 <the title>",
-		"find AutoHotkey", "find AutoHotkey", "find AutoHotkey", "find AutoHotkey", "0 <>")
+		"find AutoHotkey", "find AutoHotkey", "find AutoHotkey", "find AutoHotkey", "0 <>",
+		"find AutoHotkey", "find AutoHotkey", "title 35 65536 32767", "35 <>")
 }
 Test("second launch: the main window is the first AutoHotkey window of that process", _SLN_MainWindowOfTheProcessOnly)
 
 _SLN_NativeFactsAndTheirFailures() {
 	PlatformChildExpect("second_launch.ahk", "facts", "1009", "times 77 32 8 16 24", "111", "attributes 0 36", "777",
 		"image 88 0 65536 32767", "C:\x\driver.exe",
-		"OSError 87 ProcessIdToSessionId", "times 77 32 8 16 24", "OSError 6 GetProcessTimes",
-		"attributes 0 36", "OSError 2 GetFileAttributesExW",
-		"image 88 0 65536 32767", "OSError 31 QueryFullProcessImageNameW")
+		"OSError 87 in SecondLaunch_WindowsSession ProcessIdToSessionId", "times 77 32 8 16 24", "OSError 6 in SecondLaunch_CreationTime GetProcessTimes",
+		"attributes 0 36", "OSError 2 in SecondLaunch_FileWriteTime GetFileAttributesExW",
+		"image 88 0 65536 32767", "OSError 31 in SecondLaunch_ImagePath QueryFullProcessImageNameW")
 }
 Test("second launch: session, start, write time and image are read, a failure raises", _SLN_NativeFactsAndTheirFailures)
 
 _SLN_ProductNameOrNothing() {
-	Size := "versize C:\a.exe", Read := "verread C:\a.exe 100 100", Tr := "query \VarFileInfo\Translation"
+	Size := "versize C:\a.exe", Read := "verread C:\a.exe 0 100 100", Tr := "query \VarFileInfo\Translation"
 	Name := "query \StringFileInfo\040c04b0\ProductName"
 	PlatformChildExpect("second_launch.ahk", "product", Size, Read, Tr, Name, "<My Product>",
 		Size, Read, Tr, "<>",
