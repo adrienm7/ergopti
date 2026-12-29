@@ -1,0 +1,202 @@
+// tools/maintainer/replay-moves.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Move Replay
+ * DESCRIPTION:
+ * Replays the moves of moves/groups.json, beside it, on the checkout: each
+ * group is one command and one commit. The move itself is made by split-folder.cjs
+ * or move-to-package.cjs from the group's data; this tool then applies the listed
+ * replacements, carries the hash pins and the French prints, regenerates, formats
+ * and stages. A branch that holds an old result never merges it: it replays.
+ *
+ * USAGE:
+ *   npm run replay:moves -- --list
+ *   npm run replay:moves -- --group <id> [--group <id>...] [--apply] [--commit]
+ *   --apply   act on a clean tree and stage the result (dry run without it)
+ *   --no-gen  leave the generators out, to read a rehearsal sooner
+ *   --commit  with --apply, commit each group with its message, every hook on
+ * replay-moves.md, in the tooling documentation, documents it.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { parseMap, planSplit } = require('../lib/modules/path-moves.cjs');
+const {
+	applyEdits,
+	resealPins,
+	restampTranslations,
+	snapshot
+} = require('../lib/modules/move-fixups.cjs');
+
+const ROOT = repoPaths.REPO_ROOT;
+const MOVES = path.join(__dirname, 'moves');
+const HELPERS = path.join(MOVES, 'helpers.json');
+const PROJECTIONS = path.join(MOVES, 'projections.json');
+
+/**
+ * Parses the command line.
+ * @param {string[]} argv
+ * @returns {{list: boolean, groups: string[], apply: boolean, commit: boolean, gen: boolean}}
+ */
+function parseArgs(argv) {
+	const opts = { list: false, groups: [], apply: false, commit: false, gen: true };
+	for (let i = 0; i < argv.length; i++) {
+		if (argv[i] === '--list') opts.list = true;
+		else if (argv[i] === '--apply') opts.apply = true;
+		else if (argv[i] === '--commit') opts.commit = true;
+		else if (argv[i] === '--no-gen') opts.gen = false;
+		else if (argv[i] === '--group' && argv[i + 1]) opts.groups.push(argv[++i]);
+		else throw new Error(`Unknown argument ${argv[i]}.`);
+	}
+	if (opts.commit && !opts.apply) throw new Error('--commit needs --apply.');
+	if (opts.list === opts.groups.length > 0) throw new Error('Give either --list or --group.');
+	return opts;
+}
+
+/**
+ * Runs a program in the checkout and stops on its failure.
+ * @param {string} program
+ * @param {string[]} args
+ * @param {boolean} [isQuiet] Return its output instead of showing it.
+ * @returns {string}
+ */
+function run(program, args, isQuiet = false) {
+	const done = spawnSync(program, args, {
+		cwd: ROOT,
+		encoding: 'utf8',
+		maxBuffer: 1 << 28,
+		stdio: isQuiet ? 'pipe' : ['ignore', 'inherit', 'inherit'],
+		windowsHide: true
+	});
+	if (done.error) throw done.error;
+	if (done.status !== 0)
+		throw new Error(
+			`${path.basename(program)} ${args.slice(0, 3).join(' ')} failed. ${done.stderr || ''}`
+		);
+	return done.stdout;
+}
+
+const git = (...args) => run('git', args, true);
+const node = (...args) => run(process.execPath, args);
+
+/** Stages every change: the tree was clean when the group started. */
+const stageAll = () => git('add', '-A', '--', '.');
+
+/**
+ * A split group: its command and where each file stands afterward.
+ * @param {object} group
+ * @returns {{command: string[], target: (rel: string) => string}}
+ */
+function splitOf(group) {
+	const map = path.join(MOVES, group.map);
+	const { places } = planSplit(
+		parseMap(fs.readFileSync(map, 'utf8')),
+		gitPaths(ROOT, ['ls-files', '-z'])
+	);
+	return {
+		command: [path.join(__dirname, 'split-folder.cjs'), '--map', map, '--helpers', HELPERS],
+		target: (rel) => places.get(rel) ?? rel
+	};
+}
+
+/**
+ * A package group: its command. Its readers keep the old path, so only the moved
+ * files change place, and a mount stands where each was.
+ * @param {object} group
+ * @returns {{command: string[], target: (rel: string) => string}}
+ */
+function packageOf(group) {
+	return {
+		command: [path.join(__dirname, 'move-to-package.cjs'), path.join(MOVES, group.folder)],
+		target: (rel) => rel
+	};
+}
+
+const KINDS = Object.freeze({ split: splitOf, package: packageOf });
+
+/**
+ * The replacements of a group, with their paths expanded.
+ * @param {object} group
+ * @returns {object[]} As applyEdits reads them.
+ */
+function editsOf(group) {
+	if (!group.edits) return [];
+	const edits = JSON.parse(fs.readFileSync(path.join(MOVES, group.edits), 'utf8'));
+	const at = (name) => name && repoPaths.expand(name);
+	return edits.map((edit) => ({ ...edit, file: at(edit.file), files: at(edit.files) }));
+}
+
+/**
+ * Replays one group.
+ * @param {object} group
+ * @param {{apply: boolean, commit: boolean, gen: boolean}} opts
+ */
+function replay(group, opts) {
+	const { command, target } = KINDS[group.kind](group);
+	if (!opts.apply) {
+		node(...command);
+		return;
+	}
+	const dirty = git('status', '--porcelain', '--untracked-files=no');
+	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
+	const { projections } = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'));
+	const before = snapshot(ROOT, gitPaths(ROOT, ['ls-files', '-z']), projections);
+	node(...command, '--apply');
+	stageAll();
+	node(repoPaths.abs('tools.lint', 'lint-conventions.js'), '--fix-banners');
+	stageAll();
+	node(repoPaths.abs('tools.lint', 'check-american-english.cjs'), '--staged', '--write');
+	stageAll();
+	const format = [repoPaths.abs('tools.lint', 'format.cjs'), '--staged'];
+	node(...format);
+	// The listed edits were read on formatted text, so they fit only that.
+	applyEdits(ROOT, editsOf(group), gitPaths(ROOT, ['ls-files', '-z']));
+	stageAll();
+	node(...format);
+	node(repoPaths.abs('tools', 'agents/sync-skills.cjs'), 'write');
+	restampTranslations(ROOT, before, target);
+	console.log(`Hash pins resealed: ${resealPins(ROOT, before, target)}`);
+	if (opts.gen) {
+		node(generatorsOf());
+		console.log(`After the generators: ${resealPins(ROOT, before, target)}`);
+	}
+	stageAll();
+	if (opts.commit) run('git', ['commit', '-q', '-m', group.message]);
+}
+
+/** The command that runs every generator, wherever a split put it. */
+function generatorsOf() {
+	const [, script] = /node (\S+)/.exec(
+		JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts.gen
+	);
+	return path.join(ROOT, script);
+}
+
+/**
+ * Replays the groups asked for, in the order of the list.
+ */
+function main() {
+	const opts = parseArgs(process.argv.slice(2));
+	const { groups } = JSON.parse(fs.readFileSync(path.join(MOVES, 'groups.json'), 'utf8'));
+	if (opts.list) {
+		for (const { id, kind, message } of groups) console.log(`${id} (${kind}): ${message}`);
+		return;
+	}
+	const unknown = opts.groups.filter((id) => !groups.some((group) => group.id === id));
+	if (unknown.length) throw new Error(`Unknown group: ${unknown.join(', ')}.`);
+	for (const group of groups.filter(({ id }) => opts.groups.includes(id))) replay(group, opts);
+}
+
+try {
+	main();
+} catch (error) {
+	console.error(`replay-moves: ${error.message}`);
+	process.exitCode = 1;
+}

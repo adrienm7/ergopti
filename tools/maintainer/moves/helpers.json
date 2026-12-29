@@ -1,0 +1,22 @@
+[
+	{
+		"files": "{tools.test}/mutation/**/*.js",
+		"call": "path\\.join(?=\\(BUILD,)|load|source|cli|loadScript|loadBuildTool|loadTool|toolLoader\\.loadTool",
+		"folder": "{tools.build}"
+	},
+	{
+		"files": "{tools.test}/mutation/**/*.cjs",
+		"call": "path\\.join(?=\\(BUILD,)|load|source|cli|loadScript|loadBuildTool|loadTool",
+		"folder": "{tools.build}"
+	},
+	{
+		"files": "{tools.test}/mutation/**/*.js",
+		"call": "h\\.cli|cli|h\\.fresh|h\\.diagnostics|fresh|diagnostics",
+		"folder": "{tools}/diagnostics"
+	},
+	{
+		"files": "{tools.test}/mutation/**/*.cjs",
+		"call": "h\\.cli|cli|h\\.fresh|h\\.diagnostics|fresh|diagnostics",
+		"folder": "{tools}/diagnostics"
+	}
+]

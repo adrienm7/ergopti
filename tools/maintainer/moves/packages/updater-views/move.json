@@ -1,0 +1,17 @@
+{
+	"id": "updater.package",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/updater/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/updater/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/updater/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

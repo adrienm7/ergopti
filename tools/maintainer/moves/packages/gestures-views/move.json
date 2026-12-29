@@ -1,0 +1,17 @@
+{
+	"id": "gestures",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/gestures/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/gestures/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/gestures/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

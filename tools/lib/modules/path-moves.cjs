@@ -16,6 +16,9 @@
 const posix = require('node:path').posix;
 const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 
+/** The last segment of a row that moves a folder with everything below it. */
+const TREE = '**';
+
 /**
  * Reads the rows of a move map.
  * @param {string} text Its content; blank lines and lines opened by # are skipped.
@@ -34,7 +37,8 @@ function parseMap(text) {
 			throw new Error(`${at}: expected "old path<TAB>new path".`);
 		if (seen.has(from)) throw new Error(`${at}: ${from} is given twice.`);
 		seen.add(from);
-		if (posix.dirname(from).includes('*') || from.split('*').length > 2)
+		const isTree = posix.basename(from) === TREE;
+		if (posix.dirname(from).includes('*') || (!isTree && from.split('*').length > 2))
 			throw new Error(`${at}: one * at most, in the last segment.`);
 		if (from.includes('*') !== to.endsWith('/'))
 			throw new Error(`${at}: a * row, and only a * row, goes to a folder ending in "/".`);
@@ -55,14 +59,18 @@ function parseMap(text) {
 function planSplit(rows, tracked) {
 	const present = new Set(tracked);
 	const exact = rows.filter((row) => !row.from.includes('*'));
+	const isTree = ({ from }) => posix.basename(from) === TREE;
+	const trees = rows.filter(isTree).map(({ from, to }) => ({ dir: `${posix.dirname(from)}/`, to }));
 	const globs = rows
-		.filter((row) => row.from.includes('*'))
+		.filter((row) => row.from.includes('*') && !isTree(row))
 		.map((row) => ({ ...row, dir: posix.dirname(row.from), re: globToRegExp(row.from) }));
 	const places = new Map(exact.map((row) => [row.from, row.to]));
 	for (const file of tracked) {
 		if (places.has(file)) continue;
 		const row = globs.find(({ dir, re }) => posix.dirname(file) === dir && re.test(file));
 		if (row) places.set(file, row.to + posix.basename(file));
+		const tree = !row && trees.find(({ dir }) => file.startsWith(dir));
+		if (tree) places.set(file, tree.to + file.slice(tree.dir.length));
 	}
 	// A file moved earlier by a * row keeps its old name known to late references.
 	for (const { from, to, re } of globs)

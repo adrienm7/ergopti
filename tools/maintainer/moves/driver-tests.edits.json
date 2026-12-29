@@ -1,0 +1,22 @@
+[
+	{
+		"files": "{ergoptia.windows}/tests/run_all.ahk",
+		"pattern": "^#Include unit/(?:apps|dictionary|gestures|hotstrings|keyboard|metrics|shortcuts|updater|layouts)/.*\\n",
+		"new": ""
+	},
+	{
+		"files": "tools/mutation/modules/*.mutation.json",
+		"pattern": "\\{ergoptia\\.macos\\}/tests/unit/hotstrings/",
+		"new": "{hotstrings}/tests/macos/unit/"
+	},
+	{
+		"files": "tools/mutation/modules/*.mutation.json",
+		"pattern": "\\{ergoptia\\.linux\\}/tests/unit/hotstrings/",
+		"new": "{hotstrings}/tests/linux/unit/"
+	},
+	{
+		"files": "tools/mutation/modules/*.mutation.json",
+		"pattern": "\\{ergoptia\\.windows\\}/tests/unit/updater/",
+		"new": "{updater.package}/tests/windows/unit/"
+	}
+]

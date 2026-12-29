@@ -1,0 +1,31 @@
+{
+	"//": "Pins of an earlier text a test rebuilds from a live file: replay-moves.cjs rebuilds the text the same way, so the pin follows a moved path. In order: a later one may swap the pin of an earlier one.",
+	"projections": [
+		{
+			"of": "remap_runtime_queue_test.py",
+			"steps": [
+				{
+					"cutFrom": "\n\n# Keep the original acquisition and error controls independently enrolled.\n",
+					"cutTo": "\n\nif __name__ == \"__main__\":"
+				},
+				{
+					"old": "def executable(directory, source, fixture=\"owned_runtime_queue_test.cpp\"):",
+					"new": "def executable(directory, source):"
+				},
+				{
+					"old": "str(BUILD / \"fixtures\" / fixture),",
+					"new": "str(BUILD / \"fixtures/owned_runtime_queue_test.cpp\"),"
+				}
+			]
+		},
+		{
+			"of": "remap_runtime_build.py",
+			"steps": [
+				{ "dropLine": "\"tools/build/fixtures/owned_runtime_queue_test.cpp\":" },
+				{ "dropLine": "\"tools/build/fixtures/owned_runtime_queue_ports.hpp\":" },
+				{ "dropLine": "\"tools/build/fixtures/owned_runtime_dispatcher_test.cpp\":" },
+				{ "pinOf": "remap_runtime_queue_test.py" }
+			]
+		}
+	]
+}

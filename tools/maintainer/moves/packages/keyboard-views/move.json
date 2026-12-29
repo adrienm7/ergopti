@@ -1,0 +1,17 @@
+{
+	"id": "keyboard.package",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/keyboard/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/keyboard/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/keyboard/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

@@ -1449,8 +1449,16 @@
 			"repro": "npm run test:split-folder"
 		},
 		{
+			"id": "replay-moves",
+			"ordinal": 1120,
+			"name": "replay-moves follows bare names, hash pins and listed replacements, and its list of moves is readable",
+			"cmd": "node",
+			"args": ["tools/test/test-replay-moves.cjs"],
+			"repro": "npm run test:replay-moves"
+		},
+		{
 			"id": "touch-keyboard-data",
-			"ordinal": 1133,
+			"ordinal": 1134,
 			"name": "the data the phone keyboards share agrees with itself and with the catalogs it names",
 			"cmd": "node",
 			"args": ["tools/test/test-touch-keyboard-data.cjs"],
@@ -1458,7 +1466,7 @@
 		},
 		{
 			"id": "windows-words-host-identity",
-			"ordinal": 1342,
+			"ordinal": 1343,
 			"name": "the committed Windows words host matches its pin, sources and identity, or neither is shipped",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-words-host-identity.cjs"],
@@ -1466,7 +1474,7 @@
 		},
 		{
 			"id": "user-features",
-			"ordinal": 1344,
+			"ordinal": 1345,
 			"name": "every feature of the app is described once, and nothing describes one it does not have",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features.cjs"],
@@ -1475,7 +1483,7 @@
 		},
 		{
 			"id": "user-features-lists",
-			"ordinal": 1349,
+			"ordinal": 1350,
 			"name": "the finder leads to a feature, and the full text of the site says each feature once",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],

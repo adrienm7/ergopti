@@ -1,0 +1,17 @@
+{
+	"id": "hotstrings",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/hotstrings/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/hotstrings/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/hotstrings/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

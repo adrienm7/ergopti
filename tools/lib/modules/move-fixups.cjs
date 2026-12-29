@@ -1,0 +1,233 @@
+// tools/lib/modules/move-fixups.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Move Fixups
+ * DESCRIPTION:
+ * What a replayed move must carry besides the paths it rewrites: the listed
+ * replacements no rule derives, the sha256 pins of every file it changed, and the
+ * prints of the French READMEs whose English page it changed. A pin follows its
+ * file only when it was right before the move; one that was already stale is left
+ * for the gate that reads it.
+ * A projection is the pin of an earlier text a test rebuilds from a live file: it
+ * is rebuilt here the same way, so it follows the file too.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+const { globToRegExp } = require('../quality/literal-ratchet.cjs');
+const { readmeParts } = require('../site/site-content.cjs');
+const { stampReadme } = require('./readme-translation.cjs');
+
+const HEX64 = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/g;
+const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+
+/** A checkout file as text, or null when it is missing or binary. */
+function readAt(root, rel) {
+	const abs = path.join(root, rel);
+	if (!fs.existsSync(abs) || !fs.lstatSync(abs).isFile()) return null;
+	const bytes = fs.readFileSync(abs);
+	return bytes.subarray(0, 8192).includes(0) ? null : bytes.toString('utf8');
+}
+
+/**
+ * Rebuilds the earlier text a projection describes.
+ * @param {string} text The live file.
+ * @param {object[]} steps `cutFrom`/`cutTo`, `old`/`new`, `dropLine` or `pinOf`.
+ * @param {(of: string) => [string, string]} pinsOf The pin of a live file, and of
+ *   its own earlier text.
+ * @returns {string|null} Null when the file no longer fits the steps.
+ */
+function project(text, steps, pinsOf) {
+	let out = text;
+	for (const step of steps) {
+		const [was, now] = step.pinOf ? pinsOf(step.pinOf) : [step.old, step.new];
+		const before = out;
+		if (step.cutFrom) {
+			const from = out.indexOf(step.cutFrom);
+			const to = out.indexOf(step.cutTo, from + step.cutFrom.length);
+			if (from >= 0 && to >= 0) out = out.slice(0, from) + out.slice(to);
+		} else if (step.dropLine) {
+			const lines = out.split(/(?<=\n)/);
+			out = lines.filter((line) => !line.includes(step.dropLine)).join('');
+		} else out = out.split(was).join(now);
+		if (out === before) return null;
+	}
+	return out;
+}
+
+/**
+ * The pins of the projections: each hash, and how to compute it again.
+ * @param {string} root The checkout.
+ * @param {string[]} files Its tracked files.
+ * @param {Map<string, string>} hashes
+ * @param {{of: string, steps: object[]}[]} projections `of` is a file name.
+ * @returns {{pin: string, of: string, steps: object[]}[]}
+ */
+function projectedPins(root, files, hashes, projections) {
+	const found = [];
+	for (const { of, steps } of projections) {
+		const named = files.filter((rel) => path.posix.basename(rel) === of);
+		if (named.length !== 1) throw new Error(`projection: ${named.length} files are named ${of}.`);
+		const pinsOf = (name) => {
+			const earlier = found.find(({ of: rel }) => path.posix.basename(rel) === name);
+			return [hashes.get(earlier.of), earlier.pin];
+		};
+		const text = project(readAt(root, named[0]), steps, pinsOf);
+		if (text === null) throw new Error(`projection: ${named[0]} no longer fits its steps.`);
+		found.push({ pin: sha256(text), of: named[0], steps });
+	}
+	return found;
+}
+
+/**
+ * The state a move starts from: the hash of each tracked file, the files that
+ * hold a hash of one, and the French READMEs that follow their English page.
+ * @param {string} root The checkout.
+ * @param {string[]} files Its tracked files.
+ * @param {{of: string, steps: object[]}[]} [projections]
+ * @returns {{hashes: Map<string, string>, holders: Map<string, string[]>, translations: string[], projected: object[]}}
+ */
+function snapshot(root, files, projections = []) {
+	const hashes = new Map();
+	const written = new Map();
+	const translations = [];
+	for (const rel of files) {
+		const abs = path.join(root, rel);
+		if (!fs.existsSync(abs) || !fs.lstatSync(abs).isFile()) continue;
+		hashes.set(rel, sha256(fs.readFileSync(abs)));
+		const found = readAt(root, rel)?.match(HEX64);
+		if (found) written.set(rel, [...new Set(found)]);
+		if (path.posix.basename(rel) === 'README.fr.md' && isCurrent(root, path.posix.dirname(rel)))
+			translations.push(path.posix.dirname(rel));
+	}
+	const projected = projectedPins(root, files, hashes, projections);
+	const known = new Set([...hashes.values(), ...projected.map(({ pin }) => pin)]);
+	const holders = new Map();
+	for (const [rel, found] of written) {
+		const pins = found.filter((hash) => known.has(hash));
+		if (pins.length) holders.set(rel, pins);
+	}
+	return { hashes, holders, translations, projected };
+}
+
+/** The French page of a folder as its English page would print it. */
+function stamped(root, dir) {
+	const english = fs.readFileSync(path.join(root, dir, 'README.md'), 'utf8');
+	const french = fs.readFileSync(path.join(root, dir, 'README.fr.md'), 'utf8');
+	return stampReadme(readmeParts(english, `${dir}/README.md`), french, `${dir}/README.fr.md`);
+}
+
+/** Whether a French README follows the English page beside it. */
+function isCurrent(root, dir) {
+	if (!fs.existsSync(path.join(root, dir, 'README.md'))) return false;
+	return stamped(root, dir) === fs.readFileSync(path.join(root, dir, 'README.fr.md'), 'utf8');
+}
+
+/**
+ * Applies the replacements no rule can derive.
+ * @param {string} root The checkout.
+ * @param {object[]} edits `file` is where the file stands after the move, `old` the
+ *   text it holds once, or each time with `all`, and `new` what replaces it. With
+ *   `files`, a glob, and `pattern`, a regular expression read line by line, an edit
+ *   follows every file of a kind, the late ones too, and must find one at least.
+ * @param {string[]} [tracked] The files a glob is read on.
+ * @throws {Error} When an edit no longer fits its file.
+ */
+function applyEdits(root, edits, tracked = []) {
+	for (const edit of edits) {
+		if (edit.files) {
+			const wanted = globToRegExp(edit.files);
+			const pattern = new RegExp(edit.pattern, 'gm');
+			let found = 0;
+			for (const file of tracked.filter((name) => wanted.test(name))) {
+				const text = readAt(root, file);
+				const next = text?.replace(pattern, edit.new);
+				if (text === null || next === text) continue;
+				fs.writeFileSync(path.join(root, file), next);
+				found++;
+			}
+			if (!found) throw new Error(`${edit.files}: no file matches ${edit.pattern}`);
+			continue;
+		}
+		const text = readAt(root, edit.file);
+		if (text === null) throw new Error(`${edit.file}: an edit names it, but it is not there.`);
+		const count = text.split(edit.old).length - 1;
+		if (count === 0 || (count > 1 && !edit.all))
+			throw new Error(`${edit.file}: found ${count} times, expected once: ${edit.old}`);
+		fs.writeFileSync(path.join(root, edit.file), text.split(edit.old).join(edit.new));
+	}
+}
+
+/**
+ * Points every hash pin at its file as the move left it, chains included: a file
+ * that holds a pin changes with it, and so does the pin of that file.
+ * @param {string} root The checkout.
+ * @param {ReturnType<typeof snapshot>} before
+ * @param {(rel: string) => string} target Where a file stands after the move.
+ * @returns {number} The pins written.
+ */
+function resealPins(root, before, target) {
+	const files = new Map();
+	for (const [rel, hash] of before.hashes) if (!files.has(hash)) files.set(hash, rel);
+	const pins = new Set([...before.holders.values()].flat());
+	const projected = before.projected ?? [];
+	const byName = (name) => projected.find(({ of }) => path.posix.basename(of) === name);
+	// A round writes the hashes read at its start, so every holder agrees on them.
+	const measure = () => {
+		const now = new Map();
+		for (const pin of pins) {
+			if (!files.has(pin)) continue;
+			const abs = path.join(root, target(files.get(pin)));
+			now.set(pin, fs.existsSync(abs) ? sha256(fs.readFileSync(abs)) : pin);
+		}
+		for (const { pin, of, steps } of projected) {
+			if (!pins.has(pin)) continue;
+			// The live file holds what the last round wrote, not what this one read.
+			const written = (name) =>
+				[before.hashes.get(byName(name).of), byName(name).pin].map((p) => before.written.get(p));
+			const text = project(readAt(root, target(of)), steps, written);
+			if (text === null) throw new Error(`projection: ${target(of)} no longer fits its steps.`);
+			now.set(pin, sha256(text));
+		}
+		return now;
+	};
+	before.written ??= new Map([...pins].map((pin) => [pin, pin]));
+	const resealed = new Set();
+	for (let round = 0; ; round++) {
+		if (round > before.holders.size) throw new Error('hash pins: two files pin each other.');
+		const now = measure();
+		const stale = new Set([...pins].filter((pin) => now.get(pin) !== before.written.get(pin)));
+		if (!stale.size) return resealed.size;
+		for (const [holder, held] of before.holders) {
+			const abs = path.join(root, target(holder));
+			const due = held.filter((pin) => stale.has(pin));
+			if (!due.length || !fs.existsSync(abs)) continue;
+			let text = fs.readFileSync(abs, 'utf8');
+			for (const pin of due) text = text.split(before.written.get(pin)).join(now.get(pin));
+			fs.writeFileSync(abs, text);
+			for (const pin of due) resealed.add(`${holder} ${pin}`);
+		}
+		before.written = now;
+	}
+}
+
+/**
+ * Renews the prints of the French READMEs that followed their page before the move.
+ * @param {string} root The checkout.
+ * @param {ReturnType<typeof snapshot>} before
+ * @param {(rel: string) => string} target
+ */
+function restampTranslations(root, before, target) {
+	for (const dir of before.translations) {
+		const now = path.posix.dirname(target(`${dir}/README.fr.md`));
+		if (!isCurrent(root, now))
+			fs.writeFileSync(path.join(root, now, 'README.fr.md'), stamped(root, now));
+	}
+}
+
+module.exports = { applyEdits, resealPins, restampTranslations, snapshot };

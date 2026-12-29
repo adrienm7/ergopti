@@ -19,6 +19,8 @@
  *   --range    takes the map from Git's renames in a range already merged here. A
  *              file the range does not know follows its neighbors; when they went to
  *              several folders it stays and is listed.
+ *   --helpers  a JSON list of the test helpers that take a tool of a split folder by its
+ *              bare name: { files: a glob, call: their names as a pattern, folder }.
  *   --touched  writes the rewritten paths, one per line, for an exact `git add`.
  *
  * FEATURES & RATIONALE:
@@ -52,6 +54,7 @@ const {
 	rewriteFile,
 	rootedPatterns
 } = require('../lib/modules/path-rewrites.cjs');
+const { followNames, folderVariables } = require('../lib/modules/anchored-names.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const posix = path.posix;
@@ -68,13 +71,13 @@ function git(args) {
 /**
  * Parses the command line.
  * @param {string[]} argv
- * @returns {{map: string|null, range: string|null, apply: boolean, touched: string|null}}
+ * @returns {{map: string|null, range: string|null, apply: boolean, touched: string|null, helpers: string|null}}
  */
 function parseArgs(argv) {
-	const opts = { map: null, range: null, apply: false, touched: null };
+	const opts = { map: null, range: null, apply: false, touched: null, helpers: null };
 	for (let i = 0; i < argv.length; i++) {
 		if (argv[i] === '--apply') opts.apply = true;
-		else if (['--map', '--range', '--touched'].includes(argv[i])) {
+		else if (['--map', '--range', '--touched', '--helpers'].includes(argv[i])) {
 			if (i + 1 >= argv.length) throw new Error(`${argv[i]} needs a value.`);
 			opts[argv[i].slice(2)] = argv[++i];
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
@@ -115,6 +118,62 @@ function readRange(range, tracked) {
 	return rowsOfRange(kept, late, (file) => present.has(file));
 }
 
+/**
+ * The test helpers that take a tool by its bare name.
+ * @param {string|null} file The --helpers file.
+ * @returns {{files: RegExp, call: string, folder: string}[]}
+ */
+function readHelpers(file) {
+	if (!file) return [];
+	return JSON.parse(fs.readFileSync(file, 'utf8')).map(({ files, call, folder }) => ({
+		files: globToRegExp(repoPaths.expand(files)),
+		call,
+		folder: repoPaths.expand(folder)
+	}));
+}
+
+/**
+ * The variables each Python file of a crowded folder gives its siblings, where
+ * they hold that folder.
+ * @param {string[]} tracked
+ * @param {string[]} folders
+ * @returns {Map<string, Set<string>>}
+ */
+function exportedVariables(tracked, folders) {
+	const out = new Map();
+	for (const file of tracked) {
+		const folder = posix.dirname(file);
+		if (!file.endsWith('.py') || !folders.includes(folder)) continue;
+		const text = readText(file) ?? '';
+		const own = [
+			...text.matchAll(/^(\w+) = Path\(__file__\)(?:\.resolve\(\))?\.parent[ \t]*$/gm)
+		].map((match) => match[1]);
+		const found = folderVariables(text, folder, { ids: repoPaths.ids, ownVariables: own });
+		if (found.size) out.set(file, found);
+	}
+	return out;
+}
+
+/**
+ * Tells whether a Python file imports a module that stood beside it.
+ * @param {Set<string>} known Every tracked path.
+ * @returns {(old: string) => boolean}
+ */
+function siblingImporters(known) {
+	const answers = new Map();
+	return (old) => {
+		if (!answers.has(old)) {
+			const text = readText(old) ?? '';
+			const names = [...text.matchAll(/^[ \t]*(?:from|import) (\w+)/gm)].map((match) => match[1]);
+			answers.set(
+				old,
+				names.some((name) => known.has(`${posix.dirname(old)}/${name}.py`))
+			);
+		}
+		return answers.get(old);
+	};
+}
+
 /** Every tracked file and every folder that holds one. */
 function knownPaths(tracked) {
 	const known = new Set(tracked);
@@ -129,14 +188,25 @@ function knownPaths(tracked) {
  * @param {{from: string, to: string}[]} moves The files still to move.
  * @param {Map<string, string>} places Old to new.
  * @param {string} mapRel The move map itself, which keeps the old paths.
+ * @param {ReturnType<typeof readHelpers>} helpers
  * @returns {{rewrites: {file: string, text: string}[], mentions: {file: string, line: number, text: string}[]}}
  */
-function followReferences(tracked, moves, places, mapRel) {
+function followReferences(tracked, moves, places, mapRel, helpers) {
 	const known = knownPaths([...tracked, ...places.values()]);
 	const context = {
 		places,
 		patterns: rootedPatterns(places, repoPaths.ids),
 		exists: (p) => known.has(p)
+	};
+	const folders = emptied(places);
+	const names = {
+		places,
+		folders,
+		helpers,
+		ids: repoPaths.ids,
+		exists: context.exists,
+		exported: exportedVariables(tracked, folders),
+		importsSiblings: siblingImporters(known)
 	};
 	const target = new Map(moves.map(({ from, to }) => [from, to]));
 	const origin = new Map([...places].map(([from, to]) => [to, from]));
@@ -154,7 +224,12 @@ function followReferences(tracked, moves, places, mapRel) {
 		const now = target.get(file) || file;
 		const late = !target.has(file) && origin.has(file);
 		const before = late ? origin.get(file) : file;
-		const out = rewriteFile(text, before, now, { ...context, late });
+		const out = CODE.test(file)
+			? followNames(rewriteFile(text, before, now, { ...context, late }), before, now, {
+					...names,
+					late
+				})
+			: rewriteFile(text, before, now, { ...context, late });
 		if (out !== text) rewrites.push({ file: now, text: out });
 		// In the record of the checks' reads a folder already stands for those below it.
 		if (file !== CHECK_RECORD && CODE.test(file))
@@ -173,7 +248,13 @@ function main() {
 	const { places, moves, gone } = planSplit(rows, tracked);
 	const mapRel = opts.map && path.relative(ROOT, path.resolve(opts.map)).replaceAll('\\', '/');
 
-	const { rewrites, mentions } = followReferences(tracked, moves, places, mapRel);
+	const { rewrites, mentions } = followReferences(
+		tracked,
+		moves,
+		places,
+		mapRel,
+		readHelpers(opts.helpers)
+	);
 	console.log(opts.apply ? 'Splitting:' : 'Dry run (add --apply to act):');
 	console.log(
 		`  ${moves.length} files to move, ${places.size - moves.length - gone.length} already in place`

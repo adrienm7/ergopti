@@ -1,0 +1,99 @@
+{
+	"_comment": "The moves left of the restructuring, in the order they land, for replay-moves.cjs: one group, one command, one commit. A group is data, so the same command replays it on any later dev. kind split sorts a crowded folder from a map (split-folder.cjs); kind package moves code of the application into its package behind a mount (move-to-package.cjs). edits lists the replacements no rule can derive: a line that is gone stops the replay and names itself.",
+	"groups": [
+		{
+			"id": "tools-diagnostics",
+			"kind": "split",
+			"map": "tools-diagnostics.tsv",
+			"edits": "tools-diagnostics.edits.json",
+			"message": "refactor(tools): sort the diagnostics into folders by subject"
+		},
+		{
+			"id": "tools-build",
+			"kind": "split",
+			"map": "tools-build.tsv",
+			"edits": "tools-build.edits.json",
+			"message": "refactor(tools): sort the build tools into folders by subject"
+		},
+		{
+			"id": "tools-test",
+			"kind": "split",
+			"map": "tools-test.tsv",
+			"edits": "tools-test.edits.json",
+			"message": "refactor(tests): sort the checks into folders by subject"
+		},
+		{
+			"id": "driver-tests",
+			"kind": "split",
+			"map": "driver-tests.tsv",
+			"edits": "driver-tests.edits.json",
+			"message": "refactor(tests): move the late driver tests beside their module"
+		},
+		{
+			"id": "metrics-windows",
+			"kind": "package",
+			"folder": "packages/metrics-windows",
+			"message": "refactor(metrics): move the statistics windows into their package"
+		},
+		{
+			"id": "dictionary-rows",
+			"kind": "package",
+			"folder": "packages/dictionary-rows",
+			"message": "refactor(dictionary): move the menu rows into the package"
+		},
+		{
+			"id": "hotstrings-views",
+			"kind": "package",
+			"folder": "packages/hotstrings-views",
+			"message": "refactor(hotstrings): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "shortcuts-views",
+			"kind": "package",
+			"folder": "packages/shortcuts-views",
+			"message": "refactor(shortcuts): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "gestures-views",
+			"kind": "package",
+			"folder": "packages/gestures-views",
+			"message": "refactor(gestures): move the notices and menu rows of each system into the package"
+		},
+		{
+			"id": "tap-hold-views",
+			"kind": "package",
+			"folder": "packages/tap-hold-views",
+			"message": "refactor(tap-hold): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "keyboard-views",
+			"kind": "package",
+			"folder": "packages/keyboard-views",
+			"message": "refactor(keyboard): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "layouts-views",
+			"kind": "package",
+			"folder": "packages/layouts-views",
+			"message": "refactor(layouts): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "ai-views",
+			"kind": "package",
+			"folder": "packages/ai-views",
+			"message": "refactor(ai): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "updater-views",
+			"kind": "package",
+			"folder": "packages/updater-views",
+			"message": "refactor(updater): move the windows and menu rows of each system into the package"
+		},
+		{
+			"id": "apps-views",
+			"kind": "package",
+			"folder": "packages/apps-views",
+			"message": "refactor(apps): move the windows and menu rows of each system into the package"
+		}
+	]
+}

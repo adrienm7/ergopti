@@ -1,0 +1,72 @@
+{
+	"id": "metrics",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/metrics/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/metrics/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/metrics/ui",
+			"to": "{src}/windows/ui"
+		},
+		{
+			"from": "{lab.ui}/metrics_typing",
+			"to": "{src}/web/pages/metrics_typing",
+			"except": ["_generated/**"]
+		},
+		{
+			"from": "{lab.ui}/metrics_typing/_generated",
+			"to": "_generated/web/metrics_typing",
+			"generated": true
+		},
+		{
+			"from": "{lab.ui}/metrics_apps",
+			"to": "{src}/web/pages/metrics_apps"
+		},
+		{
+			"from": "{lab.ui}/metrics_answer_parts.js",
+			"to": "{src}/web/metrics_answer_parts.js"
+		},
+		{
+			"from": "{lab.ui}/metrics_numbers.js",
+			"to": "{src}/web/metrics_numbers.js"
+		}
+	],
+	"edits": [
+		{
+			"file": "tools/codegen/layouts/codegen-keycode-data-js.cjs",
+			"replace": [
+				[
+					"repoPaths.rel('lab.ui', 'metrics_typing/_generated/keycode_data.js')",
+					"repoPaths.rel('metrics', '_generated/web/metrics_typing/keycode_data.js')"
+				]
+			]
+		},
+		{
+			"file": "tools/codegen/metrics/codegen-keystats-tokens.cjs",
+			"replace": [
+				[
+					"repoPaths.rel('lab.ui', 'metrics_typing/_generated/keystats_tokens.js')",
+					"repoPaths.rel('metrics', '_generated/web/metrics_typing/keystats_tokens.js')"
+				]
+			]
+		},
+		{
+			"file": "tools/build/generators.cjs",
+			"replace": [
+				[
+					"{ergoptia.shared}/ui/metrics_typing/_generated/keycode_data.js",
+					"{metrics}/_generated/web/metrics_typing/keycode_data.js"
+				],
+				[
+					"{ergoptia.shared}/ui/metrics_typing/_generated/keystats_tokens.js",
+					"{metrics}/_generated/web/metrics_typing/keystats_tokens.js"
+				]
+			]
+		}
+	]
+}

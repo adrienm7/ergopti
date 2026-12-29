@@ -1,0 +1,17 @@
+{
+	"id": "shortcuts",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/shortcuts/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/shortcuts/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/shortcuts/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

@@ -1,0 +1,13 @@
+{
+	"id": "dictionary.package",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/dictionary/menu_rows.lua",
+			"to": "{src}/macos/ui/menu_rows.lua"
+		},
+		{
+			"from": "{ergoptia.windows}/dictionary/menu_rows.ahk",
+			"to": "{src}/windows/ui/menu_rows.ahk"
+		}
+	]
+}

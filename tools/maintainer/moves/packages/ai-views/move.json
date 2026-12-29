@@ -1,0 +1,17 @@
+{
+	"id": "ai.package",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/ai/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/ai/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/ai/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

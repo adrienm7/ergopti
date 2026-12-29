@@ -1,0 +1,17 @@
+{
+	"id": "apps.package",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/apps/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/apps/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/apps/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

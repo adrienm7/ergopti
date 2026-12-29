@@ -14,9 +14,11 @@ npm run split:folder -- --map docs/design/structure-plan/tool-folder-moves.tsv  
 npm run split:folder -- --map docs/design/structure-plan/tool-folder-moves.tsv --apply
 ```
 
-[tool-folder-moves.tsv](../design/structure-plan/tool-folder-moves.tsv) holds
+[replay-moves](replay-moves.md) runs it from a list of moves, with what else a move
+must carry. [tool-folder-moves.tsv](../design/structure-plan/tool-folder-moves.tsv) holds
 every split so far, one `old path<TAB>new path` per line. An old path may hold
-one `*` in its last segment; its new side is then a folder ending in `/`.
+one `*` in its last segment, or be a whole folder (`old/**`); its new side is then
+a folder ending in `/`.
 
 `--apply` moves each file with `git mv`, then rewrites every reference to it:
 repository paths, `{tools.lint}/…` templates, `rel('tools.lint', …)` calls,

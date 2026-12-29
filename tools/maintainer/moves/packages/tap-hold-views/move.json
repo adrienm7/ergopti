@@ -1,0 +1,17 @@
+{
+	"id": "tap_hold.package",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/tap_hold/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/tap_hold/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/tap_hold/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

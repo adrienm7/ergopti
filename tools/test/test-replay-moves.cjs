@@ -1,0 +1,147 @@
+// tools/test/test-replay-moves.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Move Replay Test
+ * DESCRIPTION:
+ * The libraries behind replay-moves must follow a moved script named by its bare
+ * name, and leave every name whose folder is not said; carry the hash pins of the
+ * files a move changed, chains and earlier texts included, and no pin that was
+ * already stale; and refuse a listed replacement that no longer fits. The list of
+ * the moves must be readable, and each map must place files under its own folder.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { followNames } = require('../lib/modules/anchored-names.cjs');
+const { applyEdits, resealPins, snapshot } = require('../lib/modules/move-fixups.cjs');
+const { parseMap } = require('../lib/modules/path-moves.cjs');
+
+const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
+
+// Bare names, from a script of the crowded folder kit/box that moved or stayed.
+const places = new Map([
+	['kit/box/run.py', 'kit/box/one/run.py'],
+	['kit/box/part.py', 'kit/box/two/part.py'],
+	['kit/box/go.sh', 'kit/box/one/go.sh'],
+	['kit/box/note.txt', 'kit/box/two/note.txt'],
+	['kit/box/tool.cjs', 'kit/box/one/tool.cjs']
+]);
+const known = new Set([...places.keys(), 'kit/box/stay.py', 'kit/box/stay.sh']);
+const context = () => ({
+	places,
+	folders: ['kit/box'],
+	ids: { kit: 'kit', 'kit.box': 'kit/box' },
+	exists: (file) => known.has(file),
+	importsSiblings: () => false,
+	helpers: [{ files: /^checks\//, call: 'load', folder: 'kit/box' }]
+});
+const follow = (text, file) => followNames(text, file, places.get(file) ?? file, context());
+
+const own = 'Path(__file__).resolve()';
+const script = follow(
+	`from pathlib import Path\nHERE = ${own}.parent\nHERE / "note.txt"\n`,
+	[...places.keys()][0]
+);
+assert.match(script, /HERE = Path\(__file__\)\.resolve\(\)\.parents\[1\]\n/, 'HERE keeps the box');
+assert.match(script, /HERE \/ "two\/note\.txt"/);
+
+const importer = follow('"""Say import part."""\nimport json\nimport part\n', 'kit/box/run.py');
+assert.match(importer, /^"""Say import part\."""\nimport json\n/, 'a docstring is no import');
+assert.match(
+	importer,
+	/import sys\nfrom pathlib import Path\n+sys\.path\.insert\(0, str\(Path\(__file__\)\.resolve\(\)\.parents\[1\] \/ "two"\)\)\nimport part\n/
+);
+assert.equal(
+	follow(`${own}.with_name("note.txt")\n`, 'kit/box/run.py'),
+	`${own}.parents[1] / "two/note.txt"\n`
+);
+assert.equal(
+	follow('bash "$SCRIPT_DIR/stay.sh"\n', 'kit/box/go.sh'),
+	'bash "$SCRIPT_DIR/../stay.sh"\n'
+);
+assert.equal(
+	follow("const BOX = repo('kit.box');\npath.join(BOX, 'tool.cjs');\n", 'main.cjs'),
+	"const BOX = repo('kit.box');\npath.join(BOX, 'one/tool.cjs');\n"
+);
+assert.equal(follow("load('tool.cjs');\n", 'checks/a.cjs'), "load('one/tool.cjs');\n");
+for (const silent of ["load('tool.cjs');\n", "say('tool.cjs');\nOTHER / 'note.txt'\n"])
+	assert.equal(follow(silent, 'main.cjs'), silent, 'no folder said, nothing guessed');
+
+// An unclosed triple quote full of backslashes once never ended.
+const unclosed = `'''${'\\n'.repeat(5000)}\nimport part\n`;
+assert.ok(follow(unclosed, 'kit/box/run.py').includes('import part'));
+
+// The pins, on real files.
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-moves-'));
+try {
+	const write = (rel, text) => fs.writeFileSync(path.join(root, rel), text);
+	const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+	const base = 'keep\nextra line\nsee old/a\n';
+	const earlier = 'keep\nsee old/a\n';
+	const stale = sha256('gone long ago');
+	const files = ['base.txt', 'middle.txt', 'top.txt'];
+	write('base.txt', base);
+	write('middle.txt', `base ${sha256(base)}\nearlier ${sha256(earlier)}\n`);
+	write('top.txt', `middle ${sha256(read('middle.txt'))}\nstale ${stale}\n`);
+	const projections = [{ of: 'base.txt', steps: [{ dropLine: 'extra line' }] }];
+	const before = snapshot(root, files, projections);
+	write('base.txt', base.replace('old/a', 'new/a'));
+	assert.equal(
+		resealPins(root, before, (rel) => rel),
+		3
+	);
+	assert.equal(
+		read('middle.txt'),
+		`base ${sha256(read('base.txt'))}\nearlier ${sha256('keep\nsee new/a\n')}\n`
+	);
+	assert.equal(read('top.txt'), `middle ${sha256(read('middle.txt'))}\nstale ${stale}\n`);
+	assert.equal(
+		resealPins(root, before, (rel) => rel),
+		0,
+		'nothing left to write'
+	);
+	assert.throws(
+		() => snapshot(root, files, [{ of: 'base.txt', steps: [{ dropLine: 'no such line' }] }]),
+		/no longer fits/
+	);
+	assert.throws(() => snapshot(root, files, [{ of: 'none.txt', steps: [] }]), /0 files are named/);
+
+	write('text.txt', 'one two two');
+	applyEdits(root, [{ file: 'text.txt', old: 'one', new: '1' }]);
+	applyEdits(root, [{ file: 'text.txt', old: 'two', new: '2', all: true }]);
+	assert.equal(read('text.txt'), '1 2 2');
+	assert.throws(() => applyEdits(root, [{ file: 'text.txt', old: '2', new: '' }]), /found 2 times/);
+	write('list.ahk', 'a\n#Include x/1\nb\n#Include x/2\n');
+	const drop = { files: '*.ahk', pattern: '^#Include x/.*\\n', new: '' };
+	applyEdits(root, [drop], ['list.ahk', 'text.txt']);
+	assert.equal(read('list.ahk'), 'a\nb\n', 'a pattern follows every line of its kind');
+	assert.throws(() => applyEdits(root, [drop], ['list.ahk']), /no file matches/);
+	assert.throws(() => applyEdits(root, [{ file: 'text.txt', old: 'one', new: '' }]), /found 0/);
+	assert.throws(() => applyEdits(root, [{ file: 'none.txt', old: 'a', new: 'b' }]), /not there/);
+} finally {
+	fs.rmSync(root, { recursive: true, force: true });
+}
+
+// The list itself.
+const moves = repoPaths.abs('tools.maintainer', 'moves');
+const { groups } = JSON.parse(fs.readFileSync(path.join(moves, 'groups.json'), 'utf8'));
+assert.equal(new Set(groups.map(({ id }) => id)).size, groups.length, 'one name per group');
+for (const group of groups.filter(({ kind }) => kind === 'split')) {
+	const rows = parseMap(fs.readFileSync(path.join(moves, group.map), 'utf8'));
+	assert.ok(rows.length > 0, `${group.map} places something`);
+	for (const edit of JSON.parse(fs.readFileSync(path.join(moves, group.edits), 'utf8')))
+		assert.ok(
+			edit.files ? edit.pattern : edit.old && edit.old !== edit.new,
+			`${group.edits}: ${edit.file || edit.files}`
+		);
+}
+
+console.log('replay-moves: bare names, pins, replacements and the list of moves hold.');

@@ -1,0 +1,17 @@
+{
+	"id": "layouts",
+	"moves": [
+		{
+			"from": "{ergoptia.macos}/layouts/ui",
+			"to": "{src}/macos/ui"
+		},
+		{
+			"from": "{ergoptia.linux}/layouts/ui",
+			"to": "{src}/linux/ui"
+		},
+		{
+			"from": "{ergoptia.windows}/layouts/ui",
+			"to": "{src}/windows/ui"
+		}
+	]
+}

@@ -1,0 +1,72 @@
+[
+	{
+		"file": "tools/build/core_sdk/operational_core_source_mutation_test.py",
+		"old": "            (\"remap_runtime_build.py\", SOURCE.BUILD_SHA),\n            (\"remap_runtime_source.py\", SOURCE.FACTORY_SHA),",
+		"new": "            (\"remap-runtime/remap_runtime_build.py\", SOURCE.BUILD_SHA),\n            (\"remap-runtime/source/remap_runtime_source.py\", SOURCE.FACTORY_SHA),"
+	},
+	{
+		"file": "tools/build/linux/appimage/build-linux-appimage.sh",
+		"old": "  --template \"$SCRIPT_DIR/../../templates/linux-portable-runtime-env.sh\"",
+		"new": "  --template \"$SCRIPT_DIR/../templates/linux-portable-runtime-env.sh\""
+	},
+	{
+		"file": "tools/build/linux/build-linux-flatpak.sh",
+		"old": "install -m644 \"$SCRIPT_DIR/../templates/linux-portable-runtime-env.sh\" \"$PAYLOAD_DIR/lib/ergopti/network-runtime-env.sh\"",
+		"new": "install -m644 \"$SCRIPT_DIR/templates/linux-portable-runtime-env.sh\" \"$PAYLOAD_DIR/lib/ergopti/network-runtime-env.sh\""
+	},
+	{
+		"file": "tools/build/remap-runtime/artifact/tests/remap_runtime_artifact_test.py",
+		"old": "            source = MODULE_PATH.resolve().parents[2] / relative",
+		"new": "            source = MODULE_PATH.resolve().parents[4] / relative"
+	},
+	{
+		"file": "tools/build/remap-runtime/source/remap_runtime_source.py",
+		"old": "        path: by_path[\"tools/build/\" + Path(path).name].data",
+		"new": "        path: by_path[\"tools/build/remap-runtime/\" + Path(path).name].data"
+	},
+	{
+		"file": "tools/build/remap-runtime/source/tests/remap_runtime_source_bounds_mutation_test.py",
+		"old": "        return rel(\"tools.build\") + \"/\" + name",
+		"new": "        return rel(\"tools.build\") + \"/remap-runtime/\" + name"
+	},
+	{
+		"file": "tools/build/remap-runtime/source/tests/remap_runtime_source_mutation_fixtures.py",
+		"old": "        expected[path] = dependency((BUILD_REL + \"/\") + Path(path).name) + b\"|hdr\"",
+		"new": "        expected[path] = dependency((BUILD_REL + \"/remap-runtime/\") + Path(path).name) + b\"|hdr\""
+	},
+	{
+		"file": "tools/build/remap-runtime/source/tests/remap_runtime_source_mutation_fixtures.py",
+		"old": "        expected[(SRC + \"/share/\") + name] = dependency((BUILD_REL + \"/\") + name)",
+		"new": "        expected[(SRC + \"/share/\") + name] = dependency((BUILD_REL + \"/remap-runtime/\") + name)"
+	},
+	{
+		"file": "tools/build/remap-runtime/tests/build/remap_runtime_build_test.py",
+		"old": "        (repository / \"tools/build\").mkdir(parents=True)",
+		"new": "        (repository / \"tools/build/remap-runtime/source\").mkdir(parents=True)"
+	},
+	{
+		"file": "tools/build/remap-runtime/tests/build/sink/remap_runtime_build_sink_admission_mutation_test.py",
+		"old": "FOLDER = Path(BUILD.ARTIFACT_RELATIVE).parent",
+		"new": "FOLDER = Path(BUILD.ARTIFACT_RELATIVE).parents[1] / \"tests\"\nFIXTURES = FOLDER.parents[1] / \"fixtures\""
+	},
+	{
+		"file": "tools/build/remap-runtime/tests/build/sink/remap_runtime_build_sink_admission_mutation_test.py",
+		"old": "        (FOLDER / \"fixtures\" / name).as_posix()",
+		"new": "        (FIXTURES / name).as_posix()"
+	},
+	{
+		"file": "tools/build/remap-runtime/tests/patch/remap_runtime_patch_assembly_mutation_test.py",
+		"old": "            self.assertEqual(data, Path(__file__).with_name(Path(path).name).read_bytes(), path)",
+		"new": "            self.assertEqual(data, (Path(__file__).parents[2] / Path(path).name).read_bytes(), path)"
+	},
+	{
+		"file": "tools/build/remap-runtime/tests/patch/remap_runtime_patch_mutation_support.py",
+		"old": "    here = Path(__file__).parents[3]",
+		"new": "    here = Path(__file__).parents[2]"
+	},
+	{
+		"file": "tools/build/remap-runtime/source/tests/remap_runtime_source_bounds_mutation_test.py",
+		"old": "                \"remap_runtime_vhd_transport.py\"\n",
+		"new": "                \"virtual-device/remap_runtime_vhd_transport.py\"\n"
+	}
+]

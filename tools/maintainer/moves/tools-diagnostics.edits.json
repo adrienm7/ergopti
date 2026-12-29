@@ -1,0 +1,137 @@
+[
+	{
+		"file": "tools/diagnostics/hs274/session/tests/hs274_origin_test.py",
+		"old": "                    str(Path(__file__).parent),",
+		"new": "                    str(Path(__file__).parents[2] / \"native\"),"
+	},
+	{
+		"file": "tools/diagnostics/hs274/session/tests/native-build/hs274_native_build_compile_test.py",
+		"old": "                        str(owner / \"diagnostics/hs274/native/hs274_raw_patch.py\"),",
+		"new": "                        str(owner / \"diagnostics/hs274_raw_patch.py\"),"
+	},
+	{
+		"file": "tools/diagnostics/hs274/stream/hs274_stream_mutation_test.py",
+		"old": "            data = json.loads((stream.Path(stream.__file__).parent / \"fixtures\" / name).read_text())",
+		"new": "            data = json.loads((stream.Path(stream.__file__).parents[2] / \"fixtures\" / name).read_text())"
+	},
+	{
+		"file": "tools/diagnostics/hs274/target/hs274_helper_environment_mutation_test.py",
+		"old": "                \"repo\": str(source.parents[1]),",
+		"new": "                \"repo\": str(source.parents[3]),"
+	},
+	{
+		"file": "tools/diagnostics/hs274/target/tests/hs274_hammerspoon_owner_test.py",
+		"old": "                \"repo\": str(HERE.parents[1]),",
+		"new": "                \"repo\": str(HERE.parents[3]),"
+	},
+	{
+		"file": "tools/diagnostics/macos/launch/tests/macos_cold_bootstrap_receiving_mutation_test.py",
+		"old": "        tool = f\"{rel('tools', 'diagnostics')}/macos_cold_bootstrap\"",
+		"new": "        tool = f\"{rel('tools', 'diagnostics')}/macos/launch/macos_cold_bootstrap\""
+	},
+	{
+		"file": "tools/diagnostics/macos/launch/tests/macos_launch_gate_command_mutation_test.py",
+		"old": "                str(Path(gate.__file__).with_name(\"native_appleevent_probe_sender.c\")),",
+		"new": "                str(Path(gate.__file__).parents[1] / \"apple-events/native_appleevent_probe_sender.c\"),"
+	},
+	{
+		"file": "tools/diagnostics/macos/launch/tests/macos_release_launch_published_app_test.py",
+		"old": "SCRIPT = str(launch.DIAGNOSTICS / \"macos-release-launch.py\")",
+		"new": "SCRIPT = str(launch.DIAGNOSTICS / \"macos/launch/macos-release-launch.py\")"
+	},
+	{
+		"file": "tools/diagnostics/macos/launch/tests/macos_release_launch_test.py",
+		"old": "        original_root = Path(observer.__file__).resolve().parents[2]",
+		"new": "        original_root = Path(observer.__file__).resolve().parents[4]"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/tests/generate_number_row_source_composition_mutation_test.py",
+		"old": "    f\"{DIAGNOSTICS}/{POSITIVE_NAME}.py\": \"9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094\",",
+		"new": "    f\"{DIAGNOSTICS}/macos/number-row/{POSITIVE_NAME}.py\": \"9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094\","
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/tests/generate_number_row_source_composition_mutation_test.py",
+		"old": "        self.images[f\"{DIAGNOSTICS}/{POSITIVE_NAME}.py\"] = b\"MARK = 'admitted'\\n\"",
+		"new": "        self.images[f\"{DIAGNOSTICS}/macos/number-row/{POSITIVE_NAME}.py\"] = b\"MARK = 'admitted'\\n\""
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/tests/generate_number_row_source_composition_mutation_test.py",
+		"old": "                str(self.repo / f\"{DIAGNOSTICS}/{POSITIVE_NAME}.py\"),",
+		"new": "                str(self.repo / f\"{DIAGNOSTICS}/macos/number-row/{POSITIVE_NAME}.py\"),"
+	},
+	{
+		"file": "tools/diagnostics/macos/number-row/tests/prepare_number_row_native_causal_mutation_test.py",
+		"old": "POSITIVE = f\"{DIAGNOSTICS}/{POSITIVE_NAME}.py\"",
+		"new": "POSITIVE = f\"{DIAGNOSTICS}/macos/number-row/{POSITIVE_NAME}.py\""
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/macos_tooltip_canvas.py",
+		"old": "            \"macos_tooltip_canvas.lua\",\n            \"macos_tooltip_canvas.py\",\n            \"macos_tooltip_canvas_observer.py\",\n            \"macos_webview_binding.py\",\n            \"macos_webview_binding.lua\",\n            \"macos_webview_raw_delete.lua\",\n            \"macos_action_picker_pool.py\",\n            \"macos_action_picker_pool.lua\",\n            \"macos_action_picker_pool_observer.lua\",\n            \"macos_layout_manager_pool.py\",\n            \"macos_layout_manager_pool.lua\",\n            \"macos_layout_manager_pool_observer.lua\",\n            \"macos_permission_dialog_pool.py\",\n            \"macos_permission_dialog_pool.lua\",\n            \"macos_permission_dialog_pool_observer.lua\",\n            \"macos_metrics_apps_page.py\",\n            \"macos_metrics_apps_page.lua\",\n            \"hs_native_bootstrap_probe.py\",\n            \"hs_native_bootstrap.lua\",\n            \"hs_script_scope_native.lua\",\n            \"hs_script_scope_probe.py\",\n            \"hs_delayed_timer_probe.py\",\n            \"hs_karabiner_config_probe.py\",\n            \"macos_launch_gate.py\",\n            \"hs_delayed_timer_contract.json\",\n            \"hs_karabiner_config_contract.json\",",
+		"new": "            \"macos/windows/macos_tooltip_canvas.lua\",\n            \"macos/windows/macos_tooltip_canvas.py\",\n            \"macos/windows/macos_tooltip_canvas_observer.py\",\n            \"macos/windows/macos_webview_binding.py\",\n            \"macos/windows/macos_webview_binding.lua\",\n            \"macos/windows/macos_webview_raw_delete.lua\",\n            \"macos/windows/macos_action_picker_pool.py\",\n            \"macos/windows/macos_action_picker_pool.lua\",\n            \"macos/windows/macos_action_picker_pool_observer.lua\",\n            \"macos/windows/macos_layout_manager_pool.py\",\n            \"macos/windows/macos_layout_manager_pool.lua\",\n            \"macos/windows/macos_layout_manager_pool_observer.lua\",\n            \"macos/windows/macos_permission_dialog_pool.py\",\n            \"macos/windows/macos_permission_dialog_pool.lua\",\n            \"macos/windows/macos_permission_dialog_pool_observer.lua\",\n            \"macos/windows/macos_metrics_apps_page.py\",\n            \"macos/windows/macos_metrics_apps_page.lua\",\n            \"macos/hammerspoon/hs_native_bootstrap_probe.py\",\n            \"macos/hammerspoon/hs_native_bootstrap.lua\",\n            \"macos/hammerspoon/hs_script_scope_native.lua\",\n            \"macos/hammerspoon/hs_script_scope_probe.py\",\n            \"macos/hammerspoon/hs_delayed_timer_probe.py\",\n            \"macos/hammerspoon/hs_karabiner_config_probe.py\",\n            \"macos/launch/macos_launch_gate.py\",\n            \"macos/hammerspoon/hs_delayed_timer_contract.json\",\n            \"macos/hammerspoon/hs_karabiner_config_contract.json\","
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/macos_tooltip_canvas.py",
+		"old": "        probe_hashes = {name: digest(here / name) for name in names}",
+		"new": "        probe_hashes = {Path(name).name: digest(here / name) for name in names}"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/macos_tooltip_canvas.py",
+		"old": "                {name: digest(here / name) for name in names} == probe_hashes,",
+		"new": "                {Path(name).name: digest(here / name) for name in names} == probe_hashes,"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_action_picker_pool_contract_mutation_test.py",
+		"old": "sys.path.insert(0, str(DIAGNOSTICS))",
+		"new": "sys.path.insert(0, str(DIAGNOSTICS))\nsys.path.insert(0, str(DIAGNOSTICS / \"macos/windows\"))"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_action_picker_pool_contract_mutation_test.py",
+		"old": "    spec = importlib.util.spec_from_file_location(name, DIAGNOSTICS / (name + \".py\"))",
+		"new": "    spec = importlib.util.spec_from_file_location(name, next(DIAGNOSTICS.rglob(name + \".py\")))"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_action_picker_pool_qualification_mutation_test.py",
+		"old": "            self.assertEqual((self.work / name).read_bytes(), (DIAGNOSTICS / name).read_bytes())",
+		"new": "            self.assertEqual((self.work / name).read_bytes(), (DIAGNOSTICS / \"macos/windows\" / name).read_bytes())"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_mutation_test.py",
+		"old": "    \"macos_tooltip_canvas.lua\",\n    \"macos_tooltip_canvas.py\",\n    \"macos_tooltip_canvas_observer.py\",\n    \"macos_webview_binding.py\",\n    \"macos_webview_binding.lua\",\n    \"macos_webview_raw_delete.lua\",\n    \"macos_action_picker_pool.py\",\n    \"macos_action_picker_pool.lua\",\n    \"macos_action_picker_pool_observer.lua\",\n    \"macos_layout_manager_pool.py\",\n    \"macos_layout_manager_pool.lua\",\n    \"macos_layout_manager_pool_observer.lua\",\n    \"macos_permission_dialog_pool.py\",\n    \"macos_permission_dialog_pool.lua\",\n    \"macos_permission_dialog_pool_observer.lua\",\n    \"macos_metrics_apps_page.py\",\n    \"macos_metrics_apps_page.lua\",\n    \"hs_native_bootstrap_probe.py\",\n    \"hs_native_bootstrap.lua\",\n    \"hs_script_scope_native.lua\",\n    \"hs_script_scope_probe.py\",\n    \"hs_delayed_timer_probe.py\",\n    \"hs_karabiner_config_probe.py\",\n    \"macos_launch_gate.py\",\n    \"hs_delayed_timer_contract.json\",\n    \"hs_karabiner_config_contract.json\",",
+		"new": "    \"macos/windows/macos_tooltip_canvas.lua\",\n    \"macos/windows/macos_tooltip_canvas.py\",\n    \"macos/windows/macos_tooltip_canvas_observer.py\",\n    \"macos/windows/macos_webview_binding.py\",\n    \"macos/windows/macos_webview_binding.lua\",\n    \"macos/windows/macos_webview_raw_delete.lua\",\n    \"macos/windows/macos_action_picker_pool.py\",\n    \"macos/windows/macos_action_picker_pool.lua\",\n    \"macos/windows/macos_action_picker_pool_observer.lua\",\n    \"macos/windows/macos_layout_manager_pool.py\",\n    \"macos/windows/macos_layout_manager_pool.lua\",\n    \"macos/windows/macos_layout_manager_pool_observer.lua\",\n    \"macos/windows/macos_permission_dialog_pool.py\",\n    \"macos/windows/macos_permission_dialog_pool.lua\",\n    \"macos/windows/macos_permission_dialog_pool_observer.lua\",\n    \"macos/windows/macos_metrics_apps_page.py\",\n    \"macos/windows/macos_metrics_apps_page.lua\",\n    \"macos/hammerspoon/hs_native_bootstrap_probe.py\",\n    \"macos/hammerspoon/hs_native_bootstrap.lua\",\n    \"macos/hammerspoon/hs_script_scope_native.lua\",\n    \"macos/hammerspoon/hs_script_scope_probe.py\",\n    \"macos/hammerspoon/hs_delayed_timer_probe.py\",\n    \"macos/hammerspoon/hs_karabiner_config_probe.py\",\n    \"macos/launch/macos_launch_gate.py\",\n    \"macos/hammerspoon/hs_delayed_timer_contract.json\",\n    \"macos/hammerspoon/hs_karabiner_config_contract.json\","
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_run_mutation_test.py",
+		"old": "            write(self.repo / rel(\"tools\", \"diagnostics\") / name, name.encode())",
+		"new": "            write(self.repo / rel(\"tools\", \"diagnostics\") / name, Path(name).name.encode())"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_run_mutation_test.py",
+		"old": "                name: sha((self.repo / rel(\"tools\", \"diagnostics\") / name).read_bytes())",
+		"new": "                Path(name).name: sha((self.repo / rel(\"tools\", \"diagnostics\") / name).read_bytes())"
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_test.py",
+		"old": "            \"macos_tooltip_canvas.lua\",\n            \"macos_tooltip_canvas.py\",\n            \"macos_tooltip_canvas_observer.py\",\n            \"hs_native_bootstrap_probe.py\",\n            \"hs_native_bootstrap.lua\",\n            \"hs_script_scope_native.lua\",\n            \"hs_script_scope_probe.py\",\n            \"hs_delayed_timer_probe.py\",\n            \"hs_karabiner_config_probe.py\",\n            \"macos_launch_gate.py\",\n            \"hs_delayed_timer_contract.json\",\n            \"hs_karabiner_config_contract.json\",",
+		"new": "            \"macos/windows/macos_tooltip_canvas.lua\",\n            \"macos/windows/macos_tooltip_canvas.py\",\n            \"macos/windows/macos_tooltip_canvas_observer.py\",\n            \"macos/hammerspoon/hs_native_bootstrap_probe.py\",\n            \"macos/hammerspoon/hs_native_bootstrap.lua\",\n            \"macos/hammerspoon/hs_script_scope_native.lua\",\n            \"macos/hammerspoon/hs_script_scope_probe.py\",\n            \"macos/hammerspoon/hs_delayed_timer_probe.py\",\n            \"macos/hammerspoon/hs_karabiner_config_probe.py\",\n            \"macos/launch/macos_launch_gate.py\",\n            \"macos/hammerspoon/hs_delayed_timer_contract.json\",\n            \"macos/hammerspoon/hs_karabiner_config_contract.json\","
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_tooltip_canvas_test.py",
+		"old": "        repo = Path(probe.owner.__file__).parents[2]",
+		"new": "        repo = Path(probe.owner.__file__).parents[4]"
+	},
+	{
+		"file": "tools/diagnostics/native_hs_program_providers/provider_main_mutation_test.py",
+		"old": "        (self.root / rel(\"tools\", \"diagnostics\")).mkdir(parents=True)",
+		"new": "        (self.root / rel(\"tools\", \"diagnostics/macos/processes\")).mkdir(parents=True)"
+	},
+	{
+		"file": "tools/diagnostics/native_notification_constructors/notification_record_mutation_test.py",
+		"old": "            here.parent / \"macos_owned_process.py\",",
+		"new": "            here.parent / \"macos/processes/macos_owned_process.py\","
+	},
+	{
+		"file": "tools/diagnostics/macos/windows/tests/macos_webview_binding_qualification_mutation_test.py",
+		"old": "(DIAGNOSTICS / script)",
+		"new": "(DIAGNOSTICS / \"macos/windows\" / script)"
+	}
+]

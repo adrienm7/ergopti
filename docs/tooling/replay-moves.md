@@ -1,0 +1,58 @@
+<!-- docs/tooling/replay-moves.md -->
+
+# Replaying the moves of the restructuring
+
+The moves left of the restructuring touch thousands of references, and other
+branches move `dev` while they wait. So no branch carries their result: a list
+says what moves, and one command makes the result again on any later `dev`.
+
+## Command
+
+```sh
+npm run replay:moves -- --list                                  # the groups, in order
+npm run replay:moves -- --group tools-build                     # dry run
+npm run replay:moves -- --group tools-build --apply --commit    # act, one commit
+```
+
+`--apply` asks for a clean tree and stages the result; `--commit` commits it with
+every hook on; `--no-gen` leaves the generators out, to read a rehearsal sooner.
+Several `--group` run in the order of the list, which is the order they land in.
+
+## What a group holds
+
+Everything is data in `tools/maintainer/moves/`:
+
+| File                 | Holds                                                                                                                  |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `groups.json`        | The groups: their kind, their files below, the commit message                                                          |
+| `<group>.tsv`        | One move per line, as [split-folder](split-folder.md) reads it. The `*` rows place the files another branch adds later |
+| `<group>.edits.json` | The replacements no rule derives, each with enough text around it to occur once                                        |
+| `helpers.json`       | The test helpers that take a tool by its bare name, and the folder they look in                                        |
+| `projections.json`   | The pins of an earlier text a test rebuilds from a live file, and how to rebuild it                                    |
+
+## What the command does
+
+1. Moves the files and rewrites their references (`split-folder.cjs`, or
+   `move-to-package.cjs` for a group of kind `package`).
+2. Follows the bare names whose folder the same file says elsewhere: a Python
+   import of a sibling, `HERE / "a.py"`, `"$SCRIPT_DIR/a.sh"`, `load('a.cjs')`.
+3. Renews the path banners, the spelling and the format, then applies the listed
+   replacements. One that no longer fits stops the run and names its file.
+4. Renews the hash pins of every file it changed, chains included, and the prints
+   of the French READMEs. A pin that was already stale stays for its own gate.
+5. Runs the generators and stages everything.
+
+## When a replay stops
+
+- **« found 0 times, expected once »**: the line changed on `dev`. Read it, then
+  correct the entry of `<group>.edits.json`.
+- **« both go to »** or **« both exist »**: a branch added a file under a name the
+  map already gives. Add an exact row for it.
+- **A check is red afterwards**: a name was built in a way no rule follows. Fix it
+  in the replayed tree, add the replacement to `<group>.edits.json`, replay.
+
+## A branch started before a group landed
+
+Rebase or merge as usual: Git follows the renames. Then run the same group again
+with `--apply`: it places the files the branch added at the old places, and
+rewrites what the branch still names by its old path.
