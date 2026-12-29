@@ -116,6 +116,7 @@ local ARMED_UNDER_A_KEY = {
 	{ "+k LAYER +f 20 -f -k 220 BASE +k LAYER +f 20 -k -f BASE +u -u", "k ctrl+k ctrl+u" },
 	{ "+s 20 +f 300 LAYER +a 20 -a 20 -s 20 -f BASE 2000 +u -u", "s f super+u" },
 	{ "+j 20 +l 220 LAYER +f -f 20 -j 20 -l BASE 2000 +u -u", "j l ctrl+u" },
+	{ "+a +s 220 LAYER +l BASE -l -s +l -a -l", "alt+l" },
 	-- A roll across the layer forgets the one-shot; a second tap of it then takes no letter.
 	{ "+a 60 +f LAYER +k 220 -k BASE +k 20 -a 20 -f 20 -k LAYER +k 20 -k BASE +u -u", "a f k u" },
 }
@@ -190,6 +191,8 @@ helpers.describe("home row random strikes, either hand allowed (home-row-same-ha
 			{ "+a +s 220 +d -s -a +a -a -d", "a" },
 			{ "+l +k 300 -l +l -k +k -k -l", "k l k" },
 			{ "+f +a 300 -f +f -a +a -a -f", "a f a" },
+			{ "+a +s 220 -a +a -s 520 +s -a 220 +a -a -s", "s a alt+a" },
+			{ "+a 520 +d -d +f -a +a -f 20 +r -a 120 -r 20 +s +a -a -s", "super+d f a r alt+a" },
 			{ "+f 300 +d 20 -f 20 +s 20 -s 20 -d 300 +a 20 -a", "ctrl+shift+s a" },
 			{ "+s 520 +j 20 +f 220 -s 60 +d 20 -f 520 -d 160 -j 300 +a 20 -a", "alt+j a" },
 			{ "+a 20 +s 220 -a 20 +a 20 +j 60 -a 20 -s 20 -j 300 +a 20 -a", "super+j a" },

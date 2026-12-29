@@ -244,7 +244,7 @@ local function released(ctx, key)
 		end
 		local nothing = none_holds(ctx)
 		nothing[#nothing + 1] = own[1]
-		extend(events, { set("held", 0), set("real", 0) }, table.unpack(nothing))
+		events[#events + 1] = when(set("held", 0), table.unpack(nothing))
 	end
 	local others = held_by_others(ctx, key)
 	rolled(ctx, key, events, others)
