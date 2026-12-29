@@ -72,7 +72,7 @@
 			"source": "OutBlob := Buffer(A_PtrSize * 2, 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Both fields are written before Windows reads them; the four bytes between them belong to nobody."
+			"reason": "Windows writes both fields when the call succeeds, and a refused call returns before they are read."
 		},
 		{
 			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
@@ -420,13 +420,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
-			"source": "Size := SysGet(49) ; SM_CXSMICON: the width AutoHotkey gives a menu icon.",
-			"original": "49",
-			"replacement": "50",
-			"reason": "Metric 50 is the height of the same square small icon metric 49 gives the width of."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "_I18nDetectSystemLocale(LocaleProbe := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -507,24 +500,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "if !IsSet(_I18nCache) || !IsSet(_I18nCacheLoaded)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Both caches are declared together: they are unset together or set together."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
 			"source": "if !_I18nFallbacksWarmed",
 			"original": "!_I18nFallbacksWarmed",
 			"replacement": "(true)",
-			"reason": "_I18nEnsureFallbacksLoaded skips each catalogue already loaded, so asking it again changes nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "if (!IsSet(_I18nCache) || !IsSet(_I18nCacheLoaded)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+			"reason": "Only the time changes: a flag that is set means that both fallbacks of the present language are loaded, and _I18nEnsureFallbacksLoaded skips a catalogue already loaded."
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
@@ -570,13 +549,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "|| !IsSet(_I18nCacheFrLoaded))",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
 			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
 			"original": "\"M\"",
 			"replacement": "\"\"",
@@ -598,38 +570,6 @@
 			"replacement": "2",
 			"occurrence": 2,
 			"reason": "Ord reads only the first character of the text it is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
