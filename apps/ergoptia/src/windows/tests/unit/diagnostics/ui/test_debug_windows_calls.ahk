@@ -11,6 +11,7 @@
 
 #Include %A_LineFile%\..\..\..\..\support\platform_child.ahk
 
+; fixtures/platform_child_debug_windows.ahk
 global _DWC_FIXTURE := "debug_windows.ahk"
 
 
