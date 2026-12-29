@@ -24,7 +24,7 @@
 ; The case counts, pinned as home_row_contract.lua and home_row_settings_contract.lua
 ; pin them.
 global _CHR_CASE_COUNT := 80
-global _CHR_SETTINGS_COUNT := 16
+global _CHR_SETTINGS_COUNT := 19
 
 _CHR_Corpus(Name) {
 	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\home_row\" . Name, "UTF-8"))

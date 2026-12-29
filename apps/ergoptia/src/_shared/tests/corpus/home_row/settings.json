@@ -289,6 +289,57 @@
 				"machine": false
 			},
 			"refused": ["home_row"]
+		},
+		{
+			"id": "a_number_is_no_switch",
+			"description": "1 and 0 are numbers, never true or false: each switch keeps its default.",
+			"system": "windows",
+			"toml": "[home_row]\nenabled = 1\nlayer_one_shots = 1\nopposite_hand = 0\n",
+			"expected": {
+				"enabled": false,
+				"layer_one_shots": false,
+				"opposite_hand": true,
+				"machine": false
+			},
+			"refused": ["home_row.enabled", "home_row.layer_one_shots", "home_row.opposite_hand"]
+		},
+		{
+			"id": "a_switch_is_no_other_value",
+			"description": "true and false are no delay, no hand, no order and no modifier.",
+			"system": "windows",
+			"toml": "[home_row]\nenabled = true\nprior_idle_ms = true\nquick_tap_ms = false\none_shot_hand = true\npreset = true\n[home_row.keys]\nKeyF = true\nKeyJ = \"shift\"\n[home_row.hands]\nKeyB = false\n",
+			"expected": {
+				"enabled": true,
+				"prior_idle_ms": 150,
+				"quick_tap_ms": 175,
+				"one_shot_hand": "left",
+				"keys": {
+					"KeyJ": "shift"
+				},
+				"hands": {
+					"KeyB": "left"
+				},
+				"machine": true
+			},
+			"refused": [
+				"home_row.hands.KeyB",
+				"home_row.keys.KeyF",
+				"home_row.one_shot_hand",
+				"home_row.preset",
+				"home_row.prior_idle_ms",
+				"home_row.quick_tap_ms"
+			]
+		},
+		{
+			"id": "a_whole_number_may_be_written_with_a_point",
+			"description": "300.0 is 300 ms.",
+			"system": "windows",
+			"toml": "[home_row]\nenabled = true\nhold_ms = 300.0\n",
+			"expected": {
+				"hold_ms": 300,
+				"machine": true
+			},
+			"refused": []
 		}
 	]
 }
