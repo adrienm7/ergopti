@@ -431,10 +431,9 @@ AppPicker_BuildRows(initial) {
 		focused_disp := ""
 		try {
 				focused_hwnd := WinGetID("A")
-				if focused_hwnd {
-						focused_proc := StrLower(WinGetProcessName("ahk_id " . focused_hwnd))
-						focused_disp := AppPicker_FriendlyName(focused_hwnd)
-				}
+				; The name first: a window that closes here leaves no row without one.
+				focused_disp := AppPicker_FriendlyName(focused_hwnd)
+				focused_proc := StrLower(WinGetProcessName("ahk_id " . focused_hwnd))
 		}
 
 		; Pin the focused app on top, even if it has no other top-level window
@@ -464,12 +463,14 @@ AppPicker_BuildRows(initial) {
 						proc := StrLower(WinGetProcessName("ahk_id " . hwnd))
 						if (proc = "" || seen.Has(proc))
 								continue
-						seen[proc] := true
 						others.Push({
 								process: proc,
 								display: AppPicker_FriendlyName(hwnd),
 								checked: initial.Has(proc)
 						})
+						; Only once its row exists: a window that closes before its name
+						; is read must not hide a selected application.
+						seen[proc] := true
 				}
 		}
 
@@ -505,7 +506,6 @@ AppPicker_BuildRows(initial) {
 						display: proc . t("dialog.app_picker.stopped_suffix"),
 						checked: true
 				})
-				seen[proc] := true
 		}
 
 		return rows

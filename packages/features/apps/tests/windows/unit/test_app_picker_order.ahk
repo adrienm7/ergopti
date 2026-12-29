@@ -26,6 +26,12 @@ _APO_Rows(Programs, Initial := 0, Focused := 0, ListFails := false) {
 			throw TargetError("no such window: " . Title)
 		return Names[Title]
 	}
+	; A display of « gone »: the window closes between its process and its name.
+	Friendly(Hwnd) {
+		if Displays[Hwnd] == "gone"
+			throw TargetError("no such window: " . Hwnd)
+		return Displays[Hwnd]
+	}
 	Active(Title) {
 		if Title !== "A" || !Focused
 			throw TargetError("no active window")
@@ -41,7 +47,7 @@ _APO_Rows(Programs, Initial := 0, Focused := 0, ListFails := false) {
 		Seams.Stub(WinGetID, Active)
 		Seams.Stub(WinGetList, List)
 		Seams.Stub(WinGetProcessName, ProcessName)
-		Seams.Stub(AppPicker_FriendlyName, (Hwnd) => Displays[Hwnd])
+		Seams.Stub(AppPicker_FriendlyName, Friendly)
 		Rows := AppPicker_BuildRows(Initial is Map ? Initial : Map())
 	} finally {
 		Seams.Restore()
@@ -71,6 +77,18 @@ _APO_Left() {
 		"a window nobody sees, without a title or already closed makes no row")
 }
 Test("app picker order: only what the user sees running is listed (bundled-apps)", _APO_Left)
+
+; Losing its row would unselect the application when the user confirms.
+_APO_ClosedMeanwhile() {
+	Active := t("dialog.app_picker.active_suffix"), Stopped := t("dialog.app_picker.stopped_suffix")
+	Chosen := Map("b.exe", true)
+	Closing := ["b.exe", "gone", "w", true]
+	AssertEqual("b.exe=b.exe" . Stopped . "*|", _APO_Rows([Closing], Chosen), "a chosen application stays chosen")
+	AssertEqual("b.exe=Beta*|", _APO_Rows([Closing, ["b.exe", "Beta", "w", true]], Chosen), "its other window names it")
+	AssertEqual("b.exe=b.exe" . Stopped . "*|", _APO_Rows([Closing], Chosen, 1), "no row without a name")
+	AssertEqual("b.exe=Beta" . Active . "*|", _APO_Rows([["b.exe", "Beta", "w", true], Closing], Chosen, 1))
+}
+Test("app picker order: a window closing while it is read unselects nothing (app-picker-closing)", _APO_ClosedMeanwhile)
 
 _APO_FocusedAndStopped() {
 	Active := t("dialog.app_picker.active_suffix"), Stopped := t("dialog.app_picker.stopped_suffix")
