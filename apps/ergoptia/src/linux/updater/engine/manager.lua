@@ -1905,18 +1905,18 @@ local function native_source(record)
  for _, key in ipairs({ "tag", "download_url", "checksum_url" }) do
   if rawget(record.release, key) ~= record.selected[key] then return false end
  end
- local inspected, current
- if record.execution then inspected, current = pcall(record.execution)
- elseif type(record.pause) == "function" then
-  local called, paused = pcall(record.pause); inspected, current = called, paused == false
- else return false end
- if not inspected or current ~= true then return false end
+ -- Without a caller's own consent the user's click is the consent: a pause stops
+ -- the automatic checks only (maintainer, 2026-12-29).
+ if record.execution then
+  local inspected, current = pcall(record.execution)
+  if not inspected or current ~= true then return false end
+ end
  for _, key in ipairs({ "tag", "download_url", "checksum_url" }) do
   if rawget(record.release, key) ~= record.selected[key] then return false end
  end
  return native_transfer == record and not record.cancelled and not record.done
   and record.generation == native_generation and M._http_client == record.http
-  and _channel == record.channel and (record.execution ~= nil or _is_paused == record.pause)
+  and _channel == record.channel
 end
 local function capture_operation(operation)
  if type(operation) ~= "table" then return nil end
@@ -1932,7 +1932,7 @@ local function start_native_download(release, download_url, callback, failure_st
  if not selected or selected.download_url ~= download_url or (execution ~= nil and type(execution) ~= "function") then return false end
  local previous_state, predecessor = _state, native_verified
  native_generation = native_generation + 1
- local record = { selected = selected, release = release, http = M._http_client, pause = _is_paused,
+ local record = { selected = selected, release = release, http = M._http_client,
   generation = native_generation, channel = _channel, constructing = true, received = false, done = false, execution = execution }
  native_transfer = record -- Reserve admission before retiring any previous verified artifact.
  _state = "downloading"

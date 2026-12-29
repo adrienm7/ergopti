@@ -722,20 +722,6 @@
 		},
 		{
 			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "elseif type(record.pause) == \"function\" then",
-			"original": "type(record.pause) == \"function\"",
-			"replacement": "true",
-			"reason": "With pause nil, pcall(nil) fails and inspected is false: the same refusal as the else branch."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/manager.lua",
-			"source": "and _channel == record.channel and (record.execution ~= nil or _is_paused == record.pause)",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "_is_paused only changes in init, which refuses while a transfer is held, and a finished record fails native_transfer == record first: the last operand is always true."
-		},
-		{
-			"file": "{updater.package}/src/linux/engine/manager.lua",
 			"source": "if type(operation) ~= \"table\" then return nil end",
 			"original": "type(operation) ~= \"table\"",
 			"replacement": "false",

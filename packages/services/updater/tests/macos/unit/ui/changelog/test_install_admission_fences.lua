@@ -4,7 +4,7 @@
 --- MODULE: Versions Window Install Admission Fences
 --- DESCRIPTION:
 --- A click installs only what the window still shows, to the page that asked,
---- while Ergopti is not paused. Each fence is crossed by the window changing
+--- paused or not. Each fence is crossed by the window changing
 --- under a native read, and nothing may be backed up, handed off or told to a
 --- successor.
 --- ==============================================================================
@@ -26,11 +26,13 @@ local function listed(body, opts)
 	end)
 end
 
---- Runs `change` once, during the next native pause read.
-local function during_pause_read(env, change)
-	env.state.on_pause_read = function()
-		env.state.on_pause_read = nil
+--- Runs `change` once, while the install asks whether this is a source run.
+local function during_source_read(env, change)
+	local real = env.changelog._deps.updater.is_local_source
+	env.changelog._deps.updater.is_local_source = function(...)
+		env.changelog._deps.updater.is_local_source = real
 		change()
+		return real(...)
 	end
 end
 
@@ -48,10 +50,10 @@ local function while_opening(env, body)
 	return env.changelog.open({ channel = "dev" })
 end
 
-helpers.describe("changelog install fences across a pause read", function()
+helpers.describe("changelog install fences across a native read", function()
 	helpers.it("admits nothing when a new list is requested meanwhile", function()
 		listed(function(env, events)
-			during_pause_read(env, function() env.post({ action = "fetch", channel = "dev" }) end)
+			during_source_read(env, function() env.post({ action = "fetch", channel = "dev" }) end)
 			env.install()
 			helpers.assert_eq(events, {})
 		end)
@@ -59,7 +61,7 @@ helpers.describe("changelog install fences across a pause read", function()
 
 	helpers.it("admits nothing when a newer list arrived meanwhile", function()
 		listed(function(env, events)
-			during_pause_read(env, function() env.list() end)
+			during_source_read(env, function() env.list() end)
 			env.install()
 			helpers.assert_eq(events, {})
 		end)
@@ -70,7 +72,7 @@ helpers.describe("changelog install fences across a pause read", function()
 			local deps, events = probe.owners()
 			env.changelog._deps = deps
 			while_opening(env, function()
-				during_pause_read(env, function() env.state.view.options.on_close() end)
+				during_source_read(env, function() env.state.view.options.on_close() end)
 				env.install()
 			end)
 			helpers.assert_eq(events, {})
@@ -82,7 +84,7 @@ helpers.describe("changelog install fences across a pause read", function()
 			local deps, events = probe.owners()
 			env.changelog._deps = deps
 			local opened = while_opening(env, function()
-				during_pause_read(env, function() env.changelog.close() end)
+				during_source_read(env, function() env.changelog.close() end)
 				env.install()
 			end)
 			helpers.assert_eq(opened, false)
@@ -101,27 +103,14 @@ helpers.describe("changelog install fences across a pause read", function()
 		end)
 	end)
 
-	helpers.it("asks nothing of a pause owner that lacks a port", function()
-		listed(function(env, events)
-			local reads = 0
-			env.state.on_pause_transition_read = function() reads = reads + 1 end
-			env.state.script_control.is_paused = nil
-			env.install()
-			helpers.assert_eq(reads, 0)
-			helpers.assert_eq(events, {})
-		end)
-	end)
-
-	helpers.it("hands nothing to the updater while paused", function()
+	helpers.it("hands the newest feed release to the updater during a pause", function()
 		with_probe(function(env)
-			local deps, events = probe.owners()
+			local deps = probe.owners()
 			env.changelog._deps = deps
 			env.ready()
 			env.list_feed()
 			env.state.paused = true
-			helpers.assert_eq(env.changelog._hand_off_to_updater(probe.TAG, "dev"), false)
-			helpers.assert_eq(events, {})
-			helpers.assert_eq(env.calls("setInstallProgress"), {})
+			helpers.assert_true(env.changelog._hand_off_to_updater(probe.TAG, "dev"))
 		end)
 	end)
 end)
@@ -319,19 +308,6 @@ helpers.describe("changelog publication reports", function()
 			env.changelog.push_subscribed_channel("dev")
 			env.state.javascript_callbacks[1](nil, nil)
 			env.expect("done", "Injected", 0)
-		end)
-	end)
-end)
-
-helpers.describe("changelog pause owner", function()
-	helpers.it("takes no answer from a pause owner that is not the driver's module", function()
-		listed(function(env, events)
-			local foreign = assert(io.tmpfile())
-			foreign:close()
-			debug.setmetatable(foreign, { __index = env.state.script_control })
-			package.loaded["shortcuts.engine.script_control"] = foreign
-			env.install()
-			helpers.assert_eq(events, {})
 		end)
 	end)
 end)
