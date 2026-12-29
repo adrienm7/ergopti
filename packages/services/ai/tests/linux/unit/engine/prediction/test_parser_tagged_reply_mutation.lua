@@ -257,6 +257,7 @@ helpers.describe("parser tagged reply: rewrites", function()
 		{ "ignores the word limits", "a b", "REWRITE: c d e", "delete 3, type [c d e], new [], corrected=true, regular=false, rewrite=true, chunks {insert:c d|equal: |insert:e}", { min_words = 1, max_words = 1 } },
 		{ "refuses an unchanged span", "a b", "REWRITE: a b", "refused" },
 		{ "refuses an empty rewrite", "a b", "REWRITE:", "refused" },
+		{ "refuses an empty rewrite of an indented text, whose spaces stay", "  a b", "REWRITE:", "refused" },
 		{ "refuses an empty rewrite of an empty span without a warning", "a", "REWRITE:", "refused", nil, "" },
 		{ "refuses to rewrite an empty text", "", "REWRITE: x", "refused | warning: Rewrite refused: the rewritten span is not the end of the context." },
 		{ "refuses an empty span", "a", "REWRITE: x", "refused | warning: Rewrite refused: the rewritten span is not the end of the context.", nil, "" },
