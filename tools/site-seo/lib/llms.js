@@ -19,6 +19,8 @@
  *    than truncating a page silently.
  * 4. The pages below a path of llms.full_leaves_out say again, one system at a time, what
  *    the page at that path says: llms.txt leads to them, the full text does not repeat them.
+ * 5. A page of llms.full_once is a list that no language changes: the full text of the default
+ *    language holds it, the others lead there.
  * ==============================================================================
  */
 
@@ -245,13 +247,19 @@ function linksFromRoot({ origin }, markdown) {
 	return markdown.replaceAll(`](${origin}/`, ROOT_LINK);
 }
 
+/** What the full text of a language says of a list that every language shares. */
+function listOf(config, path) {
+	const main = config.locales.find(({ code }) => code === config.default_locale);
+	return `The list of this page is the same in every language: see ${path} in [${llmsFullFile(main)}](/${llmsFullFile(main)}).`;
+}
+
 /**
  * Builds the llms-full.txt of one language.
  * @param {Readonly<object>} config The validated configuration.
  * @param {Array<object>} pages Page records.
  * @param {object} locale The language's locale entry.
  * @returns {string} The Markdown text.
- * @throws {Error} When the text passes llms.full_max_bytes.
+ * @throws {Error} When the text passes llms.full_max_bytes, or a page of llms.full_once is missing.
  */
 export function buildLlmsFullTxt(config, pages, locale) {
 	const parts = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
@@ -261,7 +269,17 @@ export function buildLlmsFullTxt(config, pages, locale) {
 		const place = localeOf(config, path);
 		return place.locale === locale && !repeats(place.neutral);
 	});
+	const inDefault = (path) => {
+		const place = localeOf(config, path);
+		return locale.code !== config.default_locale &&
+			(config.llms.full_once ?? []).includes(place.neutral)
+			? place.neutral
+			: null;
+	};
 	for (const page of own) {
+		const once = inDefault(page.path);
+		if (once !== null && !pages.some(({ path }) => path === once))
+			throw new Error(`site-seo llms.full_once: ${once} has no page in ${config.default_locale}`);
 		parts.push(
 			'---',
 			'',
@@ -269,7 +287,7 @@ export function buildLlmsFullTxt(config, pages, locale) {
 			'',
 			`Title: ${page.title}`,
 			'',
-			linksFromRoot(config, pageMarkdown(config, page)),
+			once === null ? linksFromRoot(config, pageMarkdown(config, page)) : listOf(config, once),
 			''
 		);
 	}
