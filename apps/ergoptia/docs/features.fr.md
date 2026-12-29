@@ -38,7 +38,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Non |
 | [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Non |
 | [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Oui |
-| [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Pas encore |
+| [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Oui |
 | [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Oui |
 | [Une couche tant que la touche est maintenue](#layer-while-held) | Non | Non | Non | Oui | Oui |
 | [Vibration et son](#key-feedback) | Non | Non | Non | Oui | Oui |
@@ -359,12 +359,12 @@ Réglages : Proposer l’emoji du mot · Emojis toujours visibles
 
 ### Ce qui a été copié
 
-Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
+Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
 
 Active au départ.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
-- iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller.
+- iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
 
 Réglages : Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
 
@@ -1198,7 +1198,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Taille et marges](#keyboard-size) | Non | Non | Non | Oui | Oui |
 | [Des lettres à hauteur des pouces](#letters-near-thumbs) | Non | Non | Non | Oui | Oui |
 | [Un téléphone couché](#screen-on-its-side) | Non | Non | Non | Oui | Oui |
-| [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Pas encore |
+| [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Oui |
 | [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 
@@ -1307,8 +1307,9 @@ Réglages : Tailles à part, écran couché · Hauteur des touches · Largeur du
 L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres. Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Sur un iPad.
 
-Réglages : Tailles à part, écran déplié · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre
+Réglages : Tailles à part, écran déplié ou tablette · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre · Marges des touches du milieu, écran déplié ou tablette
 
 <a id="phone-home-row"></a>
 
@@ -1348,7 +1349,7 @@ Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème · Thème de nuit · Style des touches de commande · Autre couleur d’accent · Fond · Haut du fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
 
 <a id="emoji-style"></a>
 
@@ -1426,7 +1427,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | [Codes et mots de passe dans la barre](#password-offers) | Non | Non | Non | Oui | Impossible |
 | [Des réglages pour un lecteur d’écran](#spoken-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Sous une autre forme |
 | [Une copie des réglages](#phone-backup) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mises à jour après accord](#updates) | Oui | Oui | Oui | Pas encore | Non |
 | [Ses fenêtres depuis n’importe quelle touche](#own-windows) | Oui | Oui | Oui | Non | Non |
 | [Le comportement de l’application](#app-behavior) | Oui | Oui | Oui | Non | Non |
@@ -1510,6 +1511,8 @@ Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. L
 ### Des réglages trouvés par un mot
 
 Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe. Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.
+
+Réglages : Toujours tous les réglages
 
 <a id="updates"></a>
 

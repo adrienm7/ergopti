@@ -83,6 +83,7 @@ applications read them.
   number, and the words that a hyphen joins.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
+- `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.
 
 ## Tests
 

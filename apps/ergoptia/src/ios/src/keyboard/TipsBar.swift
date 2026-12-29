@@ -29,6 +29,10 @@ final class TipsBar: UIView {
 	var isWide = false {
 		didSet { if isWide != oldValue { shown = nil } }
 	}
+	/// Whether a word is being written: the bar is then for words alone, unless the user keeps the arrow.
+	var isWriting = false {
+		didSet { if isWriting != oldValue { shown = nil } }
+	}
 	/// Whether the button that changes the keyboard stands here too: iOS then shows none of its own.
 	var hasGlobe = false
 	/// Whether the keys are above the bar.
@@ -69,6 +73,9 @@ final class TipsBar: UIView {
 	private var filled: CGFloat = 0
 	/// Where the offers begin, and what stretches the buttons over the whole bar.
 	private lazy var stackStart = stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: TipsBar.inset)
+	/// What stands over the offers, or over the buttons.
+	private lazy var stackTop = stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: TipsBar.inset)
+	private lazy var stackHeight = stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor, constant: -TipsBar.inset)
 	private lazy var stackFill = stack.widthAnchor.constraint(
 		greaterThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor, constant: -2 * TipsBar.inset)
 	var look: Look {
@@ -96,7 +103,6 @@ final class TipsBar: UIView {
 		scroll.translatesAutoresizingMaskIntoConstraints = false
 		stack.translatesAutoresizingMaskIntoConstraints = false
 		let content = scroll.contentLayoutGuide
-		let frame = scroll.frameLayoutGuide
 		NSLayoutConstraint.activate([
 			arrow.leadingAnchor.constraint(equalTo: hide.trailingAnchor), arrowPlace, arrow.bottomAnchor.constraint(equalTo: bottomAnchor),
 			arrow.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
@@ -110,9 +116,7 @@ final class TipsBar: UIView {
 			scroll.topAnchor.constraint(equalTo: topAnchor), scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
 			stackStart, stackFill,
 			stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -TipsBar.inset),
-			stack.topAnchor.constraint(equalTo: content.topAnchor, constant: TipsBar.inset),
-			stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-			stack.heightAnchor.constraint(equalTo: frame.heightAnchor, constant: -TipsBar.inset)
+			stackTop, stack.bottomAnchor.constraint(equalTo: content.bottomAnchor), stackHeight
 		])
 	}
 
@@ -130,7 +134,7 @@ final class TipsBar: UIView {
 	private func fillLetters() {
 		let tips = shown ?? []
 		let hasOffers = !tips.isEmpty && !showsButtons
-		if hasOffers { return fill(tips.map(offer), isOffered: true, hasArrow: !choices.stays) }
+		if hasOffers { return fill(tips.map(offer), isOffered: true, hasArrow: !choices.stays && (choices.keepsArrow || !isWriting)) }
 		let buttons = choices.buttons(isWide: isWide, hasEmojis: keysHaveEmojis, needsGlobe: hasGlobe)
 		fill(buttons.map { button($0) }, hasArrow: !tips.isEmpty)
 	}
@@ -247,10 +251,10 @@ final class TipsBar: UIView {
 		let offers = stack.arrangedSubviews.compactMap { $0 as? OfferView }
 		stackFill.isActive = offers.isEmpty
 		stackStart.constant = TipsBar.inset
-		let height = fitted.height - TipsBar.inset
+		let height = fitted.height - CGFloat(choices.over)
 		guard fitted.width > 0, height > 0, !offers.isEmpty else { return }
 		let place = Double(fitted.width - 2 * TipsBar.inset)
-		let sizes = TipWidths.all(offers.map { Double($0.width(height)) }, width: place, gap: Double(TipsBar.inset), fills: choices.fills)
+		let sizes = TipWidths.all(offers.map { Double($0.width(height)) }, width: place, gap: choices.gap, fills: choices.fills)
 		if choices.centers, sizes.count == 1 {
 			let from = Double(scroll.frame.minX + TipsBar.inset)
 			stackStart.constant += CGFloat(TipWidths.start(of: sizes[0], from: from, place: place, bar: Double(bounds.width)))
@@ -273,6 +277,9 @@ final class TipsBar: UIView {
 		fillAlways(emojis + (hasQuiet == true ? [.quiet] : []) + ends)
 		// The buttons share the bar, as on Android; an offer takes the room of its word.
 		stack.distribution = isOffered ? .fill : .fillEqually
+		stack.spacing = isOffered ? CGFloat(choices.gap) : TipsBar.inset
+		let over = isOffered ? CGFloat(choices.over) : TipsBar.inset
+		(stackTop.constant, stackHeight.constant) = (over, -over)
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }
 		for view in views { stack.addArrangedSubview(view) }
 		scroll.contentOffset = .zero

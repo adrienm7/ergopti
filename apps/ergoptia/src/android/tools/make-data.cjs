@@ -183,10 +183,13 @@ function sharedClass() {
 		'gestures',
 		'dictation'
 	].map((name) => touch(`${name}.json`));
-	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
-		Settings: settingsTable(settingsPages()),
-		WrapSymbols: wrapSymbols()
-	});
+	return javaClass(
+		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
+		{
+			Settings: settingsTable(settingsPages()),
+			WrapSymbols: wrapSymbols()
+		}
+	);
 }
 
 module.exports = Object.freeze({ settingsPages, sharedClass });

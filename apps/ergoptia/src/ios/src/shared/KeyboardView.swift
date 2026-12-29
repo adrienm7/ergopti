@@ -7,6 +7,8 @@ import UIKit
 @MainActor
 protocol KeyboardViewDelegate: AnyObject {
 	func keyboardView(_ view: KeyboardView, pressed key: Key, on level: Layout.Level?, touch: (x: Float, y: Float)?)
+	/// A sign was chosen over a held key.
+	func keyboardView(_ view: KeyboardView, picked sign: String)
 	/// The letters expected next, for the area of each key.
 	func likelyLetters() -> [String: Float]
 	/// Moves the cursor while a finger slides on Space.
@@ -15,8 +17,6 @@ protocol KeyboardViewDelegate: AnyObject {
 	func keyboardView(_ view: KeyboardView, erasesWords count: Int?)
 	/// A finger drew a word: where it went, in key units, and the height of a key for its width.
 	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float)
-	/// A sign was chosen in the row that a long press opened.
-	func keyboardView(_ view: KeyboardView, chose text: String)
 	/// Shift was held. Answers whether that did something, for which Shift then does nothing more.
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool
 	/// A key went down or opened something: the finger may hear and feel it.
@@ -29,7 +29,7 @@ protocol KeyboardViewDelegate: AnyObject {
 extension KeyboardViewDelegate {
 	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {}
 	func keyboardView(_ view: KeyboardView, erasesWords count: Int?) {}
-	func keyboardView(_ view: KeyboardView, chose text: String) {}
+	func keyboardView(_ view: KeyboardView, picked sign: String) {}
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool { false }
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {}
 	func keyboardView(_ view: KeyboardView, acts action: String) {}
@@ -62,7 +62,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		static let bubble = CGSize(width: 50, height: 58)
 		static let bubbleText: CGFloat = 30
 		static let bubbleCorner: CGFloat = 12
-		static let choice: CGFloat = 17
+		/// The signs over a held key: how wide each is at most, and its corner.
+		static let held = (width: CGFloat(46), text: CGFloat(24), corner: CGFloat(9))
 		static let trace: CGFloat = 6
 		/// How far a digit makes room for its letters, as a share of its size.
 		static let padLetters: CGFloat = 0.32
@@ -105,12 +106,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		var movedCursor = 0
 		/// How many times it acted again while it was held.
 		var repeats = 0
-		/// The signs its long press opened.
-		var choices: HeldChoices?
 		/// The words a slide on Backspace removed, nil while the finger did not slide.
 		var erasedWords: Int?
 		/// Whether its layer is open until the finger leaves.
 		var holdsLayer = false
+		/// The signs over the key while it is held, and the one the finger is on.
+		var signs: [String] = []
+		var chosen = 0
 		/// Where the finger went when it may draw a word, nil when it may not.
 		var trace: [CGPoint]?
 		/// Whether it left its key: it draws a word.
@@ -132,9 +134,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var readied: Double?
 	private var touched = ProcessInfo.processInfo.systemUptime
 	private var glow: Timer?
+	private var motion: KeyMotion
+	/// Draws the keys that move, and rests while none does.
+	private var mover: CADisplayLink?
 
 	var look: Look {
 		didSet {
+			if look.motion != oldValue.motion { motion = KeyMotion(look.motion) }
 			shown = nil
 			refresh()
 		}
@@ -147,6 +153,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let deadKey: String?
 		let layout: String
 		let enter: EnterKey
+		let language: Language?
 	}
 
 	private var shown: Shown?
@@ -157,6 +164,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	init(model: KeyboardModel, look: Look) {
 		self.model = model
 		self.look = look
+		motion = KeyMotion(look.motion)
 		super.init(frame: .zero)
 		isMultipleTouchEnabled = true
 		contentMode = .redraw
@@ -191,7 +199,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	func refresh() {
 		let now = Shown(
 			board: model.boardVersion, page: model.page, shift: model.shift, altgr: model.altgr, deadKey: model.typist.deadKey,
-			layout: model.typist.layout.id, enter: model.enter)
+			layout: model.typist.layout.id, enter: model.enter, language: model.language)
 		guard now != shown else { return }
 		shown = now
 		setNeedsDisplay()
@@ -206,7 +214,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let frame = frame(press.key)
 		setNeedsDisplay(frame.insetBy(dx: -look.space - Size.relief, dy: -look.lines - Size.relief))
 		if look.hasBubble { setNeedsDisplay(bubble(over: frame).insetBy(dx: -1, dy: -1)) }
-		if let choices = press.choices { setNeedsDisplay(row(choices, over: frame).insetBy(dx: -1, dy: -1)) }
+		if !press.signs.isEmpty { setNeedsDisplay(signsFrame(press).insetBy(dx: -1, dy: -1)) }
 	}
 
 	// ======= Places =======
@@ -240,14 +248,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func draw(_ rect: CGRect) { Pace.measure(.drawing) { drawKeys(in: rect) } }
 
 	private func drawKeys(in rect: CGRect) {
-		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { draw(key) }
-		if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
+		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { drawMoving(key) }
+		drawWaves()
+		if let press = presses.values.first(where: { !$0.signs.isEmpty }) {
+			drawSigns(of: press)
+		} else if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
 		for press in presses.values where press.draws { drawTrace(press.trace ?? []) }
-		for press in presses.values { if let choices = press.choices { drawChoices(choices, over: frame(press.key)) } }
 	}
 
 	private func draw(_ key: Key) {
 		let frame = frame(key)
+		let isPill = isPill(key)
 		let palette = look.palette
 		let isActive = model.isActive(key)
 		let place = Double((key.x + key.width / 2) / model.board.width)
@@ -258,7 +269,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let isDigit = isPad && key.kind == .text
 		let isAlone = isDigit && look.padShape == .bare
 		if isPressed || !(dress.isBare || isAlone) {
-			drawShape(frame, fill, isPill: dress.isPill || (isDigit && look.padShape == .round), isStrong: isStrong)
+			drawShape(frame, fill, isPill: isPill, isStrong: isStrong)
 		}
 		// Without a key around it, a sign stands on the background.
 		let isLoose = (look.shape == .bare || look.shape == .outline || isAlone) && !isStrong
@@ -296,15 +307,61 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		} else if kind == .word || kind == .deleteWord {
 			drawWordEraser(in: frame, isForward: kind == .deleteWord, UIColor(ink))
 		} else if key.kind == .space {
-			drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
+			if let language = shown?.language {
+				drawText(language.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.color(of: language))
+			} else {
+				drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
+			}
 		}
 	}
 
+	/// Whether a key has two round ends, whatever the form of the others.
+	private func isPill(_ key: Key) -> Bool {
+		let place = Double((key.x + key.width / 2) / model.board.width)
+		return look.palette.dress(key.kind, at: place, isActive: model.isActive(key)).isPill
+			|| (isPad && key.kind == .text && look.padShape == .round)
+	}
+
+	/// The outline of a key in the form the user chose, some points inside its place.
+	private func outline(_ frame: CGRect, isPill: Bool, inset: CGFloat = 0) -> UIBezierPath {
+		let place = frame.insetBy(dx: inset, dy: inset)
+		if isPill { return UIBezierPath(roundedRect: place, cornerRadius: place.height / 2) }
+		let corner = max(0, min(look.corner, frame.height / 2) - inset)
+		if look.outline == .round { return UIBezierPath(roundedRect: place, cornerRadius: corner) }
+		func point(_ at: SIMD2<Double>) -> CGPoint { CGPoint(x: place.minX + at.x, y: place.minY + at.y) }
+		let (start, steps) = look.outline.steps(width: place.width, height: place.height, corner: corner)
+		let path = UIBezierPath()
+		path.move(to: point(start))
+		for step in steps {
+			switch step {
+			case .line(let end): path.addLine(to: point(end))
+			case .curve(let end, let one, let two): path.addCurve(to: point(end), controlPoint1: point(one), controlPoint2: point(two))
+			}
+		}
+		path.close()
+		return path
+	}
+
+	/// Fills a key, from a shade to another when keys swell.
+	private func fillShape(_ path: UIBezierPath, _ fill: Tone, isStrong: Bool) {
+		func seen(_ tone: Tone) -> UIColor { isStrong ? UIColor(tone) : look.seen(tone) }
+		seen(fill).setFill()
+		guard look.shape == .swell, let context = UIGraphicsGetCurrentContext() else { return path.fill() }
+		let end = look.palette.swelled(fill)
+		let colors = (end.isAtTop ? [end.tone, fill] : [fill, end.tone]).map { seen($0).cgColor }
+		guard let gradient = CGGradient(colorsSpace: nil, colors: colors as CFArray, locations: nil) else { return path.fill() }
+		context.saveGState()
+		path.addClip()
+		let bounds = path.bounds
+		context.drawLinearGradient(
+			gradient, start: CGPoint(x: bounds.midX, y: bounds.minY), end: CGPoint(x: bounds.midX, y: bounds.maxY), options: [])
+		context.restoreGState()
+	}
+
 	private func drawShape(_ frame: CGRect, _ fill: Tone, isPill: Bool, isStrong: Bool) {
-		let corner = isPill ? frame.height / 2 : min(look.corner, frame.height / 2)
 		if look.shape == .bare, !isStrong { return }
 		if look.shape == .outline, !isStrong {
-			let line = UIBezierPath(roundedRect: frame.insetBy(dx: Size.outline / 2, dy: Size.outline / 2), cornerRadius: corner)
+			let line = outline(frame, isPill: isPill, inset: Size.outline / 2)
 			line.lineWidth = Size.outline
 			UIColor(look.palette.dimOnBack).setStroke()
 			return line.stroke()
@@ -312,13 +369,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		// Under a key one sees through, its shadow would darken it.
 		if look.shape == .relief, isStrong || look.solid == 1 {
 			UIColor(look.palette.shadow).setFill()
-			UIBezierPath(roundedRect: frame.offsetBy(dx: 0, dy: Size.relief), cornerRadius: corner).fill()
+			outline(frame.offsetBy(dx: 0, dy: Size.relief), isPill: isPill).fill()
 		}
-		(isStrong ? UIColor(fill) : look.seen(fill)).setFill()
-		UIBezierPath(roundedRect: frame, cornerRadius: corner).fill()
+		fillShape(outline(frame, isPill: isPill), fill, isStrong: isStrong)
 		if let edge = look.palette.edge(of: fill) {
-			let inset = look.edgeWidth / 2
-			let line = UIBezierPath(roundedRect: frame.insetBy(dx: inset, dy: inset), cornerRadius: max(0, corner - inset))
+			let line = outline(frame, isPill: isPill, inset: look.edgeWidth / 2)
 			line.lineWidth = look.edgeWidth
 			UIColor(edge).setStroke()
 			line.stroke()
@@ -440,26 +495,32 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		return CGRect(x: x - width / 2, y: y, width: width, height: Size.bubble.height)
 	}
 
-	/// Where the signs of a long press stand, over their key and inside the keyboard.
-	private func row(_ choices: HeldChoices, over frame: CGRect) -> CGRect {
-		let width = HeldChoices.cell * Double(choices.texts.count)
-		let y = max(0, frame.minY - HeldChoices.height - HeldChoices.margin)
-		return CGRect(x: choices.left, y: y, width: width, height: HeldChoices.height)
+	/// Where the signs of a held key stand: over it, inside the keyboard, each narrower when they are many.
+	private func signsFrame(_ press: Press) -> CGRect {
+		let frame = frame(press.key)
+		let width = signWidth(press) * CGFloat(press.signs.count)
+		// The sign taken first stands over the finger.
+		let left = max(bounds.minX, min(bounds.maxX - width, frame.midX - 1.5 * signWidth(press)))
+		return CGRect(x: left, y: max(0, frame.minY - Size.bubble.height - Size.margin), width: width, height: Size.bubble.height)
 	}
 
-	private func drawChoices(_ choices: HeldChoices, over frame: CGRect) {
-		let row = row(choices, over: frame)
-		UIColor(look.palette.ink).setFill()
-		UIBezierPath(roundedRect: row, cornerRadius: Size.bubbleCorner).fill()
-		for (i, text) in choices.texts.enumerated() {
-			let cell = CGRect(x: row.minX + HeldChoices.cell * Double(i), y: row.minY, width: HeldChoices.cell, height: row.height)
-			let isPicked = i == choices.picked
-			if isPicked {
-				UIColor(look.palette.inkOnInk).setFill()
-				UIBezierPath(roundedRect: cell.insetBy(dx: Size.margin, dy: Size.margin), cornerRadius: Size.bubbleCorner - Size.margin).fill()
+	private func signWidth(_ press: Press) -> CGFloat { min(Size.held.width, bounds.width / CGFloat(max(1, press.signs.count))) }
+
+	private func drawSigns(of press: Press) {
+		let whole = signsFrame(press)
+		let palette = look.palette
+		UIColor(palette.ink).setFill()
+		UIBezierPath(roundedRect: whole, cornerRadius: Size.bubbleCorner).fill()
+		for (at, sign) in press.signs.enumerated() {
+			let width = signWidth(press)
+			let cell = CGRect(x: whole.minX + CGFloat(at) * width, y: whole.minY, width: width, height: whole.height)
+			let isChosen = at == press.chosen
+			if isChosen {
+				UIColor(palette.inkOnInk).setFill()
+				UIBezierPath(roundedRect: cell.insetBy(dx: Size.margin, dy: Size.margin), cornerRadius: Size.held.corner).fill()
 			}
-			let ink = isPicked ? look.palette.ink : look.palette.inkOnInk
-			drawText(text, CGPoint(x: cell.midX, y: cell.midY), Size.choice, cell.width - 3 * Size.margin, ink)
+			let center = CGPoint(x: cell.midX, y: cell.midY)
+			drawText(model.drawn(sign), center, Size.held.text, width - 2 * Size.margin, isChosen ? palette.ink : palette.inkOnInk)
 		}
 	}
 
@@ -473,6 +534,69 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		line.lineJoinStyle = .round
 		UIColor(look.palette.mark).withAlphaComponent(KeyboardView.traceForce).setStroke()
 		line.stroke()
+	}
+
+	// ======= Movement =======
+
+	/// Whether nothing may move for pleasure alone.
+	private var isStill: Bool { UIAccessibility.isReduceMotionEnabled || look.isCalm }
+
+	/// Draws a key, smaller or under a color that leaves while it moves.
+	private func drawMoving(_ key: Key) {
+		guard let moving = motion.look(key, at: ProcessInfo.processInfo.systemUptime), let context = UIGraphicsGetCurrentContext() else {
+			return draw(key)
+		}
+		let frame = frame(key)
+		context.saveGState()
+		context.translateBy(x: frame.midX, y: frame.midY)
+		context.scaleBy(x: moving.size, y: moving.size)
+		context.translateBy(x: -frame.midX, y: -frame.midY)
+		draw(key)
+		context.restoreGState()
+		if moving.cover == 0 { return }
+		UIColor(look.palette.pressed).withAlphaComponent(moving.cover).setFill()
+		outline(frame, isPill: isPill(key)).fill()
+	}
+
+	/// The lines that leave the struck keys, over the ones around them.
+	private func drawWaves() {
+		let now = ProcessInfo.processInfo.systemUptime
+		for key in model.board.keys {
+			guard let wave = motion.look(key, at: now)?.wave else { continue }
+			let line = outline(frame(key), isPill: isPill(key), inset: -wave.distance)
+			line.lineWidth = wave.width
+			UIColor(look.palette.mark).withAlphaComponent(wave.force).setStroke()
+			line.stroke()
+		}
+	}
+
+	/// The finger of a key left it: the key moves from now on.
+	private func move(_ key: Key) {
+		motion.left(key, at: ProcessInfo.processInfo.systemUptime, isCalm: isStill)
+		guard motion.has(key), mover == nil else { return }
+		let link = CADisplayLink(target: self, selector: #selector(moveKeys))
+		link.add(to: .main, forMode: .common)
+		mover = link
+	}
+
+	@objc private func moveKeys() {
+		let far = look.motion == .wave ? KeyMotion.far : 0
+		for key in model.board.keys where motion.has(key) {
+			setNeedsDisplay(frame(key).insetBy(dx: -look.space - far, dy: -look.lines - far))
+		}
+		motion.rest(ProcessInfo.processInfo.systemUptime)
+		if !motion.moves(ProcessInfo.processInfo.systemUptime) { rest() }
+	}
+
+	/// A link keeps its view alive: it goes with the last movement, or with the view.
+	private func rest() {
+		mover?.invalidate()
+		mover = nil
+	}
+
+	override func willMove(toWindow window: UIWindow?) {
+		super.willMove(toWindow: window)
+		if window == nil { rest() }
 	}
 
 	// ======= Star =======
@@ -498,7 +622,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard star.glows, let since = look.glowsAlways ? now : readied.map({ now - $0 }) else {
 			return drawText(Hotstrings.magic, center, size, frame.width, ink)
 		}
-		let isStill = UIAccessibility.isReduceMotionEnabled || look.isCalm
 		let isMoving = star.turns && !isStill
 		let risen = look.glowsAlways || isStill ? 1 : min(1, since / KeyboardView.glowIn)
 		let turn = isMoving ? (1 - cos(2 * .pi * since / look.glowTurn)) / 2 : 0
@@ -524,8 +647,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func drawOutline(_ frame: CGRect, _ color: Tone) {
-		let inset = Size.outline / 2
-		let line = UIBezierPath(roundedRect: frame.insetBy(dx: inset, dy: inset), cornerRadius: max(0, look.corner - inset))
+		let line = outline(frame, isPill: false, inset: Size.outline / 2)
 		line.lineWidth = Size.outline
 		UIColor(color).setStroke()
 		line.stroke()
@@ -575,10 +697,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				if key.kind == .back { model.landOnBack() }
 				write(touch)
 				schedule(touch, after: KeyboardView.repeatDelay) { [weak self] in self?.repeatKey(touch) }
-			} else if key.kind == .character {
+			} else if key.kind == .character || key.kind == .text {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.hold(touch) }
-			} else if key.kind == .text {
-				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.openChoices(touch) }
 			} else if model.isHeld(key) {
 				model.hold(key.kind)
 				presses[touch]?.holdsLayer = true
@@ -593,7 +713,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// Whether the key of a finger only writes: the others work at once, and take part in no gesture.
 	private func writes(_ press: Press) -> Bool {
-		!press.isSpent && press.level == nil && press.choices == nil && !press.draws && [.character, .text, .space].contains(press.key.kind)
+		!press.isSpent && press.level == nil && !press.draws && [.character, .text, .space].contains(press.key.kind)
 	}
 
 	/// Adds a finger that falls with the others: the keys wait until it is known what they do.
@@ -656,24 +776,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		schedule(touch, after: model.eraser.wait(kind, after: press.repeats + 1)) { [weak self] in self?.repeatKey(touch) }
 	}
 
-	/// A long press on a key that has other signs opens them in a row, where the finger slides to one.
-	private func openChoices(_ touch: UITouch) {
-		guard let press = presses[touch], !press.isSpent else { return }
-		let finger = Double(touch.location(in: self).x)
-		guard let choices = model.choices(press.key, over: Double(frame(press.key).midX), finger: finger, in: Double(bounds.width)) else {
-			return
-		}
-		presses[touch]?.choices = choices
-		delegate?.keyboardViewFeels(self, .opened)
-		redraw(presses[touch])
-	}
-
-	/// A long press opens AltGr for this key, and shows what it will write.
+	/// A long press shows the signs of this key: a finger that does not move takes the first after its own, and one that
+	/// slides takes the one it stops on.
 	private func hold(_ touch: UITouch) {
-		guard let press = presses[touch], press.level == nil, let value = model.value(press.key, on: .altgr), !value.isEmpty else {
-			return
-		}
-		presses[touch]?.level = .altgr
+		guard let press = presses[touch], press.level == nil else { return }
+		let signs = model.signs(over: press.key)
+		guard signs.count > 1 else { return }
+		(presses[touch]?.signs, presses[touch]?.chosen) = (signs, 1)
 		presses[touch]?.trace = nil
 		delegate?.keyboardViewFeels(self, .opened)
 		redraw(presses[touch])
@@ -694,10 +803,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				settle(group.move(touch, x: point.x, y: point.y), fingers)
 				continue
 			}
+			if !press.signs.isEmpty {
+				let steps = Int(((point.x - press.start.x) / signWidth(press)).rounded())
+				let chosen = max(0, min(press.signs.count - 1, 1 + steps))
+				if chosen != press.chosen {
+					presses[touch]?.chosen = chosen
+					redraw(presses[touch])
+				}
+				continue
+			}
 			if follow(touch, event) { continue }
-			if press.choices != nil {
-				if presses[touch]?.choices?.follow(Double(point.x)) == true { redraw(presses[touch]) }
-			} else if press.key.kind == .back, model.settings.flag("backSlide") {
+			if press.key.kind == .back, model.settings.flag("backSlide") {
 				slideErase(touch, press, point)
 			} else if press.key.kind == .space, model.settings.flag("glide") { slideCursor(touch, press, point) } else if press.key.kind == .character {
 				slideLayer(touch, press, point)
@@ -780,6 +896,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func finish(_ touch: UITouch) {
+		if let press = presses[touch], !press.draws { move(press.key) }
 		if let press = presses[touch], press.holdsLayer, model.release(press.key.kind) {
 			presses[touch]?.isSpent = true
 			refresh()
@@ -788,9 +905,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if press.draws, let trace = press.trace {
 				presses[touch]?.isSpent = true
 				delegate?.keyboardView(self, drew: trace.map(position), ratio: Float(unit.height / unit.width))
-			} else if let choices = press.choices {
-				presses[touch]?.isSpent = true
-				delegate?.keyboardView(self, chose: choices.text)
 			} else {
 				write(touch)
 			}
@@ -801,6 +915,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func write(_ touch: UITouch) {
 		guard let press = presses[touch] else { return }
 		presses[touch]?.isSpent = true
+		if !press.signs.isEmpty {
+			Pace.measure(.key) { delegate?.keyboardView(self, picked: press.signs[press.chosen]) }
+			return
+		}
 		Pace.measure(.key) { delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start)) }
 	}
 
@@ -843,14 +961,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		}
 		switch model.shown(key) {
 		case .character, .text:
-			return model.others(key).map { text, level in
-				action(KeySign.spoken(level.flatMap { model.drawn(key, on: $0) } ?? text)) { view in
-					if let level {
-						view.delegate?.keyboardView(view, pressed: key, on: level, touch: nil)
-					} else {
-						view.delegate?.keyboardView(view, chose: text)
-					}
-				}
+			return model.signs(over: key).dropFirst().map { sign in
+				action(KeySign.spoken(model.drawn(sign))) { $0.delegate?.keyboardView($0, picked: sign) }
 			}
 		case .back: return [action("Effacer le mot") { $0.delegate?.keyboardView($0, pressed: Key(kind: .word), on: nil, touch: nil) }]
 		case .shift: return [action("Changer les majuscules du mot") { _ = $0.delegate?.keyboardViewHeldShift($0) }]
@@ -867,7 +979,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		switch key.kind {
 		case .shift, .caps: element.accessibilityValue = model.shift == .locked ? "Verrouillée" : nil
 		case .alt: element.accessibilityValue = model.altgr == .locked ? "Verrouillée" : nil
-		case .space: element.accessibilityHint = model.typist.layout.name
+		case .space: (element.accessibilityHint, element.accessibilityValue) = (model.typist.layout.name, shown?.language?.name)
 		default: break
 		}
 		element.accessibilityCustomActions = actions(key)

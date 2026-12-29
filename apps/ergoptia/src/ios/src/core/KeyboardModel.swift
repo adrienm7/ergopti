@@ -152,6 +152,7 @@ public final class KeyboardModel {
 			if settings.flag("digitsBelow") { board.sinkDigits() }
 			if settings.flag("fieldKeys"), let first = FieldKeys.first(field) { board.putFieldKeys(first) }
 		}
+		board.free(Float(settings.number("backGap")) / 100)
 	}
 
 	private func letters() -> Board {
@@ -343,6 +344,34 @@ public final class KeyboardModel {
 		if let label = key.label { return label }
 		guard key.kind == .character || key.kind == .text else { return nil }
 		return key.text ?? typist.layout.drawn(value(key, on: level))
+	}
+
+	/// How often each sign of a long press was taken, which counts only once the user asks for it.
+	public var heldUses = HeldUses()
+
+	/// What a long press offers over a key: what it writes now, then its other signs; one alone when there is nothing to
+	/// choose. Each is what `pick` writes, and `drawn(_:)` says how it is shown.
+	public func signs(over key: Key) -> [String] {
+		guard let now = value(key) else { return [] }
+		let signs: [String]
+		if key.kind == .text {
+			signs = FieldKeys.choices(now)
+		} else if key.kind == .character, let code = key.code {
+			signs = Held.signs(typist.layout, code: code, now: now, own: settings.held(typist.layout.id)[code], accents: settings.letterAccents)
+		} else {
+			return []
+		}
+		return settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
+	}
+
+	/// How a sign a long press offers is shown.
+	public func drawn(_ sign: String) -> String { typist.layout.drawn(sign) }
+
+	/// Writes a sign that a long press offered.
+	public func pick(_ sign: String) {
+		if settings.flag("heldByUse"), settings.flag("learn") { heldUses.use(sign) }
+		typist.type(sign)
+		used()
 	}
 
 	// ======= Touches =======
@@ -547,36 +576,6 @@ public final class KeyboardModel {
 		capitalize()
 	}
 
-	// ======= Held =======
-
-	/// What a long press on a key opens in a row over it, nil for the keys that open a layer or nothing.
-	/// - Parameters:
-	///   - middle: The middle of the key, in points.
-	///   - finger: Where the finger stands.
-	///   - width: That of the keyboard.
-	public func choices(_ key: Key, over middle: Double, finger: Double, in width: Double) -> HeldChoices? {
-		HeldChoices(FieldKeys.choices(key.text), over: middle, finger: finger, in: width)
-	}
-
-	/// Writes what the user chose in the row that a key opened.
-	public func choose(_ text: String) {
-		typist.type(text)
-		used()
-	}
-
-	/// What a key gives besides what it writes now, for who cannot press long nor slide: the signs of its row, and those of
-	/// its other layers. Dead keys wait for a letter, and are not told.
-	public func others(_ key: Key) -> [(text: String, level: Layout.Level?)] {
-		var told = Set([value(key) ?? ""])
-		let row = FieldKeys.choices(key.text).filter { told.insert($0).inserted }.map { ($0, Layout.Level?.none) }
-		guard key.kind == .character else { return row }
-		let levels: [Layout.Level] = [[], .shift, .altgr, [.shift, .altgr]]
-		return row + levels.compactMap { level in
-			guard let text = value(key, on: level), !text.isEmpty, Layout.deadKey(text) == nil, told.insert(text).inserted else { return nil }
-			return (text, level)
-		}
-	}
-
 	/// What a field of numbers is offered: the way back to its digits, and the number just copied, out of its message.
 	/// - Parameter copied: The text just copied, or nil.
 	public func numberTips(copied: String?) -> [Tip] {
@@ -641,6 +640,12 @@ public final class KeyboardModel {
 		}
 	}
 
+	/// The language of the sentence, which Space says when the user wants it; nil when nothing tells it.
+	public var language: Language? {
+		guard settings.flag("languageCue"), field == .text, page == .letters, let words = typist.words else { return nil }
+		return words.language(target?.before ?? "").flatMap(Language.init(code:))
+	}
+
 	// ======= Aim =======
 
 	/// The middle of a key that no prediction can take, in key widths from its center.
@@ -663,6 +668,8 @@ public final class KeyboardModel {
 	///   - ratio: The height of a key in widths of a key.
 	///   - time: In seconds, to tell whether the user walks.
 	public func key(atX x: Float, y: Float, likely: [String: Float], ratio: Float = 1, time: Double = 0) -> Key? {
+		let isFreed = board.keys.contains { $0.freed > 0 && x < $0.x && x >= $0.x - $0.freed && y >= $0.y && y < $0.y + $0.height }
+		if isFreed { return nil }
 		func outside(_ key: Key) -> Float {
 			let dx = max(0, max(key.x - x, x - key.x - key.width))
 			let dy = max(0, max(key.y - y, y - key.y - key.height)) * ratio

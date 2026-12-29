@@ -55,6 +55,8 @@ public struct Tip: Equatable, Sendable {
 		case sum
 		/// What was just copied, or what it holds: the text to write, which the bar may show shorter.
 		case copied(String)
+		/// The text to write for the name being typed, which it takes the place of.
+		case saved(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
 		case pad
 	}
@@ -183,7 +185,7 @@ public final class Typist {
 	/// The dead key that waits for its letter.
 	public private(set) var deadKey: String?
 	private let hotstrings: Hotstrings
-	private let words: WordService?
+	let words: WordService?
 	private weak var target: TextTarget?
 	/// The signs that go around a selection.
 	let wraps: Wraps
@@ -291,6 +293,9 @@ public final class Typist {
 	}
 
 	/// The line before the cursor: a hotstring never reaches over the start of a line.
+	/// Whether a word is being written.
+	public var isWriting: Bool { line.last.map { $0.isLetter || $0.isNumber } ?? false }
+
 	var line: String {
 		guard let before = target?.before else { return "" }
 		return before.lastIndex(of: "\n").map { String(before[before.index(after: $0)...]) } ?? before
@@ -933,6 +938,7 @@ public final class Typist {
 			learn(String(line.unicodeScalars.dropLast(tip.removed.unicodeScalars.count)) + tip.label)
 		case .sum: return put(0, tip.label)
 		case .copied(let text): return put(0, text)
+		case .saved(let text): return put(tip.removed.utf16.count, text)
 		case .pad: preconditionFailure("the pad is a page, not a text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:

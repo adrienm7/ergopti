@@ -4,7 +4,7 @@ import XCTest
 
 @testable import KeyboardCore
 
-/// The keys that follow the field, the way back to the letters, and what a key gives besides its letter: the cases of
+/// The keys that follow the field, the way back to the letters, and the endings of an address: the cases of
 /// FieldKeysTest.java, EnterTest.java and SignsTest.java.
 final class FieldKeysTests: XCTestCase {
 	private let field = Field()
@@ -62,23 +62,17 @@ final class FieldKeysTests: XCTestCase {
 		}
 	}
 
-	/// A long press on « .com » opens the other endings; the finger points at the first of them until it slides.
+	/// A long press on « .com » offers the other endings after it.
 	func testTheOtherEndings() throws {
 		let model = try model()
 		model.start(.address)
 		let end = try XCTUnwrap(model.board.keys.first { $0.text == ".com" })
-		var row = try XCTUnwrap(model.choices(end, over: 300, finger: 300, in: 390))
-		XCTAssertEqual(row.texts, [".com", ".fr", ".org", ".net", ".eu", ".be", ".ch", ".ca"])
-		XCTAssertEqual(row.text, ".fr")
-		XCTAssertLessThanOrEqual(row.left + Double(row.texts.count) * HeldChoices.cell, 390)
-		XCTAssertTrue(row.follow(300 + HeldChoices.cell))
-		XCTAssertEqual(row.text, ".org")
-		XCTAssertFalse(row.follow(301 + HeldChoices.cell))
-		XCTAssertTrue(row.follow(-500))
-		XCTAssertEqual(row.text, ".com")
-		XCTAssertEqual(model.choices(end, over: 100, finger: 100, in: 200)?.texts, [".com", ".fr", ".org", ".net"], "those that fit")
-		XCTAssertNil(model.choices(Key(kind: .space), over: 100, finger: 100, in: 390))
-		model.choose(".fr")
+		XCTAssertEqual(model.signs(over: end), [".com", ".fr", ".org", ".net", ".eu", ".be", ".ch", ".ca"])
+		XCTAssertEqual(model.signs(over: end).map(model.drawn), model.signs(over: end))
+		let slash = try XCTUnwrap(model.board.keys.first { $0.text == "/" })
+		XCTAssertEqual(model.signs(over: slash), [])
+		XCTAssertEqual(model.signs(over: Key(kind: .space)), [])
+		model.pick(".fr")
 		XCTAssertEqual(field.before, ".fr")
 	}
 
@@ -117,26 +111,5 @@ final class FieldKeysTests: XCTestCase {
 		let off = try self.model { $0["enterSign"] = .flag(false) }
 		off.start(.text, manners)
 		XCTAssertEqual(off.enter, .line)
-	}
-
-	/// Who listens to the keys finds every sign that a long press or a slide opens, each once, and no dead key.
-	func testWhatAKeyGivesBesides() throws {
-		let model = try model { $0["caps"] = .flag(false) }
-		model.start(.text)
-		for key in model.board.keys where key.kind == .character {
-			let others = model.others(key)
-			XCTAssertEqual(Set(others.map(\.text)).count, others.count)
-			XCTAssertFalse(others.contains { $0.text == model.value(key) })
-			for (text, level) in others {
-				XCTAssertEqual(model.value(key, on: level), text)
-				XCTAssertNil(Layout.deadKey(text))
-			}
-		}
-		let letter = try XCTUnwrap(model.board.keys.first { model.value($0, on: []) == "e" })
-		XCTAssertTrue(model.others(letter).contains { $0.text == "E" && $0.level == .shift })
-		XCTAssertEqual(model.others(Key(kind: .space)).count, 0)
-		model.start(.address)
-		let end = try XCTUnwrap(model.board.keys.first { $0.text == ".com" })
-		XCTAssertEqual(model.others(end).map(\.text), [".fr", ".org", ".net", ".eu", ".be", ".ch", ".ca"])
 	}
 }

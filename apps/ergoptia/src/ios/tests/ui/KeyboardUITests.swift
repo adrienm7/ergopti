@@ -228,7 +228,7 @@ final class KeyboardUITests: XCTestCase {
 	/// The key that writes an offer in each of its ways, with the buttons that stay beside the offers.
 	func testDrawsTheKeyOfAnOffer() {
 		for key in ["part", "light_part", "light_key", "light"] {
-			launch("\"tipKey\": \"\(key)\", \"barStay\": \(key == "part")")
+			launch("\"tipKey\": \"\(key)\", \"barStay\": \(key == "part"), \"barMore\": true")
 			_ = open("try")
 			press("KeyT", "KeyC", "Semicolon")
 			XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
@@ -288,6 +288,51 @@ final class KeyboardUITests: XCTestCase {
 		reset.tap()
 		for _ in 0..<6 where !width.exists || !width.isHittable { app.swipeDown() }
 		XCTAssertEqual(width.value as? String, whole)
+	}
+
+	/// What the search finds opens its page on the row found.
+	func testFindsASetting() {
+		let search = app.searchFields.firstMatch
+		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
+		search.tap()
+		search.typeText("largeur")
+		let found = app.descendants(matching: .any).matching(identifier: "found-width").firstMatch
+		XCTAssertTrue(found.waitForExistence(timeout: KeyboardUITests.patience), "the width of the keyboard is found")
+		picture("settings-search")
+		found.tap()
+		XCTAssertTrue(app.sliders["width"].waitForExistence(timeout: KeyboardUITests.patience))
+	}
+
+	/// A profile says what it changes before it does, then the settings of before come back.
+	func testTriesAProfile() {
+		openSettings("backup")
+		app.buttons["profile-large"].tap()
+		XCTAssertTrue(app.buttons["replace"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("profile")
+		app.buttons["replace"].tap()
+		let before = app.buttons["go-back"]
+		XCTAssertTrue(before.waitForExistence(timeout: KeyboardUITests.patience))
+		before.tap()
+		let said = NSPredicate(format: "label == %@", "Réglages d’avant remis")
+		XCTAssertTrue(app.staticTexts.matching(said).firstMatch.waitForExistence(timeout: KeyboardUITests.patience))
+	}
+
+	/// The signs over a key held, and the page that changes them.
+	func testOffersTheSignsOfAKeyThatIsHeld() {
+		let field = open("try")
+		key("KeyT").press(forDuration: 1)
+		XCTAssertFalse(text(field).isEmpty, "the first sign offered is written")
+		app.swipeDown()
+		openSettings("typing")
+		let row = app.descendants(matching: .any).matching(identifier: "slot:held").firstMatch
+		for _ in 0..<6 where !row.exists || !row.isHittable { app.swipeUp() }
+		row.tap()
+		let held = app.descendants(matching: .any).matching(identifier: "held-KeyT").firstMatch
+		for _ in 0..<6 where !held.exists || !held.isHittable { app.swipeUp() }
+		picture("held-keys")
+		held.tap()
+		XCTAssertTrue(app.buttons["held-save"].waitForExistence(timeout: KeyboardUITests.patience))
+		picture("held-key")
 	}
 
 	func testSortsTheLayouts() {

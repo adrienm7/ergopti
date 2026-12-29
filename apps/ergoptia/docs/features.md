@@ -38,7 +38,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Chords of eight fingers](#finger-chords) | No | No | No | Yes | No |
 | [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | No |
 | [The keys an address needs](#field-keys) | No | No | No | Yes | Yes |
-| [The signs of a long press](#long-press-signs) | No | No | No | Yes | Not yet |
+| [The signs of a long press](#long-press-signs) | No | No | No | Yes | Yes |
 | [Enter shows what it does](#enter-key) | No | No | No | Yes | Yes |
 | [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Yes |
 | [Vibration and sound](#key-feedback) | No | No | No | Yes | Yes |
@@ -359,12 +359,12 @@ Settings: Emojis of the word · Emojis always visible
 
 ### What was copied before
 
-Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.
+Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The pinned ones can be put in order, and one with a name is offered when that name is typed. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.
 
 On at the start.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
-- iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
+- iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 
 Settings: Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
@@ -1198,7 +1198,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [Size and margins](#keyboard-size) | No | No | No | Yes | Yes |
 | [Letters near the thumbs](#letters-near-thumbs) | No | No | No | Yes | Yes |
 | [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Yes |
-| [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Not yet |
+| [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Yes |
 | [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row) | In another form | In another form | In another form | Yes | Not possible |
 | [Two roles for a key, on a phone too](#phone-two-role-keys) | In another form | In another form | In another form | Yes | Not possible |
 
@@ -1307,8 +1307,9 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: On an iPad.
 
-Settings: Sizes of their own, open screen · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar
+Settings: Sizes of their own, open screen or tablet · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar · Margins of the middle keys, open screen or tablet
 
 <a id="phone-home-row"></a>
 
@@ -1348,7 +1349,7 @@ Ready themes, light or dark, change every color at once. Each color can also be 
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture
+Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Night theme · Style of the command keys · Another accent color · Background · Top of the background · Keys · Special keys · Letters · Enter · Background picture
 
 <a id="emoji-style"></a>
 
@@ -1426,7 +1427,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [Codes and passwords in the bar](#password-offers) | No | No | No | Yes | Not possible |
 | [Settings for a screen reader](#spoken-keys) | In another form | In another form | In another form | Yes | In another form |
 | [A copy of the settings](#phone-backup) | In another form | In another form | In another form | Yes | Yes |
-| [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Not yet |
+| [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Yes |
 | [Updates when you say so](#updates) | Yes | Yes | Yes | Not yet | No |
 | [Its windows from any key](#own-windows) | Yes | Yes | Yes | No | No |
 | [How the app behaves](#app-behavior) | Yes | Yes | Yes | No | No |
@@ -1510,6 +1511,8 @@ The settings leave as a file, and come back on another phone. The copied texts, 
 ### Settings found by a word
 
 A search looks in every page of the settings, and forgives a slip. A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back.
+
+Settings: Always every setting
 
 <a id="updates"></a>
 

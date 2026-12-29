@@ -160,10 +160,13 @@ const FILES = {
 		])
 	),
 	look: common('look'),
+	themes: common('themes'),
+	typing: common('typing'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
 	gestures: common('gestures'),
-	choices: common('settings/choices')
+	choices: common('settings/choices'),
+	profiles: common('settings/profiles').profiles
 };
 
 /** What a name such as « shapes.last » or « arrangements.rows.compact » stands for. */
@@ -286,12 +289,18 @@ function each(row) {
 
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], ...rest } = own;
+	const { default_of: source, without = [], also, first, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		const extra = Object.keys(own).filter(
-			(key) => !['id', 'help', 'needs', 'byKeys'].includes(key)
-		);
+		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
+		const free = [
+			'id',
+			'help',
+			'needs',
+			'byKeys',
+			...(own.id.startsWith('slot:') ? ['label'] : [])
+		];
+		const extra = Object.keys(own).filter((key) => !free.includes(key));
 		if (extra.length)
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
@@ -313,21 +322,61 @@ function completed(own, shared) {
 		...rest
 	};
 	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
-	// What only code draws has its own texts there.
-	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
+	if (type === 'slot') {
+		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
+		return { id: own.id, type, label, help, default: '', when };
+	}
 	if (choices) {
-		const list = named(choices).filter((choice) => !without.includes(choice.id));
+		const list = [choices]
+			.flat()
+			.flatMap(named)
+			.filter((choice) => !without.includes(choice.id));
+		if (first) list.unshift({ id: '', name: first });
 		row.values = list.map((choice) => choice.id ?? choice.keys);
 		row.names = list.map((choice) => choice.name);
+	}
+	if (also) {
+		row.alsoValues = named(also).map((choice) => choice.id);
+		row.alsoNames = named(also).map((choice) => choice.name);
 	}
 	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
 
+/** What iOS says of the settings. */
+const OWN = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
+
+/** The modes of the keyboard, which end the names of what each has of its own; « * » stands for the three. */
+const MODES = ['Fold', 'Open', 'Whole'];
+
+/** What « setting=value » of a profile holds: a switch, a number or a text. */
+function held(text) {
+	if (text === 'true' || text === 'false') return text === 'true';
+	return /^\d+$/.test(text) ? Number(text) : text;
+}
+
+/** The ready-made profiles, with the names Android gives the settings; the core knows how iOS calls them. */
+function profiles(helps) {
+	const wrong = Object.keys(helps).filter((id) => !FILES.profiles.some((one) => one.id === id));
+	if (wrong.length) throw new Error(`settings.toml: no profile is called ${wrong}`);
+	return FILES.profiles.map(({ id, name, help, set }) => ({
+		id,
+		name,
+		help: helps[id] ?? help,
+		values: Object.fromEntries(
+			set.flatMap((line) => {
+				const at = line.indexOf('=');
+				const [name, value] = [line.slice(0, at), held(line.slice(at + 1))];
+				return name.endsWith('*')
+					? MODES.map((mode) => [name.slice(0, -1) + mode, value])
+					: [[name, value]];
+			})
+		)
+	}));
+}
+
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
-	const { pages, skipped } = parse(
-		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
-	);
+	const { pages, skipped } = OWN;
 	const shared = sharedRows();
 	for (const page of pages)
 		page.rows = page.rows.flatMap(each).map((row) => completed(row, shared));
@@ -363,6 +412,7 @@ function checkedPages() {
 function settings() {
 	const pages = checkedPages();
 	const { accents, sets } = FILES.look;
+	const { groups: themeGroups, ready: readyThemes } = FILES.themes;
 	const { actions, androidOnly, bottom } = FILES.arrangements;
 	fs.writeFileSync(
 		path.join(RESOURCES, 'settings.json'),
@@ -370,6 +420,10 @@ function settings() {
 			pages,
 			accents,
 			sets,
+			themeGroups,
+			readyThemes,
+			profiles: profiles(OWN.profiles),
+			letterAccents: FILES.typing.accents,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
 			rows: bottom
 		})

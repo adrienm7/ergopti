@@ -1997,7 +1997,7 @@
 					{
 						"type": "switch",
 						"id": "openApart",
-						"label": "Tailles à part, écran déplié",
+						"label": "Tailles à part, écran déplié ou tablette",
 						"default": false,
 						"redraws": true
 					},

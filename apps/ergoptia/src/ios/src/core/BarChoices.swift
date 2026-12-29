@@ -45,12 +45,20 @@ public struct BarChoices: Equatable, Sendable {
 	/// The width of a button, and the least three offers take on a narrow screen, in points.
 	public static let button = 44.0
 	private static let leastOffers = 3 * 64.0
+	/// Whether the arrow that brings the buttons stays while a word is being written.
+	public let keepsArrow: Bool
+	/// What stands between two offers, and over them, in points.
+	public let gap, over: Double
 
 	public init(_ settings: Settings) {
 		tools = BarChoices.tools.filter { settings.flag($0.id) }.map(\.kind)
 		(hasHide, hasSettings, hasName) = (settings.flag("tool12"), settings.flag("barGear"), settings.flag("barName"))
 		(stays, keepsEmojis) = (settings.flag("barStay"), settings.flag("emojiStays"))
 		(recalls, fills) = (settings.flag("tipInput"), settings.flag("tipsFill"))
+		keepsArrow = settings.flag("barMore")
+		// As between two keys and two rows, unless the user chose another.
+		func margin(_ id: String) -> Double { Double(settings.number(settings.flag("tipGapAsKeys") ? id : "tipGap")) }
+		(gap, over) = (margin("space"), margin("lines"))
 		(centers, tipKey) = (settings.text("tipPlace") == "center", settings.choice("tipKey"))
 		hasQuiet = settings.flag("quiet")
 	}

@@ -1,0 +1,78 @@
+// apps/ergoptia/src/ios/src/app/FoundRows.swift
+
+import KeyboardCore
+import SwiftUI
+
+/// The pages that are no page of the catalog, with the name each has in the menu.
+enum Place: String {
+	case layouts, hotstrings, backup
+
+	var title: String {
+		switch self {
+		case .layouts: return "Disposition utilisée"
+		case .hotstrings: return "Hotstrings"
+		case .backup: return "Profils et sauvegarde"
+		}
+	}
+}
+
+/// What the search of the settings found: each line leads to its page, where it is shown.
+struct FoundRows: View {
+	let asked: String
+	@EnvironmentObject private var model: AppModel
+
+	var body: some View {
+		let found = model.finder.find(asked)
+		Section {
+			ForEach(found) { line in
+				let behind = model.finder.behind(line, model.settings)
+				NavigationLink {
+					page(behind ?? line)
+				} label: {
+					VStack(alignment: .leading) {
+						Text(line.name)
+						if !line.help.isEmpty { Text(line.help).font(.footnote).foregroundStyle(Color.beside) }
+						Text(behind.map { "\(line.title) › selon « \($0.name) »" } ?? line.title).font(.footnote).foregroundStyle(Color.beside)
+					}
+				}
+				.accessibilityIdentifier("found-\(line.id)")
+			}
+		} header: {
+			Text(FoundRows.count(found.count)).aroundRows()
+		}
+	}
+
+	private static func count(_ found: Int) -> String {
+		switch found {
+		case 0: return "Aucun réglage trouvé"
+		case 1: return "1 réglage"
+		default: return "\(found == SettingsFinder.most ? "Les " : "")\(found) réglages"
+		}
+	}
+
+	@ViewBuilder
+	private func page(_ line: SettingsFinder.Line) -> some View {
+		switch Place(rawValue: line.page) {
+		case .layouts: LayoutsView()
+		case .hotstrings: HotstringsView()
+		case .backup: BackupView()
+		case nil:
+			if let page = model.catalog.pages.first(where: { $0.id == line.page }) { SettingsPageView(page: page, target: line.id) }
+		}
+	}
+}
+
+extension AppModel {
+	/// The lines of the settings, with those the catalog leaves to pages of their own.
+	static func finder(_ catalog: SettingsCatalog, _ families: [SettingsCatalog.Family]) -> SettingsFinder {
+		func line(_ place: Place, _ id: String, _ name: String, _ help: String = "") -> SettingsFinder.Line {
+			.init(id: id, page: place.rawValue, title: place.title, name: name, help: help)
+		}
+		let others = families.map { line(.hotstrings, "family-\($0.id)", $0.name, $0.hint) } + [
+			line(.hotstrings, "hotstrings", "Mes hotstrings"), line(.layouts, "layouts", Place.layouts.title),
+			line(.backup, "backup", Place.backup.title, "Les réglages dans un fichier"),
+			line(.backup, "reset", "Tout remettre d’origine")
+		] + catalog.profiles.map { line(.backup, "profile-\($0.id)", "Profil « \($0.name) »", $0.help) }
+		return SettingsFinder(catalog, others: others)
+	}
+}

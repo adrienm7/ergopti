@@ -31,17 +31,17 @@ public struct Stand: Equatable, Sendable {
 	}
 }
 
-/// The sizes of the keyboard on one screen: those of its mode, and those of a screen on its side once the user set them
-/// apart. A length is in points. The rules are those of the Android keyboard, whose settings have the same names.
+/// The sizes of the keyboard on one screen: those of its mode, and those of a screen on its side or of an iPad once the
+/// user set them apart. A length is in points. The rules are those of the Android keyboard, whose settings have the same names.
 public struct Sizes: Equatable, Sendable {
 	/// Where the keys stand when they do not take the whole width.
 	private enum Hand: Int {
 		case center, left, right
 	}
 
-	/// The setting that gives a screen on its side sizes of its own, and what ends their names.
-	private static let apart = "sizesApart"
-	private static let lying = "_flat"
+	/// The settings that give a screen on its side and an iPad sizes of their own, and what ends the names of these.
+	private static let lying = (apart: "sizesApart", end: "_flat")
+	private static let unfolded = (apart: "openApart", end: "_open")
 	/// The sizes of each mode; the others are those of every mode.
 	private static let ofMode = ["height", "width", "hand", "side", "below"]
 
@@ -57,17 +57,28 @@ public struct Sizes: Equatable, Sendable {
 	private let side, width, padWidth: Double
 	private let hand, padHand: Hand
 
-	public init(_ settings: Settings, _ mode: Mode, isLying: Bool) {
-		let isApart = isLying && settings.flag(Sizes.apart)
+	/// - Parameter screen: The size of the whole screen, as it is held.
+	public init(_ settings: Settings, _ mode: Mode, screen: (width: Double, height: Double)) {
+		// A phone on its side is as wide as an iPad held upright: the least side tells them apart.
+		self.init(settings, mode, isLying: screen.width > screen.height, isUnfolded: min(screen.width, screen.height) >= KeyboardModel.wide)
+	}
+
+	/// - Parameters:
+	///   - isLying: Whether the screen is on its side.
+	///   - isUnfolded: Whether it is wide whichever way it is held, as that of an iPad or of an open foldable.
+	init(_ settings: Settings, _ mode: Mode, isLying: Bool, isUnfolded: Bool = false) {
+		// What an iPad has not chosen is that of the screen on its side, then the usual one.
+		let ends = [(isUnfolded, Sizes.unfolded), (isLying, Sizes.lying)].filter { $0.0 && settings.flag($0.1.apart) }.map(\.1.end)
 		func number(_ id: String) -> Double {
-			let name = Sizes.ofMode.contains(id) ? mode.rawValue : ""
-			return Double(settings.number(id + (isApart && id != "hand" ? Sizes.lying : "") + name))
+			let name = Sizes.ofMode.contains(id) ? mode.rawValue : id == "apart" ? Mode.split.rawValue : ""
+			let end = id == "hand" ? nil : ends.first { settings.isChosen(id + $0 + name) }
+			return Double(settings.number(id + (end ?? "") + name))
 		}
 		(keyHeight, barHeight, below) = (number("height"), number("barHeight"), number("below"))
 		hasBar = settings.flag("bar")
 		(space, lines, side) = (number("space"), number("lines"), number("side"))
 		(text, width) = (number("text") / 100, number("width") / 100)
-		apart = max(0, Double(settings.number(isApart ? "apart_flatOpen" : "apartOpen")) - space)
+		apart = max(0, number("apart") - space)
 		hand = Hand(rawValue: Int(number("hand"))) ?? .center
 		(padHeight, padText) = (Double(settings.number("padHeight")), Double(settings.number("padText")) / 100)
 		padWidth = mode.isWide ? Double(settings.number("padWidth")) / 100 : 1

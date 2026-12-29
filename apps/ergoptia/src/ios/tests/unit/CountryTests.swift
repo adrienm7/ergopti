@@ -91,9 +91,9 @@ final class CountryTests: XCTestCase {
 
 	/// With one language there is nothing to tell apart.
 	func testOneLanguageAlone() throws {
-		XCTAssertEqual(try Fixtures.words(offered: ["fr", "en"]).language(of: "I think they "), "en")
-		XCTAssertEqual(try Fixtures.words(offered: ["fr", "en"]).language(of: "je crois que "), "fr")
-		XCTAssertNil(try Fixtures.words(offered: ["en"]).language(of: "I think they "))
+		XCTAssertEqual(try Fixtures.words(offered: ["fr", "en"]).language("I think they "), "en")
+		XCTAssertEqual(try Fixtures.words(offered: ["fr", "en"]).language("je crois que "), "fr")
+		XCTAssertNil(try Fixtures.words(offered: ["en"]).language("I think they "))
 		XCTAssertTrue(try Fixtures.words(offered: ["en"]) { $0["wordsFix_en"] = .flag(false) }.fixes("I think they "))
 	}
 }
