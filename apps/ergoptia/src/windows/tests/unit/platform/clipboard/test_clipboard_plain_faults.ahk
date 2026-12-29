@@ -389,3 +389,40 @@ _CPF_EachLeaseHasItsOwnWait() {
 	}
 }
 Test("plain paste faults: each lease has its own wait (plain-faults)", _CPF_EachLeaseHasItsOwnWait)
+
+; The pauses of a paste whose reader leaves after two more tries, in the lease
+; that writes ("write") or in the one that proves ("proof").
+_CPF_PausesOfALease(Lease) {
+	Outcome := { Pauses: [], Writes: 0, Proofs: 0 }
+	_CBT_WithCapture(_Body)
+	return Outcome
+	_Body(Token, Capture) {
+		Sequence := 0, Asked := 0
+		Write(Self, Record, Text) {
+			Outcome.Writes += 1
+			if Lease == "proof"
+				Func.Prototype.Call.Call(Self, Record, Text)
+		}
+		Refuse(Self, Record) {
+			Outcome.Proofs += 1
+			return false
+		}
+		; The proof is only asked once the write has had its own answer, a no.
+		Again(*) => ++Asked > (Lease == "proof" ? 1 : 0) && Asked <= (Lease == "proof" ? 3 : 2)
+		Paste() => CB_WritePlainSnapshot(Capture, "payload", &Sequence)
+		Outcome.Pauses := _CBB_Pauses(() => _MWT_Override(_CB_PlainNativeMutationCAS, Write,
+			() => _MWT_Override(_CB_PlainReaderRetryAllowed, Again,
+				() => _MWT_Override(_CB_PlainAuthenticate, Refuse, Paste))))
+	}
+}
+
+_CPF_EachTryIsPausedBefore() {
+	Written := _CPF_PausesOfALease("write")
+	AssertEqual(3, Written.Writes, "control: the write is tried twice more")
+	AssertEqual("10,10", _NIL_Join(Written.Pauses), "one pause before each new write")
+	Proven := _CPF_PausesOfALease("proof")
+	AssertEqual(1, Proven.Writes, "control: the write is over at once")
+	AssertTrue(Proven.Proofs >= 3, "control: the proof is tried twice more")
+	AssertEqual("10,10", _NIL_Join(Proven.Pauses), "one pause before each new proof")
+}
+Test("plain paste faults: a reader is given 10 ms before each new try (plain-faults)", _CPF_EachTryIsPausedBefore)
