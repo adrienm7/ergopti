@@ -200,17 +200,14 @@
 			},
 			"app": {
 				"kind": "L’application",
-				"text": "Installe la disposition, puis ajoute abréviations, tap-holds, autocorrection et IA locale.",
 				"link": "Découvrir {@app}"
 			},
 			"lab": {
 				"kind": "L’atelier",
-				"text": "Modifier une disposition touche par touche, la mesurer sur de vrais textes et l’exporter pour chaque système.",
 				"link": "Ouvrir {@lab}"
 			},
 			"trainer": {
 				"kind": "L’entraînement",
-				"text": "Apprendre n’importe quelle disposition, installée ou non, avec des exercices tirés de vrais textes.",
 				"link": "S’entraîner avec {@trainer}"
 			},
 			"kicker": "Le projet"
@@ -298,32 +295,16 @@
 			"title": "Le reste de la boîte à outils.",
 			"lead": "Chaque outil s’active dans le menu. Ce qui ne sert pas peut rester éteint.",
 			"autocorrect": {
-				"title": "Autocorrection",
-				"text": "Accents oubliés, ligatures et majuscules sont corrigés pendant la frappe. Les exceptions se choisissent.",
 				"link": "Voir les corrections"
 			},
 			"ai": {
-				"title": "IA locale",
-				"text": "Un modèle installé sur l’ordinateur finit la phrase. Une touche l’accepte.",
 				"link": "Comment fonctionne l’IA locale"
 			},
 			"gestures": {
-				"title": "Raccourcis et gestes",
-				"text": "{count} actions à placer sur une touche ou sur un geste du pavé tactile. Chacune indique les systèmes qui l’ont.",
 				"link": "Toutes les actions"
 			},
 			"metrics": {
-				"title": "Statistiques de frappe",
-				"text": "Vitesse, précision et doigts fatigués, sur un tableau de bord privé. Il reste éteint tant que personne ne l’active.",
 				"link": "Ouvrir les tableaux de bord"
-			},
-			"wrap": {
-				"title": "Entourer une sélection",
-				"text": "Une parenthèse ou un guillemet tapé sur du texte sélectionné se place de chaque côté."
-			},
-			"tools": {
-				"title": "Deux petits outils",
-				"text": "L’un fait une seconde copie d’une application, avec son propre profil. L’autre chiffre un fichier avec un mot de passe."
 			}
 		},
 		"taphold": {
@@ -1392,34 +1373,6 @@
 					"kicker": "Ce qu’il fait",
 					"title": "Le même clavier, sur un écran tactile.",
 					"items": {
-						"layouts": {
-							"title": "La disposition voulue",
-							"text": "Plus de {count} dispositions au choix, dont {@layout}."
-						},
-						"hotstrings": {
-							"title": "Les abréviations",
-							"text": "Quelques lettres deviennent un mot ou une phrase, comme sur un ordinateur."
-						},
-						"split": {
-							"title": "En deux parties",
-							"text": "Sur un écran large, comme un téléphone pliable ou une tablette, chaque main a sa moitié du clavier."
-						},
-						"shapes": {
-							"title": "Huit formes",
-							"text": "Huit façons de ranger les touches, selon les mains."
-						},
-						"themes": {
-							"title": "Des thèmes",
-							"text": "Plusieurs apparences au choix."
-						},
-						"copied": {
-							"title": "Les textes copiés",
-							"text": "Les textes copiés restent à portée de main, prêts à être collés de nouveau."
-						},
-						"dictation": {
-							"title": "La dictée",
-							"text": "Parler remplace la frappe, avec le moteur vocal du téléphone."
-						},
 						"private": {
 							"title": "Privé par défaut",
 							"text": "Le texte tapé reste sur le téléphone. {internet} Elle n’a pas d’IA."
@@ -2250,166 +2203,22 @@
 			"kicker": "Hotstrings",
 			"title": "Quelques lettres, le mot entier.",
 			"lead": "La touche ★ termine une abréviation, et la barre montre ce qu’elle va écrire avant l’appui.",
-			"items": {
-				"ready": {
-					"title": "Des listes prêtes",
-					"text": "Les accents français, des abréviations, des noms de marques et des symboles sont actifs dès le départ. D’autres listes attendent dans les réglages."
-				},
-				"own": {
-					"title": "Les siennes",
-					"text": "Une abréviation ajoutée se développe après Espace, ou tout de suite si elle finit par ★."
-				},
-				"undo": {
-					"title": "Une touche pour annuler",
-					"text": "Un appui sur Retour arrière, juste après, rend ce qui était tapé."
-				},
-				"qu": {
-					"title": "« qu » en une touche",
-					"text": "Un q seul écrit « qu » devant une voyelle, dans toutes les dispositions : « qe » devient « que ». C’est actif dès le départ, et cela peut être coupé."
-				},
-				"space": {
-					"title": "L’espace après ★",
-					"text": "« bjr★ » écrit « bonjour » et l’espace qui suit. Une virgule ou un point tapé juste après prend sa place. Cela peut être coupé."
-				},
-				"sum": {
-					"title": "Le résultat d’un calcul",
-					"text": "Après « 12,5 × 4 = », la barre propose « 50 »."
-				},
-				"case": {
-					"title": "Des majuscules changées d’un coup",
-					"text": "Un appui long sur Maj, le curseur dans un mot, le fait passer des minuscules à une initiale, puis aux capitales. Sur un texte sélectionné, un simple appui suffit."
-				}
-			},
 			"link": "Tout sur les hotstrings"
 		},
 		"hands": {
 			"kicker": "Deux mains",
 			"title": "Sur un écran large, une moitié pour chaque main.",
-			"lead": "Sur un téléphone déplié ou une tablette, le clavier se sépare en deux pour que les pouces atteignent toutes les lettres.",
-			"items": {
-				"center": {
-					"title": "Des touches au milieu",
-					"text": "La place libre reçoit les flèches, l’annulation et l’effacement. Ces touches se choisissent."
-				},
-				"joined": {
-					"title": "En un seul morceau",
-					"text": "Un bouton de la barre réunit les deux moitiés, puis les sépare de nouveau."
-				},
-				"apart": {
-					"title": "Des réglages séparés",
-					"text": "L’écran étroit et l’écran large gardent chacun leur forme, leur taille et leurs touches."
-				},
-				"one": {
-					"title": "Une main, ou une petite fenêtre",
-					"text": "Le clavier peut se ranger d’un côté, ou flotter au-dessus de l’application. La poignée du dessous le déplace, et son coin change sa taille."
-				}
-			}
+			"lead": "Sur un téléphone déplié ou une tablette, le clavier se sépare en deux pour que les pouces atteignent toutes les lettres."
 		},
 		"words": {
 			"kicker": "Corrections",
 			"title": "Les fautes de frappe, corrigées.",
-			"lead": "La touche Espace termine le mot et le corrige, en sept langues. La barre montre la correction avant qu’elle soit faite.",
-			"items": {
-				"accents": {
-					"title": "Les accents oubliés",
-					"text": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider."
-				},
-				"glued": {
-					"title": "Les mots collés ou coupés",
-					"text": "« jesuis » devient « je suis », et « bon jour » devient « bonjour »."
-				},
-				"next": {
-					"title": "Les mots d’avant",
-					"text": "Le mot suivant éclaire parfois celui d’avant : « il faut ls prendre » devient « il faut les prendre »."
-				},
-				"end": {
-					"title": "La fin de la phrase",
-					"text": "Un point, une virgule ou un autre signe aide aussi : « j’ai manger. » devient « j’ai mangé. »"
-				},
-				"slips": {
-					"title": "Deux fautes dans un mot",
-					"text": "« Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi."
-				},
-				"sound": {
-					"title": "Les mots qui sonnent pareil",
-					"text": "Les mots voisins les distinguent : « elles on dit » devient « elles ont dit »."
-				},
-				"back": {
-					"title": "Le dernier mot",
-					"text": "Un appui sur Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées."
-				},
-				"underline": {
-					"title": "Dans les autres applications aussi",
-					"text": "L’application est aussi un correcteur pour Android. Une fois choisie dans les réglages d’Android, elle souligne les fautes, même avec un autre clavier."
-				},
-				"names": {
-					"title": "Les noms connus",
-					"text": "Les noms des contacts et ceux des applications peuvent être proposés pendant la frappe, et ne sont alors jamais corrigés. Les deux sont coupés au départ."
-				}
-			}
+			"lead": "La touche Espace termine le mot et le corrige, en sept langues. La barre montre la correction avant qu’elle soit faite."
 		},
 		"adjust": {
 			"kicker": "Réglages",
 			"title": "Tout se règle.",
-			"lead": "Un bouton rond, sur chaque page des réglages, montre le clavier pour voir ce que chaque changement donne.",
-			"items": {
-				"shapes": {
-					"title": "Huit formes",
-					"text": "Du clavier d’ordinateur aux lettres en colonnes, comme sur le Corne ou le Moonlander."
-				},
-				"keys": {
-					"title": "La rangée du bas",
-					"text": "Ses touches se déplacent, s’élargissent et s’ajoutent. L’une d’elles peut écrire un texte au choix."
-				},
-				"touch": {
-					"title": "Le toucher",
-					"text": "La durée de l’appui long, la taille des touches et l’aide pour les appuis à côté."
-				},
-				"drawn": {
-					"title": "Un mot tracé d’un doigt",
-					"text": "Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit, espaces compris. La barre propose les autres mots possibles, et Retour arrière juste après le retire en entier. Ce réglage est coupé au départ. Le tracé du doigt sert seulement à trouver le mot : il n’est jamais gardé ni envoyé."
-				},
-				"gestures": {
-					"title": "Les gestes",
-					"text": "Un doigt qui glisse depuis une lettre, ou deux ou trois doigts ensemble, peuvent copier, coller, annuler, ou faire autre chose au choix."
-				},
-				"emojis": {
-					"title": "Le style des emojis",
-					"text": "Dans le clavier : celui du téléphone, huit autres à télécharger, ou une police personnelle. Six emojis montrent chaque style avant de le choisir."
-				},
-				"colors": {
-					"title": "Les couleurs",
-					"text": "Des thèmes prêts, des couleurs choisies une à une, ou une image derrière les touches."
-				},
-				"bluetooth": {
-					"title": "Un vrai clavier aussi",
-					"text": "Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune."
-				},
-				"computer": {
-					"title": "Les touches d’un ordinateur",
-					"text": "Une rangée peut réunir Échap, Tab, Ctrl, Alt et les flèches, pour un terminal. Elle est coupée au départ."
-				},
-				"aims": {
-					"title": "Les doigts",
-					"text": "Après 200 appuis, les zones des touches se décalent là où les doigts se posent. Le dessin ne bouge pas."
-				},
-				"bar": {
-					"title": "La barre du haut",
-					"text": "Le bouton qui masque le clavier reste dans son coin, même quand des mots sont proposés. Sur les versions récentes d’Android, le clavier prend ainsi moins de hauteur. Un réglage remet ce bouton sous les touches."
-				},
-				"thumbs": {
-					"title": "Des lettres à hauteur des pouces",
-					"text": "Les suggestions et les chiffres peuvent passer sous les lettres, qui remontent alors vers les pouces. Ce réglage est coupé au départ."
-				},
-				"flat": {
-					"title": "Un téléphone couché",
-					"text": "L’écran couché peut avoir ses propres tailles, sans changer celles de l’écran debout. Ce réglage est coupé au départ."
-				},
-				"battery": {
-					"title": "Une batterie faible",
-					"text": "Le clavier peut alors s’alléger : ni lueur, ni fond animé, ni mot deviné. Les corrections et les abréviations restent. Ce réglage est coupé au départ."
-				}
-			}
+			"lead": "Un bouton rond, sur chaque page des réglages, montre le clavier pour voir ce que chaque changement donne."
 		},
 		"privacy": {
 			"kicker": "Vie privée",
@@ -2867,6 +2676,7 @@
 			"example": "Par exemple :",
 			"on": "Active au départ",
 			"off": "Coupée au départ",
+			"starts_off": "Ce réglage est coupé au départ.",
 			"since": "Depuis la version {version}",
 			"more": "En savoir plus : {page}",
 			"settings": {
