@@ -151,7 +151,15 @@ function selfTest() {
 		['m/_generated/by_hand.lua'],
 		'a public file keeps its URL, and nothing else is forgiven'
 	);
+	programsTest(module, { sound, read, engine });
+}
 
+/**
+ * Proves the rules on the scripts a module declares as programs.
+ * @param {object} module The planted module.
+ * @param {{sound: string[], read: Function, engine: string[]}} planted Its files.
+ */
+function programsTest(module, { sound, read, engine }) {
 	// A program: declared, it calls the system and has no index; declared for nothing, refused.
 	const tools = ['m/src/common/tool/bad.lua', 'm/src/linux/run/go.lua'];
 	const declared = { ...module, programs: [`${SRC}/common/tool`, `${SRC}/linux/run/go.lua`] };

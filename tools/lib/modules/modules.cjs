@@ -218,6 +218,24 @@ function locationOf(dir) {
 }
 
 /**
+ * The paths a manifest names inside its module that no file bears out.
+ * @param {{where?: {path: string}[], programs?: string[]}} manifest
+ * @param {string} dir The module's folder.
+ * @param {Set<string>} files Every repository file.
+ * @returns {string[]} One message per missing path.
+ */
+function missingPaths({ where = [], programs = [] }, dir, files) {
+	const holds = (at) =>
+		[...files].some((f) => f === `${dir}/${at}` || f.startsWith(`${dir}/${at}/`));
+	return [
+		...where.map(({ path: at }) => ['where path', at]),
+		...programs.map((at) => ['program', at])
+	]
+		.filter(([, at]) => !holds(at))
+		.map(([what, at]) => `${what} « ${at} » does not exist`);
+}
+
+/**
  * Validates every module from its files and returns the registry.
  * @param {{dir: string, manifest: string, files: Set<string>}[]} sources One
  * entry per module.json: its folder, raw text, and the repository-relative
@@ -284,16 +302,7 @@ function validateModules(sources, io) {
 			if (pkg && pkg.name !== packageName)
 				problems.push(`${dir}/package.json: name « ${pkg.name} » must be « ${packageName} »`);
 		}
-		for (const recipe of manifest.where || [])
-			if (
-				![...files].some(
-					(f) => f === `${dir}/${recipe.path}` || f.startsWith(`${dir}/${recipe.path}/`)
-				)
-			)
-				problems.push(`${label}: where path « ${recipe.path} » does not exist`);
-		for (const program of manifest.programs || [])
-			if (![...files].some((f) => f === `${dir}/${program}` || f.startsWith(`${dir}/${program}/`)))
-				problems.push(`${label}: program « ${program} » does not exist`);
+		problems.push(...missingPaths(manifest, dir, files).map((text) => `${label}: ${text}`));
 		modules.push({
 			name: manifest.name,
 			dir,

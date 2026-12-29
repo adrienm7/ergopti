@@ -190,6 +190,31 @@ function checkModule(files, module, problems, independent) {
 }
 
 /**
+ * The folders of packages/, of its groups and of apps/ that are no module.
+ * @param {{files: string[], packages: string, moduleDirs: string[],
+ *   allowedPackages: Set<string>, legacyApps: Set<string>}} tree
+ * @returns {string[]} The refusals.
+ */
+function strayModules({ files, packages, moduleDirs, allowedPackages, legacyApps }) {
+	const problems = [];
+	for (const d of childrenOf(files, packages).dirs)
+		if (!allowedPackages.has(d))
+			problems.push(
+				`${packages}/${d}/: unknown folder; a package lives in ${PACKAGE_GROUPS.join(', ')}`
+			);
+	for (const group of PACKAGE_GROUPS)
+		for (const d of childrenOf(files, `${packages}/${group}`).dirs)
+			if (!moduleDirs.includes(`${packages}/${group}/${d}`))
+				problems.push(
+					`${packages}/${group}/${d}/: every folder of a package group is a module with a ${MODULE_FILE}`
+				);
+	for (const d of childrenOf(files, APPS_DIR).dirs)
+		if (!moduleDirs.includes(`${APPS_DIR}/${d}`) && !legacyApps.has(`${APPS_DIR}/${d}`))
+			problems.push(`${APPS_DIR}/${d}/: every app folder is a module with a ${MODULE_FILE}`);
+	return problems;
+}
+
+/**
  * Checks the repository against the module template.
  * @param {{files: string[], modules: {dir: string, kind: string}[],
  * legacy: string[], resolve: (id: string) => string, independent?: string[],
@@ -268,20 +293,7 @@ function checkStructure({ files, modules, legacy, resolve, independent = [], mir
 			`${d}/: unknown folder at the repository root; new code goes under ${APPS_DIR}/ or ${packages}/<group>/`
 		);
 	}
-	for (const d of packageChildren)
-		if (!allowedPackages.has(d))
-			problems.push(
-				`${packages}/${d}/: unknown folder; a package lives in ${PACKAGE_GROUPS.join(', ')}`
-			);
-	for (const group of PACKAGE_GROUPS)
-		for (const d of childrenOf(files, `${packages}/${group}`).dirs)
-			if (!moduleDirs.includes(`${packages}/${group}/${d}`))
-				problems.push(
-					`${packages}/${group}/${d}/: every folder of a package group is a module with a ${MODULE_FILE}`
-				);
-	for (const d of appChildren)
-		if (!moduleDirs.includes(`${APPS_DIR}/${d}`) && !legacyApps.has(`${APPS_DIR}/${d}`))
-			problems.push(`${APPS_DIR}/${d}/: every app folder is a module with a ${MODULE_FILE}`);
+	problems.push(...strayModules({ files, packages, moduleDirs, allowedPackages, legacyApps }));
 	return problems;
 }
 

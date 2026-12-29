@@ -48,16 +48,12 @@ function parseMap(text) {
 }
 
 /**
- * The place of every file the map moves, tracked or already moved.
+ * Old to new, for every file a row names or its `*` takes.
  * @param {{from: string, to: string}[]} rows The map.
  * @param {string[]} tracked Repository-relative tracked files.
- * @returns {{places: Map<string, string>, moves: {from: string, to: string}[], gone: string[]}}
- *   `places` gives old to new for the references; `moves` the files still to move;
- *   `gone` the rows whose file is at neither place, removed since the split.
- * @throws {Error} When two files take one place, or a file sits at both places.
+ * @returns {Map<string, string>}
  */
-function planSplit(rows, tracked) {
-	const present = new Set(tracked);
+function placesOf(rows, tracked) {
 	const exact = rows.filter((row) => !row.from.includes('*'));
 	const isTree = ({ from }) => posix.basename(from) === TREE;
 	const trees = rows.filter(isTree).map(({ from, to }) => ({ dir: `${posix.dirname(from)}/`, to }));
@@ -79,6 +75,21 @@ function planSplit(rows, tracked) {
 			const old = `${posix.dirname(from)}/${posix.basename(file)}`;
 			if (re.test(old) && !places.has(old)) places.set(old, file);
 		}
+	return places;
+}
+
+/**
+ * The place of every file the map moves, tracked or already moved.
+ * @param {{from: string, to: string}[]} rows The map.
+ * @param {string[]} tracked Repository-relative tracked files.
+ * @returns {{places: Map<string, string>, moves: {from: string, to: string}[], gone: string[]}}
+ *   `places` gives old to new for the references; `moves` the files still to move;
+ *   `gone` the rows whose file is at neither place, removed since the split.
+ * @throws {Error} When two files take one place, or a file sits at both places.
+ */
+function planSplit(rows, tracked) {
+	const present = new Set(tracked);
+	const places = placesOf(rows, tracked);
 	const owners = new Map();
 	const moves = [];
 	const gone = [];
