@@ -96,6 +96,7 @@ const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
 const { commonGeneratorToolProblems } = require('./lib/common-job-tools.cjs');
+const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
 const LEASE_SILENCE_NATIVE_BODY =
@@ -3372,6 +3373,7 @@ const SITE_DEPLOY_REFUSALS = [
 	['wrong commit source', 'from ${SITE_SOURCE_SHA}', 'from ${GITHUB_SHA}']
 ];
 
+const commonChecks = loadInventory(repoPaths.REPO_ROOT).checks;
 function commonProblems(files) {
 	const problems = commonPlanProblems(files);
 	const entry = files.find((file) => file.rel === ENTRY);
@@ -3639,7 +3641,7 @@ function commonProblems(files) {
 		problems.push(
 			...commonSiteProblems(common.text),
 			...commonVerdictProblems(common.text),
-			...commonGeneratorToolProblems(common.text)
+			...commonGeneratorToolProblems(common.text, commonChecks)
 		);
 	return problems;
 }
@@ -3663,8 +3665,18 @@ for (const [label, from, to] of [
 	]
 ])
 	mustCatch(label, COMMON_BOX, from, to, (files) =>
-		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text)
+		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text, commonChecks)
 	);
+// A check that begins to need a tool its job lacks is refused before the CI runs it.
+for (const [name, problem] of [
+	['xmllint', 'Common common-integration must install libxml2-utils: planted requires xmllint'],
+	['new-tool', 'planted requires new-tool: say here who provides it to Common common-integration']
+]) {
+	const planted = { id: 'planted', feature: 'integration-planted', requires: [name] };
+	const common = pipeline.files().find((file) => file.rel === COMMON_BOX).text;
+	const text = common.replaceAll(' libxml2-utils ', ' ');
+	assert.ok(commonGeneratorToolProblems(text, [...commonChecks, planted]).includes(problem), name);
+}
 
 for (const [label, from, to] of [
 	['missing site Verdict', '  common-verdict:\n', '  missing-verdict:\n'],
