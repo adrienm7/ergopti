@@ -112,6 +112,7 @@ return {
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_media",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_meta",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_migrations",
+	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_odd_answers",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_open",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_raw_rows",
 	"tests.unit.metrics.engine.storage.sqlite.test_sqlite_writer_reasons",
