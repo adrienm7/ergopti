@@ -427,15 +427,24 @@ function M.open(opts, on_confirm)
 	end
 	if _active_session ~= session then
 		if webview and type(webview.delete) == "function" then
-			-- on_close may run synchronously while the factory is still returning.
-			-- Re-publish the exact candidate so a refused rollback remains retryable
-			-- and blocks any successor picker.
-			session.webview = webview
-			_active_session = session
-			_webview = webview
-			_usercontent = session.usercontent
-			if close_session(session) ~= true then
-				Logger.error(LOG, "Action picker reentrant candidate cleanup remains pending.")
+			if _active_session ~= nil then
+				-- A successor was admitted while the factory returned: it keeps the
+				-- picker, and the abandoned candidate is only deleted.
+				local deleted, outcome = pcall(function() return webview:delete() end)
+				if not deleted or outcome == false then
+					Logger.error(LOG, "Action picker superseded window was not deleted.")
+				end
+			else
+				-- on_close may run synchronously while the factory is still returning.
+				-- Re-publish the exact candidate so a refused rollback remains retryable
+				-- and blocks any successor picker.
+				session.webview = webview
+				_active_session = session
+				_webview = webview
+				_usercontent = session.usercontent
+				if close_session(session) ~= true then
+					Logger.error(LOG, "Action picker reentrant candidate cleanup remains pending.")
+				end
 			end
 		end
 		return false

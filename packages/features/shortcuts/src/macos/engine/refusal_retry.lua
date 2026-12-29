@@ -26,7 +26,7 @@ local Logger         = require("core.logger.engine.logger")
 -- Seconds before each retry. The first ones cover a keyboard layout that
 -- settles a moment after the rebind (a reboot, a probe layout of a field run);
 -- the last one admits the US-ANSI position for a key the layout still lacks.
-M.DELAYS_SEC = {1, 3, 10, 30}
+local DELAYS_SEC = {1, 3, 10, 30}
 
 
 
@@ -64,7 +64,7 @@ function M.new(log_tag, attempt)
 	local function warn_exhausted()
 		Logger.warn(log_tag,
 			"Some shortcuts are still unregistered after %d retries; the next keyboard-layout change retries them.",
-			#M.DELAYS_SEC)
+			#DELAYS_SEC)
 	end
 
 	local function arm(index)
@@ -73,13 +73,13 @@ function M.new(log_tag, attempt)
 			return false
 		end
 		local armed_generation = generation
-		local ok, candidate, committed = pcall(TimerScheduler.after, M.DELAYS_SEC[index], function()
+		local ok, candidate, committed = pcall(TimerScheduler.after, DELAYS_SEC[index], function()
 			if armed_generation ~= generation then return end
 			-- after() stops its repeating native timer before calling us, but that
 			-- stop can fail. Keep the fired handle until its cleanup commits.
 			if type(handle) == "table" and handle.timer ~= nil then cleanup_debt[handle] = true end
 			handle = nil
-			local final = index == #M.DELAYS_SEC
+			local final = index == #DELAYS_SEC
 			local ok_attempt, settled = xpcall(attempt, debug.traceback, final, index)
 			if not ok_attempt then
 				Logger.error(log_tag, "Refused shortcut retry %d raised: %s.", index, tostring(settled))
@@ -137,10 +137,10 @@ function M.new(log_tag, attempt)
 	--- @param index integer The retry that restarted the owner.
 	--- @return boolean armed False once that retry was the last one.
 	function series.resume(index)
-		assert(math.type(index) == "integer" and index >= 1 and index <= #M.DELAYS_SEC,
+		assert(math.type(index) == "integer" and index >= 1 and index <= #DELAYS_SEC,
 			"refusal retry resume needs a retry index")
 		if series.cancel() ~= true then return false end
-		if index == #M.DELAYS_SEC then
+		if index == #DELAYS_SEC then
 			warn_exhausted()
 			return false
 		end

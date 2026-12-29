@@ -2171,6 +2171,10 @@
 		"heading": "La même disposition, sur le téléphone.",
 		"lead": "{@app} pour Android est un clavier tactile. Il écrit avec la disposition habituelle, développe les abréviations et corrige les fautes de frappe, sur le téléphone même.",
 		"pictures": {
+			"common": {
+				"alt": "Le clavier avec la disposition AZERTY. Sa barre montre une étoile et le mot « bonjour ».",
+				"caption": "Après « bjr », la touche ★ écrit « bonjour »."
+			},
 			"star": {
 				"alt": "Le clavier {@layout} sur un téléphone. Sa barre montre une étoile et le mot « bonjour ».",
 				"caption": "Après « bjr », la touche ★ écrit « bonjour »."

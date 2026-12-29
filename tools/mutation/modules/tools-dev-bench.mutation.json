@@ -21,7 +21,9 @@
 				"{tools}/dev/ahk/ahk-reload-scripts.cjs",
 				"{tools}/dev/deprecated-script.cjs",
 				"{tools}/dev/ahk/uninstall-ahk-watcher.js",
-				"{tools}/dev/lib/demo-sequences.cjs"
+				"{tools}/dev/lib/demo-sequences.cjs",
+				"{tools}/dev/doctor.cjs",
+				"{tools}/dev/measure/measure-issue-url-limits.cjs"
 			],
 			"tests": ["{tools.test}/**/*.{cjs,js,mjs}"]
 		},
@@ -227,9 +229,653 @@
 				"{tools}/diagnostics/windows_update_proof_run_mutation_test.py",
 				"{tools}/format_toml_mutation_test.py",
 				"{tools}/locale/fix_locale_control_chars_mutation_test.py",
-				"{tools}/locale/generate_flags_mutation_test.py"
+				"{tools}/locale/generate_flags_mutation_test.py",
+				"{tools}/audit/source_areas_cases_test.py",
+				"{tools}/bench/linux_full_catalogue_cases_test.py",
+				"{tools}/bench/linux_session_bench_cases_test.py",
+				"{tools}/bench/linux_session_bench_main_cases_test.py",
+				"{tools}/bench/linux_session_bench_phases_cases_test.py",
+				"{tools}/bench/linux_session_bench_tray_cases_test.py",
+				"{tools}/bench/macos-metrics/run_cases_test.py",
+				"{tools}/bench/macos-metrics/run_native_cases_test.py",
+				"{tools.ci}/runner/ubuntu_apt_cases_test.py",
+				"{tools.ci}/windows/prepare_windows_key_combination_cohort_selection_cases_test.py",
+				"{tools}/dev/field-report/field_log_analyse_cases_test.py",
+				"{tools}/dev/field-report/field_log_analyse_edges_cases_test.py",
+				"{tools}/dev/field-report/field_log_analyse_reading_cases_test.py",
+				"{tools}/dev/field-report/field_log_analyse_render_cases_test.py",
+				"{tools}/dev/field-report/field_log_scrub_cases_test.py",
+				"{tools}/dev/field-report/field_report_facts_cases_test.py",
+				"{tools}/dev/field-report/field_report_paths_cases_test.py",
+				"{tools}/dev/field-report/field_report_redact_cases_test.py",
+				"{tools}/dev/field-report/field_report_redact_identity_cases_test.py",
+				"{tools}/dev/field-report/field_report_redact_rules_cases_test.py",
+				"{tools}/dev/field-report/field_report_tidy_cases_test.py",
+				"{tools}/dev/field-report/field_todo_summary_cases_test.py",
+				"{tools}/dev/field-report/hotstring_collisions_cases_test.py",
+				"{tools}/dev/run-app/macos_dev_go_cases_test.py",
+				"{tools}/dev/scrub_release_notes_cases_test.py",
+				"{tools.lib}/host/git_bash_cases_test.py",
+				"{tools}/locale/check_locales_cases_test.py",
+				"{tools}/locale/fix_locale_control_chars_cases_test.py",
+				"{tools}/locale/generate_flags_cases_test.py"
 			]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{tools}/bench/*.lua", "{tools.lib}/layouts/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/diagnostics/bench/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{tools}/bench/macos-metrics/init.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/diagnostics/bench/*.lua"]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "edges = [round(i * WIDTH / n) for i in range(n + 1)]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One more edge than stripes is never read: the loop draws one per color."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([edges[i], 0, edges[i + 1] - 1, HEIGHT - 1], fill=col)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([edges[i], 0, edges[i + 1] - 1, HEIGHT - 1], fill=col)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "weights = [1] * len(cols)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Equal weights of 2 give the same stripe heights as equal weights of 1."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, y, WIDTH - 1, y + h - 1], fill=col)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, y, WIDTH - 1, y + h - 1], fill=col)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The extra pixels are repainted by the next stripe or clipped by the canvas."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, hy, WIDTH - 1, hy + hh - 1], fill=fg)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([vx, 0, vx + vw - 1, HEIGHT - 1], fill=fg)",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 9, WIDTH - 1, 14], fill=COLORS[\"white\"])",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([9, 0, 14, HEIGHT - 1], fill=COLORS[\"white\"])",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 11, WIDTH - 1, 12], fill=COLORS[\"no_blue\"])",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([11, 0, 12, HEIGHT - 1], fill=COLORS[\"no_blue\"])",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 0, 12, HEIGHT - 1], fill=COLORS[\"pt_green\"])",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Column 0 of the upper band is repainted by the hoist triangle."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The taller or wider white band is clipped or repainted by the red band."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
+			"original": "//",
+			"replacement": "*",
+			"reason": "The taller or wider white band is clipped or repainted by the red band."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 0, WIDTH - 1, HEIGHT // 2 - 1], fill=COLORS[\"white\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The taller or wider white band is clipped or repainted by the red band."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, HEIGHT // 2, WIDTH - 1, HEIGHT - 1], fill=COLORS[\"cs_red\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Column 0 of the lower band is repainted by the hoist triangle."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, HEIGHT // 2, WIDTH - 1, HEIGHT - 1], fill=COLORS[\"cs_red\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, HEIGHT // 2, WIDTH - 1, HEIGHT - 1], fill=COLORS[\"cs_red\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, HEIGHT // 2 - 3, WIDTH - 1, HEIGHT // 2 + 2], fill=COLORS[\"white\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([WIDTH // 2 - 3, 0, WIDTH // 2 + 2, HEIGHT - 1], fill=COLORS[\"white\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, HEIGHT // 2 - 1, WIDTH - 1, HEIGHT // 2], fill=COLORS[\"uk_red\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([WIDTH // 2 - 1, 0, WIDTH // 2, HEIGHT - 1], fill=COLORS[\"uk_red\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=COLORS[\"ko_red\"])",
+			"original": "180",
+			"replacement": "181",
+			"reason": "One degree more paints the same pixels on a 6 px radius disc."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.pieslice([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=COLORS[\"ko_red\"])",
+			"original": "360",
+			"replacement": "361",
+			"reason": "One degree more paints the same pixels on a 6 px radius disc."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.pieslice([cx - r, cy - r, cx + r, cy + r], 0, 180, fill=COLORS[\"ko_blue\"])",
+			"original": "180",
+			"replacement": "181",
+			"reason": "One degree more paints the same pixels on a 6 px radius disc."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, 3, WIDTH - 1, 5], fill=COLORS[\"il_blue\"])",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/locale/generate_flags.py",
+			"source": "d.rectangle([0, HEIGHT - 6, WIDTH - 1, HEIGHT - 4], fill=COLORS[\"il_blue\"])",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "The rectangle edge moves past the canvas, or under a later shape: same pixels."
+		},
+		{
+			"file": "{tools}/bench/metrics-windows.cjs",
+			"source": "const file = path.join(root, name.replace(/^\\/demo\\//, '/'));",
+			"original": "'/'",
+			"replacement": "''",
+			"reason": "path.join gives the same file either way, and the root address is a 404 in both."
+		},
+		{
+			"file": "{tools}/bench/metrics-windows.cjs",
+			"source": "if (worse) slower++;",
+			"original": "++",
+			"replacement": "--",
+			"reason": "The count is only read as zero or not."
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
+			"source": "let best = new Map([[0, { cost: 0, lost: null }]]);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One starting cost shifts every pairing by the same amount.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
+			"source": "for (let drift = -MAX_DRIFT; drift < MAX_DRIFT; drift += 1)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The extra drift is refused by the maximum drift check."
+		},
+		{
+			"file": "{tools}/dev/ahk/ahk-reload-trace.cjs",
+			"source": ".map((name) => fs.readFileSync(path.join(folder, name), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The buffers are joined into a string, which decodes them as UTF-8."
+		},
+		{
+			"file": "{tools}/dev/ahk/bench-ahk-reload.cjs",
+			"source": ".map((name) => fs.readFileSync(path.join(logDir, name), 'utf8'))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The buffers are joined into a string, which decodes them as UTF-8."
+		},
+		{
+			"file": "{tools}/dev/coordinator/renumber-suite-ordinals.cjs",
+			"source": "JSON.parse(fs.readFileSync(file, 'utf8')).checks.forEach((check) => {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse decodes the buffer the same way."
+		},
+		{
+			"file": "{tools}/dev/lib/ahk-used-config.cjs",
+			"source": "let section = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither value matches any section test."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (char !== null)",
+			"original": "char !== null",
+			"replacement": "true",
+			"reason": "A null character adds nothing to the lookup that follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "const fingers = lines.slice(4, 7).map((l) => l.trim().split(/\\s+/).filter(Boolean).length);",
+			"original": "7",
+			"replacement": "8",
+			"reason": "An extra finger line is never compared."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "let out = '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither string matches what follows."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (let i = start + 1; i < lines.length && !/^\\S/.test(lines[i]); i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "At i = lines.length the line is undefined, and /^\\S/ tests it as the text « undefined », which matches: the loop stops there as it does at the end."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "for (let i = source.indexOf('{', start); i < source.length; i++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "No input reaches a different result at this boundary of the table parser."
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The second test, to < 0: to is searched from the place of the score sum. When the sum is found, to is -1 or after it, never 0, since results.push cannot stand where the sum does; when it is not, from < 0 has already thrown the same error.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/dev/measure/verify-analyser-scores.cjs",
+			"source": "if (from < 0 || to < 0) throw new Error('cyanophage: no score sum');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second test, to < 0: to is searched from the place of the score sum. When the sum is found, to is -1 or after it, never 0, since results.push cannot stand where the sum does; when it is not, from < 0 has already thrown the same error.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-scrub.py",
+			"source": "with arguments.target.open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as target:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-report-tidy.py",
+			"source": "(folder / MAIN / \"README.md\").write_text(\"\\n\".join(lines), encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/scrub-release-notes.py",
+			"source": "body = release.get(\"body\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A release without a body scrubs to itself, so it is skipped whatever text stands for the missing body."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-ips-summary.py",
+			"source": "if \"/\" in text or \"@\" in text or not SAFE_VALUE.match(text):",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The allow list SAFE_VALUE refuses both / and @ itself; the two tests are a second privacy guard behind it."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "\"llm.\",",
+			"original": "\"llm.\"",
+			"replacement": "\"\"",
+			"reason": "This name is never read: the pattern has a kind group, which builds the metric."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "\"{:.0f}\".format(value) if value >= 100 else \"{:.2f}\".format(value).rstrip(\"0\").rstrip(\".\")",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "At exactly 100 both formats print 100."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "with (arguments.out / ANALYSIS_JSON).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-log-analyse.py",
+			"source": "with (arguments.out / ANALYSIS_MD).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-report-facts.py",
+			"source": "with (folder / name).open(\"w\", encoding=\"utf-8\", newline=\"\\n\") as handle:",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-report-facts.py",
+			"source": "(folder / TIMELINE_TXT).write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-todo-summary.py",
+			"source": "os.path.join(args.report, \"todo_summary.md\"), \"w\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools}/dev/field-report/field-todo-summary.py",
+			"source": "os.path.join(args.report, \"todo_summary.json\"), \"w\", encoding=\"utf-8\", newline=\"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Python translates no newline on writing for \"\" and for \"\\n\" alike, on any system."
+		},
+		{
+			"file": "{tools.ci}/runner/ubuntu_apt.py",
+			"source": "host = address.hostname or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only replaces a missing hostname; neither text is an Ubuntu archive host, so the URI is refused either way."
+		},
+		{
+			"file": "{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
+			"source": "demand(",
+			"original": "demand(\n        {key: value for key, value in updated.items() if key != \"source_sha256\"}\n        == {key: value for key, value in legacy.items() if key != \"source_sha256\"},\n        \"Behavioral oracle changed\",\n    )",
+			"replacement": "pass",
+			"reason": "Both sides leave the one replaced key out of the same parsed document, so they are equal for every input; the line states the invariant."
+		},
+		{
+			"file": "{tools.ci}/windows/prepare_windows_key_combination_cohort_inputs.py",
+			"source": "\"Behavioral oracle changed\",",
+			"original": "\"Behavioral oracle changed\"",
+			"replacement": "\"\"",
+			"reason": "The message of a refusal that no input can reach: both sides are built from the same parsed document."
+		},
+		{
+			"file": "{tools.lib}/paths.py",
+			"source": "\"_ergopti_repo_paths\", Path(__file__).with_name(\"_generated\") / \"repo_paths.py\"",
+			"original": "\"_ergopti_repo_paths\"",
+			"replacement": "\"\"",
+			"reason": "The private name of a module never registered in sys.modules; the generated projection raises only built-in errors, which do not print it."
+		},
+		{
+			"file": "{tools}/bench/linux_full_catalogue.py",
+			"source": "\"words_in_order\": (text or \"\").count(\"%s %s\" % (PASTED_WORD, NEXT_KEY)),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fallback only stands for an editor with no text; neither text holds the two words with their space, so the count is 0."
+		},
+		{
+			"file": "{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py",
+			"source": "\"ergopti_macos_dev_go\", Path(__file__).with_name(\"macos_dev_go.py\")",
+			"original": "\"ergopti_macos_dev_go\"",
+			"replacement": "\"\"",
+			"reason": "The name of a sibling script loaded without registering it; its one refusal type is caught and printed by message only."
+		},
+		{
+			"file": "{tools}/dev/run-app/stage-macos-dev-ollama-catalogue.py",
+			"source": "\"ergopti_dev_managed_ollama_policy\", root / POLICY_SOURCE",
+			"original": "\"ergopti_dev_managed_ollama_policy\"",
+			"replacement": "\"\"",
+			"reason": "The name of the policy module loaded without registering it; nothing in that module reads its own name."
+		},
+		{
+			"file": "{tools}/dev/run-app/macos_dev_go.py",
+			"source": "for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 1,
+			"reason": "Only the size of the chunks read changes; the SHA-256 of the whole file is the same for any size."
+		},
+		{
+			"file": "{tools}/dev/run-app/macos_dev_go.py",
+			"source": "for chunk in iter(lambda: stream.read(1024 * 1024), b\"\"):",
+			"original": "1024",
+			"replacement": "1025",
+			"occurrence": 2,
+			"reason": "Only the size of the chunks read changes; the SHA-256 of the whole file is the same for any size."
+		},
+		{
+			"file": "{tools}/bench/linux-metrics-reader.py",
+			"source": "if args.days * args.apps * args.events * 9 > 8000000:",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The product is a multiple of 9 and 8000000 is not, so it never equals the bound."
+		},
+		{
+			"file": "{tools}/bench/linux-metrics-reader.py",
+			"source": "if args.days * args.apps * args.events * 9 > 8000000:",
+			"original": "8000000",
+			"replacement": "8000001",
+			"reason": "8000001 is 9 times 888889, which no days, apps and events within their limits multiply to."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "local forks = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fork count is only read as a difference between two points, so where it starts changes nothing."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "local emitted = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count of emitted events is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The count of emitted events is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "kh._test_drive(events, { onEmitRaw = function() emitted = emitted + 1; return true end,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count of emitted events is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-hot-path.lua",
+			"source": "local cpus, bytes, spawned = {}, {}, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every sample assigns the fork count before it is printed; with no sample the median fails first."
+		},
+		{
+			"file": "{tools}/bench/linux-input-dispatch.lua",
+			"source": "counting = false",
+			"original": "counting = false",
+			"replacement": "do end",
+			"reason": "The request count is read by the print that follows and nothing calls the barrier in between."
+		},
+		{
+			"file": "{tools}/bench/linux-input-dispatch.lua",
+			"source": "counting = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The request count is read by the print that follows and nothing calls the barrier in between."
+		},
+		{
+			"file": "{tools}/bench/linux-metrics-reader.lua",
+			"source": "return payload",
+			"original": "payload",
+			"replacement": "nil",
+			"reason": "The value of the last measured action is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "stack[#stack + 1] = 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "LuaJIT finds the last slot pushed in this table with holes at every depth tried (twelve), so the same CPU is charged."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "io.stdout:flush()",
+			"original": "io.stdout:flush()",
+			"replacement": "do end",
+			"reason": "os.exit goes through the C exit, which flushes standard output."
+		},
+		{
+			"file": "{tools}/bench/linux-module-graph.lua",
+			"source": "local buffer = ffi.new(\"char[?]\", 4096)",
+			"original": "4096",
+			"replacement": "4097",
+			"reason": "One byte more of buffer is never read."
+		},
+		{
+			"file": "{tools}/bench/linux-trigger-recognition.lua",
+			"source": "local set = letters[(index - 1) % 2 + 1]",
+			"original": "-",
+			"replacement": "+",
+			"reason": "(index - 1) % 2 and (index + 1) % 2 are the same for every integer."
+		},
+		{
+			"file": "{tools.lib}/layouts/layout_export_host_step.lua",
+			"source": "defaults_file:close()",
+			"original": "defaults_file:close()",
+			"replacement": "do end",
+			"reason": "A read handle left to the collector: the defaults are already decoded."
+		},
+		{
+			"file": "{tools}/bench/macos-metrics/init.lua",
+			"source": "logger.error = function() errors[#errors + 1] = \"production reader/writer reported an error\" end",
+			"original": "\"production reader/writer reported an error\"",
+			"replacement": "\"\"",
+			"reason": "Only the number of reported errors is read; the text of an entry never is."
+		},
+		{
+			"file": "{tools}/dev/doctor.cjs",
+			"source": "const match = text === null ? null : /(\\d+\\.\\d+(?:\\.\\d+)?)/.exec(text);",
+			"original": "text === null",
+			"replacement": "false",
+			"reason": "The pattern reads null as the text « null », which holds no version, so the answer is null either way."
+		},
+		{
+			"file": "{tools}/dev/measure/measure-issue-url-limits.cjs",
+			"source": "fs.readFileSync(path.join(ROOT, repoPaths.rel('updater'), 'data', 'defaults.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse decodes the buffer the same way."
+		}
+	]
 }

@@ -173,11 +173,14 @@ var PLACES = (function () {
 		const search = document.getElementById('search-input');
 		search.value = place.search;
 		onSearch(place.search);
+		// A search draws the first screenful only; the row sought may be further down.
+		render();
 		const row = () => document.querySelector(`.entry-cb[data-si="${si}"][data-ei="${ei}"]`);
 		if (!row()) {
 			// The hotstring no longer matches what showed it: show it anyway.
 			chosen = new Set();
 			clearSearch();
+			render();
 		}
 		row().closest('.entry-row').querySelector('.trig-lbl').focus();
 		refresh();

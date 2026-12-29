@@ -2171,6 +2171,10 @@
 		"heading": "Your layout, on your phone.",
 		"lead": "{@app} for Android is a touch keyboard. It types with the layout you know, opens your abbreviations and corrects your slips, on the phone itself.",
 		"pictures": {
+			"common": {
+				"alt": "The keyboard with the AZERTY layout. Its bar shows a star and the word “bonjour”.",
+				"caption": "“bjr” is typed: the ★ key writes “bonjour”."
+			},
 			"star": {
 				"alt": "The {@layout} keyboard on a phone. Its bar shows a star and the word “bonjour”.",
 				"caption": "“bjr” is typed: the ★ key writes “bonjour”."

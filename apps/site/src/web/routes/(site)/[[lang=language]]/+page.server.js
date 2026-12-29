@@ -28,7 +28,7 @@ const app = products.products.app.current.slug;
 const RANKED = ['ergopti', 'optimot', 'ergol', 'bepo', 'colemak_dh', 'dvorak', 'qwerty', 'azerty'];
 const FRENCH = 'fr_wikipedia_1m';
 /** The pictures of the phone keyboard: a common layout beside the title, the others in its own part. */
-const SCENES = ['azerty', 'star', 'drawn'];
+const SCENES = ['common', 'accents', 'drawn'];
 const ARTICLES = [
 	'what-are-home-row-mods',
 	'what-is-keyboard-layout-optimization',

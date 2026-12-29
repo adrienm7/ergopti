@@ -48,3 +48,4 @@ pt bêbê bebê
 nl egoistisch egoïstisch
 nl gespeid gespreid
 fr serrés serrées l’
+fr sont est tout

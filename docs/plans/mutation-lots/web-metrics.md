@@ -133,3 +133,44 @@ Imitate: test-metrics-hotstrings.cjs, test-windows-metrics-range-bridge.cjs.
 ### Suspected bugs
 
 None established by the measure; it only runs the existing checks.
+
+## Result, 28 December (Paris time)
+
+Branch `mutation/web-metrics-end`. The 24 files of the lot are finished; lines 4,900 to the end of
+`layout_editor/editor_page.js`, given to this lot, wait for `web-layout-editor` and were not measured here.
+
+Final measure of the 24 files with the web tool (`web-lots.measure.cjs` of `57c6b77812`, with `--retrace` and
+dev's `node-*.cjs` as they are): 12,151 mutants judged (6 more do not parse), 11,757 killed (96.8 % raw). Of the
+394 survivors in [web-metrics.survivors.tsv](web-metrics.survivors.tsv), 393 have a reason in
+[web-metrics.equivalents.tsv](web-metrics.equivalents.tsv) and the last one (`data.js`, an app-day without delays
+read as a square of 1) is killed by a test written after the run, applied by hand: **100 %**.
+
+Every reason was read by two fresh readers on 27 and 28 December; the 70 written or reworded then were read twice
+again. What they refuted now has a test or was the other occurrence of a literal on the same line (the cache's
+offsets tell which one survived). Fourteen reasons start with « only data no driver writes »: the difference
+needs a count that is NaN, infinite or negative, or a key code named after an `Object` member; the readers
+checked the drivers' writers on the three systems.
+
+Bug fixed, with its test seen red (shared page, Windows, macOS and Linux): one inter-key delay showed a spread of
+the typing rhythm (a regularity of 0.08 for a delay of 150.5 ms), since the drivers round the sum of the delays
+and the sum of their squares apart.
+
+Earlier in the lot: fixed with a red test, on the three systems (shared pages): find in page lost a match
+redrawn after the current one; key popups, row count and finger distance note were
+French in every language; a popup closed a bold tag it had not opened; a bracketed
+control character was listed as a character; a key labeled outside the basic plane
+listed no following letters; a key labeled outside the basic plane was ignored by the
+finger figures; a dotted capital key listed no following letters.
+
+To check: the SFB card's hotstring share may also count other synthetic text
+(`data.js`, `item.o`).
+
+To consider, not a bug with driver data: a key code named after an `Object` member (`constructor`) is read from
+`KEY_POSITIONS`, `KEY_FINGER`, `KEYCODE_NAMES` and `keycode_layout` as an inherited member, and a case-insensitive
+search then stops the table. `Object.hasOwn` there would close it.
+
+The web tool has no `--check-equivalents`: this page and its two lists stay for the next measure. To resume:
+`git fetch origin 57c6b778127c4912646b8017f01d76633cb14c17`, then `git restore --overlay --source=57c6b77812
+tools/mutation/modules/web-lots.measure.cjs tools/mutation/modules/web-lots.trace.cjs
+tools/mutation/modules/web-metrics.web.json` (never committed), and
+`node tools/mutation/modules/web-lots.measure.cjs web-metrics.web.json --retrace`.

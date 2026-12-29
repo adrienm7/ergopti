@@ -46,7 +46,7 @@ const DATA = {
 	threshold: 190,
 	computer: ['text-expansion', 'touchpad-gestures'].map(feature),
 	phone: ['phone-sums'].map(feature),
-	pictures: { azerty: 'A', star: 'S', drawn: 'D' },
+	pictures: { common: 'C', accents: 'A', drawn: 'D' },
 	tools: { lab: 'What the Lab does.', trainer: 'What it teaches.' },
 	expansions: [{ keys: ['c'], output: 'expanded' }],
 	french: [
@@ -80,7 +80,7 @@ async function hero() {
 	assert.deepEqual([app.attributes.href, app.text], ['/fr/ergoptia', t('home.hero.app')]);
 	assert.deepEqual(given(out, 'Keys'), [{ keys: ['c'] }]);
 	assert.equal(only(out, 'samp').text, 'expanded');
-	assert.deepEqual(given(out, 'PhonePictures'), [{ pictures: ['A'] }, { pictures: ['S', 'D'] }]);
+	assert.deepEqual(given(out, 'PhonePictures'), [{ pictures: ['C'] }, { pictures: ['A', 'D'] }]);
 	const pledge = byAttribute(out, 'aside', 'aria-label', t('pledge.label'));
 	assert.deepEqual(texts(pledge.inner, 'p'), [
 		`${t('pledge.never')} ${t('pledge.ever')}`,

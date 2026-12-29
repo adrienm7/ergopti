@@ -76,6 +76,10 @@ margin_bound = { quiet = 8, normal = 0, eager = -5 }
 # The same for a verb after « tu » or a noun after « des », with more exceptions.
 margin_agreed = { quiet = 25, normal = 15, eager = 10 }
 min_stem = 2
+# A verb that does not agree with its subject (« tu a ») gives way to the form
+# that does when that form is this much likelier around it, unless another
+# correction names another word (« s’il vois plaît » is « vous »).
+margin_conjugated = { quiet = 8, normal = 4, eager = 0 }
 # They win over an unlike word that fits this much better.
 homophone_ahead = 8
 # And over the same word with its accents by this much (« tu mange » is « tu
@@ -278,6 +282,41 @@ bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras
 # are left out: « je veux vous parler ».
 agreed_endings = ["s x z", "-", "s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
 agreed_by = ["les", "un une ce cette chaque le la ma ta sa notre votre", "tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+# Conjugation, the same in every engine (Conjugations.java): the verb right
+# after its subject takes the person of that subject, « tu a fait » is « tu as
+# fait », « ils est » is « ils sont ». One line of subjects for each person.
+# « nous » and « vous » are left out, « * »: they are as often what the verb is
+# done to (« il nous a dit », « comme… nous avait demandé »), and their forms are
+# seldom mixed up.
+conjugation_persons = ["je j’", "tu", "il elle on", "*", "*", "ils elles"]
+# Subjects only where a sentence starts.
+conjugation_openers = []
+# After these a subject is none: « avec elle », « il s’est tu », « a-t-il ». A verb
+# before it is none either: « vas-tu travailler ».
+conjugation_not_after = ["t", "à", "de", "pour", "avec", "chez", "sans", "par", "sur", "sous", "contre", "vers", "entre", "envers", "après", "avant", "selon", "malgré", "dès", "derrière", "devant", "parmi", "est", "es", "était", "étais", "suis", "sont", "êtes", "sommes"]
+# What may stand between the subject and its verb: « tu ne l’as », « je vous ai ».
+conjugation_between = ["ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en", "nous", "vous"]
+# A word that loses its vowel before one: « je » is never before « ai », « j’ »
+# never before « suis », « il ne es » is no « il n’est ».
+conjugation_elided = ["je j’", "ne n’", "me m’", "te t’", "se s’", "le l’", "la l’"]
+conjugation_vowels = ["a", "e", "i", "o", "u", "y", "h"]
+# The forms of a verb, one for each person. « a|b »: both are right, the first is
+# written for a wrong one; « * »: that person is left alone. A form two verbs share
+# (« suis ») is right for both: « tu suis » is never « tu es ».
+conjugation_verbs = ["suis es est sommes êtes sont", "ai as a avons avez ont", "vais vas va allons allez vont", "fais fais fait faisons faites font", "peux|puis peux peut pouvons pouvez peuvent", "veux veux veut voulons voulez veulent", "dois dois doit devons devez doivent", "sais sais sait savons savez savent", "dis dis dit disons dites disent", "vois vois voit voyons voyez voient", "viens viens vient venons venez viennent", "tiens tiens tient tenons tenez tiennent", "prends prends prend prenons prenez prennent", "mets mets met mettons mettez mettent", "crois crois croit croyons croyez croient", "suis suis suit suivons suivez suivent", "vis vis vit vivons vivez vivent", "lis lis lit lisons lisez lisent", "écris écris écrit écrivons écrivez écrivent", "pars pars part partons partez partent", "sors sors sort sortons sortez sortent", "dors dors dort dormons dormez dorment"]
+# The same as endings: the first is what the verb ends with, « * » for any verb,
+# then the ending for each person; « ?e »: an ending only told, never written.
+# « tu mange » is « tu manges », « je mangeait » is « je mangeais », « tu sera »
+# is « tu seras ». The first person of the future is left alone: « tu voudrai »
+# may be « voudras » or « voudrais ».
+conjugation_endings = ["er e es e ons ez ent", "ir is is it * * *", "* ais ais ait ions iez aient", "* * as a ons ez ont"]
+# Never corrected so, whatever stands before: « on nous ont… » was « on nous on… ».
+conjugation_kept = ["ont"]
+# The subject is after its verb: « as-tu », « a-t-il ».
+conjugation_inverted = ["t", "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"]
+# After these the verb may be in another mood, whose forms the lines of verbs do
+# not hold: « qu’elle ait fait », « que tu sois ». Only the endings are read then.
+conjugation_moods_after = ["que", "qu’"]
 # These are pronouns after a subject, « ne » or « qui »: « je les mange ».
 articles = ["les", "la", "le"]
 # A question puts these after the verb: « as-tu mangé », « suis-je venu ».
@@ -314,6 +353,30 @@ margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
 homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
 silent_endings = ["- s", "- d"]
+# Written alone, these are always another word, whatever stands around: « u » is
+# « you », « i » is « I ». Only while the text is in this language.
+shorthands = ["u you", "i I"]
+# Conjugation, as for French. « it » is a subject only where a sentence starts:
+# « make it go ». After a helping verb the subject is part of a question: « does
+# he like », « if he were » is right too.
+conjugation_persons = ["i", "you", "he she it", "we", "they"]
+conjugation_openers = ["it"]
+# « he live » was often « he lived »: the form with « s » must be much likelier.
+margin_conjugated = { quiet = 16, normal = 12, eager = 8 }
+conjugation_not_after = ["and", "or", "nor", "to", "for", "with", "at", "from", "of", "about", "by", "on", "in", "into", "onto", "upon", "without", "behind", "near", "toward", "towards", "against", "between", "among", "around", "through", "over", "under", "after", "before", "like", "unlike", "except", "thank", "thanks", "do", "does", "did", "don’t", "doesn’t", "didn’t", "can", "can’t", "could", "couldn’t", "will", "won’t", "would", "wouldn’t", "shall", "should", "shouldn’t", "may", "might", "must", "is", "isn’t", "are", "aren’t", "was", "wasn’t", "were", "weren’t", "has", "hasn’t", "have", "haven’t", "had", "hadn’t", "am", "let", "make", "if", "wish", "than", "as"]
+conjugation_between = ["also", "always", "never", "often", "still", "just", "really", "usually", "sometimes", "already", "only", "even"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["am are is are are", "was|were were was|were were were", "have have has have have", "do do does do do", "don’t don’t doesn’t don’t don’t", "go go goes go go", "aren’t aren’t isn’t aren’t aren’t", "wasn’t|weren’t weren’t wasn’t|weren’t weren’t weren’t", "haven’t haven’t hasn’t haven’t haven’t"]
+# Only « he », « she » and « it » take an ending: « you guys » and « we humans »
+# are no verbs. « ~s|sh »: the verb ends with one of these (« watches », « rides »
+# is no « rid »).
+conjugation_endings = ["* ?y ?y ies ?y ?y", "~s|sh|ch|x|z|o ?- ?- es ?- ?-", "* ?- ?- s ?- ?-"]
+# Never made to agree: the helping verbs, words that follow a subject without
+# being its verb, and the verbs whose past is their bare form (« he beat her »).
+conjugation_kept = ["as", "so", "us", "if", "at", "in", "can", "could", "will", "would", "shall", "should", "may", "might", "must", "ought", "need", "dare", "better", "used", "and", "or", "but", "too", "alone", "himself", "herself", "itself", "who", "which", "that", "beat", "bet", "burst", "cast", "cost", "cut", "fit", "hit", "hurt", "let", "put", "quit", "read", "set", "shed", "shut", "split", "spread", "thrust"]
+conjugation_inverted = []
+conjugation_moods_after = []
 agreed_endings = ["s", "-"]
 agreed_by = ["these those many several", "a an every each"]
 sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]

@@ -118,8 +118,9 @@ def process_census():
                 raise RuntimeRefused("Native process census schema refused.")
             try:
                 fact = process_fact(pid)
-            except FileNotFoundError:
-                # A vanished entry is the same narrow exception admitted by
+            except (FileNotFoundError, ProcessLookupError):
+                # A vanished entry (ENOENT, or ESRCH for a process that exits
+                # during the read) is the same narrow exception admitted by
                 # the original group census. Denials/unknown reads still fail.
                 continue
             result[pid] = fact
@@ -146,6 +147,15 @@ def observe_child(pid):
     return result
 
 
+def has_running_threads(pid):
+    # A leader whose main thread alone has exited shows "Z" while its other
+    # threads still run, and only a signal ends them.
+    try:
+        return len(os.listdir(f"/proc/{pid}/task")) > 1
+    except (FileNotFoundError, ProcessLookupError):
+        return False
+
+
 def group_live_members(group):
     # Only kernel stat fields are observed, never foreign argv/environment/paths.
     return [
@@ -153,7 +163,10 @@ def group_live_members(group):
         for pid, fact in process_census().items()
         if fact["group"] == group
         and fact["session"] == group
-        and fact["state"] not in {"Z", "X", "x"}
+        and (
+            fact["state"] not in {"Z", "X", "x"}
+            or (fact["state"] == "Z" and has_running_threads(pid))
+        )
     ]
 
 

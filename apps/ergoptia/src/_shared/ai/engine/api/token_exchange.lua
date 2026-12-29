@@ -38,6 +38,7 @@ local M = {}
 
 local Base64 = require("core.lifecycle.engine.compat.base64")
 local Json = require("core.text.engine.json")
+local Redact = require("diagnostics.engine.reports.redact")
 local Rsa = require("core.crypto.engine.rsa_pkcs1")
 local TableUtil = require("core.text.engine.table_util")
 local TextUtils = require("core.text.engine.utils_core")
@@ -271,8 +272,8 @@ end
 --- @param key any The stored key.
 --- @param unix_now integer The wall-clock time, in whole seconds since 1970 (a JWT's iat).
 --- @return table job { step } -- step() -> settled, request|nil, reason|nil; request is
----   { url, headers, body }, the body form-encoded with its fields sorted; reason never
----   holds the key.
+---   { url, headers, body, assertion? }, the body form-encoded with its fields sorted and
+---   assertion the signed one it holds; reason never holds the key.
 function M.begin(auth, key, unix_now)
 	if type(auth) ~= "table" then error("api_token_exchange.begin requires a parsed auth block", 2) end
 	if type(unix_now) ~= "number" or unix_now % 1 ~= 0 or unix_now < 0 then
@@ -305,7 +306,9 @@ function M.begin(auth, key, unix_now)
 		if not signature then return nil, sign_reason end
 		local jwt = input .. "." .. base64url(signature)
 		local form = encode_form(spec.body, function() return jwt end)
-		return form_request(auth, form), nil
+		local request = form_request(auth, form)
+		request.assertion = jwt
+		return request, nil
 	end)
 	local settled, request, reason = false, nil, nil
 	return {
@@ -374,10 +377,12 @@ end
 --- The message a refusing token service gives, in the field its error format
 --- uses (OAuth error_description and error, IAM errorMessage, Google's
 --- error.message), flattened to one bounded line; nil when it gives none. A
---- refusal is then explained by the service rather than by its status alone.
+--- refusal is then explained by the service rather than by its status alone. A
+--- secret the exchange sent and the service repeats is masked.
 --- @param decoded any The decoded JSON body.
+--- @param secrets table The secrets the exchange sent.
 --- @return string|nil message
-local function service_message(decoded)
+local function service_message(decoded, secrets)
 	if type(decoded) ~= "table" then return nil end
 	local nested = type(decoded.error) == "table" and decoded.error.message or nil
 	-- A fixed count: absent fields are nil holes that ipairs would stop at
@@ -385,7 +390,7 @@ local function service_message(decoded)
 	for index = 1, 5 do
 		local candidate = candidates[index]
 		if type(candidate) == "string" then
-			local line = TextUtils.trim((candidate:gsub("%c", " "):gsub("%s+", " ")))
+			local line = TextUtils.trim((Redact.mask_sent(candidate, secrets):gsub("%c", " "):gsub("%s+", " ")))
 			if line ~= "" then return TextUtils.utf8_byte_prefix(line, M.MAX_SERVICE_MESSAGE_BYTES) end
 		end
 	end
@@ -397,16 +402,18 @@ end
 --- @param status any The HTTP status.
 --- @param decoded any The decoded JSON body.
 --- @param now number The current time, in seconds.
+--- @param secrets table|nil The stored key and the assertion the exchange sent, masked in
+---   the reason; nil when it sent none.
 --- @return table|nil token { token, expires_at }.
 --- @return string|nil reason Why the answer is refused: its status and the service's
----   own message (service_message), never a token.
-function M.read(auth, status, decoded, now)
+---   own message (service_message), never a token nor a secret of the exchange.
+function M.read(auth, status, decoded, now, secrets)
 	if type(auth) ~= "table" or type(now) ~= "number" then
 		error("api_token_exchange.read requires a parsed auth block and the time", 2)
 	end
 	if status ~= 200 then
 		local refusal = "the token exchange answered HTTP " .. tostring(status)
-		local message = service_message(decoded)
+		local message = service_message(decoded, secrets or {})
 		return nil, message and (refusal .. ": " .. message) or refusal
 	end
 	if type(decoded) ~= "table" then return nil, "the token exchange answered no JSON object" end

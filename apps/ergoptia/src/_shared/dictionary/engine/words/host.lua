@@ -109,6 +109,12 @@ local function requests(read_data)
 			service():set_keys(keys_of(f[2]))
 			return answer()
 		end,
+		-- « on » or « off »: whether the words are made to agree with each other, a setting of the user.
+		grammar = function(f)
+			if f[2] ~= "on" and f[2] ~= "off" then error("grammar is on or off: " .. tostring(f[2]), 0) end
+			service():set_grammar(f[2] == "on")
+			return answer()
+		end,
 		correct = function(f)
 			local made = service():correct(f[3], f[2])
 			if not made then return "none" end

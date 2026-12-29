@@ -86,6 +86,7 @@ local function register_private(helpers)
 		{ "hello", "", "hello", "", "no mark hides nothing" },
 		{ "IBAN FR76 then", "IBAN FR76", " then", "IBAN FR76", "text typed after the mark is visible" },
 		{ "secret", "secret", "", "secret", "the mark alone shows nothing" },
+		{ "mutated then", "mutated", " then", "mutated", "whatever word the mark holds stays hidden" },
 		{ "my se", "my secret", "", "my se", "a Backspace into the mark keeps the rest hidden" },
 		{ "my sand", "my secret", "and", "my s", "a divergence keeps the common prefix marked" },
 		{ "other", "secret", "other", "", "another field keeps no mark" },

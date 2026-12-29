@@ -103,3 +103,21 @@ helpers.describe("Output descriptor admission", function()
 		end)
 	end)
 end)
+
+helpers.describe("Pinned artifact asked during its own budget probe", function()
+	helpers.it("binds no producer while the budget is being asked", function()
+		World.run(nil, function(world)
+			local master, nested = Steps.master(world), nil
+			master.current = function()
+				if world.ticket and nested == nil then
+					local producer = World.owner()
+					nested = world.lease:bind(world.ticket, { is_settled = producer.is_settled,
+						on_settled = producer.on_settled })
+				end
+				return true
+			end
+			Steps.reserve_pinned(world)
+			helpers.assert_eq(nested, false)
+		end)
+	end)
+end)

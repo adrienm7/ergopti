@@ -41,6 +41,20 @@ helpers.describe("a wake from sleep", function()
 		end
 	end)
 
+	helpers.it("lets go of the home row at a lock or a sleep only, while the integration is on", function()
+		for event, expected in pairs({ [WAKE.did_lock] = 6, [WAKE.will_sleep] = 6, [WAKE.did_wake] = 0, [WAKE.did_unlock] = 0 }) do
+			for _, enabled in ipairs({ true, false }) do
+				fixture.with_running(function(world)
+					world.settings.enabled, world.settings.home_row = enabled, { enabled = true }
+				end, function(_, world)
+					local before = world.count("ke_variables.set")
+					world.wake(event)
+					helpers.assert_eq(world.count("ke_variables.set") - before, enabled and expected or 0, "event " .. event)
+				end)
+			end
+		end
+	end)
+
 	helpers.it("holds a regeneration back until the layout settles", function()
 		fixture.with_running(nil, function(engine, world)
 			world.wake(WAKE.did_wake)

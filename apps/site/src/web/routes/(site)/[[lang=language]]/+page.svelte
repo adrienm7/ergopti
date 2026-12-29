@@ -45,7 +45,7 @@
 	</div>
 	<div class="shows">
 		<Expansions entries={data.expansions} />
-		<PhonePictures pictures={pictures('azerty')} />
+		<PhonePictures pictures={pictures('common')} />
 	</div>
 	<Pledge
 		text={t('pledge.home')}
@@ -97,7 +97,7 @@
 	title={t('home.phone.title')}
 	lead={t('home.phone.lead')}
 >
-	<PhonePictures pictures={pictures('star', 'drawn')} />
+	<PhonePictures pictures={pictures('accents', 'drawn')} />
 	<FeatureIdeas features={data.phone} />
 	<p class="next-page"><a class="more" {...link(ROUTES.phone)}>{t('phone.link')}</a></p>
 </Section>

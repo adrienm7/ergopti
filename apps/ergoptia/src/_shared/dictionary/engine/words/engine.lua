@@ -10,13 +10,14 @@
 --- ranking serves the three: the score of a word in its context, minus what
 --- the mistakes between it and the typed letters cost. Places of words count
 --- from 0, as in Java. Its parts are methods of one engine: suggest.lua,
---- edits.lua, splits.lua, judge.lua and mend.lua.
+--- edits.lua, splits.lua, judge.lua, mend.lua and grammar/agree.lua.
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
+local Conjugations = require("dictionary.engine.words.grammar.conjugations")
 local Rules = require("dictionary.engine.words.data.rules")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
@@ -31,9 +32,10 @@ M.ACCENT = U.ACCENT
 M.EDIT = U.EDIT
 M.SPLIT = U.SPLIT
 M.JOIN = U.JOIN
+M.GRAMMAR = U.GRAMMAR
 
 -- The parts of the engine, each a set of its methods; no two give one name.
-for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend" }) do
+for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend", "grammar.agree" }) do
 	for name, method in pairs(require("dictionary.engine.words." .. part)) do
 		assert(Engine[name] == nil, "two parts of the word engine name " .. name)
 		Engine[name] = method
@@ -71,7 +73,7 @@ end
 function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
 		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors,
-		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {},
+		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true,
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -88,6 +90,13 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	end
 	for _, name in ipairs(rules:list("correction.abbreviations")) do self.names[name] = true end
 	self.homophones = Homophones.new(rules, languages, length)
+	self.conjugations = Conjugations.new(rules, languages, letters)
+	self.shorthands = {}
+	for _, vocabulary in ipairs(languages) do
+		local whole = {}
+		for _, pair in ipairs(pairs_of(rules, "languages." .. vocabulary.language .. ".shorthands")) do whole[pair[1]] = pair[2] end
+		self.shorthands[vocabulary.language] = whole
+	end
 	for i = 0, CERTAIN_SCORE do self.likelihood[i] = 10 ^ ((i - CERTAIN_SCORE) / 10.0) end
 	local nouns = 0
 	for _, vocabulary in ipairs(languages) do
@@ -229,6 +238,8 @@ local function read_typed(self, context, next_word, beyond, touches)
 	if touches ~= nil and #touches ~= 2 * typed_length then
 		error(math.floor(#touches / 2) .. " touches for " .. typed_length .. " letters", 3)
 	end
+	local whole = self:shorthand(context, typed, shape)
+	if whole ~= nil then return nil, whole end
 	-- « A » alone starts a sentence more often than it is an initial.
 	if typed_length == 1 and next_word == nil then return nil end
 	-- A capital inside a sentence is a name, but in a language that writes every noun with one.
@@ -351,8 +362,17 @@ end
 --- @param strays table|nil The touches that wrote no letter: { at, x, y, erased }.
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
-	local asked = read_typed(self, context, next_word, beyond, touches)
-	if asked == nil then return nil end
+	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
+	local agreed = self:agreeing(context, next_word, beyond, strength)
+	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
+	if agreed == nil or (alone ~= nil and agreed.text ~= self.letters:to_lower(alone.text)) then return alone end
+	return agreed
+end
+
+--- What the words around say of a word, before its verb is made to agree with its subject.
+function Engine:judged_alone(context, next_word, beyond, strength, touches, strays)
+	local asked, whole = read_typed(self, context, next_word, beyond, touches)
+	if asked == nil then return whole end
 	local letters, typed, shape = self.letters, asked.typed, asked.shape
 	local places, is_listed = places_of(self, context, asked)
 	asked.known = self:knows(typed)

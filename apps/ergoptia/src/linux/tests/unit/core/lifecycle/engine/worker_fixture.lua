@@ -96,6 +96,7 @@ return function(options)
 	local f = { options = options or {}, spawns = {}, terminated = {}, done = {}, observed = {}, pulses = {},
 		retires = {}, timer_starts = {}, stops = 0, closes = {}, probes = 0, admissions = 0, starts = 0,
 		captured = {}, parsed = {}, new_timers = 0, settled = false, admit = true }
+	f.ports = worker_ports(f)
 	f.owner = Worker.new(function(binding)
 		f.captured[#f.captured + 1] = binding
 		return hook(f, "capture", function()
@@ -104,7 +105,7 @@ return function(options)
 				return hook(f, "admission", function() return f.admit end)
 			end
 		end, binding)
-	end, worker_ports(f))
+	end, f.ports)
 	function f.run(binding) return f.owner.run(binding or "b") end
 	function f.finish(status)
 		f.completed(status)

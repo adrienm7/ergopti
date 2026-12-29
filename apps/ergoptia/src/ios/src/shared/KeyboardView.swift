@@ -145,7 +145,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private var shown: Shown?
 	var enableInputClicksWhenVisible: Bool { true }
-	/// The width, at the right, over which the keys also take the edge of the bar.
+	/// The width, at the left, over which the keys also take the edge of the bar, under the button that hides.
 	var lentWidth: CGFloat = 0
 
 	init(model: KeyboardModel, look: Look) {
@@ -517,7 +517,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Touches =======
 
 	override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-		let isLent = point.x > ground.maxX - lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
+		let isLent = point.x < ground.minX + lentWidth && bounds.insetBy(dx: 0, dy: -KeyboardView.reach).contains(point)
 		return isLent || super.point(inside: point, with: event)
 	}
 

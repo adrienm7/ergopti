@@ -701,6 +701,7 @@
 			"covers": {
 				"phone": [
 					"correct",
+					"grammar",
 					"wordsBold",
 					"slot:languages",
 					"correctSend",
@@ -2208,13 +2209,13 @@
 				"en": {
 					"name": "The top bar",
 					"summary": "Its buttons can be chosen, moved or hidden.",
-					"details": "On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.",
+					"details": "The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.",
 					"keywords": ["toolbar", "buttons", "bar"]
 				},
 				"fr": {
 					"name": "La barre du haut",
 					"summary": "Ses boutons se choisissent, se déplacent ou se cachent.",
-					"details": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.",
+					"details": "Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.",
 					"keywords": ["barre", "boutons", "outils"]
 				}
 			}

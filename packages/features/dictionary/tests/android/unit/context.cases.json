@@ -1,5 +1,5 @@
 {
-	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
+	"description": "Shared decisions of word prediction, completion and correction in context (context.toml, <language>/context.txt), replayed by the Java engine, then by each desktop engine. `before` is the text before the cursor; `languages` are those words are offered in, `typed` the other languages the user types; keys are [letter, left, top, width, height], then what they type with Shift, and `touches` x, y for each letter, in the same unit; `next` is the word after the one judged, « ^ » for the end of the sentence and « # » for what cuts it, left out while it is not known; `beyond` is the word after that one, for a word left as typed; `strays` are the touches that wrote no letter, [how many letters stood before, x, y, what the key erased]; mend asks what letters with a sign among them should have been, and answers all that stands since the last space; join asks whether a space cut one word in two, and answers what replaces both parts; each goes through every word of a language: how many there are (« many » above 100,000), then the score of some, null for one that is no word; count is how many suggestions are asked for when it is not the bar's. A grammar step of a story turns on or off what makes the words agree (the verb with its subject, an ending with the word before); each story starts with it on, answered with the kind « grammar » when the subject alone decided. next_letters answers the letters expected at least one time in twenty. Change an answer only after checking the new decision by hand.",
 	"keyboards": {
 		"azerty": [
 			["a", 0, 0, 1, 1],
@@ -2163,7 +2163,7 @@
 			"strength": "normal",
 			"before": "il fais",
 			"next": "froid",
-			"answer": ["edit", "fait"]
+			"answer": ["grammar", "fait"]
 		},
 		{
 			"languages": ["fr"],
@@ -2171,7 +2171,7 @@
 			"strength": "normal",
 			"before": "ils mange",
 			"next": "une",
-			"answer": ["edit", "mangent"]
+			"answer": ["grammar", "mangent"]
 		},
 		{
 			"languages": ["fr"],
@@ -2414,7 +2414,7 @@
 			"strength": "normal",
 			"before": "tu mange",
 			"next": "quoi",
-			"answer": ["edit", "manges"]
+			"answer": ["grammar", "manges"]
 		},
 		{
 			"languages": ["fr"],
@@ -2550,7 +2550,7 @@
 			"strength": "normal",
 			"before": "je fait",
 			"next": "du",
-			"answer": ["edit", "fais"]
+			"answer": ["grammar", "fais"]
 		},
 		{
 			"languages": ["fr"],
@@ -2558,7 +2558,7 @@
 			"strength": "normal",
 			"before": "elle peux",
 			"next": "venir",
-			"answer": ["edit", "peut"]
+			"answer": ["grammar", "peut"]
 		},
 		{
 			"languages": ["fr"],
@@ -2566,7 +2566,7 @@
 			"strength": "normal",
 			"before": "tu ne mange",
 			"next": "pas",
-			"answer": ["edit", "manges"]
+			"answer": ["grammar", "manges"]
 		},
 		{
 			"languages": ["fr"],
@@ -2574,7 +2574,7 @@
 			"strength": "normal",
 			"before": "ils parle",
 			"next": "trop",
-			"answer": ["edit", "parlent"]
+			"answer": ["grammar", "parlent"]
 		},
 		{
 			"languages": ["fr"],
@@ -2874,7 +2874,7 @@
 			"strength": "normal",
 			"before": "un cot",
 			"next": "est",
-			"strays": [[1, 4.5, 0.0, ""]],
+			"strays": [[1, 4.5, 0, ""]],
 			"answer": []
 		},
 		{
@@ -3132,6 +3132,406 @@
 			"before": "toi ou",
 			"next": "moi",
 			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu a",
+			"next": "fait",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Tu a",
+			"next": "fait",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu n’a",
+			"next": "pas",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu ne l’a",
+			"next": "pas",
+			"answer": ["grammar", "as"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je t’a",
+			"next": "dit",
+			"answer": ["grammar", "ai"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je lui a",
+			"next": "dit",
+			"answer": ["grammar", "ai"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il as",
+			"next": "fait",
+			"answer": ["grammar", "a"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ils est",
+			"next": "partis",
+			"answer": ["grammar", "sont"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je est",
+			"next": "content",
+			"answer": ["grammar", "suis"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu est",
+			"next": "content",
+			"answer": ["grammar", "es"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu sera",
+			"next": "là",
+			"answer": ["grammar", "seras"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu va",
+			"next": "venir",
+			"answer": ["grammar", "vas"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "j’a",
+			"next": "faim",
+			"answer": ["grammar", "ai"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il nous a",
+			"next": "dit",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "as",
+			"next": "tu",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "qu’elle ai",
+			"next": "fait",
+			"answer": ["edit", "ait"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "avec elle a",
+			"next": "Paris",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je a",
+			"next": "faim",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu suis",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "il suis",
+			"next": "là",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Il ne es",
+			"next": "lasse",
+			"answer": ["edit", "se"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "S’il vois",
+			"next": "plaît",
+			"answer": ["edit", "vous"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu a",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he want",
+			"next": "to",
+			"answer": ["grammar", "wants"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "she have",
+			"next": "a",
+			"answer": ["grammar", "has"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i is",
+			"next": "happy",
+			"answer": ["grammar", "am"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "they is",
+			"next": "happy",
+			"answer": ["grammar", "are"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "you was",
+			"next": "here",
+			"answer": ["grammar", "were"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he like",
+			"next": "it",
+			"answer": ["grammar", "likes"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he don’t",
+			"next": "know",
+			"answer": ["grammar", "doesn’t"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he were",
+			"next": "here",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "you guys",
+			"next": "are",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "we humans",
+			"next": "are",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "does he like",
+			"next": "it",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "he can",
+			"next": "go",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "make it work",
+			"next": "well",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Tom and I are",
+			"next": "going",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "He beat",
+			"next": "her",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i",
+			"answer": ["edit", "I"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "so i",
+			"next": "think",
+			"answer": ["edit", "I"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "u",
+			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "see u",
+			"next": "later",
+			"answer": ["edit", "you"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Thanks. u",
+			"next": "are",
+			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "U",
+			"next": "are",
+			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "I",
+			"next": "am",
+			"answer": []
+		},
+		{
+			"languages": ["en"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i.e",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "u",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "i",
+			"answer": []
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "tu as vu u",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "Je pense que u",
+			"answer": []
+		},
+		{
+			"languages": ["fr", "en"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "I will see u",
+			"answer": ["edit", "you"]
 		}
 	],
 	"join": [
@@ -3550,6 +3950,113 @@
 				},
 				{
 					"words": []
+				}
+			]
+		},
+		{
+			"name": "grammar turned off leaves the verb and its endings as typed",
+			"steps": [
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "ils est",
+						"next": "partis",
+						"answer": ["grammar", "sont"]
+					}
+				},
+				{
+					"grammar": "off"
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "ils est",
+						"next": "partis",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "je est",
+						"next": "content",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "il as",
+						"next": "fait",
+						"answer": []
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "vous avez manger",
+						"next": "^",
+						"answer": []
+					}
+				},
+				{
+					"grammar": "on"
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "ils est",
+						"next": "partis",
+						"answer": ["grammar", "sont"]
+					}
+				},
+				{
+					"correct": {
+						"languages": ["fr"],
+						"keyboard": "azerty",
+						"strength": "normal",
+						"before": "vous avez manger",
+						"next": "^",
+						"answer": ["edit", "mangé"]
+					}
+				}
+			]
+		},
+		{
+			"name": "a shorthand taken back stays as typed",
+			"steps": [
+				{
+					"correct": {
+						"languages": ["en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "see u",
+						"answer": ["edit", "you"]
+					}
+				},
+				{
+					"keep": "u"
+				},
+				{
+					"correct": {
+						"languages": ["en"],
+						"keyboard": "qwerty",
+						"strength": "normal",
+						"before": "see u",
+						"answer": []
+					}
 				}
 			]
 		}

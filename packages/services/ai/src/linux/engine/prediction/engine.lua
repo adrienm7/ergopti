@@ -576,6 +576,26 @@ function _debounce.preview_holds(live)
 	return live == true or not M.shows_with_hotstring_rows()
 end
 
+--- What a request keeps of the context it was asked from.
+--- @param output_context table|nil { app_id, input_chars, explicit }
+--- @param live boolean|nil Whether live mode asks.
+--- @param asked boolean|nil True for a shortcut, which always asks explicitly.
+--- @return table context
+function _debounce.request_context(output_context, live, asked)
+	local given = type(output_context) == "table" and output_context or {}
+	-- A shortcut or a typed trigger is the user asking: the minimum interval
+	-- between two requests never holds it back.
+	local explicit = asked == true or given.explicit == true
+	return {
+		app_id = given.app_id,
+		input_chars = given.input_chars or 0,
+		explicit = explicit,
+		-- Typing asked for nothing (no trigger typed, no live prompt): the
+		-- automatic agent may replace this offer.
+		automatic = not live and not explicit,
+	}
+end
+
 local function schedule(context, output_context, event, live)
 	if type(context) ~= "string" or context == "" then
 		Logger.debug(LOG, "No prediction armed: the typing context is empty.")
@@ -599,13 +619,7 @@ local function schedule(context, output_context, event, live)
 		return false
 	end
 	if not _debounce.drain_retired() or _runtime_closed or _scope_owner then return false end
-	local captured = {
-		app_id = type(output_context) == "table" and output_context.app_id or nil,
-		input_chars = type(output_context) == "table" and output_context.input_chars or 0,
-		-- Typing asked for nothing (no trigger typed, no live prompt): the
-		-- automatic agent may replace this offer.
-		automatic = not live and not (type(output_context) == "table" and output_context.explicit == true),
-	}
+	local captured = _debounce.request_context(output_context, live)
 	local handle, fired_early
 	local cancel_timer = _scheduler.cancel
 	handle = _scheduler.after(arm.delay_ms / 1000, function()
@@ -1486,7 +1500,7 @@ local function run_manual(output_context, prompt)
 	if superseded or #_suggestions > 0 then M.dismiss() end
 	Logger.info(LOG, "Manual prediction requested (%d context byte(s), prompt %s).", #context,
 		override and override.profile.id or "from the menu")
-	local refusal = M.predict(context, output_context, override)
+	local refusal = M.predict(context, _debounce.request_context(output_context, false, true), override)
 	if refusal == false then
 		show_notice(TEXT_TARGET_UNAVAILABLE_KEY, "text_target_unavailable")
 		return false
@@ -2068,7 +2082,7 @@ local function request_screen_answers(spec, screen)
 	local answers = spec.answers
 	local backend, target, model, runtime_response = M.resolve_backend()
 	if not backend then
-		clear_offer()
+		if spec.tooltip_epoch == _request_epoch then clear_offer() end
 		show_notice(MANUAL_REFUSAL_KEYS.backend_not_ready, "backend_not_ready")
 		return
 	end
@@ -2154,23 +2168,28 @@ local function finish_screen_read(flow, spec, text, err)
 		return
 	end
 	_vision_flow = nil
+	--- Takes down the tooltip this reading drew. A prediction asked for since then
+	--- owns the tooltip: erasing its offer would leave an answer nobody can accept.
+	local function take_down()
+		if spec.tooltip_epoch == _request_epoch then clear_offer() end
+	end
 	if err then
 		Logger.warn(LOG, "Vision request failed: %s", require("ai.engine.settings.error_log").describe(err))
-		clear_offer()
+		take_down()
 		if not _is_paused() and _enabled and offer_missing_model(err, true) then return end
 		show_notice(VISION_READ_FAILED_KEY, "read_failed")
 		return
 	end
 	if _is_paused() or not _enabled then
 		Logger.info(LOG, "Screen transcription dropped: the AI was paused or switched off while it ran.")
-		clear_offer()
+		take_down()
 		return
 	end
 	-- The transcription is what the user's screen shows: only its size is logged.
 	local screen = Vision.extract(Parser.strip_thinking(text or ""), spec.config.screen_tag)
 	if not screen then
 		Logger.warn(LOG, "Vision answer dropped: no %s block (%d chars).", spec.config.screen_tag, #(text or ""))
-		clear_offer()
+		take_down()
 		show_notice(VISION_READ_FAILED_KEY, "read_failed")
 		return
 	end
@@ -2230,7 +2249,19 @@ local function finish_capture(flow, spec, outcome)
 		max_tokens = config.read_max_tokens,
 		think = spec.target.format == "ollama" and require("ai.engine.api.api_remote").ollama_think(spec.model),
 	})
+	if _predicting or #_suggestions > 0 then
+		-- A prediction asked for during the capture gives its tooltip up here. Its
+		-- withdrawal can deliver a key, a pause or a newer action: the user then no
+		-- longer wants this screenshot sent.
+		M.dismiss()
+		if _runtime_closed or _scope_owner or not vision_current(flow) or _predicting or _is_paused() or not _enabled then
+			if _vision_flow == flow then _vision_flow = nil end
+			Logger.info(LOG, "Screen capture ignored: a newer action or an edit superseded it.")
+			return
+		end
+	end
 	flow.reading = true
+	spec.tooltip_epoch = _request_epoch
 	-- The tooltip says something is coming: reading a screen takes seconds.
 	flow.shown = true
 	_suggestion_context = nil

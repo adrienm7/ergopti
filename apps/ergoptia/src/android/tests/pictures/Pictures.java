@@ -22,14 +22,14 @@ public class Pictures extends Bench {
 	static final String PHONE = "w390dp-h860dp",
 		LIGHT = "-notnight-xhdpi",
 		DARK = "-night-xhdpi";
+	/** The layout most French keyboards have. */
+	private static final String COMMON = "azerty";
 	private static final String UNFOLDED = "w700dp-h780dp";
 	/** The widths of both screens in pixels: twice their width in dp. */
 	private static final int NARROW = 780,
 		OPEN = 1400;
 	/** The moves of a finger from one key to the next, when it draws a word. */
 	private static final int STEPS = 8;
-	/** The last code Linux gives the letters of a keyboard. */
-	private static final int LAST_SCAN = 127;
 
 	@Test
 	@Config(qualifiers = PHONE + LIGHT)
@@ -75,11 +75,19 @@ public class Pictures extends Bench {
 		write("★");
 		eq("bonjour ");
 
+		// What most people type with: the keyboard helps with any layout.
+		Store.choose(k, COMMON);
+		settle();
+		typed("bjr");
+		offers("bonjour");
+		draw("common", look);
 		typed("Ma regle");
 		offers("règle");
 		draw("accents", look);
 		write(" ");
 		eq("Ma règle ");
+		Store.choose(k, Store.LAYOUT);
+		settle();
 
 		typed("jesuis");
 		offers("je suis");
@@ -95,7 +103,7 @@ public class Pictures extends Bench {
 		draw("altgr", look);
 		tap(Board.ALT, null);
 
-		for (String id : new String[] { "azerty", "bepo" }) {
+		for (String id : new String[] { COMMON, "bepo" }) {
 			Store.choose(k, id);
 			settle();
 			draw(id, look);
@@ -136,7 +144,10 @@ public class Pictures extends Bench {
 			.putBoolean(KeyboardView.DIGITS_BELOW, false)
 			.commit();
 		k.onStartInputView(k.i, false);
+		Store.choose(k, COMMON);
 		drawn("merci", look);
+		Store.choose(k, Store.LAYOUT);
+		settle();
 		typed("12,5 × 4 =");
 		offers("50");
 		draw("sum", look);
@@ -180,8 +191,9 @@ public class Pictures extends Bench {
 	private void physical(String look) throws Exception {
 		typed("");
 		Layout l = (Layout) g("layout");
+		// Every place a scan code of Linux can name.
 		for (String letter : new String[] { "b", "o", "n" })
-			for (int i = 1; i <= LAST_SCAN; i++) {
+			for (int i = 1; i < Places.CODES; i++) {
 				String place = Places.name(i);
 				if (place == null || !letter.equals(l.at(place, 0))) continue;
 				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));

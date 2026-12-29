@@ -3,7 +3,11 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": ["{ai.package}/src/linux/**/*.lua", "{ergoptia.linux}/ai/ui/**/*.lua"],
+			"mutate": [
+				"{ai.package}/src/linux/**/*.lua",
+				"{ergoptia.linux}/ai/ui/**/*.lua",
+				"!{ai.package}/src/linux/engine/{local_servers,ollama}/**"
+			],
 			"tests": [
 				"{ai.package}/tests/linux/unit/**/*.lua",
 				"{ergoptia.linux}/tests/unit/menu/**/*.lua",
@@ -16,858 +20,248 @@
 	],
 	"equivalents": [
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "local _generation = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "generations are only compared for equality, so their starting value is never observed"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "return generation == _generation and _state ~= \"stopped\"",
-			"original": "\"stopped\"",
-			"replacement": "\"\"",
-			"reason": "every path that sets the stopped state also advances the generation, which already refuses"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "if not current(generation) then",
-			"original": "not current(generation)",
-			"replacement": "false",
-			"reason": "both callers prove the generation current immediately before calling, so this guard never fires"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "discard(references)",
-			"original": "discard(references)",
-			"replacement": "do end",
-			"reason": "the guard around this discard never fires: both callers prove the generation current first"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "if reference then discard({ reference }) end",
-			"original": "reference",
-			"replacement": "true",
-			"reason": "discarding a list holding nil is a loop over no element and changes nothing"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "_generation = _generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "the generation is only compared for equality, so any change of value retires the old one"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "_generation = _generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the generation is only compared for equality, so any change of value retires the old one"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "if _unpublished and #_unpublished > 0 then discard(_unpublished) end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "discarding an empty list is a loop over no element and changes nothing"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
-			"source": "_unpublished = nil",
-			"original": "_unpublished = nil",
-			"replacement": "do end",
-			"reason": "the list is already emptied by the discard above and an empty list behaves like none"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
-			"source": "if not ok or not storage or type(storage.set) ~= \"function\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "a missing storage with a successful require cannot happen, and a failed one yields a message without set"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
-			"source": "local default_port = HttpBridge and HttpBridge.OLLAMA_OWNED_PORT or nil",
-			"original": "or",
-			"replacement": "and",
-			"reason": "resolve_base_url falls back to the same owned port when the argument is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
-			"source": "local default_host = HttpBridge and HttpBridge.OLLAMA_DEFAULT_HOST or nil",
-			"original": "or",
-			"replacement": "and",
-			"reason": "resolve_base_url falls back to the same default host when the argument is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if not dir then return nil, \"\", \"secret-tool result directory unavailable\" end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the output is not read when the status is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if type(remove) == \"function\" then pcall(remove) end",
-			"original": "type(remove) == \"function\"",
-			"replacement": "true",
-			"reason": "pcall of a non-function returns false without raising, as skipping the call does"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if remove_err then pcall(remove_err) end",
-			"original": "remove_err",
-			"replacement": "true",
-			"reason": "pcall of nil returns false without raising, as skipping the call does"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if remove_status then pcall(remove_status) end",
-			"original": "remove_status",
-			"replacement": "true",
-			"reason": "pcall of nil returns false without raising, as skipping the call does"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "return nil, \"\", \"secret-tool result files are unavailable\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the output is not read when the status is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "local output = \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the initial output is always overwritten before it is read"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "return nil, \"\", \"the shell could not be started\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the output is not read when the status is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "else exchanged, value = pcall(pipe.read, pipe, \"*a\"); output = type(value) == \"string\" and value or \"\" end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the output is not read when the status is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\" then return nil end",
-			"original": "not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\"",
-			"replacement": "false",
-			"reason": "revision() already required luv, so this guard cannot fire, and pcall of nil answers nil anyway"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\" then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "revision() already required luv, so this guard cannot fire, and pcall of nil answers nil anyway"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if type(key) == \"string\" and type(value) == \"string\" and not key:find(\"=\", 1, true)",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "local finish = output:find(\"\\0\", at, true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the searched character has no pattern meaning, so a plain and a pattern search agree"
+			"reason": "the zero byte is no pattern character, so the pattern search finds the same place as the plain one"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "and not key:find(\"\\0\", 1, true) and not value:find(\"\\0\", 1, true) and key ~= SECRET_INPUT_VARIABLE then",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "local job = { what = what, done = on_done, constructing = true }",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the NUL byte has no pattern meaning in LuaJIT, so a plain and a pattern search agree"
+			"reason": "constructing is read only by retire_job(), which also returns while job.operation is unset, and it is unset until constructing is cleared"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if type(result) ~= \"table\" then callback(nil, \"\", \"\", \"no process result\") return end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the two output strings are not read when a reason is given"
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "job.uncertain = true",
+			"original": "job.uncertain = true",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "job.operation was never set, so retire_job() returns before the next check and shutdown() skips the job: uncertain is read nowhere else for it"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "callback(reason == nil and result.exit_code or nil, result.stdout or \"\", result.stderr or \"\", reason)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the fallback standard output never holds the <true> or <false> marker either way"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "callback(nil, \"\", \"\", \"the process could not start: \" .. tostring(operation))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the two output strings are not read when a reason is given"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if status == 0 and output:find(\"<true>\", 1, true) then callback(\"locked\") return end",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "job.uncertain = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the marker holds no pattern character, so a plain and a pattern search agree"
+			"occurrence": 1,
+			"reason": "job.operation was never set, so retire_job() returns before the next check and shutdown() skips the job: uncertain is read nowhere else for it"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
-			"source": "if status == 0 and output:find(\"<false>\", 1, true) then callback(\"unlocked\") return end",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if type(operation) ~= \"table\" then job.uncertain = true; return false end",
+			"original": "job.uncertain = true",
+			"replacement": "do end",
+			"reason": "job.is_settled is unset for such an operation, so the protected settlement check of retire_job() fails and the job stays owed just the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if type(operation) ~= \"table\" then job.uncertain = true; return false end",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the marker holds no pattern character, so a plain and a pattern search agree"
+			"reason": "job.is_settled is unset for such an operation, so the protected settlement check of retire_job() fails and the job stays owed just the same"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
-			"original": "type(key) ~= \"number\" or key % 1 ~= 0 or key < 1",
-			"replacement": "false",
-			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
+			"occurrence": 1,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "_state.source = { status = \"absent\", content = \"\" }",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the content of an absent source is never compared: the status decides"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
-			"original": "key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\"",
-			"replacement": "true",
-			"reason": "version, entries and active_id are written over the copied extras when the image is built"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
-			"original": "\"version\"",
-			"replacement": "\"\"",
-			"reason": "version, entries and active_id are written over the copied extras when the image is built"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "version, entries and active_id are written over the copied extras when the image is built"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
-			"original": "\"entries\"",
-			"replacement": "\"\"",
-			"reason": "version, entries and active_id are written over the copied extras when the image is built"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
-			"original": "\"active_id\"",
-			"replacement": "\"\"",
-			"reason": "version, entries and active_id are written over the copied extras when the image is built"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "held[entry.id] = false",
-			"original": "held[entry.id] = false",
-			"replacement": "do end",
-			"reason": "a held value of false and an absent one are read the same way"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if pending[entry.id] then entries[#entries + 1] = stored_form(entry, token_of(entry)); pending[entry.id] = nil end",
-			"original": "pending[entry.id] = nil",
-			"replacement": "do end",
-			"reason": "the new entries hold no duplicate identity, so an identity is never met twice"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "return id ~= \"\" and M.get(id) or nil",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "no entry has an empty or a placeholder identity, so both lookups answer nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if type(admit) ~= \"function\" then return false end",
-			"original": "type(admit) ~= \"function\"",
-			"replacement": "false",
-			"reason": "a caller passing a non-function fails in the protected call, which refuses just the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if current.write_refusal or current.publishing or not current.source then return nil end",
-			"original": "current.write_refusal or current.publishing or not current.source",
-			"replacement": "false",
-			"reason": "source_is_current checks the same three conditions again before the receipt is returned"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if current.write_refusal or current.publishing or not current.source then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "source_is_current checks the same three conditions again before the receipt is returned"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if not M.source_is_current(receipt) then _source_receipts[receipt] = nil; return nil end",
-			"original": "_source_receipts[receipt] = nil",
-			"replacement": "do end",
-			"reason": "receipts are held by weak keys and a stale one is refused on every later check"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "for _, entry in ipairs(current.entries) do used[entry.id] = true end",
-			"original": "used[entry.id] = true",
-			"replacement": "do end",
-			"reason": "every stored identity is already in row_order, whose loop marks it as used"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if not entry then return nil, \"local API entry is not supported\" end",
-			"original": "not entry",
-			"replacement": "false",
-			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if not entry then return nil, \"local API entry is not supported\" end",
-			"original": "nil, \"local API entry is not supported\"",
-			"replacement": "nil",
-			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
-			"source": "if not entry then return nil, \"local API entry is not supported\" end",
-			"original": "\"local API entry is not supported\"",
-			"replacement": "\"\"",
-			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
-			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
-			"replacement": "false",
-			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
-			"original": "ManifestMenu = nil",
-			"replacement": "do end",
-			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not ports_current() then return false end",
-			"original": "not ports_current()",
-			"replacement": "false",
-			"reason": "the final return repeats ports_current(), so the early return only spares one read of the configuration path"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not current() then return refused(page_current) end",
-			"original": "not current()",
-			"replacement": "false",
-			"reason": "the next guard calls current() again and refuses through the same refused(page_current)"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if type(config) ~= \"function\" then return nil end",
-			"original": "type(config) ~= \"function\"",
-			"replacement": "false",
-			"reason": "a config that is no function fails the pcall, and a callable table is refused again by commit_choice's own type test"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not okay or type(path) ~= \"string\" or Paths.config ~= config then return nil end",
-			"original": "not okay or type(path) ~= \"string\" or Paths.config ~= config",
-			"replacement": "false",
-			"reason": "every origin this returns nil for is refused again by commit_choice (root type, root ~= origin.path, origin.config ~= config)"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not okay or type(path) ~= \"string\" or Paths.config ~= config then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "every origin this returns nil for is refused again by commit_choice (root type, root ~= origin.path, origin.config ~= config)"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not module_name then return false end",
-			"original": "not module_name",
-			"replacement": "false",
-			"reason": "every caller passes one of the four prefixes of the table, so module_name is never nil"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not module_name then return false end",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "every caller passes one of the four prefixes of the table, so module_name is never nil"
+			"occurrence": 2,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if not root_ok or type(root) ~= \"string\" or root ~= origin.path or not read_ok or type(values) ~= \"table\" or type(observed) ~= \"table\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "origin.path is always a string (choice_origin), so root ~= origin.path already refuses a failed or non-string read"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local snapshot = {owner = TriggerSettings, generation = 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "a snapshot that keeps this initial generation also stays blocked, which refuses whatever the generation says"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "paused = true, blocked = true}",
-			"original": "true",
-			"replacement": "false",
-			"reason": "the snapshot is only refused on failure: blocked is set again by the failure branch and paused is never compared"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "snapshot.blocked = true",
-			"original": "snapshot.blocked = true",
-			"replacement": "do end",
-			"reason": "blocked starts true and the failing statement runs before the assignment that would clear it"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "rows = ManifestMenu.build(\"llm_trigger_menu\", \"LLM\", nil, nil, trigger_ctx, {",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local count = ProfileSettings.get(require(\"settings.engine.keys\").LEAF.NUM_PREDICTIONS) or 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "NUM_PREDICTIONS has a declared default, so ProfileSettings.get never returns nil"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
-			"original": "type(profile_id) ~= \"string\" or profile_id == \"\"",
-			"replacement": "false",
-			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+			"occurrence": 3,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if create and not create_ready() then return false end",
-			"original": "create and not create_ready()",
-			"replacement": "false",
-			"reason": "the second create_ready() guard a few lines below refuses the same click; only a read of an unused profile id comes between"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "snapshot.generation = generation",
-			"original": "snapshot.generation = generation",
-			"replacement": "do end",
-			"reason": "the line above blocks the snapshot whenever the two generations differ, which refuses whatever it holds"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local display_rows = ManifestMenu.build(\"llm_display_menu\", \"LLM\", nil, nil, display_ctx, {",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local rows = ManifestMenu.build(\"llm_navigation_rows\", \"LLM navigation\", nil, nil, ctx, navigation_providers)",
-			"original": "\"LLM navigation\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "for key, value in pairs(ctx) do runtime_ctx[key] = value end",
-			"original": "runtime_ctx[key] = value",
-			"replacement": "do end",
-			"reason": "the runtime rows are commands and a separator only, and both fields the build reads from them are replaced below"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local rows = ManifestMenu.build(\"llm_ollama_runtime_rows\", \"LLM Ollama\", nil, nil, runtime_ctx, nil)",
-			"original": "\"LLM Ollama\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local generation_rows = ManifestMenu.build(\"llm_generation_menu\", \"LLM\", nil, nil, generation_ctx, {",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "local reset_rows = ManifestMenu.build(\"llm_generation_reset_navigation\", \"LLM\", nil, nil, {",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "for key, value in pairs(ctx.commands or {}) do llm_ctx.commands[key] = value end",
-			"original": "llm_ctx.commands[key] = value",
-			"replacement": "do end",
-			"reason": "every command row of llm_menu is assigned below, so none of the copied commands is ever read"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "if llm.toggle then llm.toggle(ctx.on_menu_changed) end",
-			"original": "llm.toggle",
-			"replacement": "true",
-			"reason": "toggle_ready() just returned true, which it only does when llm.toggle is a function"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end",
-			"original": "llm_ctx.state_getters[key] = value",
-			"replacement": "do end",
-			"reason": "every getter a row of llm_menu names is assigned below, so none of the copied getters is ever read"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
-			"source": "and ManifestMenu.build(\"llm_menu\", \"LLM\", nil, group_builders, llm_ctx, providers)",
-			"original": "\"LLM\"",
-			"replacement": "\"\"",
-			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
-			"source": "if not available then native = nil end",
-			"original": "not available",
-			"replacement": "false",
-			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
-			"source": "if not available then native = nil end",
-			"original": "native = nil",
-			"replacement": "do end",
-			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/runtime_retention.lua",
-			"source": "if type(done) == \"function\" then pcall(done, removed) end",
-			"original": "type(done) == \"function\"",
-			"replacement": "true",
-			"reason": "done is called under pcall, so calling a value that is no function changes nothing"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "local op={started=false};local handle,state,cancelled,listeners=nil,'acquiring',false,{}",
-			"original": "'acquiring'",
-			"replacement": "\"\"",
-			"reason": "the operation is returned only after create and start, and no caller can reach retire() before, so this value is never compared apart from 'unknown', 'closing' and 'closed'"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "local acquiring,early=false,nil",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "acquiring is assigned true before create; on the refused admission before it, the state is already closed and retire() returns on that first"
+			"occurrence": 4,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if state=='closed' then return end",
-			"original": "state=='closed'",
-			"replacement": "false",
-			"reason": "a second settlement finds the listeners already taken or closed once, and cleanup_error already nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if state=='closed' then return end",
-			"original": "'closed'",
-			"replacement": "\"\"",
-			"reason": "a second settlement finds the listeners already taken and cleanup_error already nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "local pending=listeners;listeners={}",
-			"original": "listeners={}",
-			"replacement": "do end",
-			"reason": "settle() returns on its closed guard before it could run the list twice"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "retire() cannot be reached while acquiring is true (no caller holds the operation yet, fired() only stages); the other or of this line is killed by the unknown-creation case"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
-			"original": "'acquiring'",
-			"replacement": "\"\"",
-			"reason": "the operation is returned only after create and start, and no caller can reach retire() before, so this value is never compared apart from 'unknown', 'closing' and 'closed'"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "state='open';op.cleanup_error='native_timer_close_pending'",
-			"original": "'open'",
-			"replacement": "\"\"",
-			"reason": "retire() only runs with canceled already true, so fired(), the one reader that tells open apart, has returned before"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if not ok then state='unknown';op.cleanup_error='native_timer_acquisition_unknown'",
-			"original": "state='unknown'",
-			"replacement": "do end",
-			"reason": "the state stays acquiring, which retire() refuses on the same line, and fired() cannot run without a handle"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if handle then if canceled then retire()elseif early then fired()end end",
-			"original": "handle",
-			"replacement": "true",
-			"reason": "without a handle, canceled and early are both unset, so neither branch runs"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/enable_refusal.lua",
-			"source": "if not restored then return false end",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "shown also requires restored, which is false on this branch, whatever the callback answers"
+			"occurrence": 5,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_request_epoch = _request_epoch + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "the request epoch is only ever compared for equality, so any step that changes it reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_request_epoch = _request_epoch + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the request epoch is only ever compared for equality, so any step that changes it reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_tone_generation = _tone_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "the tone generation is only ever compared for equality, so any step that changes it reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_tone_generation = _tone_generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the tone generation is only ever compared for equality, so any step that changes it reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_error_messages.lua",
-			"source": "return M.for_result({ ok = false, error = result.error, install_failure = evidence })",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "for_result() reads only install_failure from its argument, never ok"
+			"occurrence": 6,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
-			"source": "if tag then aliases[#aliases + 1] = normalise_model_name(tag) end",
-			"original": "tag",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
 			"replacement": "true",
-			"reason": "without a tag, the alias added is the empty name, which find_model() never matches"
+			"occurrence": 7,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
-			"source": "return nil, nil",
-			"original": "nil, nil",
-			"replacement": "nil",
-			"reason": "return nil, nil and return nil give a caller the same two values"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
-			"source": "if not catalogue then return \"basic\" end",
-			"original": "not catalogue",
-			"replacement": "false",
-			"reason": "the policy is nil whenever the catalogue is, and recommend_from() answers basic for a missing policy"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
-			"source": "if not available then native = nil end",
-			"original": "not available",
-			"replacement": "false",
-			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
-			"source": "if not available then native = nil end",
-			"original": "native = nil",
-			"replacement": "do end",
-			"reason": "a failed require leaves an error string, which list() cannot call into and pcall refuses exactly like nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
-			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
-			"original": "name:match(\"^%d+$\")",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
 			"replacement": "true",
-			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
+			"occurrence": 8,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
-			"source": "if name:match(\"^%d+$\") then names[#names + 1] = name end",
-			"original": "\"^%d+$\"",
-			"replacement": "\"\"",
-			"reason": "the only other /proc entries with a stat are self and thread-self, aliases of a numeric pid already listed, and every fd entry is numeric"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
-			"source": "if not descriptors then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"reason": "the caller reads ports.links(pid) or {}, so nil and an empty list are the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
-			"source": "if inode and inodes[inode] then held[inode] = true end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "an inode outside the listening set may be recorded but the loop below only asks about listening ones"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
-			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
-			"original": "\"unavailable\"",
-			"replacement": "nil",
-			"reason": "every reader of the managed status only compares it with installed, so any other word reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
-			"source": "if not built or type(resolver) ~= \"table\" then return \"unavailable\" end",
-			"original": "\"unavailable\"",
-			"replacement": "\"\"",
-			"reason": "every reader of the managed status only compares it with installed, so any other word reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
-			"source": "return ok and type(verdict) == \"table\" and type(verdict.status) == \"string\" and verdict.status or \"unavailable\"",
-			"original": "\"unavailable\"",
-			"replacement": "\"\"",
-			"reason": "every reader of the managed status only compares it with installed, so any other word reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
-			"source": "if not request.operation then return true end",
-			"original": "not request.operation",
-			"replacement": "false",
-			"reason": "an absent operation means creating or unknown, which the line above already answered, so this line is never reached without one"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
-			"source": "if not request.operation then return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "an absent operation means creating or unknown, which the line above already answered, so this line is never reached without one"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
-			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
-			"original": "type(result.body) == \"string\" and result.body ~= \"\"",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
 			"replacement": "true",
-			"reason": "a body that is no string, or empty, fails the pcall'd decode below and falls through the same way"
+			"occurrence": 9,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
-			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "a body that is no string, or empty, fails the pcall'd decode below and falls through the same way"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
-			"source": "if type(result.body) == \"string\" and result.body ~= \"\" then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "a body that is no string, or empty, fails the pcall'd decode below and falls through the same way"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
-			"source": "if request.operation then",
-			"original": "request.operation",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
 			"replacement": "true",
-			"reason": "past the creating and unknown guard the request always holds its operation"
+			"occurrence": 10,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
-			"source": "if not available then native = nil end",
-			"original": "not available",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 12,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 13,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 14,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 15,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 16,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 17,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 18,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 19,
+			"reason": "only run() receives this answer; _stopping is never cleared, and run() answers false once it is set, whatever the step returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "_stopping",
 			"replacement": "false",
-			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+			"occurrence": 9,
+			"reason": "start_desktop() checks _stopping first, and only a table of ready strings is built in between"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
-			"source": "if not available then native = nil end",
-			"original": "native = nil",
-			"replacement": "do end",
-			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
-			"source": "if not available then native = nil end",
-			"original": "not available",
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "_stopping",
 			"replacement": "false",
-			"reason": "a failed require leaves an error string, which every native call refuses under pcall exactly like nil"
+			"occurrence": 12,
+			"reason": "start_desktop() checks _stopping first, and only a table of ready strings is built in between"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
-			"source": "if not available then native = nil end",
-			"original": "native = nil",
-			"replacement": "do end",
-			"reason": "a failed require leaves an error string, which every native call refuses under pcall exactly like nil"
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "_stopping",
+			"replacement": "false",
+			"occurrence": 14,
+			"reason": "start_desktop() checks _stopping first, and only a table of ready strings is built in between"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "_stopping",
+			"replacement": "false",
+			"occurrence": 15,
+			"reason": "tools() checks _stopping first and answers an empty list without reading anything, then the next check returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "_stopping",
+			"replacement": "false",
+			"occurrence": 16,
+			"reason": "when known is false the next check returns at once; when it is true tools() answers an empty list while stopping, and the same check returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/agent/connectors.lua",
+			"source": "if _stopping then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 21,
+			"reason": "run() itself checks _stopping right after this step and answers false, and _stopping is never cleared"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/agent/learning.lua",
@@ -898,109 +292,25 @@
 			"reason": "inside this branch the two ages differ, so <= orders them as < does"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "local _generation = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the generation is only ever compared for equality, so where it starts changes nothing"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "local _failed = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "schedule() and stop() assign _failed before any reader that could tell, and status() needs a chain key for it to matter"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "if generation ~= _generation then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "schedule(), the one caller that reads arm()'s answer, passes the current generation"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "if _timer then return true end",
-			"original": "true",
+			"file": "{ai.package}/src/linux/engine/bridge.lua",
+			"source": "if type(response_body) ~= \"string\" then return nil end",
+			"original": "type(response_body) ~= \"string\"",
 			"replacement": "false",
-			"reason": "schedule() is the one caller that reads arm()'s answer, and its stop() has just cleared the timer"
+			"reason": "the shared decoder answers nil for anything but a string, and the next line then returns the same nil"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "if key == _ready_key then _chain_key = nil; return end",
-			"original": "_chain_key = nil",
-			"replacement": "do end",
-			"reason": "a target equal to the ready key answers ready and schedules nothing whatever the chain key holds"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "if _request then pcall(_request.cancel, _request); request_settled() end",
-			"original": "request_settled()",
-			"replacement": "do end",
-			"reason": "pending() and status() ask the canceled operation again themselves"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "_generation = _generation + 1",
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_request_epoch = _request_epoch + 1",
 			"original": "+",
 			"replacement": "-",
-			"reason": "the generation is only ever compared for equality, so any step that changes it reads the same"
+			"reason": "the request epoch is only ever compared for equality, so any step that changes it reads the same"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "_generation = _generation + 1",
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_request_epoch = _request_epoch + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "the generation is only ever compared for equality, so any step that changes it reads the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "_ready_key, _chain_key, _failed = nil, nil, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "stop() clears the chain key with this flag, and schedule() assigns it again before it is read"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "if not _ports then return true end",
-			"original": "not _ports",
-			"replacement": "false",
-			"reason": "without ports there is no timer and no request, so the rest of stop() returns true as well"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
-			"source": "if not ok_json or type(encoded) ~= \"string\" then return false, nil end",
-			"original": "false, nil",
-			"replacement": "nil",
-			"reason": "the caller reads two values, and a bare nil gives it the same falsy pair"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
-			"source": "or type(state.notify_error) ~= \"function\" then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "the one caller of notify_save_refused() ignores what it returns"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
-			"source": "if type(current) ~= \"function\" or type(epoch) ~= \"number\" then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "the one caller of notify_save_refused() ignores what it returns"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
-			"source": "or state.notify_error ~= notify then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "the one caller of notify_save_refused() ignores what it returns"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
-			"source": "_active_session = nil",
-			"original": "_active_session = nil",
-			"replacement": "do end",
-			"reason": "assigned again below before anything can read it"
+			"reason": "the request epoch is only ever compared for equality, so any step that changes it reads the same"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
@@ -1081,20 +391,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_offer_notified = false",
-			"original": "_offer_notified = false",
-			"replacement": "do end",
-			"reason": "every path that offers again starts from predict() or open_offer(), which reset it, and with no suggestion the dismissal test already fails"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_offer_notified = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "every path that offers again starts from predict() or open_offer(), which reset it, and with no suggestion the dismissal test already fails"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "if not _overlay or type(_overlay.show) ~= \"function\" then return false end",
 			"original": "false",
 			"replacement": "true",
@@ -1106,13 +402,6 @@
 			"original": "type(provider) ~= \"function\"",
 			"replacement": "false",
 			"reason": "pcall of a value that is no function answers false, which the next line turns into the same false"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _rate_timer then",
-			"original": "_rate_timer",
-			"replacement": "true",
-			"reason": "retiring a nil timer answers true without an effect"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
@@ -1134,20 +423,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "append_unique() always sets deletes, so the fallback is never read"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if #candidates > 0 then publish() else clear_offer() end",
-			"original": "#candidates > 0",
-			"replacement": "false",
-			"reason": "candidates are only appended with concurrent.answered, so finish_failed() runs a concurrent request with none"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if #candidates > 0 then publish() else clear_offer() end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "candidates are only appended with concurrent.answered, so finish_failed() runs a concurrent request with none"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
@@ -1187,13 +462,6 @@
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "return \"backend_not_ready\", \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the callers read the second value only when the reason is nil"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return \"empty_context\", \"\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the callers read the second value only when the reason is nil"
@@ -1256,27 +524,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _agent_timer then",
-			"original": "_agent_timer",
-			"replacement": "true",
-			"reason": "retiring a nil timer answers true without an effect"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _agent_timer then _debounce.retire(_agent_timer) end",
-			"original": "_agent_timer",
-			"replacement": "true",
-			"reason": "retiring a nil timer answers true without an effect"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if timer then _debounce.retire(timer) end",
-			"original": "timer",
-			"replacement": "true",
-			"reason": "retiring a nil timer answers true without an effect"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "local focus = context and context.focus or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1298,13 +545,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if current() then M.dismiss() end",
-			"original": "current()",
-			"replacement": "true",
-			"reason": "continuation_current() answered just above and nothing runs in between, so current() holds too"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "local key = tostring(detail.key or detail.char or \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1316,20 +556,6 @@
 			"original": "type(source_current) ~= \"function\"",
 			"replacement": "false",
 			"reason": "pcall of a value that is no function answers false, which refuses the selection just the same"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return nil end",
-			"original": "_runtime_closed or _scope_owner",
-			"replacement": "false",
-			"reason": "initial() below tests the same two states before anything changes"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "initial() below tests the same two states before anything changes"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
@@ -1347,52 +573,10 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "M.drop_tone(\"superseded\")",
-			"original": "\"superseded\"",
-			"replacement": "\"\"",
-			"reason": "drop_tone() ignores its argument"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return end",
-			"original": "_runtime_closed or _scope_owner",
-			"replacement": "false",
-			"reason": "dispatch(), the only thing this guard protects, opens with request_current(), which tests the same two states"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "dispatch(), the only thing this guard protects, opens with request_current(), which tests the same two states"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "dispatch(refill_budget, true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "the refill flag only decides which of two returns sends the next candidate: the same calls go out in the same order"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return false end",
-			"original": "_runtime_closed or _scope_owner",
-			"replacement": "false",
-			"reason": "start_live() is only reached through toggle_live() and set_live(), which test the same two states first"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "start_live() is only reached through toggle_live() and set_live(), which test the same two states first"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if _runtime_closed or _scope_owner then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "start_live() is only reached through toggle_live() and set_live(), which test the same two states first"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
@@ -1421,13 +605,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "the step was refused before its request when the focus was empty"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "no caller reads what discard_capture() returns"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
@@ -1550,20 +727,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "if concurrent.on then",
-			"original": "concurrent.on",
-			"replacement": "true",
-			"reason": "only a concurrent request counts its calls or holds streamed rows, so for a single one both statements change nothing read"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
-			"source": "_inflight_backend = nil",
-			"original": "_inflight_backend = nil",
-			"replacement": "do end",
-			"reason": "every reader of the in-flight backend tests _predicting first, and the one transaction runs quiesce_configuration(), which clears it, before its snapshot"
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "elseif stage == \"after\" then",
 			"original": "stage == \"after\"",
 			"replacement": "true",
@@ -1585,24 +748,397 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local _offer_notified = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every reader of the flag also needs a non-empty offer, and an offer only gets candidates after predict() or open_offer() reset the flag, so its value at load is never read."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(label) ~= \"string\" or label == \"\" or label == key then return tostring(profile.id) end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A label that is no string, or an empty one, that slips past this test makes short_profile_label() answer nil, and the fallback of the last line returns the same tostring(profile.id)."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(label) ~= \"string\" or label == \"\" or label == key then return tostring(profile.id) end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An empty label that slips past this test has no short form, so the last line returns the same profile id, and no built-in prompt's translated label is the word « mutated »."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local max_words = tonumber(params.max_words) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "predict() and the test button pass the number build_params() already defaulted to 0, and the only caller that passes the raw setting, the tone step, fills the four built-in tone prompts, none of which contains {max_words}."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The needle {1} contains no Lua pattern magic character, so find() returns the same position with or without its plain flag."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "drop_tone() still moves the tone generation upwards, and every reader only compares a captured value for equality, so a step of two makes a captured generation just as stale."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "finish_tone() captures the new generation right after this step and every reader only compares for equality, so a step of two retires the settled answer just the same."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "quiesce_configuration() only needs captured tone generations to differ from the new one, and a step of two never brings an earlier value back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 33,
+			"reason": "All four calls of discard_capture() are plain statements, so the value it returns for a capture without a cleanup owner is never read."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local actions, rejected = Agent.parse_actions(config, Parser.strip_thinking(full_text or \"\"), Json.decode_lossless,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "parse_actions() finds no ACTIONS: tag in either stand-in text and returns nil with no rejected reason, and the warning below measures the original full_text."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "In arm_agent() without a pending timer, the branch sets a nil variable to nil and calls _debounce.retire(nil), which returns true before touching anything."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then _debounce.retire(_agent_timer) end",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "When the scheduler gave arm_agent() no timer, the branch only calls _debounce.retire(nil), which returns true before touching anything."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if timer then _debounce.retire(timer) end",
+			"original": "timer",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "In dismiss() without a pacing timer, the call becomes _debounce.retire(nil), which returns true before touching anything."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "In close_accepted_offer() without a pacing timer, the branch sets a nil variable to nil and calls _debounce.retire(nil), which does nothing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "In shutdown_runtime() without a pacing timer, the branch sets a nil variable to nil and calls _debounce.retire(nil), whose answer is ignored there."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "In quiesce_configuration() without a pacing timer, _debounce.retire(nil) answers true, so the early refusal is not taken and nothing else changes."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if current() then M.dismiss() end",
+			"original": "current()",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "continuation_current() ends with its identity checks after the last pause callback and just returned true, they cover every field current() tests, and only string comparisons and a log line follow."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return nil, \"runtime_cancelled\" end",
+			"original": "nil, \"runtime_cancelled\"",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The only caller of runtime_owner() keeps its first value, so the reason is never read; this refusal is not logged either, contrary to the claim."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return nil, \"runtime_cancelled\" end",
+			"original": "\"runtime_cancelled\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The only caller of runtime_owner() keeps its first value, so the text of the reason is never read; this refusal is not logged either, contrary to the claim."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return nil, \"runtime_composition_unavailable\"",
+			"original": "nil, \"runtime_composition_unavailable\"",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The only caller of runtime_owner() keeps its first value, and the construction refusal is logged on the line before from other variables."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "return nil, \"runtime_composition_unavailable\"",
+			"original": "\"runtime_composition_unavailable\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The only caller of runtime_owner() keeps its first value, so the text of the reason is never read, and the log line before it does not use it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not self.operation then return false end",
+			"original": "not self.operation",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The operation and its two methods are assigned in one statement, so before it is_settled() calls pcall(nil, nil), which fails and makes the function answer the same false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if not self.operation then return false end",
+			"original": "not self.operation",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The operation and its two methods are assigned in one statement, so before it cancel() calls pcall(nil, nil), which fails and makes the function answer the same false, after the same canceled mark."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner or initial_revision ~= _enable_generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A shutdown or a configuration owner that arrives during the « before » question also advances _enable_generation in the same call, and the unchanged revision test on this line refuses for it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner ~= expected_owner or held.revision ~= _enable_generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A shutdown and every new configuration owner each advance the revision tested next, and finish_api_selection() releases a receipt's own owner and updates the receipt in one step, so neither operand is ever true alone; the function's return also tests both again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_debounce.plan:on_cancel()",
+			"original": "_debounce.plan:on_cancel()",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The engine's timer is already detached, so the plan's leftover token can only add a cancel decision, which schedule() ignores without a pending timer, and the next arm overwrites the token."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if timer then _debounce.retire(timer) end",
+			"original": "timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "_debounce.retire returns true at once for a nil timer, without any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _rate_timer then",
+			"original": "_rate_timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "with no pacing timer the block only sets _rate_timer to nil again and calls _debounce.retire(nil), which returns true without any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "_tone_generation = _tone_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "_tone_generation only ever grows and is only compared for equality with a value captured earlier, so a larger step supersedes exactly the same steps."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local observed_focus = focus ~= \"\" and current_focus() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "current_focus() always returns a string, so this fallback is taken only when focus is empty, and observed_focus is read only after `focus == \"\" or`, which already refused."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #candidates > 0 then publish() else clear_offer() end",
+			"original": "#candidates > 0",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "finish_failed runs only when concurrent.answered is false, and in concurrent mode candidates receives an entry only after the same callback set answered to true, so the list is always empty here and the original already clears the offer, as the mutant does."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if #candidates > 0 then publish() else clear_offer() end",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "finish_failed runs only when concurrent.answered is false, and in concurrent mode candidates receives an entry only after the same callback set answered to true, so its length is 0 here and is above neither 0 nor 1."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return end",
+			"original": "_runtime_closed or _scope_owner",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the next statement is dispatch(), whose first test in request_current(true) returns false on the same _runtime_closed or _scope_owner before any effect, so removing this return changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _runtime_closed or _scope_owner then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "with only one of _runtime_closed and _scope_owner set the timer goes on to dispatch(), whose first test in request_current(true) returns false on either one before any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if concurrent.on then",
+			"original": "concurrent.on",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "concurrent.on never changes after creation; when it is false the added writes leave streaming empty for publish() and only lower concurrent.inflight, which every other line reads under concurrent.on."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if type(buffer) ~= \"string\" or buffer == \"\" then return \"empty_context\", \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "run_manual is the only caller that takes manual_refusal's second value, and it returns before using it whenever a reason such as empty_context is given."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "local refusal = M.predict(context, _debounce.request_context(output_context, false, true), override)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_debounce.request_context reads live only in `not live and not explicit`, and explicit is already true because asked is true."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "if _runtime_closed or _scope_owner then return false end",
 			"original": "_runtime_closed or _scope_owner",
 			"replacement": "false",
-			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
+			"occurrence": 12,
+			"reason": "start_live is a local reached only from M.toggle_live and M.set_live, each just after the same test, with only a read of _live and the callback-free PromptAction.parse between, so the condition is always false here."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "if _runtime_closed or _scope_owner then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
+			"occurrence": 12,
+			"reason": "start_live is a local reached only from M.toggle_live and M.set_live, each just after the same test, with only a read of _live and the callback-free PromptAction.parse between, so both _runtime_closed and _scope_owner are unset here and `and` answers as `or` does."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
 			"source": "if _runtime_closed or _scope_owner then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "start_live() is only reached from toggle_live() and set_live(), which test the same two flags just before with no foreign code in between"
+			"occurrence": 12,
+			"reason": "start_live is a local reached only from M.toggle_live and M.set_live, each just after the same test, with only a read of _live and the callback-free PromptAction.parse between, so this return, whatever its value, never runs."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "M.drop_tone(\"superseded\")",
+			"original": "\"superseded\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "M.drop_tone never reads its parameter, named _, which only documents the call."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "with no agent timer the block only sets _agent_timer to nil again and calls _debounce.retire(nil), which returns true without any effect."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/engine.lua",
+			"source": "if _agent_timer then _debounce.retire(_agent_timer) end",
+			"original": "_agent_timer",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "_debounce.retire returns true at once for a nil or false timer, without any effect, and its result is not read here."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/translation.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the braces and the digit are no pattern characters, so the pattern search finds the same place as the plain one"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/preferences.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only read as a revision compared for equality or by difference with a later one, or checked to be a whole number of zero or more (runtime_source, engine, llm menu, collision frame), which both starting values are, so its starting value is never observed"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/preferences.lua",
+			"source": "local document = Codec.decode(bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the shared TOML decoder skips a line without an equals sign, so this text decodes to the same empty document as an empty text; the bytes kept in the source are untouched"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/preferences.lua",
+			"source": "if type(value) == \"table\" then return TableUtil.deep_copy(value) end",
+			"original": "type(value) == \"table\"",
+			"replacement": "true",
+			"reason": "deep_copy returns any value that is not a table unchanged, nil included"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/preferences.lua",
+			"source": "if type(value) == \"table\" then value = TableUtil.deep_copy(value) end",
+			"original": "type(value) == \"table\"",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "deep_copy returns any value that is not a table unchanged, nil included"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/preferences.lua",
+			"source": "if type(value) == \"table\" then value = TableUtil.deep_copy(value) end",
+			"original": "type(value) == \"table\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "deep_copy returns any value that is not a table unchanged, nil included"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/preferences.lua",
+			"source": "local document = Codec.decode(source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the shared TOML decoder skips a line without an equals sign, so this text decodes to the same empty document as an empty text; the source shown to readers is untouched"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/scope.lua",
@@ -1616,14 +1152,395 @@
 			"source": "if settled ~= true then return false, detail end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "quiesce() leaves stopping set when it fails, so the fence sees the phase pending and answers false with the same detail whatever the phase returned"
+			"occurrence": 1,
+			"reason": "A failed quiesce() leaves stopping set, so the fenced transaction sees the phase pending right after apply() and returns false with the same detail, whatever this value is."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/scope.lua",
 			"source": "if settled ~= true then return false, detail end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "quiesce() leaves stopping set when it fails, so the fence sees the phase pending and answers false with the same detail whatever the phase returned"
+			"occurrence": 2,
+			"reason": "A failed quiesce() leaves stopping set, so the fenced owner's revert() sees the phase pending and returns false with the same detail, and its rollback path ignores what revert() returns."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/agent_settings.lua",
+			"source": "if not number_in(learning.step, 0, 1) or not number_in(learning.min_threshold, 0, 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "with a minimum threshold above 1 the next operand asks for a maximum between it and 1, which no number is, so the same refusal with the same reason is returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/agent_settings.lua",
+			"source": "if zone and zone ~= \"\" then return zone end",
+			"original": "zone and zone ~= \"\"",
+			"replacement": "true",
+			"reason": "the pattern captures one character or more, so zone is nil or a text that is not empty: the guard is true exactly when zone is not nil, and returning a nil zone is what the last line of the function does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/agent_settings.lua",
+			"source": "if zone and zone ~= \"\" then return zone end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the pattern captures one character or more, so zone is nil or a text that is not empty: the guard is true exactly when zone is not nil, and returning a nil zone is what the last line of the function does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
+			"original": "type(key) ~= \"number\" or key % 1 ~= 0 or key < 1",
+			"replacement": "false",
+			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "only arrays decoded from JSON reach this check, and their keys are the integers 1 to n"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "_state.source = { status = \"absent\", content = \"\" }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the content of an absent source is never compared: the status decides"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
+			"original": "key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\"",
+			"replacement": "true",
+			"reason": "version, entries and active_id are written over the copied extras when the image is built"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
+			"original": "\"version\"",
+			"replacement": "\"\"",
+			"reason": "version, entries and active_id are written over the copied extras when the image is built"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
+			"original": "\"entries\"",
+			"replacement": "\"\"",
+			"reason": "version, entries and active_id are written over the copied extras when the image is built"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
+			"original": "\"active_id\"",
+			"replacement": "\"\"",
+			"reason": "version, entries and active_id are written over the copied extras when the image is built"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "held[entry.id] = false",
+			"original": "held[entry.id] = false",
+			"replacement": "do end",
+			"reason": "a held value of false and an absent one are read the same way"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if pending[entry.id] then entries[#entries + 1] = stored_form(entry, token_of(entry)); pending[entry.id] = nil end",
+			"original": "pending[entry.id] = nil",
+			"replacement": "do end",
+			"reason": "the new entries hold no duplicate identity, so an identity is never met twice"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "return id ~= \"\" and M.get(id) or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "no entry has an empty or a placeholder identity, so both lookups answer nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if type(admit) ~= \"function\" then return false end",
+			"original": "type(admit) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a caller passing a non-function fails in the protected call, which refuses just the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if current.write_refusal or current.publishing or not current.source then return nil end",
+			"original": "current.write_refusal or current.publishing or not current.source",
+			"replacement": "false",
+			"reason": "source_is_current checks the same three conditions again before the receipt is returned"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if not M.source_is_current(receipt) then _source_receipts[receipt] = nil; return nil end",
+			"original": "_source_receipts[receipt] = nil",
+			"replacement": "do end",
+			"reason": "receipts are held by weak keys and a stale one is refused on every later check"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "for _, entry in ipairs(current.entries) do used[entry.id] = true end",
+			"original": "used[entry.id] = true",
+			"replacement": "do end",
+			"reason": "every stored identity is already in row_order, whose loop marks it as used"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if not entry then return nil, \"local API entry is not supported\" end",
+			"original": "not entry",
+			"replacement": "false",
+			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if not entry then return nil, \"local API entry is not supported\" end",
+			"original": "nil, \"local API entry is not supported\"",
+			"replacement": "nil",
+			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if not entry then return nil, \"local API entry is not supported\" end",
+			"original": "\"local API entry is not supported\"",
+			"replacement": "\"\"",
+			"reason": "the same validation succeeded on this entry just above, so it cannot fail here"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The lossless decoder gives a value marked as an array only the integer keys 1 to n, so none of the three tests is ever true and the changed grouping still answers no refusal."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if type(key) ~= \"number\" or key % 1 ~= 0 or key < 1 then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The lossless decoder gives a value marked as an array only integer keys of at least 1, so both tests joined here are always false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The change only lets version, entries or active_id into the copied extras, and persist(), their only reader, overwrites all three before an encoder that sorts the fields."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_entries.lua",
+			"source": "if key ~= \"version\" and key ~= \"entries\" and key ~= \"active_id\" then _state.root_extras[key] = value end",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The change only lets version, entries or active_id into the copied extras, and persist(), their only reader, overwrites all three before an encoder that sorts the fields."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "local _generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "generations are only compared for equality, so their starting value is never observed"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "return generation == _generation and _state ~= \"stopped\"",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "every path that sets the stopped state also advances the generation, which already refuses"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "if reference then discard({ reference }) end",
+			"original": "reference",
+			"replacement": "true",
+			"reason": "discarding a list holding nil is a loop over no element and changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "_generation = _generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the generation is only compared for equality, so any change of value retires the old one"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "_generation = _generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only compared for equality, so any change of value retires the old one"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "if _unpublished and #_unpublished > 0 then discard(_unpublished) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "discarding an empty list is a loop over no element and changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_key_migration.lua",
+			"source": "_unpublished = nil",
+			"original": "_unpublished = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The line above already clears a list that holds a reference, and an empty list left behind is never filled, since every later callback finds the owner stopped, so a second shutdown discards nothing either."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if not dir then return nil, \"\", \"secret-tool result directory unavailable\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the output is not read when the status is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if type(remove) == \"function\" then pcall(remove) end",
+			"original": "type(remove) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a non-function returns false without raising, as skipping the call does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if remove_err then pcall(remove_err) end",
+			"original": "remove_err",
+			"replacement": "true",
+			"reason": "pcall of nil returns false without raising, as skipping the call does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if remove_status then pcall(remove_status) end",
+			"original": "remove_status",
+			"replacement": "true",
+			"reason": "pcall of nil returns false without raising, as skipping the call does"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "local output = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the initial output is always overwritten before it is read"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "return nil, \"\", \"the shell could not be started\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the output is not read when the status is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "else exchanged, value = pcall(pipe.read, pipe, \"*a\"); output = type(value) == \"string\" and value or \"\" end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the output is not read when the status is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\" then return nil end",
+			"original": "not loaded or type(uv) ~= \"table\" or type(uv.os_environ) ~= \"function\"",
+			"replacement": "false",
+			"reason": "revision() already required luv, so this guard cannot fire, and pcall of nil answers nil anyway"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if type(key) == \"string\" and type(value) == \"string\" and not key:find(\"=\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the searched character has no pattern meaning, so a plain and a pattern search agree"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if status == 0 and output:find(\"<true>\", 1, true) then callback(\"locked\") return end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the marker holds no pattern character, so a plain and a pattern search agree"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if status == 0 and output:find(\"<false>\", 1, true) then callback(\"unlocked\") return end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the marker holds no pattern character, so a plain and a pattern search agree"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "return nil, \"\", \"secret-tool result files are unavailable\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The exit status returned with this text is nil when the result files cannot be reserved, and run_tool()'s callers read the output only for status 0."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "return nil, \"\", \"secret-tool result files are unavailable\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The exit status returned with this text is nil when the result files cannot be read back, and run_tool()'s callers read the output only for status 0."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "and not key:find(\"\\0\", 1, true) and not value:find(\"\\0\", 1, true) and key ~= SECRET_INPUT_VARIABLE then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The zero byte is no pattern magic character and LuaJIT compares patterns by length, so the search of the variable's name finds the same with or without the plain flag."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "and not key:find(\"\\0\", 1, true) and not value:find(\"\\0\", 1, true) and key ~= SECRET_INPUT_VARIABLE then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The zero byte is no pattern magic character and LuaJIT compares patterns by length, so the search of the variable's value finds the same with or without the plain flag."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if type(result) ~= \"table\" then callback(nil, \"\", \"\", \"no process result\") return end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The status passed with this standard output is nil, and the only reader of the output, the lock probe, looks at it for status 0 alone."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if type(result) ~= \"table\" then callback(nil, \"\", \"\", \"no process result\") return end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This call gives the reason « no process result », and every callback uses the standard error only when no reason is given."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "callback(reason == nil and result.exit_code or nil, result.stdout or \"\", result.stderr or \"\", reason)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Only the lock probe reads a missing standard output of a successful child, and « mutated » contains none of <true>, <false> and '/' that it searches for."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "callback(nil, \"\", \"\", \"the process could not start: \" .. tostring(operation))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The status passed when the process could not start is nil, and the lock probe, the only reader of the output, looks at it for status 0 alone."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "callback(nil, \"\", \"\", \"the process could not start: \" .. tostring(operation))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This call always gives a reason, and every callback uses the standard error only when no reason is given."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if alias_status == 0 and alias:find(\"'/'\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle '/' between two quotes holds no Lua pattern magic character, so a pattern search from the same position finds exactly what the plain search finds."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/settings/enable_admission.lua",
@@ -1631,6 +1548,246 @@
 			"original": "not request.operation",
 			"replacement": "false",
 			"reason": "a request without an operation has no retire nor settled function, so both pcalls fail and the same false is answered"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "local collision_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the epoch is only compared for equality with the one a frame captured, so its starting value is never observed"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the only other steps (reset, restore, reload) also replace the values table, which the frame compares by identity, so no sequence brings a retired frame back"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the only other steps (reset, restore, reload) also replace the values table, which the frame compares by identity, so no sequence brings a retired frame back"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "collision_epoch = collision_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statements of the reset replace the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statements of the reset replace the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statements of the reset replace the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "collision_epoch = collision_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statement of the restore replaces the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statement of the restore replaces the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statement of the restore replaces the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "collision_epoch = collision_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statement of the reload replaces the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 4,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statement of the reload replaces the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "collision_epoch = collision_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "the epoch is only compared for equality with the one a frame captured, and the next statement of the reload replaces the values table, whose identity the frame checks beside the epoch and keeps alive, so the frame expires all the same"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #value",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "normalise(value) was non-nil just above and nothing runs in between, so every key is an integer from 1 to #value: these four operands are always false, and whichever two are joined, the order comparison that ends the condition still decides alone"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #value",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "normalise(value) was non-nil just above and nothing runs in between, so every key is an integer from 1 to #value: these four operands are always false, and whichever two are joined, the order comparison that ends the condition still decides alone"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/navigation_settings.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #value",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "normalise(value) was non-nil just above and nothing runs in between, so every key is an integer from 1 to #value: these four operands are always false, and whichever two are joined, the order comparison that ends the condition still decides alone"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "local _registry_outdated = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the flag is read only after the registry was loaded, and every load sets it; a snapshot taken before the first load also holds no registry, so its restore is followed by a load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "_unreadable_profiles = {}",
+			"original": "_unreadable_profiles = {}",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "the entries are read only by stored_registry, which a save and a deletion call right after the load with no storage, log or native call in between, and every load starts from a new empty list; forgetting the registry forces that load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "_registry_outdated = false",
+			"original": "_registry_outdated = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "the flag is read only after the registry was loaded, and every load sets it; forgetting the registry forces that load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "_registry_outdated = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "the flag is read only after the registry was loaded, and every load sets it; forgetting the registry forces that load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "if type(normalized.system_multi) ~= \"string\" then return nil end",
+			"original": "type(normalized.system_multi) ~= \"string\"",
+			"replacement": "false",
+			"reason": "a multi prompt that is neither nil nor text, false included, was refused above, and nil or false becomes an empty text, so the field is always a text here"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "local identity = tostring(index) .. \"\\0\" .. tostring(type(candidate) == \"table\" and candidate.id) .. \"\\0\" .. detail",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "two entries could only be confused if one of the three fixed details ended with another one, and none does; the place and the identity stay apart by the other separator"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "local document = Codec.decode(source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the shared TOML decoder skips a line without an equals sign, so this text decodes to the same empty document as an empty text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "local document = Codec.decode(source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the shared TOML decoder skips a line without an equals sign, so this text decodes to the same empty document as an empty text"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "local at = template:find(placeholder, 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the two placeholders searched, {n} and {s}, hold no pattern character, so a pattern search finds them at the same place"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "_unreadable_profiles = {}",
+			"original": "_unreadable_profiles = {}",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "the entries are read only by stored_registry, which a save and a deletion call right after the load with no storage, log or native call in between, and every load starts from a new empty list; the reset forces that load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "_registry_outdated = false",
+			"original": "_registry_outdated = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "the flag is read only after the registry was loaded, and every load sets it; the reset forces that load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profile_settings.lua",
+			"source": "_registry_outdated = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the flag is read only after the registry was loaded, and every load sets it; the reset forces that load"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
+			"source": "local default_port = HttpBridge and HttpBridge.OLLAMA_OWNED_PORT or nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "resolve_base_url falls back to the same owned port when the argument is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/profiles.lua",
+			"source": "local default_host = HttpBridge and HttpBridge.OLLAMA_DEFAULT_HOST or nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "resolve_base_url falls back to the same default host when the argument is nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/settings/trigger_settings.lua",
+			"source": "if name == LEAF.DISABLED_APPS and (status == \"invalid\" or",
+			"original": "\"invalid\"",
+			"replacement": "\"\"",
+			"reason": "the last operand of the same condition already refuses every status that is neither ok nor absent, so an invalid status takes the same branch"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/enable_refusal.lua",
+			"source": "if not restored then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "shown also requires restored, which is false on this branch, whatever the callback answers"
 		},
 		{
 			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
@@ -1690,20 +1847,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
-			"source": "if not rows then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
-			"source": "if not rows then return {} end",
-			"original": "{}",
-			"replacement": "nil",
-			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
-		},
-		{
-			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
 			"source": "agent_disabled_apps_present = function() return #apps > 0 end,",
 			"original": ">",
 			"replacement": ">=",
@@ -1715,6 +1858,997 @@
 			"original": "\"Agent\"",
 			"replacement": "\"\"",
 			"reason": "the shared renderer never reads its category argument outside a category_toggle row, which no menu declares"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not rows then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "The shared renderer draws the System 1 and System 2 lists only when their provider returns a table with at least one row, so nil and an empty table both draw and log nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/agent_rows.lua",
+			"source": "if not rows then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The shared renderer draws the excluded applications list only when its provider returns a table with at least one row, so nil and an empty table both draw and log nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/backend_rows.lua",
+			"source": "if admit == nil then return true end",
+			"original": "admit == nil",
+			"replacement": "false",
+			"reason": "run_test() is local and its three callers all pass an admission function"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/backend_rows.lua",
+			"source": "if admit == nil then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "run_test() is local and its three callers all pass an admission function"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "NativeParent.begin refuses any renderer that is not a table, so the menu is nil with or without this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ports_current() then return false end",
+			"original": "not ports_current()",
+			"replacement": "false",
+			"reason": "the final return repeats ports_current(), so the early return only spares one read of the configuration path"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not current() then return refused(page_current) end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "the next guard calls current() again and refuses through the same refused(page_current)"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(config) ~= \"function\" then return nil end",
+			"original": "type(config) ~= \"function\"",
+			"replacement": "false",
+			"reason": "a config that is no function fails the pcall, and a callable table is refused again by commit_choice's own type test"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not okay or type(path) ~= \"string\" or Paths.config ~= config then return nil end",
+			"original": "not okay or type(path) ~= \"string\" or Paths.config ~= config",
+			"replacement": "false",
+			"reason": "every origin this returns nil for is refused again by commit_choice (root type, root ~= origin.path, origin.config ~= config)"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not module_name then return false end",
+			"original": "not module_name",
+			"replacement": "false",
+			"reason": "every caller passes one of the four prefixes of the table, so module_name is never nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not module_name then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller passes one of the four prefixes of the table, so module_name is never nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local snapshot = {owner = TriggerSettings, generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a snapshot that keeps this initial generation also stays blocked, which refuses whatever the generation says"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "snapshot.blocked = true",
+			"original": "snapshot.blocked = true",
+			"replacement": "do end",
+			"reason": "blocked starts true and the failing statement runs before the assignment that would clear it"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "rows = ManifestMenu.build(\"llm_trigger_menu\", \"LLM\", nil, nil, trigger_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local count = ProfileSettings.get(require(\"settings.engine.keys\").LEAF.NUM_PREDICTIONS) or 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "NUM_PREDICTIONS has a declared default, so ProfileSettings.get never returns nil"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "type(profile_id) ~= \"string\" or profile_id == \"\"",
+			"replacement": "false",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(profile_id) ~= \"string\" or profile_id == \"\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "profile ids come from the built-in catalogue or the registry, which requires ^user_[%w_%-]+$: never empty or a non-string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "snapshot.generation = generation",
+			"original": "snapshot.generation = generation",
+			"replacement": "do end",
+			"reason": "the line above blocks the snapshot whenever the two generations differ, which refuses whatever it holds"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local display_rows = ManifestMenu.build(\"llm_display_menu\", \"LLM\", nil, nil, display_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local rows = ManifestMenu.build(\"llm_navigation_rows\", \"LLM navigation\", nil, nil, ctx, navigation_providers)",
+			"original": "\"LLM navigation\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "for key, value in pairs(ctx) do runtime_ctx[key] = value end",
+			"original": "runtime_ctx[key] = value",
+			"replacement": "do end",
+			"reason": "the runtime rows are commands and a separator only, and both fields the build reads from them are replaced below"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local rows = ManifestMenu.build(\"llm_ollama_runtime_rows\", \"LLM Ollama\", nil, nil, runtime_ctx, nil)",
+			"original": "\"LLM Ollama\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local generation_rows = ManifestMenu.build(\"llm_generation_menu\", \"LLM\", nil, nil, generation_ctx, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "local reset_rows = ManifestMenu.build(\"llm_generation_reset_navigation\", \"LLM\", nil, nil, {",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "for key, value in pairs(ctx.commands or {}) do llm_ctx.commands[key] = value end",
+			"original": "llm_ctx.commands[key] = value",
+			"replacement": "do end",
+			"reason": "every command row of llm_menu is assigned below, so none of the copied commands is ever read"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if llm.toggle then llm.toggle(ctx.on_menu_changed) end",
+			"original": "llm.toggle",
+			"replacement": "true",
+			"reason": "toggle_ready() just returned true, which it only does when llm.toggle is a function"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end",
+			"original": "llm_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"reason": "every getter a row of llm_menu names is assigned below, so none of the copied getters is ever read"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "and ManifestMenu.build(\"llm_menu\", \"LLM\", nil, group_builders, llm_ctx, providers)",
+			"original": "\"LLM\"",
+			"replacement": "\"\"",
+			"reason": "R.build declares its category argument unused (renderer.lua), so any string builds the same rows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if type(revision) ~= \"number\" or revision ~= revision or revision == math.huge",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "NaN and infinity both leave a remainder that is not 0, so the next line of the same test refuses them with the same error"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not ok_profiles then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "[\"llm_profile_overrides_present\"] = function() return #clear_rows > 0 end,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the getter only adds the separator above the clearing rows, and the renderer drops a separator nothing follows"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not rows then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not override_rows then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "[\"llm_display_leading\"] = function() return {} end,",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "[\"llm_display_remaining\"] = function() return {} end,",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "[\"llm_display_trailing\"] = function() return rows end,",
+			"original": "rows",
+			"replacement": "nil",
+			"reason": "rows is declared empty in this builder and never filled, and the renderer reads an empty list like none"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not definition then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not definition then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not row then return {} end",
+			"original": "not row",
+			"replacement": "false",
+			"reason": "{ row } with no row is the same empty table"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "if not row then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "the renderer draws a list provider only for a table with rows, so no table and an empty one read the same"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "the generation list provider is the only owner of this line, and the renderer reads no table like an empty one"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "the generation list provider is the only owner of this line, and the renderer reads no table like an empty one"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 3,
+			"reason": "the generation list provider is the only owner of this line, and the renderer reads no table like an empty one"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "paused = true, blocked = true}",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A successful read overwrites paused, a failed one sets blocked, which refuses the row by itself, and the privacy policy only tests that paused is a boolean."
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/llm.lua",
+			"source": "paused = true, blocked = true}",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The snapshot leaves privacy_snapshot() only after the read computed blocked again or its failure set it to true, so the initial value is never seen."
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/local_server_rows.lua",
+			"source": "if type(context) ~= \"table\" then return nil end",
+			"original": "type(context) ~= \"table\"",
+			"replacement": "false",
+			"reason": "admit() refuses a context that is no table before it reads the pause, and the rescan action, the only other reader, is handed out only by a view that admit() accepted"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/menu/parent.lua",
+			"source": "local count, maximum = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "every counted index is at least 1, so a nonempty list reaches the same maximum, and an empty one is refused by count > 0"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if force_unknown then models, inventory_known = {}, false",
+			"original": "models, inventory_known = {}, false",
+			"replacement": "do end",
+			"reason": "the inventory check that follows resets models, inventory_known and inventory_identity unless the source is known with an identity, and this branch sets no identity"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if force_unknown then models, inventory_known = {}, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the inventory check that follows resets models, inventory_known and inventory_identity unless the source is known with an identity, and this branch sets no identity"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if not ok then models, inventory_known, inventory_identity = {}, false, nil end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "a read that raised hands back its error alone, so inventory_known is nil and the inventory check that follows resets all three values"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if not ok then models, inventory_known, inventory_identity = {}, false, nil end",
+			"original": "models, inventory_known, inventory_identity = {}, false, nil",
+			"replacement": "do end",
+			"reason": "a read that raised hands back its error alone, so inventory_known is nil and the inventory check that follows resets all three values"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if not ok then models, inventory_known, inventory_identity = {}, false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the identity is nil on this branch, so the inventory check that follows resets inventory_known to false"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "end, extra_rows = custom, add_model = (blocked == nil and ollama_ok) or nil }),",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "build_selector copies no add_model from a backend; the page's value is set on the built payload further down"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "end, extra_rows = custom, add_model = (blocked == nil and ollama_ok) or nil }),",
+			"original": "and",
+			"replacement": "or",
+			"reason": "build_selector copies no add_model from a backend; the page's value is set on the built payload further down"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "end, extra_rows = custom, add_model = (blocked == nil and ollama_ok) or nil }),",
+			"original": "or",
+			"replacement": "and",
+			"reason": "build_selector copies no add_model from a backend; the page's value is set on the built payload further down"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "extra_rows = strip(api.rows, runs, \"api\"), actions = strip(api.tools, runs, \"tool\") }),",
+			"original": "\"tool\"",
+			"replacement": "\"\"",
+			"reason": "build_selector copies no actions from a backend, the same tools are stored again under \"tool\" when the api backend is completed, and no message asks for a key without a prefix"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "b.actions = strip(api.tools, runs, \"tool\")",
+			"original": "\"tool\"",
+			"replacement": "\"\"",
+			"reason": "the same tools were already stored under \"tool\" when the api backend was declared, the prefix is not in what strip returns, and no message asks for a key without a prefix"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "elseif b.id == \"mtplx\" then",
+			"original": "b.id == \"mtplx\"",
+			"replacement": "true",
+			"reason": "the payload holds exactly the four backends declared above, and the three others are taken by the earlier branches"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "rows[(row.backend or \"\") .. \"\\0\" .. row.name] = row",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "build_selector gives every row its backend id, a nonempty string"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "frame.projection_serial = (frame.projection_serial or 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the serial is only compared for equality, and each projection of a page still gets another one"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "frame.projection_serial = (frame.projection_serial or 0) + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the serial is only compared for equality, and each projection of a page still gets another one"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "frame.projection_serial = (frame.projection_serial or 0) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the serial is only compared for equality, and each projection of a page still gets another one"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if type(queue) ~= \"table\" or #queue == 0 or not projection_current(frame) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "next_listing() answers only start_listings(), itself and the listing callback, and none of their callers reads the answer"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "if not projection_current(frame) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "next_listing() answers only start_listings(), itself and the listing callback, and none of their callers reads the answer"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "next_listing() answers only start_listings(), itself and the listing callback, and none of their callers reads the answer"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "or type(port.list) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of start_listings() ignores what it returns"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/model_browser/bridge.lua",
+			"source": "return frame",
+			"original": "frame",
+			"replacement": "nil",
+			"reason": "the one caller falls back to _projection, which the check just above proved to be this frame"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "if not ok_json or type(encoded) ~= \"string\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "the caller reads two values, and a bare nil gives it the same falsy pair"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "or type(state.notify_error) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of notify_save_refused() ignores what it returns"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "if type(current) ~= \"function\" or type(epoch) ~= \"number\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of notify_save_refused() ignores what it returns"
+		},
+		{
+			"file": "{ergoptia.linux}/ai/ui/prompt_editor/bridge.lua",
+			"source": "or state.notify_error ~= notify then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the one caller of notify_save_refused() ignores what it returns"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "local _request_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is private and read only by finish_request, which compares it with a copy it took a moment earlier, so counting from 1 instead of 0 changes no comparison."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if active == request then return true end",
+			"original": "active == request",
+			"replacement": "true",
+			"reason": "request_current looks at request.terminal beside every is_member call, and a request that is not terminal is always in _active (it is appended before any callback can run, and leaves the list right after terminal is set), so answering true for any non-empty list gives the same result."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "This return is reached only by a request that has left _active, which only finish_request removes, just after setting request.terminal; request_current already refuses it on terminal, so the value returned here never decides."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if request.terminal or not is_member(request) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Terminal and out of the list are the same state whenever this line runs, since finish_request sets one and removes the other with no call out in between; both conditions are then true together or false together, so 'and' equals 'or'."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "local newline = request.pending:find(\"\\n\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only a buffer that begins with a newline is split differently: the blank first line is then joined to the next one or kept until the end of the stream, and parse_stream_line ignores a blank line and skips a leading newline before a record."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "local newline = request.pending:find(\"\\n\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A newline is not a special character of a Lua pattern, so the search without the plain flag finds the same position."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "local line = request.pending:sub(1, newline - 1):gsub(\"\\r$\", \"\")",
+			"original": "\"\\r$\"",
+			"replacement": "\"\"",
+			"reason": "The line only keeps a trailing carriage return, and parse_stream_line, its only reader, treats it as blank space both in its empty-line test and after a JSON record."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "local line = request.pending:gsub(\"\\r$\", \"\")",
+			"original": "\"\\r$\"",
+			"replacement": "\"\"",
+			"reason": "The last unterminated line only keeps a trailing carriage return, and parse_stream_line, its only reader, treats it as blank space both in its empty-line test and after a JSON record."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if request.stream_error then request.pending = \"\"; return end",
+			"original": "request.pending = \"\"",
+			"replacement": "do end",
+			"reason": "Once stream_error is set, consume_chunk returns on its first line for every later chunk and for the final flush, so the text left in pending is never read again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if request.stream_error then request.pending = \"\"; return end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Once stream_error is set, consume_chunk returns on its first line for every later chunk and for the final flush, so the text put in pending is never read."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if type(runtime_capture) ~= \"function\" or type(response_current) ~= \"function\" then return false end",
+			"original": "type(runtime_capture) ~= \"function\" or type(response_current) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The two values are copies of module locals asserted to be functions when the module loads and never assigned again, so the condition is always false already."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if type(runtime_capture) ~= \"function\" or type(response_current) ~= \"function\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both type tests are always false, the two module locals being asserted to be functions at load and never assigned again, and 'and' of two false values is false like 'or'."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if type(runtime_capture) ~= \"function\" or type(response_current) ~= \"function\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This return never runs: the two module locals it guards are asserted to be functions at load and never assigned again."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "local joins = candidate ~= nil and #_active > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two comparisons differ only when no request is in flight; joins is then read only behind '#_active > 0' and inside a loop over an empty list, so its value is not used."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if #_active > 0 and not joins then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two comparisons differ only when no request is in flight; the branch then calls M.cancel(), which returns true at once for an empty list without logging or advancing the epoch, and the next test finds the list empty and goes on."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The epoch only grows and finish_request only asks whether it is still equal to the copy it just took, so an admission that advances it by 2 is detected exactly as one that advances it by 1."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The epoch only grows and finish_request only asks whether it is still equal to the copy it just took, so a cancellation that advances it by 2 is detected exactly as one that advances it by 1."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if stop then",
+			"original": "stop",
+			"replacement": "true",
+			"reason": "When stop is nil the added assignment sets a field of the freshly built options table that is already absent to nil, so the encoded request is identical."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_ollama.lua",
+			"source": "if on_done then pcall(on_done, \"\", \"invalid Ollama origin\") end",
+			"original": "on_done",
+			"replacement": "true",
+			"reason": "Without a callback the added pcall receives nil, returns false and calls nothing, and its result is discarded."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "local _request_epoch = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A request copies the epoch when it becomes the active one, and every later change of the epoch also clears or replaces _active_request, so the epoch test never decides in current(), whatever number counting starts from."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_config, _active_request, _request_epoch = nil, nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The test-only reset also clears _active_request, so no earlier request is current whatever the epoch, and the next request copies the number it finds."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "_request_epoch = _request_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The request copies the epoch on the next line and becomes _active_request, so its copy matches with or without the step, and the request it replaces is refused because it is no longer _active_request."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The request copies the epoch on the next line, so its copy matches whichever way the epoch moved, and the request it replaces is refused because it is no longer _active_request."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The request copies the epoch on the next line, so its copy matches whatever the size of the step, and the request it replaces is refused because it is no longer _active_request."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "_request_epoch = _request_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "cancel() clears _active_request two lines below with no call in between, so the withdrawn request is refused by the identity test of current() even when the epoch does not move."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "cancel() clears _active_request two lines below with no call in between, so the withdrawn request is refused by the identity test of current() whichever way the epoch moves."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "_request_epoch = _request_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "cancel() clears _active_request two lines below with no call in between, so the withdrawn request is refused by the identity test of current() whatever the size of the step."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "request.terminal = true",
+			"original": "request.terminal = true",
+			"replacement": "do end",
+			"reason": "finish() clears _active_request on the next line, before the caller's callback runs, and no request table becomes active twice, so current() refuses the finished request without the terminal mark."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "request.terminal = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "finish() clears _active_request on the next line, before the caller's callback runs, and no request table becomes active twice, so a terminal mark left at false is never what decides."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "if _active_request then _active_request.terminal = true end",
+			"original": "_active_request",
+			"replacement": "false",
+			"reason": "cancel() clears _active_request on the next line, so the withdrawn request already fails the identity test of current() and nobody reads the terminal mark this branch would have set."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "if _active_request then _active_request.terminal = true end",
+			"original": "_active_request.terminal = true",
+			"replacement": "do end",
+			"reason": "cancel() clears _active_request on the next line, so the withdrawn request already fails the identity test of current() and nobody reads the terminal mark that is no longer set."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "if _active_request then _active_request.terminal = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "cancel() clears _active_request on the next line, so the withdrawn request already fails the identity test of current() and a terminal mark left at false is never read."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "if not current() then return end",
+			"original": "not current()",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "For a request that is no longer current, the rest of this callback only builds a failure table and calls finish() or dispatch(), and both start by asking current() and return without logging, sending or calling back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "local latest = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "post() is called at most twice per poster (one dispatch, one retry fenced by `retried`), its closure is the only reader, and it only tests attempt == latest: starting from 1 numbers the posts 2 and 3 instead of 1 and 2, so the first post still equals latest until the second is made and never after."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "latest = latest + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "post() is called at most twice per poster (one dispatch, one retry fenced by `retried`), its closure is the only reader, and it only tests attempt == latest: counting down numbers the posts -1 and -2 instead of 1 and 2, still distinct, so exactly the same replies pass."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "latest = latest + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "post() is called at most twice per poster (one dispatch, one retry fenced by `retried`), its closure is the only reader, and it only tests attempt == latest: counting by 2 numbers the posts 2 and 4 instead of 1 and 2, still distinct, so exactly the same replies pass."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if _config_catalogue_failed then return ProviderConfig.snapshot(false, false, {}) end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The receipt is published only when both flags are true and at least one provider is listed; here the other flag is still false and the list is empty, so it stays unpublished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if _config_catalogue_failed then return ProviderConfig.snapshot(false, false, {}) end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The receipt is published only when both flags are true and at least one provider is listed; here the other flag is still false and the list is empty, so it stays unpublished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "return ProviderConfig.snapshot(false, false, {})",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The receipt is published only when both flags are true and at least one provider is listed; here the other flag is still false and the list is empty, so it stays unpublished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "return ProviderConfig.snapshot(false, false, {})",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The receipt is published only when both flags are true and at least one provider is listed; here the other flag is still false and the list is empty, so it stays unpublished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "local settled, result = false, nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "settled only chooses between returning result and returning nil, and result is still nil as long as the exchange has not settled."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if settled then return result end",
+			"original": "settled",
+			"replacement": "true",
+			"reason": "When the exchange has not settled yet, result is still nil, so returning it is the same as the return nil below."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if token ~= \"\" then headers[\"Authorization\"] = \"Bearer \" .. token end",
+			"original": "token ~= \"\"",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Perplexity, the only provider of this format, is a cloud provider whose empty key M.endpoint refuses with token_allowed before it reaches this line, so token is never empty here."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if type(remove_owned) == \"function\" then pcall(remove_owned) end",
+			"original": "type(remove_owned) == \"function\"",
+			"replacement": "true",
+			"reason": "The writer returns either a cleanup function or nothing, and pcall of nil returns false, which is discarded, without calling anything."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if provider.format == \"openai\" then AuthPolicy.apply_request_fields(body, provider.request_fields) end",
+			"original": "provider.format == \"openai\"",
+			"replacement": "true",
+			"reason": "request_fields is set only on the local servers, whose format is openai; for any other format it is nil and apply_request_fields returns the body untouched."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "local _inference = { epoch = 0, owner = OWNER }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch of the inference exchange is only compared for equality with earlier copies of itself, never logged or returned to a caller, so counting from 1 instead of 0 changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "local _probe = { epoch = 0, owner = PROBE_OWNER }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch of the connection-test exchange is only compared for equality with earlier copies of itself, never logged or returned to a caller, so counting from 1 instead of 0 changes nothing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "scope.epoch, scope.active = expected_epoch + 1, nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch only grows and is only compared for equality with earlier copies, so a cancellation that advances it by 2 retires the old exchange exactly as one that advances it by 1."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "scope.epoch = scope.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The new exchange copies the epoch right after this step, and the epoch only grows and is only compared for equality, so a step of 2 separates it from the earlier exchange exactly as a step of 1."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if scope.epoch ~= expected_epoch then return true, false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "open_exchange passes the scope's own current epoch, so only M.cancel() can take this return, and M.cancel() keeps the first value alone."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if (InferenceClient or HttpClient).cancel(scope.owner) ~= true then return false, false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "When the client refuses the cancellation the first value is false: open_exchange gives up on it without reading the second, and M.cancel() keeps the first value alone."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "finished, scope.active = true, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The same statement removes the exchange's owner from scope.active and no owner is ever put back, so done() still stops: authorized() answers false before asking the caller and the scope.active test then returns."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if scope.active ~= owner or epoch ~= scope.epoch then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The two tests disagree only when the caller's authorization was refused with no newer exchange: authorized() then already emptied scope.active and deliver is false, so going on sets scope.active to nil again and calls nothing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "deliver(Formats.backboard_text(root), priced(Classifier.usage(\"backboard\", root), prepared.model))",
+			"original": "\"backboard\"",
+			"replacement": "\"\"",
+			"reason": "Classifier.usage has a branch for gemini, anthropic and perplexity_agent only; backboard and an empty name both take its last branch and read the same fields."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if epoch ~= scope.epoch then return end",
+			"original": "epoch ~= scope.epoch",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "For a listing whose exchange was replaced or canceled, the added code only compares fields and decodes the reply, without logging or sending, then calls done(), which returns at once on the changed epoch."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "local provider_id = type(entry) == \"table\" and tostring(entry.provider) or \"?\"",
+			"original": "\"?\"",
+			"replacement": "\"\"",
+			"reason": "The name is used only in log lines written after an address was found, and listing_endpoint returns none for an entry that is not a table."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "finish({ state = \"failed\", reason = (status or 0) > 0 and \"refused\" or \"unavailable\" })",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "status is never nil at this point, the line that sets it falling back to 0 itself, so the number after 'status or' is never used."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "local decoded_ok, decoded = pcall(Json.decode_lossless, type(result.body) == \"string\" and result.body or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither an empty text nor the word mutated is JSON: decode_lossless returns nil for both without raising, and the listing is reported unreadable either way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if query then url = url .. (url:find(\"?\", 1, true) and \"&\" or \"?\") .. query end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The address starts with http:// or https://, so its first character is never a question mark and starting the search at the second one finds the same thing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "if query then url = url .. (url:find(\"?\", 1, true) and \"&\" or \"?\") .. query end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A pattern made of a lone question mark matches that character itself in LuaJIT, so the pattern search and the plain search give the same position."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "{ role = \"user\", content = spec.user_text },",
+			"original": "\"user\"",
+			"replacement": "\"\"",
+			"reason": "split_messages, the only reader of these roles, takes every message whose role is not system as the user turn, and the request body writes its own role."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
+			"source": "scope.epoch, scope.active, scope.used = scope.epoch + 1, nil, nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The test-only reset also clears scope.active and scope.used, and the epoch only grows and is only compared for equality, so a step of 2 retires the earlier exchanges exactly as a step of 1."
 		}
 	]
 }

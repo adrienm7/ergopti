@@ -49,6 +49,17 @@ helpers.describe("release swap: the boot report", function()
 		end)
 	end)
 
+	helpers.it("keeps a healthy build whose report folder cannot be removed", function()
+		with_sleeper(function(pid)
+			swap({ report = pid, before_report = function(world) return "chmod 500 '" .. world.tmp .. "'" end },
+				function(result, world)
+					World.sh("chmod 700 '" .. world.tmp .. "'")
+					helpers.assert_eq({ result.status, result.app, result.previous }, { 0, "chosen" }, result.output)
+					printed(result, "The installed app reported a healthy start.")
+				end)
+		end)
+	end)
+
 	helpers.it("waits for a report longer than a busy loop would last", function()
 		with_sleeper(function(pid)
 			-- An inherited counter must not shorten the wait.
@@ -121,5 +132,31 @@ helpers.describe("release swap: stopping a build that did not start", function()
 				helpers.assert_true(alive(listed), "a reported pid replaces the process listing")
 			end)
 		end)
+	end)
+end)
+
+helpers.describe("release swap: a build removed while the previous one returns", function()
+	helpers.it("names no earlier failed build once the one it moved aside is gone", function()
+		local rename = require("tests.support.updater.release_swap_ports").command()
+		swap({ report = "999999999", moves = { { refuse = true,
+			from = function(world) return world.previous end,
+			to = function(world)
+				return "'" .. world.app .. "') " .. rename .. ' "$@" || exit 1; rm -rf \'' .. world.app
+					.. "'.failed-*; exit 0 ;; never"
+			end } } }, function(result)
+			helpers.assert_eq({ result.status, result.app }, { 9, "installed" }, result.output)
+			helpers.assert_nil(result.output:find("earlier failed build", 1, true), result.output)
+		end)
+	end)
+end)
+
+helpers.describe("release swap: the marks its native probe reads", function()
+	helpers.it("lets the native swap probe cut the script at its marks", function()
+		local quote = require("core.text.engine.utils").shell_quote
+		local support = helpers.driver_root() .. "tests/support/updater"
+		local status, output = World.sh("printf '%s' " .. quote(require("updater.engine.release_installer").SWAP_SCRIPT)
+			.. " | PYTHONPATH=" .. quote(support) .. " python3 -B -c "
+			.. quote("import sys, release_swap_physical_probe as probe; probe.copy_mutant(sys.stdin.read())"))
+		helpers.assert_eq(status, 0, output)
 	end)
 end)

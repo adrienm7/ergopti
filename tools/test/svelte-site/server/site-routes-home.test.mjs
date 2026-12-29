@@ -89,7 +89,7 @@ test('the home page shows the app on both kinds of device, our layout and three 
 			expansions: [1, 2].map((at) => `typed ${lang}:app.expansion.shown:${at}`),
 			computer: [{ id: 'a', summary: `a on windows in ${lang}.` }],
 			phone: [{ id: 'b', summary: `b on android in ${lang}.` }],
-			pictures: ['pictures', ['azerty', 'star', 'drawn']],
+			pictures: ['pictures', ['common', 'accents', 'drawn']],
 			threshold: 'value of tap_hold.tool.default_activation_ms',
 			tools: { lab: `c on windows in ${lang}. e on windows in ${lang}.` },
 			french: ['ranking', FRENCH, RANKED, lang],

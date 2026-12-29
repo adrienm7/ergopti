@@ -4101,6 +4101,8 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting turns it off.",
+						"In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text never changes.",
 						"Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver », « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.",
 						"A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).",
 						"The end offered to a word being typed fits the words before it: four to seven keys more saved out of a hundred.",
@@ -52934,10 +52936,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1323,
-			"windows_ahk_files": 3788,
-			"macos_lua_files": 5194,
-			"linux_lua_files": 3121,
+			"js_checks": 1463,
+			"windows_ahk_files": 3908,
+			"macos_lua_files": 5466,
+			"linux_lua_files": 3361,
 			"shared_lua_files": 4
 		}
 	},
