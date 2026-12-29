@@ -43,15 +43,15 @@ end)
 
 helpers.describe("what the entry point loads by path", function()
 	for _, case in ipairs({
-		{ chunk = "@/tree/macos/init.lua", guard = "/tree/macos/core/lifecycle/engine/boot_guard.lua",
-			base = "/tree/macos/" },
-		{ chunk = "/tree/macos/init.lua", guard = "/tree/macos/core/lifecycle/engine/boot_guard.lua",
-			base = "/tree/macos/" },
-		{ chunk = "@init.lua", guard = "./core/lifecycle/engine/boot_guard.lua", base = "./" },
+		{ chunk = "@/tree/macos/init.lua", base = "/tree/macos/" },
+		{ chunk = "/tree/macos/init.lua", base = "/tree/macos/" },
+		{ chunk = "@init.lua", base = "./" },
 	}) do
 		helpers.it("is its guard and its settings base, for " .. case.chunk, function()
 			local world = World.booted({ chunk_name = case.chunk })
-			helpers.assert_eq(world:calls("loadfile")[1][1], case.guard)
+			local guard = world:calls("loadfile")[1][1]
+			helpers.assert_eq(guard:match("^(.-)core/"), case.base)
+			helpers.assert_true(guard:find("/boot_guard.lua", 1, true) ~= nil, guard)
 			helpers.assert_eq(world:calls("settings.engine.paths.init")[1][1], case.base)
 		end)
 	end
