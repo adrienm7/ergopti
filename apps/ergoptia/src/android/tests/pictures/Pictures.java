@@ -8,8 +8,8 @@ import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowLooper;
 
 /**
- * The pictures of the website: the real keyboard, drawn as its tests draw it. make-pictures.cjs runs this class
- * and gives the pictures to the site.
+ * The pictures of the website: the real keyboard, drawn as its tests draw it. make-pictures.cjs runs the classes
+ * of this folder and gives the pictures to the site.
  *
  * Each picture first checks what its caption says, so a caption cannot outlive the behavior it tells. The theme is the
  * one that follows the phone, light then dark, as the site shows one or the other.
@@ -19,10 +19,10 @@ import org.robolectric.shadows.ShadowLooper;
 @Config(sdk = 34)
 public class Pictures extends Bench {
 
-	private static final String PHONE = "w390dp-h860dp",
-		UNFOLDED = "w700dp-h780dp",
+	static final String PHONE = "w390dp-h860dp",
 		LIGHT = "-notnight-xhdpi",
 		DARK = "-night-xhdpi";
+	private static final String UNFOLDED = "w700dp-h780dp";
 	/** The widths of both screens in pixels: twice their width in dp. */
 	private static final int NARROW = 780,
 		OPEN = 1400;

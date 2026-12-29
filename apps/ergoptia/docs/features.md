@@ -657,9 +657,9 @@ For example: etait becomes “était”, and coeur becomes “cœur”.
 
 ### Correction as you type
 
-Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.
+Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.
 
-For example: “Ma regle” becomes “Ma règle”: the words before help to decide.
+For example: “Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.
 
 On at the start.
 
@@ -1237,7 +1237,7 @@ Settings: Shape · Row of digits · Beside the 0 · Last column on the right · 
 
 ### One hand, or a small window
 
-The keyboard moves to one side, or floats in a window. The window goes where you put it, and its width can be set.
+The keyboard moves to one side, or floats in a window. The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: On iOS, the floating window is that of the iPad.
@@ -1353,7 +1353,7 @@ Settings: Darken the background · Opacity of the keys · Strength of the color 
 
 ### The style of the emojis
 
-The keyboard draws the emojis as the phone does, in another free style, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
+The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.
@@ -1382,7 +1382,7 @@ Settings: Star key · When it glows · Slowness of the glow · Strength of the g
 
 ### The top bar
 
-Its buttons can be chosen, moved or hidden. The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.
+Its buttons can be chosen, moved or hidden. The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.
 
 On at the start.
 

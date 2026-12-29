@@ -41,6 +41,7 @@ const DATA = {
 	svg: '<svg data-home-board></svg>',
 	version: '9.1',
 	homeRow: ['a', 'b'],
+	tools: { app: 'What the app does.', lab: 'What the Lab does.', trainer: 'What it teaches.' },
 	expansion: { keys: ['c'], output: 'expanded' },
 	french: [
 		{ id: 'ours', ours: true, share: 30 },
@@ -132,7 +133,9 @@ async function tools() {
 	cards.forEach((card, i) => {
 		const paragraphs = texts(card.inner, 'p');
 		assert.ok(paragraphs.includes(t(`home.tools.${ids[i]}.kind`)));
-		assert.ok(paragraphs.includes(t(`home.tools.${ids[i]}.text`)));
+		// The layout alone has a sentence of its own: the features say what the others do.
+		const says = ids[i] === 'layout' ? t('home.tools.layout.text') : DATA.tools[ids[i]];
+		assert.ok(paragraphs.includes(says), ids[i]);
 		assert.equal(only(card.inner, 'div').attributes['aria-hidden'], 'true');
 	});
 	sketches(cards, t);

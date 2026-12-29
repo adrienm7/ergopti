@@ -4,6 +4,7 @@
 	import AppPages from '#lib/components/site/AppPages.svelte';
 	import Community from '#lib/components/site/Community.svelte';
 	import Downloads from '#lib/components/site/Downloads.svelte';
+	import FeatureIdeas from '#lib/components/site/FeatureIdeas.svelte';
 	import Figures from '#lib/components/site/Figures.svelte';
 	import Film from '#lib/components/site/Film.svelte';
 	import Ideas from '#lib/components/site/Ideas.svelte';
@@ -17,10 +18,14 @@
 
 	let { data } = $props();
 	const { t, list, number, link } = pageTranslator();
-	const FEATURES = ['autocorrect', 'ai', 'gestures', 'metrics', 'wrap', 'tools'];
 	const READERS = ['code', 'writing', 'languages', 'comfort'];
 	/** The features that have a page of their own. */
-	const PAGES = { autocorrect: 'expansion', ai: 'ai', gestures: 'actions', metrics: 'statistics' };
+	const PAGES = {
+		'french-corrections': { route: ROUTES.expansion, words: 'autocorrect' },
+		'ai-suggestions': { route: ROUTES.ai, words: 'ai' },
+		'touchpad-gestures': { route: ROUTES.actions, words: 'gestures' },
+		'typing-statistics': { route: ROUTES.statistics, words: 'metrics' }
+	};
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
@@ -95,13 +100,13 @@
 	title={t('app.features.title')}
 	lead={t('app.features.lead')}
 >
-	<Ideas path="app.features" ids={FEATURES} values={{ count: data.actions }} cards pairs>
+	<FeatureIdeas features={data.features} cards>
 		{#snippet after(id)}
 			{#if PAGES[id]}
-				<a class="more" {...link(ROUTES[PAGES[id]])}>{t(`app.features.${id}.link`)}</a>
+				<a class="more" {...link(PAGES[id].route)}>{t(`app.features.${PAGES[id].words}.link`)}</a>
 			{/if}
 		{/snippet}
-	</Ideas>
+	</FeatureIdeas>
 </Section>
 
 <Section kicker={t('app.readers.kicker')} title={t('app.readers.title')}>

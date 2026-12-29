@@ -169,8 +169,8 @@ export function validateConfig(source, manifests) {
 	}
 	requireString(config.llms.other_section, 'llms.other_section');
 	requirePositiveInteger(config.llms.full_max_bytes, 'llms.full_max_bytes');
-	if (config.llms.full_leaves_out !== undefined)
-		requireStringList(config.llms.full_leaves_out, 'llms.full_leaves_out');
+	for (const key of ['full_leaves_out', 'full_once'])
+		if (config.llms[key] !== undefined) requireStringList(config.llms[key], `llms.${key}`);
 	const gate = config.gate;
 	for (const key of ['title_min', 'title_max', 'description_min', 'description_max'])
 		requirePositiveInteger(gate?.[key], `gate.${key}`);
