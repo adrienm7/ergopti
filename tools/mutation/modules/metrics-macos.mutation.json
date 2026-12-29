@@ -2788,6 +2788,828 @@
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "The observer reads anything but a table as knowing nothing, as an empty table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if type(exact_current) ~= \"function\" or type(receive) ~= \"function\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The receiver checks the two functions again: a missing page answers no, a missing receiver is refused, and both give nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(not candidate.accounting_transition, \"Physical accounting transition is pending\")",
+			"original": "assert(not candidate.accounting_transition, \"Physical accounting transition is pending\")",
+			"replacement": "do end",
+			"reason": "No change of the accounting starts during another one: a stop asked meanwhile only stays pending, a failure publishes itself once, and a second start finds the first one still there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(not candidate.accounting_transition, \"Physical accounting transition is pending\")",
+			"original": "\"Physical accounting transition is pending\"",
+			"replacement": "\"\"",
+			"reason": "No change of the accounting starts during another one: a stop asked meanwhile only stays pending, a failure publishes itself once, and a second start finds the first one still there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.receiver then candidate.receiver.stop() end",
+			"original": "candidate.receiver",
+			"replacement": "true",
+			"reason": "The receiver is made before the session is held as the current one, so a session that is revoked always has one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.receiver then candidate.receiver.stop() end",
+			"original": "candidate.receiver",
+			"replacement": "false",
+			"reason": "The receiver is stopped already: by the stop that was asked, by the stream that failed, or by its own opening that raises right after; without a stream it has nothing to stop.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.receiver then candidate.receiver.stop() end",
+			"original": "candidate.receiver.stop()",
+			"replacement": "do end",
+			"reason": "The receiver is stopped already: by the stop that was asked, by the stream that failed, or by its own opening that raises right after; without a stream it has nothing to stop.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.stop_observer = nil",
+			"original": "candidate.stop_observer = nil",
+			"replacement": "do end",
+			"reason": "The capture is stopped before its observer is called: every later stop answers at once and no end is announced a second time."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or not candidate.stop_requested or candidate.acquiring",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller has checked that a stop was asked, and a capture that is no longer the current one is stopped already, which leaves nothing to do.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or not candidate.stop_requested or candidate.acquiring",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every caller has checked that a stop was asked, and the only task that is being created then cannot end before its creation returned: nothing calls this meanwhile.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.baseline_publishing or candidate.baseline_revocation_pending",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While the clock is handed over both tasks have ended and nobody calls this, and while the baseline is announced the stream is not settled, which is checked below.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.state == \"stopped\" then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only caller that reads the answer has just looked at the stopped state itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.accounting_owned then",
+			"original": "candidate.accounting_owned",
+			"replacement": "true",
+			"reason": "A stop that comes before the source is selected ends elsewhere, and once it is given back the capture is stopped on the next lines."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if revoke(candidate) ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The stop that reads the answer has itself just had the accounting revoked, so a refusal here only comes from a late signal, which ignores the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if source then return source.life.run(observer, record) end",
+			"original": "source",
+			"replacement": "false",
+			"reason": "The mark raised on the source just above refuses everything the frame around this call would, and it is lowered only after the call."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.verdict_refused = true",
+			"original": "candidate.verdict_refused = true",
+			"replacement": "do end",
+			"reason": "Nothing reads this mark on the session: only the one kept on the source decides anything."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.verdict_refused = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nothing reads this mark on the session: only the one kept on the source decides anything."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.stop_requested then finish_stop(candidate) end",
+			"original": "candidate.stop_requested",
+			"replacement": "true",
+			"reason": "Ending a capture first checks that its stop was asked, and does nothing otherwise.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.stop_requested or candidate.failure then return end",
+			"original": "not current(candidate) or candidate.stop_requested or candidate.failure",
+			"replacement": "false",
+			"reason": "The only caller, the publication of the clock, has just checked the same things, and nothing outside runs in between.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.stop_requested or candidate.failure then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only caller, the publication of the clock, has just checked the same things, and nothing outside runs in between.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.stop_requested or candidate.failure then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The only caller, the publication of the clock, has just checked the same things, and nothing outside runs in between.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.clock_published ~= true then return end",
+			"original": "candidate.clock_published ~= true",
+			"replacement": "false",
+			"reason": "The only caller has marked the clock as published on the line before."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.transport then return end",
+			"original": "candidate.transport",
+			"replacement": "false",
+			"reason": "The only caller publishes the clock once per capture, so no stream exists yet."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "on_settled = function() if candidate.stop_requested then finish_stop(candidate) end end,",
+			"original": "candidate.stop_requested",
+			"replacement": "true",
+			"reason": "Ending a capture first checks that its stop was asked, and does nothing otherwise."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not ok then failed(candidate, tostring(failure), failure) end",
+			"original": "not ok",
+			"replacement": "false",
+			"reason": "Whatever raises here comes after the failure was published, or after a stop was asked, and the report does nothing in both cases."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not ok then failed(candidate, tostring(failure), failure) end",
+			"original": "failed(candidate, tostring(failure), failure)",
+			"replacement": "do end",
+			"reason": "Whatever raises here comes after the failure was published, or after a stop was asked, and the report does nothing in both cases."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.clock_publishing or candidate.acquiring or candidate.clock_starting then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Each of the two signals of the clock task is taken once, so nothing asks for a second publication during the first or after it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.clock_publishing or candidate.acquiring or candidate.clock_starting then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While the clock is handed over no signal is taken any more, and while its task is created it is not observed yet, which the next line refuses.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.clock_publishing or candidate.acquiring or candidate.clock_starting then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While the clock task is created or starting, its start was not accepted yet, which the next line refuses.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.failure then return end",
+			"original": "not current(candidate) or candidate.failure",
+			"replacement": "false",
+			"reason": "Here the stop was checked on the line before, and no task is running any more: nothing could have replaced this capture or made it fail.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.failure then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Here the stop was checked on the line before, and no task is running any more: nothing could have replaced this capture or made it fail.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.failure then return end",
+			"original": "not current(candidate) or candidate.failure",
+			"replacement": "false",
+			"reason": "Here the stop was checked on the line before, and no task is running any more: nothing could have replaced this capture or made it fail.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.failure then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Here the stop was checked on the line before, and no task is running any more: nothing could have replaced this capture or made it fail.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.verifier_start_accepted ~= true or candidate.verifier_starting then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While the identity task starts, its start was not accepted yet, and a start that was refused has published its failure, which is checked above.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.clock_attempted then return end",
+			"original": "candidate.clock_attempted",
+			"replacement": "false",
+			"reason": "Each signal of the identity task is taken once and the clock starts only when both came: nothing asks for it a second time."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.clock_attempted, candidate.acquiring, candidate.state = true, true, \"clocking\"",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Each signal of the identity task is taken once and the clock starts only when both came: nothing asks for it a second time.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "guarded(candidate, function() publish_clock(candidate) end)",
+			"original": "guarded(candidate, function() publish_clock(candidate) end)",
+			"replacement": "do end",
+			"reason": "The end of the task or the return of its start publishes the clock: a completion that comes after the end finds the failure already published."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.stop_requested then finish_stop(candidate) end",
+			"original": "candidate.stop_requested",
+			"replacement": "true",
+			"reason": "Ending a capture first checks that its stop was asked, and does nothing otherwise.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or session.verdict_publishing or session.stop_publishing) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A verdict that runs keeps the capture from being stopped, and an observer of a stop is marked only for a managed source, which refuses the start itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(current(candidate) and candidate.state == \"opening\", \"Physical capture admission was revoked\")",
+			"original": "assert(current(candidate) and candidate.state == \"opening\", \"Physical capture admission was revoked\")",
+			"replacement": "do end",
+			"reason": "A stop or a failure that comes before the stream opens also stops its receiver, which then refuses to open before it asks for the admission."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(current(candidate) and candidate.state == \"opening\", \"Physical capture admission was revoked\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A stop or a failure that comes before the stream opens also stops its receiver, which then refuses to open before it asks for the admission."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(current(candidate) and candidate.state == \"opening\", \"Physical capture admission was revoked\")",
+			"original": "\"Physical capture admission was revoked\"",
+			"replacement": "\"\"",
+			"reason": "A stop or a failure that comes before the stream opens also stops its receiver, which then refuses to open before it asks for the admission."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.state ~= \"opening\" or candidate.stop_requested or candidate.failure then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A stop and a failure each change the state too, so whichever of these is left out, another one of the line still says it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.state ~= \"opening\" or candidate.stop_requested or candidate.failure then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A stop and a failure each change the state too, so whichever of these is left out, another one of the line still says it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current(candidate) or candidate.state ~= \"opening\" or candidate.stop_requested or candidate.failure then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A stop and a failure each change the state too, so whichever of these is left out, another one of the line still says it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(revoke(candidate), \"Physical accounting admission revocation refused\")",
+			"original": "\"Physical accounting admission revocation refused\"",
+			"replacement": "\"\"",
+			"reason": "This error only ends the opening: the capture was stopped or had already published its failure, and the report of the stream then does nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "error(\"Physical capture admission was revoked\")",
+			"original": "\"Physical capture admission was revoked\"",
+			"replacement": "\"\"",
+			"reason": "This error only ends the opening: the capture was stopped or had already published its failure, and the report of the stream then does nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "finish_stop(candidate)",
+			"original": "finish_stop(candidate)",
+			"replacement": "do end",
+			"reason": "The stream is still handing over its baseline here, so it is not settled and the capture cannot end yet: the end of the stream asks again.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(current(candidate) and candidate.state == \"capturing\" and candidate.clock_published,",
+			"original": "assert(current(candidate) and candidate.state == \"capturing\" and candidate.clock_published,\n\t\t\t\t\t\"Physical hold clock was revoked\")",
+			"replacement": "do end",
+			"reason": "The key is dated right after the receiver checked that nothing stopped it, and whatever ends the capture stops its receiver; the clock was published before the stream opened."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(current(candidate) and candidate.state == \"capturing\" and candidate.clock_published,",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The key is dated right after the receiver checked that nothing stopped it, and whatever ends the capture stops its receiver; the clock was published before the stream opened.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "assert(current(candidate) and candidate.state == \"capturing\" and candidate.clock_published,",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The key is dated right after the receiver checked that nothing stopped it, and whatever ends the capture stops its receiver; the clock was published before the stream opened.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "\"Physical hold clock was revoked\")",
+			"original": "\"Physical hold clock was revoked\"",
+			"replacement": "\"\"",
+			"reason": "The key is dated right after the receiver checked that nothing stopped it, and whatever ends the capture stops its receiver; the clock was published before the stream opened."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.receiver.stop()",
+			"original": "candidate.receiver.stop()",
+			"replacement": "do end",
+			"reason": "The refused capture is dropped on the next lines and its receiver never had a stream: nobody can reach it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.acquiring = false",
+			"original": "candidate.acquiring = false",
+			"replacement": "do end",
+			"reason": "The refused capture is dropped on the next line and nothing looks at this mark of a capture that is not the current one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.acquiring = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The refused capture is dropped on the next line and nothing looks at this mark of a capture that is not the current one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if source then candidate.state = \"stopped\" end",
+			"original": "source",
+			"replacement": "true",
+			"reason": "Without a source the refused capture is dropped here, and nobody reads the state it is left in."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "candidate.state = \"stopped\"",
+			"original": "candidate.state = \"stopped\"",
+			"replacement": "do end",
+			"reason": "A managed capture was given this state just above, and without a source the refused capture is dropped and nobody reads its state.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "guarded(candidate, function() start_clock(candidate) end)",
+			"original": "guarded(candidate, function() start_clock(candidate) end)",
+			"replacement": "do end",
+			"reason": "The end of the task or the return of its start goes on to the clock: a completion that comes after the end finds the failure already published."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "elseif candidate.stop_requested then finish_stop(candidate) end",
+			"original": "candidate.stop_requested",
+			"replacement": "true",
+			"reason": "Ending a capture first checks that its stop was asked, and does nothing otherwise."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.receiver then candidate.receiver.stop() end",
+			"original": "candidate.receiver",
+			"replacement": "true",
+			"reason": "The receiver is made before the session is held as the current one, so a session that is stopped always has one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.receiver then candidate.receiver.stop() end",
+			"original": "candidate.receiver",
+			"replacement": "false",
+			"reason": "The revocation below stops the receiver too, and when it must wait, the receiver is not delivering and the requested stop is what everyone checks.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.receiver then candidate.receiver.stop() end",
+			"original": "candidate.receiver.stop()",
+			"replacement": "do end",
+			"reason": "The revocation below stops the receiver too, and when it must wait, the receiver is not delivering and the requested stop is what everyone checks.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.accounting_transition or candidate.acquiring or candidate.clock_publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "In both cases no stream is admitted and no other task runs, so there is nothing to revoke or to end, and the end of the capture refuses the same two marks.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.verifier_starting then return false, \"pending\" end",
+			"original": "candidate.verifier_starting",
+			"replacement": "false",
+			"reason": "The end of the capture on the next line refuses the same mark, and the answer is the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not candidate or candidate.stop_requested or candidate.failure or candidate.state == \"stopped\"",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "A capture is stopped only after its stop was asked, which the same line checks."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "and candidate.state ~= \"stopped\" and candidate.state ~= \"stopping\"",
+			"original": "\"stopped\"",
+			"replacement": "\"\"",
+			"reason": "A capture gets this state only after its stop was asked, which the line above checks."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "and candidate.state ~= \"stopped\" and candidate.state ~= \"stopping\"",
+			"original": "\"stopping\"",
+			"replacement": "\"\"",
+			"reason": "A capture gets this state only after its stop was asked, which the line above checks."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "and (not candidate.verifier or candidate.verifier_settled == true)",
+			"original": "not",
+			"replacement": "",
+			"reason": "A scope is given only once the identity task exists, and a capture is stopped only once that task has ended: both forms are then true."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.clock_published ~= true or type(candidate.convert) ~= \"function\" then",
+			"original": "candidate.clock_published ~= true or type(candidate.convert) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.clock_published ~= true or type(candidate.convert) ~= \"function\" then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.busy = false; binding.active = false",
+			"original": "binding.busy = false",
+			"replacement": "do end",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.busy = false; binding.active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.busy = false; binding.active = false",
+			"original": "binding.active = false",
+			"replacement": "do end",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.busy = false; binding.active = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "error(\"Physical history native clock is unavailable\", 2)",
+			"original": "error(\"Physical history native clock is unavailable\", 2)",
+			"replacement": "do end",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "error(\"Physical history native clock is unavailable\", 2)",
+			"original": "\"Physical history native clock is unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "error(\"Physical history native clock is unavailable\", 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The converter is handed over only with a published clock, and neither the mark nor the converter is ever taken back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if candidate.clock_published == true and candidate.clock_information ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The mark and the information are written by one and the same assignment."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current_scope() then information = nil end",
+			"original": "not current_scope()",
+			"replacement": "false",
+			"reason": "The scope was checked when the question entered, and nothing outside runs before this line."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not current_scope() then information = nil end",
+			"original": "information = nil",
+			"replacement": "do end",
+			"reason": "The scope was checked when the question entered, and nothing outside runs before this line."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.active, binding.released = false, true",
+			"original": "binding.active, binding.released = false, true",
+			"replacement": "do end",
+			"reason": "The capture forgets this scope on the next line, and every question first checks that the capture still holds it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.active, binding.released = false, true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The capture forgets this scope on the next line, and every question first checks that the capture still holds it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "binding.active, binding.released = false, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The capture forgets this scope on the next line, and every question first checks that the capture still holds it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not source.final_requested or source.closed or source.operation or source.publishing or source.releasing then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "While an observer of the source runs its lease is not ended or the source is closed already, and while the accounting is given back every call to the source refuses before it comes here.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "return source.closed == true",
+			"original": "source.closed == true",
+			"replacement": "nil",
+			"reason": "The only caller that reads the answer comes here with an open source and no call running, and then this line is not reached."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "return source.closed == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The only caller that reads the answer comes here with an open source and no call running, and then this line is not reached."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "return source.closed == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only caller that reads the answer comes here with an open source and no call running, and then this line is not reached."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.capture ~= nil or candidate.accounting_owned or candidate.verdict_publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.capture ~= nil or candidate.accounting_owned or candidate.verdict_publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.stop_publishing) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "source.selected, source.closed = false, true",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A closed source refuses every call that would look at its selection."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "source.stop_observer = nil",
+			"original": "source.stop_observer = nil",
+			"replacement": "do end",
+			"reason": "A closed source answers before it looks at its observer, and it is closed only once."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "source.publishing = true",
+			"original": "source.publishing = true",
+			"replacement": "do end",
+			"reason": "While this observer runs the source is closed and not yet detached, and every call that looks at the mark refuses on one of these two as well."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "source.publishing = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "While this observer runs the source is closed and not yet detached, and every call that looks at the mark refuses on one of these two as well."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not managed_source.closed or managed_source.operation or managed_source.publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A source is detached only after it is closed and its last observer has ended, so an earlier look always finds it not retired and answers the same refusal.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not managed_source.closed or managed_source.operation or managed_source.publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A source is detached only after it is closed and its last observer has ended, so an earlier look always finds it not retired and answers the same refusal.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or not managed_source.actual_retired(managed_source.owner, managed_source.token) then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A source is detached only after it is closed and its last observer has ended, so an earlier look always finds it not retired and answers the same refusal."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.capture ~= nil or candidate.accounting_owned or candidate.verdict_publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first.",
+			"occurrence": 5
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.capture ~= nil or candidate.accounting_owned or candidate.verdict_publishing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first.",
+			"occurrence": 6
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or candidate.stop_publishing) then return false, \"source_busy\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if source.publishing or source.operation or source.releasing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Once the source is closed a call can only come from its last observer, which runs with the publishing mark raised and before the source is detached: either of these two refuses it alone.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if source.publishing or source.operation or source.releasing",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Once the source is closed a call can only come from its last observer, which runs with the publishing mark raised and before the source is detached: either of these two refuses it alone.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "or not actual_retired(owner, source.token) then return false, \"pending\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Once the source is closed a call can only come from its last observer, and the mark raised around that observer is the first condition."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "source.life.revoke()",
+			"original": "source.life.revoke()",
+			"replacement": "do end",
+			"reason": "The final request written on the line above already refuses everything that asks whether the source is still current."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if source.last_session then stop_session() end",
+			"original": "source.last_session",
+			"replacement": "true",
+			"reason": "Without a lease of this source there is no capture to stop, or a stopped one, and the stop answers at once."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if source.closed then return true end",
+			"original": "source.closed",
+			"replacement": "false",
+			"reason": "A closed source had its capture stopped, and the next line then answers true as well, for the stop and for the closed source."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "source.life.bind_detach(function(candidate_owner, candidate_token)",
+			"original": "source.life.bind_detach(function(candidate_owner, candidate_token)\n\t\tif not exact(candidate_owner, candidate_token) then return false end\n\t\treturn capability.shutdown(candidate_owner, candidate_token)\n\tend)",
+			"replacement": "do end",
+			"reason": "Nobody can ask this detachment: the source keeps the port that would call it and hands out only what is current and what is retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not exact(candidate_owner, candidate_token) then return false end",
+			"original": "not exact(candidate_owner, candidate_token)",
+			"replacement": "true",
+			"reason": "Nobody can ask this detachment: the source keeps the port that would call it and hands out only what is current and what is retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not exact(candidate_owner, candidate_token) then return false end",
+			"original": "not exact(candidate_owner, candidate_token)",
+			"replacement": "false",
+			"reason": "Nobody can ask this detachment: the source keeps the port that would call it and hands out only what is current and what is retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not exact(candidate_owner, candidate_token) then return false end",
+			"original": "not",
+			"replacement": "",
+			"reason": "Nobody can ask this detachment: the source keeps the port that would call it and hands out only what is current and what is retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "if not exact(candidate_owner, candidate_token) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nobody can ask this detachment: the source keeps the port that would call it and hands out only what is current and what is retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
+			"source": "return capability.shutdown(candidate_owner, candidate_token)",
+			"original": "capability.shutdown(candidate_owner, candidate_token)",
+			"replacement": "nil",
+			"reason": "Nobody can ask this detachment: the source keeps the port that would call it and hands out only what is current and what is retired."
 		}
 	]
 }
