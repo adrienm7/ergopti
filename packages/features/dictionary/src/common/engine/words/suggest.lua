@@ -65,9 +65,11 @@ local function likeliest(vocabulary, prefix)
 	return vocabulary:place_at_fold(best)
 end
 
+local function base_letters() return BASE_LETTERS end
+
 --- For each spelling a mistake away, the one word most likely to start so.
 local function keep_mistaken(self, vocabulary, named, plain, keep)
-	self:collect_edits(chars(plain), BASE_LETTERS, nil, function(word, cost)
+	self:collect_edits(chars(plain), base_letters, nil, function(word, cost)
 		if word == "" or word == plain then return end
 		local best = likeliest(vocabulary, word)
 		if best >= 0 then keep(best, cost) end
