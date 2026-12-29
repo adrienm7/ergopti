@@ -366,12 +366,19 @@ public class WindowsTest extends Options {
 		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
 		Assert.assertEquals("it kept the size of the former screen", 1, ((Closing) k).closed);
 		Assert.assertEquals("a page on the screen", 0, turned(alive, sized(fits, fits)));
+		Assert.assertEquals("kept once the screen has turned: its field is on the screen", said());
 		Assert.assertEquals("a page slow to take the new size", 0, turned(alive, sized(former, fits)));
 		Assert.assertEquals("a page that knows no bounds", 0, turned(alive, bounded(null, null)));
 		android.graphics.RectF low = new android.graphics.RectF(0, 0, 100, 2 * screen.height());
 		turned(alive, bounded(low, low));
 		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
 		Assert.assertEquals("a page left for a screen on its side", 1, ((Closing) k).closed);
+	}
+
+	/** The last line of the keyboard in the log. */
+	private static String said() {
+		List<ShadowLog.LogItem> all = ShadowLog.getLogsForTag("Clavier");
+		return all.get(all.size() - 1).msg;
 	}
 
 	/** The screen turns: the page made anew keeps its keyboard, the home screen that no field waits on has none. */
@@ -395,6 +402,8 @@ public class WindowsTest extends Options {
 		Assert.assertEquals("a field that tells its text otherwise", 0, turned(little, little));
 		k.i.inputType = android.text.InputType.TYPE_NULL;
 		Assert.assertEquals("a terminal", 0, turned(gone, gone));
+		Assert.assertEquals("a field that knows no place", 0, turned(gone, little));
+		Assert.assertEquals("kept once the screen has turned: its field cannot say where it is", said());
 		// Asked for by an application, nothing is judged.
 		k.f = null;
 		Assert.assertTrue(k.onShowInputRequested(0, false));

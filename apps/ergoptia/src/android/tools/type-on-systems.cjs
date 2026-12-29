@@ -113,12 +113,18 @@ function keep(name) {
 	return state;
 }
 
+/** Keeps the screen as it is when a check fails, and what Android then believes of the keyboard. */
+function keepRed(name) {
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+	fs.writeFileSync(path.join(SYSTEMS, `${name}-red-input.txt`), shell('dumpsys', 'input_method'));
+}
+
 const openField = () => openPage('Field');
 
 /** What the keyboard's window holds, after asking for the keyboard while it is not there. */
-function shown() {
+function shown(page = 'FIELD') {
 	const state = look();
-	if (!state) ask('FIELD', 'show');
+	if (!state) ask(page, 'show');
 	return state;
 }
 
@@ -142,17 +148,25 @@ function turnRemade(api) {
 	const name = `${api}-remade`;
 	const problems = [];
 	const [upright, side] = TURNS;
+	let askedAgain = 0;
 	try {
 		for (let i = 1; i <= TURNINGS; i++) {
 			const when = `at turn ${i} of ${TURNINGS}`;
 			openPage('Remade');
 			turnTo(api, upright);
 			until(`The keyboard of the page made anew, ${when}`, () => {
-				const state = look();
-				if (!state) ask('REMADE', 'show');
+				const state = shown('REMADE');
 				return state && upright.turned(state.screen);
 			});
 			sleep(SETTLE_MS);
+			// Android 16 once took back at once the keyboard asked for while the page was being made: it was gone before
+			// the turn, which proves nothing then
+			if (!look()) {
+				askedAgain++;
+				until(`The keyboard of the page made anew, once settled, ${when}`, () => shown('REMADE'));
+				sleep(SETTLE_MS);
+				if (!look()) throw new Error(`the page made anew does not keep its keyboard, ${when}`);
+			}
 			turnTo(api, side);
 			// Nothing asks for it here: the page had its keyboard, so it has it again
 			until(`The keyboard once turned, ${when}`, () => {
@@ -168,10 +182,10 @@ function turnRemade(api) {
 		}
 	} catch (error) {
 		problems.push(error.message);
-		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+		keepRed(name);
 	}
 	turnTo(api, upright);
-	return { name, problems };
+	return { name, problems, ...(askedAgain && { askedAgain }) };
 }
 
 /** Types a sentence with a mistake; what is wrong when the keyboard leaves it. */
@@ -319,7 +333,7 @@ function measure(api, mode, turn) {
 		problems.push(...float(name));
 	} catch (error) {
 		problems.push(error.message);
-		fs.writeFileSync(path.join(SYSTEMS, `${name}-red.png`), adb(['exec-out', 'screencap', '-p']));
+		keepRed(name);
 	}
 	fs.writeFileSync(path.join(SYSTEMS, `${name}-windows.txt`), shell('dumpsys', 'window'));
 	return row;
