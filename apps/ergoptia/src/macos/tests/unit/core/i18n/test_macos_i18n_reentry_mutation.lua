@@ -61,7 +61,9 @@ helpers.describe("macOS i18n: a reload re-entered while it stops or arms", funct
 			assert_one_reload(w)
 		end)
 	end)
+end)
 
+helpers.describe("macOS i18n: a deferred reload resumed or refused", function()
 	helpers.it("resumes a deferred delivery once, even one whose timer could not be stopped", function()
 		with_i18n(nil, function(i18n, w)
 			assert(i18n.set_locale("de"))

@@ -785,9 +785,8 @@ local function settle_ordinary_record(record)
 	return true
 end
 
---- Attempts a pending terminal under the same actual-effect reentry fence. An
---- owner's cleanup still owed does not refuse it: that owner's restore, the only
---- one to end the cleanup, waits for this settlement.
+--- Attempts a pending terminal under the same actual-effect reentry fence, even
+--- beside an owner's owed cleanup: that owner's restore waits for this one.
 --- @return boolean terminal No new publication occurs here.
 settle_ordinary_debt = function()
 	_ordinary_commit_busy = true
