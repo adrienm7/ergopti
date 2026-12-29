@@ -33,3 +33,18 @@ _TJMR_HalfCharacter() {
 	AssertEqual(StrLen(Text) + 1, Position)
 }
 Test("json members: half a character does not hide the member after it (json-member-runs)", _TJMR_HalfCharacter)
+
+; A member nobody asked for is still read: what its text may hold is no fault.
+_TJMR_SkippedTexts() {
+	for Skipped in ['\ud83d\ude00``a', '``', '\u00e9````', 'a``\n``b'] {
+		Members := JsonObjectMembers('{"x":["' . Skipped . '"],"y":1}', ["y"])
+		AssertEqual(1, Members.Count)
+		AssertEqual(1, Members["y"], Skipped)
+	}
+	Said := ""
+	try JsonObjectMembers('{"x":["\ud83d\ude00\a"],"y":1}', ["y"])
+	catch as Err
+		Said := Err.Message
+	AssertContains(Said, "invalid escape sequence")
+}
+Test("json members: a backtick in a skipped text is a character like another (json-member-runs)", _TJMR_SkippedTexts)
