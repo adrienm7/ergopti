@@ -2120,7 +2120,7 @@ var LayoutEditorPage = (function () {
 		/**
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
-		 * an action, a chord, or « disabled ».
+		 * an action, a chord, a repeat or magic key, or « disabled ».
 		 */
 		function spokenMapping(mapping) {
 			const kind = LayoutEditorModel.kindOf(mapping);
@@ -2129,6 +2129,8 @@ var LayoutEditorPage = (function () {
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
 			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			// A repeat or magic key by what it is: its board sign says nothing aloud.
+			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
 
