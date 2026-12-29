@@ -49,31 +49,7 @@
 			"source": "_state.epoch = _state.epoch + 1",
 			"original": "+",
 			"replacement": "-",
-			"occurrence": 2,
-			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "_state.epoch = _state.epoch + 1",
-			"original": "+",
-			"replacement": "-",
 			"occurrence": 3,
-			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "_state.epoch = _state.epoch + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 4,
-			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "_state.epoch = _state.epoch + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 6,
 			"reason": "Every epoch bump also installs fresh overrides and source_snapshot tables (or a new _state at init), which same_publication_owner compares by identity, so no capture taken before the bump can match again whatever value epoch takes."
 		},
 		{
@@ -1096,13 +1072,6 @@
 			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
 			"original": "m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled",
 			"replacement": "false",
-			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
-			"source": "if m.group and CoreState.groups[m.group] and not CoreState.groups[m.group].enabled then",
-			"original": "not",
-			"replacement": "",
 			"reason": "MagicAction.resolve drops mappings of a switched off group (engine.group_active) before asking the delay gate; tried with a disabled group."
 		},
 		{
@@ -2561,13 +2530,6 @@
 			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
 			"source": "if not existing or not existing.group_order then",
 			"original": "not existing or not existing.group_order",
-			"replacement": "true",
-			"reason": "ensure_group_order stamps every group before record_group runs: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "if not existing or not existing.group_order then",
-			"original": "not existing or not existing.group_order",
 			"replacement": "false",
 			"reason": "ensure_group_order stamps every group before record_group runs: dead fallback"
 		},
@@ -2607,27 +2569,6 @@
 			"original": "not _state or not name or name == \"\"",
 			"replacement": "false",
 			"reason": "the empty or nil name is refused again by the second of the two guards"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "local declared = (data.sections_order and #data.sections_order > 0) and data.sections_order",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "or (type(data.meta) == \"table\" and data.meta.sections_order or {})",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
-			"source": "or (type(data.meta) == \"table\" and data.meta.sections_order or {})",
-			"original": "\"table\"",
-			"replacement": "\"\"",
-			"reason": "the TOML reader copies meta.sections_order to data.sections_order: dead fallback"
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
@@ -7800,13 +7741,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "if type(rung) ~= \"table\" then return \"override section entry must be a table\" end",
-			"original": "\"override section entry must be a table\"",
-			"replacement": "\"\"",
-			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
 			"source": "if refusal then return refusal end",
 			"original": "refusal",
 			"replacement": "true",
@@ -7985,13 +7919,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "Logger.error(LOG, \"Override save refused because the candidate schema is invalid: %s.\", refusal)",
-			"original": "Logger.error(LOG, \"Override save refused because the candidate schema is invalid: %s.\", refusal)",
-			"replacement": "do end",
-			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
@@ -8160,14 +8087,6 @@
 			"source": "_state.epoch = _state.epoch + 1",
 			"original": "+",
 			"replacement": "-",
-			"occurrence": 5,
-			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
-		},
-		{
-			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
-			"source": "_state.epoch = _state.epoch + 1",
-			"original": "1",
-			"replacement": "2",
 			"occurrence": 5,
 			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
 		},
