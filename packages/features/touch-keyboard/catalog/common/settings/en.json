@@ -825,9 +825,13 @@
 		"cEnter": {
 			"label": "Enter"
 		},
-		"slideBack": {
-			"label": "Slide on Backspace",
-			"help": "To the left, erases one word after another; back to the right gives them back"
+		"wordsFix_fr": {
+			"label": "Correct in French",
+			"help": "Off, corrections are only offered"
+		},
+		"wordsFix_en": {
+			"label": "Correct in English",
+			"help": "Off, corrections are only offered"
 		},
 		"layersLocked": {
 			"label": "Also change the keys while Shift is locked",

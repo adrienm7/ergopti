@@ -6,7 +6,7 @@ TYPING
 • A number pad: It opens by itself where only digits are expected.
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
-• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. On iOS, only the slide does it.
+• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
 • Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose. Without selecting everything, which iOS lets no keyboard do.
 
 WRITE FASTER
@@ -24,6 +24,7 @@ CORRECTIONS
 • Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. French and English only.
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
+• A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.

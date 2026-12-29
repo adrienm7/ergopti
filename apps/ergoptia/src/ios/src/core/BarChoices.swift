@@ -39,6 +39,12 @@ public struct BarChoices: Equatable, Sendable {
 	/// Whether an offer alone stands in the middle.
 	public let centers: Bool
 	public let tipKey: TipKey
+	/// Whether a button leaves the text as it is typed.
+	private let hasQuiet: Bool
+
+	/// The width of a button, and the least three offers take on a narrow screen, in points.
+	public static let button = 44.0
+	private static let leastOffers = 3 * 64.0
 
 	public init(_ settings: Settings) {
 		tools = BarChoices.tools.filter { settings.flag($0.id) }.map(\.kind)
@@ -46,6 +52,7 @@ public struct BarChoices: Equatable, Sendable {
 		(stays, keepsEmojis) = (settings.flag("barStay"), settings.flag("emojiStays"))
 		(recalls, fills) = (settings.flag("tipInput"), settings.flag("tipsFill"))
 		(centers, tipKey) = (settings.text("tipPlace") == "center", settings.choice("tipKey"))
+		hasQuiet = settings.flag("quiet")
 	}
 
 	/// The buttons the bar shows while nothing is offered, but for the one that hides the keyboard.
@@ -56,6 +63,16 @@ public struct BarChoices: Equatable, Sendable {
 	public func buttons(isWide: Bool, hasEmojis: Bool, needsGlobe: Bool) -> [KeyKind] {
 		(hasName ? [.layouts] : []) + tools.filter { ($0 != .hands || isWide) && ($0 != .emoji || !hasEmojis) }
 			+ ends(needsGlobe: needsGlobe)
+	}
+
+	/// Whether the button that leaves the text alone is shown: those the user chose come before it when they need its room, and
+	/// so do three offers on the narrowest screens. Once on it stays, to be turned off.
+	/// - Parameters:
+	///   - buttons: How many others share the width.
+	///   - width: What the bar has for all of them, in points.
+	public func showsQuiet(isOn: Bool, beside buttons: Int, isOffered: Bool, in width: Double) -> Bool {
+		let taken = Double(buttons + 1) * BarChoices.button + (isOffered ? BarChoices.leastOffers : 0)
+		return hasQuiet && (isOn || taken <= width)
 	}
 
 	/// The buttons at the right of the bar, beside the one that hides the keyboard.

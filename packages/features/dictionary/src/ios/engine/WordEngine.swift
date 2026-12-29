@@ -133,7 +133,7 @@ public final class WordEngine {
 	/// The most the second word after says.
 	private let maxBeyond: Int
 	/// The words that are neither offered nor written by a correction, in lower case: typed as they are, they stay.
-	public var coarse: Set<Units> = []
+	private var coarse: Set<Units> = []
 	/// How every language words are offered in uses an apostrophe and a dot.
 	private let signs: Context.Signs
 	/// How many of the most frequent ends of a word are compared in their context.
@@ -244,6 +244,35 @@ public final class WordEngine {
 	}
 
 	private static func text(_ word: Units) -> String { String(decoding: word, as: UTF16.self) }
+
+	/// The words that are never offered nor the result of a correction: those of never_suggested.txt, unless the user wants
+	/// them like any other (then nothing). Typed as they are, they stay: they are words. One that another language of the
+	/// user has too, and uses more, is an everyday word there: « con » is « with » in Spanish.
+	/// - Parameter words: In lower case, by language.
+	public func setCoarse(_ words: [String: Set<Units>]) {
+		coarse = Set(words.flatMap { language, list in list.filter { !isUsualElsewhere($0, language, words) } })
+	}
+
+	private func isUsualElsewhere(_ word: Units, _ language: String, _ coarser: [String: Set<Units>]) -> Bool {
+		func use(_ vocabulary: Vocabulary) -> Int? { vocabulary.place(of: word).map(vocabulary.alone) }
+		let others = languages.filter { $0.language != language && coarser[$0.language]?.contains(word) != true }
+		guard let elsewhere = others.compactMap(use).max() else { return false }
+		return languages.first { $0.language == language }.flatMap(use).map { elsewhere > $0 } ?? true
+	}
+
+	/// Whether the last words are certainly not in this language: they say as much against it as they ever can.
+	public func isForeign(_ language: String, _ context: Context) -> Bool {
+		languages.first { $0.language == language }.map { behind($0, context) >= maxForeign } ?? false
+	}
+
+	/// The language the last words are in, or nil when they do not tell one from the others.
+	public func language(of context: Context) -> String? {
+		let likeliest = languages.filter { behind($0, context) == 0 }
+		return context.earlier.isEmpty || likeliest.count != 1 ? nil : likeliest[0].language
+	}
+
+	/// The languages that have a lower-case word.
+	public func languages(of word: Units) -> [String] { languages.filter { $0.knows(word) }.map(\.language) }
 
 	// ======= Ranking =======
 
@@ -448,7 +477,7 @@ public final class WordEngine {
 		offers.remove(typed)
 		if typed.isEmpty, context.startsSentence { shape = .title }
 		let likely = offers.ranked().prefix { $0.score >= offeredScore[strength]! }
-		return likely.lazy.filter { self.isOffered($0.shown) }.prefix(count).map {
+		return likely.lazy.filter { self.isOffered($0.shown, typed: context.typed) }.prefix(count).map {
 			Suggestion(text: WordEngine.text(letters.write($0.shown, shape)), score: $0.score)
 		}
 	}
@@ -760,7 +789,7 @@ public final class WordEngine {
 		let answers = accents.offers.ranked() + mistakes.offers.ranked().prefix { $0.score >= minScore }
 		for (shown, _) in answers where chosen.count < count {
 			let text = letters.write(shown, shape)
-			if text != context.typed, !chosen.contains(text), isOffered(text) { chosen.append(text) }
+			if text != context.typed, !chosen.contains(text), isOffered(text, typed: context.typed) { chosen.append(text) }
 		}
 		return chosen.map(WordEngine.text)
 	}
@@ -777,13 +806,29 @@ public final class WordEngine {
 		_ context: Context, next: Units? = nil, beyond: Units? = nil, _ strength: Strength, touches: [Touch]? = nil,
 		strays: [Stray] = []
 	) -> Correction? {
-		offered(judge(context, next: next, beyond: beyond, strength, touches: touches, strays: strays))
+		offered(judge(context, next: next, beyond: beyond, strength, touches: touches, strays: strays), typed: context.typed)
 	}
 
 	/// A correction, unless it writes a word that is never offered.
-	private func offered(_ made: Correction?) -> Correction? { made.flatMap { isOffered(Units($0.text.utf16)) ? $0 : nil } }
+	private func offered(_ made: Correction?, typed: Units) -> Correction? {
+		made.flatMap { isOffered(Units($0.text.utf16), typed: typed) ? $0 : nil }
+	}
 
-	private func isOffered(_ shown: Units) -> Bool { coarse.isEmpty || !(letters.toLower(shown).map(coarse.contains) ?? false) }
+	/// Whether a word may be offered or written by a correction of what was typed.
+	private func isOffered(_ shown: Units, typed: Units) -> Bool {
+		guard !coarse.isEmpty, let lower = letters.toLower(shown), coarse.contains(lower) else { return true }
+		return letters.toLower(typed).map { WordEngine.isRepeating($0, lower) } ?? false
+	}
+
+	/// Whether what was typed is this word with a letter held too long: nobody else's word, the user wrote it.
+	private static func isRepeating(_ typed: Units, _ word: Units) -> Bool {
+		if typed.count <= word.count { return false }
+		var at = 0
+		for letter in typed {
+			if at < word.count, letter == word[at] { at += 1 } else if at == 0 || letter != word[at - 1] { return false }
+		}
+		return at == word.count
+	}
 
 	private func judge(
 		_ context: Context, next: Units?, beyond: Units?, _ strength: Strength, touches: [Touch]?, strays: [Stray]
@@ -873,7 +918,7 @@ public final class WordEngine {
 	///   - context: The word just typed, after the one it may belong to.
 	///   - next: As `correct` is told it.
 	public func join(_ context: Context, next: Units? = nil, _ strength: Strength) -> Correction? {
-		offered(joinAny(context, next: next, strength))
+		offered(joinAny(context, next: next, strength), typed: context.typed)
 	}
 
 	private func joinAny(_ context: Context, next: Units?, _ strength: Strength) -> Correction? {
@@ -952,7 +997,7 @@ public final class WordEngine {
 	///   - touches: As `correct` is told them, for each character since the last space.
 	/// - Returns: All that stands since the last space, written right.
 	public func mend(_ before: String, next: Units? = nil, _ strength: Strength, touches: [Touch]? = nil) -> Correction? {
-		offered(mendAny(before, next: next, strength, touches: touches))
+		offered(mendAny(before, next: next, strength, touches: touches), typed: [])
 	}
 
 	private func mendAny(_ before: String, next: Units?, _ strength: Strength, touches: [Touch]?) -> Correction? {

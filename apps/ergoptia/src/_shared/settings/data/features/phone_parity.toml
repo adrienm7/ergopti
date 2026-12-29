@@ -375,11 +375,11 @@ android = { status = "cannot", reason = "Android keeps the shortcuts of the Wind
 
 [rules."shortcuts.wrap_text_if_selected"]
 android = { status = "partial", evidence = "android/Selected.java#guillemets", reason = "The bar offers to put a selection in guillemets; typing another symbol replaces the selection." }
-ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
+ios = { status = "partial", evidence = "ios/core/Typist.swift#wraps", reason = "A sign goes at both sides of the selection; iOS lets no keyboard select, so the text is no longer selected." }
 
 [rules."shortcuts.keys.wrap_text_if_selected"]
 android = { status = "partial", evidence = "android/Selected.java#guillemets", reason = "The bar offers to put a selection in guillemets; typing another symbol replaces the selection." }
-ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
+ios = { status = "partial", evidence = "ios/core/Typist.swift#wraps", reason = "A sign goes at both sides of the selection; iOS lets no keyboard select, so the text is no longer selected." }
 
 [rules."shortcuts.search"]
 android = { status = "partial", evidence = "android/Actions.java#ACTION_WEB_SEARCH", reason = "The search goes to the search application the phone chose; the engine is not a setting of the keyboard." }

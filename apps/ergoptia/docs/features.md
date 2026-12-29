@@ -37,9 +37,9 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Letters drawn with a finger](#finger-writing) | No | No | No | Yes | No |
 | [Chords of eight fingers](#finger-chords) | No | No | No | Yes | No |
 | [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | No |
-| [The keys an address needs](#field-keys) | No | No | No | Yes | Not yet |
+| [The keys an address needs](#field-keys) | No | No | No | Yes | Yes |
 | [The signs of a long press](#long-press-signs) | No | No | No | Yes | Not yet |
-| [Enter shows what it does](#enter-key) | No | No | No | Yes | Not yet |
+| [Enter shows what it does](#enter-key) | No | No | No | Yes | Yes |
 | [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Yes |
 | [Vibration and sound](#key-feedback) | No | No | No | Yes | Yes |
 
@@ -174,9 +174,8 @@ Settings: Slide on a key · Slide on Space
 Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step. Sliding back to the right gives the words back. The speed can be set.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: On iOS, only the slide does it.
 
-Settings: Speed when it is held · Whole words after a while · Slide from Backspace · Slide on Backspace
+Settings: Speed when it is held · Whole words after a while · Slide from Backspace
 
 <a id="phone-gestures"></a>
 
@@ -246,6 +245,7 @@ On each key, up to eight signs or short texts can replace those of a long press.
 The Enter key shows whether it sends, searches or goes to the next field. Where it sends, a long press writes a new line instead.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: A long press writes no new line: the application decides what Enter does.
 
 Settings: Enter shows what it does
 
@@ -622,7 +622,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [English spelling mistakes](#english-corrections) | Yes | Yes | Yes | Yes | Yes |
 | [Typography](#typography) | Yes | Yes | Yes | Not yet | Not yet |
 | [Words and apps left alone](#hotstring-exceptions) | Yes | Yes | Yes | Yes | Not yet |
-| [A button that leaves the text alone](#leave-my-text) | No | No | No | Yes | Not yet |
+| [A button that leaves the text alone](#leave-my-text) | No | No | No | Yes | Yes |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
 | [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
@@ -630,8 +630,8 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [The end of the sentence](#sentence-end) | No | No | No | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
 | [Words that sound alike](#sound-alike-words) | Not yet | In another form | In another form | Yes | Yes |
-| [No coarse word by itself](#coarse-words) | No | No | No | Yes | Not yet |
-| [The spelling of a country](#words-of-a-country) | No | No | No | Yes | Not yet |
+| [No coarse word by itself](#coarse-words) | No | No | No | Yes | Yes |
+| [The spelling of a country](#words-of-a-country) | No | No | No | Yes | Yes |
 
 <a id="offline-dictionary"></a>
 
@@ -666,7 +666,7 @@ On at the start.
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
+Settings: Typing mistakes and accents · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English · Correct in French · Correct in English
 
 <a id="brand-capitals"></a>
 
@@ -804,6 +804,7 @@ Settings: Hide coarse words
 The words the keyboard writes follow the country: British or American English, “Strasse” or “Straße”. It follows the phone at first, and can be chosen for English, French and German. What is typed stays as it is.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: English and French only.
 
 Settings: English · French · German
 

@@ -6,7 +6,7 @@ import UIKit
 /// What the keyboard offers above the keys, or its buttons when it has nothing to offer.
 final class TipsBar: UIView {
 	/// The least Apple asks for a target.
-	private static let target: CGFloat = 44
+	private static let target = CGFloat(BarChoices.button)
 	static let inset: CGFloat = 6
 	private static let textSize: CGFloat = 16
 	/// Hiding the keyboard is asked for blindly, from any page: its button is wider and never moves.
@@ -39,6 +39,10 @@ final class TipsBar: UIView {
 	var keysHaveEmojis = false {
 		didSet { if keysHaveEmojis != oldValue { shown = nil } }
 	}
+	/// Whether the text is left as it is typed, or nil where nothing would change it.
+	var isQuiet: Bool? {
+		didSet { if isQuiet != oldValue { shown = nil } }
+	}
 	var onTip: ((Tip) -> Void)?
 	/// An offer was held: the bar asks whether to forget it.
 	var onForget: ((Tip) -> Void)?
@@ -61,6 +65,8 @@ final class TipsBar: UIView {
 	/// The width of each offer, set once the bar has its own.
 	private var widths: [NSLayoutConstraint] = []
 	private var fitted = CGSize.zero
+	/// The width the bar had when its buttons were chosen.
+	private var filled: CGFloat = 0
 	/// Where the offers begin, and what stretches the buttons over the whole bar.
 	private lazy var stackStart = stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: TipsBar.inset)
 	private lazy var stackFill = stack.widthAnchor.constraint(
@@ -224,6 +230,8 @@ final class TipsBar: UIView {
 
 	override func layoutSubviews() {
 		super.layoutSubviews()
+		// Which buttons have room is only known once the bar has its width.
+		if shown != nil, bounds.width != filled { fillLetters() }
 		if scroll.bounds.size != fitted { fitOffers() }
 	}
 
@@ -251,8 +259,14 @@ final class TipsBar: UIView {
 
 	private func fill(_ views: [UIView], isOffered: Bool = false, hasArrow: Bool = false) {
 		fillStart(hasArrow: hasArrow, hasName: isOffered && choices.stays && choices.hasName)
+		filled = bounds.width
 		let emojis: [KeyKind] = isOffered && choices.keepsEmojis && !keysHaveEmojis ? [.emoji] : []
-		fillAlways(emojis + (isOffered && choices.stays ? choices.ends(needsGlobe: hasGlobe) : []))
+		let ends = emojis + (isOffered && choices.stays ? choices.ends(needsGlobe: hasGlobe) : [])
+		let others = (isOffered ? ends.count : views.count) + (hasArrow ? 1 : 0)
+		let hasQuiet = isQuiet.map { isOn in
+			choices.showsQuiet(isOn: isOn, beside: others, isOffered: isOffered, in: Double(bounds.width - lentWidth))
+		}
+		fillAlways(ends + (hasQuiet == true ? [.quiet] : []))
 		// The buttons share the bar, as on Android; an offer takes the room of its word.
 		stack.distribution = isOffered ? .fill : .fillEqually
 		for view in stack.arrangedSubviews { view.removeFromSuperview() }
@@ -264,6 +278,7 @@ final class TipsBar: UIView {
 	/// - Parameter isShort: Whether many buttons share the bar: a name would push the last ones out of sight.
 	private func button(_ kind: KeyKind, isShort: Bool = false) -> UIButton {
 		var configuration = UIButton.Configuration.plain()
+		let isOn = kind == .quiet && isQuiet == true
 		if isShort { configuration.contentInsets = .zero }
 		if kind == .space, isShort {
 			configuration.title = "␣"
@@ -271,15 +286,22 @@ final class TipsBar: UIView {
 			configuration.title = layoutName
 			configuration.titleLineBreakMode = .byTruncatingTail
 			configuration.contentInsets = .zero
-		} else if let name = KeySign.symbol(kind, isActive: false, isLocked: false) {
+		} else if let name = KeySign.symbol(kind, isActive: isOn, isLocked: false) {
 			configuration.image = UIImage(systemName: name)
 		} else {
 			configuration.title = KeySign.text(kind, .emojis) ?? KeySign.name(kind)
 		}
-		configuration.baseForegroundColor = UIColor(look.palette.dress(.hide).ink)
+		let dress = look.palette.dress(.hide, isActive: isOn)
+		configuration.baseForegroundColor = UIColor(dress.ink)
+		if isOn {
+			// Text that nothing corrects any more must not go unnoticed.
+			configuration.background.backgroundColor = UIColor(dress.fill)
+			configuration.background.cornerRadius = look.corner
+		}
 		let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in self?.onButton?(kind) })
 		button.accessibilityLabel = KeySign.name(kind)
 		if kind == .layouts { button.accessibilityValue = layoutName }
+		if kind == .quiet { button.accessibilityValue = isOn ? "Activé" : "Désactivé" }
 		button.accessibilityIdentifier = "bar-\(kind.rawValue)"
 		return button
 	}
