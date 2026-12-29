@@ -2313,6 +2313,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],
 			"repro": "npm run test:ci-network-retry"
+		},
+		{
+			"id": "ci-voiceover-setup",
+			"ordinal": 1313,
+			"name": "a hosted Mac is prepared for VoiceOver again after a stuck Control Center",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
+			"repro": "npm run test:ci-voiceover-setup"
 		}
 	]
 }

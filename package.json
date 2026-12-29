@@ -368,6 +368,7 @@
 		"test:package-publication": "node ./tools/test/test-package-publication.cjs",
 		"test:lockfile-workspaces": "node ./tools/test/test-lockfile-workspaces.cjs",
 		"test:ci-network-retry": "node ./tools/test/test-ci-network-retry.cjs",
+		"test:ci-voiceover-setup": "node ./tools/test/test-ci-voiceover-setup.cjs",
 		"test:site-reading-sources": "node ./tools/test/test-site-reading-sources.cjs",
 		"test:site-former-address": "node ./tools/test/test-site-former-address.cjs",
 		"test:managed-worker-steps": "node ./tools/test/test-managed-worker-steps.cjs",

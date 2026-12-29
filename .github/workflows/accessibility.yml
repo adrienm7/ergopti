@@ -181,9 +181,7 @@ jobs:
           key: guidepup-voiceover-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: Set up VoiceOver
-        run: |
-          npx --no-install guidepup setup --ci
-          npx --no-install guidepup install voiceover
+        run: bash tools/ci/runner/setup-voiceover.sh
 
       # macOS opens Quick Note when the pointer, which VoiceOver moves, reaches the
       # bottom right corner: its dialog then took the end of a window's walk.

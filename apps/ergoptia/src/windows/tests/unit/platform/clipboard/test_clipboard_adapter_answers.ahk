@@ -251,9 +251,13 @@ _CBA_UnpublishedBitmapIsDeleted() {
 	_CBT_WithClipboard(_Body)
 	_Body() {
 		Path := _MWR_Bitmap()
-		Loaded := { Handle: 0, Raise: false }
+		Loaded := { Handle: 0, LiveSize: 0, Raise: false }
+		; The type and the bare size are no proof: Windows Server reads both in the handle and
+		; answers them for a bitmap that is gone. Only filling a BITMAP needs the object.
+		SizeOf(Handle) => DllCall("Gdi32\GetObjectW", "Ptr", Handle, "Int", 32, "Ptr", Buffer(32, 0), "Int")
 		Keep(Self, &Handle, &Sequence, Admission) {
 			Loaded.Handle := Handle
+			Loaded.LiveSize := SizeOf(Handle)
 			if Loaded.Raise
 				throw Error("publication refused")
 			return false
@@ -262,8 +266,8 @@ _CBA_UnpublishedBitmapIsDeleted() {
 			for Raise in [false, true] {
 				Loaded.Raise := Raise
 				_MWT_Override(_CB_PublishLoadedBitmap, Keep, () => CB_WriteBitmapFile(Path))
-				AssertTrue(Loaded.Handle != 0, "setup: the bitmap was loaded")
-				AssertEqual(0, DllCall("Gdi32\GetObjectType", "Ptr", Loaded.Handle, "UInt"),
+				AssertTrue(Loaded.LiveSize > 0, "setup: the loaded bitmap has a size")
+				AssertEqual(0, SizeOf(Loaded.Handle),
 					"a bitmap the clipboard never took is deleted, raised: " . Raise)
 			}
 		} finally FileDelete(Path)
