@@ -65,6 +65,7 @@ return {
 	"tests.unit.updater.engine.install.test_boot_and_host_ports",
 	"tests.unit.updater.engine.install.test_config_backup_walk_edges",
 	"tests.unit.updater.engine.check.test_manager_repeated_calls",
+	"tests.unit.updater.engine.install.test_appimage_update_canceled",
 	"tests.unit.updater.engine.check.test_manager_b_settings",
 	"tests.unit.updater.engine.check.test_manager_b_requests",
 	"tests.unit.updater.engine.check.test_manager_b_pathname",
