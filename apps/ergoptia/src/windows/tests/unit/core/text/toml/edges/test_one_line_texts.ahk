@@ -41,7 +41,8 @@ Test("hotstring texts: every form gives the same text on the same line (one-line
 
 _TOLT_Comments() {
 	_TOLT_Rows([["a = 'b' # it's [x = 1¶c = 'd'¶", 'a = "b" # it' . "'s [x = 1¶c = " . '"d"¶'], ["# 'a' ‹¶b = 'c'¶", "# 'a' ‹¶b = " . '"c"¶'],
-		["  [it's]¶b = 'c'¶", "  [it's]¶b = " . '"c"¶'], ["a = don't¶b = 'c'¶", "a = don't¶b = " . '"c"¶'], ["a = 'b' # end", 'a = "b" # end']])
+		["  [it's]¶b = 'c'¶", "  [it's]¶b = " . '"c"¶'], ["a = don't¶b = 'c'¶", "a = don't¶b = " . '"c"¶'], ["a = 'b' # end", 'a = "b" # end'],
+		["a = don't, 'b' # x¶", "a = don't, " . '"b" # x¶']])
 }
 Test("hotstring texts: a comment, a header and a word keep their apostrophes (one-line-texts)", _TOLT_Comments)
 
@@ -51,14 +52,15 @@ _TOLT_Lists() {
 		["alternatives = [['a',¶['b']],¶'c']¶d = 1¶", 'alternatives = [["a", ["b"]], "c"]¶¶¶d = 1¶'],
 		["n = [1,¶2]¶a = 'b'¶", 'n = [1,¶2]¶a = "b"¶'], ["a = 'b' ]¶c = 'd'¶", 'a = "b" ]¶c = "d"¶'], ["a = 'b' ] [¶c = 1¶", "a = 'b' ] [¶c = 1¶"],
 		["k[ = 'b'¶c = 1¶", 'k[ = "b"¶c = 1¶'],
+		['a = ["x\n", ' . "'y']¶", 'a = ["x\n", "y"]¶'],
 		; A list never closed ends at the next assignment or at the end of the file.
-		["alternatives = ['a',¶b = 'c'¶", "alternatives = ['a',¶b = " . '"c"¶'], ["b = 'c'¶alternatives = ['a',¶'d'", 'b = "c"¶' . "alternatives = ['a',¶" . '"d"']])
+		["alternatives = ['a',¶b = 'c'¶", "alternatives = ['a',¶b = " . '"c"¶'], ["alternatives = ['a',¶b = ['c']]¶", "alternatives = ['a',¶b = " . '["c"]]¶'], ["b = 'c'¶alternatives = ['a',¶'d'", 'b = "c"¶' . "alternatives = ['a',¶" . '"d"']])
 }
 Test("hotstring texts: a list on several lines becomes one, blank lines after it (one-line-texts)", _TOLT_Lists)
 
 _TOLT_Refused() {
 	_TOLT_Rows([["a = 'b¶c = 'd'¶", "a = 'b¶c = " . '"d"¶'], ['a = "b ' . "'c'¶c = 'd'¶", 'a = "b ' . "'c'¶c = " . '"d"¶'], ["a = ‹b¶c = 'd'¶", "a = ‹b¶c = " . '"d"¶'],
-		["‹k‹ = 'b'¶", "‹k‹ = 'b'¶"], ["›k› = 'b'¶", "›k› = 'b'¶"], ["a = ‹\u0000‹¶c = 'd'¶", "a = ‹\u0000‹¶c = " . '"d"¶']])
+		["‹k‹ = 'b'¶", "‹k‹ = 'b'¶"], ["›k› = 'b'¶", "›k› = 'b'¶"], ["a = ‹\u0000‹ 'b'¶", "a = ‹\u0000‹ 'b'¶"], ["a = ‹\u0000‹¶c = 'd'¶", "a = ‹\u0000‹¶c = " . '"d"¶']])
 }
 Test("hotstring texts: a line that never closes stays as written (one-line-texts)", _TOLT_Refused)
 
