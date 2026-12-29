@@ -200,36 +200,20 @@ Test("LLM parser tokens: a correction is the least change, the context it leaves
 ; ==================================
 ; ==================================
 
-; The parser keeps the first valid policy it reads, so the malformed ones are
-; tried while the suite loads, before any test reads the shipped file.
-_LPTT_PolicyRefusals() {
-	global _SharedDir
-	Saved := _SharedDir
-	Root := A_Temp . "\llm-parser-policy-" . A_ScriptHwnd . "-" . A_TickCount
-	Seen := Map()
-	DirCreate(Root . "\ai\data")
+; The name of the limit a policy is refused for, the type of the refusal before it.
+_LPTT_PolicyRefusal(Policy) {
+	File := A_Temp . "\llm-parser-policy-" . A_ScriptHwnd . "-" . A_TickCount . ".json"
+	FileAppend(Policy, File, "UTF-8-RAW")
 	try {
-		_SharedDir := Root
-		for Policy in ['[]', '{}', '{"max_operand_bytes":8}', '{"max_operand_bytes":0,"max_grid_cells":8}',
-				'{"max_operand_bytes":"8","max_grid_cells":8}', '{"max_operand_bytes":8.5,"max_grid_cells":8}',
-				'{"max_operand_bytes":1,"max_grid_cells":0}', '{"max_operand_bytes":8,"max_grid_cells":-1}', '{"max_operand_bytes":8,"max_grid_cells":8}',
-				'{"max_operand_bytes":8,"max_grid_cells":8,"max_repeated_words":0}'] {
-			File := FileOpen(Root . "\ai\data\parser_limits.json", "w", "UTF-8-RAW")
-			File.Write(Policy)
-			File.Close()
-			Seen[Policy] := "accepted"
-			try _LLM_Parser_DiffWithinLimits("", "")
-			catch Any as Refusal
-				Seen[Policy] := Type(Refusal) . ": " . Refusal.Message
-		}
-	} finally {
-		_SharedDir := Saved
-		DirDelete(Root, true)
-	}
-	return Seen
+		_LLM_Parser_ReadLimits(File)
+		return "accepted"
+	} catch Any as Refusal
+		return Type(Refusal) . ": " . Refusal.Message
+	finally
+		FileDelete(File)
 }
 
-_LPTT_MalformedPolicy(Seen) {
+_LPTT_MalformedPolicy() {
 	Bytes := "ValueError: Invalid shared parser limit: max_operand_bytes"
 	Cells := "ValueError: Invalid shared parser limit: max_grid_cells"
 	Words := "ValueError: Invalid shared parser limit: max_repeated_words"
@@ -237,11 +221,11 @@ _LPTT_MalformedPolicy(Seen) {
 			'{"max_operand_bytes":0,"max_grid_cells":8}', Bytes, '{"max_operand_bytes":"8","max_grid_cells":8}', Bytes,
 			'{"max_operand_bytes":8.5,"max_grid_cells":8}', Bytes, '{"max_operand_bytes":1,"max_grid_cells":0}', Cells,
 			'{"max_operand_bytes":8,"max_grid_cells":-1}', Cells, '{"max_operand_bytes":8,"max_grid_cells":8}', Words,
-			'{"max_operand_bytes":8,"max_grid_cells":8,"max_repeated_words":0}', Words)
-		AssertEqual(Expected, Seen[Policy], "policy " . Policy)
+			'{"max_operand_bytes":8,"max_grid_cells":8,"max_repeated_words":0}', Words,
+			'{"max_operand_bytes":1,"max_grid_cells":1,"max_repeated_words":1}', "accepted")
+		AssertEqual(Expected, _LPTT_PolicyRefusal(Policy), "policy " . Policy)
 }
-Test("LLM parser limits: a malformed policy is refused by the name of its limit",
-	_LPTT_MalformedPolicy.Bind(_LPTT_PolicyRefusals()))
+Test("LLM parser limits: a malformed policy is refused by the name of its limit", _LPTT_MalformedPolicy)
 
 _LPTT_Repeat(Text, Count) {
 	Out := ""

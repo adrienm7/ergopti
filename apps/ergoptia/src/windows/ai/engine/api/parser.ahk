@@ -160,13 +160,21 @@ _LLM_Parser_LastWord(s) {
 _LLM_Parser_Limits() {
 	global _SharedDir
 	static Limits := 0
-	if !(Limits is Map) {
-		Candidate := JsonParse(FSReadStrict(_SharedDir . "\ai\data\parser_limits.json"))
-		for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
-			if !(Candidate is Map) || !Candidate.Has(Name) || !(Candidate[Name] is Integer) || Candidate[Name] < 1
-				throw ValueError("Invalid shared parser limit: " . Name)
-		}
-		Limits := Candidate
+	if !(Limits is Map)
+		Limits := _LLM_Parser_ReadLimits(_SharedDir . "\ai\data\parser_limits.json")
+	return Limits
+}
+
+/**
+ * Reads a parser policy.
+ * @param {String} Path A policy file, as parser_limits.json.
+ * @returns {Map} The limits, each a positive whole number; anything else throws.
+ */
+_LLM_Parser_ReadLimits(Path) {
+	Limits := JsonParse(FSReadStrict(Path))
+	for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
+		if !(Limits is Map) || !Limits.Has(Name) || !(Limits[Name] is Integer) || Limits[Name] < 1
+			throw ValueError("Invalid shared parser limit: " . Name)
 	}
 	return Limits
 }
