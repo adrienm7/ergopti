@@ -37,7 +37,6 @@ if git merge-base --is-ancestor "$RENAME" HEAD; then
 fi
 
 git merge --no-edit "$RENAME^"
-# The branch may bring generators whose packages the checkout does not hold yet.
 rel() { node -e 'process.stdout.write(require("#paths").rel(...process.argv.slice(1)))' "$@"; }
 node "$(rel tools.maintainer rename-folder.cjs)" "--move=$MOVE" --apply
 git commit -q -m "refactor(repo): follow the rename of $(basename "$MOVE" .json)"
