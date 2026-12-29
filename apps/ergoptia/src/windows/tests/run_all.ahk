@@ -2454,6 +2454,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/core/test_configuration_edges.ahk
 #Include unit/diagnostics/ui/healthcheck/core/test_collector_sections.ahk
 #Include unit/diagnostics/ui/healthcheck/core/test_collection_edges.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_probe_edges.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
