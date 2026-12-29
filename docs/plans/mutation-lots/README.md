@@ -15,26 +15,24 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests                 | Files | Mutants |
-| --------------------------------------------------------- | --------------------- | ----: | ------: |
-| [keyboard-macos-engine](keyboard-macos-engine.md)         | macos                 |    12 |  11,399 |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows               |    12 |   8,958 |
-| [actions-workflows-windows](actions-workflows-windows.md) | windows               |    24 |  10,858 |
-| [gestures-linux](gestures-linux.md)                       | linux                 |    21 |   7,995 |
-| [gestures-windows](gestures-windows.md)                   | windows               |    16 |   6,812 |
-| [shortcuts-macos](shortcuts-macos.md)                     | macos                 |    28 |  10,757 |
-| [entry-points](entry-points.md)                           | per file              |    35 |  14,308 |
-| [web-metrics](web-metrics.md)                             | JavaScript            |    24 |  12,140 |
-| [web-hotstring-editor](web-hotstring-editor.md)           | JavaScript            |    25 |  10,987 |
-| [web-imports-palette](web-imports-palette.md)             | JavaScript            |   101 |   6,913 |
-| [web-layout-editor](web-layout-editor.md)                 | JavaScript            |    10 |   7,489 |
-| [web-packages](web-packages.md)                           | JavaScript            |    27 |   7,753 |
-| [tools-build-python-a](tools-build-python-a.md)           | python                |    22 |  15,735 |
-| [tools-dev-bench](tools-dev-bench.md)                     | node + python         |    73 |  19,600 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node                  |   126 |  20,846 |
-| [tools-diagnostics-rest](tools-diagnostics-rest.md)       | node + lua + per file |    47 |  15,890 |
+| Lot                                                       | Tests      | Files | Mutants |
+| --------------------------------------------------------- | ---------- | ----: | ------: |
+| [tap-hold-windows](tap-hold-windows.md)                   | windows    |    12 |   8,958 |
+| [actions-workflows-windows](actions-workflows-windows.md) | windows    |    24 |  10,858 |
+| [gestures-windows](gestures-windows.md)                   | windows    |    16 |   6,812 |
+| [entry-points](entry-points.md)                           | per file   |    35 |  14,308 |
+| [web-layout-editor](web-layout-editor.md)                 | JavaScript |    10 |   7,489 |
+| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node       |   126 |  20,846 |
 
-211,537 mutants in all.
+Finished, their page kept for its notes and its equivalents:
+[hotstrings-windows](hotstrings-windows.md),
+[keyboard-macos-engine](keyboard-macos-engine.md),
+[tools-build-python-a](tools-build-python-a.md),
+[tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
+verdict), [web-hotstring-editor](web-hotstring-editor.md),
+[web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
+[web-packages](web-packages.md). Finished and without a page: `gestures-linux`,
+`shortcuts-lua`, `shortcuts-macos`, `tools-dev-bench`.
 
 ## Lots to finish
 
@@ -59,9 +57,8 @@ Most of their mutants are killed; the page lists what is left.
 | [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
 | [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                           | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                  | `dev`          |
-| [hotstrings-windows](hotstrings-windows.md)   | windows            | finished: 99.93 %, 30 survivors justified                                                   | **its branch** |
-| [metrics-macos](metrics-macos.md)             | macos              | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
-| [metrics-windows](metrics-windows.md)         | windows            | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
+| [metrics-macos](metrics-macos.md)             | macos              | see the page                                                                                | `dev`          |
+| [metrics-windows](metrics-windows.md)         | windows            | see the page                                                                                | `dev`          |
 | [swift](swift.md)                             | swift              | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
 
 « `dev` »: the work done so far is already there; create `mutation/<lot>-end` from the
@@ -69,13 +66,6 @@ latest `origin/dev`. « **its branch** »: `origin/mutation/<lot>` holds work `d
 not have, which touches shipped code that moved since. Create `mutation/<lot>-end` from
 it, merge `origin/dev` first, resolve by reading both sides, get the checks green, and
 hand that SHA to the coordinator before measuring anything.
-
-« Purge » (the metrics and typed text of this computer are erased for good, the safety
-copy included) is one feature on three systems: the shared rule and Linux are on `dev`.
-The macOS and Windows lots replace their own workaround by the shared rule, and call the
-shared refresh of the safety copy after they rewrite `data.sql`. **One container takes
-both.** It also compares `origin/mutation/metrics-common-b` with `dev` and takes what is
-missing.
 
 ## Who does what
 
