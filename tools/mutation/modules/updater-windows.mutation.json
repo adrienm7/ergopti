@@ -713,21 +713,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "'mutated' is a channel no answer lists, like '': asked every other action without a channel"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := \"\") {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -769,27 +754,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "either value drops the subscription object: closed a window with one"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, BornSuspended, 0, Owner), -1)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only a Map replaces effects: clicked each button of the page"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, BornSuspended, 0, Owner), -1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
-			"source": "_UpdateCheck_HandleMessage(Epoch, Raw, BornSuspended := false, Effects := 0, ActionOwner := unset) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
@@ -1505,32 +1469,10 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "_Updater_RefuseInstallWhileSuspended(NotifyFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 22,
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "_Updater_RequestMayPublish(Request, IsSuspended := unset, NotifyFn := 0, ForInstall := false) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 23,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1545,7 +1487,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 24,
+			"occurrence": 23,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1560,7 +1502,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 25,
+			"occurrence": 24,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1568,7 +1510,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 26,
+			"occurrence": 25,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1591,46 +1533,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 27,
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 28,
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "if !(IsSuspended ?? A_IsSuspended) {",
-			"original": "!(IsSuspended ?? A_IsSuspended)",
-			"replacement": "(true)",
-			"reason": "during a pause the notices taken out are put back by the loop below, which answers false too: tried by resuming while still paused"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 29,
+			"occurrence": 26,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1650,13 +1553,6 @@
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "_Updater_RunMenuRebuildForRequest(Request, WorkerFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "_Updater_OpenManualUrl(ResolveUrlFn, Request := unset, IsSuspended := unset, NotifyFn := 0, RunFn := (Url) => Run(Url)) {",
 			"original": "0",
 			"replacement": "1",
 			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
@@ -1761,7 +1657,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 31,
+			"occurrence": 28,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1769,7 +1665,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 32,
+			"occurrence": 29,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1777,7 +1673,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 33,
+			"occurrence": 30,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1792,7 +1688,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 34,
+			"occurrence": 31,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -1879,13 +1775,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/core.ahk",
-			"source": "Install := IsSet(_UpdaterDownloadRequest) ? _UpdaterDownloadRequest : 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a callable counts here, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/core.ahk",
 			"source": "0, Channel, OnJson, Url, Request)",
 			"original": "0",
 			"replacement": "1",
@@ -1920,7 +1809,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 37,
+			"occurrence": 34,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -2659,13 +2548,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "_Updater_RequestMayPublish(Request, true, 0, true)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object counts here, 0 and 1 are both none: tried by ending a request or an install without a second listener"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "NotifyFn := 0, CancelFn := _Updater_CancelSelfUpdateTransaction, ExpectedEpoch := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -2719,14 +2601,6 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "the default means that nobody listens or owns: only an object counts, 0 and 1 are both none: tried by calling without it"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "_Updater_CancelSelfUpdateTransaction(\"Staging completion lacked its original install observation.\", false, false, StagingEpoch)",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "no install reaches this end without its record, and only the redraw of the tray row would differ: tried by taking the record away from a started download"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
@@ -3053,14 +2927,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/self_update.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"occurrence": 46,
-			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/self_update.ahk",
 			"source": "if !InvocationPublished",
 			"original": "!InvocationPublished",
 			"replacement": "(true)",
@@ -3071,7 +2937,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 47,
+			"occurrence": 46,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -3086,7 +2952,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 48,
+			"occurrence": 47,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
@@ -3133,7 +2999,7 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"occurrence": 49,
+			"occurrence": 48,
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		}
 	]
