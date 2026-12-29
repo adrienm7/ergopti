@@ -26,6 +26,7 @@ M.REAL = {
 	["core.text.engine.number_policy"] = true,
 	["core.text.engine.table_util"] = true,
 	["diagnostics.engine.reports.error_description"] = true,
+	["keyboard.engine.absent"] = true,
 	["layouts.ui.menu.quit_layout"] = true,
 }
 

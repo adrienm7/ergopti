@@ -5007,6 +5007,8 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "O {@app} precisa da permissão de Acessibilidade para ler o teclado. Abra o {@app} novamente: ele abre Ajustes do Sistema > Privacidade e Segurança > Acessibilidade e mostra passo a passo como adicionar o {@app} com o botão + e ativá-lo.",
 	"startup.permission_missing": "Permissão em falta: {1}",
+	"startup.remap_unavailable": "Não foi possível carregar o motor de remapeamento do {@app}: os tap-holds e as combinações de teclas estão desativados nesta sessão. O menu, as definições e as atualizações continuam a funcionar. Feche e abra o {@app} novamente; se esta mensagem voltar, reinstale o {@app}.",
+	"startup.remap_unavailable_title": "O teclado não está remapeado",
 	"startup.curl_missing": "O programa curl do Windows ({1}) está em falta ou não pode ser lido. Os pedidos à IA local são recusados até voltar: repare ou atualize o Windows; o {@app} nunca o substitui.",
 	"startup.former_identity_regrant": "O app agora se chama {@app}. O macOS o trata como um app novo e pede novamente Acessibilidade e Monitoramento de Entrada, além de Gravação de Tela ou o item de início se você os usava. Permita o {@app} em Ajustes do Sistema > Privacidade e Segurança; as entradas do nome antigo podem ser removidas.",
 	"startup.engine_renamed_regrant": "O motor do {@app} tem um novo nome nesta versão. Se o macOS ainda o mostrar com o nome antigo ou voltar a pedir Acessibilidade ou Monitorização de entrada, permita o {@app} em Definições do Sistema > Privacidade e segurança; uma entrada que fique com o nome antigo pode ser removida.",

@@ -176,12 +176,4 @@ helpers.describe("the other runtime dependencies", function()
 			helpers.assert_eq(world.exits[1], 70)
 		end)
 	end
-
-	helpers.it("names a remap engine that cannot load, and never claims success", function()
-		local world = World.booted({ refuse = { ["keyboard.engine"] = true } })
-		local line = world:logged("error", "keyboard.engine failed to load")
-		helpers.assert_contains(line, "refused to load")
-		helpers.assert_eq(world:logged("info", "boot SUCCESSFUL"), nil)
-		helpers.assert_eq(world:calls(COORDINATOR .. ".request_exit")[1][2], 70)
-	end)
 end)
