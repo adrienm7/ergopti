@@ -208,43 +208,53 @@ TestLearnedWords_FileIsSealed() {
 }
 Test("learned words: the file is sealed for this account", TestLearnedWords_FileIsSealed)
 
-; Types in a window that may teach, or not.
+; Runs Body(Trial) in a window that may teach, or not.
 _LWT_InLayer(Teaches, Body) {
-	_LWT_With((*) => _DLT_With(() => (_DictionaryLayer.TeachesFn := () => Teaches, _DictionaryLayer.Choices.Learn := true, Body.Call())))
+	_LWT_With((*) => _DLT_With(Body, , , , Teaches))
+}
+
+; Types Text, then the word engine leaves every word it was asked about.
+_LWT_TypeLeft(Trial, Text) {
+	Asked := Trial.Corrections.Length
+	_DLT_Type(Text)
+	while ++Asked <= Trial.Corrections.Length
+		Trial.Corrections[Asked].OnLeft.Call()
 }
 
 TestLearnedWords_LayerTeaches() {
-	_LWT_InLayer(true, () => (
-		_DLT_Type("zorblax zorblax "),
+	_LWT_InLayer(true, (Trial) => (
+		_LWT_TypeLeft(Trial, "zorblax zorblax "),
 		AssertEqual("zorblax:2", _LWT_Words()),
 		AssertEqual("zorblax", LearnedWords_Ending("zorb", _DictionaryLayer.Constants).Output)))
-	_LWT_InLayer(false, () => (
-		_DLT_Type("zorblax zorblax "),
+	_LWT_InLayer(false, (Trial) => (
+		_LWT_TypeLeft(Trial, "zorblax zorblax "),
 		AssertEqual("", _LWT_Words(), "a private window teaches nothing")))
-	_LWT_InLayer(true, () => (
+	_LWT_InLayer(true, (Trial) => (
 		_DictionaryLayer.Choices.Correct := "off",
-		_DLT_Type("zorblax zorblax "),
+		_LWT_TypeLeft(Trial, "zorblax zorblax "),
 		AssertEqual("zorblax:2", _LWT_Words(), "learned for the completions alone")))
-	_LWT_InLayer(true, () => (
+	_LWT_InLayer(true, (Trial) => (
 		_DictionaryLayer.Choices.Learn := false,
-		_DLT_Type("zorblax zorblax "),
+		_LWT_TypeLeft(Trial, "zorblax zorblax "),
 		AssertEqual("", _LWT_Words(), "nothing is learned once its switch is off"),
 		AssertFalse(DictionaryLayer_IsLearning(), "and the page says so")))
 }
 Test("learned words: the dictionary layer teaches what nothing corrects", TestLearnedWords_LayerTeaches)
 
 TestLearnedWords_LayerLeavesOwnWords() {
-	_LWT_InLayer(true, () => (
+	_LWT_InLayer(true, (Trial) => (
 		LearnedWords_Keep("tres"),
 		_DLT_Type("tres "),
-		AssertEqual("", _DLT_LastBurst(), "the user's own word stays")))
-	_LWT_InLayer(true, () => (
+		AssertEqual(0, Trial.Corrections.Length, "no correction of the user's own word is asked for")))
+	_LWT_InLayer(true, (Trial) => (
 		_DLT_Type("tres "),
+		_DLW_Answer(Trial.Corrections[1], "très", 4),
 		AssertEqual("", _LWT_Words(), "a word corrected teaches nothing"),
 		HSE_UndoExpansion(HSE_Undoable, 1),
 		AssertEqual("tres:2", _LWT_Words(), "a correction taken back is a word")))
-	_LWT_InLayer(false, () => (
+	_LWT_InLayer(false, (Trial) => (
 		_DLT_Type("tres "),
+		_DLW_Answer(Trial.Corrections[1], "très", 4),
 		HSE_UndoExpansion(HSE_Undoable, 1),
 		AssertEqual("", _LWT_Words(), "nothing is kept from a private window")))
 }
