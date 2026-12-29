@@ -2,12 +2,12 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4069,
-		"total": 17490,
+		"total": 17488,
 		"complex_function": 2998,
 		"dead_export": 400,
-		"long_function": 4869,
+		"long_function": 4868,
 		"duplicate_block": 3291,
-		"long_file": 5624,
+		"long_file": 5623,
 		"import_cycle": 308
 	},
 	"files": {
@@ -3781,7 +3781,7 @@
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"import_cycle": 1,
-			"long_file": 9,
+			"long_file": 8,
 			"long_function": 2
 		},
 		"apps/ergoptia/src/macos/diagnostics/ui/healthcheck/helpers.lua": {
@@ -4198,8 +4198,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_adapter_wiring_reachability.lua": {
-			"duplicate_block": 1,
-			"long_function": 1
+			"duplicate_block": 1
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_karabiner_capsword_lock_release.lua": {
 			"duplicate_block": 1
