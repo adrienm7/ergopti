@@ -6,7 +6,8 @@
 			"mutate": [
 				"{ergoptia.macos}/init.lua",
 				"{ergoptia.macos}/tap_hold/ui/{menu_tap_holds,slot_picker,menu_tap_keys,tap_holds_status,dance_rows,keyboards_editor,home_row}.lua",
-				"{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua"
+				"{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua",
+				"{keyboard.package}/src/macos/engine/absent.lua"
 			],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/*.lua",
@@ -70,6 +71,7 @@
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts_and_gestures/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/state/*.lua",
+				"{ergoptia.macos}/tests/unit/menu/ui/scope/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/tap_holds/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/tray/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/watchers/*.lua",

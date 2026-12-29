@@ -28,8 +28,14 @@ those of `tools/mutation/run.cjs`, the reports written outside the checkout.
   of `CreateMutexW` and its wait of 0 or 1 ms.
 - **Bug fixed, Windows:** a pause pressed while the first tray menu was built stopped the whole boot: no tray menu, no
   layout poll and no autocorrection until a restart. The keys are served before that menu, so the pause is reachable.
-- **Under way, macOS:** when `keyboard.engine` cannot be loaded, the app must start without remapping and say so (the
-  maintainer, 29 December). It ends the driver today, since `428bc6befa`.
+- **Decision of the maintainer, 29 December, macOS:** when `keyboard.engine` cannot be loaded, the app starts without
+  remapping and says so; it ended the driver before, since `428bc6befa`. Nothing of the remapping is wired in that case, and
+  the menu receives a stand-in (`absent.lua`) that is off, so it still saves, pauses and quits. An engine that loads and
+  then refuses its start still ends the driver. The other systems: Windows has its engine in the script itself and starts
+  without the shared tap-hold defaults when their file is missing; Linux stops the daemon when `TapHold.init` raises or
+  refuses (`ergopti_hotstrings.lua`, « refusing input capture »), so it has no menu either: another lot's file, left as is.
+- **Seen in that session, not fixed (other lots):** `deployed_tap.lua` requires the engine again at each watched copy, and
+  `arm_one_shot_shift` asserts it is loaded: both raise into the log when it is absent.
 - **Under way:** the measuring tool now lists statements it left out (`mutation/tools-maintainer-mutation-fin`); every file
   is to be judged over that new list.
 - **Seen, not fixed:** in `layout_rows_policy.ahk`, a key of the registry whose `iso` record has no `row` raises instead of
@@ -38,7 +44,9 @@ those of `tools/mutation/run.cjs`, the reports written outside the checkout.
   is red because of `hotstrings/engine/expander/typed_sum.ahk` (hotstrings lot).
 - **To try on a real machine:** Windows, press the pause shortcut in the second after the keys answer at start, with a
   configuration of many hotstrings: the tray menu must appear, paused, and the driver must resume. Windows, a number-row
-  capture with no layout installed. macOS, the refusal line with the launcher stopped.
+  capture with no layout installed. macOS, the refusal line with the launcher stopped. macOS, a start with the shared
+  `tap_hold/data/defaults.toml` renamed: the menu must appear with its tap-hold rows gray, one message must say that the
+  keyboard is not remapped, a setting must save, and no key may stay remapped by the previous session.
 - Before removing this page and its TSV, run `npm run -s test:code-quality-ratchet` on the whole tree.
 
 Resume (as a normal user, one measurement at a time, none during a push; add `--quick --mutant-budget=60` for
