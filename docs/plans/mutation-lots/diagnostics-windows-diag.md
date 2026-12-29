@@ -37,14 +37,13 @@ Nobody can observe these under Wine, and none of them was tried.
 
 ## Under way
 
-- The repaired AutoHotkey lane was taken from the maintainer's tool branch.
-- First measure of `ui/error_dialog.ahk`, then of the files without a score in
-  the table below: `input_probe`, `field_run`, `startup_smoke`,
-  `test_progress`, `control`, both `console_window`, `report_shortcut`,
-  `log_openers`, `issue_link` and `redact`. The tests of the small ones are
-  written.
+- The repaired mutation tool, which also lists the statements it left out
+  before, was taken from the maintainer's tool branch.
+- First measure of the last four files, over that longer list:
+  `ui/error_dialog.ahk`, `input_probe`, `field_run` and `redact`.
 - Then a second pass over every file: the tests added since its first measure
-  are not counted in its score yet.
+  are not counted in its score yet, nor are the 208 mutants the repaired tool
+  adds to this folder.
 - The equivalents of the files listed as measured were read by a second reader
   told to refute them, those added later were not.
 
