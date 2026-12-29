@@ -51,6 +51,45 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 }
 
 {
+	const layout = {
+		rows: {
+			KeyA: ['a', 'A', 'æ', 'Æ'],
+			KeyB: ['b', 'a', null, null],
+			Space: [' ', null, null, null],
+			Quote: [{ dead: 'caron' }, null, null, null]
+		},
+		dead: { caron: { compose: { z: 'ž' } } }
+	};
+	const pressed = (characters) => keyUse(layout, characters).shares;
+	assert.deepEqual(pressed({ æ: 1 }), { AltGr: 50, KeyA: 50 });
+	assert.deepEqual(
+		Object.keys(pressed({ Æ: 1 })),
+		['Shift', 'AltGr', 'KeyA'],
+		'the third layer needs both modifiers'
+	);
+	assert.deepEqual(pressed({ a: 1 }), { KeyA: 100 }, 'the plainest press types a letter');
+	for (const space of ['\u00a0', '\u202f'])
+		assert.deepEqual(pressed({ [space]: 1 }), { Space: 100 });
+	// The layout has no z to put the caron on, so half the characters are missing.
+	assert.equal(keyUse(layout, { b: 1, ž: 1 }).missing, 50);
+}
+
+{
+	// Twelve keys pressed 1 to 12 times, in no order: the ten most used leave out 1 and 2.
+	const times = [3, 12, 1, 7, 9, 2, 11, 5, 4, 10, 8, 6];
+	const letters = LETTERS.slice(0, times.length);
+	const layout = {
+		rows: Object.fromEntries(letters.map((letter) => [letter, [letter]])),
+		dead: {}
+	};
+	const { top } = keyUse(
+		layout,
+		Object.fromEntries(letters.map((letter, i) => [letter, times[i]]))
+	);
+	assert.equal(top.toFixed(9), ((75 / 78) * 100).toFixed(9));
+}
+
+{
 	// « éc » and « Na » mix, « œu » is two vowels, « nt » two consonants; the rest is left out.
 	assert.deepEqual(letterPairs({ éc: 3, Na: 3, œu: 1, nt: 1, Ee: 9, 'e ': 9, abc: 9 }), {
 		mixed: 75,
@@ -106,6 +145,45 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 }
 
 {
+	// The letters of the alphabet on two rows of thirteen keys, three keys to a finger.
+	const keys = LETTERS.map((_, i) => ({
+		x: i % 13,
+		y: 1 + Math.floor(i / 13),
+		finger: String(Math.floor(i / 3))
+	}));
+	const distance = (bigrams) => againstChance(keys, bigrams).distance;
+	assert.equal(distance({ ca: 1, am: 3 }), 9.5, 'each pair weighs its share');
+	assert.equal(distance({ éa: 1, zn: 1 }), 8, 'an accent aside, é is e');
+	for (const [pair, why] of [
+		['abc', 'three letters'],
+		['a', 'one letter'],
+		[' a', 'a space first'],
+		['a ', 'a space last'],
+		['aa', 'a letter twice']
+	]) {
+		assert.throws(() => againstChance(keys, { [pair]: 1 }), /no pair/, why);
+		assert.equal(distance({ [pair]: 9, ba: 1 }), 1, why);
+	}
+	assert.throws(() => againstChance(keys.slice(1), { ab: 1 }), {
+		message: 'letter chance: a key per letter'
+	});
+
+	// The seed is fixed: every machine publishes these figures.
+	const figures = againstChance(keys, { ad: 1, be: 1, ab: 1 });
+	assert.deepEqual(
+		Object.fromEntries(Object.entries(figures).map(([name, value]) => [name, value.toFixed(9)])),
+		{
+			distance: '2.333333333',
+			// Worked out over every pair of keys, chance is 4.5995 key widths and 7.69 %.
+			distance_random: '4.599766481',
+			same_finger: '33.333333333',
+			same_finger_random: '7.975000000',
+			same_finger_beaten: '1.400000000'
+		}
+	);
+}
+
+{
 	const codes = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `Key${letter}`);
 	const typing = (letters) => ({
 		rows: Object.fromEntries(codes.map((code, i) => [code, [letters[i]]]))
@@ -120,6 +198,20 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 	assert.deepEqual(letters.a, { resting: 50, finger: 'pinky', finger_share: 50 });
 	assert.deepEqual(letters.b, { resting: 0, finger: 'middle', finger_share: 100 });
 	assert.throws(() => letterPlaces([lacking], () => 'index'), /no layout/);
+
+	// The fingers rest on eight keys; q stands on the one that is no letter key.
+	const { KeyQ, ...rows } = usual.rows;
+	const resting = letterPlaces([{ rows: { ...rows, Semicolon: KeyQ } }], () => 'index').letters;
+	const rested = Object.keys(resting).filter((letter) => resting[letter].resting === 100);
+	assert.deepEqual(rested, [...'adfjklqs']);
+
+	// The first layout seen gives a finger of its own, the two others share theirs.
+	const third = typing('bacdefghijklmnopqrstuvwxyz');
+	const most = letterPlaces([usual, other, third], (layout) =>
+		layout === usual ? 'ring' : 'thumb'
+	);
+	assert.equal(most.letters.z.finger, 'thumb');
+	assert.equal(Math.round(most.letters.z.finger_share), 67);
 }
 
 {
@@ -138,6 +230,22 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 		first: { sfb: { name: 'low', value: 1 }, rolls: { name: 'high', value: 9 } }
 	});
 	assert.throws(() => ranks(layouts, [{ id: 'sfb', better: 'none' }]), /neither/);
+
+	assert.throws(() => ranks([], measures), { message: 'layout ranks: no layout to rank' });
+	assert.equal(ranks(layouts.slice(0, 1), measures).unbeaten, 1);
+	// Half a point is enough to be first and to beat, and the first listed keeps a tie.
+	const close = ranks(
+		[
+			{ name: 'one', metrics: { sfb: 2, rolls: 5 } },
+			{ name: 'two', metrics: { sfb: 2, rolls: 5.5 } }
+		],
+		measures
+	);
+	assert.deepEqual(close, {
+		count: 2,
+		unbeaten: 1,
+		first: { sfb: { name: 'one', value: 2 }, rolls: { name: 'two', value: 5.5 } }
+	});
 }
 
 {
