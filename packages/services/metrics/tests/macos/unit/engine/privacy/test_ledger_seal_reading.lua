@@ -32,7 +32,7 @@ end
 ---   whether there was one, world.finish() runs them all.
 local function with_ledger(content, body)
 	helpers.with_fresh_modules({ SEAL, table.unpack(STUBS) }, function()
-		local world = { content = content, version = 0, timers = {}, cancelled = {}, errors = {}, clock = 0, look_ns = 0 }
+		local world = { content = content, version = 0, timers = {}, canceled = {}, errors = {}, clock = 0, look_ns = 0 }
 		local logger = helpers.make_logger_stub()
 		logger.error = function(source) world.errors[#world.errors + 1] = source end
 		package.loaded["core.logger.engine.logger"] = logger
@@ -47,7 +47,7 @@ local function with_ledger(content, body)
 				world.timers[#world.timers + 1] = handle
 				return handle, not world.refuse_timer
 			end,
-			cancel = function(handle) world.cancelled[#world.cancelled + 1] = handle return true end,
+			cancel = function(handle) world.canceled[#world.canceled + 1] = handle return true end,
 		}
 		package.loaded["core.fs.adapters.ledger_scrub"] = { signature = function() return "v" .. world.version end }
 		package.loaded["core.fs.adapters.ledger_rewrite_files"] = { new = function()
