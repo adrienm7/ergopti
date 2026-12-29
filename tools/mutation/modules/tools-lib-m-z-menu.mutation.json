@@ -203,7 +203,7 @@
 		},
 		{
 			"file": "{tools.lib}/menu/menu-shared-delegation.cjs",
-			"source": "'utf8'",
+			"source": "const raw = fs.readFileSync(path.join(__dirname, '../../test/test-ahk-loop-capture.cjs'), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "read without an encoding, the Buffer is sliced and joined into the same text"
@@ -249,6 +249,13 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "no token exists at the length, so no statement can match there"
+		},
+		{
+			"file": "{tools.lib}/menu/menu-row-availability.cjs",
+			"source": "const paren = tokens[at].kind === 'symbol' ? tokens[at].value : '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The stand-in of a token that is no symbol is only compared with the two parentheses, and neither text is one."
 		}
 	]
 }
