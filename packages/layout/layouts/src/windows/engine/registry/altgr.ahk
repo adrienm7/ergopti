@@ -302,7 +302,7 @@ AltGrShiftDispatch(SC, Table, *) {
     ; layer must only ever dispatch while SC138 is PHYSICALLY held. The hotkey
     ; criterion checks that authority on both layout families; this second check
     ; covers a release before the queued callback runs and reports it explicitly.
-    if !GetKeyState("SC138", "P") {
+    if !KS_IsDown("SC138") {
         try LoggerWarn("LayoutAltGr",
             "Spurious AltGr dispatch (SC138 not physically held — prefix flag latched?): SC={1}, SC138 logical={2}, suspended={3}.",
             SC, GetKeyState("SC138"), A_IsSuspended)

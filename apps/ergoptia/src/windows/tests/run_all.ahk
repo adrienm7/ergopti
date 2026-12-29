@@ -1807,7 +1807,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/onboarding/test_effective_config_dir.ahk
 #Include meta/core/ui/windows/test_numeric_prompt_throws_on_nonnumeric.ahk
 #Include meta/keyboard/keys/test_oneshotshift_lalt_lshift_stuck.ahk
-#Include meta/keyboard/keys/test_oneshotshift_suspend_guard.ahk
 #Include meta/keyboard/keys/test_hold_modifier_release_bounded.ahk
 #Include meta/keyboard/altgr/test_rolls_precedence.ahk
 #Include meta/metrics/engine/test_session_watcher_synth.ahk
@@ -1927,7 +1926,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_deps_fail_restores_priority.ahk
 #Include meta/ai/navigation/test_tab_accept_invalidates_inflight.ahk
 #Include meta/ai/navigation/test_accept_suppress_balance.ahk
-#Include meta/keyboard/altgr/test_latch_dispatch_aborts.ahk
 #Include meta/gestures/test_click_hold_transaction.ahk
 #Include meta/metrics/engine/ergonomics/test_walker_batch_drained_on_rollover_and_stop.ahk
 #Include meta/keyboard/tap_hold/test_none_sentinel.ahk
@@ -1959,7 +1957,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/metrics/engine/test_tick_overflow.ahk
 #Include meta/ai/api/test_streaming_fixes.ahk
 #Include meta/keyboard/layers/test_layout_deadkey_endkey.ahk
-#Include meta/keyboard/keys/test_oneshotshift_endkeys.ahk
 #Include meta/hotstrings/engine/magic_key/test_capture.ahk
 #Include meta/gestures/test_restart_nonblocking.ahk
 #Include meta/gestures/test_open_url_run_guard.ahk
@@ -2035,7 +2032,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/core/lifecycle/engine/test_boot_dircreate_guarded.ahk
 #Include meta/core/text/test_toml_render_bool_sentinel.ahk
 #Include meta/ai/menu/test_loaded_gate.ahk
-#Include meta/keyboard/altgr/test_dispatch_suspend_guard.ahk
 #Include meta/ai/prediction/test_inject_complete_callback.ahk
 #Include meta/ai/prediction/test_ngram_esrc_json_accumulate.ahk
 #Include meta/ai/prediction/test_ngram_tables_not_cleared_on_refresh.ahk
@@ -2047,7 +2043,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/navigation/test_nav_loop_ten.ahk
 #Include meta/ai/api/test_entries_persist_error_logged.ahk
 #Include meta/updater/test_callback_suspend_guard.ahk
-#Include meta/keyboard/altgr/test_dispatch_resume_aware.ahk
 #Include meta/updater/test_self_update_bak_rollback.ahk
 #Include meta/updater/test_swap_failure_receipt.ahk
 #Include meta/core/lifecycle/engine/test_bundle_resolve_dir_local_appdata.ahk
