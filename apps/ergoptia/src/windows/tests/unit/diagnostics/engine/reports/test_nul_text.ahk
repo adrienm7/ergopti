@@ -49,6 +49,23 @@ _NUL_Log() {
 }
 Test("log export: the lines after a NUL are exported (log-export-nul-lines)", _NUL_Log)
 
+_NUL_RecentErrors() {
+	Line := "2026-12-29 10:00:00:000 [ERROR] [X] ", Nul := Chr(0)
+	Path := A_Temp . "\nul-errors-" . A_TickCount . "-" . Random(1000, 9999) . ".log"
+	try {
+		FileAppend(Line . "one`r`n" . Nul . Nul . Nul . "`r`n" . Line . "two`r`n", Path, "UTF-8-RAW")
+		Tail := _HealthCheck_ReadTail(Path, 1000)
+		Entries := _HealthCheck_ParseErrorsTail(Tail["chunk"], Tail["at_file_start"], 10)
+	} finally FileDelete(Path)
+	AssertEqual(2, Entries.Length, "an error logged after a power cut is still shown")
+	AssertEqual(Line . "one`n   ", Entries[1])
+	AssertEqual(Line . "two", Entries[2])
+	Bytes := Buffer(4, 0)
+	AssertEqual("  ", _HealthCheck_DecodeTail(Bytes, 2))
+	AssertEqual(0, NumGet(Bytes, 2, "UChar"), "only the bytes read are touched")
+}
+Test("recent errors: the errors after a NUL are shown (recent-errors-nul)", _NUL_RecentErrors)
+
 _NUL_DayLog() {
 	global _SharedDir
 	Limits := JsonParse(FSReadStrict(_SharedDir . "\diagnostics\data\day_log.json"))

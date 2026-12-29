@@ -584,7 +584,15 @@ _HealthCheck_ReadTail(Path, MaxBytes) {
 ; @param Length {Integer} Byte count.
 ; @returns {String}
 _HealthCheck_DecodeTail(Bytes, Length) {
-	return (Length > 0) ? StrGet(Bytes, Length, "UTF-8") : ""
+	if (Length <= 0)
+		return ""
+	; StrGet stops at a NUL, which a power cut can leave in a log: it becomes a space
+	Cursor := Bytes.Ptr, End := Bytes.Ptr + Length
+	while Hole := DllCall("msvcrt\memchr", "Ptr", Cursor, "Int", 0, "UPtr", End - Cursor, "CDecl Ptr") {
+		NumPut("UChar", 0x20, Hole)
+		Cursor := Hole + 1
+	}
+	return StrGet(Bytes, Length, "UTF-8")
 }
 
 ; Turns the tail of an errors file into its WARNING and ERROR entries: the AHK
