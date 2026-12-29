@@ -16,7 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { batchesOf } = require('./lib/wine-batches.cjs');
+const { batchesOf, gatherSources } = require('./lib/wine-batches.cjs');
 const { processFiles } = require('./find-order-culprit.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
@@ -28,6 +28,23 @@ const LISTED = {
 assert.deepEqual(batchesOf(['a', 'b', 'c', 'd', 'e'], 2, LISTED), [['a', 'c'], ['d', 'e'], ['b']]);
 assert.deepEqual(batchesOf(['b'], 60, LISTED), [['b']]);
 assert.deepEqual(batchesOf([], 60, LISTED), []);
+
+// The files that read the driver's sources share one process per desktop, where the
+// first of them stood; each process that ran one used to read the driver again. They are
+// dealt in turn: cut in a row, one process held half of the time.
+const mixed = ['near', 'meta/1', 'b', 'meta/2', 'c', 'meta/3', 'd', 'meta/4', 'meta/5'];
+assert.deepEqual(gatherSources(mixed, 2, 2, LISTED), [
+	['near', 'c'],
+	['meta/1', 'meta/3', 'meta/5'],
+	['b'],
+	['meta/2', 'meta/4'],
+	['d']
+]);
+assert.deepEqual(gatherSources(['meta/1', 'meta/2', 'meta/3'], 2, 4, LISTED), [
+	['meta/1', 'meta/3'],
+	['meta/2']
+]);
+assert.deepEqual(gatherSources([], 60, 4, LISTED), []);
 
 // The two files of the defect, under the tracked ledger.
 const ROWS = 'unit/layouts/engine/registry/test_rows_policy.ahk';
