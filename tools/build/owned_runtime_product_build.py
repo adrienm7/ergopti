@@ -147,7 +147,7 @@ def report_module_map(repository):
 
 LUA_ARCHIVE_SHA256 = "9fbf5e28ef86c69858f6d3d34eccc32e911c1a28b4120ff3e84aaa70cfbf1e30"
 NATIVE_BACKEND = "tools/diagnostics/hs274_native_build.py"
-NATIVE_BACKEND_SHA256 = "bebd311d6299529a54f7fc414f1353074ad798ca07ee7494eeb14f2f8fbd9277"
+NATIVE_BACKEND_SHA256 = "26d2627008933e95ad3a778f288644679bc65f18cbdb6a611a2b7c6f49966d36"
 HAMMERSPOON_COMMIT = "1469832361b4c3687ec7d589c1b4efe4d3b742ee"
 # Actual Hammerspoon1.1.1 vendored source, not a standard-Lua ABI assumption.
 HAMMERSPOON_HEADERS = (
