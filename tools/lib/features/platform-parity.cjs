@@ -206,18 +206,40 @@ function findOwner(files, tokens, kind) {
 	const pools = [files.driver, files.shared];
 	if (kind === 'action' || kind === 'layer') pools.push(files.generated);
 	for (const pool of pools) {
-		const hits = [];
-		for (const file of pool) {
-			let score = 0;
-			for (const token of tokens) score += file.tokens.get(token) || 0;
-			if (score > 0) hits.push({ file: file.rel, score });
-		}
-		if (hits.length) {
-			hits.sort((a, b) => b.score - a.score || a.file.length - b.file.length);
-			return { file: hits[0].file, files: hits.length };
+		const spelled = spellersOf(pool);
+		const scores = new Map();
+		for (const token of tokens)
+			for (const { file, count } of spelled.get(token) || [])
+				scores.set(file, (scores.get(file) || 0) + count);
+		if (scores.size) {
+			// The files of a pool are ranked in its order when all else is equal.
+			const hits = pool
+				.filter((file) => scores.has(file))
+				.sort((a, b) => scores.get(b) - scores.get(a) || a.rel.length - b.rel.length);
+			return { file: hits[0].rel, files: hits.length };
 		}
 	}
 	return null;
+}
+
+const spellers = new WeakMap();
+/**
+ * Which files of a pool spell each token, and how often. Every entry is looked up
+ * in every file of its OS: read file by file, that was half of two generators.
+ * @param {{rel: string, tokens: Map<string, number>}[]} pool Indexed files.
+ * @returns {Map<string, {file: object, count: number}[]>}
+ */
+function spellersOf(pool) {
+	if (!spellers.has(pool)) {
+		const byToken = new Map();
+		for (const file of pool)
+			for (const [token, count] of file.tokens) {
+				if (!byToken.has(token)) byToken.set(token, []);
+				byToken.get(token).push({ file, count });
+			}
+		spellers.set(pool, byToken);
+	}
+	return spellers.get(pool);
 }
 
 // =================================
