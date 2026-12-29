@@ -173,6 +173,25 @@ local function rolled(ctx, key, events, others)
 		{ type = "expression_if", expression = others .. " >= 1" }, Events.before("lone_until_" .. key.code))
 end
 
+--- With no other home row key down, of either hand, nothing waits or holds any
+--- more: what a hand left behind goes, or it would modify the next letter struck,
+--- or be typed late. An armed one-shot waits in `nested` with no key down.
+local function all_up(ctx, key, events)
+	local names = { Events.name("armed") }
+	local left = { set("held", 0), set("real", 0), set("waiting", 0), set("wanted", 0), set("nested", 0), set("alone", 0),
+		set("rolled", 0) }
+	for _, hand in ipairs({ "left", "right" }) do
+		for _, letter in ipairs(ctx.home[hand]) do
+			left[#left + 1] = set("rank_" .. letter.code, 0)
+			if letter ~= key then
+				names[#names + 1] = Events.name("down_" .. letter.code)
+				names[#names + 1] = Events.name("held_by_" .. letter.code)
+			end
+		end
+	end
+	extend(events, left, { type = "expression_if", expression = "0 >= " .. table.concat(names, " + ") })
+end
+
 --- What a home row key's release does, whatever became of it.
 local function released(ctx, key)
 	local hand, keys = key.hand, ctx.home[key.hand]
@@ -234,6 +253,7 @@ local function released(ctx, key)
 		{ type = "expression_if", expression = "0 >= " .. others } }) do
 		decides(ctx, key, events, { set("rank_" .. key.code, 0) }, over)
 	end
+	if not ctx.opposite_hand then all_up(ctx, key, events) end
 	return events
 end
 

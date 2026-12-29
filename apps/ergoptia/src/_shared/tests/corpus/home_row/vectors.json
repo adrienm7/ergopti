@@ -1289,6 +1289,52 @@
 				["up KeyJ", 880, "KeyJ -KeyJ"],
 				["up KeyS", 900, ""]
 			]
+		},
+		{
+			"id": "a_hand_that_let_go_out_of_order_leaves_no_modifier",
+			"description": "Without the opposite hand rule, two keys of a hand held, tapped again and let go one after the other leave no modifier for the next letter.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyA", 300, ""],
+				["up KeyA", 320, "KeyA -KeyA"],
+				["up KeyF", 840, "-ctrl"],
+				["down KeyF", 1140, ""],
+				["tick", 1340, "+ctrl"],
+				["down KeyA", 1360, ""],
+				["up KeyF", 1380, ""],
+				["down KeyF", 1400, ""],
+				["up KeyA", 1520, "KeyA -ctrl"],
+				["tick", 1600, "+ctrl -KeyA"],
+				["up KeyF", 2040, "-ctrl?"],
+				["down KeyA", 2340, ""],
+				["up KeyA", 2360, "KeyA -KeyA"]
+			]
+		},
+		{
+			"id": "a_letter_two_long_holds_used_is_not_typed_later",
+			"description": "Without the opposite hand rule, a letter held past every delay between two others is not typed by the next letter struck.",
+			"settings": {
+				"opposite_hand": false
+			},
+			"steps": [
+				["down KeyF", 0, ""],
+				["tick", 200, "+ctrl"],
+				["down KeyL", 220, ""],
+				["up KeyL", 240, "KeyL -KeyL"],
+				["up KeyF", 260, "-ctrl"],
+				["down KeyD", 380, ""],
+				["tick", 580, "+shift"],
+				["down KeyF", 900, ""],
+				["up KeyD", 1060, ""],
+				["tick", 1100, "+ctrl -shift?"],
+				["up KeyF", 1580, "-ctrl?"],
+				["down KeyA", 1880, ""],
+				["up KeyA", 1900, "KeyA -KeyA"]
+			]
 		}
 	]
 }

@@ -158,7 +158,25 @@ helpers.describe("home row random strikes, either hand allowed (home-row-same-ha
 			end
 			engine:advance(2000)
 			helpers.assert_nil(next(engine:pressed()), "round " .. round .. ": a modifier stays down")
+			-- No key is down: what a hand left would modify or join the next letters.
+			engine:clear()
+			for _, key in ipairs({ "s", "a", "u" }) do
+				engine:down(key)
+				engine:advance(20)
+				engine:up(key, true)
+				engine:advance(400)
+			end
+			helpers.assert_eq(HomeRow.strokes(engine), "s a u", "round " .. round .. ": the next letters are only themselves")
 		end
+	end)
+
+	helpers.it("leaves nothing for the letters struck once every key is up", function()
+		typed({
+			{ "+f 300 +d 20 -f 20 +s 20 -s 20 -d 300 +a 20 -a", "ctrl+shift+s a" },
+			{ "+s 520 +j 20 +f 220 -s 60 +d 20 -f 520 -d 160 -j 300 +a 20 -a", "alt+j a" },
+			{ "+a 20 +s 220 -a 20 +a 20 +j 60 -a 20 -s 20 -j 300 +a 20 -a", "super+j a" },
+			{ "+s 220 +a 20 -s 20 +s 160 -s 20 -a 300 +u 20 -u", "u" },
+		}, ANY_HAND)
 	end)
 end)
 
