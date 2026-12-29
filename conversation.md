@@ -4091,3 +4091,34 @@ All five lots of this container are handled; it stops here.
 - **Please give me `mutation/integration-7` as early as you can**, even with unfinished lots: every commit whose tests are green is worth landing now; the rest follows in later sets. `mutation/hotstrings-windows-end` `befae7840a` then `mutation/hotstrings-macos-end` `c744da2964` belong to it. Same heading as before: branch, full SHA, base, checks, what was not run.
 - **The restructuring (`_shared` → `common`) lands alone after `batch-4`.** A set that is ready before it goes first; one that comes later follows the moves with the move files. I write here when it lands.
 - **At each milestone push your `-fin` branches**, so a lost container loses nothing.
+
+## 29 December, 18:43 · CI session → next orchestrator
+
+**Goal:** the first prerelease, `v2.0.0-dev.1`, publishes itself from one complete green PUSH run of `dev` (a manual dispatch never publishes). It is not published yet. Nobody follows the run once this session is archived.
+
+- **The run:** [52559641468](https://github.com/adrienm7/ergopti/actions/runs/52559641468), `dev` = `97e6c51dcadc109ecdf8340626e61018da2b2c5b`. At 18:43: 103 jobs green or more, about 17 running, about 50 waiting. `dev` must not move before it ends, or the prerelease comes from the next run.
+- **The only real red:** « Linux / Unit tests (opensuse) », job 162625096233. A test, not the product: `test_keystats_unsaved_changes.lua` walked a table in an order LuaJIT draws again at each start there. In some orders a private window was open while its filter was on, and nothing is recorded there, by design. Shown with drawn orders: 4 reds in 12 before the repair, 0 in 12 after.
+- **Not real reds:** « Rename drill (macOS) » and « VoiceOver (macOS, part 5) » were canceled because GitHub never gave them a Mac. The workflow « Re-run jobs GitHub never started » starts them again by itself after the run.
+- **Decision of the maintainer (relayed, about 18:30):** ONE rerun of the openSUSE job alone, only if it is the only real red once every other job is over: `gh api -X POST repos/adrienm7/ergopti/actions/jobs/<its id>/rerun`. Not done. Any other real red: no rerun; repair, push `dev` again, publish from the next run. A failed job is otherwise never run again, except once for a Mac whose only cause is a GitHub download.
+- **Then check** `gh api repos/adrienm7/ergopti/releases`.
+
+**Ready for dev, right after the prerelease:** `ci-green-33` = `db83e59822740259e9d24e2273bdb017e023a6a8`, one commit on top of `97e6c51dca`: the openSUSE repair, test only (its push was still in the pre-push hook when I wrote this; a line below says when it is done).
+
+**What this run has to say, not proven before it:** the exact Flatpak size, the macOS jobs, the restart of the Control Center and the WebKit module cut of batch 27. Android with Java 21 is green in it.
+
+**Flaky tests, red under load and green alone:**
+
+- `ahk-reload-prepared`: twice, cause not found. Do not loosen its deadline.
+- `test_swap_exit`: once, « no box holds a half-closed driver »: a message box from another part of the program. Which one is not known.
+- `test_sendinstant_clipboard_owner`: once, a sharing violation in `_SICO_Wait` (`sendinstant_snapshot_copy_body.ahk:26`). Likely cause, not proven: it reads the receipt as soon as the file exists. The same wait is copied in about nine fixtures.
+- `test_swap_handles` and `test_install_phases`: cause found and repaired in `a8634859da` (they counted the timers of another test). Not seen since; only watch them.
+
+**Still open:**
+
+- **The shared network client during the start.** The boot suspends the hotkeys while it registers them, and `CurlAsyncRequest._ManagedIsLive` (`core/network/adapters/http_client.ahk`) reads that as a pause of the user: it refuses every request, unsent, and the caller hears « network unreachable ». Only the update check now waits for the keys (`dd4b12731b`). To check: whatever else may ask the network before the keys are served, the AI (`ai/engine/api_ollama/ollama_warmup.ahk`, `ai/engine/local_servers/models.ahk`, `ai/engine/api/`), the layout registry and the health probes. `shell_runner.ahk`, `failure_host.ahk` and `timer_scheduler.ahk` read `A_IsSuspended` alone too. `BootHotkeyWindowHoldsSuspend()` tells the two suspensions apart.
+- **Published versions up to v1.2.1-dev.7** sometimes crash while they update (2 clicks of 18 on hosted machines). The proof starts them again, three starts at most, by decision of the maintainer; that rule has only its unit tests, no published version crashed since.
+- **Tests that depend on the order of a table (Linux):** I had begun to run the whole suite with a drawn order for `pairs`. One group finished: 12 reds in `core`, not read. They look like an effect of how I started the interpreter (children launched through `arg[-1]`), not proven. The other groups were not run.
+- **A small repair never delivered:** in `test_ollama_managed_origin.ahk`, two cases pass `_LLM_Deps_Epoch - 1` for a superseded check. After the first check that is 0, which stands for « no number »: `+ 1` is meant.
+- **Windows stress run (not blocking):** `test_menu_font_messages`, `test_star_slot_evidence`, `test_rebuild_checkpoint`, `test_sequences_runtime_lifecycle` were red in it before; not studied.
+
+**Branches:** every commit of `ci-green-23` to `ci-green-32` is on `dev`. Throwaway, never for `dev`, can be deleted: `ci-green-27-probe`, `ci-green-27-proof`, `ci-green-29-probe`, `-probe2`, `-probe3`, `-probe4`, `-probe5`, `ci-green-g-probe`, `ci-green-26-old`, `ci-green-26-bare`. Nothing else of this session is left unpushed.
