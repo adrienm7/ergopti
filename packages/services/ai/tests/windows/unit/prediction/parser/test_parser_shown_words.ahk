@@ -131,6 +131,7 @@ _LPSW_NothingOffered() {
 	; A word like any other
 	for Block in ["mutated", "NEXT_WORDS: mutated"]
 		AssertEqual(" mutated", LLM_Parser_ProcessPrediction("le", "le", Block)["to_type"], Block)
+	AssertEqual("mutated", LLM_Parser_ProcessPrediction("le ", "le ", "NEXT_WORDS: mutated")["to_type"], "after a typed space too")
 	AssertEqual("", LLM_Parser_ProcessPrediction("mot", "mot", "un deux", 3), "fewer words than asked for")
 }
 Test("LLM parser shown: an answer that offers nothing is empty", _LPSW_NothingOffered)
