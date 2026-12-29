@@ -89,7 +89,7 @@ _THFE_Admission(Folder) {
 	AssertEqual(0, _HotstringsSectionAdmit("Personal", "one", Map()).Cached, "the user's file is read, never a compiled copy")
 	Held := IsSet(_HotstringsCommonOverrideAdmitted) ? _HotstringsCommonOverrideAdmitted : unset
 	_HotstringsCommonOverrideAdmitted := false
-	try AssertEqual(0, HotstringsCategoryCachedRows("autocorrection", Map("words", 5)).Rows.Length, "a section without settings asks for nothing")
+	try AssertEqual(0, HotstringsCategoryCachedRows("autocorrection", Map("unsaid", Map(), "words", 5)).Rows.Length, "a section without settings asks for nothing")
 	finally _HotstringsCommonOverrideAdmitted := IsSet(Held) ? Held : unset
 }
 Test("category registration: only an enabled section waits for the migration (hotstring-file-edges)", () => _TLCR_WithCatalogue(_THFE_Admission))
