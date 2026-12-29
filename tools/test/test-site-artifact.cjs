@@ -410,6 +410,8 @@ function checkCommands() {
 		lock_sha256: sha256('{}\n')
 	});
 	assert.throws(() => site.ciContext({ ...env, GITHUB_ACTIONS: '' }, checkout), /actual GitHub/);
+	// The refusal carries what Git said of a folder that is no checkout.
+	assert.throws(() => site.ciContext(env, plant({ a: '' })), /\n.*\.git/);
 	assert.throws(() => site.ciContext({ ...env, GITHUB_RUN_ID: '' }, checkout), /invalid CI number/);
 	const directory = plant({
 		'index.html': 'x',
