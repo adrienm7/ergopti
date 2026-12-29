@@ -158,6 +158,21 @@ _LXJ_LatePartialsAreNotRead() {
 }
 Test("LLM journal: a partial that comes too late is not read", _LXJ_LatePartialsAreNotRead)
 
+; A first token is often a line break: with nothing to read, nothing is refused,
+; however long the text before it.
+_LXJ_BlankPartial() {
+	_LXA_Run(Map(), _Body)
+	_Body(World) {
+		Long := ""
+		Loop 2100
+			Long .= "é"
+		for Partial in ["`n", "`r`n", " `n `t"]
+			AssertEqual("", _LLM_Engine_ParsePartialRow(Map("ctx", Long, "requested", 1), Partial))
+		AssertEqual(0, World.Lines.Length, "a partial without a letter is no refused answer")
+	}
+}
+Test("LLM journal: a partial made of line breaks is not told as a refusal", _LXJ_BlankPartial)
+
 ; Any word can be an answer.
 _LXJ_AnyWord() {
 	AssertEqual("mutated", _LLM_Engine_ParsePartialRow(Map("ctx", LXD_CONTEXT, "requested", 1), "mutated")["text"])
