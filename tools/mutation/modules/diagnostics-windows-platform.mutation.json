@@ -3004,6 +3004,145 @@
 			"original": "\"F\"",
 			"replacement": "\"\"",
 			"reason": "a walk over files takes files only unless told otherwise"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/screen_capture.ahk",
+			"source": "if Graphics",
+			"original": "Graphics",
+			"replacement": "(true)",
+			"reason": "this is reached only once the drawing surface was created, so there is always one to give back"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/screen_capture.ahk",
+			"source": "Image := 0",
+			"original": "Image := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the image is read only after the capture that sets it, and a refused capture throws before that"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/screen_capture.ahk",
+			"source": "Image := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the image is read only after the capture that sets it, and a refused capture throws before that"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/screen_capture.ahk",
+			"source": "Image := 0",
+			"original": "Image := 0",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "the refusal thrown on the next line leaves the function, and nothing reads the image after it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/screen_capture.ahk",
+			"source": "Image := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "the refusal thrown on the next line leaves the function, and nothing reads the image after it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "global _NotifierDisplaySink := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "NotifierSend(Message, Opts, DisplayFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "NotifyFeature(Label, Enabled, SendFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "NotifyStartAtLogin(Enabled, SendFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "NotifyQuitRefused(SendFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "NotifyPausedRefusal(What, SendFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/notifier.ahk",
+			"source": "NotifyPauseState(Paused, SendFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/game_chat_ports.ahk",
+			"source": "static Banner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "nobody asks more of it than whether it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/game_chat_ports.ahk",
+			"source": "Info := Buffer(INFO_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the size is written by hand and Windows writes the rest when it answers, or the reading stops"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input_hub.ahk",
+			"source": "static _receiver := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is only asked whether it is an object, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input_hub.ahk",
+			"source": "Named := RawInputHub._subscribers.Get(Usage, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "it is only asked whether it is a list of readers, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input_hub.ahk",
+			"source": "Named := RawInputHub._subscribers.Get(Usage, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "it is only asked whether it is a list of readers, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input_hub.ahk",
+			"source": "RawInputHub._receiver := On ? RawInputReceiver() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is only asked whether it is an object, which no text is"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/raw_input_hub.ahk",
+			"source": "Named := RawInputHub._subscribers.Get(RawInputHub._usages[Payload.device], \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "it is only asked whether it is a list of readers, which no text is"
 		}
 	]
 }
