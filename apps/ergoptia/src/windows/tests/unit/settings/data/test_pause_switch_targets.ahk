@@ -8,6 +8,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -29,13 +30,9 @@ Test("pause switch: each event selects its own layout only when switched on", _T
 
 _TPST_Refusals() {
 	for Event in ["start", "Pause", "", 1]
-		AssertThrows(PauseSwitchPolicyTarget.Bind(_TPST_Settings(true), Event), "unknown event")
-	try {
-		PauseSwitchPolicyTarget(_TPST_Settings(true), "start")
-	} catch as Err {
-		AssertEqual("ValueError", Type(Err))
-	}
-	AssertThrows(PauseSwitchPolicyTarget.Bind("settings", "pause"), "no settings")
+		AssertRefused("ValueError", "unknown pause switch event: " . Event,
+			PauseSwitchPolicyTarget.Bind(_TPST_Settings(true), Event))
+	AssertRefused("TypeError", "pause switch settings must be a Map", PauseSwitchPolicyTarget.Bind("settings", "pause"))
 }
 Test("pause switch: an unknown event or missing settings is refused", _TPST_Refusals)
 
@@ -43,7 +40,7 @@ _TPST_StartupEvent() {
 	AssertEqual("pause", PauseSwitchPolicyStartupEvent(true))
 	AssertEqual("resume", PauseSwitchPolicyStartupEvent(false))
 	for Value in [2, -1, "1", 1.0, "paused"]
-		AssertThrows(PauseSwitchPolicyStartupEvent.Bind(Value), "not a pause state: " . String(Value))
+		AssertRefused("TypeError", "the startup pause state must be a boolean", PauseSwitchPolicyStartupEvent.Bind(Value))
 }
 Test("pause switch: a start applies the layout of the state it settled in", _TPST_StartupEvent)
 

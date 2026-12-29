@@ -10,6 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -70,14 +71,9 @@ _TOER_IncompleteReportIsRefused() {
 		["no entry path", "f", "", "r", Warn], ["entry path not text", "f", 5, "r", Warn],
 		["reason not text", "f", "k", 5, Warn], ["no warning owner", "f", "k", "r", "warn"],
 	]
-	for Row in Rows {
-		AssertThrows(ConfigOutdatedReportInFile.Bind(Row[2], Row[3], Row[4], Row[5]), Row[1])
-		try {
-			ConfigOutdatedReportInFile(Row[2], Row[3], Row[4], Row[5])
-		} catch as Err {
-			AssertEqual("TypeError", Type(Err), Row[1])
-		}
-	}
+	for Row in Rows
+		AssertRefused("TypeError", "requires its file, rendered path, reason and warning owner",
+			ConfigOutdatedReportInFile.Bind(Row[2], Row[3], Row[4], Row[5]))
 	AssertEqual(0, Calls.Length, "a refused report warns nothing")
 }
 Test("outdated entry report: an incomplete report is refused", _TOER_IncompleteReportIsRefused)

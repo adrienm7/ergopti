@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -51,7 +52,7 @@ _TLRR_OnlyCharacterKeysLeftToRight() {
 	for Row in ["number_row", "top_row", "home_row", "bottom_row"]
 		AssertEqual(0, Empty[Row].Length, Row)
 	for Registry in ["registry", Map(), Map("keys", [])]
-		AssertThrows(LayoutRowsPolicyKeys.Bind(Registry), "a registry without its keys")
+		AssertRefused("TypeError", "The layout rows need the physical-key registry.", LayoutRowsPolicyKeys.Bind(Registry))
 }
 Test("layout rows: each row is its character keys, left to right", _TLRR_OnlyCharacterKeysLeftToRight)
 
@@ -60,11 +61,13 @@ _TLRR_SwitchesAreBooleans() {
 		"emulate_bottom_row", true)
 	for Row in ["number_row", "top_row", "home_row", "bottom_row"]
 		AssertEqual(Layout["emulate_" . Row], LayoutRowsPolicyEmulates(Layout, Row), Row)
-	AssertThrows(LayoutRowsPolicyEmulates.Bind(Map("emulate_space_row", true), "space_row"), "an unknown row")
+	AssertRefused("ValueError", "Unknown layout row: space_row",
+		LayoutRowsPolicyEmulates.Bind(Map("emulate_space_row", true), "space_row"))
+	NoSwitch := "The layout row switch emulate_top_row is not a boolean."
 	for Value in ["1", 2, 1.0, ""]
-		AssertThrows(LayoutRowsPolicyEmulates.Bind(Map("emulate_top_row", Value), "top_row"), "not a boolean")
-	AssertThrows(LayoutRowsPolicyEmulates.Bind(Map(), "top_row"), "a switch that is missing")
-	AssertThrows(LayoutRowsPolicyEmulates.Bind("layout", "top_row"), "no settings")
+		AssertRefused("ValueError", NoSwitch, LayoutRowsPolicyEmulates.Bind(Map("emulate_top_row", Value), "top_row"))
+	AssertRefused("ValueError", NoSwitch, LayoutRowsPolicyEmulates.Bind(Map(), "top_row"))
+	AssertRefused("ValueError", NoSwitch, LayoutRowsPolicyEmulates.Bind("layout", "top_row"))
 }
 Test("layout rows: a row is emulated only by its own boolean switch", _TLRR_SwitchesAreBooleans)
 

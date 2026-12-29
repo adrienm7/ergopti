@@ -10,6 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -60,7 +61,8 @@ _TOPC_CollisionsRefuse() {
 		["the same path twice", [_TOPC_Op(["k"], true, 1), _TOPC_Op(["k"], true, 2)], []],
 	]
 	for Row in Rows
-		AssertThrows(ConfigObsoleteParentsPreserve.Bind(Row[2], Row[3]), Row[1])
+		AssertRefused("ValueError", Row[1] == "the same path twice" ? "cannot hide duplicate effects"
+			: "collides with retained obsolete source", ConfigObsoleteParentsPreserve.Bind(Row[2], Row[3]))
 	AssertEqual("1,2", _TOPC_Preserve([_TOPC_Op(["k"], true, 1), _TOPC_Op(["K"], true, 2)], []),
 		"paths differing only by case are two effects")
 	AssertEqual("1,2", _TOPC_Preserve([_TOPC_Op(["k", "a"], true, 1), _TOPC_Op(["k"], true, 2)], []),
@@ -79,27 +81,22 @@ _TOPC_MalformedInputRefuses() {
 	Good := _TOPC_Op(["k"], true, "row")
 	Entry := _TOPC_Entry(["o"], false)
 	Rows := [
-		["operations not an array", "k", []], ["obsolete not an array", [], "k"],
-		["sparse operations", _TOPC_Sparse(Good), []], ["sparse entries", [], _TOPC_Sparse(Entry)],
-		["an operation not a record", ["k"], []], ["an entry not a record", [], ["k"]],
-		["an empty operation path", [_TOPC_Op([], true, 1)], []],
-		["an empty entry path", [], [_TOPC_Entry([], false)]],
-		["a path not an array", [_TOPC_Op("k", true, 1)], []],
-		["a sparse path", [_TOPC_Op(_TOPC_Sparse("k"), true, 1)], []],
-		["a numeric segment", [_TOPC_Op([5], true, 1)], []],
-		["descendants not Boolean", [], [_TOPC_Entry(["o"], 2)]],
-		["descendants text", [], [_TOPC_Entry(["o"], "1")]],
-		["neutral not Boolean", [_TOPC_Op(["k"], 2, 1)], []],
-		["neutral text", [_TOPC_Op(["k"], "1", 1)], []],
-		["a writer row that is no record", [{ parts: ["k"], neutral: true, row: "text" }], []],
+		["preparation requires dense arrays", "k", []], ["preparation requires dense arrays", [], "k"],
+		["operations must be dense records", _TOPC_Sparse(Good), []],
+		["entries must be dense records", [], _TOPC_Sparse(Entry)],
+		["operations must be dense records", ["k"], []], ["entries must be dense records", [], ["k"]],
+		["paths must be nonempty dense arrays", [_TOPC_Op([], true, 1)], []],
+		["paths must be nonempty dense arrays", [], [_TOPC_Entry([], false)]],
+		["paths must be nonempty dense arrays", [_TOPC_Op("k", true, 1)], []],
+		["paths require exact string segments", [_TOPC_Op(_TOPC_Sparse("k"), true, 1)], []],
+		["paths require exact string segments", [_TOPC_Op([5], true, 1)], []],
+		["descendant policy must be Boolean", [], [_TOPC_Entry(["o"], 2)]],
+		["descendant policy must be Boolean", [], [_TOPC_Entry(["o"], "1")]],
+		["require native neutral intent and a writer row", [_TOPC_Op(["k"], 2, 1)], []],
+		["require native neutral intent and a writer row", [_TOPC_Op(["k"], "1", 1)], []],
+		["require native neutral intent and a writer row", [{ parts: ["k"], neutral: true, row: "text" }], []],
 	]
-	for Row in Rows {
-		AssertThrows(ConfigObsoleteParentsPreserve.Bind(Row[2], Row[3]), Row[1])
-		try {
-			ConfigObsoleteParentsPreserve(Row[2], Row[3])
-		} catch as Err {
-			AssertEqual("TypeError", Type(Err), Row[1])
-		}
-	}
+	for Row in Rows
+		AssertRefused("TypeError", Row[1], ConfigObsoleteParentsPreserve.Bind(Row[2], Row[3]))
 }
 Test("obsolete configuration: a malformed request is refused by type", _TOPC_MalformedInputRefuses)

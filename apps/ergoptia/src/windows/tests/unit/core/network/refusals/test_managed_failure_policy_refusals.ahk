@@ -9,6 +9,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -66,7 +67,7 @@ _TMFP_ReceiptsAreJudgedExactly() {
 		["number for a string", Map("note", 5, "code", 5), "unknown|invalid_receipt"],
 	]
 		AssertEqual(Row[3], _TMFP_Verdict(Contract, Row[2]), Row[1])
-	AssertThrows(() => Contract.Classify("receipt", Map()), "a receipt that is no record")
+	AssertRefused("Error", "Managed network receipt must be a map", () => Contract.Classify("receipt", Map()))
 }
 Test("managed failure policy: a receipt decides only by exact typed fields", _TMFP_ReceiptsAreJudgedExactly)
 
@@ -78,12 +79,12 @@ _TMFP_ActionsNeedEveryCapability() {
 		AssertEqual("open=a.open", _TMFP_Ids(Contract.Actions("proxy", Map("settings", true, "retry", Value))),
 			"only an exact true is a capability: " . String(Value))
 	AssertEqual("", _TMFP_Ids(Contract.Actions("proxy", Map("Settings", true, "Retry", true))), "exact names")
-	AssertThrows(() => Contract.Actions("Proxy", Map()), "an unknown cause")
-	AssertThrows(() => Contract.Actions("proxy", "all"), "no capability record")
+	AssertRefused("Error", "Invalid failure action context", () => Contract.Actions("Proxy", Map()))
+	AssertRefused("Error", "Invalid failure action context", () => Contract.Actions("proxy", "all"))
 	AssertEqual("offline", Contract.Kind("proxy"))
 	AssertEqual("error", Contract.Kind("unknown"))
-	AssertThrows(() => Contract.Kind("Proxy"))
-	AssertThrows(() => Contract.Kind(5))
+	AssertRefused("Error", "Unknown managed network cause", () => Contract.Kind("Proxy"))
+	AssertRefused("Error", "Unknown managed network cause", () => Contract.Kind(5))
 	Result := Contract.Classify(Map("code", 5), Map("settings", true))
 	AssertEqual("m.proxy", Result["message_key"])
 	AssertEqual("offline", Result["kind"])
@@ -105,6 +106,8 @@ _TMFP_Damaged(Path, Value?) {
 	return Policy
 }
 
+_TMFP_Build(Policy) => ManagedNetworkFailureContract(Policy)
+
 ; A helper, so the closure reads a parameter: a for variable is unset inside one,
 ; and the throw that follows would pass for the refusal.
 _TMFP_MissingPartIsRefused(Path, Index) {
@@ -114,37 +117,96 @@ _TMFP_MissingPartIsRefused(Path, Index) {
 
 _TMFP_DamagedPolicyIsRefused() {
 	AssertTrue(IsObject(ManagedNetworkFailureContract(_TMFP_Policy())), "the sample itself is accepted")
-	Rows := [
-		[["schema_version"], 2], [["fields"], "f"], [["causes"], []], [["actions"], []], [["rules"], []],
-		[["rules"], "r"], [["capabilities"], []], [["default_cause"], "missing"], [["default_cause"], 5],
-		[["capabilities"], ["settings", "retry", 5]], [["capabilities"], ["settings", "retry", ""]],
-		[["capabilities"], ["settings", "retry", "retry"]],
-		[["fields", 5], Map("type", "string")], [["fields", "bad"], "string"],
-		[["fields", "bad"], Map("type", "boolean")], [["fields", "bad"], Map()],
-		[["fields", "note", "values"], []], [["fields", "note", "values"], "x"],
-		[["fields", "note", "values"], ["a", 5]], [["fields", "code", "values"], [1, 1.5]],
-		[["fields", "code", "values"], ["1"]],
-		[["actions", 5], Map("label_key", "k", "requires", ["retry"])], [["actions", "bad"], "a"],
-		[["actions", "open", "label_key"], ""], [["actions", "open", "label_key"], 5],
-		[["actions", "open", "requires"], []], [["actions", "open", "requires"], "retry"],
-		[["actions", "open", "requires"], ["settings", "other"]],
-		[["kinds"], []], [["kinds"], "error"], [["kinds"], ["error", "offline", ""]],
-		[["kinds"], ["error", "offline", 5]],
-		[["causes", 5], Map("message_key", "m", "actions", ["open"], "kind", "error")],
-		[["causes", "bad"], "c"], [["causes", "proxy", "message_key"], ""],
-		[["causes", "proxy", "message_key"], 5], [["causes", "proxy", "actions"], []],
-		[["causes", "proxy", "kind"], "fatal"], [["causes", "proxy", "kind"], "Error"],
-		[["causes", "proxy", "kind"], 5], [["causes", "proxy", "actions"], ["open", "missing"]],
-		[["rules", 1], "rule"], [["rules", 1, "id"], ""], [["rules", 1, "id"], 5],
-		[["rules", 2, "id"], "proxy_auth"], [["rules", 1, "cause"], "missing"],
-		[["rules", 1, "when"], "w"], [["rules", 1, "when"], Map()],
-		[["rules", 1, "when", "other"], [1]], [["rules", 1, "when", "status"], []],
-		[["rules", 1, "when", "status"], 407], [["rules", 1, "when", "status"], [999]],
-		[["rules", 1, "when", "code"], ["5"]],
+	Groups := [
+		["Unsupported managed network policy", [
+			[["schema_version"], 2],
+		]],
+		["Incomplete managed network policy", [
+			[["fields"], "f"],
+			[["causes"], []],
+			[["actions"], []],
+			[["rules"], []],
+			[["rules"], "r"],
+			[["capabilities"], []],
+		]],
+		["Invalid default cause", [
+			[["default_cause"], "missing"],
+			[["default_cause"], 5],
+		]],
+		["Invalid capability", [
+			[["capabilities"], ["settings", "retry", 5]],
+			[["capabilities"], ["settings", "retry", ""]],
+			[["capabilities"], ["settings", "retry", "retry"]],
+		]],
+		["Invalid receipt field", [
+			[["fields", 5], Map("type", "string")],
+			[["fields", "bad"], "string"],
+			[["fields", "bad"], Map("type", "boolean")],
+			[["fields", "bad"], Map()],
+		]],
+		["Receipt enum must not be empty", [
+			[["fields", "note", "values"], []],
+			[["fields", "note", "values"], "x"],
+		]],
+		["Invalid receipt enum value", [
+			[["fields", "note", "values"], ["a", 5]],
+			[["fields", "code", "values"], [1, 1.5]],
+			[["fields", "code", "values"], ["1"]],
+		]],
+		["Invalid managed network action", [
+			[["actions", 5], Map("label_key", "k", "requires", ["retry"])],
+			[["actions", "bad"], "a"],
+			[["actions", "open", "label_key"], ""],
+			[["actions", "open", "label_key"], 5],
+			[["actions", "open", "requires"], []],
+			[["actions", "open", "requires"], "retry"],
+		]],
+		["Action needs an undeclared capability", [
+			[["actions", "open", "requires"], ["settings", "other"]],
+		]],
+		["needs its presentation kinds", [
+			[["kinds"], []],
+			[["kinds"], "error"],
+		]],
+		["Invalid failure kind", [
+			[["kinds"], ["error", "offline", ""]],
+			[["kinds"], ["error", "offline", 5]],
+		]],
+		["Invalid managed network cause", [
+			[["causes", 5], Map("message_key", "m", "actions", ["open"], "kind", "error")],
+			[["causes", "bad"], "c"],
+			[["causes", "proxy", "message_key"], ""],
+			[["causes", "proxy", "message_key"], 5],
+			[["causes", "proxy", "actions"], []],
+			[["causes", "proxy", "kind"], "fatal"],
+			[["causes", "proxy", "kind"], "Error"],
+			[["causes", "proxy", "kind"], 5],
+		]],
+		["Cause has an undeclared action", [
+			[["causes", "proxy", "actions"], ["open", "missing"]],
+		]],
+		["Invalid failure rule", [
+			[["rules", 1], "rule"],
+			[["rules", 1, "id"], ""],
+			[["rules", 1, "id"], 5],
+			[["rules", 2, "id"], "proxy_auth"],
+			[["rules", 1, "cause"], "missing"],
+			[["rules", 1, "when"], "w"],
+			[["rules", 1, "when"], Map()],
+		]],
+		["Rule has an undeclared receipt field", [
+			[["rules", 1, "when", "other"], [1]],
+			[["rules", 1, "when", "status"], []],
+			[["rules", 1, "when", "status"], 407],
+		]],
+		["Invalid rule receipt value", [
+			[["rules", 1, "when", "status"], [999]],
+			[["rules", 1, "when", "code"], ["5"]],
+		]],
 	]
-	for Row in Rows {
-		Damaged := _TMFP_Damaged(Row[1], Row[2])
-		AssertThrows(() => ManagedNetworkFailureContract(Damaged), "row " . A_Index . " is refused")
+	for Group in Groups {
+		for Row in Group[2]
+			AssertRefused("Error", Group[1], _TMFP_Build.Bind(_TMFP_Damaged(Row[1], Row[2])))
 	}
 	for Path in [["schema_version"], ["fields"], ["causes"], ["actions"], ["rules"], ["capabilities"],
 		["kinds"], ["default_cause"], ["actions", "open", "label_key"], ["actions", "open", "requires"],

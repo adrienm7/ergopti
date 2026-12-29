@@ -10,6 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -109,8 +110,9 @@ _TNRD_OneDifferentKeyMakesTheRowMixed() {
 	AssertEqual("/already_symbols_first", _TNRD_Join(NumberRowPolicyAvailability(Levels)))
 	Short := _TNRD_Row((D) => _TNRD_Key(0, 0))
 	Short.Pop()
-	AssertThrows(NumberRowPolicyAvailability.Bind(Short), "nine keys")
-	AssertThrows(NumberRowPolicyAvailability.Bind(Map()), "no list")
+	for Levels in [Short, Map()]
+		AssertRefused("ValueError", "The number-row availability needs the ten digit keys.",
+			NumberRowPolicyAvailability.Bind(Levels))
 }
 Test("number row: the ten keys are judged together", _TNRD_OneDifferentKeyMakesTheRowMixed)
 
@@ -141,8 +143,9 @@ _TNRD_EdgeKeys() {
 		["unknown ordering", Three.Call(Good), "other", "no_ordering"],
 	]
 		AssertEqual(Row[4], NumberRowPolicyEdgesAvailability(Row[2], Row[3]), Row[1])
-	AssertThrows(NumberRowPolicyEdgesAvailability.Bind([Good, Good], "digits"), "two keys")
-	AssertThrows(NumberRowPolicyEdgesAvailability.Bind(Map(), "digits"), "no list")
+	for Edges in [[Good, Good], Map()]
+		AssertRefused("ValueError", "The edge-key availability needs the three edge keys.",
+			NumberRowPolicyEdgesAvailability.Bind(Edges, "digits"))
 }
 Test("number row: the edge keys join only when swapping them changes something", _TNRD_EdgeKeys)
 

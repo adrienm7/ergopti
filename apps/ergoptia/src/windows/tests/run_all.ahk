@@ -709,6 +709,7 @@ InstallSendNoOps()
 #Include unit/test_config_scope_manifest.ahk
 #Include unit/menu/builder/test_demo_extension_menu.ahk
 #Include unit/settings/data/test_outdated_entry_reports.ahk
+#Include unit/settings/data/test_caps_word_auto_off_rules.ahk
 #Include unit/settings/data/test_number_row_decisions.ahk
 #Include unit/settings/data/test_rows_registry_reading.ahk
 #Include unit/settings/data/test_pause_switch_targets.ahk

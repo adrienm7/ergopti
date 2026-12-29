@@ -10,6 +10,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_ScriptDir%/support/metrics/refusal.ahk
 
 
 
@@ -38,11 +39,11 @@ Test("binding identity: a gesture binding is retired only inside its published d
 
 _TBIP_MalformedGestureCatalogues() {
 	Rows := [
-		["not a map", "catalogue"],
-		["no prefix", Map("slots", Map("a", true))],
-		["no slots", Map("prefix", "p__")],
-		["prefix not text", Map("prefix", 5, "slots", Map("a", true))],
-		["slots not a map", Map("prefix", "p__", "slots", ["a"])],
+		["catalogue", "catalogue"],
+		["catalogue", Map("slots", Map("a", true))],
+		["catalogue", Map("prefix", "p__")],
+		["catalogue", Map("prefix", 5, "slots", Map("a", true))],
+		["catalogue", Map("prefix", "p__", "slots", ["a"])],
 		["slot name not text", Map("prefix", "p__", "slots", Map(5, true))],
 		["empty slot name", Map("prefix", "p__", "slots", Map("", true))],
 		["slot name with a separator", Map("prefix", "p__", "slots", Map("a__b", true))],
@@ -51,8 +52,9 @@ _TBIP_MalformedGestureCatalogues() {
 		["a bad member after a good one", Map("prefix", "p__", "slots", Map("a", true, "b", 0))],
 	]
 	for Row in Rows {
-		AssertThrows(ConfigBindingIdentityGestureStatus.Bind("p__a", Row[2]), Row[1])
-		AssertThrows(ConfigBindingIdentityGestureStatus.Bind(5, Row[2]), Row[1] . ", whatever the id")
+		Said := "config_binding_identity: invalid published " . (Row[1] == "catalogue" ? "catalogue" : "slot set")
+		for Id in ["p__a", 5]
+			AssertRefused("ValueError", Said, ConfigBindingIdentityGestureStatus.Bind(Id, Row[2]))
 	}
 }
 Test("binding identity: a malformed catalogue is refused, never judged", _TBIP_MalformedGestureCatalogues)
@@ -60,9 +62,9 @@ Test("binding identity: a malformed catalogue is refused, never judged", _TBIP_M
 ; The three strict domains accept only their own prefix and a nonempty set.
 _TBIP_StrictDomains() {
 	return [
-		["script", ConfigBindingIdentityScriptStatus, "script__", "script chord"],
-		["tap key", ConfigBindingIdentityTapStatus, "tap_key__", "number-row tap key"],
-		["keyboard", ConfigBindingIdentityKeyboardStatus, "keyboard__", "keyboard shortcut"],
+		["script", ConfigBindingIdentityScriptStatus, "script__", "script catalogue"],
+		["tap key", ConfigBindingIdentityTapStatus, "tap_key__", "tap-key catalogue"],
+		["keyboard", ConfigBindingIdentityKeyboardStatus, "keyboard__", "keyboard catalogue"],
 	]
 }
 
@@ -84,7 +86,8 @@ _TBIP_StrictDomainVerdictsAndRefusals() {
 			["no slot at all", Map("prefix", Prefix, "slots", Map())],
 		]
 		for Row in Rows
-			AssertThrows(Status.Bind(Prefix . "k", Row[2]), Name . ": " . Row[1])
+			AssertRefused("ValueError", "config_binding_identity: invalid published " . Domain[4],
+				Status.Bind(Prefix . "k", Row[2]))
 	}
 	AssertEqual("no script chord slot of this build has this name", ConfigBindingIdentityScriptRetiredReason())
 	AssertEqual("no number-row tap key of this build has this name", ConfigBindingIdentityTapRetiredReason())
@@ -101,13 +104,16 @@ _TBIP_SparseIds() {
 
 _TBIP_BadIdLists() => [
 	["not an array", Map(1, "a")], ["empty", []], ["not text", [5]], ["an empty name", [""]],
-	["a separator in a name", ["a__b"]], ["a duplicate", ["a", "a"]], ["sparse", _TBIP_SparseIds()],
+	["a separator in a name", ["a__b"]], ["a duplicate", ["a", "a"]],
 	["a bad name after a good one", ["a", ""]],
 ]
 
 _TBIP_ScriptPublication() {
 	for Row in _TBIP_BadIdLists()
-		AssertThrows(ConfigBindingIdentityScriptPublication.Bind(Row[2]), Row[1])
+		AssertRefused("ValueError", "script chords: invalid published slot catalogue",
+			ConfigBindingIdentityScriptPublication.Bind(Row[2]))
+	; The hole is refused where it is read, before the count of the names.
+	AssertRefused("UnsetError", "variable", ConfigBindingIdentityScriptPublication.Bind(_TBIP_SparseIds()))
 	Ids := ["a", "A", "b"]
 	Published := ConfigBindingIdentityScriptPublication(Ids)
 	Assert(Published.Source == Ids, "the publication names the declaration it was built from")
@@ -120,20 +126,23 @@ Test("binding identity: the script publication admits only a complete exact slot
 
 _TBIP_TapPublication() {
 	for Row in _TBIP_BadIdLists()
-		AssertThrows(ConfigBindingIdentityTapPublication.Bind(Row[2], Map("a", 2)), Row[1])
+		AssertRefused("ValueError", "tap keys: invalid published slot catalogue",
+			ConfigBindingIdentityTapPublication.Bind(Row[2], Map("a", 2)))
+	AssertRefused("UnsetError", "variable", ConfigBindingIdentityTapPublication.Bind(_TBIP_SparseIds(), Map("a", 2)))
 	Rows := [
-		["scans not a map", ["a"], [2]],
-		["a scan missing", ["a", "b"], Map("a", 2)],
-		["a scan too many", ["a"], Map("a", 2, "b", 3)],
-		["a scan of another slot", ["a"], Map("b", 2)],
-		["a scan keyed by a number", ["a"], Map(1, 2)],
-		["a scan that is text", ["a"], Map("a", "2")],
-		["a zero scan", ["a"], Map("a", 0)],
-		["a negative scan", ["a"], Map("a", -1)],
-		["two slots on one scan", ["a", "b"], Map("a", 2, "b", 2)],
+		["invalid published slot", ["a"], [2]],
+		["incomplete published scan", ["a", "b"], Map("a", 2)],
+		["incomplete published scan", ["a"], Map("a", 2, "b", 3)],
+		["invalid published scan", ["a"], Map("b", 2)],
+		["invalid published scan", ["a"], Map(1, 2)],
+		["invalid published scan", ["a"], Map("a", "2")],
+		["invalid published scan", ["a"], Map("a", 0)],
+		["invalid published scan", ["a"], Map("a", -1)],
+		["invalid published scan", ["a", "b"], Map("a", 2, "b", 2)],
 	]
 	for Row in Rows
-		AssertThrows(ConfigBindingIdentityTapPublication.Bind(Row[2], Row[3]), Row[1])
+		AssertRefused("ValueError", "tap keys: " . Row[1] . " catalogue",
+			ConfigBindingIdentityTapPublication.Bind(Row[2], Row[3]))
 	Ids := ["a", "A"], Scans := Map("a", 1, "A", 2)
 	Published := ConfigBindingIdentityTapPublication(Ids, Scans)
 	Assert(Published.Source == Ids, "the publication names its order declaration")
