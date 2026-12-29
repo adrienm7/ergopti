@@ -1606,6 +1606,11 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		local ok_ctx, encoded = pcall(json.encode, Aggregator.get_ngram_ctx() or {})
 		if ok_ctx then saved_local_ctx = encoded end
 	end
+	-- What could not be set aside is emptied: the other device's words are not continued here
+	local function restore_local_ctx()
+		local ok, ctx = pcall(json.decode, saved_local_ctx)
+		if ok and type(ctx) == "table" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end
+	end
 
 	for _, replay_device_id in ipairs(device_ids) do
 		if not _clear_derived_device_rows(db, replay_device_id) then return false end
@@ -1727,23 +1732,13 @@ local function _rebuild_aggregates_from_raw(db, requested_device_ids)
 		if not ok then
 			Aggregator.set_device_id(_device_id)
 			Aggregator.reset_batch()
-			if saved_local_ctx then
-				local restored_ok, restored_ctx = pcall(json.decode, saved_local_ctx)
-				if restored_ok and type(restored_ctx) == "table" then Aggregator.set_ngram_ctx(restored_ctx)
-				else Aggregator.reset_ngram_ctx() end
-			else
-				Aggregator.reset_ngram_ctx()
-			end
+			restore_local_ctx()
 			Logger.error(LOG, "Device aggregate recovery failed: %s.", tostring(replay_err))
 			return false
 		end
 	end
 	Aggregator.set_device_id(_device_id)
-	if saved_local_ctx then
-		local restored_ok, restored_ctx = pcall(json.decode, saved_local_ctx)
-		if restored_ok and type(restored_ctx) == "table" then Aggregator.set_ngram_ctx(restored_ctx)
-		else Aggregator.reset_ngram_ctx() end
-	end
+	if not rebuilding_local then restore_local_ctx() end
 	return true
 end
 
