@@ -141,7 +141,6 @@ async function main() {
 			headline: 'What is a same-finger bigram?',
 			description: 'An SFB is two letters typed in a row by the same finger.',
 			inLanguage: 'en',
-			dateModified: '2026-12-21',
 			sources: ['https://example.org/study']
 		})
 	);
@@ -153,14 +152,13 @@ async function main() {
 				path: '/a',
 				headline: 'x'.repeat(111),
 				description: 'd',
-				inLanguage: 'en',
-				dateModified: '2026-01-01'
+				inLanguage: 'en'
 			}),
 		/110 characters/
 	);
 	assert.ok(
 		jsonld
-			.validateJsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: 'H' })
+			.validateJsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: 'H' })
 			.some((p) => /missing author/.test(p))
 	);
 	const aliased = jsonld.definedTermSet(config, {
