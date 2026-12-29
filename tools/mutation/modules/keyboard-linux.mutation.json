@@ -157,14 +157,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "if not current_generation() or not observed or admitted ~= true then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "The generation is asked again after the second proof, before anything is sent."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
 			"source": "if type(destination) ~= \"table\" or type(destination.current) ~= \"function\" then return false end",
 			"original": "type(destination) ~= \"table\" or type(destination.current) ~= \"function\"",
 			"replacement": "false",
@@ -176,14 +168,6 @@
 			"original": "or",
 			"replacement": "and",
 			"reason": "A missing destination or method raises inside a protected call, here or in the checker, which refuses the retry the same way."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "if not current_generation() or not checked or current ~= true",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "The generation is asked again after the second proof, before anything is sent."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
@@ -200,14 +184,6 @@
 			"replacement": "and",
 			"occurrence": 4,
 			"reason": "The destination and source change only in a new run, which also changes the generation checked here."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "if not current_generation() or not observed or admitted ~= true",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A generation change stops the checker, which then ignores this answer."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
