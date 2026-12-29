@@ -727,9 +727,10 @@ files a release publishes for the phone (`word_downloads.json`, size and
 SHA-256 checked, `packed.lua`); a build no release published downloads
 nothing, so the shipped dictionaries above keep answering until every
 language written has its words. Mistakes are weighed by the keys of the
-layout in use (`word_keyboards.json`, generated from the layout sources and
-`physical_keys.json`); an unknown layout gives no neighbor at all rather than
-a guessed one. A correction taken back by Backspace keeps the typed word
+layout in use: a layout the driver types by its id in `word_keyboards.json`
+(generated from the layout sources and `physical_keys.json`), else what each key
+of the system's own layout types now, read once per change of layout. An unlisted
+layout of the driver gives no neighbor at all rather than a guessed one. A correction taken back by Backspace keeps the typed word
 (`undo_record.undone`).
 
 Windows asks the host on a named pipe (`words_host.ahk`), because ShellRunner
@@ -743,6 +744,13 @@ gives a running child no stdin. Three rules keep typing safe there:
   language (1 to 2 s) takes no bytes, and a blocking write would freeze typing.
 - The client believes the pipe only when its server is the process it started,
   and the host serves only the driver's process id.
+
+A key that sends waits for its answer (`WordsHost.AnswerWithin`, at most
+`[adapters] word_host_send_wait_ms`), the only wait on the key path: after Enter
+nothing can be erased. A Backspace after it gives back the word without the
+Enter, which could send the text again. On the three drivers the hold is refused
+first by what is cheap to read (setting, trigger, preview, completion), so a key
+with nothing to correct keeps its native path.
 
 The old dictionaries still load and answer until every language written is
 loaded; what must happen before they go is in

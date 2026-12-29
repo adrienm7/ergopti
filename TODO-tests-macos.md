@@ -439,8 +439,8 @@ Hands needed:
       log holds no « M.start() called while already running », and with Metrics OFF no keystats start follows the
       reload.
 - [ ] <!-- field-point: dictionary_switches_save --> **« Dictionnaire » switches saved (1ce7538f19, 2026-12-08):** in
-      the « Dictionnaire » tray group tick the autocorrection switch, then the completion switch: each stays ticked
-      after a reload, `config.toml` holds `dictionary.autocorrect = true` and `dictionary.completion = true` as dotted
+      the « Dictionnaire » tray group choose the typed correction, then tick the completion switch: each stays chosen
+      after a reload, `config.toml` holds `dictionary.correct = "auto"` and `dictionary.completion = true` as dotted
       lines beside `dictionary.languages` under `[hotstrings]`, and no save is refused with « ambiguous TOML keys ».
 - [ ] <!-- field-point: thumb_one_shot_shift --> **Thumb one-shot Shift after a pause (afc00662af, 2026-12-07):** with
       the thumb key set to the one-shot Shift, tap it, wait 1 s, type « ab » in TextEdit: « Ab » (the Fn flag of
