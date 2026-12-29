@@ -24,7 +24,6 @@ const load = (files) =>
 		'learn.server.js',
 		{
 			'$app/paths': { resolve: (path) => `[${path}]` },
-			[`${up(2)}content/data/_history/site_history.json`]: { default: { posts: {} } },
 			[`${up(2)}content/learn/pages.json`]: { default: {} },
 			[`${up(2)}content/learn/statuses.json`]: {
 				default: { en: { beta: 'beta' }, fr: { beta: 'bêta' } }
@@ -75,7 +74,7 @@ test('each figure and demo line is drawn once, with a name of its own', async ()
 		'',
 		'::figure{fg}'
 	].join('\n');
-	const { readPage } = await load([file('en/articles/a.md', page('title: A', body))]);
+	const { readPage } = await load([file('en/articles/a.md', page('title: A\nsources: []', body))]);
 	calls.length = 0;
 	const { html } = readPage('en', 'articles', 'a');
 	assert.deepEqual(calls, [
@@ -90,9 +89,12 @@ test('each figure and demo line is drawn once, with a name of its own', async ()
 
 test('a page’s own demo stands at its end unless its text places it', async () => {
 	const { readPage } = await load([
-		file('en/glossary/end.md', page('term: End\ndemo: d', 'Words.\n')),
-		file('en/glossary/placed.md', page('term: Placed\ndemo: d', '::demo{name="d"}\n\nAfter.')),
-		file('en/glossary/none.md', page('term: None', 'Words.'))
+		file('en/glossary/end.md', page('term: End\ndemo: d\nsources: []', 'Words.\n')),
+		file(
+			'en/glossary/placed.md',
+			page('term: Placed\ndemo: d\nsources: []', '::demo{name="d"}\n\nAfter.')
+		),
+		file('en/glossary/none.md', page('term: None\nsources: []', 'Words.'))
 	]);
 	assert.equal(readPage('en', 'glossary', 'end').html, '<p>Words.</p>\n<p>[demo d]</p>\n');
 	const placed = readPage('en', 'glossary', 'placed').html;
@@ -102,7 +104,7 @@ test('a page’s own demo stands at its end unless its text places it', async ()
 
 test('a measure is printed with the decimals of its key', async () => {
 	const { readPage } = await load([
-		file('en/articles/a.md', page('title: A', '{{data:two}} and {{data:any}}'))
+		file('en/articles/a.md', page('title: A\nsources: []', '{{data:two}} and {{data:any}}'))
 	]);
 	assert.match(
 		readPage('en', 'articles', 'a').html,
@@ -112,8 +114,11 @@ test('a measure is printed with the decimals of its key', async () => {
 
 test('a page written for French needs no English one and keeps its own facts', async () => {
 	const { readPage, card } = await load([
-		file('fr/layouts/seul.md', page('translates: none\nlayout: "Seul : ici"\nmeasured: none', 'x')),
-		file('en/layouts/l.md', page('layout: L\nmeasured: ergol', '[see](layout:l)'))
+		file(
+			'fr/layouts/seul.md',
+			page('translates: none\nsources: []\nlayout: "Seul : ici"\nmeasured: none', 'x')
+		),
+		file('en/layouts/l.md', page('layout: L\nmeasured: ergol\nsources: []', '[see](layout:l)'))
 	]);
 	const alone = readPage('fr', 'layouts', 'seul');
 	assert.equal(alone.title, 'Seul\u00a0: ici');
@@ -129,8 +134,8 @@ test('a release stage follows its system in brackets, and leaves no blank once s
 	const body =
 		'On a desk \n\t{{data:platforms.a.badge}}, on Windows {{data:platforms.stable.badge}}.';
 	const { readPage } = await load([
-		file('en/articles/a.md', page('title: A', body)),
-		file('fr/articles/a.md', page('title: A', body))
+		file('en/articles/a.md', page('title: A\nsources: []', body)),
+		file('fr/articles/a.md', page('title: A\nsources: []', body))
 	]);
 	assert.equal(readPage('en', 'articles', 'a').html, '<p>On a desk (beta), on Windows.</p>\n');
 	assert.match(readPage('fr', 'articles', 'a').html, /On a desk \(bêta\), on Windows\./);
@@ -143,7 +148,7 @@ test('a reworded heading keeps the address it was published at', async () => {
 		'### Deeper {#deep-1}',
 		'Two lines\nof title {#lower}\n---'
 	].join('\n\n');
-	const { readPage } = await load([file('en/articles/a.md', page('title: A', body))]);
+	const { readPage } = await load([file('en/articles/a.md', page('title: A\nsources: []', body))]);
 	const { html, contents } = readPage('en', 'articles', 'a');
 	assert.match(html, /<h2 id="old-address">New words<\/h2>/);
 	assert.match(html, /<h3 id="deep-1">Deeper<\/h3>/);

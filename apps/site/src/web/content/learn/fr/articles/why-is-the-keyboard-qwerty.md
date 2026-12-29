@@ -6,6 +6,7 @@ translates: none
 title: Pourquoi les claviers français sont-ils en AZERTY ?
 summary: L’AZERTY est une adaptation du QWERTY américain, apparue en France à la fin du XIXe siècle. Personne ne sait qui l’a faite, ni pourquoi le A et le Q ou le Z et le W ont changé de place. Le QWERTY, lui, n’a pas été conçu pour ralentir la frappe. En 1907, un clavier pensé pour le français a échoué.
 description: D’où vient le clavier AZERTY, ce qu’il doit au QWERTY, le mythe de la frappe ralentie, et les deux fois où la France a failli en changer.
+category: layouts
 sources:
   - title: On the Prehistory of QWERTY (Koichi et Motoko Yasuoka, ZINBUN 42, 2009/2010)
     url: https://repository.kulib.kyoto-u.ac.jp/server/api/core/bitstreams/dc434be9-80cd-499b-a984-f9fa35954c3b/content
@@ -26,10 +27,10 @@ related_terms:
   - dvorak
   - same-finger-bigram
 related:
-  - post:dvorak-claims-and-the-fable-of-the-keys
+  - article:dvorak-claims-and-the-fable-of-the-keys
   - article:what-is-keyboard-layout-optimization
   - article:how-to-choose-a-keyboard-layout
-  - post:the-afnor-2019-azerty-standard
+  - article:the-afnor-2019-azerty-standard
 keywords:
   - pourquoi clavier azerty
   - origine du clavier azerty
@@ -105,7 +106,7 @@ Au moins deux fois, toujours d’après Wikipédia.
   c’est encore celle qui fait le moins travailler les auriculaires, avec {{data:first.fr.pinky_load.value}} des frappes.
 - **En 1976**, l’AFNOR propose une version du QWERTY adaptée au français. Elle ne s’impose pas davantage.
 
-En 2019, l’AFNOR a choisi une autre voie, avec un [AZERTY amélioré](post:the-afnor-2019-azerty-standard) qui
+En 2019, l’AFNOR a choisi une autre voie, avec un [AZERTY amélioré](article:the-afnor-2019-azerty-standard) qui
 garde les lettres en place et range mieux les symboles. La même norme décrit aussi le [bépo](term:bepo).
 
 ## Pourquoi s’en sert-on encore ?

@@ -1,7 +1,7 @@
 <!-- apps/site/src/web/lib/components/site/Reading.svelte -->
 
 <!--
-A page made to be read: an article, a post or a glossary term, with its serif
+A page made to be read: an article, a glossary term or a layout, with its serif
 headings, its contents, the words it uses and its sources.
 -->
 
@@ -15,15 +15,12 @@ headings, its contents, the words it uses and its sources.
 	/** @type {{page: object, before?: import('svelte').Snippet, after?: import('svelte').Snippet}}
 	 *   `before` and `after` stand around the page's text, in its column. */
 	let { page, before, after } = $props();
-	const { t, locale, link } = pageTranslator();
-	const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
+	const { t, link } = pageTranslator();
 	const PARENT = {
 		articles: { route: ROUTES.learn, label: 'learn.name' },
 		glossary: { route: ROUTES.glossary, label: 'learn.glossary' },
-		posts: { route: ROUTES.blog, label: 'learn.blog' },
 		layouts: { route: ROUTES.layouts, label: 'learn.layouts.name' }
 	};
-	const day = (iso) => dates.format(new Date(iso));
 </script>
 
 <svelte:head>
@@ -40,13 +37,7 @@ headings, its contents, the words it uses and its sources.
 			<p class="aliases">{t('learn.aliases', { names: page.aliases.join(', ') })}</p>
 		{/if}
 		<p class="summary">{page.summary}</p>
-		<p class="meta">
-			{#if page.published}
-				{t('learn.published')} <time datetime={page.published}>{day(page.published)}</time> ·
-			{/if}
-			{t('learn.reading', { count: page.minutes })} · {t('learn.reviewed')}
-			<time datetime={page.reviewed}>{day(page.reviewed)}</time>
-		</p>
+		<p class="meta">{t('learn.reading', { count: page.minutes })}</p>
 	</header>
 
 	{#if page.contents.length}
@@ -105,8 +96,7 @@ headings, its contents, the words it uses and its sources.
 			<ol class="sources">
 				{#each page.sources as source (source.url)}
 					<li>
-						<a href={source.url} rel="external">{source.title}</a>{#if source.publisher}, {source.publisher}{/if},
-						{t('learn.accessed', { date: day(source.accessed) })}
+						<a href={source.url} rel="external">{source.title}</a>{#if source.publisher}, {source.publisher}{/if}
 					</li>
 				{/each}
 			</ol>

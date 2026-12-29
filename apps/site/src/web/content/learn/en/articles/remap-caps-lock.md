@@ -5,6 +5,7 @@ locale: en
 title: How do you remap Caps Lock to Ctrl, Escape, or both?
 summary: On a Mac it is a menu in the keyboard settings. On Linux it is an option of your layout. On Windows, use PowerToys, a free tool from Microsoft. To get two keys in one, Escape when you tap it and Ctrl when you hold it, you need a tap-hold tool such as kanata, Karabiner-Elements or Ergoptia.
 description: Turn Caps Lock into Ctrl, Escape, Backspace or two keys in one on Windows 11, Mac and Linux, step by step, and how to choose what to put there.
+category: input
 sources:
   - title: Keyboard Manager utility for Windows
     url: https://learn.microsoft.com/en-us/windows/powertoys/keyboard-manager

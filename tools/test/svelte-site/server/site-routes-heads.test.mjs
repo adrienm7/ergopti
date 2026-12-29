@@ -233,7 +233,7 @@ test('the analyzers page offers our layout in the files of their family', async 
 		more: [
 			{ href: '/compare/optimizers', words: 'undefined:compare.analyzers.next' },
 			{
-				href: '/learn/blog/how-ergopti-scores-a-layout',
+				href: '/learn/how-ergopti-scores-a-layout',
 				words: 'undefined:compare.layouts.how'
 			}
 		]
@@ -251,8 +251,20 @@ test('a former address forwards without booting an app, written as a folder', as
 	assert.ok(files.length >= 30, `${files.length} redirect pages`);
 	for (const file of files) {
 		const page = await loadSite(file);
-		assert.deepEqual({ ...page }, { csr: false, trailingSlash: 'always' }, file);
+		// Only a page that stands for several addresses lists them.
+		const { entries, ...forward } = page;
+		assert.equal(entries !== undefined, file.includes('['), file);
+		assert.deepEqual(forward, { csr: false, trailingSlash: 'always' }, file);
 	}
+});
+
+test('the former blog keeps its list and its 34 texts, in every language', async () => {
+	const [file] = routeFiles('+page.js').filter((name) => name.includes('/learn/blog/'));
+	const entries = (await loadSite(file)).entries();
+	const paths = entries.map(({ lang, slug }) => `${lang ?? ''}/${slug ?? ''}`);
+	assert.equal(new Set(paths).size, 2 * (34 + 1));
+	for (const known of ['/', 'fr/', '/rolls-or-alternation', 'fr/how-we-measure-sfb'])
+		assert.ok(paths.includes(known), known);
 });
 
 test('every page is prerendered, and those of the site boot no app', async () => {

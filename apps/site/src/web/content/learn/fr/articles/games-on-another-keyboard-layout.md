@@ -6,6 +6,7 @@ translates: none
 title: 'Jouer avec un clavier AZERTY, bépo ou Colemak : que faire ?'
 summary: Beaucoup de jeux acceptent n’importe quelle disposition sans réglage, car ils lisent la place des touches et non leur lettre. Quand un jeu attend vraiment W, A, S et D, il suffit de changer ses commandes, ou de passer l’ordinateur en QWERTY le temps de la partie. Une disposition rare n’empêche presque jamais de jouer.
 description: 'Passer de WASD à ZQSD, jouer en AZERTY, en bépo ou en Colemak : pourquoi certains jeux s’adaptent seuls, et trois solutions pour les autres.'
+category: layouts
 sources:
   - title: Best keyboard practices in SDL3
     url: https://wiki.libsdl.org/SDL3/BestKeyboardPractices

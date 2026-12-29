@@ -3,17 +3,18 @@
 # Learn content
 
 The site's reference section on keyboard layouts, typing ergonomics and text
-expansion: pillar articles, a glossary and technical posts. The files are
+expansion: articles, a glossary and the pages of the layouts. The files are
 framework-agnostic Markdown with YAML front-matter; the site renders them, and
 nothing here depends on SvelteKit. `npm run test:site-learn-content` checks
 every rule of this page.
 
 ## Layout of the folder
 
-- `<locale>/articles/<slug>.md`: pillar articles, served at `/learn/<slug>`.
+- `<locale>/articles/<slug>.md`: the articles, served at `/learn/<slug>` and listed by
+  subject on `/learn`. They are the only collection of texts: what used to be a blog
+  joined them, and `siteNavigation.js` forwards its addresses (maintainer, 2026-12-29).
 - `<locale>/glossary/<slug>.md`: one glossary term per file, served at
   `/learn/glossary/<slug>`.
-- `<locale>/posts/<slug>.md`: technical posts, served at `/learn/blog/<slug>`.
 - `drafts/<locale>/<slug>.md`: articles whose steps nobody has tried yet on a real
   machine. The site does not read them; a tried article moves to `<locale>/articles/`.
 - `<locale>/layouts/<slug>.md`: one keyboard layout per file, served at
@@ -42,20 +43,23 @@ the site, only the link forms below.
 
 Every file starts with `---`, the YAML block, and `---`. Common keys:
 
-| Key             | Required | Meaning                                                                                                                      |
-| --------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `type`          | yes      | `article`, `term`, `post` or `layout`; must match the folder.                                                                |
-| `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                                                                  |
-| `locale`        | yes      | The locale folder (`en`, `fr`).                                                                                              |
-| `title`         | yes      | The page title, at most 65 characters (an article's or a post's at least 10). An article's title is the question it answers. |
-| `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                                                           |
-| `description`   | yes      | The meta description, 50 to 160 characters.                                                                                  |
-| `sources`       | yes      | At least one `{title, url, publisher?, accessed}`; `url` is https, `accessed` a date.                                        |
-| `last_reviewed` | yes      | `YYYY-MM-DD`, the day a person last checked the page against its sources.                                                    |
-| `related_terms` | no       | Glossary slugs; each must exist in the locale.                                                                               |
-| `related`       | no       | Article and post slugs as `article:<slug>` or `post:<slug>`; each must exist.                                                |
-| `keywords`      | no       | The searches the page answers, for the SEO map; plain phrases.                                                               |
-| `pages`         | no       | Product page ids of `pages.json` the page leads to.                                                                          |
+| Key             | Required | Meaning                                                                                |
+| --------------- | -------- | -------------------------------------------------------------------------------------- |
+| `type`          | yes      | `article`, `term` or `layout`; must match the folder.                                  |
+| `slug`          | yes      | The file name without `.md`; lowercase words joined by `-`.                            |
+| `locale`        | yes      | The locale folder (`en`, `fr`).                                                        |
+| `title`         | yes      | The page title, at most 65 characters (an article's at least 10).                      |
+| `summary`       | yes      | The plain answer shown first, at most 320 characters, no Markdown.                     |
+| `description`   | yes      | The meta description, 50 to 160 characters.                                            |
+| `sources`       | yes      | At least one `{title, url, publisher?, accessed}`; `url` is https, `accessed` a date.  |
+| `last_reviewed` | yes      | `YYYY-MM-DD`, the day a person last checked the page against its sources; never shown. |
+| `related_terms` | no       | Glossary slugs; each must exist in the locale.                                         |
+| `related`       | no       | Articles, as `article:<slug>`; each must exist.                                        |
+| `keywords`      | no       | The searches the page answers, for the SEO map; plain phrases.                         |
+| `pages`         | no       | Product page ids of `pages.json` the page leads to.                                    |
+
+An `article` also has a `category`, its subject: one of those of a term, below. The page of
+Learn groups the articles by subject, then by title.
 
 A `term` also has:
 
@@ -67,13 +71,6 @@ A `term` also has:
 | `demo`     | no       | A hook id of `demos.json` where the browser emulation can show it live.                                          |
 
 A term's `summary` is its one-sentence definition; the body adds the detail.
-
-A `post` also has:
-
-| Key         | Required | Meaning                                                                                                                                                                  |
-| ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `history`   | yes      | `{path, text}` entries: a repository file and a phrase of it where the post's topic is told `removed: true` when the file is gone since: the Git history still holds it. |
-| `changelog` | no       | Versions of the layout's changelog that introduced the topic (`2.1`).                                                                                                    |
 
 ## Pages written for one language
 
@@ -97,22 +94,19 @@ are in the layouts package, `docs/research`.
 
 ## Dates
 
-No page types a date of publication (`published`, `date` and the like are
-refused). At build, the site's history generator
-(`tools/codegen/site/codegen-site-history.cjs`) dates each post by the first commit
-that added each `history` phrase to its file (`git log --follow -S <text> --
-<path>`) and by the release date of each `changelog` version, and takes the
-earliest. Like the rest of that generator, it refuses a shallow clone, whose
-dates would be the graft's. An article's and a term's `dateModified` is its
-`last_reviewed`.
+No page has a date (maintainer, 2026-12-29): most of these texts need no regular update,
+and a date would only make a true page look old. `last_reviewed` and `accessed` stay in the
+files for the person who checks them; the pages, their structured data and their social tags
+carry none, and a key such as `published` is refused. A text that depends on its time
+names it (« in December 2026 »), and never says « this year ».
 
 ## Body
 
 - Plain language: short sentences, common words, a term defined the first time
   it is used. The summary must be readable on its own.
-- An article's second-level headings are questions people search for, each
-  ending with `?`. A post may use statements.
-- Links: `[text](term:<slug>)`, `[text](article:<slug>)`, `[text](post:<slug>)`
+- When an article's title asks a question, its second-level headings are questions people
+  search for too, each ending with `?`. Another article may use statements.
+- Links: `[text](term:<slug>)`, `[text](article:<slug>)`
   and `[text](page:<id>)` for the site; an external link is a full `https://`
   URL that also appears in `sources` when it supports a claim.
 - Quotations: in quotation marks, word for word. A translation adds the
@@ -143,6 +137,5 @@ The renderer builds the structured data from the front-matter alone:
   its route, `inDefinedTermSet` the locale's set.
 - `glossary-set.json` is the `DefinedTermSet`: `name`, `description`, and
   `hasDefinedTerm` listing the locale's terms.
-- An article or a post is an `Article`: `headline` from `title`,
-  `description`, `dateModified` from `last_reviewed`, `inLanguage` from
-  `locale`, and `citation` from `sources`.
+- An article or a layout is an `Article`: `headline` from `title`, `description`,
+  `inLanguage` from `locale`, and `citation` from `sources`. It has no date.

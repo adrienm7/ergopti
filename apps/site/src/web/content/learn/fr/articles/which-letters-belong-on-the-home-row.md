@@ -6,6 +6,7 @@ translates: none
 title: Quelles lettres placer sous les doigts au repos ?
 summary: Pour écrire en français, les concepteurs de dispositions sont presque tous d’accord sur huit lettres, qui sont A, E, I, N, R, S, T et U. Le L est pourtant plus fréquent que le U, et reste presque toujours dehors. En anglais, sept lettres font presque l’unanimité, et la huitième place se dispute entre le H et le O.
 description: Les lettres que les dispositions de clavier placent sur la rangée de repos, comptées dans plusieurs centaines d’entre elles, et ce qui explique les absentes.
+category: layouts
 sources:
   - title: Bibliothèque de dispositions de l’analyseur
     url: https://github.com/adrienm7/ergopti/blob/dev/packages/analysis/analyzer/catalog/common/layout_library.json
@@ -21,7 +22,7 @@ related:
   - article:most-used-keys-on-a-keyboard
   - article:why-put-the-vowels-on-one-side
   - article:how-to-avoid-same-finger-bigrams
-  - post:why-ergopti-puts-e-where-it-is
+  - article:why-ergopti-puts-e-where-it-is
 keywords:
   - rangée de repos clavier
   - lettres les plus fréquentes clavier

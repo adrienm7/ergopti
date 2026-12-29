@@ -72,7 +72,6 @@ const TRANSLATED_ROUTES = Object.freeze([
 	'/compare/text-expanders',
 	'/compare/remappers',
 	'/learn',
-	'/learn/blog',
 	'/learn/glossary',
 	'/learn/layouts',
 	'/learn/layouts/bepo',

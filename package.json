@@ -510,6 +510,7 @@
 		"test:site-design": "node ./tools/test/test-site-design.cjs",
 		"codegen:site-tokens": "node ./tools/codegen/site/codegen-site-tokens.cjs",
 		"test:site-learn-content": "node ./tools/test/test-site-learn-content.cjs",
+		"test:site-learn-one-collection": "node ./tools/test/test-site-learn-one-collection.cjs",
 		"test:site-directory-redirect": "node ./tools/test/test-site-directory-redirect.cjs",
 		"test:site-former-routes": "node ./tools/test/test-site-former-routes.cjs",
 		"test:site-compared-pairs": "node ./tools/test/test-site-compared-pairs.cjs",

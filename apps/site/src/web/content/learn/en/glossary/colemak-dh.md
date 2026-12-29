@@ -39,5 +39,5 @@ May 2017 that was undone in October 2020. There are separate versions for [ISO](
 [ortholinear keyboards](term:ortholinear-keyboard). The matrix one was once
 called Colemak-DHm. Colemak's own site calls Mod-DH an unofficial variant.
 
-[Why Colemak-DH moved D and H](post:why-colemak-dh-moved-d-and-h) tells the criticism it
+[Why Colemak-DH moved D and H](article:why-colemak-dh-moved-d-and-h) tells the criticism it
 answers and the effort model behind it.

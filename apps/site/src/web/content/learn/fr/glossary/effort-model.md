@@ -2,7 +2,7 @@
 type: term
 slug: effort-model
 locale: fr
-translates: '65733d8c4788'
+translates: '26f83ac152e7'
 title: Modèle d’effort
 term: Modèle d’effort
 aliases: [effort de frappe, grille d’effort, coût des touches, effort model, effort grid]
@@ -35,8 +35,8 @@ L’analyseur d’Ergopti suit la troisième approche : son effort est la
 donne aussi un effort à chaque mot fréquent, qui correspond aux points que
 perdrait un texte fait de ce seul mot.
 
-Ces approches ne s’accordent pas toujours sur une même disposition. Le billet [SFB ou
-effort](post:sfb-versus-effort) en montre deux qui gagnent avec un type de modèle et
+Ces approches ne s’accordent pas toujours sur une même disposition. L’article [SFB ou
+effort](article:sfb-versus-effort) en montre deux qui gagnent avec un type de modèle et
 perdent avec l’autre.
 
 ::demo{name="layout-compare"}

@@ -17,7 +17,9 @@ const CHARSET = '<meta charset="utf-8" />';
 
 const { handle } = await loadSite('hooks.server.js', {
 	'#lib/js/siteNavigation.js': {
-		LEGACY_PAGES: { '/old': {} },
+		FORMER_BLOG_ROUTE: '/(former)/blog/[[slug]]',
+		blogAddress: ({ lang, slug }) => `${lang ?? ''}/blog/${slug}`,
+		formerPage: (from) => (['/old', '/blog/a', 'fr/blog/a'].includes(from) ? {} : undefined),
 		legacyForwardScript: (from) => `<script>${from}</script>`
 	}
 });
@@ -57,7 +59,7 @@ test('the unknown-address page names its files from the root of the site', async
 });
 
 test('a translated page says its language on the document', async () => {
-	const { transform } = await run('/old', { params: { lang: 'fr' } });
+	const { transform } = await run('/new', { params: { lang: 'fr' } });
 	assert.equal(transform(`<html lang="en">${CHARSET}`), `<html lang="fr">${CHARSET}`);
 });
 
@@ -77,6 +79,21 @@ test('a former address forwards from right after the charset, once', async () =>
 	assert.equal(transform(`a${CHARSET}b`), `a${CHARSET}<script>/old</script>b`);
 	assert.equal(transform(CHARSET), CHARSET);
 	assert.equal(transform('end', true), 'end');
+});
+
+test('a former address of the blog forwards in its language', async () => {
+	const route = '/(former)/blog/[[slug]]';
+	for (const [params, lang, from] of [
+		[{ slug: 'a' }, 'en', '/blog/a'],
+		[{ lang: 'fr', slug: 'a' }, 'fr', 'fr/blog/a']
+	]) {
+		const { transform } = await run(route, { params });
+		assert.equal(
+			transform(`<html lang="en">${CHARSET}`),
+			`<html lang="${lang}">${CHARSET}<script>${from}</script>`
+		);
+	}
+	assert.deepEqual(await run(route, { params: { slug: 'new' } }), { args: 1 });
 });
 
 test('a former address whose only chunk has the charset is forwarded without error', async () => {

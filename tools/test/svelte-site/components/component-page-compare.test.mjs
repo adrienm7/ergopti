@@ -315,7 +315,7 @@ function pairLinks(out, t, date) {
 		['https://two.test', 'external', t('compare.pair.site', { name: 'TWO' })],
 		['https://three.test', 'external', t('compare.pair.about', { name: 'THREE' })],
 		['/fr/lab', undefined, UI(t, 'lab')],
-		['/fr/learn/blog/how-ergopti-scores-a-layout', undefined, UI(t, 'scoring')],
+		['/fr/learn/how-ergopti-scores-a-layout', undefined, UI(t, 'scoring')],
 		['https://en.test', 'external', 'En'],
 		['https://fr.test', 'external', 'Fr'],
 		['https://txt.test', 'external', `${UI(t, 'texts.code_python')} (${language})`],

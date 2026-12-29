@@ -5,6 +5,7 @@ locale: en
 title: What is the best keyboard layout for programming?
 summary: We made four layouts type real JavaScript, Python and Rust. Every alternative has clearly fewer same-finger pairs than QWERTY, and Colemak keeps nearly all symbols and shortcuts in place. Ergopti needs the most Shift and AltGr. For many programmers, shortcuts and habits matter more than these numbers.
 description: QWERTY, Dvorak, Colemak and Ergopti measured on real JavaScript, Python and Rust code, what the numbers leave out, and how to choose.
+category: layouts
 sources:
   - title: lodash 4.17.21
     url: https://github.com/lodash/lodash/tree/4.17.21
@@ -25,8 +26,8 @@ related_terms:
   - same-finger-bigram
   - corpus
 related:
-  - post:symbol-layers-for-programmers
-  - post:keeping-shortcuts-on-the-left
+  - article:symbol-layers-for-programmers
+  - article:keeping-shortcuts-on-the-left
   - article:how-to-choose-a-keyboard-layout
   - article:is-it-worth-changing-your-keyboard-layout
 keywords:
@@ -71,13 +72,13 @@ This is the share of characters typed with Shift or AltGr held. QWERTY, Dvorak a
 give the same symbols the same Shift. They only place some of them on other keys.
 
 Ergopti asks for more, since nearly all its symbols are on AltGr. That brings them close to the home row and costs a
-key to hold. [Symbols for programmers](post:symbol-layers-for-programmers) compares the ways to place them.
+key to hold. [Symbols for programmers](article:symbol-layers-for-programmers) compares the ways to place them.
 
 ## Is Colemak or Dvorak better for programming?
 
 Colemak travels a little less on all three samples. It also leaves Z, X, C and V where QWERTY
 has them, and every symbol except the semicolon, so your shortcuts still work. Dvorak moves almost everything, brackets included, and
-[shortcuts](post:keeping-shortcuts-on-the-left) scatter across the keyboard.
+[shortcuts](article:keeping-shortcuts-on-the-left) scatter across the keyboard.
 
 For someone coming from QWERTY, that makes Colemak the easier choice. It does not make anyone a faster programmer.
 

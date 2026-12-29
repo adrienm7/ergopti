@@ -2,7 +2,7 @@
 type: term
 slug: colemak-dh
 locale: fr
-translates: 'd55d41d59fa9'
+translates: 'fd3ef8dfb68e'
 title: Colemak-DH
 term: Colemak-DH
 aliases: [Colemak DH, Colemak Mod-DH, Mod-DH, Colemak-DHm]
@@ -27,6 +27,6 @@ comme les [claviers orthogonaux](term:ortholinear-keyboard) ; la version
 matricielle s’appelait autrefois Colemak-DHm. Le site officiel de Colemak
 présente Mod-DH comme une variante non officielle.
 
-Le billet [Pourquoi Colemak-DH a déplacé le D et le
-H](post:why-colemak-dh-moved-d-and-h) raconte à quelle critique elle répond, et sur quel
+L’article [Pourquoi Colemak-DH a déplacé le D et le
+H](article:why-colemak-dh-moved-d-and-h) raconte à quelle critique elle répond, et sur quel
 modèle d’effort elle s’appuie.

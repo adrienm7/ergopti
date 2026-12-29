@@ -5,6 +5,7 @@ locale: en
 title: What is a good typing speed?
 summary: People who take an online test average about 52 words per minute. At 60 you are faster than that average, and at 78 you beat nine out of ten. But a "word" in a test is five characters, shorter than a real one, so compare only results that count the same way.
 description: The average typing speed in WPM, whether 60 WPM is good, what a "word" really counts, how much a typing course helps, and how to type faster.
+category: typing
 sources:
   - title: Observations on Typing from 136 Million Keystrokes (Dhakal, Feit, Kristensson and Oulasvirta, CHI 2018)
     url: https://userinterfaces.aalto.fi/136Mkeystrokes/resources/chi-18-analysis.pdf

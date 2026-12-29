@@ -15,7 +15,12 @@
  * ==============================================================================
  */
 
-import { LEGACY_PAGES, legacyForwardScript } from '#lib/js/siteNavigation.js';
+import {
+	FORMER_BLOG_ROUTE,
+	blogAddress,
+	formerPage,
+	legacyForwardScript
+} from '#lib/js/siteNavigation.js';
 
 // The template's first head element (the site's app.html): the charset declaration
 // stays in the document's first bytes, and the forward comes right after it.
@@ -30,23 +35,25 @@ const RELATIVE = /(["'(])\.\//g;
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
-	const from = event.route.id;
-	if (from?.endsWith(NOT_FOUND)) {
+	const { id } = event.route;
+	if (id?.endsWith(NOT_FOUND)) {
 		const root = event.url.pathname.slice(0, -NOT_FOUND.length);
 		return resolve(event, {
 			transformPageChunk: ({ html }) => html.replace(RELATIVE, `$1${root}/`)
 		});
 	}
 	const lang = event.params?.lang;
-	if (lang)
-		return resolve(event, {
-			transformPageChunk: ({ html }) => html.replace(LANGUAGE, `<html lang="${lang}">`)
-		});
-	if (from === null || !Object.hasOwn(LEGACY_PAGES, from)) return resolve(event);
+	const inLanguage = (html) => (lang ? html.replace(LANGUAGE, `<html lang="${lang}">`) : html);
+	const from = id === FORMER_BLOG_ROUTE ? blogAddress(event.params) : id;
+	if (!formerPage(from))
+		return lang
+			? resolve(event, { transformPageChunk: ({ html }) => inLanguage(html) })
+			: resolve(event);
 	const forward = legacyForwardScript(from);
 	let injected = false;
 	return resolve(event, {
-		transformPageChunk: ({ html, done }) => {
+		transformPageChunk: ({ html: chunk, done }) => {
+			let html = inLanguage(chunk);
 			if (!injected && html.includes(CHARSET)) {
 				injected = true;
 				html = html.replace(CHARSET, CHARSET + forward);

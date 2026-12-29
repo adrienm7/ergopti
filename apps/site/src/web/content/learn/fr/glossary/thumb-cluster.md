@@ -2,7 +2,7 @@
 type: term
 slug: thumb-cluster
 locale: fr
-translates: '63995e1f9ee2'
+translates: 'cddce8f1c703'
 title: Touches de pouce
 term: Touches de pouce
 aliases: [bloc de pouce, module de pouce, thumb cluster, thumb keys]
@@ -35,6 +35,6 @@ doigt](term:same-finger-bigram), puisque Maj et Entrée quittent les auriculaire
 disposition pour ErgoDox ne se compare donc qu’à d’autres dispositions pour ErgoDox. Les
 [comparaisons d’Ergopti](page:ergopti-benchmarks) en donnent le détail.
 
-Certaines dispositions vont plus loin et confient une lettre au pouce. Le billet [Des
-lettres sous le pouce](post:thumbs-that-type-letters) dit ce que cela apporte, et ce que
+Certaines dispositions vont plus loin et confient une lettre au pouce. L’article [Des
+lettres sous le pouce](article:thumbs-that-type-letters) dit ce que cela apporte, et ce que
 cela coûte.

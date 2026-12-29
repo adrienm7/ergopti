@@ -5,6 +5,7 @@ locale: en
 title: Why does your keyboard layout keep changing by itself?
 summary: Usually because two layouts are installed and a shortcut switched between them. On Windows, press Windows + Space until the right one returns, then remove the layout you never use. On a Mac the shortcut is Control + Space; on GNOME it is Super + Space.
 description: Your keyboard suddenly types the wrong letters or symbols? Tell which layout is active, switch back, and stop Windows, macOS or Linux from changing it again.
+category: operating-systems
 sources:
   - title: Manage the language and keyboard/input layout settings in Windows
     url: https://support.microsoft.com/en-us/windows/manage-the-language-and-keyboard-input-layout-settings-in-windows-12a10cb4-8626-9b77-0ccb-5013e0c7c7a2

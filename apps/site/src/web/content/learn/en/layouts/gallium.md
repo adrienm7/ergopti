@@ -8,7 +8,7 @@ made_for: [en]
 summary: Gallium is an English keyboard layout by GalileoBlues, dated 2023. It seeks a balance between typing several letters with one hand and taking turns between hands. It exists in two versions, one of them for ordinary keyboards.
 description: Where the Gallium keyboard layout comes from, why H sits beside the vowels, what it does well, and what it costs.
 related_terms: [alternation, roll, hand-balance, row-stagger]
-related: [post:generated-or-hand-made-layouts, post:column-composition]
+related: [article:generated-or-hand-made-layouts, article:column-composition]
 sources:
   - title: Gallium README
     url: https://github.com/GalileoBlues/Gallium

@@ -2,7 +2,7 @@
 type: term
 slug: dead-key
 locale: fr
-translates: 'ba1101fa935a'
+translates: '00f4341a9415'
 title: Touche morte
 term: Touche morte
 aliases: [touche d’accent, touche muette, dead key, non-spacing key]
@@ -33,8 +33,8 @@ des touches, puisqu’une seule touche d’accent sert à toutes les voyelles. E
 contrepartie, chaque lettre accentuée demande un appui de plus, et le résultat
 surprend quand on voulait seulement l’accent.
 
-Le billet [Touches mortes, 1DFH et accents
-directs](post:dead-keys-1dfh-and-direct-accents) compare ce choix aux autres solutions
+L’article [Touches mortes, 1DFH et accents
+directs](article:dead-keys-1dfh-and-direct-accents) compare ce choix aux autres solutions
 des dispositions françaises.
 
 ::demo{name="dead-key-demo"}

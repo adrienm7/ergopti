@@ -2,7 +2,7 @@
 type: article
 slug: how-to-type-french-on-a-keyboard
 locale: fr
-translates: '15fb401a0443'
+translates: 'f671454408f4'
 title: Comment taper les accents français au clavier ?
 summary: 'Sur un clavier AZERTY, é, è, à, ç et ù ont leur touche, et une touche morte ajoute ^ ou ¨. Mais É, Ç, œ et les guillemets « » sont difficiles à taper ou absents de l’ancienne disposition. Une touche morte, AltGr, une touche Compose ou une disposition conçue pour le français comblent ces manques.'
 description: 'Taper é, è, ç, œ et « » sur Windows, macOS et Linux : touches mortes, AltGr, Compose, AZERTY de l’AFNOR et dispositions conçues pour le français.'
@@ -232,7 +232,7 @@ Voici comment leurs auteurs les présentent :
 - **Optimot** est « une disposition optimisée pour le français et l’anglais », dont le
   premier objectif est le confort. Elle offre des milliers de caractères aux écrivains
   et aux scientifiques.
-- **Ergopti** met les lettres accentuées du français en accès direct. Ce choix a [un prix](post:what-ergopti-is-not-built-for) : avec autant de touches à placer, une disposition
+- **Ergopti** met les lettres accentuées du français en accès direct. Ce choix a [un prix](article:what-ergopti-is-not-built-for) : avec autant de touches à placer, une disposition
   ne peut pas garder chacune d’elles à un pas de la rangée de repos.
 
 Aucune n’est « la meilleure ». Une disposition qui réduit l’effort pour de la prose

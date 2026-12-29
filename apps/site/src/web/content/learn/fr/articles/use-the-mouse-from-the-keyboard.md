@@ -6,6 +6,7 @@ translates: none
 title: 'Utiliser la souris avec le clavier : déplacer, cliquer, défiler'
 summary: 'Windows, macOS et GNOME ont tous un réglage discret, les touches de la souris : le pavé numérique déplace le pointeur, et le 5 clique. C’est lent, mais utile si la souris est en panne. Pour tous les jours, Maj + F10 remplace le clic droit sous Windows, et un outil peut poser un clic ou un défilement sur une touche.'
 description: 'Déplacer le pointeur, cliquer, faire un clic droit ou défiler avec le clavier seul, sous Windows, sur Mac et sous Linux : les réglages et les raccourcis.'
+category: input
 sources:
   - title: Utiliser les touches de la souris pour déplacer le pointeur
     url: https://support.microsoft.com/en-us/windows/use-mouse-keys-to-move-the-mouse-pointer-9e0c72c8-b882-7918-8e7b-391fd62adf33

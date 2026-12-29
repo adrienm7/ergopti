@@ -11,8 +11,8 @@ related_terms: [colemak, colemak-dh, qwerty, dvorak]
 related:
   [
     article:how-to-learn-a-new-keyboard-layout,
-    post:why-colemak-dh-moved-d-and-h,
-    post:keeping-shortcuts-on-the-left
+    article:why-colemak-dh-moved-d-and-h,
+    article:keeping-shortcuts-on-the-left
   ]
 sources:
   - title: Colemak FAQ

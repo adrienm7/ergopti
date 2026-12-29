@@ -5,6 +5,7 @@ locale: en
 title: How do you move your key remaps to Ergoptia?
 summary: Ergoptia reads the remaps of Karabiner-Elements, Kanata, KMonad, keyd, xremap, AutoHotkey, PowerToys, QMK and ZMK. It reports which ones its tap-hold settings can reproduce and gives the settings to copy. It does not change your setup, and it cannot reproduce every remap.
 description: What happens to your Karabiner, Kanata, keyd or QMK remaps when you switch to Ergoptia. Which ones can be reproduced and which ones cannot.
+category: input
 sources:
   - title: Importing from another app
     url: https://github.com/adrienm7/ergopti/blob/dev/docs/guides/import/README.md

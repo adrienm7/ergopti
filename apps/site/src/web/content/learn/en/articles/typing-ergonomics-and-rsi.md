@@ -5,6 +5,7 @@ locale: en
 title: 'Wrist pain and RSI from typing: what does the evidence say?'
 summary: RSI is a name for pain from repeated movements, such as typing. Health agencies list repetition, awkward posture, force and long work without breaks as risk factors. Good desk set-up and short, frequent breaks are standard advice. Evidence that ergonomic keyboards or layouts prevent pain is limited and mixed.
 description: What RSI and carpal tunnel syndrome are, the risk factors health agencies list, workstation advice, and what studies say about ergonomic keyboards.
+category: ergonomics
 sources:
   - title: Repetitive strain injury (RSI)
     url: https://www.nhs.uk/conditions/repetitive-strain-injury-rsi/

@@ -2,7 +2,7 @@
 type: term
 slug: redirect
 locale: fr
-translates: '16b22ae5afbe'
+translates: '935dc6c3f17f'
 title: Redirection
 term: Redirection
 aliases: [changement de direction, redirect, redir]
@@ -32,6 +32,6 @@ valeur est basse, mieux c’est. Quand les doigts gardent la même direction, le
 trigramme est un [roulement à trois touches](term:three-key-roll).
 
 Les redirections qui se passent de l’index ont leur propre histoire, racontée dans [Redirections
-et mauvaises redirections](post:redirects-and-bad-redirects-sturdy).
+et mauvaises redirections](article:redirects-and-bad-redirects-sturdy).
 
 ::demo{name="roll-visualiser"}

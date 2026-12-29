@@ -40,7 +40,6 @@ export const ROUTES = Object.freeze({
 	trainer: '/lab/ergotype',
 	learn: '/learn',
 	glossary: '/learn/glossary',
-	blog: '/learn/blog',
 	layouts: '/learn/layouts',
 	compare: '/compare',
 	compareApps: '/compare/apps',
@@ -63,9 +62,9 @@ export const ROUTES = Object.freeze({
 	licences: '/legal/licences',
 	search: '/search',
 	changelog: '/changelog',
-	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
-	notFor: '/learn/blog/what-ergopti-is-not-built-for',
-	scoring: '/learn/blog/how-ergopti-scores-a-layout'
+	compromises: '/learn/ergopti-known-compromises-in-key-placement',
+	notFor: '/learn/what-ergopti-is-not-built-for',
+	scoring: '/learn/how-ergopti-scores-a-layout'
 });
 
 /** The tools of the Lab, in order; the optimizer is a tab of the analyzer itself. */

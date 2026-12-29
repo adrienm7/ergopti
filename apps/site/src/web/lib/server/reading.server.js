@@ -4,8 +4,9 @@
  * ==============================================================================
  * MODULE: Reading Pages
  * DESCRIPTION:
- * The data of one Learn page, article, post, term or layout, with its head and
- * its structured data. The four routes differ only by their content folder.
+ * The data of one Learn page, article, term or layout, with its head and
+ * its structured data. The three routes differ only by their content folder. No
+ * date is among them: an Article needs none, for search engines or for schema.org.
  * ==============================================================================
  */
 
@@ -21,13 +22,12 @@ import { glossarySet, readPage, slugs } from './learn.server.js';
 const LISTS = {
 	articles: null,
 	glossary: { route: ROUTES.glossary, label: 'learn.glossary' },
-	posts: { route: ROUTES.blog, label: 'learn.blog' },
 	layouts: { route: ROUTES.layouts, label: 'learn.layouts.name' }
 };
 
 /**
  * Every page of a folder in every language, for the prerenderer.
- * @param {'articles'|'glossary'|'posts'|'layouts'} folder The content folder.
+ * @param {'articles'|'glossary'|'layouts'} folder The content folder.
  * @returns {{slug: string, lang?: string}[]} The parameters of the route.
  */
 export function readingEntries(folder) {
@@ -39,16 +39,13 @@ export function readingEntries(folder) {
 	);
 }
 
-/** The Article node of an article or a post. */
+/** The Article node of an article or a layout. */
 function articleNode(language, page) {
 	return article(seo, {
-		type: page.published ? 'BlogPosting' : 'Article',
 		path: inLanguage(language, page.href).path,
 		headline: page.pageTitle,
 		description: page.description,
 		inLanguage: language,
-		dateModified: page.reviewed,
-		datePublished: page.published,
 		sources: page.sources.map((source) => source.url)
 	});
 }
@@ -56,7 +53,7 @@ function articleNode(language, page) {
 /**
  * One page to read.
  * @param {string|undefined} lang The language of its address, none for the default one.
- * @param {'articles'|'glossary'|'posts'|'layouts'} folder The content folder.
+ * @param {'articles'|'glossary'|'layouts'} folder The content folder.
  * @param {string} slug The page.
  * @returns {{page: object, head: string}} What the route renders.
  */
@@ -79,7 +76,6 @@ export function readingPage(lang, folder, slug) {
 			path: page.href,
 			title: folder === 'glossary' ? t('learn.term_title', { term: page.title }) : page.pageTitle,
 			description: page.description,
-			modified: page.reviewed,
 			jsonld: [
 				breadcrumbList(seo, trail),
 				...(folder === 'glossary' ? [] : [articleNode(language, page)])

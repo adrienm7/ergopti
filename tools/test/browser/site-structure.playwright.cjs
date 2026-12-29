@@ -39,7 +39,7 @@ const { exercisePreferences } = require('./site-preferences.cjs');
 const { MENU, visit } = newPages;
 
 /** What changed in each version of the layout, on the new site. */
-const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
+const LAYOUT_VERSIONS = '/fr/learn/what-changed-in-each-ergopti-version';
 // Former addresses and where each must land, anchors included.
 const REDIRECTS = Object.freeze([
 	['/editeur', '/fr/lab'],
@@ -83,6 +83,11 @@ const REDIRECTS = Object.freeze([
 	['/ergopti-plus/installation#ep-telecharger', '/download#ep-telecharger'],
 	['/ergoptia/installation', '/download'],
 	['/ergopti/presentation', '/fr/ergopti'],
+	// The blog joined the articles (maintainer, 2026-12-29).
+	['/learn/blog', '/learn'],
+	['/fr/learn/blog/', '/fr/learn'],
+	['/learn/blog/rolls-or-alternation', '/learn/rolls-or-alternation'],
+	['/fr/learn/blog/how-we-measure-sfb#', '/fr/learn/how-we-measure-sfb'],
 	['/accessibilite', '/fr/accessibility'],
 	['/ergopti-plus/faq', '/ergoptia/help'],
 	['/ergoptia/faq', '/ergoptia/help'],

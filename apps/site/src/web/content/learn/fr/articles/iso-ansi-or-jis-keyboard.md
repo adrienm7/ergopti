@@ -6,6 +6,7 @@ translates: none
 title: 'Clavier ISO, ANSI ou JIS : comment les reconnaître ?'
 summary: La touche Entrée donne presque la réponse. Haute, sur deux rangées, c’est un clavier ISO, la forme courante en Europe et celle des AZERTY. Plate, sur une seule rangée, c’est un clavier ANSI, la forme américaine. Une barre d’espace courte entourée de touches en plus signale un clavier JIS, japonais.
 description: Reconnaître un clavier ISO, ANSI ou JIS à ses touches Entrée et Maj, et savoir ce que cette forme change pour l’AZERTY, les capuchons et un Mac.
+category: hardware
 sources:
   - title: Keyboard layout
     url: https://en.wikipedia.org/wiki/Keyboard_layout

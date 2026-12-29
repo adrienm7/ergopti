@@ -12,7 +12,7 @@
 import { COMPARER_LINK_PARAMS } from './comparerLink.js';
 
 /** What changed in each version of the layout. */
-const LAYOUT_VERSIONS = '/fr/learn/blog/what-changed-in-each-ergopti-version';
+const LAYOUT_VERSIONS = '/fr/learn/what-changed-in-each-ergopti-version';
 const APP = '/ergoptia';
 
 /** Where each anchor of the app's former pages is now; the overview keeps the others. */
@@ -61,7 +61,7 @@ const FORMER_INFORMATIONS = Object.freeze({
 	target: '/fr/learn/layouts/ergopti',
 	anchors: Object.freeze({
 		changelog: LAYOUT_VERSIONS,
-		licence: '/fr/learn/blog/ergopti-license-and-contact'
+		licence: '/fr/learn/ergopti-license-and-contact'
 	})
 });
 
@@ -125,6 +125,86 @@ export const LEGACY_PAGES = Object.freeze({
 	'/accessibilite': Object.freeze({ target: '/fr/accessibility', anchors: Object.freeze({}) })
 });
 
+/** The route file that serves every former address of the blog. */
+export const FORMER_BLOG_ROUTE = '/(former)/[[lang=language]]/learn/blog/[[slug]]';
+
+/**
+ * The texts the blog held before it joined the articles (maintainer, 2026-12-29). The list is
+ * closed: a text written since never had an address there.
+ */
+export const FORMER_POSTS = Object.freeze([
+	'column-composition',
+	'corpora-decide-layouts',
+	'dead-keys-1dfh-and-direct-accents',
+	'dvorak-claims-and-the-fable-of-the-keys',
+	'engram-measured-preferences',
+	'ergopti-altgr-symbols-and-direct-numbers',
+	'ergopti-known-compromises-in-key-placement',
+	'ergopti-license-and-contact',
+	'finger-strength-weights',
+	'generated-or-hand-made-layouts',
+	'how-ergopti-began',
+	'how-ergopti-scores-a-layout',
+	'how-the-ergopti-layout-was-built',
+	'how-we-measure-sfb',
+	'keeping-shortcuts-on-the-left',
+	'magic-keys-adaptive-keys-and-combos',
+	'reading-a-layout-readme-critically',
+	'redirects-and-bad-redirects-sturdy',
+	'reproducing-lillian-malts-1977-tables',
+	'rolls-or-alternation',
+	'row-stagger-canary-apt-angle-mod',
+	'same-finger-skipgrams-after-sfb',
+	'scissors-four-definitions',
+	'sfb-versus-effort',
+	'symbol-layers-for-programmers',
+	'testing-a-layout-analyzer',
+	'the-afnor-2019-azerty-standard',
+	'thumbs-that-type-letters',
+	'what-changed-in-each-ergopti-version',
+	'what-ergopti-is-not-built-for',
+	'what-ergopti-plus-adds',
+	'what-french-needs-from-a-layout',
+	'why-colemak-dh-moved-d-and-h',
+	'why-ergopti-puts-e-where-it-is'
+]);
+
+/** An address of the Learn section, in the language of these parameters. */
+const learnAddress = (section, { lang, slug }) =>
+	(lang ? `/${lang}` : '') + section + (slug ? `/${slug}` : '');
+
+/**
+ * The former address of the blog's list, or of one of its texts.
+ * @param {{lang?: string, slug?: string}} params The parameters of its route.
+ * @returns {string} Such as « /fr/learn/blog/how-ergopti-began ».
+ */
+export const blogAddress = (params) => learnAddress('/learn/blog', params);
+
+/** Where each former address of the blog leads: the same text among the articles. */
+const FORMER_BLOG = Object.freeze(
+	Object.fromEntries(
+		[undefined, 'fr'].flatMap((lang) =>
+			[undefined, ...FORMER_POSTS].map((slug) => [
+				blogAddress({ lang, slug }),
+				Object.freeze({
+					target: learnAddress('/learn', { lang, slug }),
+					anchors: Object.freeze({})
+				})
+			])
+		)
+	)
+);
+
+/**
+ * What a former address became.
+ * @param {string|null|undefined} from The address.
+ * @returns {{target: string, anchors: Record<string, string>, shared?: object}|undefined} Nothing
+ *   when the site never had that address, or still has it.
+ */
+export function formerPage(from) {
+	return [LEGACY_PAGES, FORMER_BLOG].find((pages) => Object.hasOwn(pages, from ?? ''))?.[from];
+}
+
 /**
  * The inline script a former address's page forwards with. It replaces the
  * location before anything renders, carries the visited query and anchor
@@ -132,11 +212,11 @@ export const LEGACY_PAGES = Object.freeze({
  * The base path ('' or '/dev') is read from the address itself, so the script
  * does not depend on how the page was reached (with or without a trailing
  * slash, which a relative URL would not survive).
- * @param {string} from - LEGACY_PAGES key, the former address.
+ * @param {string} from - A former address.
  * @returns {string} One inline script element.
  */
 export function legacyForwardScript(from) {
-	const legacy = LEGACY_PAGES[from];
+	const legacy = formerPage(from);
 	if (!legacy) throw new Error('legacyForwardScript: unknown former page ' + from);
 	const { shared } = legacy;
 	const sharedForward = shared
