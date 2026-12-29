@@ -62,6 +62,14 @@ for _SIP_Name, _SIP_Json in Map("missing", "", "not an object", "[1]",
 	Test("send vocabulary: a file " . _SIP_Name . " is refused",
 		_SIP_WithVocabulary.Bind(_SIP_Json, _SIP_Refused))
 
+; A binding without a value is refused before the file is needed.
+_SIP_EmptyKeyNeedsNoFile() {
+	for Value in ["", "  "]
+		AssertEqual("", SendKeysParseKey(Value), "refused: '" . Value . "'")
+}
+Test("send input: an empty key is refused even without its vocabulary",
+	_SIP_WithVocabulary.Bind("", _SIP_EmptyKeyNeedsNoFile))
+
 global _SIP_SMALL := '{"modifiers":[],"keys":[],"text_max_code_points":2}'
 
 _SIP_Loads() {
