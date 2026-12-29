@@ -130,6 +130,45 @@ helpers.describe("Proving an imported prefix, continued", function()
 	end)
 end)
 
+helpers.describe("Proving an imported prefix after the store went back in time", function()
+	local function put_back(world, watermark)
+		local size, digest = watermark:match("^(%d+) (%x+)$")
+		assert(World.sqlite(world.db, "UPDATE devices SET imported_data_sql_size=" .. size
+			.. ", imported_data_sql_sha256='" .. digest .. "';"))
+	end
+
+	it("trusts no finished proof: the bytes of the file are read again", function()
+		local world = caught_up()
+		local older = world.watermark()
+		world.disk.append(OTHER, batch(row(3)))
+		world.drain()
+		put_back(world, older)
+		-- Rewritten at the same length, on a file system too coarse to date it
+		world.disk.files[LEDGER] = World.HEADER .. batch(row(7)) .. batch(row(8)) .. batch(row(9))
+		world.drain()
+		helpers.assert_eq(replays(world), 1)
+		helpers.assert_eq(world.ids(), "1,2,3,7,8,9")
+		helpers.assert_eq(world.watermark(), world.expected())
+	end)
+
+	it("goes on with no proof begun before a replay", function()
+		local world = caught_up()
+		local right = world.watermark()
+		world.disk.put(LEDGER, world.disk.files[LEDGER])
+		in_slices(function()
+			helpers.assert_eq(world.step(), "more")
+			put_back(world, #world.disk.files[LEDGER] .. " abc")
+			world.fail.exec = "INSERT OR IGNORE INTO events_system"
+			helpers.assert_eq(world.step(), "idle")
+			helpers.assert_eq(replays(world), 1)
+			world.fail.exec, world.disk.reads = nil, {}
+			put_back(world, right)
+			helpers.assert_eq(world.step(), "more")
+			helpers.assert_eq(world.disk.reads[1].offset, 0)
+		end)
+	end)
+end)
+
 helpers.describe("Reading the edges of a ledger", function()
 	it("keeps the last column of a table whose definition ends with it", function()
 		local columns = Import.raw_columns("CREATE TABLE IF NOT EXISTS events_b (\n  device_id TEXT,\n  id INTEGER,\n  last TEXT\n);")
