@@ -38,34 +38,6 @@
 	"equivalents": [
 		{
 			"file": "{i18n.package}/src/linux/i18n.lua",
-			"source": "if ra ~= rb then return ra < rb end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The line above already returned for equal ranks, so both comparisons order two different ranks alike."
-		},
-		{
-			"file": "{i18n.package}/src/linux/i18n.lua",
-			"source": "if type(value) ~= \"string\" then return false end",
-			"original": "type(value) ~= \"string\"",
-			"replacement": "false",
-			"reason": "A value that is no string equals no locale code, and the only caller passing one has already refused it."
-		},
-		{
-			"file": "{i18n.package}/src/linux/i18n.lua",
-			"source": "if type(value) ~= \"string\" then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "A value that is no string equals no locale code, and the only caller passing one has already refused it."
-		},
-		{
-			"file": "{i18n.package}/src/linux/i18n.lua",
-			"source": "type(_available) == \"table\" and #_available > 0 and scope_known(_locale))",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "An empty list holds no code, so the next test refuses it whichever comparison runs."
-		},
-		{
-			"file": "{i18n.package}/src/linux/i18n.lua",
 			"source": "LocaleScope.publish(locale_mod.set_locale, locale_mod, target.locale, \"native translation backend refused\")",
 			"original": "\"native translation backend refused\"",
 			"replacement": "\"\"",
@@ -234,13 +206,6 @@
 		},
 		{
 			"file": "{i18n.package}/src/macos/i18n.lua",
-			"source": "_reload_generation = _reload_generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A generation only has to differ from the earlier ones. Tried: each remaining increment separately over 40000 random operation scripts, identical traces."
-		},
-		{
-			"file": "{i18n.package}/src/macos/i18n.lua",
 			"source": "LocaleScope.publish(_locale_set_fn, locale_mod, target.locale, \"native locale injector refused\")",
 			"original": "\"native locale injector refused\"",
 			"replacement": "\"\"",
@@ -266,13 +231,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The key never leaves the module; prefixing every relative key keeps every pair equal or distinct. Tried: 27 path spellings."
-		},
-		{
-			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
-			"source": "if called and type(document) == \"table\" and type(shapes) == \"table\" then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The second and only: the decoder returns document and shapes both as tables or both nil. Tried: the migration corpus and virtual boots, identical output."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
@@ -356,13 +314,6 @@
 			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
 			"original": "not ok or type(decoded) ~= \"table\" or protected_root(receipt.root)",
 			"replacement": "false",
-			"reason": "A receipt is issued only for an unprotected root of a source that decoded, and its source is compared before this runs. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
-		},
-		{
-			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
-			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
-			"original": "or",
-			"replacement": "and",
 			"reason": "A receipt is issued only for an unprotected root of a source that decoded, and its source is compared before this runs. Tried: old and mutated module side by side over hand-written paths files, reports and previews; identical output."
 		},
 		{
@@ -562,13 +513,6 @@
 			"reason": "edit_setting returns only the commit verdict, so the refusal text reaches no caller or log."
 		},
 		{
-			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
-			"source": "return scope == \"global\" and row.section == \"script\" and row.key == field",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The only rows validated are the ones edit_setting builds: scope global, section script, key field, so every conjunct is true."
-		},
-		{
 			"file": "{ergoptia.linux}/settings/engine/scope/script_settings.lua",
 			"source": "backend_parent = package.loaded[\"core.logger.engine.shim\"], core_parent = package.loaded[\"core.logger.engine\"] }",
 			"original": "\"core.logger.engine.shim\"",
@@ -647,13 +591,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
-			"source": "if prefs_file == _active_source_path then",
-			"original": "prefs_file == _active_source_path",
-			"replacement": "true",
-			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. For another path the branch only stores that path's request, which is read solely for the active path and is reset by the load that makes it active."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
 			"source": "if current.status == \"absent\" then return {}, current end",
 			"original": "current.status == \"absent\"",
 			"replacement": "false",
@@ -696,13 +633,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
-			"source": "local content = source.content or \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Ran both versions side by side over 121 pairs of loaded and externally replaced files (absent, empty, valid, invalid, obsolete), then views, four saves, publish_owned and the preparers: identical transcripts. The fallback is used only for an absent file: neither text yields a record, so no inline table is found and nothing else reads the value."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
 			"source": "elseif top_scalar_fk then",
 			"original": "top_scalar_fk",
 			"replacement": "false",
@@ -723,32 +653,11 @@
 			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. No [gestures] sub-table member is in the reverse maps, so walking an unknown one takes nothing and reports nothing."
 		},
 		{
-			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
-			"source": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
-			"original": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
-			"replacement": "do end",
-			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. The assert guards two literal tables that share no key, so it cannot fire on this source."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
-			"source": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
-			"original": "\"a declared LLM value has one load rule\"",
-			"replacement": "\"\"",
-			"reason": "Ran both versions side by side over 4393 generated config.toml documents (load, current_view, save, merge_saved_data): identical transcripts. The message is read only when the assert fails, which cannot happen with these two literal tables."
-		},
-		{
 			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
 			"source": "Logger.error(LOG, \"Onboarding cannot replace an outstanding scalar compensation owner.\")",
 			"original": "Logger.error(LOG, \"Onboarding cannot replace an outstanding scalar compensation owner.\")",
 			"replacement": "do end",
 			"reason": "Each finish builds a new publication owner, which holds no compensation yet, so this refusal cannot occur. Tried: the rollback cases side by side; identical calls and logs."
-		},
-		{
-			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
-			"source": "local folder = assert(path:match(\"^(.*)/[^/]*$\"), \"a config.toml path names its folder\")",
-			"original": "\"a config.toml path names its folder\"",
-			"replacement": "\"\"",
-			"reason": "Every caller passes an absolute config.toml path, which always has a folder, so the message is never raised. Tried: the initial data and finish cases."
 		},
 		{
 			"file": "{ergoptia.linux}/onboarding/ui/menu_start_at_login.lua",
@@ -773,38 +682,10 @@
 		},
 		{
 			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "retain_snapshot_restore is local and both call sites discard its result, so returning true when the compensation owner is refused changes nothing."
-		},
-		{
-			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
 			"source": "if not enters then return { status = \"not_needed\" } end",
 			"original": "\"not_needed\"",
 			"replacement": "\"\"",
 			"reason": "The not_needed status is only compared with LayerPreset.IMPORTED and LayerPreset.KEPT, and an empty string differs from both exactly as not_needed does."
-		},
-		{
-			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "import_nav_layer has a single caller that discards its result, so returning false after a successful or unneeded import changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/engine/accessibility_wait.lua",
-			"source": "if state.finished then return end",
-			"original": "state.finished",
-			"replacement": "false",
-			"reason": "ask_again is only reachable through M.ask_again, which needs a registered wait and finish unregisters it, or through the reopen callback, which already returns on state.finished, so this inner guard never sees a finished wait."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
-			"source": "requested = {}, focus = nil, engaged = false, restart_needed = false,",
-			"original": "false",
-			"replacement": "true",
-			"reason": "engaged is only read while the flow is open, and every opening resets it to false before any read, so its construction value is never observed."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
@@ -816,20 +697,6 @@
 		{
 			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
 			"source": "if s.timer ~= nil then return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Both callers of the local start_poll (ensure_poll and flow.open) discard its return value, so returning the opposite boolean from this branch changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Both callers of the local start_poll (ensure_poll and flow.open) discard its return value, so returning the opposite boolean from this branch changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
-			"source": "return true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "Both callers of the local start_poll (ensure_poll and flow.open) discard its return value, so returning the opposite boolean from this branch changes nothing."
@@ -850,13 +717,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
-			"source": "s.focus = nil",
-			"original": "s.focus = nil",
-			"replacement": "do end",
-			"reason": "Both branches that follow reassign s.focus (flow.grant sets it, or it takes the next missing id) before any port is called or any code reads it."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
 			"source": "s.generation = s.generation + 1",
 			"original": "+",
 			"replacement": "-",
@@ -868,13 +728,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "generation is only compared for equality, and counting by two gives each session a distinct value just as counting by one does."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/menu_start_at_login.lua",
-			"source": "busy = false",
-			"original": "busy = false",
-			"replacement": "do end",
-			"reason": "complete already set busy to false a few lines above and nothing runs in between that could set it again."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/assistant.lua",
@@ -899,38 +752,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
-			"source": "session.on_closed = nil",
-			"original": "session.on_closed = nil",
-			"replacement": "do end",
-			"reason": "release_closed retires the session before notifying and no later path reaches notify_closed for it again (a failed opening clears on_closed itself), so clearing the field here is never observed."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
 			"source": "if session.releasing then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Only M.close reads this result, and it returns earlier when session.releasing is set and no release can start during its window deletion, so the releasing branch's value is never consumed."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "raise has a single caller, M.show, which discards its result and returns true."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "raise has a single caller, M.show, which discards its result and returns true."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
-			"source": "session.webview = nil",
-			"original": "session.webview = nil",
-			"replacement": "do end",
-			"reason": "on_close also sets session.closed, and the only later reads of session.webview are guarded by that flag, so the stale reference is never used."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
@@ -956,13 +781,6 @@
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/login_items_guide.lua",
 			"source": "if guide.finishing then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "finish is local to the guide and every one of its callers discards the returned value, so flipping this return value reaches no one."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/login_items_guide.lua",
-			"source": "return false",
 			"original": "false",
 			"replacement": "true",
 			"reason": "finish is local to the guide and every one of its callers discards the returned value, so flipping this return value reaches no one."
@@ -1004,13 +822,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not current() then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "This first return value is never read: every caller discards it (the bridge callback drops what handle_message returns), so true or false from a stale publication changes nothing (the second value stays nil)."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
 			"source": "local key = method .. \":\" .. category",
 			"original": "\":\"",
 			"replacement": "\"\"",
@@ -1022,20 +833,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "This first return value is never read: every caller discards it (the bridge callback drops what handle_message returns), so an encoding refusal returning true changes nothing (the second value stays nil)."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not current() then return false end",
-			"original": "not current()",
-			"replacement": "false",
-			"reason": "No external call runs between this check and the identical current() check inside the pcall, which then refuses silently and returns false the same way."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "local admitted, settled, pending, failed = false, false, nil, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The surviving occurrence is `failed`: it only feeds submit_data's first return value, which every caller discards."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -1057,27 +854,6 @@
 			"original": "not current()",
 			"replacement": "false",
 			"reason": "Nothing external runs between the current() check after encoding and this one, so the captured authority cannot differ here."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "settled = true",
-			"original": "settled = true",
-			"replacement": "do end",
-			"reason": "On this refused path `admitted` stays false for ever, so a later completion only stores `pending`, which nothing reads again."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "settled = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "On this refused path `admitted` stays false for ever, so a later completion only stores `pending`, which nothing reads again."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "This first return value is never read: every caller discards it (the bridge callback drops what handle_message returns), so a refused submission returning true changes nothing (the second value stays nil)."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -1116,13 +892,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not publication_is_current(owner, view) then return end",
-			"original": "not publication_is_current(owner, view)",
-			"replacement": "false",
-			"reason": "The only caller checks publication_is_current with the same owner and view immediately before, with no external call in between."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
 			"source": "if menu_paths.get_default_config_dir then",
 			"original": "menu_paths.get_default_config_dir",
 			"replacement": "true",
@@ -1141,13 +910,6 @@
 			"original": "active.followup = nil",
 			"replacement": "do end",
 			"reason": "A stale followup is only used when owner.init_retry is that same table, and this branch points init_retry at the active request instead, so it is never scheduled."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "schedule_init_data's return value is discarded by every caller."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -1221,24 +983,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "_webview = webview",
-			"original": "_webview = webview",
-			"replacement": "do end",
-			"reason": "While delete() runs, on_close returns early, bridge messages are refused and run() cannot replace the view, so _webview still is this view when delete raises."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
 			"source": "_usercontent = usercontent",
 			"original": "_usercontent = usercontent",
 			"replacement": "do end",
 			"reason": "While delete() runs, on_close returns early, bridge messages are refused and run() cannot open a new bridge, so _usercontent is already this value."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if _webview == webview then _webview = nil end",
-			"original": "_webview == webview",
-			"replacement": "true",
-			"reason": "Nothing can install another view while delete() runs (run() returns early when a view is retained), so _webview is always this view here."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -1284,13 +1032,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not import_is_current() then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "This first return value is never read: every caller discards it (the bridge callback drops what handle_message returns), so returning true from a lost authority changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
 			"source": "if not read_ok then import_failure(\"dependency\"); return false end",
 			"original": "\"dependency\"",
 			"replacement": "\"\"",
@@ -1302,13 +1043,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "This first return value is never read: every caller discards it (the bridge callback drops what handle_message returns), so returning true after a raising reader changes nothing."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "if not import_is_current() then return false end",
-			"original": "not import_is_current()",
-			"replacement": "false",
-			"reason": "If authority is lost here, import_failure and submit_data each re-check the same predicate and stay silent without encoding."
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
@@ -1368,13 +1102,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
-			"source": "_usercontent = uc",
-			"original": "_usercontent = uc",
-			"replacement": "do end",
-			"reason": "This line is unreachable: entering the outer branch with a truthy webview requires `closed`, which the `not closed` guard then excludes."
-		},
-		{
-			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
 			"source": "Logger.error(LOG, \"Onboarding refused candidate cleanup; exact owners retained: %s.\",",
 			"original": "Logger.error(LOG, \"Onboarding refused candidate cleanup; exact owners retained: %s.\",\n\t\t\t\t\ttostring(delete_err))",
 			"replacement": "do end",
@@ -1396,38 +1123,10 @@
 		},
 		{
 			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
-			"source": "for _, path in ipairs({ executable or false, worker or false }) do",
-			"original": "false",
-			"replacement": "true",
-			"reason": "A missing path becomes false or true, both non-strings that fail the same assert with the same fixed message."
-		},
-		{
-			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
-			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The surviving occurrence is the NUL search start index, and position 1 is already known to be a slash, so starting at 2 finds the same NUL bytes."
-		},
-		{
-			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
 			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
-		},
-		{
-			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
-			"source": "record.active = false",
-			"original": "record.active = false",
-			"replacement": "do end",
-			"reason": "shutdown sets stopping before this line and current() then answers false without reading record.active, which cancel() also clears just after."
-		},
-		{
-			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
-			"source": "record.active = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "shutdown sets stopping before this line and current() then answers false without reading record.active, which cancel() also clears just after."
 		},
 		{
 			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
@@ -1435,13 +1134,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The NUL byte needle has no Lua pattern magic character, so LuaJIT searches it literally whether the plain flag is true or false."
-		},
-		{
-			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
-			"source": "if not timeout or timeout == math.huge or timeout % 1 ~= 0 then return 64 end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "argv[2] already matches a positive integer pattern so tonumber is never nil, and the only refused value, infinity, makes both remaining clauses true (inf % 1 is NaN)."
 		},
 		{
 			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
@@ -1561,13 +1253,6 @@
 			"original": "os.exit(69)",
 			"replacement": "do end",
 			"reason": "When require fails, ffi is the error string whose cdef field is nil, so the protected cdef call fails and the worker still exits 69."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/adapters/launcher.lua",
-			"source": "return (name ~= nil and name ~= \"\") and name or \"unknown\"",
-			"original": "and",
-			"replacement": "or",
-			"reason": "NativePath.basename returns nil or a non-empty string, so whether the first test uses 'and' or 'or', nil still yields \"unknown\" and a name is returned unchanged."
 		},
 		{
 			"file": "{ergoptia.macos}/apps/adapters/launcher.lua",
@@ -1739,24 +1424,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/apps/engine/picker.lua",
-			"source": "if not request_is_active(request) then",
-			"original": "not request_is_active(request)",
-			"replacement": "false",
-			"reason": "present_result runs only through run_presentation, called right after request_is_active was checked with no call in between, so the stale branch is never taken."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/engine/picker.lua",
 			"source": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
 			"original": "Logger.debug(LOG, \"Ignoring stale application picker result for request %d.\", request.id)",
 			"replacement": "do end",
 			"reason": "The stale-result debug line sits in a branch that no execution can enter, because every caller of present_result has just verified the request is active."
-		},
-		{
-			"file": "{ergoptia.macos}/apps/engine/picker.lua",
-			"source": "if _active_chooser == chooser then _active_chooser = nil end",
-			"original": "_active_chooser == chooser",
-			"replacement": "true",
-			"reason": "The guard directly above returns unless _active_chooser equals chooser, so the condition is always true at this point."
 		},
 		{
 			"file": "{ergoptia.macos}/apps/engine/picker.lua",
@@ -1836,20 +1507,6 @@
 			"reason": "When newest is nil the activate call fails inside its pcall, which is discarded silently, so execution reaches the same retry or warning code."
 		},
 		{
-			"file": "{ergoptia.linux}/dictionary/engine/dictionary_layer.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "load is local and its only caller discards what it returns."
-		},
-		{
-			"file": "{ergoptia.linux}/dictionary/engine/dictionary_layer.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "load is local and its only caller discards what it returns."
-		},
-		{
 			"file": "{ergoptia.linux}/dictionary/engine/dictionary_settings.lua",
 			"source": "if type(value) ~= \"table\" then return false end",
 			"original": "type(value) ~= \"table\"",
@@ -1872,38 +1529,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
-			"source": "_engine, _available, _excluded = nil, nil, nil",
-			"original": "_engine, _available, _excluded = nil, nil, nil",
-			"replacement": "do end",
-			"reason": "The three values are assigned only after every step that can raise, so they are already nil when a load fails."
-		},
-		{
-			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
-			"source": "if wanted() then schedule_load() elseif _deps ~= nil then release() end",
-			"original": "_deps ~= nil",
-			"replacement": "true",
-			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
-		},
-		{
-			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
 			"source": "if _deps ~= nil then release() end",
 			"original": "_deps ~= nil",
 			"replacement": "true",
 			"reason": "Without ports no load was scheduled and no engine exists, so release returns at once."
-		},
-		{
-			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
-			"source": "if not ok or offset == nil then return nil end",
-			"original": "not ok or offset == nil",
-			"replacement": "false",
-			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
-		},
-		{
-			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
-			"source": "if not ok or offset == nil then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The position given to utf8.offset is always a character boundary after the first byte, so the call never raises nor returns nil."
 		},
 		{
 			"file": "{i18n.package}/src/macos/i18n.lua",
@@ -1911,20 +1540,6 @@
 			"original": "_reload_deferred = nil",
 			"replacement": "do end",
 			"reason": "A kept record can never pass the guard again: resuming it replaces the reload timer with a new handle or nil, and the scheduler reports a refusal instead of raising."
-		},
-		{
-			"file": "{ergoptia.shared}/onboarding/engine/answers.lua",
-			"source": "if entry.kind == \"tap_hold_key\" then",
-			"original": "entry.kind == \"tap_hold_key\"",
-			"replacement": "true",
-			"reason": "Only tap-hold entries name a key, and reading the report at a nil key gives nil, so another entry adds no value."
-		},
-		{
-			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
-			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A read word holds at least one character, so the fallback for a missing first letter is never taken."
 		},
 		{
 			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
@@ -2182,13 +1797,6 @@
 		{
 			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
 			"source": "return active == owner and owner.view == view",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "The only caller runs send() through pcall and ignores what it answers."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
-			"source": "return active == owner and owner.view == view",
 			"original": "and",
 			"replacement": "or",
 			"reason": "The only caller runs send() through pcall and ignores what it answers."
@@ -2213,13 +1821,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty value also fails the leading slash test on the next line, so it is still ignored."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/paths.lua",
-			"source": "local _base_dir = NativePath.directory_prefix(NativePath.dirname(NativePath.dirname(_src) or \"\") or \"\") or \"./\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The fallback is only split for a parent folder, and a text without any separator answers none, like the empty text."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/paths.lua",
@@ -2270,13 +1871,6 @@
 			"replacement": "\"mutated\"",
 			"reason": "A logs folder is never stored empty: the reader and the writer both drop an empty override.",
 			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/paths.lua",
-			"source": "return _default_config_dir or _base_dir or \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The base folder is always a string, so the last fallback is never taken."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/paths.lua",
@@ -2350,13 +1944,6 @@
 			"replacement": "do end",
 			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here.",
 			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/paths.lua",
-			"source": "_bootstrap_status = \"ok\"",
-			"original": "\"ok\"",
-			"replacement": "\"\"",
-			"reason": "The stored status is only ever compared with \"error\", which no other value or a missing assignment can produce here."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/paths.lua",
@@ -2436,13 +2023,6 @@
 			"replacement": "\"mutated\"",
 			"reason": "Without a default folder the fallback text is only compared with a value the first test already took when empty.",
 			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/paths.lua",
-			"source": "if logs_value == \"\" or logs_value == (_default_logs_dir or \"\") then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty logs override stored as such reads and saves like an absent one, and the default logs folder is always a string."
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/factory_reset_journal.lua",
@@ -3041,6 +2621,957 @@
 			"original": "type(retry_cleanup) == \"function\"",
 			"replacement": "true",
 			"reason": "The writer hands back a cleanup only as a function, so anything else is nil and storing it leaves the inverse without one."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(published) ~= \"table\" then published = require(\"core.text.engine.toml_codec.writer\") end",
+			"original": "type(published) ~= \"table\"",
+			"replacement": "true",
+			"reason": "A writer table already published is the one require() answers, so asking for it again gives the same table."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(published) ~= \"table\" then published = require(\"core.text.engine.toml_codec.writer\") end",
+			"original": "\"table\"",
+			"replacement": "\"\"",
+			"reason": "A writer table already published is the one require() answers, so asking for it again gives the same table."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if Records == nil then Records = require(\"settings.engine.migration.unused_keys\") end",
+			"original": "Records == nil",
+			"replacement": "true",
+			"reason": "The module is required once per session and nothing in the drivers unloads it, so asking require() again gives the module already kept."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "local source = debug.getinfo(1, \"S\").source",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Its only caller is run() of this same file, so both stack levels name the same source."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(source) ~= \"table\" then return false end",
+			"original": "type(source) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every caller hands a table built in this file, so this guard is never taken."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(source) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller hands a table built in this file, so this guard is never taken."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(parts) ~= \"table\" or #parts < #prefix then return false end",
+			"original": "type(parts) ~= \"table\" or #parts < #prefix",
+			"replacement": "false",
+			"reason": "record_paths() gives a table for every record, and a path shorter than the prefix meets nil in the loop, which refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(parts) ~= \"table\" or #parts < #prefix then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "record_paths() gives a table for every record, and a path shorter than the prefix meets nil in the loop, which refuses it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "local slot = value ~= false and chord_action_slot(value, catalogue, op.platform) or nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "chord_action_slot() refuses any value that is no table, so false and true both leave no slot."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "drop_if_empty(sections, op.section)",
+			"original": "drop_if_empty(sections, op.section)",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "validate_registry refuses an op whose witness is its own key, and plans run validated registries only, so the witness is still there and the section is never empty."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "local indent = lines[record.first].text:match(\"^(%s*)\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pattern matches every text, an empty indent included, so the fallback is never taken."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #pending > 0 then",
+			"original": "#pending > 0",
+			"replacement": "true",
+			"reason": "Without a pending line the branch only prepares an empty list, which writes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #pending > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Without a pending line the branch only prepares an empty list, which writes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "elseif #pending > 0 or next(after.sections[name]) == nil then",
+			"original": "#pending > 0 or next(after.sections[name]) == nil",
+			"replacement": "true",
+			"reason": "A section without an open header came from an op, and every op that creates one puts a key in it, which is then pending."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "elseif #pending > 0 or next(after.sections[name]) == nil then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A section without an open header came from an op, and every op that creates one puts a key in it, which is then pending."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "elseif #pending > 0 or next(after.sections[name]) == nil then",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "A section without an open header came from an op, and every op that creates one puts a key in it, which is then pending."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" then out[#out] = eol end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Before the first line the entry at 0 is nil, which is no empty text."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" then out[#out] = eol end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lines and their ends are added in pairs, so the list never holds exactly one entry."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 then emit(\"\", eol) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Lines and their ends are added in pairs, so the list never holds exactly one entry."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "#out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\"",
+			"replacement": "false",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "-",
+			"replacement": "",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if #out > 0 and out[#out] == \"\" and source:sub(-1) == \"\\n\" then out[#out] = eol end",
+			"original": "out[#out] = eol",
+			"replacement": "do end",
+			"reason": "A source ending with a line break has no line without one, and an added line always gets one, so the last entry is never empty here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if op.op == \"move_ergopti_variant\" or op.op == \"rename_prefix\" then",
+			"original": "op.op == \"move_ergopti_variant\" or op.op == \"rename_prefix\"",
+			"replacement": "true",
+			"reason": "The protected call raises again what is no refusal, and only these two ops refuse, so another op behaves as when called alone."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" or writer().write_refusal(path) == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A value that is no path, or an empty one, goes on to the writer, which holds no refusal for it because run() refuses such a path before anything is recorded: the answer is nil all the same."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(path) ~= \"string\" or path == \"\" or writer().write_refusal(path) == nil then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path goes on to the writer, which holds no refusal for it because run() refuses it before anything is recorded; the drivers name their files by absolute paths, never by the bare word « mutated »."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "local result = { status = \"failed\", read_only = false }",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Every way out of run() sets the status of the result before giving it."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if plan.outcome == \"newer\" then",
+			"original": "plan.outcome == \"newer\"",
+			"replacement": "false",
+			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if plan.outcome == \"newer\" then",
+			"original": "\"newer\"",
+			"replacement": "\"\"",
+			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "return refuse(\"newer\", \"the file declares schema v\" .. version_text(plan.version)",
+			"original": "refuse(\"newer\", \"the file declares schema v\" .. version_text(plan.version)\n\t\t\t.. \", newer than this build's v\" .. version_text(registry.current))",
+			"replacement": "nil",
+			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "return refuse(\"newer\", \"the file declares schema v\" .. version_text(plan.version)",
+			"original": "\"newer\"",
+			"replacement": "\"\"",
+			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "return refuse(\"newer\", \"the file declares schema v\" .. version_text(plan.version)",
+			"original": "\"the file declares schema v\"",
+			"replacement": "\"\"",
+			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": ".. \", newer than this build's v\" .. version_text(registry.current))",
+			"original": "\", newer than this build's v\"",
+			"replacement": "\"\"",
+			"reason": "run() already refused a canonical version above the current one, and the plan reads the same document, so it never answers « newer » here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(plan.detail) == \"string\" and is_refusal(plan.detail) then",
+			"original": "type(plan.detail) == \"string\" and is_refusal(plan.detail)",
+			"replacement": "true",
+			"reason": "The detail of an invalid plan is a text or nil, and is_refusal reads nil as a text that is no refusal, so asking for its type first changes no answer."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if type(plan.detail) == \"string\" and is_refusal(plan.detail) then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The detail of an invalid plan is a refusal text or nil: both tests hold for the first and neither for the second, so joining them either way gives the same answer."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/respell.lua",
+			"source": "if not shapes.arrays[value] then inline[value] = true end",
+			"original": "not shapes.arrays[value]",
+			"replacement": "true",
+			"reason": "The mark is read only for a value already known to be a map, so a marked array changes nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/respell.lua",
+			"source": "if key and #key > 0 and (header == nil or (header.segments and not header.array)) then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The key parser gives nil or at least one segment."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/respell.lua",
+			"source": "if is_map(value) then mark(value) end",
+			"original": "is_map(value)",
+			"replacement": "true",
+			"reason": "An array then has the maps inside it marked, and the rebuild never enters an array."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/respell.lua",
+			"source": "if not ok or type(after) ~= \"table\" or not same(document, after, shapes, after_shapes) then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A failed decode leaves a text and a refused one leaves nil: neither is the same as the document, so the next test refuses both."
+		},
+		{
+			"file": "{i18n.package}/src/macos/i18n.lua",
+			"source": "_reload_generation = _reload_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The switch's own increment: the counter is only ever compared for equality with a value read from itself, and adding 2 still gives a number no earlier reload holds."
+		},
+		{
+			"file": "{i18n.package}/src/macos/i18n.lua",
+			"source": "_reload_generation = _reload_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The increment that retires a refused switch: it only has to differ from the generation this switch armed, and adding 2 differs from it as adding 1 does."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "if called and type(document) == \"table\" and type(shapes) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The `and` before the shapes test: canonical_decode returns the document and its shapes both as tables or both nil, so once the call succeeded either test answers for both, and after a raise the message is text and shapes is nil."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The first `or`: root_fields_match has just compared the source with the one its receipt was issued for, which decoded to a table, so `not ok` and the type test are both false and joining them by `and` is false too."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if not ok or type(decoded) ~= \"table\" or protected_root(receipt.root) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The second `or`: a receipt is issued only for a root protected_root answered false for, and the source decoded to a table, so the type test and protected_root are both false however they are joined."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "return scope == \"global\" and row.section == \"script\" and row.key == field",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The first `and`: the one row this owner is given is the literal edit_setting builds below, section `script`, for the global scope, so both sides are true."
+		},
+		{
+			"file": "{ergoptia.linux}/settings/engine/scope/script_scope.lua",
+			"source": "return scope == \"global\" and row.section == \"script\" and row.key == field",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "The second `and`: the one row this owner is given is the literal edit_setting builds below, whose key is `field` itself, so both sides are true."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
+			"source": "local folder = assert(path:match(\"^(.*)/[^/]*$\"), \"a config.toml path names its folder\")",
+			"original": "\"a config.toml path names its folder\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The message of prepare_destination's assertion: the path it is given is the chosen folder joined to config.toml, so the match always finds a folder and the message is never raised."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 6,
+			"reason": "What retain_snapshot_restore answers when another compensation owner is outstanding: its two calls are statements that drop the answer, and the refusal is told by the log line above."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 9,
+			"reason": "What import_nav_layer answers after a failed import: its one call is a statement that drops the answer, and the failure is told by the log line and report_failure above."
+		},
+		{
+			"file": "{ergoptia.linux}/onboarding/ui/bridge.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "What import_nav_layer answers once the layer is imported, kept or not needed: its one call is a statement that drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/engine/accessibility_wait.lua",
+			"source": "if state.finished then return end",
+			"original": "state.finished",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The guard inside ask_again: M.ask_again calls it only on the registered wait, which finish unregisters as it sets the flag, and the reopen callback has returned on the same flag, so it never runs on a finished wait."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
+			"source": "requested = {}, focus = nil, engaged = false, restart_needed = false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The construction value of `engaged`: only flow.on_status reads it, on an open flow, and flow.open sets it to false before the window is shown."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "What start_poll answers when the timer could not be armed: ensure_poll and flow.open, its only callers, call it as a statement."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "What start_poll answers once the timer is armed: ensure_poll and flow.open, its only callers, call it as a statement."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/engine/permissions.lua",
+			"source": "s.focus = nil",
+			"original": "s.focus = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The focus cleared on a grant: next_missing does not read it, and the next step is either flow.grant, which sets it to `following` before any port runs, or the assignment of `following` below."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/menu_start_at_login.lua",
+			"source": "busy = false",
+			"original": "busy = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The second clearing, in the `unavailable` branch: `complete` set busy to false on its first line and only a string match and comparisons ran since."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
+			"source": "session.on_closed = nil",
+			"original": "session.on_closed = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The clearing in notify_closed: its one caller, release_closed, has just dropped the session from _session, M.close and the close callback both work on _session only, and a failed opening clears this field itself before its release, so no second notification can start."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "What raise answers when the window could not be shown or focused: M.show, its only caller, drops the answer and returns true."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "What raise answers once the window is raised: M.show, its only caller, drops the answer and returns true."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
+			"source": "session.webview = nil",
+			"original": "session.webview = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The view dropped by the native close: `closed` was set on the line above, M.close deletes the view only when it is not set, and M.show releases a closed session before it could raise it."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/init.lua",
+			"source": "session.webview = nil",
+			"original": "session.webview = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The view dropped by M.close: `closed` was set on the line above, a repeated M.close deletes the view only when it is not set, and M.show releases a closed session before it could raise it."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/permission_dialog/login_items_guide.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "What finish answers when the steps refused to close: every call of this local function is a statement that drops the answer, and guide.finishing is already reset."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "What submit_data answers when the window was already replaced on entry: no caller reads its first value (inject_init_data reads the second, nil either way, and the bridge callback drops what handle_message returns)."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "What submit_data answers when the window was replaced while the payload was encoded: no caller reads its first value (inject_init_data reads the second, nil either way, and the bridge callback drops what handle_message returns)."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The check after encoding: without it the same check inside the pcall below gives no view, report() stays silent because it asks current() too, and submit_data returns false with no second value all the same."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "local admitted, settled, pending, failed = false, false, nil, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The initial `failed`: it is read only by submit_data's first returned value, which no caller reads."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "settled = true",
+			"original": "settled = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The settling of a refused submission: `admitted` is never set on this path, so a late completion only fills `pending`, which is read only after admission."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "settled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The settling of a refused submission set to false: `admitted` is never set on this path, so a late completion only fills `pending`, which is read only after admission."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "What submit_data answers after a refused submission: no caller reads its first value, and the second, which inject_init_data reads, stays nil."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "What retitle answers when ui_builder is unavailable: its two calls are statements that drop the answer, and the failure is told by the log line above."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 6,
+			"reason": "What close_webview answers for a view it cannot delete: only M.run reads the answer, and it calls close_webview after returning on any view it holds, so never on this path."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "What close_webview answers when delete() raised: only M.run reads the answer, and it calls close_webview after returning on any view it holds, so never on this path."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "What handle_message answers for an unreadable configuration: the bridge callback calls it as a statement and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 18,
+			"reason": "In the cleanup of a refused window, which never runs: `webview` is set only when show_ok is true, so this block is entered with one only when `closed` is set, and the test just above asks for `not closed`."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not publication_is_current(owner, view) then return end",
+			"original": "not publication_is_current(owner, view)",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The first check of inject_init_data: its one caller asked the same question of the same owner and view just before, with one plain field assignment since."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "What schedule_init_data answers when a delivery is running: its four calls are statements that drop the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "What schedule_init_data answers when a request is already waiting: its four calls are statements that drop the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "_webview = webview",
+			"original": "_webview = webview",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The view put back after delete() raised: on_close returns at once for the closing view and M.run keeps a retained view, so nothing cleared or replaced _webview while delete() ran."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "_webview = webview",
+			"original": "_webview = webview",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The view kept after a refused cleanup, a line that never runs: `webview` is set only when show_ok is true, so this block is entered with one only when `closed` is set, and the test above asks for `not closed`."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "_usercontent = uc",
+			"original": "_usercontent = uc",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The controller kept after a refused cleanup, a line that never runs: `webview` is set only when show_ok is true, so this block is entered with one only when `closed` is set, and the test above asks for `not closed`."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if _webview == webview then _webview = nil end",
+			"original": "_webview == webview",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The comparison after a successful delete(): on_close returns at once for the closing view and M.run opens no other while one is retained, so _webview still is this view."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "What loadExistingConfig answers when authority was lost before the read: the bridge callback calls handle_message as a statement and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "What loadExistingConfig answers when authority was lost during the read: the bridge callback calls handle_message as a statement and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "What loadExistingConfig answers when authority was lost while an absent file's tap-hold values were read: the bridge callback calls handle_message as a statement and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "What loadExistingConfig answers when authority was lost while the file was decoded: the bridge callback calls handle_message as a statement and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 5,
+			"reason": "What loadExistingConfig answers when authority was lost while the answers were projected: the bridge callback calls handle_message as a statement and drops the answer."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "not import_is_current()",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The check after an absent file's tap-hold values: without it import_failure asks import_is_current() itself and stays silent, and submit_data refuses the same owner, view and source on its first line."
+		},
+		{
+			"file": "{ergoptia.macos}/onboarding/ui/init.lua",
+			"source": "if not import_is_current() then return false end",
+			"original": "not import_is_current()",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "The check after the answers were projected: without it import_failure asks import_is_current() itself and stays silent, and submit_data refuses the same owner, view and source on its first line."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/adapters/launcher.lua",
+			"source": "return (name ~= nil and name ~= \"\") and name or \"unknown\"",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The `and` between the two tests of the name: NativePath.basename matches one character or more or answers nil, so a name is never empty, and nil still gives `unknown` through the `and name or` that follows."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if not request_is_active(request) then",
+			"original": "not request_is_active(request)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The first check of present_result: present_when_ready and the deferred handoff both ask request_is_active for the same request before run_presentation, which calls this at once."
+		},
+		{
+			"file": "{ergoptia.macos}/apps/engine/picker.lua",
+			"source": "if _active_chooser == chooser then _active_chooser = nil end",
+			"original": "_active_chooser == chooser",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The comparison before the active chooser is dropped: the callback's first test returned unless _active_chooser is this chooser, and nothing ran since."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "_engine, _available, _excluded = nil, nil, nil",
+			"original": "_engine, _available, _excluded = nil, nil, nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The reset after a failed load: load() returns at once when an engine is held and release() clears the three together, so they were nil before, and _excluded is assigned after the last call that can raise."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "not ok or offset == nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The test inside the loop: `start` begins one past the text and then takes offsets utf8.offset returned, so the call never raises, and with start above 1 it always finds a character before it."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The `or` inside the loop: `start` begins one past the text and then takes offsets utf8.offset returned, so the call neither raises nor answers nil and both sides are false."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "not ok or offset == nil",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The test before the glued character: `start` is an offset the loop got from utf8.offset and is above 1 here, so the call never raises and always finds the character before it."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "if not ok or offset == nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The `or` before the glued character: `start` is an offset the loop got from utf8.offset and is above 1 here, so the call neither raises nor answers nil and both sides are false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "for _, path in ipairs({ executable or false, worker or false }) do",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The stand-in for a missing interpreter path: `true` fails the same `type(path) == \"string\"` test as `false`, with the same message."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "for _, path in ipairs({ executable or false, worker or false }) do",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The stand-in for a missing worker path: `true` fails the same `type(path) == \"string\"` test as `false`, with the same message."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "assert(type(path) == \"string\" and path:sub(1, 1) == \"/\" and not path:find(\"\\0\", 1, true),",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "Where the search for a NUL byte starts: the test before it proved the first byte is a slash, so starting at the second finds the same bytes."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "record.active = false",
+			"original": "record.active = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The clearing in shutdown's first loop: `stopping` is set above, so current() answers false before it reads `active`, and the second loop's cancel() clears it."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener.lua",
+			"source": "record.active = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The value in shutdown's first loop: `stopping` is set above, so current() answers false before it reads `active`, and the second loop's cancel() sets it to false."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
+			"source": "if not timeout or timeout == math.huge or timeout % 1 ~= 0 then return 64 end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The first `or`: the pattern above admits digits only, so tonumber answers a number and `not timeout` is false; the one refused value, infinity, is still refused by the remainder test, as inf % 1 is not a number and differs from 0."
+		},
+		{
+			"file": "{ergoptia.linux}/apps/adapters/desktop_opener_worker.lua",
+			"source": "if not timeout or timeout == math.huge or timeout % 1 ~= 0 then return 64 end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The second `or`: digits only give a whole number or infinity, so the two tests agree: a whole number fails both, and infinity passes both, as inf % 1 is not a number and differs from 0."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_layer.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "What load answers when the dictionaries were not read: its one call, in the deferred function, is a statement, and the failure is told by the log line above."
+		},
+		{
+			"file": "{ergoptia.linux}/dictionary/engine/dictionary_layer.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "What load answers once the dictionaries are read: its one call, in the deferred function, is a statement."
+		},
+		{
+			"file": "{ergoptia.shared}/onboarding/engine/answers.lua",
+			"source": "if entry.kind == \"tap_hold_key\" then",
+			"original": "entry.kind == \"tap_hold_key\"",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The kind test of tap_hold_values: only a tap-hold entry has a `key`, and reading the report at nil gives nil, which passes the assertion and sets no value."
+		},
+		{
+			"file": "{ergoptia.shared}/dictionary/engine/init.lua",
+			"source": "local shard_key = (word.lower[1] or \"\") .. (word.lower[2] or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The stand-in for a missing first letter: _read refuses a text without a character of the charset (an empty one, or stray continuation bytes), so every word that reaches _exists has one."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return active == owner and owner.view == view",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 1,
+			"reason": "The owner comparison send() answers with: its one call is a pcall that reads the answer only after a raise, and comparing has no other effect."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/cleanup.lua",
+			"source": "return active == owner and owner.view == view",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "The view comparison send() answers with: its one call is a pcall that reads the answer only after a raise, and comparing has no other effect."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "local _base_dir = NativePath.directory_prefix(NativePath.dirname(NativePath.dirname(_src) or \"\") or \"\") or \"./\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The inner stand-in, for a source path with no folder: dirname finds no separator in either text and answers nil for both."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "local _base_dir = NativePath.directory_prefix(NativePath.dirname(NativePath.dirname(_src) or \"\") or \"\") or \"./\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The outer stand-in, for a source path less than two folders deep: directory_prefix finds no separator in either text and answers nil, so the base folder is `./` for both."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "return _default_config_dir or _base_dir or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The last stand-in of config_dir: _base_dir is a text from the load of the module on, and init replaces it only by a non-empty one, so this value is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "return _default_config_dir or _base_dir or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The last stand-in of get_default_config_dir: _base_dir is a text from the load of the module on, and init replaces it only by a non-empty one, so this value is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The status after a save: the status is read in one place, where set_paths compares it with `error`, and neither text is that."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The status after a concurrent edit was adopted: the status is read in one place, where set_paths compares it with `error`, and neither text is that."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "The status after the default file was created, or after the one another process created meanwhile was loaded: the status is read in one place, where set_paths compares it with `error`, and neither text is that."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "_bootstrap_status = \"ok\"",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "The status after paths.toml was read: the status is read in one place, where set_paths compares it with `error`, and neither text is that."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if logs_value == \"\" or logs_value == (_default_logs_dir or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The empty logs folder: kept as an override of \"\" instead of none, it is still read as the default by logs_dir and written as the commented line by serialize_toml, which both test for an empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/paths.lua",
+			"source": "if logs_value == \"\" or logs_value == (_default_logs_dir or \"\") then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The stand-in for a missing default logs folder: _default_logs_dir is computed once at load and its last formula always answers a text, so this value is never reached."
 		}
 	]
 }
