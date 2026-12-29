@@ -35,7 +35,23 @@ Nobody can observe these under Wine, and none of them was tried.
   runs elevated. The existing test decides it as soon as the suite runs in a
   Windows session that is not elevated.
 
+## Under way
+
+- First measure of `ui/error_dialog.ahk`, then of the files without a score in
+  the table below: `input_probe`, `field_run`, `startup_smoke`,
+  `test_progress`, `control`, both `console_window`, `report_shortcut`,
+  `log_openers`, `issue_link` and `redact`. The tests of the small ones are
+  written.
+- Then a second pass over every file: the tests added since its first measure
+  are not counted in its score yet.
+- The equivalents of the files listed as measured were read by a second reader
+  told to refute them, those added later were not.
+
 ## Pitfalls
+
+- A mutant that skips a test's replacement of
+  `HealthCheck_PerformAction` opens the real browser on a prefilled GitHub issue
+  (nothing is sent). `BROWSER=/bin/true` before a measure keeps it closed.
 
 - The first measure of a file whose functions run in nearly every test
   (`error_report.ahk`, `snapshot.ahk`) spends about twenty minutes trying some
@@ -73,12 +89,10 @@ as open until it was measured again after its new tests.
 | `ui/healthcheck/helpers.ahk`                  | 99.45 %      | 840     | 86   |
 | `ui/healthcheck/collection.ahk`               | 86.11 %      | 798     | 73   |
 | `ui/healthcheck/probes.ahk`                   | 87.90 %      | 791     | 77   |
-| `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 171  |
+| `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 176  |
 | `ui/field_check/field_report.ahk`             | 91.99 %      | 1088    | 64   |
-| `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 57   |
+| `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 58   |
 | `ui/error_dialog.ahk`                         | not measured |         |      |
-| `engine/field_run/input_probe.ahk`            | not measured |         |      |
-| `engine/field_run/field_run.ahk`              | not measured |         |      |
 | `engine/field_run/startup_smoke.ahk`          | not measured |         |      |
 | `engine/test_progress.ahk`                    | not measured |         |      |
 | `adapters/control.ahk`                        | not measured |         |      |
@@ -87,4 +101,6 @@ as open until it was measured again after its new tests.
 | `ui/report_shortcut.ahk`                      | not measured |         |      |
 | `ui/log_openers.ahk`                          | not measured |         |      |
 | `engine/reports/issue_link.ahk`               | not measured |         |      |
+| `engine/field_run/input_probe.ahk`            | not measured |         |      |
+| `engine/field_run/field_run.ahk`              | not measured |         |      |
 | `engine/reports/redact.ahk`                   | not measured |         |      |

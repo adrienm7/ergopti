@@ -1005,6 +1005,11 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	235	not judged	string	"tray_menu"	""
 {ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	236	not judged	string	"window_info"	""
 {ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	237	not judged	string	"window_manager"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	278	not judged	condition	!IsSet(_HealthCheckLastError)	(true)
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	278	not judged	condition	!IsSet(_HealthCheckLastError)	(false)
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	278	not judged	negation	!	
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	279	not judged	assignment	_HealthCheckLastError := ""	
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	279	not judged	string	""	"mutated"
 {ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	281	not judged	number	0	1
 {ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	292	not judged	number	0	1
 {ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	307	not judged	number	0	1
@@ -1122,6 +1127,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	66	not judged	string	"FieldReport"	""
 {ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	86	not judged	string	"hook_probe"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	124	survived	return	HTTPIsValidUtf8(Bytes, Size)	""
+{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	136	survived	condition	!Maximum	(true)
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	148	survived	comparison	||	&&
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	148	survived	comparison	>	>=
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	194	survived	string	"route"	""

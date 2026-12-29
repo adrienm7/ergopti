@@ -2846,7 +2846,7 @@
 			"source": "this.Message := 0, this.Started := false, this.Active := false",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the message number is only compared once the control is active, and the start sets it first"
+			"reason": "the message number is only read once the control listens or is active, and the start sets it before both"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
@@ -2866,59 +2866,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "if !IsSet(_HealthCheckLastError)",
-			"original": "!IsSet(_HealthCheckLastError)",
-			"replacement": "(true)",
-			"reason": "the next line sets the variable in every case, and nothing reads it between the two"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "if !IsSet(_HealthCheckLastError)",
-			"original": "!IsSet(_HealthCheckLastError)",
-			"replacement": "(false)",
-			"reason": "the next line sets the variable in every case, and nothing reads it between the two"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "if !IsSet(_HealthCheckLastError)",
-			"original": "!",
-			"replacement": "",
-			"reason": "the next line sets the variable in every case, and nothing reads it between the two"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "_HealthCheckLastError := \"\"",
-			"original": "_HealthCheckLastError := \"\"",
-			"replacement": "",
-			"reason": "the next line sets the variable in every case, and nothing reads it between the two"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
-			"source": "_HealthCheckLastError := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the next line sets the variable in every case, and nothing reads it between the two"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
 			"source": "RawSchema := FileRead(_SharedDir . \"\\diagnostics\\data\\schema.json\", \"UTF-8\")",
 			"original": "\"UTF-8\"",
 			"replacement": "\"\"",
-			"reason": "the shipped file holds plain ASCII only, which every encoding reads alike"
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
 			"source": "RawRedaction := FileRead(_SharedDir . \"\\diagnostics\\data\\redaction.json\", \"UTF-8\")",
 			"original": "\"UTF-8\"",
 			"replacement": "\"\"",
-			"reason": "the shipped file holds plain ASCII only, which every encoding reads alike"
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
 			"source": "\"repository\",    JsonParse(FileRead(_SharedDir . \"\\updater\\data\\defaults.json\", \"UTF-8\"))[\"github\"])",
 			"original": "\"UTF-8\"",
 			"replacement": "\"\"",
-			"reason": "the shipped file holds plain ASCII only, which every encoding reads alike"
+			"reason": "the shipped file holds plain ASCII only, which UTF-8 and the default ANSI code page, that the driver never changes, read alike"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk",
@@ -3258,7 +3223,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
@@ -3266,7 +3231,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
@@ -3274,7 +3239,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 5,
-			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
@@ -3288,7 +3253,7 @@
 			"source": "static Current := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+			"reason": "the value is only used when it is an object, or compared with a window, which 1 equals no more than 0"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk",
@@ -3370,13 +3335,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
-			"source": "if !Maximum",
-			"original": "!Maximum",
-			"replacement": "(true)",
-			"reason": "the shipped policy never changes while the driver runs, so reading it again gives the same limit"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
 			"source": "if Status != 200 || !(Bytes is Buffer) || Bytes.Size == 0 || Bytes.Size > NetworkCheck_PacMaxBytes()",
 			"original": "||",
 			"replacement": "&&",
@@ -3388,7 +3346,7 @@
 			"source": "if Status != 200 || !(Bytes is Buffer) || Bytes.Size == 0 || Bytes.Size > NetworkCheck_PacMaxBytes()",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a script of one byte cannot hold the function every script must have, so it is refused either way"
+			"reason": "a script of one byte cannot hold the function every script must have, and the decoder called next refuses an empty one itself"
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
