@@ -1633,17 +1633,10 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "if not ok or accepted ~= true then refuse(\"physical_history_clock_ready_refused\") end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A call that raised answers its error text, never true, and a call that ended answers true: both halves say the same."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
 			"source": "return active and ok and accepted == true",
 			"original": "and",
 			"replacement": "or",
-			"reason": "A baseline that raised or answered anything but true has just stopped the session, so a session still active here had both.",
+			"reason": "A baseline that raised or answered anything but true has just stopped the session, and one that was accepted leaves it active: nothing outside runs between that answer and this line.",
 			"occurrence": 3
 		},
 		{
@@ -1651,15 +1644,8 @@
 			"source": "return active and ok and accepted == true",
 			"original": "and",
 			"replacement": "or",
-			"reason": "A baseline that raised or answered anything but true has just stopped the session, so a session still active here had both.",
+			"reason": "A baseline that raised or answered anything but true has just stopped the session, and one that was accepted leaves it active: nothing outside runs between that answer and this line.",
 			"occurrence": 4
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "notification_frames = notification_frames + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The owner is notified once: during that one call the counter is one, or two, and both forbid the retirement alike."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
@@ -1701,7 +1687,7 @@
 			"source": "if record.handle == nil then uncertain = true; return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The failed arming is the first to come here and ignores the answer; every later call finds the owner uncertain, which alone makes its total false."
+			"reason": "The failed arming is the first to come here and ignores the answer; it also ends the owner, whose later total is false because the owner is uncertain, and which no longer reads the answer for its rotation."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
@@ -1751,14 +1737,6 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "The pump begins with the same two conditions and returns at once when either fails."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "if not result[1] then return nil end",
-			"original": "not result[1]",
-			"replacement": "false",
-			"reason": "A call that raised would answer its error text instead of nothing, and every caller of this wrapper only looks for true.",
-			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
@@ -1880,13 +1858,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "lease_ports.capture_stop = function() return source.stop_lease(owner, source_token, candidate.native_observer) end",
-			"original": "source.stop_lease(owner, source_token, candidate.native_observer)",
-			"replacement": "nil",
-			"reason": "The session calls it to stop its capture and ignores the answer; the owner asks the source itself for the proof."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
 			"source": "if candidate.complete then status.state = \"retired\" elseif candidate.stopped then status.state = \"stopping\" end",
 			"original": "status.state = \"retired\"",
 			"replacement": "do end",
@@ -2004,14 +1975,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "local requested, observing, finished, frames = false, false, false, 0",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The mark only leaves the retirement to the session until a stop is asked. Asking the full check instead gives the same answer, and there is no observer to tell yet.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
 			"source": "if not finished or callback == nil or delivered or frames > 0 then return end",
 			"original": "0",
 			"replacement": "1",
@@ -2057,13 +2020,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "if rawequal(deferred, record) then deferred = nil end",
-			"original": "rawequal(deferred, record)",
-			"replacement": "true",
-			"reason": "One timer is armed at a time, so the one that fires is the one kept."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
 			"source": "assert(observer == nil or type(observer) == \"function\", \"Invalid physical history stop observer\")",
 			"original": "assert(observer == nil or type(observer) == \"function\", \"Invalid physical history stop observer\")",
 			"replacement": "do end",
@@ -2089,13 +2045,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The module refuses a second observer first, and always hands over the same function of its own."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
-			"source": "if not ok or accepted ~= true then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A stop that raised answers its error text, never true, and a stop that ended answers true: both halves say the same."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
@@ -2155,13 +2104,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
-			"source": "local pending = backup; backup = nil",
-			"original": "backup = nil",
-			"replacement": "do end",
-			"reason": "The closed flag set two lines above already keeps a second call from reaching the copy."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
 			"source": "error(\"source snapshot finish uncertain\", 0)",
 			"original": "0",
 			"replacement": "1",
@@ -2214,35 +2156,21 @@
 			"source": "if type(saved) == \"string\" and saved ~= \"\" then",
 			"original": "type(saved) == \"string\" and saved ~= \"\"",
 			"replacement": "true",
-			"reason": "Reading a missing or an empty resume point as JSON fails inside a protected call, and the copy starts at the first byte all the same."
+			"reason": "The JSON reader answers nothing for a missing or an empty text, so no resume point is taken and the copy starts at the first byte."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/privacy/text_migration.lua",
 			"source": "if type(saved) == \"string\" and saved ~= \"\" then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "Reading a missing or an empty resume point as JSON fails inside a protected call, and the copy starts at the first byte all the same."
+			"reason": "The JSON reader answers nothing for a missing or an empty text, so no resume point is taken and the copy starts at the first byte."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/privacy/text_migration.lua",
 			"source": "if type(saved) == \"string\" and saved ~= \"\" then",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Reading an empty resume point as JSON fails inside a protected call, and the copy starts at the first byte all the same."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/privacy/vault.lua",
-			"source": "if _device_key == false then return nil end",
-			"original": "_device_key == false",
-			"replacement": "false",
-			"reason": "The reason answered on the next line is emptied whenever the key becomes false, so both lines answer nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/privacy/vault.lua",
-			"source": "if _device_key == false then return nil end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The reason answered on the next line is emptied whenever the key becomes false, and a key is never true."
+			"reason": "The JSON reader answers nothing for a missing or an empty text, so no resume point is taken and the copy starts at the first byte."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
@@ -2394,7 +2322,7 @@
 			"source": "_watcher_generation = _watcher_generation + 1",
 			"original": "_watcher_generation = _watcher_generation + 1",
 			"replacement": "do end",
-			"reason": "A stop and a refused start each change the number too, so a new watcher never shares it with a former one.",
+			"reason": "A stop and a watcher that did not start each change the number too, and a start refused before that made no watcher.",
 			"occurrence": 1
 		},
 		{
@@ -2449,7 +2377,7 @@
 			"source": "local _context_refresh_generation = 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The number is only compared for equality with a copy of itself, so where it starts is never seen."
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/system/watchers.lua",
@@ -2492,15 +2420,7 @@
 			"source": "_context_refresh_generation = _context_refresh_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/system/watchers.lua",
-			"source": "_context_refresh_generation = _context_refresh_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The number is only compared for equality, and a step down makes it as new as a step up unless another place steps up in between, which the start and the stop do only after canceling this timer.",
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next.",
 			"occurrence": 1
 		},
 		{
@@ -2523,21 +2443,14 @@
 			"source": "or _hardware_watchers_enabled ~= true",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The watchers are switched off only by a stop or a failed start, and both change the generation compared just before."
+			"reason": "The watchers are switched off only by a stop or a failed start, which change the generation too, and a generation changed while they run comes from a start, which changes the refresh number compared first."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/system/watchers.lua",
 			"source": "or _state == nil",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The state is stored once and never taken away, so its absence is never the reason."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/system/watchers.lua",
-			"source": "if not ok_tracker or type(tracker) ~= \"table\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A module that cannot be loaded leaves the text of its error, which is no table either."
+			"reason": "The state is never taken away, so this line then tests nothing and drops the switched-off test with it, which the changed generation already covers."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/system/watchers.lua",
@@ -2588,7 +2501,7 @@
 			"source": "if _audio_device == owner then _audio_device = nil end",
 			"original": "_audio_device == owner",
 			"replacement": "true",
-			"reason": "Another output is taken only by a change that is refused while one is in progress, so the one held is still the one being let go."
+			"reason": "Another output is taken only by a change, which is refused while one is in progress and while the watchers are off, so the one held is still the one being let go."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/system/watchers.lua",
@@ -2602,7 +2515,7 @@
 			"source": "if _audio_device_busy then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "A change inside a change comes from the notification and from the idle check, which both ignore the answer."
+			"reason": "A change inside a change comes from the notification and from the idle check, which both ignore the answer, and a start during a change is refused earlier, by the cleanup."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/system/watchers.lua",
@@ -2653,7 +2566,7 @@
 			"source": "_hardware_generation = _hardware_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next.",
 			"occurrence": 1
 		},
 		{
@@ -2661,7 +2574,7 @@
 			"source": "_context_refresh_generation = _context_refresh_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next.",
 			"occurrence": 2
 		},
 		{
@@ -2699,7 +2612,7 @@
 			"source": "_hardware_generation = _hardware_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next.",
 			"occurrence": 2
 		},
 		{
@@ -2715,7 +2628,7 @@
 			"source": "_hardware_generation = _hardware_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next.",
 			"occurrence": 3
 		},
 		{
@@ -2723,7 +2636,7 @@
 			"source": "_context_refresh_generation = _context_refresh_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"reason": "The number is compared for equality, and its one reader outside, the key history, only asks that it be a whole number, not negative, and different from one run to the next.",
 			"occurrence": 3
 		},
 		{
@@ -2791,13 +2704,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
-			"source": "if type(exact_current) ~= \"function\" or type(receive) ~= \"function\"",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The receiver checks the two functions again: a missing page answers no, a missing receiver is refused, and both give nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
 			"source": "assert(not candidate.accounting_transition, \"Physical accounting transition is pending\")",
 			"original": "assert(not candidate.accounting_transition, \"Physical accounting transition is pending\")",
 			"replacement": "do end",
@@ -2833,13 +2739,6 @@
 			"replacement": "do end",
 			"reason": "The receiver is stopped already: by the stop that was asked, by the stream that failed, or by its own opening that raises right after; without a stream it has nothing to stop.",
 			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
-			"source": "candidate.stop_observer = nil",
-			"original": "candidate.stop_observer = nil",
-			"replacement": "do end",
-			"reason": "The capture is stopped before its observer is called: every later stop answers at once and no end is announced a second time."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
@@ -2959,20 +2858,6 @@
 			"original": "candidate.stop_requested",
 			"replacement": "true",
 			"reason": "Ending a capture first checks that its stop was asked, and does nothing otherwise."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
-			"source": "if not ok then failed(candidate, tostring(failure), failure) end",
-			"original": "not ok",
-			"replacement": "false",
-			"reason": "Whatever raises here comes after the failure was published, or after a stop was asked, and the report does nothing in both cases."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
-			"source": "if not ok then failed(candidate, tostring(failure), failure) end",
-			"original": "failed(candidate, tostring(failure), failure)",
-			"replacement": "do end",
-			"reason": "Whatever raises here comes after the failure was published, or after a stop was asked, and the report does nothing in both cases."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
@@ -3449,7 +3334,7 @@
 			"source": "or candidate.stop_publishing) then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first."
+			"reason": "While the observer of a stop runs, the source is marked as publishing too, and that mark refuses this call first."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
@@ -3457,13 +3342,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "A closed source refuses every call that would look at its selection."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
-			"source": "source.stop_observer = nil",
-			"original": "source.stop_observer = nil",
-			"replacement": "do end",
-			"reason": "A closed source answers before it looks at its observer, and it is closed only once."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
@@ -3523,14 +3401,14 @@
 			"source": "or candidate.stop_publishing) then return false, \"source_busy\" end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A capture is stopped only once its accounting was given back and its observers have ended, and the state is checked first."
+			"reason": "While the observer of a stop runs, the source is marked as publishing too, and that mark refuses this call first."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
 			"source": "if source.publishing or source.operation or source.releasing",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Once the source is closed a call can only come from its last observer, which runs with the publishing mark raised and before the source is detached: either of these two refuses it alone.",
+			"reason": "During the last observer the publishing mark is raised and the source is not detached, so either refuses alone; after it every mark is down and the source is retired, and both forms answer alike.",
 			"occurrence": 1
 		},
 		{
@@ -3538,7 +3416,7 @@
 			"source": "if source.publishing or source.operation or source.releasing",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Once the source is closed a call can only come from its last observer, which runs with the publishing mark raised and before the source is detached: either of these two refuses it alone.",
+			"reason": "During the last observer the publishing mark is raised and the source is not detached, so either refuses alone; after it every mark is down and the source is retired, and both forms answer alike.",
 			"occurrence": 2
 		},
 		{
@@ -3546,7 +3424,7 @@
 			"source": "or not actual_retired(owner, source.token) then return false, \"pending\" end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Once the source is closed a call can only come from its last observer, and the mark raised around that observer is the first condition."
+			"reason": "During the last observer the publishing mark is raised and the source is not detached, so either refuses alone; after it every mark is down and the source is retired, and both forms answer alike."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",

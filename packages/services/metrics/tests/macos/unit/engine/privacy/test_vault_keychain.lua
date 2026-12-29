@@ -254,3 +254,24 @@ helpers.describe("the vault files", function()
 		end)
 	end)
 end)
+
+helpers.describe("a vault of another Mac, here without its key", function()
+	helpers.it("still asks for the recovery code after the Keychain refused a new key", function()
+		with_vault(function(world, Vault)
+			world.open()
+			assert(world.provision().ok)
+			assert(Vault.keyring().create())
+			-- Another Mac of the same synced folder: the vault file, no key here
+			Vault._reset_for_test()
+			world.keychain.items = {}
+			world.open()
+			world.keychain.flush()
+			helpers.assert_eq(world.settled[1], { state = "locked", reason = "needs-recovery" })
+			world.keychain.store_refusal = "denied"
+			helpers.assert_eq(world.provision(true).ok, false)
+			local state, reason
+			Vault.reload(function(...) state, reason = ... end, false)
+			helpers.assert_eq({ state, reason }, { "locked", "needs-recovery" })
+		end)
+	end)
+end)
