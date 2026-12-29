@@ -22,6 +22,6 @@ export const APP_ID = `${products.reverse_dns.current}.clavier`;
 export const KEYBOARD_ID = `${APP_ID}.keyboard`;
 export const APP_GROUP = `group.${APP_ID}`;
 export const APP_NAME = products.products.app.current.display;
-export const APP_SLUG = products.products.app.current.slug;
+export const APP_ASSET = products.products.app.current.asset_stem;
 export const APP_VERSION = release.name;
 export const APP_BUILD = String(release.code);

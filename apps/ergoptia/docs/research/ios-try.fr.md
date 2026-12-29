@@ -14,8 +14,8 @@ Elle n’est pas dans l’App Store. C’est la personne qui l’installe qui la
 - un ordinateur (Windows, macOS ou Linux) et un câble, pour la première fois ;
 - un compte Apple gratuit. Un compte à part, créé pour cet essai, évite de donner le mot de passe de son compte
   principal à un outil qui ne vient pas d’Apple ;
-- le fichier du clavier, `ergoptia-offline.ipa` : tous les mots sont dedans. S’il arrive dans un fichier `.zip`, il faut
-  d’abord ouvrir celui-ci.
+- le fichier du clavier, `Ergoptia-ios-offline.ipa` : tous les mots sont dedans. S’il arrive dans un fichier `.zip`, il
+  faut d’abord ouvrir celui-ci.
 
 ## Installer
 

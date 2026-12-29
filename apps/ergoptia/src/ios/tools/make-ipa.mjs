@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import repoPaths from '#paths';
-import { APP_SLUG } from './app-names.mjs';
+import { APP_ASSET } from './app-names.mjs';
 import { CARRIED, faultsOf } from './check-ipa.mjs';
 
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
@@ -68,7 +68,7 @@ for (const [bundle, name] of [
 }
 run('codesign', ['--verify', '--deep', '--strict', app]);
 
-const file = path.join(FOLDER, `${APP_SLUG}-${variant}.ipa`);
+const file = path.join(FOLDER, `${APP_ASSET}-ios-${variant}.ipa`);
 run('zip', ['-qryX', file, path.basename(PAYLOAD)], { cwd: path.dirname(PAYLOAD) });
 const faults = await faultsOf(file, CARRIED);
 if (faults.length > 0) throw new Error(`the package is not right:\n${faults.join('\n')}`);
