@@ -289,7 +289,7 @@ def judge(observed):
     return reasons
 
 
-def accept_update(desktop, folder, seconds=WINDOW_SECONDS):
+def accept_update(desktop, folder, seconds):
     """Click the notification, then the update window's install button.
 
     Args:
@@ -335,19 +335,20 @@ def click(desktop, folder, profile, slowed):
         slowed: The held start of a hurried user's application, or nothing.
 
     Returns:
-        Whether the click came at that moment, and whether the update window opened.
+        Whether the click came at that moment, whether the update window opened, and how
+        many starts had ended before the click.
     """
 
     def started():
-        return READY_LINE in read_logs(profile)
+        return read_logs(profile).count(READY_LINE)
 
     if slowed is None:
-        timely = bool(wait_for(started, START_SECONDS))
-        return timely, timely and accept_update(desktop, folder)
+        starts = wait_for(started, START_SECONDS)
+        return starts > 0, starts > 0 and accept_update(desktop, folder, WINDOW_SECONDS), starts
     asked = accept_update(desktop, folder, SLOWED_WINDOW_SECONDS)
-    timely = not started()
+    starts = started()
     slowed.release()
-    return timely, asked
+    return starts == 0, asked, starts
 
 
 def update(archive, offered, home, hurried=False):
@@ -375,8 +376,7 @@ def update(archive, offered, home, hurried=False):
     observed = {"hurried": hurried, **dict.fromkeys(stages, False)}
     observed["offered"] = bool(wait_for(lambda: OFFER_LINE in read_logs(profile), OFFER_SECONDS))
     if observed["offered"]:
-        observed["timely"], observed["asked"] = click(desktop, folder, profile, slowed)
-    starts = read_logs(profile).count(READY_LINE)
+        observed["timely"], observed["asked"], starts = click(desktop, folder, profile, slowed)
     if observed["asked"]:
         observed["replaced"] = bool(
             wait_for(

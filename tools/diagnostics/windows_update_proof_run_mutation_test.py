@@ -28,7 +28,7 @@ class Updating(unittest.TestCase):
     """One published application, simulated through its files and logs."""
 
     def simulate(self, *, offers=True, opens=True, replaces=True, restarts=True, leaves=False,
-                 keeps=True, windows=()):  # fmt: skip
+                 keeps=True, windows=(), hurried=False):  # fmt: skip
         root = folder(self)
         archive = root / "Published.exe"
         archive.write_bytes(b"old")
@@ -36,7 +36,7 @@ class Updating(unittest.TestCase):
         offered.write_bytes(b"new")
         home = root / "homes" / "v1"
         profile = home / "profile"
-        state = SimpleNamespace(popen=None, waits=[], alive=True)
+        state = SimpleNamespace(popen=None, waits=[], alive=True, slowed=[])
 
         def popen(command, cwd, env):
             state.popen = (command, cwd, env)
@@ -44,18 +44,22 @@ class Updating(unittest.TestCase):
             state.configuration = (config / "autohotkey/config.toml").read_text()
             state.personal = (config / "personal_hotstrings.toml").read_text()
             state.copied = Path(command[0]).read_bytes()
-            log = "Driver fully initialised\n"
+            log = "" if hurried else "Driver fully initialised\n"
             if offers:
                 log += "New release available: v99.0.0\n"
             (profile / "app.log").write_text(log)
 
-        def accept(desktop, where):
+        def slow(process, percent):
+            state.slowed.append(percent)
+            return SimpleNamespace(release=lambda: state.slowed.append("released"))
+
+        def accept(desktop, where, seconds):
             self.assertEqual(where, home / "application")
             if not opens:
                 return False
             if replaces:
                 (where / "Published.exe").write_bytes(b"new")
-            if restarts:
+            if restarts and not hurried:
                 with (profile / "app.log").open("a") as log:
                     log.write("Driver fully initialised\n")
             if leaves:
@@ -66,6 +70,14 @@ class Updating(unittest.TestCase):
 
         def wait_for(condition, seconds):
             state.waits.append(seconds)
+            if hurried and seconds == proof.REPLACEMENT_SECONDS:
+                # The start that was going on ends after the click.
+                with (profile / "app.log").open("a") as log:
+                    log.write("Driver fully initialised\n")
+            if hurried and restarts and seconds == proof.READY_SECONDS:
+                self.assertFalse(condition(), "the old application's own line is not the new one's")
+                with (profile / "app.log").open("a") as log:
+                    log.write("Driver fully initialised\n")
             return condition()
 
         desktop = SimpleNamespace(
@@ -76,12 +88,13 @@ class Updating(unittest.TestCase):
         )
         with (
             mock.patch.object(proof, "Desktop", return_value=desktop),
+            mock.patch.object(proof, "Slowed", side_effect=slow),
             mock.patch.object(proof.subprocess, "Popen", side_effect=popen),
             mock.patch.object(proof, "accept_update", side_effect=accept),
             mock.patch.object(proof, "wait_for", side_effect=wait_for),
             mock.patch.object(proof, "running", return_value={1: "p"}),
         ):
-            observed = proof.update(archive, offered, home)
+            observed = proof.update(archive, offered, home, *([True] if hurried else []))
         state.home = home
         return observed, state
 
@@ -90,7 +103,9 @@ class Updating(unittest.TestCase):
         self.assertEqual(
             observed,
             {
+                "hurried": False,
                 "offered": True,
+                "timely": True,
                 "asked": True,
                 "replaced": True,
                 "ready": True,
@@ -101,7 +116,8 @@ class Updating(unittest.TestCase):
                 "windows": ["C1: T1"],
             },
         )
-        self.assertEqual(state.waits, [180, 240, 120, 60])
+        self.assertEqual(state.waits, [180, 180, 240, 120, 60])
+        self.assertEqual(state.slowed, [])
         command, cwd, environment = state.popen
         self.assertEqual(command, [str(state.home / "application/Published.exe")])
         self.assertEqual(cwd, state.home / "application")
@@ -112,7 +128,7 @@ class Updating(unittest.TestCase):
         self.assertEqual(state.personal, "# update proof\n")
 
     def test_each_stage_that_fails_stops_the_following_ones(self):
-        stages = ("offered", "asked", "replaced", "ready", "clean")
+        stages = ("offered", "timely", "asked", "replaced", "ready", "clean")
         for reached, options in enumerate(
             (
                 {"offers": False},
@@ -125,9 +141,18 @@ class Updating(unittest.TestCase):
             observed, _ = self.simulate(**options)
             self.assertEqual(
                 [observed[name] for name in stages],
-                [index < reached for index in range(len(stages))],
+                # A window that does not open was still asked for in time.
+                [index < reached + (reached > 0) for index in range(len(stages))],
                 options,
             )
+
+    def test_a_hurried_update_is_slowed_until_its_click_and_reports_the_same(self):
+        observed, state = self.simulate(hurried=True)
+        self.assertEqual(proof.judge(observed), [])
+        self.assertTrue(observed["hurried"])
+        self.assertEqual(state.slowed, [proof.SLOWED_PERCENT, "released"])
+        self.assertEqual(state.waits, [180, 240, 120, 60])
+        self.assertEqual(self.simulate(hurried=True, restarts=False)[0]["ready"], False)
 
     def test_a_changed_personal_file_is_reported(self):
         self.assertFalse(self.simulate(keeps=False)[0]["personal_file"])
@@ -184,26 +209,26 @@ class Machine(unittest.TestCase):
 
 
 class Running(unittest.TestCase):
-    def run_proof(self, verdicts, *, used=(), crash=False):
+    def run_proof(self, verdicts, *, used=(), crash=False, early=()):
         root = folder(self)
         application = root / "built.exe"
         application.write_bytes(b"built")
         work = root / "out"
         events = []
-        keys = iter([list(used)] + [["KEY"]] * len(verdicts))
+        keys = iter([list(used)] + [["KEY"]] * (len(verdicts) + 1))
 
         def prepare(where, archives):
             events.append(("prepare", where, archives))
             entries = [{"tag": f"t{i}", "archive": "A.exe"} for i in range(len(verdicts))]
             (where / "chosen.json").write_text(json.dumps(entries))
 
-        def update(archive, offered, home):
-            events.append(("update", archive, offered, home))
+        def update(archive, offered, home, hurried):
+            events.append(("update", archive, offered, home, hurried))
             if crash:
                 raise OSError("boom")
             (home / "profile").mkdir(parents=True)
             (home / "profile/x.log").write_text("".join(f"line{i}\n" for i in range(100)))
-            return {"verdict": verdicts[int(home.name[1:])]}
+            return {"verdict": early if hurried else verdicts[int(home.name[1:])]}
 
         output = io.StringIO()
         with (
@@ -239,13 +264,22 @@ class Running(unittest.TestCase):
                     work / "published/t0/A.exe",
                     work / "offered" / proof.CURRENT_EXE,
                     home,
+                    False,
                 ),
                 ("stop", home),
                 ("reg", "delete", "KEY", "/f"),
             ],
         )
+        current = work / "current" / proof.CURRENT_EXE
+        self.assertEqual(
+            events[8],
+            ("update", current, work / "offered" / proof.CURRENT_EXE, work / "homes/current", True),
+        )
+        # Another file than the one it is offered, which begins with the same program.
+        self.assertEqual(current.read_bytes(), b"built" + proof.INSTALLED_MARK)
+        self.assertTrue(proof.INSTALLED_MARK)
         self.assertEqual(events[-1], ("undo",))
-        self.assertEqual(output.count("  ok   updated and restarted"), 2)
+        self.assertEqual(output.count("  ok   updated and restarted"), 3)
         self.assertIn("t1 (A.exe)\n", output)
         self.assertIn('  {"verdict": []}\n', output)
         self.assertNotIn("line99", output)
@@ -256,7 +290,13 @@ class Running(unittest.TestCase):
         self.assertIn("  FAIL why\n", output)
         self.assertIn("\nline20\n", output)
         self.assertNotIn("line19\n", output)
-        self.assertEqual(output.count("  ok   "), 1)
+        self.assertEqual(output.count("  ok   "), 2)
+
+    def test_a_hurried_click_that_fails_is_a_refusal_too(self):
+        status, _, output, _ = self.run_proof([[]], early=("crashed",))
+        self.assertEqual(status, 1)
+        self.assertIn("this build, clicked early", output)
+        self.assertIn("  FAIL crashed\n", output)
 
     def test_a_crash_still_stops_the_application_and_restores_the_machine(self):
         status, events, _, _work = self.run_proof([[]], crash=True)
