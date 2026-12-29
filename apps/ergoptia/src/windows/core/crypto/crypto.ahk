@@ -230,8 +230,9 @@ CryptoAesCbc(keyBuf, ivBuf, dataPtr, dataLen, encrypt, padding := true) {
 						throw Error("BCryptSetProperty(CBC) failed")
 
 				objLen := 0, discarded := 0
-				DllCall("bcrypt\BCryptGetProperty", "Ptr", hAlg, "Str", "ObjectLength",
-						"UInt*", &objLen, "UInt", 4, "UInt*", &discarded, "UInt", 0)
+				if (DllCall("bcrypt\BCryptGetProperty", "Ptr", hAlg, "Str", CRYPTO_BCRYPT_PROP_OBJECT_LENGTH,
+						"UInt*", &objLen, "UInt", 4, "UInt*", &discarded, "UInt", 0, "UInt") != 0)
+						throw Error("BCryptGetProperty(ObjectLength) failed")
 				keyObj := Buffer(objLen)
 
 				if (DllCall("bcrypt\BCryptGenerateSymmetricKey", "Ptr", hAlg, "Ptr*", &hKey,
