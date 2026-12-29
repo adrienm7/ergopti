@@ -349,6 +349,21 @@ function npm(...args) {
 }
 
 /**
+ * The counts the ratchets keep, beside the one the mounts are held to.
+ * @returns {string[]} Repository-relative paths.
+ * @throws {Error} When the folder holds none: the ratchets keep them elsewhere.
+ */
+function ratchetBaselines() {
+	const folder = path.posix.dirname(repoPaths.rel('tools.lint', MOUNT_BASELINE));
+	const found = fs
+		.readdirSync(path.join(ROOT, folder))
+		.filter((name) => name.endsWith('-baseline.json'))
+		.map((name) => `${folder}/${name}`);
+	if (!found.length) throw new Error(`no baseline in ${folder}`);
+	return found;
+}
+
+/**
  * Lowers the ratchets that count paths and names to what the moved tree holds.
  * They read the index, so this runs once the move is staged.
  * @param {string} prettier Prettier's command file.
@@ -357,9 +372,9 @@ function npm(...args) {
 function lowerRatchets(prettier) {
 	for (const test of RATCHETS)
 		run(process.execPath, [repoPaths.abs('tools.test', test), '--shrink']);
-	const lint = repoPaths.rel('tools.lint');
-	run(process.execPath, [prettier, '--write', '--log-level', 'warn', `${lint}/*-baseline.json`]);
-	run('git', ['add', '-u', '--', lint]);
+	const baselines = ratchetBaselines();
+	run(process.execPath, [prettier, '--write', '--log-level', 'warn', ...baselines]);
+	run('git', ['add', '-u', '--', ...baselines]);
 }
 
 /**
@@ -470,4 +485,4 @@ if (require.main === module) {
 	}
 }
 
-module.exports = { checkReady, isReady, readMove };
+module.exports = { checkReady, isReady, ratchetBaselines, readMove };

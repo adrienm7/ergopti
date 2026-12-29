@@ -122,7 +122,7 @@ test('a move prepared outside the repository leaves the mounts and data alone', 
 			[`${LINT}/sizes.json`]: counts
 		},
 		fake: {
-			paths: `require('fs').writeFileSync('${LINT}/name-baseline.json','{"files":{}}');`
+			paths: `require('fs').writeFileSync('${LINT}/baselines/name-baseline.json','{"files":{}}');`
 		}
 	});
 	const folder = path.join(repo.base, 'prepared');
@@ -136,8 +136,11 @@ test('a move prepared outside the repository leaves the mounts and data alone', 
 	assert.equal(repo.read(`${PKG}/README.md`), readme);
 	assert.equal(repo.read(`${PKG}/competitors.fr.json`), '{ "a": 1 }\n');
 	assert.equal(repo.read('manifest/products.json'), products);
-	assert.equal(repo.read(`${LINT}/note-baseline.json`), json({ files: { 'kept.md': 1 } }));
-	assert.equal(repo.read(`${LINT}/name-baseline.json`), '{ "files": {} }\n');
+	assert.equal(
+		repo.read(`${LINT}/baselines/note-baseline.json`),
+		json({ files: { 'kept.md': 1 } })
+	);
+	assert.equal(repo.read(`${LINT}/baselines/name-baseline.json`), '{ "files": {} }\n');
 	assert.deepEqual(Object.keys(repo.json(`${LINT}/sizes.json`).files), [
 		`${PKG}/src/windows/engine/x.ahk`
 	]);

@@ -130,7 +130,7 @@ function assertReferences(repo) {
 		`${PKG}/src/windows/engine/x.ahk`,
 		'kept.md'
 	]);
-	assert.deepEqual(Object.keys(repo.json(`${LINT}/name-baseline.json`).files), [
+	assert.deepEqual(Object.keys(repo.json(`${LINT}/baselines/name-baseline.json`).files), [
 		`${PKG}/src/windows/engine/x.ahk`
 	]);
 	assert.deepEqual(Object.keys(repo.json(`${LINT}/baselines/hex-literal-baseline.json`).files), [

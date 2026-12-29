@@ -23,7 +23,12 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { readmeParts } = require('../lib/site/site-content.cjs');
 const { pairReadme, printOf, stampReadme } = require('../lib/modules/readme-translation.cjs');
-const { checkReady, isReady, readMove } = require('../maintainer/move-to-package.cjs');
+const {
+	checkReady,
+	isReady,
+	ratchetBaselines,
+	readMove
+} = require('../maintainer/move-to-package.cjs');
 const {
 	assignFiles,
 	declareInternal,
@@ -240,16 +245,26 @@ assert.throws(
 );
 assert.doesNotThrow(() => refuseIgnored(['old.md'], files));
 
+// The ratchets a move lowers keep their counts where it looks for them.
+assert.ok(
+	ratchetBaselines().includes(
+		repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json')
+	)
+);
+
 // Every prepared move still plans on today's tree.
-const prepared = repoPaths.abs('tools.maintainer', 'package-moves');
+const prepared = repoPaths.abs('tools.maintainer', 'moves/packages');
 const tracked = gitPaths(repoPaths.REPO_ROOT, ['ls-files', '-z']);
 const waiting = fs.existsSync(prepared)
 	? fs.readdirSync(prepared, { withFileTypes: true }).filter((entry) => entry.isDirectory())
 	: [];
-const order = waiting.length ? fs.readFileSync(path.join(prepared, 'README.md'), 'utf8') : '';
+const { groups } = require('../maintainer/moves/groups.json');
 const later = [];
 for (const { name } of waiting) {
-	assert.ok(order.includes(`\`${name}\``), `${name}: its README gives no order for this move`);
+	assert.ok(
+		groups.some(({ folder }) => folder?.endsWith(`/${name}`)),
+		`${name}: groups.json gives no order for this move`
+	);
 	const move = readMove(path.join(prepared, name));
 	// A move that needs a package still on its branch is planned once it is here.
 	if (!isReady(move)) {
