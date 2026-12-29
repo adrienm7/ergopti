@@ -63,7 +63,9 @@ local function disk_of(world)
 	}
 end
 
---- The store: rows waiting to be exported and the meta keys.
+--- The store: rows waiting to be exported and the meta keys. `purge_rows` counts the
+--- purges it holds; `first_row(name, id, ts)` answers how many rows match the first
+--- one of the file, or nil when the store refuses.
 local function store_of(world, Ledger)
 	local pending = {}
 	local hex = function(text)
@@ -76,7 +78,15 @@ local function store_of(world, Ledger)
 				for key, value in pairs(world.meta) do
 					lines[#lines + 1] = string.format('"%s"\t"%s"', key, value)
 				end
+				if world.purge_rows then
+					lines[#lines + 1] = string.format('"%s"\t"%d"', Ledger.META.purge_rows, world.purge_rows)
+				end
 				return world.meta_lines or lines
+			end
+			local name, id, ts = sql:match("^SELECT count%(%*%) FROM ([%w_]+) WHERE id=(%d+) AND ts='([^']*)';$")
+			if name then
+				world.asked = { name, id, ts }
+				return world.first_row and { tostring(world.first_row) } or nil
 			end
 			world.exports = world.exports + 1
 			if world.fail.query then return nil end
@@ -91,9 +101,13 @@ local function store_of(world, Ledger)
 			return lines
 		end,
 		exec_sql = function(sql)
+			assert(sql:match("^BEGIN IMMEDIATE;") and sql:match("\nCOMMIT;$"), "the position is written as a whole: " .. sql)
 			if world.fail.commit then return false end
 			for key, value in sql:gmatch("SET ([%w_]+)=([^;]*);") do pending[key] = value end
 			for key, value in pairs(pending) do world.meta[key] = value end
+			local covered = sql:match("INSERT OR REPLACE INTO meta %(key, value%) SELECT '([%w_]+)', count%(%*%) FROM "
+				.. "events_system WHERE action='metrics_purge';")
+			if covered then world.meta[covered] = tostring(world.purge_rows or 0) end
 			return true
 		end,
 		get_meta = function() end,
@@ -120,7 +134,10 @@ end
 function M.ledger(world)
 	return world.Ledger.new({ metrics_dir = "/m", identity = world.identity, store = world.store,
 		fs = world.fs, digest_stream = digests(world), now_ts = function() return "NOW" end, logger = world.logger,
-		after_purge = function() return true end })
+		after_purge = function()
+			world.told = (world.told or 0) + 1
+			return world.copy_answer == nil or world.copy_answer
+		end })
 end
 
 --- Adds rows waiting in the store.
