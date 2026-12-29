@@ -14,12 +14,13 @@ local EDITOR, NOTES = "com.example.editor", "com.example.notes"
 
 --- Runs `body(Filter, world)` over a fresh filter with a recorded watcher.
 local function with_filter(setup, body)
-	local world = { front = EDITOR, read = true, watched = 0, stopped = 0, outdated = {}, logs = {} }
+	local world = { front = EDITOR, read = true, watched = 0, stopped = 0, outdated = {}, logs = {}, log_names = {} }
 	for key, value in pairs(setup or {}) do world[key] = value end
 	helpers.with_fresh_modules({ NAME, "hotstrings.adapters.front_application", "core.logger.engine.logger",
 		"settings.engine.migration.outdated" }, function()
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...)
+			return function(name, message, ...)
+				world.log_names[#world.logs + 1] = name
 				world.logs[#world.logs + 1] = level .. " " .. string.format(message, ...)
 			end
 		end })
@@ -62,6 +63,15 @@ helpers.describe("language filter: the application watcher", function()
 		end)
 	end)
 
+	helpers.it("runs for one application with personal hotstrings only", function()
+		with_filter({}, function(Filter, world)
+			Filter.publish({ personal_only_apps = { EDITOR } })
+			helpers.assert_eq(world.watched, 1)
+			helpers.assert_eq(Filter.runs(false), false)
+			helpers.assert_eq(Filter.runs(true), true)
+		end)
+	end)
+
 	helpers.it("keeps the last application when macOS cannot name the front one", function()
 		with_filter({ read = false }, function(Filter)
 			Filter.set_front(NOTES)
@@ -98,6 +108,11 @@ helpers.describe("language filter: the published lists", function()
 			helpers.assert_contains(table.concat(world.outdated, "\n"),
 				"hotstrings.disabled_apps: the value is not a list of applications")
 			helpers.assert_contains(table.concat(world.outdated, "\n"), "hotstrings.typed_languages")
+		end)
+		with_filter({}, function(Filter, world)
+			Filter.publish({ disabled_apps = 4, personal_only_apps = true })
+			helpers.assert_eq({ Filter.disabled_apps(), Filter.personal_only_apps() }, { {}, {} })
+			helpers.assert_eq(#world.outdated, 2)
 		end)
 	end)
 
@@ -149,6 +164,9 @@ helpers.describe("language filter: the entry the menu can turn off", function()
 			local line = world.logs[#world.logs]
 			helpers.assert_contains(line, "names unknown conflict languages: xx, yy.")
 			helpers.assert_contains(line, "/s' ")
+			helpers.assert_eq(world.log_names[#world.logs], "hotstrings.language_filter")
+			helpers.assert_eq(Filter.checked_tag({ "en", "zz" }, "rolls", "s"), { "en" })
+			helpers.assert_contains(world.logs[#world.logs], "names unknown conflict languages: zz.")
 			local count = #world.logs
 			helpers.assert_eq(Filter.checked_tag({ "fr" }, "rolls", "s"), { "fr" })
 			helpers.assert_nil(Filter.checked_tag(nil, "rolls", "s"))
