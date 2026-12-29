@@ -49,6 +49,10 @@ FileRead(Path, Encoding) {
 	return Disk[Path]
 }
 ManifestFindEntryByPath(Path) => Map("enum_values", ["de", "en", "fr"])
+; Which lines of a user's file read is another module's: here every line does.
+class HotstringReadableSource {
+	static TextOf(Path, Content) => Content
+}
 HotstringsBoundTomlPath(Category, Section := "") => Bound.Get(StrLower(Category . (Section == "" ? "" : "." . Section)), "")
 HotstringsBoundSections(Category) => BoundSections.Get(StrLower(Category), Map())
 HotstringsBundledTomlPath(Category) => "V:\shared\" . StrLower(Category) . ".toml"

@@ -18,6 +18,7 @@
 
 
 #Include personal_toml_preservation.ahk
+#Include readable_source.ahk
 #Include ../../../core/text/engine/source_text_codec.ahk
 
 
@@ -400,6 +401,11 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 				_TomlUnreadableFiles.Delete(FilePath)
 		} finally Critical(PreviousCritical)
 	}
+	; What the lines below read of a damaged file is shown; a save of it is refused.
+	; Only the live file is told of.
+	Readable := HotstringReadableSource.Read(Raw)
+	if !IsSet(ExactContent)
+		HotstringReadableSource.Tell(FilePath, Readable.lines)
 	; Normalise to LF so every line ends cleanly — eliminates CRLF anchor bugs
 	FileContent := StrReplace(Raw, "`r`n", "`n")
 	FileContent := StrReplace(FileContent, "`r", "`n")
@@ -434,7 +440,7 @@ ReadPersonalToml(Refresh := false, OpeningSource := 0, ExactContent := unset) {
 	; quoted keys. Reading only the legacy flat block would display a fallback
 	; and overwrite the untouched description on the next editor save.
 	try {
-		TypedDocument := TOML_ParseHotstringDocument(FileContent)
+		TypedDocument := Readable.exact ? Readable.document : TOML_ParseHotstringDocument(FileContent)
 		TypedMeta := TypedDocument.Get("_meta", 0)
 		if TypedMeta is Map {
 			TypedOrder := TypedMeta.Get("sections_order", 0)
