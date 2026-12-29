@@ -590,10 +590,14 @@ function M.clear_trig_case_caches()
 	_trig_title_cache = {}
 end
 
+-- The forms of a trigger multiply with each sign Shift changes: beyond this many,
+-- its signs are taken as they are only.
+local MAX_SHIFTED_SIGNS = 4
+
 --- Generates all possible uppercase variants of a trigger.
---- A sign the French Shift level changes gives each of its shifted forms, then the
---- trigger with every sign as it is (capitals locked, or a layout without that
---- level): the two are never mixed in one trigger, which nobody types.
+--- A sign the French Shift level changes gives each of its shifted forms, then
+--- itself (capitals locked, a layout without that level, Shift released for one
+--- key), so the first variant is the one the layout types, every sign shifted.
 --- @param s string The string to convert.
 --- @return table An array of possible uppercase variants.
 function M.trig_upper(s)
@@ -602,33 +606,27 @@ function M.trig_upper(s)
 	local cached = _trig_upper_cache[s]
 	if cached then return cached end
 
+	local sign_count = 0
+	for c in s:gmatch(".[\128-\191]*") do
+		if type(M.UPPER_TRIGGERS[c]) == "table" then sign_count = sign_count + 1 end
+	end
 	local results = {""}
-	local with_signs, has_sign = "", false
 	-- Any byte starts a unit: one that forms no character stays as it is.
 	for c in s:gmatch(".[\128-\191]*") do
 		local map_val = M.UPPER_TRIGGERS[c]
-		local uppers = {}
-
-		if type(map_val) == "table" then
-			uppers = map_val
-			has_sign = true
-		elseif type(map_val) == "string" then
-			table.insert(uppers, map_val)
-		else
-			table.insert(uppers, string.upper(c))
-		end
-		with_signs = with_signs .. (type(map_val) == "table" and c or uppers[1])
-
 		local new_results = {}
 		for _, res in ipairs(results) do
-			for _, u in ipairs(uppers) do
-				table.insert(new_results, res .. u)
+			if type(map_val) ~= "table" then
+				new_results[#new_results + 1] = res .. (map_val or string.upper(c))
+			else
+				if sign_count <= MAX_SHIFTED_SIGNS then
+					for _, shifted in ipairs(map_val) do new_results[#new_results + 1] = res .. shifted end
+				end
+				new_results[#new_results + 1] = res .. c
 			end
 		end
 		results = new_results
 	end
-	-- Last: callers read the first form as the one the layout types.
-	if has_sign then table.insert(results, with_signs) end
 
 	_trig_upper_cache[s] = results
 	return results

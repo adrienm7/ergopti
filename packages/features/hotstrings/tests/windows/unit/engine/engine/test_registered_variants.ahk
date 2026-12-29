@@ -62,7 +62,7 @@ _HRV_Capitals() {
 			["", "'b", "xy", "'b>xy | 'B>XY | ~?B>XY | _?B>XY | ~?b>Xy | _?b>Xy"], ["*", ",", "x", ",>x | ~;>X | ~:>X | _;>X | _:>X"],
 			; A period too; two signs are both shifted or both as they are.
 			["", "b.", "xy", "b.>xy | B~:>XY | B_:>XY | B.>Xy"],
-			["", "a'.", "xy", "a'.>xy | A~?~:>XY | A~?_:>XY | A_?~:>XY | A_?_:>XY | A'.>Xy"]]
+			["", "a'.", "xy", "a'.>xy | A'~:>XY | A'_:>XY | A~?.>XY | A~?~:>XY | A~?_:>XY | A_?.>XY | A_?~:>XY | A_?_:>XY | A'.>Xy"]]
 		AssertTrue(_HRV_Shown(CreateCaseSensitiveHotstrings.Bind(Row[1], Row[2], Row[3])) == Row[4],
 			Row[2] . " gives " . _HRV_Shown(CreateCaseSensitiveHotstrings.Bind(Row[1], Row[2], Row[3])))
 	AssertTrue(_HRV_Shown(CreateHotstring.Bind("", "Ab", "xY")) == "Ab>xY", "one exact entry is one trigger")

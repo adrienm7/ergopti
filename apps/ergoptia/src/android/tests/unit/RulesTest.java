@@ -53,8 +53,12 @@ public class RulesTest extends Bench {
 		Assert.assertEquals("a question is no comma", "-", written(h, "\u202f?D"));
 		Assert.assertEquals("5 XY", written(h, "AB'C."));
 		Assert.assertEquals("7 XY", written(h, "AB\u202f?C\u00a0:"));
-		Assert.assertEquals("never a mix", "-", written(h, "AB\u202f?C."));
-		Assert.assertEquals("never a mix", "-", written(h, "AB'C\u00a0:"));
+		Assert.assertEquals("Shift released for the last sign", "6 XY", written(h, "AB\u202f?C."));
+		Assert.assertEquals("Shift released for the first sign", "6 XY", written(h, "AB'C\u00a0:"));
+		h.add("'z''''", "no", at, 0);
+		String shifted = "\u202f?";
+		Assert.assertEquals("too many signs", "-", written(h, shifted + "Z" + shifted + shifted + shifted + shifted));
+		Assert.assertEquals("6 NO", written(h, "'Z''''"));
 		Assert.assertEquals("small letters have plain signs", "-", written(h, "ab\u202f?c\u00a0:"));
 		Assert.assertEquals("more signs than any trigger", "3 DS", written(h, "\u202f;\u202f;\u202f;\u202f;D"));
 	}
