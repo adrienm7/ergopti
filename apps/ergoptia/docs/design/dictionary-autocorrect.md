@@ -151,6 +151,28 @@ holds the decisions against the shipped dictionaries, read by
 `_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
 
+### Words in context
+
+A second engine ranks each word from the words before it, as the phones do.
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md)
+says how it works. It is written three times:
+
+| Port  | Where                                                   | Who runs it         |
+| ----- | ------------------------------------------------------- | ------------------- |
+| Java  | `packages/features/dictionary/src/android/engine/`      | Android             |
+| Swift | `packages/features/dictionary/src/ios/engine/`          | iOS                 |
+| Lua   | `packages/features/dictionary/src/common/engine/words/` | the three computers |
+
+- **For 2.0, the Lua port is the engine of the computers**: Lua 5.4 on macOS,
+  LuaJIT on Linux, the resident host `words_host.exe` on Windows, where
+  `dictionary.ahk` still answers until the host is connected.
+- **Later, one Rust core replaces Lua, Java and Swift.** It takes over a
+  system once it passes the same shared cases there; until then, a rule changes
+  in Java first, then in the two others.
+- The shared cases are `packages/features/dictionary/tests/android/unit/context.cases.json`
+  and the questions drawn from texts kept aside. `npm run test:word-context`
+  asks them to every port and fails on the first answer that differs from Java's.
+
 ## Measurements
 
 Taken on 2026-12-06 on the maintainer's machine while other worktrees ran
