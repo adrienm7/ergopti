@@ -6433,8 +6433,8 @@
 				"en": {
 					"name": "Correction as you type",
 					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
-					"details": "The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
-					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide.",
+					"details": "The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.",
+					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.",
 					"keywords": [
 						"autocorrect",
 						"spelling",
@@ -6446,8 +6446,8 @@
 				"fr": {
 					"name": "Correction pendant la frappe",
 					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
-					"details": "Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
-					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider.",
+					"details": "Les langues se choisissent dans une liste : français, anglais, allemand, espagnol, italien, portugais et néerlandais. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.",
 					"keywords": [
 						"correction",
 						"orthographe",
@@ -12494,7 +12494,7 @@
 				"en": {
 					"name": "One hand, or a small window",
 					"summary": "The keyboard moves to one side, or floats in a window.",
-					"details": "The window goes where you put it, and its width can be set.",
+					"details": "The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.",
 					"keywords": [
 						"one-handed",
 						"floating",
@@ -12504,7 +12504,7 @@
 				"fr": {
 					"name": "Une main, ou une petite fenêtre",
 					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
-					"details": "La fenêtre se place où l’on veut, et sa largeur se règle.",
+					"details": "La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.",
 					"keywords": [
 						"une main",
 						"flottant",
@@ -13926,7 +13926,7 @@
 			"text": {
 				"en": {
 					"name": "The style of the emojis",
-					"summary": "The keyboard draws the emojis as the phone does, in another free style, or with a font of your own.",
+					"summary": "The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own.",
 					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
 					"keywords": [
 						"emoji",
@@ -13937,7 +13937,7 @@
 				},
 				"fr": {
 					"name": "Le style des emojis",
-					"summary": "Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle.",
+					"summary": "Le clavier dessine les emojis comme le téléphone, dans un des huit autres styles libres, ou avec une police personnelle.",
 					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
 					"keywords": [
 						"emoji",
@@ -14570,7 +14570,7 @@
 				"en": {
 					"name": "The top bar",
 					"summary": "Its buttons can be chosen, moved or hidden.",
-					"details": "On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.",
+					"details": "On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.",
 					"keywords": [
 						"toolbar",
 						"buttons",
@@ -14580,7 +14580,7 @@
 				"fr": {
 					"name": "La barre du haut",
 					"summary": "Ses boutons se choisissent, se déplacent ou se cachent.",
-					"details": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.",
+					"details": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.",
 					"keywords": [
 						"barre",
 						"boutons",
