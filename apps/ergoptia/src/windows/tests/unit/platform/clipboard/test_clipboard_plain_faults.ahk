@@ -304,6 +304,20 @@ _CPF_AnUnacknowledgedCloseProvesNothing() {
 Test("plain paste faults: a close Windows does not confirm proves nothing (plain-faults)",
 	_CPF_AnUnacknowledgedCloseProvesNothing)
 
+_CPF_AReadThatRaisesIsKept() {
+	_CBT_WithCapture(_Body)
+	_Body(Token, Capture) {
+		Record := _CBT_PublishedRecord(Capture)
+		Outcome := _CRF_With(Map("GetClipboardOwner", _CRF_Raise), () => _CB_PlainAuthenticate(Record))
+		AssertTrue(Outcome.Value is Integer && Outcome.Value == 0, "a reading that raised proves nothing")
+		AssertTrue(Record["failure"] is Error, "and is the paste's failure")
+		AssertEqual("injected", Record["failure"].Message)
+		AssertEqual(0, Record["lease_unknown"], "its lease was closed all the same")
+		_CBT_AssertReleased("the clipboard is free")
+	}
+}
+Test("plain paste faults: a proof that raises says why and closes its lease (plain-faults)", _CPF_AReadThatRaisesIsKept)
+
 _CPF_AnotherBlockIsNotAdopted() {
 	_CBT_WithCapture(_Body)
 	_Body(Token, Capture) {

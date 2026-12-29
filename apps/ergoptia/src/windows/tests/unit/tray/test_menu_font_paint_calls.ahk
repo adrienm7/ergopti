@@ -229,6 +229,8 @@ _MPC_AnIconIsCentered() {
 			. "AlphaBlend(500 26 16 8 6 600 0 0 8 6 " . Kind[3] . ") | SelectObject(600 900) | DeleteDC(600)",
 			Kind[1] . " bits, state " . Kind[2])
 	}
+	Drawn := _MPC_Draw("a", 0, Map("bitmap", 5000), Map("GetObjectW", (*) => 2, "CreateCompatibleDC", (*) => 600))
+	AssertContains(Drawn, "AlphaBlend(500 30 19 0 0 600 0 0 0 0 16711680)", "an object without a size covers nothing")
 	AssertFalse(InStr(_MPC_Draw("a", 0x8, Map("bitmap", 5000)), "GetObjectW"), "a checked row shows its mark instead")
 	AssertFalse(InStr(_MPC_Draw("a", 0, Map("bitmap", 5000)), "CreateCompatibleDC"), "a bitmap that is gone is not drawn")
 }

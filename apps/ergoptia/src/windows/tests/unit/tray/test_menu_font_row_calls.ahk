@@ -54,6 +54,11 @@ _MRC_ARowIsRead() {
 	AssertEqual("", Item.Text, "a separator has no text")
 	AssertEqual(1, Calls.Length, "and none is asked for")
 	AssertEqual("X", _TrayMenuFont_ReadItem(M.Handle, 2).Text, "one letter is a text")
+	; The row became another between the two reads: Windows answers without a text.
+	Nth := { N: 0 }
+	_MSC_Recorded(DllCall, () => Item := _TrayMenuFont_ReadItem(M.Handle, 0),
+		(Args) => _MSC_Is(Args, Read) && ++Nth.N == 2 ? { Value: 1 } : 0)
+	AssertEqual("", Item.Text, "a text Windows did not write is none")
 	Missing := _TrayMenuFont_ReadItem(M.Handle, 9)
 	AssertTrue(Missing is Integer && Missing == 0, "a row that is not there reads as nothing")
 }

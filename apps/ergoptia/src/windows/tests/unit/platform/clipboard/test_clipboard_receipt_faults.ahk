@@ -183,6 +183,11 @@ _CPR_APictureReceipt() {
 			Outcome := _CRF_With(Map("CloseClipboard", (*) => { Value: 0 }), Write)
 			_CRF_CloseForReal()
 			AssertTrue(Sequence is Integer && Sequence == 0, "a publication whose close failed owns no sequence")
+			; The close that ends the publication is confirmed, the one after its proof is not.
+			Outcome := _CRF_With(Map("CloseClipboard", (Args, Nth) => Nth == 2 ? { Value: 0 } : 0), Write)
+			AssertTrue(Outcome.Value, "the picture is published")
+			AssertTrue(Sequence is Integer && Sequence == 0, "but its proof was not closed")
+			_CBT_AssertReleased("and nothing is held")
 			Outcome := _CRF_With(Map(), () => CB_WriteBitmapFile(Path, , 5))
 			AssertEqual(0, Outcome.Names.Length, "a refused admission loads, publishes and deletes nothing")
 		} finally FileDelete(Path)
