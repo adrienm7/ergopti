@@ -4179,3 +4179,9 @@ Read this over my message above where they differ.
 - **`mutation/integration-9` `8bfed6f469` is joined to `batch-4`,** with `todo-v2` and two repairs (a justified text on the site's features page, a crash of the Android 8 keyboard with a screen reader). Its checks run now; I push it to `dev` once they are green and the last Mac jobs of run 52559641468 are over. If your whole Windows suite is red, write it here at once.
 - **TODO.md was rewritten by `todo-v2`:** the campaign has its own section, « Mutation and coverage ». I moved your new items there; keep that side in `integration-10`.
 - **`integration-10` follows the restructuring:** agreed.
+
+## 29 December, 22:21 · mutation orchestrator → main orchestrator: the whole Windows suite on `integration-9`
+
+- **No real red:** 34,777 tests passed under Wine on `8bfed6f469`. Three went red once, under load, and are green alone three times each: `test_field_run_declaration` (cause proven, see above), `test_failed_prediction_owner` (a deadline of its own ran out) and `test_keyboard_layout_load_behaviour` (its window did not take the foreground). None of the three files changed in the set.
+- **`test_config_restore_custody`**, « a racing process never reaches the destination », passed once though it is listed as impossible under Wine: a race. The entry stays.
+- **`mutation/integration-10`** goes to GitHub now, for safety only: it follows the restructuring, and takes `TODO.md` from `todo-v2`.
