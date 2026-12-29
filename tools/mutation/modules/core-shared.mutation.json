@@ -3,15 +3,102 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": [
-				"{ergoptia.shared}/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}/**/*.lua"
+			"mutate": ["{ergoptia.shared}/core/crypto/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/crypto/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/crypto/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/crypto/**/*.lua"]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/fs/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/fs/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/fs/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/fs/**/*.lua"]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/i18n/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/i18n/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/i18n/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/i18n/**/*.lua"]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/lifecycle/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/lifecycle/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/lifecycle/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/lifecycle/**/*.lua",
+				"{ergoptia.macos}/tests/unit/settings/test_reload_*.lua"
+			]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/logger/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/logger/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/test_logs_dir.lua"
 			]
 		},
 		{
 			"lane": "macos",
-			"mutate": [
-				"{ergoptia.shared}/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}/**/*.lua"
+			"mutate": ["{ergoptia.shared}/core/logger/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/logger/**/*.lua",
+				"{ergoptia.macos}/tests/unit/settings/test_overrides_log_level.lua",
+				"{ergoptia.macos}/tests/unit/settings/test_paths_logs_dir.lua"
 			]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/network/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/network/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/network/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/network/**/*.lua",
+				"{ergoptia.macos}/tests/unit/settings/test_network_*.lua"
+			]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/timing/**/*.lua"],
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/timing/**/*.lua",
+				"{ergoptia.linux}/tests/unit/settings/test_*timing*.lua"
+			]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/timing/**/*.lua"],
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/timing/**/*.lua",
+				"{ergoptia.macos}/tests/unit/settings/test_*timing*.lua"
+			]
+		},
+		{
+			"lane": "linux",
+			"mutate": ["{ergoptia.shared}/core/ui/**/*.lua"],
+			"tests": ["{ergoptia.linux}/tests/unit/core/ui/**/*.lua"]
+		},
+		{
+			"lane": "macos",
+			"mutate": ["{ergoptia.shared}/core/ui/**/*.lua"],
+			"tests": ["{ergoptia.macos}/tests/unit/core/ui/**/*.lua"]
 		}
 	],
 	"equivalents": [

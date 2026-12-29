@@ -17,7 +17,7 @@
 			"mutate": ["{ergoptia.macos}/core/lifecycle/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/*.lua",
-				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/{driver_control,launcher_guard,reload,shutdown}/*.lua"
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/{driver_control,launcher_guard,reload,shutdown,startup}/*.lua"
 			]
 		},
 		{
@@ -80,7 +80,7 @@
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/storage/**/*.lua",
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/legacy_folder_migration/*.lua",
-				"{ergoptia.macos}/tests/unit/core/fs/adapters/test_legacy_folder_migration.lua"
+				"{ergoptia.macos}/tests/unit/core/fs/adapters/test_legacy_folder*.lua"
 			]
 		},
 		{
@@ -409,13 +409,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
-			"source": "local current, current_err = capture_security_metadata(source_path, acl_from_listing(output:sub(separator + 1)))",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The first line of a listing holds the file's mode and name, and acl_from_listing drops it whole."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
 			"source": "if type(basename) ~= \"string\" or basename == \"\" then",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -520,6 +513,34 @@
 			"reason": "The context is written to a log line, which a private owner replaces by its category."
 		},
 		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if type(detail) == \"string\" and detail:find(MISSING_PREFIX, 1, true) == 1 then return nil, \"absent\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The prefix holds only letters, spaces and a colon, which mean themselves in a pattern: both searches find the same place."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "if not identity_ok then pcall(fh.close, fh); return false, \"error\", identity_err end",
+			"original": "false, \"error\", identity_err",
+			"replacement": "nil",
+			"reason": "A claimed payload without a proven identity is never removed, so the cleanup below always fails, and its own refusal replaces this answer whole."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "result_detail = cleanup_err or \"prior staging cleanup remains pending\"",
+			"original": "\"prior staging cleanup remains pending\"",
+			"replacement": "\"\"",
+			"reason": "A cleanup that did not complete always gives its reason, and one that raised had its reason set just above: the other text is never used."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
+			"source": "created = false",
+			"original": "created = false",
+			"replacement": "do end",
+			"reason": "Every answer of the creation that is not true is already false, and a raised one took the branch above."
+		},
+		{
 			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
 			"source": "return type(value) == \"number\" and value >= 0 and value < math.huge and value % 1 == 0",
 			"original": "<",
@@ -579,24 +600,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
-			"source": "if not before then return nil end",
-			"original": "not before",
-			"replacement": "false",
-			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
 			"source": "local bytes, read_error = file:read(#receipt.batch + 1)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "One byte past the batch already proves that the file is too long; a second one proves the same."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
-			"source": "if prefix == nil then return false end",
-			"original": "prefix == nil",
-			"replacement": "false",
-			"reason": "The error a missing check lets through is raised inside owned(), which answers the same refusal and writes the same line."
 		},
 		{
 			"file": "{ergoptia.macos}/core/fs/adapters/ledger_append.lua",
@@ -681,6 +688,13 @@
 			"original": "move_config",
 			"replacement": "true",
 			"reason": "Without a configuration move the plan leaves the old folder out, so the report holds no moved configuration and the function returns before writing."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/legacy_folder_migration.lua",
+			"source": "local value = Core.paths_value(text, key) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is then looked up among absolute folders: a text without a leading slash is in none of them, as the empty one."
 		},
 		{
 			"file": "{ergoptia.macos}/core/fs/adapters/storage.lua",
@@ -904,13 +918,6 @@
 			"source": "if not ok_lf or type(chunk) ~= \"function\" then _misses = _misses + 1; return nil end",
 			"original": "not ok_lf or type(chunk) ~= \"function\"",
 			"replacement": "false",
-			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
-		},
-		{
-			"file": "{ergoptia.macos}/core/fs/adapters/toml_cache.lua",
-			"source": "if not ok_lf or type(chunk) ~= \"function\" then _misses = _misses + 1; return nil end",
-			"original": "or",
-			"replacement": "and",
 			"reason": "loadfile answers nil for a missing or broken file, and calling nil fails the next pcall, which counts the same single miss."
 		},
 		{
@@ -1801,6 +1808,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The table is a set read by its keys; the value stored is never read."
+		},
+		{
+			"file": "{ergoptia.macos}/core/fs/adapters/ledger_rewrite_files.lua",
+			"source": "local own = { state = \"pending\" }",
+			"original": "\"pending\"",
+			"replacement": "\"\"",
+			"reason": "The state is only compared with done and failed: any other text means that the flush is still running."
 		}
 	]
 }
