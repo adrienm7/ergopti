@@ -114,6 +114,86 @@ helpers.describe("hotstrings config: the override path moved", function()
 	end)
 end)
 
+helpers.describe("hotstrings config: a scope capture", function()
+	helpers.it("does not ask the path again once its owner left", function()
+		World.with(FILE, function(w)
+			local asked = 0
+			eq(w.init({ current_override_path = function()
+				asked = asked + 1
+				return w.path
+			end }), true)
+			eq(w.config.capture_scope_owner(nil), nil)
+			local owner = {}
+			eq(w.config.acquire(owner), true)
+			local current = w.config.capture_scope_owner(owner)
+			eq(type(current), "function")
+			eq(current(), true)
+			local before = asked
+			eq(w.config.release(owner), true)
+			eq(current(), false)
+			eq(asked, before)
+		end)
+	end)
+
+	helpers.it("names the change it refuses while the file is held", function()
+		World.with(FILE, function(w)
+			eq(w.init(), true)
+			local owner = {}
+			eq(w.config.acquire(owner), true)
+			eq(w.config.clear_override("rolls", nil, "color"), false)
+			eq(w.logged("error 'clear_override' refused: a hotstrings scope holds the override file."), 1)
+			eq(color(w), "#000000")
+		end)
+	end)
+end)
+
+helpers.describe("hotstrings config: a quit taken while a change is prepared", function()
+	--- Starts the configuration with a base delay that takes the quit admission
+	--- the first time it is read after `w.quit_now` is set.
+	local function init_with_quit(w)
+		eq(w.init({ base_delay = function()
+			if w.quit_now then
+				w.quit_now = false
+				w.token = w.config.capture_terminal_admission()
+			end
+			return 0.25
+		end }), true)
+	end
+
+	helpers.it("writes nothing and admits the change again once the quit is aborted", function()
+		World.with(FILE, function(w)
+			init_with_quit(w)
+			w.quit_now = true
+			eq(w.config.set_override("rolls", nil, "delay", 0.5), false)
+			eq(type(w.token), "table")
+			eq(w.writes, 0)
+			eq(w.bytes(), FILE)
+			eq(w.logged("error "), 0)
+			eq(w.config.get_user_override("rolls"), { color = "#000000" })
+			eq(w.token.abort(), true)
+			eq(w.config.set_override("rolls", nil, "delay", 0.5), true)
+			eq(w.writes, 1)
+		end)
+	end)
+
+	helpers.it("blocks writes and common activation when its revalidation cannot start", function()
+		-- The comment after the header makes the change refuse, so the source is read again.
+		World.with("[rolls] # mine\ncolor = \"#000000\"\n", function(w)
+			init_with_quit(w)
+			eq(w.config.common_autocorrection_admitted(), true)
+			w.quit_now = true
+			eq(w.config.set_override("rolls", nil, "delay", 0.5), false)
+			eq(w.logged("error Override source preparation refused: override header is not reader-owned."), 1)
+			eq(w.logged("error Override publication failed and source revalidation did not commit; writes blocked."), 1)
+			eq(w.config.common_autocorrection_admitted(), false)
+			eq(w.token.abort(), true)
+			eq(w.config.set_override("magickey", nil, "color", "#111111"), false)
+			eq(w.logged("error Override save refused because the source read did not commit."), 1)
+			eq(w.writes, 0)
+		end)
+	end)
+end)
+
 helpers.describe("hotstrings config: a controlled quit holds admission", function()
 	helpers.it("stops being current once it is aborted", function()
 		World.with(FILE, function(w)

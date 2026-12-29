@@ -55,6 +55,27 @@ helpers.describe("hotstrings config: representations it does not own", function(
 		end)
 	end)
 
+	helpers.it("names a stray line that opens a value, and a section spelled like a leaf of its table", function()
+		-- The reader skips a line without an equals sign; the patcher sees a value that never closes.
+		local stray = '[rolls]\ncolor = "#000000"\nfoo [\n'
+		World.with(stray, function(w)
+			eq(w.init(), true)
+			eq(color(w), "#000000")
+			eq(w.config.set_override("rolls", nil, "color", "#111111"), false)
+			eq(w.logged(REFUSED .. "unterminated TOML assignment."), 1)
+			eq(w.writes, 0)
+			eq(w.bytes(), stray)
+		end)
+		-- A section named `color` is the table rolls.color, which the string leaf already is.
+		World.with(FILE, function(w)
+			eq(w.init(), true)
+			eq(w.config.set_override("rolls", "color", "color", "#111111"), false)
+			eq(w.logged(REFUSED .. "override leaf conflicts with an unowned representation."), 1)
+			eq(w.writes, 0)
+			eq(w.bytes(), FILE)
+		end)
+	end)
+
 	helpers.it("writes around a quoted table and a quoted key holding an equals sign", function()
 		local foreign = '["my notes"]\n"a=b" = 1\n'
 		World.with(foreign, function(w)
@@ -120,6 +141,23 @@ helpers.describe("hotstrings config: a new base expansion delay", function()
 			base = 0.9
 			eq(w.config.refresh_delays(), true)
 			eq(w.config.resolve("rolls", "zz").delay, 0.9)
+		end)
+	end)
+
+	helpers.it("answers the migrated delay after the registry resolved during the migration", function()
+		World.with("[rolls]\ndelay = 0.3004\n", function(w)
+			local resolving = false
+			eq(w.init({ base_delay = function() return 0.25 end,
+				delay_transaction = function(_, publish)
+					if resolving then w.config.resolve("rolls") end
+					return publish()
+				end }), true)
+			-- Applied as it stands until migrated; the stored offset keeps whole milliseconds.
+			eq(w.config.resolve("rolls").delay, 0.3004)
+			resolving = true
+			eq(w.config.refresh_delays(), true)
+			helpers.assert_contains(w.bytes(), "delay_offset = ")
+			eq(w.config.resolve("rolls").delay, 0.3)
 		end)
 	end)
 end)

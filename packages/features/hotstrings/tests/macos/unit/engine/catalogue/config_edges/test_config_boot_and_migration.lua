@@ -50,7 +50,7 @@ local function with_migration(verdict, body)
 		package.loaded["core.logger.engine.logger"] = logger
 		package.loaded["core.fs.adapters.file_system"] = require("tests.support.file_system_write_stub")
 		package.loaded[MIGRATION] = { POLICY_PATH = "hotstrings/data/catalogue/defaults.toml",
-			run = function() return verdict end }
+			run = type(verdict) == "function" and verdict or function() return verdict end }
 		local config = require(NAME)
 		local initialized = config.init({ override_path = "/nowhere/overrides.toml",
 			toml_resolver = function() return nil end })
@@ -63,6 +63,15 @@ helpers.describe("hotstrings config: what a migration verdict admits", function(
 		with_migration({ status = "partial", content = "[rolls]\npriority = 1\n" }, function(config, initialized, errors)
 			eq(initialized, false)
 			eq(errors, { "Initialization degraded: override source is unreadable and writes are blocked." })
+			eq(config.scope_snapshot(), nil)
+		end)
+	end)
+
+	helpers.it("names why a migration that raised read nothing", function()
+		with_migration(function() error("disk gone", 0) end, function(config, initialized, errors)
+			eq(initialized, false)
+			eq(errors, { "Override source read did not commit: disk gone.",
+				"Initialization degraded: override source is unreadable and writes are blocked." })
 			eq(config.scope_snapshot(), nil)
 		end)
 	end)
