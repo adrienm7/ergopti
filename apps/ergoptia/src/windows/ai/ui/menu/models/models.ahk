@@ -112,7 +112,7 @@ _LLM_Menu_ModelCaptionText() {
 	ActiveId := _LLM_Menu.Get("api_entry_id", "")
 	Entries := _LLM_Menu.Has("api_entries") && (_LLM_Menu["api_entries"] is Array) ? _LLM_Menu["api_entries"] : []
 	for E in Entries {
-		if (ActiveId == "") || (_LLM_MenuApiEntryGet(E, "Id", "") != ActiveId)
+		if (ActiveId == "") || (_LLM_MenuApiEntryGet(E, "Id", "") !== ActiveId)
 			continue
 		Provider := _LLM_MenuApiEntryGet(E, "Provider", "")
 		if !(LLM_API_PROVIDERS is Map) || !LLM_API_PROVIDERS.Has(Provider)
