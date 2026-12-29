@@ -151,20 +151,6 @@
 			"reason": "Every reader of the stage asks IsObject(_TrayMenuStage); true is no stage, as false is."
 		},
 		{
-			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
-			"source": "MenuRenderer_AppendRows(MenuParent, \"features\", ManifestEntry[\"path\"], [Row])",
-			"original": "\"features\"",
-			"replacement": "\"\"",
-			"reason": "The menu key only names the list in the warning for a missing row array, and this call always passes an array."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
-			"source": "MenuRenderer_AppendRows(MenuParent, \"features\", V2Path, [Row])",
-			"original": "\"features\"",
-			"replacement": "\"\"",
-			"reason": "The menu key only names the list in the warning for a missing row array, and this call always passes an array."
-		},
-		{
 			"file": "{ergoptia.windows}/menu/ui/builder/menu_init.ahk",
 			"source": "_PublishCritical := Critical(\"On\")",
 			"original": "\"On\"",
