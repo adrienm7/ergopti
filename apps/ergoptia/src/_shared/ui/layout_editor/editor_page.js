@@ -5880,9 +5880,13 @@ var LayoutEditorPage = (function () {
 					selector: `#${CSS.escape(box.id)} [data-key-id="${CSS.escape(key.dataset.keyId)}"] > .keyviz-button`
 				};
 			const hook = FOCUS_HOOKS.find((name) => node.hasAttribute(name));
+			// With its tag: the board draws the small arrows too (a <g>, never focused),
+			// before the button that chooses them.
 			return {
 				node,
-				selector: hook ? `[${hook}="${CSS.escape(node.getAttribute(hook))}"]` : null
+				selector: hook
+					? `${node.localName}[${hook}="${CSS.escape(node.getAttribute(hook))}"]`
+					: null
 			};
 		}
 
