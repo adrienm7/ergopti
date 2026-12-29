@@ -41,7 +41,7 @@ return {
 		{ id = "clear_notifications", reason_key = "platform_reason.action_notifications_are_cleared_from_their_centre", after = "eject_all_disks" },
 		{ id = "do_not_disturb_toggle", reason_key = "platform_reason.action_do_not_disturb_is_not_public", after = "clear_notifications" },
 		{ id = "unblock_file_selection", reason_key = "platform_reason.action_download_mark_is_each_systems", after = "remove_quarantine_selection" },
-		{ id = "take_note", reason_key = "platform_reason.action_take_note_uses_notepad", after = "hotstring_palette" },
+		{ id = "take_note", reason_key = "platform_reason.action_take_note_uses_notepad", after = "leave_text_alone" },
 		{ id = "one_shot_shift", reason_key = "platform_reason.action_same_action_under_another_name", before = "space" },
 		{ id = "caps_word", reason_key = "platform_reason.action_same_action_under_another_name", before = "space" },
 		{ id = "caps_lock", reason_key = "platform_reason.action_same_action_under_another_name", after = "space" },

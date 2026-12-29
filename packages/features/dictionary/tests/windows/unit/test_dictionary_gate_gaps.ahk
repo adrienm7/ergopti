@@ -59,6 +59,18 @@ _DCG_Offer(Word, Buffer := unset, StartKnown := true) {
 	return DictionaryLayer_CompletionItems(Word, 7, 3)
 }
 
+TestDictionaryGate_QuietTyping() {
+	Check() {
+		global HSE_QuietTyping
+		HSE_QuietTyping := true
+		try AssertEqual("", _DCG_Correct("tres "), "the text is left alone")
+		finally HSE_QuietTyping := false
+		AssertTrue(IsObject(_DCG_Correct("tres ")), "then the word is corrected")
+	}
+	_DCG_With(Check)
+}
+Test("dictionary gate: no correction while the text is left alone (leave-text-alone)", TestDictionaryGate_QuietTyping)
+
 TestDictionaryGate_CorrectionSpec() {
 	Check() {
 		Spec := _DCG_Correct("Tres ")

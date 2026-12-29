@@ -386,6 +386,11 @@ M.HANDLERS = {
 	hotstring_palette = function()
 		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
 	end,
+	-- Whether it is now on or off is no success or failure of the action.
+	leave_text_alone = function()
+		require("hotstrings.engine.matcher.quiet_typing").toggle()
+		return true
+	end,
 	pick_color = function(deps)
 		local session = (os.getenv("WAYLAND_DISPLAY") or "") ~= "" and "wayland" or "x11"
 		local candidates = M.COLOR_PICKERS[session]

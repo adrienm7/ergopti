@@ -1458,6 +1458,7 @@ end
 -- Formerly fixed hotkeys only (Ctrl+., Ctrl+P): no gesture or slot could bind them.
 sg("open_emoji_picker", mouse_action("open_emoji_picker"))
 sg("hotstring_palette", require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"))
+sg("leave_text_alone", function() require("hotstrings.engine.matcher.quiet_typing").toggle() end)
 sg("display_mirror_toggle", mouse_action("toggle_display_mirror"))
 -- Formerly fixed hotkeys only (Ctrl+D, Ctrl+E, Ctrl+I, Ctrl+S, Ctrl+X). The
 -- app-navigation and pixel owners are parent-scoped like the text and mouse

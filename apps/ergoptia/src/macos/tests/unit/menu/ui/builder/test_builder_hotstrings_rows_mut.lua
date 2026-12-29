@@ -223,6 +223,21 @@ helpers.describe("menu builder: the Hotstrings commands", function()
 		end
 	end)
 
+	helpers.it("(leave-text-alone) turns the text's switch over and ticks its row", function()
+		with_builder(function(f)
+			hotstrings(f)
+			local on = false
+			f.provide({ ["hotstrings.engine.matcher.quiet_typing"] = {
+				toggle = function() on = not on; return on end, is_on = function() return on end } })
+			local _, built = build(f)
+			helpers.assert_eq(built.ctx.state_getters.leave_text_alone_on(), false)
+			for _, state in ipairs({ true, false }) do
+				helpers.assert_eq(built.ctx.commands.leave_text_alone(), true, "off is no refusal")
+				helpers.assert_eq(built.ctx.state_getters.leave_text_alone_on(), state)
+			end
+		end)
+	end)
+
 	helpers.it("opens the palette and runs the two scope commands", function()
 		with_builder(function(f)
 			hotstrings(f)

@@ -4,12 +4,13 @@
 --- MODULE: Hotstring Application Gate
 --- DESCRIPTION:
 --- Which loaded hotstrings are out in the application in front: those of a
---- language typed there (hotstrings/engine/language_conflicts.lua) and, where
---- only the user's own run, every other one (catalogue/app_scope.lua). The
---- matcher, its preview and the hotstring reminder ask the same question.
+--- language typed there (hotstrings/engine/language_conflicts.lua), where only the user's
+--- own run every other one (catalogue/app_scope.lua), and what the magic key does
+--- not end while the text is left alone (matcher/quiet_typing.lua). The matcher, its preview and the hotstring reminder ask the same question.
 --- ==============================================================================
 
 local AppScope = require("hotstrings.engine.catalogue.app_scope")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local SentenceLanguage = require("hotstrings.engine.matcher.sentence_language")
 
 local M = {}
@@ -50,10 +51,11 @@ function M.set_personal_only(on)
 end
 
 --- Whether a mapping is out in the application in front: its languages are typed
---- there, or it is not the user's own where only those run.
+--- there, the text is left alone, or it is not the user's own where only those run.
 --- @param mapping table A mapping, or an entry of engine:opportunity_entries.
 --- @return boolean
 function M.blocks(mapping)
+	if QuietTyping.silences(mapping) then return true end
 	if _personal_only and not AppScope.is_personal(mapping) then return true end
 	return language_blocked(mapping)
 end
@@ -67,6 +69,7 @@ end
 --- @param before_len number How many of them stand before the trigger.
 --- @return boolean
 function M.allows(mapping, buf_cps, before_len)
+	if QuietTyping.silences(mapping) then return false end
 	if _personal_only and not AppScope.is_personal(mapping) then return false end
 	if not language_blocked(mapping) then return true end
 	return SentenceLanguage.releases(table.concat(buf_cps, "", 1, before_len), mapping.conflicts)

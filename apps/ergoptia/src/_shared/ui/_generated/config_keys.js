@@ -558,6 +558,7 @@
 			LAYOUT_PICKER_AUTO: "layout_picker_auto",
 			LAYOUT_SWITCH_TOGGLE: "layout_switch_toggle",
 			LAYOUT_TOGGLE: "layout_toggle",
+			LEAVE_TEXT_ALONE: "leave_text_alone",
 			LINUX_TRAY_RESUME: "linux_tray_resume",
 			LIST_VARS: "list_vars",
 			LLM_AFTER_HOTSTRING: "llm_after_hotstring",

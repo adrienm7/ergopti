@@ -13,8 +13,8 @@ Every computer feature and setting, bindable action and navigation layer entry o
 
 | Phone   | Have | Partial | Could | Cannot |
 | ------- | ---: | ------: | ----: | -----: |
-| Android |  161 |     160 |   155 |    282 |
-| iOS     |   66 |      95 |   180 |    417 |
+| Android |  162 |     160 |   155 |    282 |
+| iOS     |   66 |      95 |   181 |    417 |
 
 ## Features and settings (425)
 
@@ -446,7 +446,7 @@ Every computer feature and setting, bindable action and navigation layer entry o
 | `layout.on_pause`                                             | Layout when script is paused                                                              | — A setting of the computer's physical keyboard or of the system's layout.                                                                                                                        | — iOS writes with one of Apple's layouts on a physical keyboard; no way was found for an app to supply or change one.                                                               |
 | `layout.on_resume`                                            | Layout when script is active                                                              | — A setting of the computer's physical keyboard or of the system's layout.                                                                                                                        | — iOS writes with one of Apple's layouts on a physical keyboard; no way was found for an app to supply or change one.                                                               |
 
-## Bindable actions (283)
+## Bindable actions (284)
 
 | Entry                                        | Label                                                | Android                                                                                                                                       | iOS                                                                                                       |
 | -------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -627,6 +627,7 @@ Every computer feature and setting, bindable action and navigation layer entry o
 | `sg_actions.pick_color`                      | 🎨 HEX color under cursor                            | — An action on the computer's windows, desktops, mouse, files or system that no Android keyboard may perform.                                 | — An action on the computer's windows, desktops, mouse, files or system that no iOS keyboard may perform. |
 | `sg_actions.open_emoji_picker`               | 😀 Emoji picker                                      | ✓ [Board.java](../src/android/src/keyboard/Board.java)                                                                                        | ✓ [EmojiPage.swift](../src/ios/src/keyboard/EmojiPage.swift)                                              |
 | `sg_actions.hotstring_palette`               | 🔎 Search hotstrings                                 | ✓ [Reglages.java](../src/android/src/keyboard/Reglages.java)                                                                                  | ○ A search in the active hotstrings, by abbreviation or by text.                                          |
+| `sg_actions.leave_text_alone`                | 🤫 Leave my text alone                               | ✓ [Clavier.java](../src/android/src/keyboard/Clavier.java)                                                                                    | ○ A button in the bar that stops corrections, capitals and added spaces.                                  |
 | `sg_actions.take_note`                       | 📝 Take a note                                       | ○ The selection or the field could be kept as a dated note in the app.                                                                        | ○ The text before the caret could be kept as a dated note in the app group.                               |
 | `sg_actions.activity_simulation`             | 🖱 Simulate activity (anti-sleep)                    | — An action on the computer's windows, desktops, mouse, files or system that no Android keyboard may perform.                                 | — An action on the computer's windows, desktops, mouse, files or system that no iOS keyboard may perform. |
 | `sg_actions.display_mirror_toggle`           | 🖥 Mirror displays (on/off)                          | — An action on the computer's windows, desktops, mouse, files or system that no Android keyboard may perform.                                 | — An action on the computer's windows, desktops, mouse, files or system that no iOS keyboard may perform. |

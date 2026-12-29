@@ -3102,6 +3102,16 @@ type = "command"
 id = "hotstring_palette_open"
 i18n = "menu.hotstrings.palette"
 
+# « Leave my text alone », for a name or a foreign sentence: while ticked, only
+# the hotstrings the magic key ends still expand. Kept in memory, never in the
+# configuration (_shared/hotstrings/engine/matcher/quiet_typing.lua); the bound
+# action leave_text_alone turns the same switch over.
+[[menu.hotstrings_menu]]
+type = "check"
+id = "leave_text_alone"
+i18n = "menu.hotstrings.leave_text_alone"
+checked_when = ["leave_text_alone_on"]
+
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_params"

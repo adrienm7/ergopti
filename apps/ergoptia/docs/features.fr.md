@@ -622,7 +622,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Fautes courantes en anglais](#english-corrections) | Oui | Oui | Oui | Oui | Oui |
 | [Typographie](#typography) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des mots et des applications laissés tels quels](#hotstring-exceptions) | Oui | Oui | Oui | Oui | Pas encore |
-| [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Pas encore |
+| [Un interrupteur qui laisse le texte tranquille](#leave-my-text) | Oui | Oui | Oui | Oui | Pas encore |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
@@ -706,11 +706,9 @@ Réglages : Mots jamais corrigés · Applications sans hotstrings · Application
 
 <a id="leave-my-text"></a>
 
-### Un bouton qui laisse le texte tranquille
+### Un interrupteur qui laisse le texte tranquille
 
-Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées. Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.
-
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+Un appui coupe les corrections, les majuscules automatiques et les espaces ajoutées. Un autre appui les rend. Sur un ordinateur, c’est une ligne du menu et une action pour un raccourci ou un geste, et le démarrage suivant y met fin. Sur un téléphone, c’est un bouton de la barre, et la fermeture du clavier y met fin. La touche ★ marche toujours.
 
 Réglages : Bouton « Laisser mon texte tranquille »
 
@@ -1552,7 +1550,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)
@@ -1561,7 +1559,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

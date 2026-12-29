@@ -1466,6 +1466,11 @@ emit_ahk = "#."
 # types the chosen one where the user was typing.
 platform = "all"
 
+[sg_actions.leave_text_alone]
+# Turns the switch « leave my text alone » over: while on, only the hotstrings
+# the magic key ends still expand (matcher/quiet_typing.lua).
+platform = "all"
+
 [sg_actions.take_note]
 platform = "ahk,linux"
 reason_hs = "platform_reason.action_take_note_uses_notepad"
@@ -2340,6 +2345,7 @@ items = [
     "pick_color",
     "open_emoji_picker",
     "hotstring_palette",
+    "leave_text_alone",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",

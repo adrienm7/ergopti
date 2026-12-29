@@ -622,7 +622,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [English spelling mistakes](#english-corrections) | Yes | Yes | Yes | Yes | Yes |
 | [Typography](#typography) | Yes | Yes | Yes | Not yet | Not yet |
 | [Words and apps left alone](#hotstring-exceptions) | Yes | Yes | Yes | Yes | Not yet |
-| [A button that leaves the text alone](#leave-my-text) | No | No | No | Yes | Not yet |
+| [A switch that leaves the text alone](#leave-my-text) | Yes | Yes | Yes | Yes | Not yet |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
 | [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
@@ -706,11 +706,9 @@ Settings: Words never corrected · Applications without hotstrings · Applicatio
 
 <a id="leave-my-text"></a>
 
-### A button that leaves the text alone
+### A switch that leaves the text alone
 
-One tap in the bar stops the corrections, the automatic capitals and the added spaces. Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.
-
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+One press stops the corrections, the automatic capitals and the added spaces. Another press gives them back. On a computer, it is a line of the menu and an action for a shortcut or a gesture, and the next start ends it. On a phone, it is a button of the bar, and closing the keyboard ends it. The ★ key still works.
 
 Settings: “Leave my text alone” button
 
@@ -1552,7 +1550,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)
@@ -1561,7 +1559,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

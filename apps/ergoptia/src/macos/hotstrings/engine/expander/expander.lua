@@ -31,6 +31,7 @@ local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local TypedSums = require("hotstrings.engine.matcher.typed_sums")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
@@ -627,7 +628,7 @@ function M.would_fire(m, buffer)
 	if type(buffer) ~= "string" or type(m) ~= "table" then return nil end
 	-- « Applications sans hotstrings »: none fires in a listed application, or
 	-- only the user's own (hotstrings.personal_only_apps).
-	if LanguageFilter.silences(m) then return nil end
+	if LanguageFilter.silences(m) or QuietTyping.silences(m) then return nil end
 
 	if type(m.tlen) ~= "number" or m.tlen < 1 then return nil end
 	local ok, start = pcall(utf8.offset, buffer, -m.tlen)

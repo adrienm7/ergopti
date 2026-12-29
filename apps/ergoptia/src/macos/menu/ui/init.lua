@@ -1879,6 +1879,12 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	ctx.updateMenu   = updateMenu
 	AccessibilityRows.follow(updateMenu)
+	-- « Leave my text alone »: the action and the menu row share one switch.
+	require("hotstrings.engine.matcher.quiet_typing").follow(function(on)
+		require("core.ui.engine.notifications").notify(
+			i18n.get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off"))
+		updateMenu()
+	end)
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)

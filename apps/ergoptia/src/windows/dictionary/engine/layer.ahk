@@ -341,7 +341,7 @@ _DictionaryLayer_Admit(Layer, &App) {
 DictionaryLayer_CorrectionSpec(Char) {
 	global _DictionaryLayer, HSE_Buffer, HSE_WORD_TERMINATORS, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 	Layer := _DictionaryLayer
-	if !IsObject(Layer) || !Layer.Autocorrect || !IsObject(Layer.Engine) || A_IsSuspended
+	if !IsObject(Layer) || !Layer.Autocorrect || !IsObject(Layer.Engine) || A_IsSuspended || QuietTyping_IsOn()
 		return ""
 	if Char == "" || !InStr(HSE_WORD_TERMINATORS, Char, true)
 			|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)

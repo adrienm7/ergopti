@@ -6910,36 +6910,28 @@
 			"category": "correcting",
 			"importance": 2,
 			"since": {
-				"android": "0.50.0"
+				"android": "0.50.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
@@ -6982,9 +6974,9 @@
 			},
 			"text": {
 				"en": {
-					"name": "A button that leaves the text alone",
-					"summary": "One tap in the bar stops the corrections, the automatic capitals and the added spaces.",
-					"details": "Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.",
+					"name": "A switch that leaves the text alone",
+					"summary": "One press stops the corrections, the automatic capitals and the added spaces.",
+					"details": "Another press gives them back. On a computer, it is a line of the menu and an action for a shortcut or a gesture, and the next start ends it. On a phone, it is a button of the bar, and closing the keyboard ends it. The ★ key still works.",
 					"keywords": [
 						"pause",
 						"no autocorrect",
@@ -6992,9 +6984,9 @@
 					]
 				},
 				"fr": {
-					"name": "Un bouton qui laisse le texte tranquille",
-					"summary": "Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
-					"details": "Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.",
+					"name": "Un interrupteur qui laisse le texte tranquille",
+					"summary": "Un appui coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
+					"details": "Un autre appui les rend. Sur un ordinateur, c’est une ligne du menu et une action pour un raccourci ou un geste, et le démarrage suivant y met fin. Sur un téléphone, c’est un bouton de la barre, et la fermeture du clavier y met fin. La touche ★ marche toujours.",
 					"keywords": [
 						"pause",
 						"sans correction",
@@ -16025,6 +16017,7 @@
 						"phone-sums",
 						"hotstring-reminder",
 						"typography",
+						"leave-my-text",
 						"home-row-modifiers",
 						"keyboard-map",
 						"keys-per-keyboard",

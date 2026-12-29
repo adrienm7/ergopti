@@ -912,6 +912,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_engine_rules.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_match_at_end.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_plan_requests.ahk"] := true
+		Names["unit/hotstrings/engine/matching/test_quiet_typing.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_ranking.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_start_state.ahk"] := true
 		Names["unit/hotstrings/engine/matching/test_synthetic_effects.ahk"] := true
@@ -2881,6 +2882,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_engine_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_match_at_end.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_plan_requests.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_quiet_typing.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_ranking.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_start_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_synthetic_effects.ahk

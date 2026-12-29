@@ -453,8 +453,10 @@ _MI_StageHotstrings() {
 	_HotCommands[MenuCommand.HOTSTRINGS_TOGGLE] := MenuRenderer_CategoryGateCommand("Hotstrings")
 	; The quick search over the hotstrings, opened while paused as the editor is (EDD-1).
 	_HotCommands[MenuCommand.HOTSTRING_PALETTE_OPEN] := (*) => HotstringPalette_Open()
+	_HotCommands[MenuCommand.LEAVE_TEXT_ALONE] := (*) => QuietTyping_Toggle()
 	_HotGetters := Map(
 		"hotstrings_enabled", () => IsCategoryGated("Hotstrings"),
+		"leave_text_alone_on", () => QuietTyping_IsOn(),
 	)
 
 	_HotGroupBuilders := Map(

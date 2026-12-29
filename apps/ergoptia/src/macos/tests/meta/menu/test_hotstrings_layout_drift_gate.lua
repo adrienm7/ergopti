@@ -79,6 +79,8 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	"list:hotstrings_focus_unchecked",
 	-- The hotstring palette, the quick search over every hotstring (2026-12-22).
 	"command:hotstring_palette_open",
+	-- « Leave my text alone », kept in memory (2026-12-29).
+	"check:leave_text_alone",
 	"group:hotstrings_params",
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
 	"list:hotstring_typed_languages",

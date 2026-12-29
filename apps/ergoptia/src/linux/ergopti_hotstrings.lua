@@ -1173,6 +1173,7 @@ local function main()
 
 	-- 8.1) Initialize the hotstring engine.
 	local engine = engine_mod.new()
+	require("hotstrings.engine.matcher.quiet_typing").install(function() return MagicKey.get() end)
 	-- The last word typed starts a new hotstring when nothing else does.
 	require("hotstrings.ui.hotstring_editor.opening").init(engine)
 	-- The AI's own typing context, fed by this engine's edits and read by the
@@ -1187,6 +1188,15 @@ local function main()
 	-- later (section 8.9), and a `local` declared after this closure would be
 	-- captured as a nil global instead — the trap this repo has hit three times.
 	local rebuild_tray_menu = nil
+
+	-- « Leave my text alone »: the action and the menu row share one switch.
+	require("hotstrings.engine.matcher.quiet_typing").follow(function(on)
+		if notifier then
+			notifier.send(require("core.i18n.engine.i18n").get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off"),
+				{ level = "info", transient = true })
+		end
+		if rebuild_tray_menu then rebuild_tray_menu() end
+	end)
 
 	-- The rebuild is what makes a toggle visible. Without it the menu was drawn
 	-- once at startup and only ever redrawn by the updater's callback, so every

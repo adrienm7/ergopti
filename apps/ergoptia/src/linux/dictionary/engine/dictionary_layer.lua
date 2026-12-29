@@ -292,6 +292,7 @@ end
 --- Why the layer leaves the word an end character just finished, or nil.
 local function correction_refusal(settings, ctx)
 	if not settings.autocorrect then return "off" end
+	if require("hotstrings.engine.matcher.quiet_typing").is_on() then return "quiet_typing" end
 	if ctx.preview_showing then return "preview_shown" end
 	if ctx.blocked then return "protected_field" end
 	if NOT_WORD_ENDS[ctx.terminator] then return "not_a_word_end" end

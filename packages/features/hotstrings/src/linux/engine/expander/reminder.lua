@@ -31,6 +31,7 @@ local Timings = require("core.timing.engine.timings")
 local TextUtils = require("core.text.engine.utils_core")
 local WordReset = require("hotstrings.engine.word_reset")
 local AppGate = require("hotstrings.engine.matcher.app_gate")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 
 local LOG = "hotstrings.reminder"
 
@@ -89,7 +90,7 @@ end
 --- @param app_id string|nil The application in front.
 --- @return table|nil result An erase, for the daemon to commit; nil otherwise.
 function M.on_char(ch, app_id)
-	if _layer == nil or not Opportunity.is_word_end(ch) then return nil end
+	if _layer == nil or QuietTyping.is_on() or not Opportunity.is_word_end(ch) then return nil end
 	_layer.set_mode(WordReset.reminder_mode())
 	if not _layer.wants(ch) then return nil end
 	local engine = _ports.engine
