@@ -1290,6 +1290,7 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_menu_native_calls.ahk
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
 #Include unit/platform/clipboard/test_clipboard_native_ledger.ahk
+#Include unit/platform/clipboard/test_clipboard_bounds.ahk
 #Include unit/platform/clipboard/test_native_editor_ports.ahk
 #Include unit/platform/clipboard/test_native_editor_calls.ahk
 #Include unit/platform/clipboard/test_clipboard_debt_lifecycle.ahk

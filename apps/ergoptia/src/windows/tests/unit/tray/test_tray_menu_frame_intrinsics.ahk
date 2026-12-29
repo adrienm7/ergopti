@@ -95,3 +95,19 @@ _TMFI_HandleShadowedDuringCaptureVoidsIt() {
 }
 Test("tray menu frame intrinsics: a Handle shadowed during the capture voids it (menu-frame)",
 	_TMFI_HandleShadowedDuringCaptureVoidsIt)
+
+_TMFI_AShadowIsRefusedAtOnce() {
+	M := _MWT_Probe()
+	M.DefineProp("Handle", { Value: M.Handle })
+	Result := { Value: "" }
+	Unshadow(N) {
+		if N > 1 && M.HasOwnProp("Handle")
+			M.DeleteProp("Handle")
+		return true
+	}
+	Checks := _MWT_WithIntrinsicChecks(Unshadow, () => Result.Value := TrayMenuFrameNative("capture", M))
+	AssertTrue(Result.Value is Integer && Result.Value == 0, "a menu shadowed when asked is refused, whatever it becomes")
+	AssertEqual(1, Checks, "before anything is read from it")
+}
+Test("tray menu frame intrinsics: a shadowed menu is refused before it is read (menu-frame)",
+	_TMFI_AShadowIsRefusedAtOnce)

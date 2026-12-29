@@ -155,15 +155,15 @@ class _NGC_Gdi {
 	}
 }
 
-; Paints « 817 » on the stand-in. @returns {Object} { Gdi, Icon, Err }
-_NGC_Paint(RefusedStep := 0, Boxes := 0) {
+; Paints a number on the stand-in. @returns {Object} { Gdi, Icon, Err }
+_NGC_Paint(RefusedStep := 0, Boxes := 0, Text := "817", Inset := 3) {
 	Gdi := _NGC_Gdi(Boxes || Map("1", [1, 4, 6, 15], "I", [2, 4, 3, 15], "8", [1.5, 3.5, 9, 16], "7", [0.5, 4, 8, 15]),
 		RefusedStep)
 	Icon := 0, Err := 0
 	_MSC_Recorded(DllCall, Body, (Args) => Gdi.Answer(Args))
 	return { Gdi: Gdi, Icon: Icon, Err: Err }
 	Body() {
-		try Icon := NotifyIcon_PaintNumber(32, "817", 0xFF336699, 0xFFCC00, 20, 2, 3, 5, 0.5)
+		try Icon := NotifyIcon_PaintNumber(32, Text, 0xFF336699, 0xFFCC00, 20, 2, Inset, 5, 0.5)
 		catch Any as Raised
 			Err := Raised
 	}
@@ -218,6 +218,25 @@ _NGC_TheWholeDrawing() {
 }
 Test("notify icon gdi calls: a number is a rounded fill and its digits laid on whole columns (notify-gdi)",
 	_NGC_TheWholeDrawing)
+
+; Of 32 pixels, an inset of 5 on both sides leaves the 22 columns the row takes.
+_NGC_TheInsetIsKeptOnBothSides() {
+	Wide := _NGC_Paint(), Exact := _NGC_Paint(, , , 5)
+	AssertEqual(_NIL_Join(Wide.Gdi.Lines), _NIL_Join(Exact.Gdi.Lines), "a row that just fits is not narrowed")
+	Narrow := _NGC_Paint(, , , 6)
+	AssertTrue(_NIL_Join(Wide.Gdi.Lines) != _NIL_Join(Narrow.Gdi.Lines), "two columns less narrow it")
+}
+Test("notify icon gdi calls: a number takes what the two insets leave (notify-gdi)", _NGC_TheInsetIsKeptOnBothSides)
+
+_NGC_OnlyANumberIsPainted() {
+	Painted := _NGC_Paint(, , "8a")
+	AssertTrue(Painted.Err is ValueError)
+	AssertEqual("The readout icon paints digits only", Painted.Err.Message)
+	AssertEqual("8a", Painted.Err.Extra, "the refusal names the text")
+	AssertEqual("NotifyIcon_PaintNumber", Painted.Err.What)
+	AssertEqual(0, Painted.Gdi.Steps, "and nothing is drawn")
+}
+Test("notify icon gdi calls: a text that is no number is named (notify-gdi)", _NGC_OnlyANumberIsPainted)
 
 _NGC_EveryRefusalReleasesWhatWasMade() {
 	Steps := _NGC_Paint().Gdi.Steps

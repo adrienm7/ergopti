@@ -12,6 +12,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\platform_child.ahk
+
 
 
 
@@ -215,3 +217,33 @@ _TMN_OtherReadsSayTheRefusal() {
 }
 Test("tray menu native calls: a changed caption, a lost count and a cancel say so (menu-native-calls)",
 	_TMN_OtherReadsSayTheRefusal)
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 4/ Loading and rows =======
+; ===================================
+; ===================================
+
+Test("tray menu native calls: the adapter does not load over an altered DllCall (menu-native-calls)",
+	() => PlatformChildExpect("tray_menu_intrinsics.ahk", "altered",
+		"Error The native menu adapter could not retain its intrinsic cohort"))
+
+_TMN_AnAddedCommandIsTheDispatchers() {
+	_DPR_Isolated(_Body)
+	_Body() {
+		global _MenuDispatchCallbacks
+		M := TrayMenuNew()
+		TrayMenuAddCommand(M, "a command", _DPR_Nothing)
+		AssertEqual(1, TrayMenuItemCount(M))
+		AssertEqual("a command", TrayMenuItemCaption(M, 0))
+		Id := TrayMenuHandleItemId(M.Handle, 0)
+		AssertTrue(_MenuDispatchCallbacks.Has(Id), "the dispatcher owns the click")
+		AssertTrue(_MenuDispatchCallbacks[Id] == _DPR_Nothing, "and runs the command given")
+	}
+}
+Test("tray menu native calls: a command row is registered with the dispatcher (menu-native-calls)",
+	_TMN_AnAddedCommandIsTheDispatchers)
