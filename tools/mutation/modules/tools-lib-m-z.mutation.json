@@ -561,14 +561,21 @@
 			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "JSON escapes only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
+			"reason": "JSON writes as a code number only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
 		},
 		{
 			"file": "{tools.lib}/text/text-escape.cjs",
 			"source": "return code < 256 ? `\\\\${String(code).padStart(3, '0')}` : String.fromCharCode(code);",
 			"original": "256",
 			"replacement": "257",
-			"reason": "JSON escapes only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
+			"reason": "JSON writes as a code number only the control characters, below 32, and the lone surrogates, from 55296: no code is near this limit."
+		},
+		{
+			"file": "{tools.lib}/site/site-content.cjs",
+			"source": "const index = read(`${dir}/README.md`) ?? '';",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The stand-in of a missing index is only searched for recipe links, and neither text has one."
 		}
 	]
 }
