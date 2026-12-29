@@ -47,7 +47,8 @@ const SHARED = {
 	dates: { on: true },
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
-	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
+	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
+	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {
