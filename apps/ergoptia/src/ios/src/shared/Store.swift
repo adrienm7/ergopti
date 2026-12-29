@@ -47,15 +47,23 @@ enum Store {
 	private static let shared: URL = group ?? ownFolder
 
 	private static var settingsFile: URL { shared.appendingPathComponent("settings.json") }
+	private static var previousFile: URL { shared.appendingPathComponent("settings-before.json") }
 	/// The picture behind the keys, which the app writes.
 	static var pictureFile: URL { shared.appendingPathComponent("picture.jpg") }
 	private static var learnedFile: URL { ownFolder.appendingPathComponent("learned.tsv") }
 	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
+	private static var wishesFile: URL { shared.appendingPathComponent("wishes.json") }
+	private static let statisticsName = "statistics.json"
+	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
+	/// The same numbers for the app to show: the keyboard writes them there only with full access.
+	private static var sharedStatisticsFile: URL { shared.appendingPathComponent(statisticsName) }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
+	private static var thumbsFile: URL { ownFolder.appendingPathComponent("thumbs.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
+	private static var heldUsesFile: URL { ownFolder.appendingPathComponent("held.json") }
 	private static var emojiTonesFile: URL { ownFolder.appendingPathComponent("tones.json") }
 
 	static let ownFolder: URL = {
@@ -82,6 +90,13 @@ enum Store {
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
 		try Settings(catalog, json: optional(settingsFile))
 	}
+
+	/// The settings as they were before all of them were last replaced at once.
+	static func previous(_ catalog: SettingsCatalog) throws -> Settings? {
+		try optional(previousFile).map { try Settings(catalog, json: $0) }
+	}
+
+	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
 
 	static func save(_ settings: Settings) throws { try settings.encoded().write(to: settingsFile, options: .atomic) }
 
@@ -192,8 +207,9 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: learned(settings))
-		for word in unlearned(settings, addresses: false) { words.ban(word) }
+			learned: learned(settings),
+			manners: WordService.Manners(settings, languages: languages, phone: Locale.preferredLanguages, text: text))
+		words.fulfil(try wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
 		return words
 	}
 
@@ -209,34 +225,94 @@ enum Store {
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
 
-	/// Forgets one by one what the user asked to since a file was written.
-	static func unlearned(_ settings: Settings, addresses isAddress: Bool) -> [String] {
-		let written = date(isAddress ? addressesFile : learnedFile) ?? .distantPast
-		return settings.unlearned.filter { $0.value >= written && Addresses.isAddress($0.key) == isAddress }.map(\.key)
+	/// What the user asked in the app of the words and of the addresses, one by one.
+	static func wishes() throws -> [String: Wish] {
+		try optional(wishesFile).map { try JSONDecoder().decode([String: Wish].self, from: $0) } ?? [:]
 	}
+
+	static func save(_ wishes: [String: Wish]) throws { try JSONEncoder().encode(wishes).write(to: wishesFile, options: .atomic) }
+
+	/// When something was last asked, so that the keyboard reads the words again only then.
+	static var wishesDate: Date? { date(wishesFile) }
+
+	/// Those asked since the keyboard wrote a file, which it has not done yet.
+	private static func wishes(_ settings: Settings, since file: URL) throws -> [String: Wish] {
+		try Wish.left(wishes(), since: date(file), forgotten: file == learnedFile ? settings.forgotten : settings.forgottenAddresses)
+	}
+
+	/// Which words the user may add.
+	static func learnedRules() throws -> LearnedRules { try LearnedRules(charset: text("words/charset.txt"), rules: text("words/context.toml")) }
 
 	static func addresses(_ settings: Settings) throws -> Addresses {
 		let isForgotten = settings.forgottenAddresses.map { date in self.date(addressesFile).map { $0 <= date } ?? false } ?? false
 		let kept = isForgotten ? nil : try optional(addressesFile).map { try JSONDecoder().decode([String].self, from: $0) }
 		var addresses = try Addresses(kept ?? [], rules: Addresses.Rules(json: data("mail.json")))
-		for address in unlearned(settings, addresses: true) { addresses.forget(address) }
+		// An address can only be forgotten one by one: it is learned by typing it.
+		for address in try wishes(settings, since: addressesFile).keys where Addresses.isAddress(address) { addresses.forget(address) }
 		return addresses
 	}
 
 	static func save(_ addresses: Addresses) throws { try JSONEncoder().encode(addresses.all).write(to: addressesFile, options: .atomic) }
 
+	/// Where each thumb goes on the big keys, forgotten with the words learned.
+	static func thumbs(_ settings: Settings) throws -> Thumbs {
+		guard let data = try optional(thumbsFile) else { return Thumbs() }
+		if let forgotten = settings.forgotten, let written = date(thumbsFile), written <= forgotten {
+			try FileManager.default.removeItem(at: thumbsFile)
+			return Thumbs()
+		}
+		return try JSONDecoder().decode(Thumbs.self, from: data)
+	}
+
+	static func save(_ thumbs: Thumbs) throws { try JSONEncoder().encode(thumbs).write(to: thumbsFile, options: .atomic) }
+
 	/// What the keyboard learned from the user.
 	struct Known: Codable {
-		var words: [String] = []
+		var words: [LearnedWord] = []
+		var banned: [String] = []
 		var addresses: [String] = []
 	}
 
 	static func save(_ known: Known) throws { try JSONEncoder().encode(known).write(to: knownFile, options: .atomic) }
 
-	/// What the keyboard wrote last for the app, and when; nil when it never could.
+	/// What the keyboard wrote last for the app, and when; nil when it never could, or when that was another version of it,
+	/// which the next closing of the keyboard replaces.
 	static func known() throws -> (known: Known, date: Date)? {
 		guard let data = try optional(knownFile), let written = date(knownFile) else { return nil }
-		return (try JSONDecoder().decode(Known.self, from: data), written)
+		do { return (try JSONDecoder().decode(Known.self, from: data), written) } catch let error as DecodingError {
+			log.error("what the keyboard knows is of another version: \(error)")
+			return nil
+		}
+	}
+
+	// ======= Statistics =======
+
+	static func statisticsRules() throws -> StatisticsRules { try StatisticsRules(json: data("statistics.json")) }
+
+	/// What was typed each day, none of it when the user asked to erase it since it was written.
+	static func statistics(_ settings: Settings) throws -> Statistics {
+		if let forgotten = settings.forgottenStatistics, let written = date(statisticsFile), written <= forgotten {
+			try FileManager.default.removeItem(at: statisticsFile)
+		}
+		return try optional(statisticsFile).map { try JSONDecoder().decode(Statistics.self, from: $0) } ?? Statistics()
+	}
+
+	static func save(_ statistics: Statistics, isShared: Bool) throws {
+		let json = try JSONEncoder().encode(statistics)
+		try json.write(to: statisticsFile, options: .atomic)
+		if isShared { try json.write(to: sharedStatisticsFile, options: .atomic) }
+	}
+
+	/// What the keyboard gave the app last, and when; nil when it never could.
+	static func sharedStatistics() throws -> (statistics: Statistics, date: Date)? {
+		guard let data = try optional(sharedStatisticsFile), let written = date(sharedStatisticsFile) else { return nil }
+		return (try JSONDecoder().decode(Statistics.self, from: data), written)
+	}
+
+	static func forgetSharedStatistics() throws {
+		if FileManager.default.fileExists(atPath: sharedStatisticsFile.path) {
+			try FileManager.default.removeItem(at: sharedStatisticsFile)
+		}
 	}
 
 	// ======= Pages =======
@@ -257,6 +333,12 @@ enum Store {
 	static func save(emojiTones: [String: String]) throws {
 		try JSONEncoder().encode(emojiTones).write(to: emojiTonesFile, options: .atomic)
 	}
+
+	static func heldUses() throws -> HeldUses {
+		try optional(heldUsesFile).map { try JSONDecoder().decode(HeldUses.self, from: $0) } ?? HeldUses()
+	}
+
+	static func save(_ uses: HeldUses) throws { try JSONEncoder().encode(uses).write(to: heldUsesFile, options: .atomic) }
 
 	static func emojiUses() throws -> [String: Double] {
 		try optional(emojiUsesFile).map { try JSONDecoder().decode([String: Double].self, from: $0) } ?? [:]

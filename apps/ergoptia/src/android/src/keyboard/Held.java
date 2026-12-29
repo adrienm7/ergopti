@@ -17,7 +17,7 @@ final class Held {
 	/** The keys the user changed, one setting for each layout. */
 	static final String KEYS = "long_";
 	/** Each letter with its accents, the most frequent first. */
-	private static final String[] ACCENTS = { "aàâäæáãå", "eéèêë", "iîïíì", "oôöœóòõ", "uùûüú", "cç", "nñ", "yÿý", "sß" };
+	private static final String[] ACCENTS = Shared.Typing.ACCENTS;
 	/** As many as a phone shows on one line. */
 	static final int MOST = 8;
 	/** The layers in the order they are offered: Shift, AltGr, both, none. */

@@ -3,17 +3,21 @@ Ergoptia est un clavier gratuit et libre, pour qui tient à sa façon d’écrir
 TAPER
 • Des centaines de dispositions : Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.
 • Un mot tracé d’un doigt : Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit.
+• Des claviers à grandes touches : Peu de touches, deux à trois fois plus larges que d’habitude : un appui écrit une lettre, un glissé en écrit une plus rare.
+• Le morse : Une ou deux touches écrivent en morse, et la barre montre la lettre qui se forme.
+• Le braille à six points : Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.
+• Écrire avec un seul bouton : Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.
 • Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
-• Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas. Sur iOS, seul le glissé le fait.
+• Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.
 • Des gestes à deux ou trois doigts : Deux ou trois doigts ensemble peuvent copier, coller, annuler ou faire autre chose au choix. Sans tout sélectionner, ce qu’iOS ne laisse faire à aucun clavier.
 
 ÉCRIRE PLUS VITE
 • Abréviations sur le téléphone : Quelques lettres et la touche ★ écrivent le mot entier, et la barre le montre avant.
 • Mots proposés : La barre propose la fin du mot, puis le mot suivant.
 • Des emojis avec leur recherche : Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.
-• Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller.
+• Ce qui a été copié : Les textes et les images copiés restent à portée, pour être collés de nouveau. Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
 • Le résultat d’un calcul : Après le signe égal, le résultat vient tout seul.
 • Un signe autour du texte sélectionné : Une parenthèse, un guillemet ou une étoile tapé sur un texte sélectionné se met des deux côtés au lieu de le remplacer. iOS ne laisse pas le texte sélectionné.
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
@@ -24,17 +28,16 @@ CORRECTIONS
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En français et en anglais seulement.
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
 • Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
+• Un bouton qui laisse le texte tranquille : Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.
+
+STATISTIQUES
+• Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
 
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
-• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
-• Une main, ou une petite fenêtre : Le clavier se range d’un côté, ou flotte dans une fenêtre. Sur iOS, la fenêtre flottante est celle de l’iPad.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
-
-AU QUOTIDIEN
-• Lecteurs d’écran : Chaque touche a un nom qu’un lecteur d’écran prononce.
 
 VIE PRIVÉE
 • Gratuit et libre, sous licence MIT.

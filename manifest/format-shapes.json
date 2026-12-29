@@ -6159,6 +6159,35 @@
 				"pages.*[].wide": ["boolean"]
 			}
 		},
+		"touch-keyboard-settings-profiles": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"profiles": ["list"],
+				"profiles[]": ["table"],
+				"profiles[].help": ["string"],
+				"profiles[].id": ["string"],
+				"profiles[].name": ["string"],
+				"profiles[].set": ["list"],
+				"profiles[].set[]": ["string"]
+			}
+		},
+		"touch-keyboard-statistics": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"figures": ["list"],
+				"figures[]": ["table"],
+				"figures[].how": ["string"],
+				"figures[].id": ["string"],
+				"figures[].name": ["string"],
+				"figures[].unit": ["string"],
+				"periods": ["list"],
+				"periods[]": ["table"],
+				"periods[].days": ["number"],
+				"periods[].name": ["string"]
+			}
+		},
 		"touch-keyboard-themes": {
 			"version": 1,
 			"shape": {
@@ -6214,6 +6243,8 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
+				"accents": ["list"],
+				"accents[]": ["string"],
 				"hyphened": ["list"],
 				"hyphened[]": ["string"],
 				"titles": ["list"],

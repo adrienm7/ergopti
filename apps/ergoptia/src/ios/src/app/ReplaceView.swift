@@ -1,0 +1,113 @@
+// apps/ergoptia/src/ios/src/app/ReplaceView.swift
+
+import KeyboardCore
+import SwiftUI
+
+/// Settings that would take the place of those in force, once the user has seen the keyboard they give.
+struct Replacement: Identifiable {
+	let id = UUID()
+	let title: String
+	/// What is said once it is done.
+	let done: String
+	let settings: Settings
+	/// The layouts that come with them, each as its file.
+	var layouts: [String: Data] = [:]
+	/// How many settings of the file iOS has no use for.
+	var left = 0
+}
+
+/// Shows the keyboard as it would be and what changes, then asks.
+struct ReplaceView: View {
+	/// The changes named before « … et n autres ».
+	private static let shown = 12
+
+	let replacement: Replacement
+	@EnvironmentObject private var model: AppModel
+	@Environment(\.dismiss) private var dismiss
+
+	/// A layout the file brings is not on this phone yet.
+	private var drawn: Settings {
+		var settings = replacement.settings
+		if !model.layouts.contains(where: { $0.id == settings.layout }) { settings.layout = model.settings.layout }
+		return settings
+	}
+
+	var body: some View {
+		let changes = model.settings.changes(to: replacement.settings, model.catalog)
+		let rest = changes.count - ReplaceView.shown
+		NavigationStack {
+			List {
+				Section { PreviewView(settings: drawn, mode: model.mode).listRowInsets(EdgeInsets()) }
+				Section {
+					if changes.isEmpty { Text("Rien ne change : ces réglages sont déjà ceux du clavier.") }
+					ForEach(changes.prefix(ReplaceView.shown), id: \.self) { Text($0) }
+					if rest > 0 { Text(rest == 1 ? "… et 1 autre" : "… et \(rest) autres") }
+				} footer: {
+					if replacement.left > 0 {
+						Text("""
+							\(replacement.left == 1 ? "1 réglage n’existe pas" : "\(replacement.left) réglages n’existent pas") sur iOS : \
+							la prochaine sauvegarde les garde.
+							""").aroundRows()
+					}
+				}
+			}
+			.navigationTitle(replacement.title)
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+				ToolbarItem(placement: .confirmationAction) {
+					Button("Appliquer") {
+						model.replace(replacement)
+						dismiss()
+					}
+					.accessibilityIdentifier("replace")
+				}
+			}
+		}
+	}
+}
+
+extension AppModel {
+	/// The settings once this profile took the place of any other.
+	func ask(_ profile: Profile) {
+		let name = "Profil « \(profile.name) »"
+		replacement = Replacement(title: name, done: "\(name) appliqué", settings: settings.wearing(profile, of: catalog.profiles))
+	}
+
+	/// Everything as it was at first.
+	func askReset() {
+		var usual = settings
+		usual.reset()
+		replacement = Replacement(title: "Tout remettre d’origine", done: "Réglages d’origine remis", settings: usual)
+	}
+
+	/// The settings of a file, read whole before anything is changed.
+	func ask(_ file: Data) {
+		do {
+			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
+			replacement = Replacement(
+				title: "Importer ces réglages", done: "Réglages importés", settings: backup.settings, layouts: backup.layouts, left: backup.left)
+		} catch {
+			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
+		}
+	}
+
+	/// Puts back the settings kept before the last replacement; those of now take their place, so it can be undone too.
+	func goBack() {
+		guard var before = previous else { return }
+		if !layouts.contains(where: { $0.id == before.layout }) { before.layout = Settings.usualLayout }
+		replace(Replacement(title: "", done: "Réglages d’avant remis", settings: before))
+	}
+
+	/// Keeps the settings of now, then takes the others.
+	func replace(_ replacement: Replacement) {
+		do {
+			try Store.save(layouts: replacement.layouts)
+			layouts = try Store.layouts()
+			try Store.save(previous: settings)
+			previous = settings
+			settings.replace(by: replacement.settings)
+			notice = replacement.done
+		} catch { problem = "Rien n’a changé : \(error.localizedDescription)" }
+	}
+}

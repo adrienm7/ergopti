@@ -6,17 +6,41 @@ import SwiftUI
 /// One page of settings, drawn from its description: a new row of data/settings.toml needs no code here.
 struct SettingsPageView: View {
 	private static let longestInMenu = 24
+	/// How long a line found stays colored, in seconds.
+	private static let pointed = 2.5
+	/// How much of the accent colors it: the text stays readable over it.
+	private static let pointedForce = 0.15
 
 	let page: SettingsCatalog.Page
+	/// The line to bring in sight, for who comes from the search.
+	var target: String?
 	@EnvironmentObject private var model: AppModel
 	@State private var asksToForget = false
+	/// Whether the lines most people never change are asked for.
+	@State private var isWhole = false
+	@State private var isPointing = false
 
 	private var hasModes: Bool { page.rows.contains { $0.perMode == true || $0.perScreen == true } }
 	/// The name under which the mode shown keeps a row.
 	private func id(_ row: SettingsCatalog.Row) -> String { Settings.name(row, model.mode) }
 
 	var body: some View {
-		List {
+		ScrollViewReader { scroll in
+			list.onAppear {
+				guard let target else { return }
+				isWhole = isWhole || page.rows.contains { $0.id == target && $0.more == true }
+				isPointing = true
+				// The list first has to hold the line.
+				DispatchQueue.main.async { withAnimation { scroll.scrollTo(target, anchor: .center) } }
+				DispatchQueue.main.asyncAfter(deadline: .now() + SettingsPageView.pointed) { isPointing = false }
+			}
+		}
+	}
+
+	private var list: some View {
+		let rows = page.rows.filter(model.settings.shows)
+		let left = isWhole ? [] : rows.filter { model.settings.keepsBack($0, model.mode) }.map(\.id)
+		return List {
 			if hasModes {
 				Section {
 					Picker("Écran", selection: $model.mode) { ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) } }
@@ -25,12 +49,17 @@ struct SettingsPageView: View {
 					Text("Un iPad, ou un iPhone couché, est un écran large : en deux mains ou fusionné.").aroundRows()
 				}
 			}
-			ForEach(page.rows.filter(model.settings.shows)) { row in
+			ForEach(rows.filter { !left.contains($0.id) }) { row in
 				Section {
 					control(row)
 				} footer: {
 					if let help = row.help { Text(help).aroundRows() }
 				}
+				.listRowBackground(isPointing && row.id == target ? Color.accentColor.opacity(SettingsPageView.pointedForce) : nil)
+				.id(row.id)
+			}
+			if !left.isEmpty {
+				Section { Button("Plus de réglages (\(left.count))") { isWhole = true }.accessibilityIdentifier("more") }
 			}
 		}
 		.pageFrame()
@@ -55,7 +84,7 @@ struct SettingsPageView: View {
 				}
 			} else {
 				Picker(row.label, selection: .init(get: { model.settings[id(row)] }, set: { model.settings[id(row)] = $0 })) {
-					ForEach(row.choices, id: \.value) { Text($0.name).tag($0.value) }
+					ForEach(row.choices(with: model.settings[id(row)]), id: \.value) { Text($0.name).tag($0.value) }
 				}
 			}
 		case .slider:
@@ -73,10 +102,11 @@ struct SettingsPageView: View {
 			} else {
 				Button(row.label, role: .destructive) { asksToForget = true }
 					.confirmationDialog("\(row.label) ?", isPresented: $asksToForget, titleVisibility: .visible) {
-						Button("Tout oublier", role: .destructive) {
+						Button(row.forgets == .statistics ? "Tout effacer" : "Tout oublier", role: .destructive) {
 							switch row.forgets {
 							case .addresses: model.settings.forgottenAddresses = Date()
 							case .copies: model.settings.forgottenCopies = Date()
+							case .statistics: model.forgetStatistics()
 							default: model.settings.forgotten = Date()
 							}
 						}
@@ -98,18 +128,24 @@ struct SettingsPageView: View {
 	@ViewBuilder
 	private func slot(_ row: SettingsCatalog.Row) -> some View {
 		switch row.id {
-		case "slot:accents": AccentGrid()
-		case "slot:ownColors": SetGrid()
+		case "slot:accents": AccentGrid(title: row.label)
+		case "slot:ownColors": SetGrid(title: row.label)
 		case "slot:background": PictureRow()
-		case "slot:learned": LearnedRow(kind: .words)
-		case "slot:addresses": LearnedRow(kind: .addresses)
+		case "slot:readyThemes": ReadyThemes(title: row.label)
+		case "slot:shareTheme": ShareTheme()
+		case "slot:held":
+			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
+		case "slot:learned": WordsRow(title: row.label)
+		case "slot:addresses": AddressesRow(title: row.label)
+		case "slot:stats": StatisticsRow(title: row.label)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
 	}
 
 	/// How the choice in force is called.
 	private func name(_ row: SettingsCatalog.Row) -> String {
-		row.choices.first { $0.value == model.settings[id(row)] }?.name ?? ""
+		let value = model.settings[id(row)]
+		return row.choices(with: value).first { $0.value == value }?.name ?? ""
 	}
 
 	private func text(_ row: SettingsCatalog.Row) -> Binding<String> {
@@ -128,7 +164,7 @@ private struct ChoicePage: View {
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
-		List(row.choices, id: \.value) { choice in
+		List(row.choices(with: model.settings[id]), id: \.value) { choice in
 			let isChosen = model.settings[id] == choice.value
 			Button {
 				model.settings[id] = choice.value

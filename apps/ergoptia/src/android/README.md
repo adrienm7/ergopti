@@ -50,6 +50,9 @@ has none.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means
   per key, stays on the device and in no backup, and learns nothing in a password. `AimsPicture` shows it in the settings.
+- `Stats`: the typing statistics, on until turned off: five numbers per day in the file `typing`, as the computers count
+  them, never the text, on the device only and in no backup; nothing in a password or private field. `StatsPage` shows and
+  erases them.
 - `Names`: the names of the contacts and of the applications as known words, each off until asked for; they are read into
   memory, written nowhere, and never learned.
 - `Glide`: which word a finger drew over the keys, on any layout; `Drawn` holds its words and listens to the text before

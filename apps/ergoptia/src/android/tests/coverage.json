@@ -495,6 +495,14 @@
 			"lines": 95,
 			"branches": 100
 		},
+		"Stats": {
+			"lines": 100,
+			"branches": 90.5
+		},
+		"StatsPage": {
+			"lines": 100,
+			"branches": 95.8
+		},
 		"Sticker": {
 			"lines": 99.1,
 			"branches": 88.6
