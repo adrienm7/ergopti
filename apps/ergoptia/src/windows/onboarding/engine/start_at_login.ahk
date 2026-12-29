@@ -18,8 +18,7 @@ StartupLaunchCommand(LocalSource, ScriptPath, InterpreterPath) {
 	if !(LocalSource is Integer) || (LocalSource != 0 && LocalSource != 1)
 		throw ValueError("Startup launch mode must be Boolean")
 	Script := _StartupExistingFilePath(ScriptPath)
-	SplitPath(Script, , &Directory)
-	Directory := _StartupDirectoryPath(Directory)
+	Directory := _StartupDirectoryPath(_StartupParentFolder(Script))
 	if LocalSource {
 		Target := _StartupExistingFilePath(InterpreterPath)
 		Arguments := '"' . Script . '"'
@@ -67,6 +66,13 @@ _StartupExistingFilePath(Path) {
 	loop files Path, "F"
 		return A_LoopFileFullPath
 	throw Error("Startup command file cannot be resolved")
+}
+
+; SplitPath leaves « C: » for a file at the root of a drive, and Windows reads that
+; as the current folder of the drive.
+_StartupParentFolder(Path) {
+	SplitPath(Path, , &Directory)
+	return RegExMatch(Directory, "i)^[a-z]:$") ? Directory . "\" : Directory
 }
 
 ; Source boot uses its script directory independently of interpreter placement.
@@ -338,7 +344,7 @@ SetStartupShortcut(Enabled, Link, Target, Arguments := "", Directory := "") {
 	if Enabled {
 		Target := _StartupExistingFilePath(Target)
 		if Directory == ""
-			SplitPath(Target, , &Directory)
+			Directory := _StartupParentFolder(Target)
 		Directory := _StartupDirectoryPath(Directory)
 		if !Owned
 			FileCreateShortcut(Target, Link, Directory, Arguments, StartupShortcutDescription())

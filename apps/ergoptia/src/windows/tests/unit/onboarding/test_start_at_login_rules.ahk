@@ -60,6 +60,34 @@ _SALR_Reasons(Folder) {
 }
 Test("startup rules: each refusal names its reason (startup-rules)", _SALG_WithFolder.Bind(_SALR_Reasons))
 
+; « C: » alone names the current folder of that drive, not its root.
+_SALR_DriveRoot(Folder) {
+	Root := SubStr(A_WinDir, 1, 3), Host := "", Made := ""
+	loop files Root . "*", "F" {
+		Host := A_LoopFileFullPath
+		break
+	}
+	; Every Windows keeps a file there; a Wine desktop has none.
+	if Host == "" {
+		Host := Made := Root . "ergopti-start-" . A_TickCount . ".exe"
+		FileAppend("", Made)
+	}
+	try _SALR_InFolder(A_WinDir, FromAnotherFolder)
+	finally {
+		if Made != ""
+			FileDelete(Made)
+	}
+	FromAnotherFolder() {
+		Link := Folder . "\root.lnk"
+		AssertEqual(Root, StartupLaunchCommand(false, Host, Host)["directory"], "a driver at the root starts there")
+		AssertTrue(SetStartupShortcut(true, Link, Host))
+		FileGetShortcut(Link, , &Directory)
+		AssertEqual(Root, Directory, "and so does its shortcut")
+	}
+}
+Test("startup rules: a driver at the root of a drive starts at that root (startup-drive-root)",
+	_SALG_WithFolder.Bind(_SALR_DriveRoot))
+
 ; A file held open without sharing its deletion, as an antivirus scan holds it.
 _SALR_Locked(Folder) {
 	Link := Folder . "\mine.lnk", Host := Folder . "\host.exe"
