@@ -2967,7 +2967,7 @@ end
 local function _rollback_failed_init()
 	_state = nil
 	_device_obj = nil
-	_device_id = nil
+	-- The device id stays: the cleanup gives the aggregator back to this computer by it
 	_paths = {}
 	_init_cleanup_pending = true
 	local complete = _release_failed_init_resources()
