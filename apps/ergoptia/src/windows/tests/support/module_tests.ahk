@@ -563,6 +563,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/profiles/test_profiles_labels.ahk"] := true
 		Names["unit/ai/ui_mutation/profiles/test_profiles_source.ahk"] := true
 		Names["unit/ai/ui_mutation/settings/test_defaults_min_interval.ahk"] := true
+		Names["unit/ai/ui_mutation/settings/test_display_menu_owners.ahk"] := true
 		Names["unit/ai/ui_mutation/settings/test_g2kill_identity.ahk"] := true
 		Names["unit/ai/ui_mutation/settings/test_g2kill_persist.ahk"] := true
 		Names["unit/ai/ui_mutation/settings/test_g4kill_menus.ahk"] := true
@@ -2530,6 +2531,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_labels.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/profiles/test_profiles_source.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_defaults_min_interval.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_display_menu_owners.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g2kill_identity.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g2kill_persist.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/settings/test_g4kill_menus.ahk

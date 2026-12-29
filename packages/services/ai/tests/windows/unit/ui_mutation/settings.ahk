@@ -29,3 +29,4 @@
 #Include settings/test_g4kill_prompts.ahk
 #Include settings/test_g4kill_predict.ahk
 #Include settings/test_defaults_min_interval.ahk
+#Include settings/test_display_menu_owners.ahk
