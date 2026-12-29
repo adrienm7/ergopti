@@ -3593,14 +3593,14 @@
 			"source": "data.forgotten = true",
 			"original": "data.forgotten = true",
 			"replacement": "do end",
-			"reason": "The flag only repeats data.generation = nil, set on the line before: apply and restore both refuse a receipt whose generation is not the current number, and a second forget answers true again."
+			"reason": "The flag only repeats data.generation = nil, set on the line before: apply and restore refuse a receipt whose generation is not the current number, and a second forget answers true again. No callback of a driver yields, so no apply is under way during a forget."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
 			"source": "data.forgotten = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "A false flag leaves the refusal to data.generation, nil since the line before and never equal to the current number; a second forget clears the same fields and answers true again."
+			"reason": "A false flag leaves the refusal to data.generation, nil since the line before and never the current number; a second forget answers true again. No callback of a driver yields, so no apply is under way during a forget."
 		},
 		{
 			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
@@ -3629,6 +3629,328 @@
 			"original": "line",
 			"replacement": "nil",
 			"reason": "An assignment no rule names: gsub keeps the matched text when the replacement function answers nil, and the line it would answer is that whole match."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "for key in pairs(entry.path) do if key ~= 1 then return false end; count = count + 1 end",
+			"original": "key ~= 1",
+			"replacement": "false",
+			"reason": "A foreign key beside the root then makes the count 2, and a foreign key alone leaves entry.path[1] nil, which is never the root of the receipt: the last line refuses both."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "for key in pairs(entry) do if not allowed[key] then return false end; count = count + 1 end",
+			"original": "not allowed[key]",
+			"replacement": "false",
+			"reason": "A sixth key makes the count 6, and a foreign key in place of one of the five leaves that one nil, which the next line compares with a literal or a value of the receipt, none of them ever nil."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if type(node) ~= \"table\" then node = nil; break end",
+			"original": "node = nil",
+			"replacement": "do end",
+			"reason": "The loop is left at once and the only later test asks whether node is a table: a value that is no table and nil answer it alike."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local result = { status = \"write_failed\", backup = backup, removed = 0 }",
+			"original": "\"write_failed\"",
+			"replacement": "\"\"",
+			"reason": "Every path that returns the result writes its status first: refuse() with its reason, the changed source, or the final \"removed\"."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "if not before_ok or not after_ok or type(expected) ~= \"table\" or type(actual) ~= \"table\" then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "A decoding that fails answers nil and one that raises leaves its text: neither is a table, so the type tests of the same line refuse whatever the two call results say."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/scalar_value_rules.lua",
+			"source": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
+			"original": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
+			"replacement": "do end",
+			"reason": "The four state keys of this loop and the keys assigned above are literals of this one file, and none appears twice: the assert holds on every call, whatever the caller passes."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/engine/preferences/scalar_value_rules.lua",
+			"source": "assert(SCALAR_VALUE_RULES[state_key] == nil, \"a declared LLM value has one load rule\")",
+			"original": "\"a declared LLM value has one load rule\"",
+			"replacement": "\"\"",
+			"reason": "The message of an assert that always holds: the four literal keys of the loop are none of the keys assigned above it, so nobody ever reads this text."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "local _webview_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every read is beside a window or an owner captured from one, except the bridge callback: a message before the first window then finds no owner and returns before any log or port, and on_webview_created writes false with the first window."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return ConfigPaths.set_paths(new_dir or \"\", new_logs_dir)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The one caller that gives a logs folder has already refused a configuration folder that is no string, so new_dir is never nil on this line and the text after `or` is never taken."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not NativePath.has_trailing_separator(default_dir) then",
+			"original": "not NativePath.has_trailing_separator(default_dir)",
+			"replacement": "true",
+			"reason": "The prefix of a folder that already ends with a separator is that whole folder: the greedy match stops at the last separator, which is its last byte."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if type(raw) == \"string\" and raw ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty answer then goes in, is stripped to nothing and still answers nil; a chosen folder is an absolute POSIX path, so it is never the bare word compared here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _webview == owned then _webview = nil end",
+			"original": "_webview == owned",
+			"replacement": "true",
+			"reason": "While _closing_webview is set, opening is refused and on_close returns at once: nothing replaces the window during its own deletion, so it is still the one captured above."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _usercontent == bridge then _usercontent = nil end",
+			"original": "_usercontent == bridge",
+			"replacement": "true",
+			"reason": "While _closing_webview is set, opening is refused, and only an opening assigns another bridge: the one released is still the current one."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The answer after a refused save: apply_and_reload is local, and its only caller, the save message, drops what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The answer when nothing changed: apply_and_reload is local, and its only caller, the save message, drops what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 9,
+			"reason": "The answer after a failed reload: apply_and_reload is local, and its only caller, the save message, drops what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The answer after a reload: apply_and_reload is local, and its only caller, the save message, drops what it answers."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not _webview or not _focus_owner then return nil end",
+			"original": "not _webview or not _focus_owner",
+			"replacement": "false",
+			"reason": "A message is taken only once the window is committed and a navigation only while the candidate is owned; both states hold a window and its focus token, so the test is false at each call."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not _webview or not _focus_owner then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "close_webview clears the token and the flag in one statement before the window, and a native close clears the window, the flag and the token with no call to a port in between: at each call both are there, however the two tests are joined."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not owner_is_current(owner) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The answer of a delivery refused before it is sent: every caller of submit_javascript, direct or through inject_init_data, drops it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "The answer of a refused submission, already handed to report_delivery_failure on the line before: every caller of submit_javascript, direct or through inject_init_data, drops it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return owner_is_current(owner)",
+			"original": "owner_is_current(owner)",
+			"replacement": "nil",
+			"reason": "The answer after a submission: every caller drops it, and owner_is_current only compares fields, so not calling it changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not owner_is_current(owner, true) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The answer of a deferral refused for a gone owner: the three calls of defer_delivery are statements that drop it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "The answer of a refused scheduling, already handed to report_delivery_failure on the line before: the three calls of defer_delivery are statements that drop it."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return owner_is_current(owner, true)",
+			"original": "owner_is_current(owner, true)",
+			"replacement": "nil",
+			"reason": "The answer after a scheduling: the three calls of defer_delivery drop it, and owner_is_current only compares fields."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "return owner_is_current(owner, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The pending flag of an answer that the three calls of defer_delivery drop: it only changes a value nobody reads."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not owner_is_current(owner) then return end",
+			"original": "not owner_is_current(owner)",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Both ways here have just made the same test with nothing in between: the ready message on receiving it, the navigation in the deferred continuation that calls this."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if type(body) ~= \"table\" then return end",
+			"original": "type(body) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The only caller is the bridge callback, which passes message.body only after testing that it is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not owner then return end",
+			"original": "not owner",
+			"replacement": "false",
+			"reason": "close_webview clears the token and the flag in one statement before the window, and a native close clears the window, the flag and the token with no call to a port in between: a message is taken only while the flag is set, so capture_owner always answers an owner here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if picked and picked ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "pick_dir answers nil or a folder ended by a slash, so the text it answers is neither empty nor the bare word compared here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if not encoded_ok or type(encoded) ~= \"string\" or encoded == \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Json.quote answers a text between two quotes: it is neither empty nor the bare word compared here."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _closing_webview then return false, true end",
+			"original": "_closing_webview",
+			"replacement": "false",
+			"reason": "open_editor, the only caller, refuses while _closing_webview is set and nothing between that test and this line can start a closing: this return is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _closing_webview then return false, true end",
+			"original": "false, true",
+			"replacement": "nil",
+			"reason": "open_editor, the only caller, refuses while _closing_webview is set and nothing between that test and this line can start a closing: this return is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _closing_webview then return false, true end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "open_editor, the only caller, refuses while _closing_webview is set and nothing between that test and this line can start a closing: this return is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _closing_webview then return false, true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "open_editor, the only caller, refuses while _closing_webview is set and nothing between that test and this line can start a closing: this return is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "if _webview then",
+			"original": "_webview",
+			"replacement": "true",
+			"reason": "Without a window the flag is false and no bridge is held (the line above released it): close_webview then finds nothing, answers true and the opening goes on as before."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "and _webview == view and _usercontent == controller and _webview_committed == true",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "close_webview clears the token and the flag in one statement before the window, and a native close clears the window, the flag and the token with no call to a port in between: the token matches only while this opening is the committed one, and then the window, the bridge and the flag match too."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "and _webview == view and _usercontent == controller and _webview_committed == true",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "close_webview clears the token and the flag in one statement before the window, and a native close clears the window, the flag and the token with no call to a port in between: the bridge matches with the flag set only while this same opening is committed, and then the three tests before them hold too."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "closed = true",
+			"original": "closed = true",
+			"replacement": "do end",
+			"reason": "A handled native close clears the focus token (or finds it cleared by the closing in progress, or finds another window), and candidate_is_owned needs that token: the window is refused without the flag."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The same flag written false: candidate_is_owned still refuses, because the close cleared the focus token or the window it compares with is no longer the candidate."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "_webview_committed = false",
+			"original": "_webview_committed = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "close_webview, called on the next line and never refused here since _closing_webview was just tested, clears the same flag before anything else."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "_webview_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "close_webview, called on the next line, writes false over it before anything else can read the flag."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "_webview_committed = false",
+			"original": "_webview_committed = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The first line of this callback refuses unless there is no window, and the flag is already false whenever there is none: closing clears it with the window."
+		},
+		{
+			"file": "{ergoptia.macos}/settings/ui/menu/paths.lua",
+			"source": "_usercontent = uc",
+			"original": "_usercontent = uc",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The first line of this callback has just refused every bridge other than uc: the assignment writes the value already there."
 		}
 	]
 }
