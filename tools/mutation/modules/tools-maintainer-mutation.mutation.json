@@ -440,6 +440,13 @@
 			"original": "-",
 			"replacement": "",
 			"reason": "the guard of the line before still reads text[:-1], so only +=, -=, *=, /=, %= and //= get here, and for them text[:1] gives the same key, but for //= where '/' and '//' both map to '*'"
+		},
+		{
+			"file": "{tools}/mutation/lua-lane.cjs",
+			"source": "if (cut <= 0) return;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "when cut is exactly 0, matchAll finds no index below 0, so the loop breaks at once and named is unchanged, and tail.slice(0) leaves the tail as it is"
 		}
 	]
 }
