@@ -115,7 +115,12 @@ async function checkMoved({ file }) {
 			measured = left.length;
 			for (const one of left) keep(one, [{ file: one, test: 't', ms: 1, reached: [1] }], []);
 		};
-		const source = { source: 'F() {\n}\n', functions: [{}], ids: [1], paths: [] };
+		const source = {
+			source: 'F() {\n}\n',
+			functions: [{ name: 'F', start: 0, end: 7 }],
+			ids: [1],
+			paths: []
+		};
 		await coverage.measure([at], new Map([['f.ahk', source]]), ['f.ahk']);
 		return { measured, file: coverage.tests.get(1)[0].file };
 	};
