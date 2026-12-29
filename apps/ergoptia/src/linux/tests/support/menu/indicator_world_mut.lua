@@ -100,7 +100,10 @@ local function libraries(world, trace)
 			g_signal_handler_unblock = function(widget, id) connection(widget, id).blocked = false end,
 			g_main_context_default = function() return { name = "context" } end,
 			g_main_context_acquire = function() return world.context_busy and 0 or 1 end,
-			g_main_context_prepare = function(_, priority) priority[0] = 5 end,
+			g_main_context_prepare = function(_, priority)
+				if world.refuse_prepare then error("GLib refused to prepare", 0) end
+				priority[0] = 5
+			end,
 			g_main_context_query = function(_, _, timeout)
 				timeout[0] = world.timeout_ms or -1
 				return world.descriptors or 0
