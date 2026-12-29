@@ -17,16 +17,30 @@ The final run takes no `--quick` and no `--mutant-budget`, and adds `--check-equ
 
 ## First measures, before the tests of this branch
 
-| File                   | Mutants | Score   | Open or not judged |
-| ---------------------- | ------: | ------- | -----------------: |
-| `reload_replay.ahk`    |     644 | 97.63 % |                 21 |
-| `item_ref.ahk`         |     684 | 93.16 % |                 54 |
-| `helpers.ahk`          |     326 | 90.18 % |                 32 |
-| `startup_commands.ahk` |     282 | 87.94 % |                 34 |
-| `dispatcher.ahk`       |     841 | 87.45 % |                121 |
-| `population.ahk`       |     793 | 76.43 % |                190 |
+| File                        | Mutants | Score                       |   Open or not judged |
+| --------------------------- | ------: | --------------------------- | -------------------: |
+| `reload_replay.ahk`         |     644 | 97.63 %                     |                   21 |
+| `item_ref.ahk`              |     684 | 93.16 %                     |                   54 |
+| `helpers.ahk`               |     326 | 90.18 %                     |                   32 |
+| `startup_commands.ahk`      |     282 | 87.94 %                     |                   34 |
+| `dispatcher.ahk`            |     841 | 87.45 %                     |                  121 |
+| `population.ahk`            |     793 | 76.43 %                     |                  190 |
+| `manifest_reader.ahk`       |     657 | 94.37 %                     |                   37 |
+| `row_order.ahk`             |      43 | 95.35 %                     |                    2 |
+| `manifest.ahk`              |     223 | 96.62 %                     |                    7 |
+| `row_entries.ahk`           |     103 | 99.00 %                     |                    1 |
+| `manifest_descriptions.ahk` |     134 | 83.58 %                     |                   22 |
+| `command_origin.ahk`        |       9 | 100 %                       |                    0 |
+| `manifest_menu.ahk`         |   7,686 | 87.91 % on its first eighth | 1,039 over all eight |
 
-The other seven files are being measured.
+## Under way
+
+- Nine files read 100 % at their last quick measure. `helpers.ahk`, `population.ahk` and
+  `manifest_reader.ahk` had four mutants left, each with a committed test, not measured again yet.
+- `manifest_menu.ahk`: of its 1,039 open mutants, 477 belong to the frame path left alone and
+  562 to this lot. The tests of these are committed and pass under Wine; the eight parts are
+  being measured again.
+- Not done yet: the second reading of the equivalents of `manifest_menu.ahk`, and the final run.
 
 ## Decisions taken
 
