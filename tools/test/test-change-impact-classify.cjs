@@ -19,7 +19,7 @@
 
 const assert = require('node:assert/strict');
 const { rel, expand } = require('#paths');
-const { sharedRel } = require('../lib/paths.cjs');
+const { APP_REL, sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { COUNTED_DATA } = require('../ci/scope/impact-classes.cjs');
@@ -134,7 +134,7 @@ function tools() {
 function applicationDocs() {
 	const folder = expand('{ergoptia.docs}');
 	const file = folder + '/features.md';
-	gives(file, 'docs', [], 'docs', {}, ports({ linux: [APP] }));
+	gives(file, 'docs', [], 'docs', {}, ports({ linux: [APP_REL] }));
 	gives(file, 'docs', ['linux'], READ, {}, ports({ linux: [folder] }));
 }
 

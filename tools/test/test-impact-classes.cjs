@@ -21,6 +21,7 @@ const { rel } = require('#paths');
 const { APP_REL: APP, TREES_REL, sharedRel } = require('../lib/paths.cjs');
 const {
 	impactClass,
+	isPlainWord,
 	sameButTestCounts,
 	changedScripts
 } = require('../ci/scope/impact-classes.cjs');
@@ -57,9 +58,29 @@ function packageScripts() {
 
 /** The registers of the formats, which one check of Common reads. */
 function registers() {
-	for (const file of ['manifest/formats.json', 'manifest/format-shapes.json'])
+	for (const file of [
+		'manifest/formats.json',
+		'manifest/format-shapes.json',
+		sharedRel('settings/data/features/phone_parity.toml'),
+		sharedRel('settings/data/features/linux_evidence.json')
+	])
 		gives(file, 'tools', [], 'a register Common checks');
 	leaves('manifest/paths.json');
+	leaves(sharedRel('settings/data/features/manifest.toml'));
+}
+
+/** A package's id is a plain word: only a call that resolves an id reads it. */
+function plainWords() {
+	for (const line of ['if type(value) == "actions" then', "tab('actions')", '["actions"]'])
+		assert.ok(isPlainWord('actions', line), line);
+	for (const line of [
+		'RepoPaths.Abs("actions") . "x"',
+		"require('repo_root').id_from_tree('actions', 'x')",
+		"RepoRoot.above(folder, 'actions')"
+	])
+		assert.ok(!isPlainWord('actions', line), line);
+	for (const name of ['docs.memory', rel('actions'), 'Makefile'])
+		assert.ok(!isPlainWord(name, `x = '${name}'`), name);
 }
 
 /** The number of tests moves with every added test; any other difference is a page's. */
@@ -201,6 +222,7 @@ function scripts() {
 
 packageScripts();
 registers();
+plainWords();
 testCounts();
 toolchain();
 settings();
