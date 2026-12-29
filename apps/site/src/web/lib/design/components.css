@@ -1142,6 +1142,15 @@
 
 	/* ======= Our line, always in sight ======= */
 
+	/* A tinted cell keeps its words off both its sides: the gap of a column is shared. */
+	.stuck .matrix :is(th, td) {
+		padding-inline: 0.5rem;
+	}
+
+	.stuck .matrix th:first-child {
+		padding-inline-start: 1rem;
+	}
+
 	.matrix .ours > * {
 		background: var(--tint);
 		border-block-end: calc(2 * var(--hairline)) solid var(--accent);
@@ -1206,10 +1215,6 @@
 
 		.stuck .matrix .why th[scope='row'] {
 			padding-block: 0.75rem;
-		}
-
-		.stuck .matrix th:first-child {
-			padding-inline-start: 1rem;
 		}
 
 		.stuck :where(thead, tbody) th {

@@ -22,7 +22,7 @@ const assert = require('node:assert/strict');
 
 const PAGES = ['/compare/apps', '/compare/trainers', '/compare/remappers', '/compare'];
 const PHONE = { width: 390, height: 844 };
-const DESKTOP = { width: 1280, height: 900 };
+const DESKTOP = { width: 1280, height: 720 };
 /** What a visitor sees of a phone zoomed to 400 %, and of a phone held sideways. */
 const LOW = [
 	{ width: 320, height: 256 },
