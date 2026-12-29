@@ -116,6 +116,7 @@ _ConfigSnapshot_Read() {
 		"read again after no text", "0 | cached | " . P.Whole,
 		"read again after another text", "0 | cached text | " . P.Whole,
 		"read again after another case of text", "0 | cached text | " . P.Whole,
+		"read again after a text cut by a NUL", "0 | cached text | " . P.Whole,
 		"read again, the file changed", "0 | cached text | config.snapshot_read still(20,1) admit exists read toml.document_parse still(20,1) toml.document_parse",
 		"read again, the journal raising", "0 | cached text | config.snapshot_read still(20,1) admit exists read toml.document_parse still(20,1) toml.document_parse",
 		"read with ConfigTomlDecodeSnapshot replaced", P.Replaced,
@@ -161,7 +162,8 @@ _ConfigSnapshot_Shared() {
 		"source after another file", "0 | kept cached text |",
 		"source after another cache", "0 | kept cached text |",
 		"source after no cache", "0 | kept text |",
-		"source after another text", "0 | kept cached text |"]
+		"source after another text", "0 | kept cached text |",
+		"source after a damaged text", "0 | kept cached text |"]
 }
 
 ; Which values are the same, and who read.
@@ -212,7 +214,9 @@ _ConfigSnapshot_Same() {
 		"same as (a:[2])", " (a:[2]) |",
 		"made twice", "1000100 |",
 		"readers counted", "{a=3,b=2}{} | |",
-		"foreign settings", "{category_enabled={autocorrection='FeatureState',distances_reduction='FeatureState',magic_key='FeatureState',rolls='FeatureState',sfbs_reduction='FeatureState'},gestures={auto_configure_on_next_start='Gestures'},hotstrings={terminator_consume='TerminatorRecords',terminator_states='TerminatorRecords',terminators='TerminatorRecords'},llm={api_entry_id='LLMMenu',ollama_port='LLMMenu'},llm.navigation={nav_modifiers='LLMMenu'},llm.trigger={disabled_apps='LLMMenu'},personal_editor={close_on_add='PersonalEditor',compact_view='PersonalEditor',default_section='PersonalEditor'}} | |"]
+		"foreign settings", "{category_enabled={autocorrection='FeatureState',distances_reduction='FeatureState',magic_key='FeatureState',rolls='FeatureState',sfbs_reduction='FeatureState'},gestures={auto_configure_on_next_start='Gestures'},hotstrings={terminator_consume='TerminatorRecords',terminator_states='TerminatorRecords',terminators='TerminatorRecords'},llm={api_entry_id='LLMMenu',ollama_port='LLMMenu'},llm.navigation={nav_modifiers='LLMMenu'},llm.trigger={disabled_apps='LLMMenu'},personal_editor={close_on_add='PersonalEditor',compact_view='PersonalEditor',default_section='PersonalEditor'}} | |",
+		"read again after a refusal under another spelling", "0 | cached text | " . P.Unadmitted . " " . P.Whole,
+		"two values for one place", "refused Configuration paths alias one native cache slot | |"]
 }
 
 _ConfigSnapshot_All() {

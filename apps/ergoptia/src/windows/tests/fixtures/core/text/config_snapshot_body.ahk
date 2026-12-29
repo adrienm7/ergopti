@@ -36,7 +36,7 @@ ManifestFindEntryByPath(Path) {
 	return Path == "ui.bare" ? Map("path", Path) : 0
 }
 TomlConfigValueMatchesManifest(Section, Key, Value, &Expected, Raw) => Story.Ask("fits", 1, Section . "." . Key . "," . Raw)
-_ConfigWriteLeaseKey(Path) => Path
+_ConfigWriteLeaseKey(Path) => StrLower(Path)
 PerfCount(Name, Count := 1) => Name ~= "^config" || Name == "toml.document_parse" ? Story.Say(Name) : 0
 ; The journal, which admits a source or not, before and after it is read.
 ConfigMigrateBoot(Path, Phase, Rest*) => Phase != "capture_read" ? Story.Ask(Phase, 0) : Story.Ask("admit", 1) ? (Source, Present) => Story.Ask("still", 1, StrLen(Source) . "," . Present) : 0
@@ -130,10 +130,11 @@ Again(Change, File) {
 		case "no text": _TomlFileCache.Delete(File)
 		case "another text": _TomlFileCache[File] := "[ui]"
 		case "another case of text": _TomlFileCache[File] := StrUpper(_TomlFileCache[File])
+		case "a text cut by a NUL": _TomlFileCache[File] .= Chr(0) . "x"
 	}
 	return (ConfigTomlReadSnapshot(File) == First) . (_ConfigTomlSnapshots.Has(File) ? "kept" : "")
 }
-for Change in ["nothing", "the shadow", "the document", "no snapshot", "another snapshot", "no cache", "another cache", "no text", "another text", "another case of text"]
+for Change in ["nothing", "the shadow", "the document", "no snapshot", "another snapshot", "no cache", "another cache", "no text", "another text", "another case of text", "a text cut by a NUL"]
 	Tell("read again after " . Change, Again.Bind(Change))
 Tell("read again, the file changed", Again.Bind("nothing"), Map("still2", 0)), Tell("read again, the journal raising", Again.Bind("nothing"), Map("still2", Error("lost")))
 Swapped(Owner, File) {
@@ -219,9 +220,9 @@ Sourced(Change, File) {
 		case "another cache": _ParseTomlCache[File] := Map()
 		case "no cache": _ParseTomlCache.Delete(File)
 	}
-	return ConfigTomlSourceDocument(Change == "another text" ? "a = 9" : Held.Text) == First
+	return ConfigTomlSourceDocument(Change == "another text" ? "a = 9" : Change == "a damaged text" ? Held.Text . Chr(0) . "x" : Held.Text) == First
 }
-for Change in ["nothing", "another file", "another cache", "no cache", "another text"]
+for Change in ["nothing", "another file", "another cache", "no cache", "another text", "a damaged text"]
 	Tell("source after " . Change, Sourced.Bind(Change), , "^$")
 
 ; Which values are the same, each beside each.
@@ -251,3 +252,11 @@ Owners(File) {
 	return Show(ConfigTomlSnapshotReadOwnersTake()) . Show(ConfigTomlSnapshotReadOwnersTake())
 }
 Tell("readers counted", Owners), Tell("foreign settings", (File) => Show(TomlConfigStaticForeignOwnershipRegistry()))
+; One file under two spellings: refused under the second, what the first read is out of date.
+Spelled(File) {
+	ParseConfigTomlFile(File), First := _ConfigTomlSnapshots[File], Story.Trace := ""
+	try ConfigTomlReadSnapshot(StrLower(File))
+	return ConfigTomlReadSnapshot(File) == First
+}
+Tell("read again after a refusal under another spelling", Spelled, Map("admit2", 0))
+Tell("two values for one place", (File) => (Cache := Map(), _ConfigTomlProjectRecord(["a", "k"], 1, "1", Map(), Cache, []), _ConfigTomlProjectRecord(["a", "k"], 2, "2", Map(), Cache, [])))
