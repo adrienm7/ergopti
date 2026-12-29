@@ -1,0 +1,3005 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/core/fs/**/*.ahk", "{ergoptia.windows}/core/text/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"!{ergoptia.windows}/tests/unit/core/process/**"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Disposition := Buffer(1, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The size of the buffer: Windows is told that one byte counts, and the second one is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Info := Buffer(NameOffset + NameBytes + 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer one byte longer, zeroed: the name and its length are the same for Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "LengthOffset := A_PtrSize == 8 ? 16 : 8",
+			"original": "8",
+			"replacement": "9",
+			"reason": "The last 8 is the offset of a 32-bit process, which no build of the driver is.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Reader := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no file »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Reader := 0, Writer := -1, Renamed := false, WriterClosed := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for « no file »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "StrPut(Destination, Info.Ptr + NameOffset, NameBytes // 2 + 1, \"UTF-16\")",
+			"original": "//",
+			"replacement": "*",
+			"reason": "StrPut stops at the end of the text: a larger limit writes the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "StrPut(Destination, Info.Ptr + NameOffset, NameBytes // 2 + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "StrPut stops at the end of the text: a larger limit writes the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "WasCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "Written := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The write sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !Created.Get(\"ok\", false) || Created[\"size\"] != ExpectedSize",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot without « ok » has no size either: reading it raises, and the catch gives the same empty receipt."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !IsObject(Reader)",
+			"original": "!IsObject(Reader)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "The source did not open: the next line moves its reading position, which raises on a number, and the catch returns the same receipt."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !IsObject(Reader)",
+			"original": "!IsObject(Reader)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "The published file did not open again: the next line asks its handle, which raises on a number, and the catch returns the receipt still unpublished."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "if !Observed.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot without « ok » has no size either: reading it raises, and the catch gives the same empty receipt."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "&& (Expected[\"status\"] != FS_STATUS_OK || !(Expected.Get(\"content\", 0) is String)))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither number is a text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "&Publication := 0, FlushFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The receipt of FSWriteReplaceOwned: its second statement replaces it before any refusal can return."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "0x10, 0x1 | 0x2, 2, 0x1, Descriptor)",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Count + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Count + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Size + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Size + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Bytes := Buffer(Size, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Canonical := Buffer(CanonicalCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Chunk := Min(ByteCount - Offset, 0x7FFFF000)",
+			"original": "0x7FFFF000",
+			"replacement": "2147479553",
+			"reason": "A longer file is read in two parts with either limit, and the bytes read are the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "Closed := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "_FSReadUtf8ExactImpl: each branch of its finally gives the variable a value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "Closed := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "_FSReadUtf8ExactImpl: the close raised before its assignment, so the variable still holds the false of the start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "Closed := false",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "FSConfigReadUtf8Exact: each branch of its finally gives the variable a value before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "Closed := false",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "FSConfigReadUtf8Exact: the close raised before its assignment, so the variable still holds the false of the start."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Set before the reading starts: its finally gives Closed a value on every path before it is read, and an earlier return skips the reading altogether.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Set before the reading starts: its finally gives Closed a value on every path before it is read, and an earlier return skips the reading altogether.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := HandleRead.Call(Handle, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The limit is only read when the reading is bounded, which false says it is not."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := false",
+			"original": "Content := false",
+			"replacement": "",
+			"reason": "In the catch of the reading: what raises there comes before Content is given the bytes, so it still holds the false of the start.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := false",
+			"original": "Content := false",
+			"replacement": "",
+			"reason": "In the catch of the reading: what raises there comes before Content is given the bytes, so it still holds the false of the start.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Data := Buffer(592, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Delete := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Detail := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "FSWriteUtf8ReplaceStrict hands Detail to FSWriteReplaceOwned, whose first line empties it before anything reads it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Detail := \"\"",
+			"original": "Detail := \"\"",
+			"replacement": "",
+			"reason": "FSWriteUtf8ReplaceStrict hands Detail to FSWriteReplaceOwned, whose first line empties it before anything reads it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "DllCall(\"kernel32\\\" . Function, \"Ptr\", Handle, \"Ptr\", 0, \"UInt\", 0, \"UInt*\", &Done := 0,",
+			"original": "\"kernel32\\\"",
+			"replacement": "\"\"",
+			"reason": "AutoHotkey looks for a function without a library name in kernel32 too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Encoded := Buffer(Size + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Encoded := Buffer(Size + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "ErrorCode := Receipt.Get(\"error\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only 2 and 3 are looked for in it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "_FSWriteComplete: when the opening raises, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_FSWriteComplete: after the close, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "_FSWriteDurableComplete: when the opening raises, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "_FSWriteDurableComplete: after the close, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The append: when the opening raises, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "The append: after the close, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FH := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "FSReadBounded: when the opening raises, the finally only asks whether this is an object, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSAtomicMoveReplace(Source, Destination, &NativeError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function replaces it before anything reads it. (A default compared with 0 itself is killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSConfigAtomicMoveReplace(Source, Destination, &NativeError := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The native error: the first statement of the body sets it to 0 whatever the caller left out."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSConfigReadUtf8Exact(Path, &NativeOpenError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The function replaces it before anything reads it. (A default compared with 0 itself is killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSCopyReplaceAtomic(Source, RootDir, Relative, &Detail := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first line of the function replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSOpenExclusiveGuard(Path, &Contended := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first line of the function replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSPortsCheckOwner(FILE_SYSTEM_OWNER)",
+			"original": "FSPortsCheckOwner(FILE_SYSTEM_OWNER)",
+			"replacement": "",
+			"reason": "It checks a table written just above, which is complete: it only raises when somebody changes that table."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSReadWithStatus(Path, OnError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWrite(Path, Content, OpenFn := 0, DeleteFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "OpenFn: only HasMethod reads it, and neither number has a Call method, so FileOpen opens."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWrite(Path, Content, OpenFn := 0, DeleteFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "DeleteFn: only HasMethod reads it, and neither number has a Call method, so FileDelete deletes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWrite(Path, Content, OpenFn := 0, DeleteFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "WriteFn: handed down to _FSWriteUtf8Bytes, where only HasMethod reads it, and neither number has a Call method."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteDurable(Path, Content, OpenFn := 0, DeleteFn := 0, FlushFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "OpenFn: only HasMethod reads it, and neither number has a Call method, so FileOpen opens."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteDurable(Path, Content, OpenFn := 0, DeleteFn := 0, FlushFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "DeleteFn: only HasMethod reads it, and neither number has a Call method, so FileDelete deletes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteDurable(Path, Content, OpenFn := 0, DeleteFn := 0, FlushFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "FlushFn: only HasMethod reads it, and neither number has a Call method, so FSFlushFileBuffers flushes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteDurable(Path, Content, OpenFn := 0, DeleteFn := 0, FlushFn := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "WriteFn: handed down to _FSWriteUtf8Bytes, where only HasMethod reads it, and neither number has a Call method."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteIfUnchanged(Path, Content, Expected, OnError := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteReplaceOwned(Path, Content, StageSuffix, &Detail := \"\", StageFn := 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first line of the function replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteReplaceOwned(Path, Content, StageSuffix, &Detail := \"\", StageFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FSWriteUtf8ReplaceStrict(Path, Text, StageFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "FileObject := FileOpen(Path, \"a\", \"UTF-8-RAW\")",
+			"original": "\"UTF-8-RAW\"",
+			"replacement": "\"\"",
+			"reason": "Nothing is written through this handle, so how it would write a text does not matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Full := Buffer(MAX_UNICODE_PATH_UNITS * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(12, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "FSDeleteVerified: a successful GetFileInformationByHandle writes the 52 bytes, and after a failed one the condition ends before reading them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(52, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "FSOpenExclusiveGuard: a successful GetFileInformationByHandle writes the 52 bytes, and after a failed one the condition ends before reading them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetFileInformationByHandleEx writes the whole FILE_BASIC_INFO before it is read, and a refused read throws before any byte is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetFileInformationByHandleEx writes the whole FILE_BASIC_INFO before it is read, and a refused read throws before any byte is.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Io := Buffer(2 * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The status block of NtCreateFile: Windows only writes it, and the function reads the returned status instead."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Io := Buffer(2 * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The status block of NtSetInformationFile: Windows only writes it, and the function reads the returned status instead."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Name := StrGet(Data.Ptr + 44, 260, \"UTF-16\")",
+			"original": "260",
+			"replacement": "261",
+			"reason": "Windows ends the name with a zero within its 260 characters, where the reading stops."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "NativeError := 0",
+			"original": "NativeError := 0",
+			"replacement": "",
+			"reason": "In the catch of the move: the number is only written after the move answered, so when it raises it still holds the 0 of the first line.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "NativeOpenError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FSReadWithStatus hands it to FSConfigReadUtf8Exact, whose first line sets it to 0 before anything reads it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "NativeOpenError := 0",
+			"original": "NativeOpenError := 0",
+			"replacement": "",
+			"reason": "FSReadWithStatus hands it to FSConfigReadUtf8Exact, whose first line sets it to 0 before anything reads it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "FSNativeAcknowledge: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "FSConfigHeldRename: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "FSConfigAtomicMoveReplace: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "FSConfigAtomicMoveCreate: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "FSConfigDeleteStrict: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Root := -1, Directory := -1, FileHandle := -1, Committed := false, Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is only asked whether this is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Unicode := Buffer(2 * A_PtrSize, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Unicode := Buffer(2 * A_PtrSize, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "User := Buffer(Needed, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "FSWriteCreateDurable: StrPut writes every byte of the text and its end before the write, and an empty text is never read from here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_FSWriteUtf8Bytes: StrPut writes every byte of the text and its end before the write, and an empty text is never read from here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "FSWriteReplaceOwned: StrPut writes every byte of the text and its end before the write, and an empty text is never read from here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "FSWriteCreateDurable: the number of bytes written comes from ByteCount, so the byte more at the end of the buffer is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Utf8 := Buffer(ByteCount + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "FSWriteReplaceOwned: the number of bytes written comes from ByteCount, so the byte more at the end of the buffer is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Wide := Buffer(StrLen(Name) * 2 + 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSAppendComplete(Path, Content, OpenFn, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSWriteComplete(Path, Content, OpenFn, DeleteFn, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSWriteDurableComplete(Path, Content, OpenFn, DeleteFn, FlushFn, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "_FSWriteUtf8Bytes(FileObject, Content, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod and \"is String\" refuse any number: 0 and 1 both mean that nothing is given. (The two defaults compared with 0 itself are killed.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x20",
+			"replacement": "33",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_SHARE := 0x1 | 0x2",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !(Receipt is Map)",
+			"original": "!(Receipt is Map)",
+			"replacement": "(false)",
+			"reason": "Anything else has no Get method and raises in the same try, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !After.Get(\"ok\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot always says whether it was taken, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !Before.Get(\"ok\", false) || !VerifyFn.Call(Path)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A snapshot always says whether it was taken, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !HasMethod(AdmissionFn, \"Call\")",
+			"original": "!HasMethod(AdmissionFn, \"Call\")",
+			"replacement": "(false)",
+			"reason": "Calling anything else raises in the try below, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises, here inside the try whose catch gives the same false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "The opener answers a file object or raises; with anything else the write or the Close of the next lines raises in the same try, whose catch gives the same false.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises: the refusal of this line is never taken.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FileObject)",
+			"original": "!IsObject(FileObject)",
+			"replacement": "(false)",
+			"reason": "Windows answers a file object or raises; and what the next line does with anything else raises inside the same try, whose catch gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsUser && !IsSystem",
+			"original": "!IsUser && !IsSystem",
+			"replacement": "(false)",
+			"reason": "A rule of anybody else leaves the user or the system unseen, and the answer below is then the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !Written || Written >= Size",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "GetFullPathNameW answers the length without its end when the path fits and the size with its end when it does not: never the size given.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (AdmissionFn is Integer) && AdmissionFn == 0",
+			"original": "(AdmissionFn is Integer) && AdmissionFn == 0",
+			"replacement": "(false)",
+			"reason": "In FSWriteReplaceOwned: FSConfigHeldRename takes the admission 0 as a yes and renames the held stage in the same way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (ByteCount > 0)",
+			"original": "(ByteCount > 0)",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (ByteCount > 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if (ByteCount > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if ByteCount > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if ByteCount > 0",
+			"original": "ByteCount > 0",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Count > 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Count > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Count > 0",
+			"original": "Count > 0",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Delete != FSDeleteStrict || Receipt != _FSDeleteNativeReceipt",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if FSWriteReplaceOwned(Path, Content, Suffix, &Detail, 0, 0, FinalAdmission,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first 0 stands for no stage of its own: HasMethod refuses any number. The second one is killed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Fill == Block.Size",
+			"original": "Fill == Block.Size",
+			"replacement": "(false)",
+			"reason": "Each turn consumes at least one byte of both blocks, so none is full when it is read into."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "_FSReadUtf8ExactImpl: No handle of Windows is 1, so this only lets -1 in; FileReadActivityBind refuses that handle by raising, and the catch leaves the same unread content."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "FSConfigReadUtf8Exact: No handle of Windows is 1, so this only lets -1 in; FileReadActivityBind refuses that handle by raising, and the catch leaves the same unread content."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "_FSReadUtf8ExactImpl: No handle of Windows is -2, so this only lets -1 in; FileReadActivityBind refuses that handle by raising, and the catch leaves the same unread content."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "FSConfigReadUtf8Exact: No handle of Windows is -2, so this only lets -1 in; FileReadActivityBind refuses that handle by raising, and the catch leaves the same unread content."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "Handle != -1",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "_FSReadUtf8ExactImpl: This only lets -1 in; FileReadActivityBind refuses that handle by raising, and the catch leaves the same unread content."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Handle != -1 {",
+			"original": "Handle != -1",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "FSConfigReadUtf8Exact: This only lets -1 in; FileReadActivityBind refuses that handle by raising, and the catch leaves the same unread content."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if IsObject(FH)",
+			"original": "IsObject(FH)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "_FSWriteComplete: the close of a number raises inside the try beside it, which does nothing more."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if IsObject(FH)",
+			"original": "IsObject(FH)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_FSWriteDurableComplete: the close of a number raises inside the try beside it, which does nothing more."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if IsObject(FH)",
+			"original": "IsObject(FH)",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "The append: the close of a number raises inside the try beside it, which does nothing more."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if IsObject(FH)",
+			"original": "IsObject(FH)",
+			"replacement": "(true)",
+			"occurrence": 4,
+			"reason": "FSReadBounded: the close of a number raises inside the try beside it, which does nothing more."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Move != FSAtomicMoveCreate || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Move != FSAtomicMoveReplace || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"replacement": "(false)",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"replacement": "(false)",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "After the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if Size",
+			"original": "Size",
+			"replacement": "(true)",
+			"reason": "For an empty text the encoding writes its terminator into the one byte of the buffer, and nothing is sent. One byte alone is a text too, which another test writes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "local Buf := Buffer(Max(Count, 1), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "local Info := Buffer(INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return _FSReadUtf8ExactImpl(Path, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The limit is only read when the reading is bounded, which false says it is not."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSRead: FileOpen of AutoHotkey v2 answers a file object or raises, so the refusal above this line is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
+			"occurrence": 70
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
+			"occurrence": 73
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "static Fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The gate is asked only when it is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "static INFO_BYTES := 52",
+			"original": "52",
+			"replacement": "53",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "static MOVEFILE_WRITE_THROUGH := 0x00000008",
+			"original": "0x00000008",
+			"replacement": "9",
+			"occurrence": 1,
+			"reason": "FSAtomicMoveReplace: the call adds flag 0x1, « replace », to this one, and 9 only holds it already. (In FSAtomicMoveCreate the same change replaces a file, and a test kills it.)"
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "throw Error(\"flush failed\")",
+			"original": "\"flush failed\"",
+			"replacement": "\"\"",
+			"reason": "The catch below answers false whatever the error says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "throw OSError(A_LastError, \"published file flush\")",
+			"original": "\"published file flush\"",
+			"replacement": "\"\"",
+			"reason": "The catch below tells the message alone, never the name of the step."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "throw OSError(A_LastError, \"stage flush\")",
+			"original": "\"stage flush\"",
+			"replacement": "\"\"",
+			"reason": "The catch below tells the message alone, never the name of the step."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The second || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Delete != FSDeleteStrict || Receipt != _FSDeleteNativeReceipt",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Accept with Delete, after the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Delete != FSDeleteStrict || Receipt != _FSDeleteNativeReceipt",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Delete with Receipt, after the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| DeleteWith != _FSDeleteWith || Exists != FSStrictExists",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Receipt with DeleteWith, before the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| DeleteWith != _FSDeleteWith || Exists != FSStrictExists",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "DeleteWith with Exists, before the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| DeleteWith != _FSDeleteWith || Exists != FSStrictExists",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "Receipt with DeleteWith, after the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| DeleteWith != _FSDeleteWith || Exists != FSStrictExists",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 4,
+			"reason": "DeleteWith with Exists, after the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "HandleRead with Enter, before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Enter with Bind, before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "Bind with Leave, before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 4,
+			"reason": "HandleRead with Enter, after the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 5,
+			"reason": "Enter with Bind, after the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 6,
+			"reason": "Bind with Leave, after the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Move != FSAtomicMoveCreate",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "|| Move != FSAtomicMoveReplace {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/ports.ahk",
+			"source": "Text := \"\"",
+			"original": "Text := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "FileHandle := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Overlapped := Buffer(A_PtrSize = 8 ? 32 : 20, 0)",
+			"original": "20",
+			"replacement": "21",
+			"reason": "A buffer one byte longer, zeroed, holds the same structure; the second size is that of a 32-bit process, which no build of the driver is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Overlapped := Buffer(A_PtrSize = 8 ? 32 : 20, 0)",
+			"original": "32",
+			"replacement": "33",
+			"reason": "A buffer one byte longer, zeroed, holds the same structure; the second size is that of a 32-bit process, which no build of the driver is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Read := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/sqlite_copy_on_write.ahk",
+			"source": "Size := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call sets it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "Seen[Pointer] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "local Result := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "ST_Get: a read that succeeds sets it, and one that fails returns the default without it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "local Result := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "ST_Has: only the answer of the read is returned, never this value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !candidate",
+			"original": "!candidate",
+			"replacement": "(false)",
+			"reason": "The next call refuses a missing database by itself, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !db",
+			"original": "!db",
+			"replacement": "(false)",
+			"reason": "In SQLite_Close: no overlay is kept under 0, and sqlite3_close_v2 of a null pointer is a no-op; the function answers nothing either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !db",
+			"original": "!db",
+			"replacement": "(false)",
+			"reason": "In SQLite_OpenPrivateDisk: SQLite_Exec and then SQLite_Close refuse the missing connection by themselves, and 0 is answered the same.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "SQLite_Query: SQLiteConst.DLL is a constant text, so the first thing SQLite_ReadDispatch does is to put the answer of LoadLibraryW there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "SQLite_EachRow: SQLiteConst.DLL is a constant text, so the first thing SQLite_ReadDispatch does is to put the answer of LoadLibraryW there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "module := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "SQLite_Query: SQLiteConst.DLL is a constant text, so the first thing SQLite_ReadDispatch does is to give the variable the answer of LoadLibraryW."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "module := 0",
+			"original": "module := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "SQLite_EachRow: SQLiteConst.DLL is a constant text, so the first thing SQLite_ReadDispatch does is to give the variable the answer of LoadLibraryW."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "pstmt := 0, ptail := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The statement: the library is loaded once a database is open, and sqlite3_prepare_v2 writes it whatever it answers, null after an error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "pstmt := 0, ptail := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The rest of the text: sqlite3_prepare_v2 writes it when it answers OK, and any other answer returns before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"element\", \"\\G()\" . Ws . Scalar . Ws . \"([,\\]])\")",
+			"original": "\"element\"",
+			"replacement": "\"\"",
+			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"member\", \"\\G\" . Key . Scalar . Ws . \"([,}])\",",
+			"original": "\"member\"",
+			"replacement": "\"\"",
+			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
+			"original": "\"|\\[(?:\"",
+			"replacement": "\"\"",
+			"reason": "Without it the pattern does not compile, and the try around each use gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first one, in the comparison: the empty alternative it adds to the guard only leaves an empty key to the exact walk, which reads the same members.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Excluded := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "One more key kept out of the run is read by the exact walk, which gives the same members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Ws := \"[ \\t\\r\\n]*+\"",
+			"original": "\"[ \\t\\r\\n]*+\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonSkipValue(&text, &pos, depth, WellFormed := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call where that value is read gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !RegExMatch(text, '[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]')",
+			"original": "'[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]'",
+			"replacement": "\"\"",
+			"reason": "The shortcut only saves time: a text with nothing to escape goes through the escapes unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !Sets.Has(WellFormed) {",
+			"original": "!Sets.Has(WellFormed)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "_JsonSkipPatterns: the set kept is built again from the same constants."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !Sets.Has(WellFormed) {",
+			"original": "!Sets.Has(WellFormed)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_JsonDecodePatterns: the set kept is built again from the same constants."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "\"-\"",
+			"replacement": "\"\"",
+			"reason": "The run measured below takes the sign too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09) {",
+			"original": "(code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09)",
+			"replacement": "(true)",
+			"reason": "The span of whitespace is empty where there is none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "The run of an object: an empty match moves nothing and captures no end, so the member walk follows as without a match."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "_JsonSkipValue: only a run can be empty; it moves nothing, and marks the next token for the exact walk that would read it anyway."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "(pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"replacement": "(false)",
+			"reason": "The loop meets the same character next and refuses it with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if InStr(Key, \"\\E\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A key refused by the run alone is found by the exact walk."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found",
+			"original": "found",
+			"replacement": "(false)",
+			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found {",
+			"original": "found",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A member with a plain value: the pattern of its key, then the value reader, take it from the same position with the same answer and count."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found {",
+			"original": "found",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A key: the exact walk below reads it and its value from the same position, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if found {",
+			"original": "found",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "A plain element: the exact walk below reads it from the same position, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"`t\", \"\\t\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(text, \"\\\", \"\\\\\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return _JsonMemberSpanTreeAt(&text, &position, wellFormed, [], 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The list of parts is empty, so either number is past its end."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "One level below the limit the run is not tried, and the exact walk reads the members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "val := _JsonParseValue(&text, &pos, 0, 0, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "wanted[key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Mod(Bytes.Size - 2, 2)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "Two more or two less bytes leave the size as odd or as even as it was."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "return Units ? StrGet(Bytes.Ptr + 2, -Units, \"UTF-16\") : \"\"",
+			"original": "-",
+			"replacement": "",
+			"reason": "The line above has refused every zero unit, so reading at most that many units and reading exactly that many give the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "MigratedOverrides: the first lines of the body set it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "OutdatedEntries: the first lines of the body give it a new Map before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "&MigratedOverrides := 0, &OutdatedEntries := 0, &AdmittedSnapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "AdmittedSnapshot: the first line of the body sets it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Applied += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Applied += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Keys.CaseSense := \"On\"",
+			"original": "Keys.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Parts.Push(Key), Parts.Push(\"_\")",
+			"original": "\"_\"",
+			"replacement": "\"\"",
+			"reason": "The last part is cut off by the callee, whatever it says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Reported[FilePath][Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "SkippedSections[CurrentSection] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "TomlConfigUnknownKind(Features, SectionPath, Key, &ForeignOwner := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == \"]\") {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only one character is left from the last one on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if !(Entry is Map) || Entry.Get(\"type\", \"\") != \"feature\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Any other word than « feature » gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "An empty text is read the same way by the reader of plain values."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Two quotes alone hold an empty text, which the base reader of the next lines gives as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Namespaces[Section] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A section of the manifest: only the presence of the key is asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Namespaces[Section] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A section owned elsewhere: only the presence of the key is asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "RightFields.CaseSense := \"On\"",
+			"original": "RightFields.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_ConfigTomlBootReadMemo := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject of it: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_TomlReadFailures[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A failure the journal attests: only the presence of the path is asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_TomlReadFailures[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A failure of the strict read: only the presence of the path is asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if !IsSet(ConfigurationFile) || ConfigurationFile == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No file is kept under an empty name, so the next test ends the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
+			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
+			"replacement": "(false)",
+			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if IsObject(Value) {",
+			"original": "IsObject(Value)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "A value of a Map: the function it then calls compares two plain values by type and exact text or number, as the line below."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if IsObject(Value) {",
+			"original": "IsObject(Value)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "An element of an Array: the function it then calls compares two plain values by type and exact text or number, as the line below."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Right.CaseSense != \"On\" {",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "The copy it then makes of a Map that tells cases apart holds the same members."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Value is Map && ((Canonical != \"\" && Namespaces.Has(Canonical))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "No namespace has an empty name."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "|| CompareOwner != _ConfigTomlSnapshotEqual",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Descendants := false",
+			"original": "Descendants := false",
+			"replacement": "",
+			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Descendants := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "HeaderSource .= \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Headers := [], RecordIndex := 0, HeaderSource := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A line that assigns nothing changes no answer about the headers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "KeyParts := TOML_ParseKeyPath(KeyText, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The same key was read strictly with the document."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Owners[_TOML_ConfigPathName(Parts)] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "A container kept: only the presence of the name is asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Owners[_TOML_ConfigPathName(Parts)] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A header kept: only the presence of the name is asked for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "PrefixParts := TOML_ParseKeyPath(ParentPrefix, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Raw := Trim(SubStr(Record, SplitPosition), \" \" . Chr(9) . Chr(13) . Chr(10))",
+			"original": "10",
+			"replacement": "11",
+			"reason": "A record is trimmed before it is cut, and a line break cannot stand between its « = » and its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Sealed[Value] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SeenMembers.CaseSense := \"On\"",
+			"original": "SeenMembers.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SeenMembers[MemberRoot] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Seen[Current] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "Segments := TOML_ParseKeyPath(_TOML_DocumentToken(Member, &Position, \"=\"), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The member comes from a document whose keys were read strictly, and the two readings only differ on a key this reader refuses."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 1",
+			"original": "SpanEnd := Position + 1",
+			"replacement": "",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 2",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "SpanEnd := Position + 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A string goes on until its closing quote, which sets the end again; without one the text is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocumentShared(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Records: a known text gives its own list and a new one is parsed into it, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "TOML_ParseDocumentShared(Source, &Records := 0, &Physical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Physical: a known text gives its own list and a new one is parsed into it, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "UpdateParts := TOML_ParseKeyPath(ParentUpdate.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A name the strict reading refuses is refused before or right after by the reader of the rendered text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_DocumentToken(RecordText, &InlinePosition, Chr(0), , , , true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The character only says where to stop, and a document that was read holds neither of the two: both are control characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, Canonical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Physical: only an Array counts as records already read, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "_TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, Canonical := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Canonical: only an Array counts as records already read, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "else if !(Segment == Segments[Index])",
+			"original": "!(Segment == Segments[Index])",
+			"replacement": "(false)",
+			"reason": "The two paths were found equal over that length a few lines above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "global _TOML_DocumentSlowSteps := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only how much the count grows is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"original": "!Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Kept[\"found\"] || !TOML_SameValue(Old[\"value\"], Kept[\"value\"])",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"original": "!Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || !(Original[\"value\"] is Array)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
+			"original": "!Original[\"found\"] || Original[\"blocked\"] || Desired[\"blocked\"]",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if !TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
+			"original": "!TOML_SameValue(TOML_ParseDocument(Candidate), Expected)",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Content != \"\" && Separator != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The separator: adding an empty one only ends the last line, which the header added next would do."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if MemberToken == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An inline table with an empty member was refused when the document was read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if OtherIndex == ArrayCandidateIndex",
+			"original": "OtherIndex == ArrayCandidateIndex",
+			"replacement": "(false)",
+			"reason": "A path compared with itself is neither shorter nor earlier."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Path.Length <= Segments.Length",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A path that is no longer than the member it is under leaves nothing to insert, and the call for an empty path answers false whatever the member holds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Path.Length <= Segments.Length",
+			"original": "Path.Length <= Segments.Length",
+			"replacement": "(false)",
+			"reason": "A path that is no longer than the member it is under leaves nothing to insert, and the call for an empty path answers false whatever the member holds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if PhysicalRecord.Kind != \"header\" || SubStr(Trim(PhysicalRecord.Text), 1, 2) == \"[[\"",
+			"original": "\"[[\"",
+			"replacement": "\"\"",
+			"reason": "The name of a table array never holds a table, so owning it keeps nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Raw == \"true\" || Raw == \"false\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A shortcut: TOML_CoerceValue below reads the two words the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if StrLen(Raw) >= 2 && SubStr(Raw, 1, 1) == Chr(34) && SubStr(Raw, -1) == Chr(34)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The length of the first character: two characters never equal one quote, and TOML_CoerceValue below decodes such a text the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if StrLen(Raw) >= 2 && SubStr(Raw, 1, 1) == Chr(34) && SubStr(Raw, -1) == Chr(34)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The last character: two characters never equal one quote, and TOML_CoerceValue below decodes such a text the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Delimiter, 1, 1) == Chr(39)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The place: both callers check that the text starts with three times the same quote, so the second character is the first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
+			"original": "SubStr(Raw, SpanStart, 1) != \"{\" || SubStr(Raw, SpanEnd, 1) != \"}\"",
+			"replacement": "(false)",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if SubStr(Trim(PhysicalRecord.Text), 1, 2) != \"[[\"",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The question asked next answers the same for the header of a table array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Trim(SubStr(Body, Position), \" \" . Chr(9) . Chr(13) . Chr(10)) != \"\"",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "An empty token that no comma ends stands at the end of the text: nothing is left to trim."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "if Type(Position) == \"Integer\" && Position > 0",
+			"original": "\"Integer\"",
+			"replacement": "\"\"",
+			"reason": "Without the native search the loop below takes the same characters one by one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 20,
+			"reason": "_TOML_ConfigInlineCanInsert, after « Segment == Segments[Index] »: the lines above admitted this member because the path starts with all its segments, so the comparison never fails."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The canonical TOML candidate changed a foreign table array\")",
+			"original": "\"The canonical TOML candidate changed a foreign table array\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The canonical TOML candidate differs outside its retained table arrays\")",
+			"original": "\"The canonical TOML candidate differs outside its retained table arrays\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "throw ValueError(\"The physical TOML candidate differs from the requested model\")",
+			"original": "\"The physical TOML candidate differs from the requested model\"",
+			"replacement": "\"\"",
+			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "while InStr(\" \" . Chr(9), SubStr(Body, Next, 1)) && Next <= StrLen(Body)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the line feed the next line looks for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
+			"source": "while InlinePosition <= StrLen(RecordText) && InStr(\" \" . Chr(9), SubStr(RecordText, InlinePosition, 1))",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only a blank that ends the text tells them apart, and neither it nor the empty text after it is the brace the next line requires."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "_ParseTomlFileImpl: the given text or the read replaces it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "ReadPathsToml: the read replaces it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "_ParseTomlFileImpl: the given text or the read sets it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "ReadPathsToml: the read sets it, or the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingEscaped := false",
+			"original": "PendingEscaped := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Before the lines: nothing reads it until a list opens, and the line that opens it sets it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingQuote := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Before the lines: nothing reads it until a list opens, and the line that opens it sets it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal  := \"\"   ; accumulated raw characters of the multi-line value",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line that opens the next list sets it again before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "After a list given up: only an open list reads it, and the line that opens one sets it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PendingVal := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "After a list that ended: only an open list reads it, and the line that opens one sets it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreserveBooleanLiterals := false, &DiscardedArrays := 0, SectionFilter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "DiscardedArrays: the first statement of the body sets it to 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreserveBooleanLiterals := false, &DiscardedArrays := 0, SectionFilter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "SectionFilter: only an object is a filter, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_TOML_InvalidateParseCache: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The admission of a read: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "A read that failed: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "A read that succeeded: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "The publication of a parse: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "The end of a read: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if !Sections.Has(Section)",
+			"original": "!Sections.Has(Section)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "The end of a list: a list only opens below a header, which made the section."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if (Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
+			"original": "(Line = \"\" || SubStr(Line, 1, 1) = \"#\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: an empty line and a comment hold no assignment, which the next test finds too."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "if (Value == true or Value == 1)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "AutoHotkey writes « true » as the number 1: both comparisons are the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
+			"source": "try FSEnsureDirectoryStrict(SubStr(FilePath, 1, InStr(FilePath, \"\\\", , -1) - 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The search: the path of a file never ends with a backslash, so starting one character before the end finds the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Trimmed := Trim(Text, \" \" . Chr(9))",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "Spaces left around the path miss the two fast patterns, and the element scan trims every segment of them: it finds the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "} else if !InStr('btnfr\"\\', Escaped, true) || Escaped == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The quoted-key pattern above lets a backslash in only with the character after it, so Escaped is never empty here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "TOML_ParseInlineTable(Raw, Coerce, Splitter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first line takes any value that is no object, 0 or 1, as no splitter of the caller's."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Result.CaseSense := \"On\"",
+			"original": "Result.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map of AutoHotkey v2 is already case-sensitive: the line states the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if Pair.Length != 2 || Pair[1] == \"\" || Pair[2] == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The second one, the value: both splitters refuse an empty last element of a strict scan, so the value of a pair of two is never empty. The key is killed.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Child.CaseSense := \"On\"",
+			"original": "Child.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map of AutoHotkey v2 is already case-sensitive: the line states the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "DottedParents[Child] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has is asked of this Map, never the value a parent is kept under."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if RegExMatch(Trimmed, \"^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z\")",
+			"original": "RegExMatch(Trimmed, \"^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it a bare dotted path goes to the element scan, which splits it at the same dots and takes each bare segment as it is, in both modes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if RegExMatch(Trimmed, '^\"[^\"\\\\\\x00-\\x1F\\x7F]*+\"\\z')",
+			"original": "RegExMatch(Trimmed, '^\"[^\"\\\\\\x00-\\x1F\\x7F]*+\"\\z')",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it one quoted segment with neither escape nor control character goes to the element scan, which finds nothing to refuse or unescape in it and gives the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The callee writes this variable before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_TomlLoaderBeginCacheRead: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "_TomlLoaderEndCacheRead: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "_TomlLoaderInvalidateCacheRead: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "_TomlLoaderPublishCounts: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "_TomlLoaderPublishGroup: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "ReadTomlFile, the cached text: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "ReadTomlFile, a read that failed: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "ReadTomlFile, a read that succeeded: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "_TomlWarmFileCounts: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "_ParseTomlGroupConfig_InvalidatePath: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "ParseTomlGroupConfig: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "Value := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "Value := Delimiter ? _TOML_DocumentValue(TOML_StripInlineComment(SubStr(Line, Delimiter + 1))) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that no table was read and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "and SubStr(Trimmed, StrLen(Trimmed), 1) == Q) {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only one character is left from the last one on."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if !Delimiter",
+			"original": "!Delimiter",
+			"replacement": "(false)",
+			"occurrence": 5,
+			"reason": "_ParseEntryPriority: no equals sign stands outside the quotes, so the table reader raises or finds no member, and the answer is the same fallback."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "TomlCountSectionEntries: an empty line matches nothing, and the comment is cut before every pattern but the entry's, which refuses a line that starts with « # »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "HotstringsSectionEntries: an empty line matches nothing, and the comment is cut before every pattern but the entry's, which refuses a line that starts with « # »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "ParseTomlGroupConfig: the comment is cut on the next lines and the empty rest is skipped there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "(Line == \"\" or SubStr(Line, 1, 1) == \"#\")",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "ReadTomlSectionsOrder: the comment is cut on the next lines and the empty rest is skipped there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "ParseTomlGroupConfig, the place: a line whose second character is « # » keeps one character once its comment is cut, or holds a quoted name, and neither is a setting read here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "ParseTomlGroupConfig, the length: only a line made of « # » alone still counts; the comment is cut on the next lines and the empty rest is skipped there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if (Line == \"\" or SubStr(Line, 1, 1) == \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "ReadTomlSectionsOrder, the length: only a line made of « # » alone still counts; the comment is cut on the next lines and the empty rest is skipped there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if Reads.Get(Owner.key, 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is an object: no number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "AfterJoiner := false",
+			"original": "AfterJoiner := false",
+			"replacement": "",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "AfterJoiner := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\")",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The number only bounds what may be written, and the buffer is sized for the whole text, so neither bound is ever reached. The other « - » of the line, where there is one, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The character written here is always « % », the same byte in every encoding of the system."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "ByteLen += StrPut(Ch, Buf.Ptr + ByteLen, Buf.Size - ByteLen, \"UTF-8\") - 1",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 1,
+			"reason": "The room given to StrPut: the buffer is sized for the whole text, so neither bound is ever reached."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A text holds no character zero, so what came before is negative or at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Joins := Previous >= 0 && (_TextExtendsCluster(Code) || AfterJoiner",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A text holds no character zero, so what came before is negative or at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
+			"original": "-",
+			"replacement": "+",
+			"occurrence": 2,
+			"reason": "After the last « % »: SubStr stops at the end of the text and the larger step ends the loop."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "LiteralLength := NextEscape ? NextEscape - Pos : Len - Pos + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "After the last « % » the length may be any number that reaches the end: SubStr stops there and the loop ends. The « - » before it, spelled the same, is killed."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "NextEscape := InStr(s, \"%\", false, Pos + 1)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The searched « % » has no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Previous := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any negative number means that no character came before: the first test of it is « Previous >= 0 »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "RegionalOpen := false",
+			"original": "RegionalOpen := false",
+			"replacement": "",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "RegionalOpen := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The first character never joins, whatever this says, because nothing came before it; both values are then written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if (Ch == \"%\" and Pos + 2 <= Len) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "A « % » followed by fewer than two characters is no pair of hexadecimal digits: the next lines copy it as it is, as the other branch does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if End > 0 && _TextCodepointStart(Text, End + 1) == End",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With no unit allowed the second condition compares 1 with 0 and refuses it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if StrLen(Text) <= MaxUnits",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if StrLen(Text) <= MaxUnits",
+			"original": "StrLen(Text) <= MaxUnits",
+			"replacement": "(false)",
+			"reason": "The shortcut only saves time: the first MaxUnits units of a text that fits are the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
+			"source": "static Nonce := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes each staging name new within the process. A start of 1 names the same series shifted by one: nothing reads it back, no first number is promised, and a leftover file of a reused process id can meet either series alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/refusals.ahk",
+			"source": "Previous := Refusals.Get(Key, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Previous is only used when it is an object: no string default is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/refusals.ahk",
+			"source": "Value := _TOML_WriteRefusals().Get(_TOML_WriteRefusalKey(Path), \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Value is only used when it is an object: no string default is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "if (Significant == \"\")",
+			"original": "(Significant == \"\")",
+			"replacement": "(false)",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "if (Significant == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "Significant := \"0\"",
+			"original": "Significant := \"0\"",
+			"replacement": "",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "Significant := \"0\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
+			"source": "|| (StrLen(Digits) == StrLen(Limit) && StrCompare(Digits, Limit, true) > 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Digits went through StrUpper and both limits are upper case or decimal digits, so case sensitivity changes no comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Text == \"\"",
+			"original": "Text == \"\"",
+			"replacement": "(false)",
+			"reason": "An empty text is no surrogate pair: whatever unit is read before its pointer (mapped memory of the string), both later paths return the empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Next := Ord(SubStr(Text, Position + 1, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first code point only, and a longer substring starts with the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if MaxUnits == 0",
+			"original": "MaxUnits == 0",
+			"replacement": "(false)",
+			"reason": "A budget of 0 reaches SubStr past the end of the text, which is empty."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units <= MaxUnits",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A text of exactly the budget starts its suffix at 1, which is the whole text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units == 0",
+			"original": "Units == 0",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A position outside the text reads as empty, whose code is 0 and no surrogate: every branch gives the same empty answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units == 0",
+			"original": "Units == 0",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A text of no unit or of one has no character before its last on either path."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Units == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A text of no unit or of one has no character before its last on either path."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if PreviousEnd == 0",
+			"original": "PreviousEnd == 0",
+			"replacement": "(false)",
+			"reason": "Position 0 reads as empty, so the answer without the return is the same empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "Unit := Ord(SubStr(Text, Position, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first code point only: a longer substring of a high or low unit starts with the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
+			"source": "if Unit >= 0xDC00 && Unit <= 0xDFFF && Position > 1 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only Position 1 is added: SubStr(Text, 0, 1) is empty (checked in AutoHotkey), Ord gives 0, no high surrogate, so Position is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_JsonEncode(Value, Depth := 0, Seen := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Anything but an object starts a new set of seen containers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_EnumerateKeys(&Names, EnumValuesFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Anything but an object means the registry enumeration: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_ClearWith(EnumValuesFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Each port is only asked IsObject: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "_ST_ClearWith(EnumValuesFn := 0, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Each port is only asked IsObject: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/storage.ahk",
+			"source": "static Announced := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A private store path ends in storage_private.txt, so no default can be one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Bytes.Size == 0",
+			"original": "Bytes.Size == 0",
+			"replacement": "(false)",
+			"reason": "An empty image has no mark and no byte after it: the empty text is returned further down."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "\"Ptr\", Bytes.Ptr + Offset, \"Int\", Length, \"Ptr\", 0, \"Int\", 0, \"Int\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "MultiByteToWideChar documents that the output pointer is ignored when its size is 0; the input pointer is never 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "Wide := Buffer((Units + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A longer buffer or another fill changes nothing: the decoder writes every unit that StrGet reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "Wide := Buffer((Units + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A longer buffer or another fill changes nothing: the decoder writes every unit that StrGet reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "Wide := Buffer((Units + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A longer buffer or another fill changes nothing: the decoder writes every unit that StrGet reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "return StrGet(Wide, -Units, \"UTF-16\")",
+			"original": "-",
+			"replacement": "",
+			"reason": "The text was checked to hold no NUL: reading up to Units characters or exactly Units gives the same text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size)",
+			"replacement": "(false)",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if Units > 0 && (Bytes is Integer || Offset + Units * 2 <= Bytes.Size) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/source_text_codec.ahk",
+			"source": "if NativeTextBoundedLength(Address, Units) == Units && NativeTextIsWellFormedUtf16(Address, Units)",
+			"original": "NativeTextBoundedLength(Address, Units) == Units && NativeTextIsWellFormedUtf16(Address, Units)",
+			"replacement": "(false)",
+			"reason": "The native scans are only a shortcut: for every range inside its source the walk below accepts and refuses the same texts, so only the speed differs. A negative Offset, which no caller passes, would reach memory before a Buffer natively and be refused by the walk: a missing guard, not a behavior to pin."
+		}
+	]
+}
