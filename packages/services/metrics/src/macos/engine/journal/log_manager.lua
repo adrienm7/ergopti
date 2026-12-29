@@ -1539,52 +1539,12 @@ local function _typing_replay_cutoffs(db, device_id)
 	return facts.cutoffs
 end
 
---- Rebuild UI aggregate tables from canonical raw rows.  Passing device ids
---- rebuilds only those partitions after a foreign ledger import; omitting it
---- repairs the entire cache (first start or an aggregate-version migration).
+--- Rebuilds the UI aggregate tables of some partitions from their canonical raw rows.
 ---@param db userdata
----@param requested_device_ids string[]|nil
+---@param device_ids string[] The local device last, so that its live context stays selected.
 ---@return boolean
-local function _rebuild_aggregates_from_raw(db, requested_device_ids)
-	local device_ids = {}
-	local rebuilding_local = false
-	if type(requested_device_ids) == "table" then
-		local seen = {}
-		for _, device_id in ipairs(requested_device_ids) do
-			if type(device_id) == "string" and device_id ~= "" and not seen[device_id] then
-				seen[device_id] = true
-				table.insert(device_ids, device_id)
-				if device_id == _device_id then rebuilding_local = true end
-			end
-		end
-	else
-		local device_sql = [[SELECT DISTINCT device_id FROM (
-			SELECT device_id FROM events_typing UNION SELECT device_id FROM events_app_switch
-			UNION SELECT device_id FROM events_window_switch UNION SELECT device_id FROM events_system
-		) ORDER BY device_id;]]
-		local ok_devices, device_err = pcall(function()
-			for row in db:nrows(device_sql) do
-				if type(row.device_id) == "string" and row.device_id ~= "" then
-					table.insert(device_ids, row.device_id)
-				end
-			end
-		end)
-		if not ok_devices then
-			Logger.error(LOG, "Cannot enumerate raw devices for aggregate recovery: %s.", tostring(device_err))
-			return false
-		end
-		-- Leave the live local context selected at the end of a full recovery.
-		for i = #device_ids, 1, -1 do
-			if device_ids[i] == _device_id then
-				rebuilding_local = true
-				table.remove(device_ids, i)
-				table.insert(device_ids, _device_id)
-				break
-			end
-		end
-		if not rebuilding_local then table.insert(device_ids, _device_id); rebuilding_local = true end
-	end
-	if #device_ids == 0 then return true end
+local function _rebuild_aggregates_from_raw(db, device_ids)
+	local rebuilding_local = device_ids[#device_ids] == _device_id
 
 	-- Validate every partition first; a later source refusal must not erase an earlier one.
 	local boundary_maps = {}
