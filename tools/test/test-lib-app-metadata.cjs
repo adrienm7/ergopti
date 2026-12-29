@@ -272,6 +272,11 @@ try {
 	git('2021-12-31T23:30:00Z', 'commit', '-q', '--allow-empty', '--no-verify', '-m', 'b');
 	assert.equal(metadata.buildYear(root, {}), 2022);
 	assert.equal(metadata.buildYear(root, { ERGOPTI_BUILD_COMMIT: older }), 2019);
+	// What Git says of a commit it lacks, below the command it was given.
+	assert.throws(
+		() => metadata.buildYear(root, { ERGOPTI_BUILD_COMMIT: 'absent-commit' }),
+		/\n.*absent-commit/
+	);
 	assert.equal(metadata.buildYear(root, { SOURCE_DATE_EPOCH: '1' }), 1970);
 	for (const SOURCE_DATE_EPOCH of ['0', '-1', '1.5', 'now'])
 		refused(
