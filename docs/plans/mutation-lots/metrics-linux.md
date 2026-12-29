@@ -2,137 +2,129 @@
 
 # Mutation lot metrics-linux: handover
 
-Branch `mutation/metrics-linux`. Scope: `packages/services/metrics/src/linux` and
+Branch `mutation/metrics-linux-fin`. Scope: `packages/services/metrics/src/linux`,
 what `apps/ergoptia/src/linux/metrics` holds that is not a mounted copy
-(`metrics/ui`). Lane `linux`, configuration
-`tools/mutation/modules/metrics-linux.mutation.json`.
+(`metrics/ui`), and the listed equivalents of the shared statistics
+(`metrics-common`). Lanes `linux`, and `macos` for the shared files.
 
 ## Command
 
-The campaign measured with the tool of commit `aab26f7b`
-(`origin/mutation/tool-ahk`). Restoring `tools/mutation` from it also removes the
-lot's configuration from the worktree, so take that file back:
-
 ```bash
-git fetch origin mutation/tool-ahk
-git restore --source=aab26f7b tools/mutation
-git checkout HEAD -- tools/mutation/modules/metrics-linux.mutation.json
-node tools/mutation/run.cjs tools/mutation/modules/metrics-linux.mutation.json --workers=3 --file=<source> --report=<json>
+node tools/mutation/run.cjs tools/mutation/modules/metrics-linux.mutation.json --workers=4 --file=<source> --report=<json>
 ```
 
-Never commit `tools/mutation/*.cjs`. The configuration names every metrics test,
-which is too slow for this lot: each file of the last run was measured with a
-copy of the configuration whose `tests` lists only the unit tests that require
-the module (directly or through a support file). A full test list can only kill
-more.
+The configuration names every Linux unit test, which is too slow for this lot.
+Each file is measured in two passes with a copy of it outside the checkout, the
+tool unchanged: the first runs, for each mutant, the twelve short tests that
+cover most of the file; the second runs every statistics test on what survived.
+The nearest tests go first (`nearest-killers.cjs`, branch `coordination`).
 
-## State
+## State on 29 December 2026: under way
 
-- 37 of 43 sources have a figure: 1142 survivors left of 15794 mutants (92.8 % killed).
-  This is not one run: each row says where its figure comes from.
-- No file has a final run of the whole configuration. "Hand harness" figures
-  apply the tool's mutants one by one against a chosen test list; "upper bound"
-  means tests added since were not all re-run.
-- `metrics-linux.survivors.tsv` lists the survivors of each file's last recorded
-  run: `survived` (open), `equivalent-listed` (reason below, not yet in the
-  configuration), `new-test-not-rerun`.
-- The configuration's `equivalents` list is empty: the reasons below still have
-  to be checked against a real input and recorded there.
-- The last passes on `focus_guard.lua` (84 left) and `aggregate_walker.lua`
-  (12 left) lost their survivor files; the table and the TSV hold the lists those
-  passes started from.
+- The 43 sources are measured by the first pass: 18080 mutants, 2582 left by it.
+- Every survivor of the files marked "settled" was then killed by a test tried by
+  hand against that mutant, or listed in the configuration under its own reason
+  and read again by a second reader (one entry of `ledger_import.lua`, written after
+  the last list, still waits for both). The full pass that confirms it is not run.
+- `sqlite_writer.lua` and `keystats.lua` are open: the first pass left out their
+  slow tests (real SQLite files), so most of their survivors are expected to die in
+  the full pass, under way. `metrics-linux.survivors.tsv` lists them (`first-pass`).
+- No entry of the two configurations covers more than one mutant
+  (`node tools/mutation/broad-equivalents.cjs` lists none). The 64 broad entries of
+  the shared files, 174 mutants, became 88 entries of one mutant and 86 kills.
+- Not re-measured since: the shared files as a whole, on either lane.
 
-| File                                                                        | Score           | Open survivors | Measure                     |
-| --------------------------------------------------------------------------- | --------------- | -------------- | --------------------------- |
-| `packages/services/metrics/src/linux/engine/keystats.lua`                   | 90.36 % of 3412 | 329            | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/journal/sqlite_writer.lua`      | 94.75 % of 2877 | 151            | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/focus_guard.lua`                | 90.79 % of 1292 | 119            | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/journal/sqlite_child.lua`       | 82.89 % of 602  | 103            | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/apps/category_file.lua`         | 68.72 % of 227  | 71             | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/system/topology_metrics.lua`    | 51.15 % of 131  | 64             | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/ledger_import.lua`              | 92.08 % of 783  | 62             | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/aggregate_walker.lua`           | 91.88 % of 308  | 25             | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/adapters/wpm_surface.lua`              | 95.82 % of 550  | 23             | hand harness, upper bound   |
-| `apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua`              | 94.71 % of 397  | 21             | hand harness, upper bound   |
-| `apps/ergoptia/src/linux/metrics/ui/flush_bridge.lua`                       | 94.02 % of 301  | 18             | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/ledger_rebuild.lua`             | 95.69 % of 418  | 18             | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/journal/sqlite_command.lua`     | 88.44 % of 147  | 17             | older tool run, upper bound |
-| `apps/ergoptia/src/linux/metrics/ui/wpm/widget.lua`                         | 97.47 % of 632  | 16             | hand harness, upper bound   |
-| `apps/ergoptia/src/linux/metrics/ui/menu/metrics.lua`                       | 96.77 % of 402  | 13             | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/collector.lua`                  | 87.85 % of 107  | 13             | older tool run, upper bound |
-| `packages/services/metrics/src/linux/engine/ledger.lua`                     | 98.32 % of 715  | 12             | hand harness, upper bound   |
-| `apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua`                   | 97.63 % of 464  | 11             | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/left_files.lua`                 | 89.55 % of 67   | 7              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/wpm/constants.lua`              | 63.16 % of 19   | 7              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/calendar.lua`                   | 96.24 % of 133  | 5              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/journal/device_ledger.lua`      | 97.85 % of 233  | 5              | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/typed_input_withheld.lua`       | 93.98 % of 83   | 5              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/journal/ledger_publication.lua` | 97.08 % of 137  | 4              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/perf/phase_stats.lua`           | 88.24 % of 34   | 4              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/privacy/text_migration.lua`     | 89.47 % of 38   | 4              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/scope.lua`                      | 96.58 % of 117  | 4              | tool run, narrow test list  |
-| `apps/ergoptia/src/linux/metrics/ui/metrics_apps/bridge.lua`                | 98.85 % of 260  | 3              | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/privacy/vault.lua`              | 98.66 % of 224  | 3              | hand harness, upper bound   |
-| `packages/services/metrics/src/linux/engine/system/network_metrics.lua`     | 97.12 % of 104  | 3              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/preferences.lua`                | 99.52 % of 209  | 1              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/studio_snapshot.lua`            | 96.55 % of 29   | 1              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/journal/open_rows.lua`          | 100.00 % of 30  | 0              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/privacy/text_cipher.lua`        | 100.00 % of 91  | 0              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/privacy/vault_pass.lua`         | 100.00 % of 65  | 0              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/tap_click_sources.lua`          | 100.00 % of 34  | 0              | tool run, narrow test list  |
-| `packages/services/metrics/src/linux/engine/transfer/host.lua`              | 100.00 % of 122 | 0              | tool run, narrow test list  |
+| File                                                                        | Mutants | Left by the first pass | Now                       |
+| --------------------------------------------------------------------------- | ------- | ---------------------- | ------------------------- |
+| `packages/services/metrics/src/linux/engine/journal/sqlite_writer.lua`      | 2825    | 1181                   | open, full pass under way |
+| `packages/services/metrics/src/linux/engine/keystats.lua`                   | 3417    | 384                    | open, full pass under way |
+| `packages/services/metrics/src/linux/engine/reader/sqlite_reader.lua`       | 872     | 310                    | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/system/metrics.lua`             | 766     | 190                    | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/ledger.lua`                     | 724     | 107                    | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/focus_guard.lua`                | 1293    | 101                    | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/sqlite_child.lua`       | 593     | 66                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/ledger_import.lua`              | 792     | 56                     | settled, to confirm       |
+| `apps/ergoptia/src/linux/metrics/ui/metrics_typing/bridge.lua`              | 405     | 20                     | settled, to confirm       |
+| `apps/ergoptia/src/linux/metrics/ui/wpm/widget.lua`                         | 632     | 15                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/adapters/wpm_surface.lua`              | 543     | 14                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/calendar.lua`                   | 133     | 14                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/aggregate_walker.lua`           | 308     | 13                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/collector.lua`                  | 107     | 13                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/pointer_metrics.lua`            | 390     | 12                     | settled, to confirm       |
+| `apps/ergoptia/src/linux/metrics/ui/flush_bridge.lua`                       | 301     | 11                     | settled, to confirm       |
+| `apps/ergoptia/src/linux/metrics/ui/menu/metrics.lua`                       | 399     | 10                     | settled, to confirm       |
+| `apps/ergoptia/src/linux/metrics/ui/wpm/tray_readout.lua`                   | 464     | 10                     | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/ledger_rebuild.lua`             | 418     | 9                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/privacy/vault.lua`              | 252     | 7                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/typed_input_withheld.lua`       | 83      | 6                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/ledger_ports.lua`       | 92      | 5                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/ledger_publication.lua` | 137     | 4                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/preferences.lua`                | 209     | 4                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/privacy/text_migration.lua`     | 38      | 4                      | settled, to confirm       |
+| `apps/ergoptia/src/linux/metrics/ui/metrics_apps/bridge.lua`                | 251     | 3                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/scope.lua`                      | 117     | 3                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/device_ledger.lua`      | 266     | 2                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/sqlite_command.lua`     | 147     | 2                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/system/network_metrics.lua`     | 104     | 2                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/system/proc_load.lua`           | 115     | 2                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/apps/category_file.lua`         | 227     | 1                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/open_probe.lua`         | 37      | 1                      | settled, to confirm       |
+| `packages/services/metrics/src/linux/engine/journal/open_rows.lua`          | 30      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/left_files.lua`                 | 67      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/perf/phase_stats.lua`           | 34      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/privacy/text_cipher.lua`        | 91      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/privacy/vault_pass.lua`         | 65      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/studio_snapshot.lua`            | 29      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/system/topology_metrics.lua`    | 131     | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/tap_click_sources.lua`          | 34      | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/transfer/host.lua`              | 123     | 0                      | none left                 |
+| `packages/services/metrics/src/linux/engine/wpm/constants.lua`              | 19      | 0                      | none left                 |
 
-## Files never measured
+## Bugs fixed
 
-`pointer_metrics.lua`, `sqlite_reader.lua` and `system/metrics.lua` only had a
-small sample; the other three have no test that requires them directly, so give
-them the tests of the module that loads them.
+- A purge already recorded was answered "the store is unchanged", or never
+  answered, when erasing the files raised (`4a90bfcedd`).
+- A SQLite child that closed its output without ending held the daemon without
+  limit (`102e53d8d5`). Linux only: macOS and Windows call SQLite in process.
+- A foreign ledger written again, not appended to, counted its rows twice, lost
+  some, or applied an old purge again (`dacb3fbf10`). The same defect on macOS
+  belongs to its own lot.
 
-- `packages/services/metrics/src/linux/engine/journal/ledger_ports.lua`
-- `packages/services/metrics/src/linux/engine/journal/open_probe.lua`
-- `packages/services/metrics/src/linux/engine/pointer_metrics.lua`
-- `packages/services/metrics/src/linux/engine/reader/sqlite_reader.lua`
-- `packages/services/metrics/src/linux/engine/system/metrics.lua`
-- `packages/services/metrics/src/linux/engine/system/proc_load.lua`
+## Seen, not fixed
 
-## Where to start
+- If the store is emptied while `data.sql` stays, the file is kept but its history
+  is not read back.
+- A foreign ledger cut short by a sync tool empties that device's rows until the
+  whole file is back.
+- `focus_guard.invalidate()` reads the clock before it withdraws the secure
+  verdict; no failure of that clock is known.
+- `test_keystats_machine_and_start.lua`, "reads the sampler's day totals only from
+  the database it was bound to", failed once among 33 other collector tests: state
+  leaks from one test file to another, cause not looked for.
 
-1. `focus_guard.lua`, `keystats.lua`, `sqlite_writer.lua`, `sqlite_child.lua`:
-   most of what is left was judged equivalent or useless code by reading only.
-2. `apps/category_file.lua` (71) and `system/topology_metrics.lua` (64): real
-   gaps, no triage yet. They hold what the user saved and what is recorded.
-3. `aggregate_walker.lua`, `adapters/wpm_surface.lua`, `ledger_import.lua`.
+## To try on a real machine
+
+Nothing here was tried on one.
+
+- Lock the screen for a minute with an application in front, unlock: its time must
+  be counted once.
+- Purge while the safety copy is on an unplugged drive, plug it back: the copy must
+  be rewritten.
 
 ## Useless code still to remove (separate `refactor` commits)
+
+Written by the previous pass for the two open files, not read again yet:
 
 - `journal/sqlite_writer.lua`: `M.insert_*_events`, `M.upsert_*`,
   `M.rebuild_media` and `M.bump_rev` have no production caller; the `derived`
   argument of `_raw_sql.typing` is never passed; `_media_terminal_debt` fields are
   never read; the trigger-name dedupe and the `array(payload.raw.roi)` repeat.
-- `journal/sqlite_child.lua`: the unused signal return and the unreachable
-  `count == 0` exit.
 - `keystats.lua`: `_password_apps` (only a log count), `wpm_ring` and
   `char_window` (never read), the live `_app_stats` title-ms and n-gram copies,
   `state.constructing`, the shadow locals `dispatch_flush` resets anyway,
   `_stop_fallback_attempted`, fallbacks for a collector that always loads,
   unreachable serializer branches, `M.record_app_key`.
-- `ledger_import.lua`: the unused third return value and the unreachable mtime
-  fallback. `ledger_rebuild.lua`: key-type and hex checks that cannot fail.
-- `aggregate_walker.lua`: `or 0` after a value never nil, an always-true test.
-- `privacy/text_migration.lua` line 95 and 131, `privacy/vault.lua` line 117,
-  `ledger.lua` `table.sort(keys)`.
-
-## Equivalents already reasoned
-
-- `calendar.lua`: assert and log strings; absent ffi makes `cdef` fail anyway;
-  the real `clock_gettime` refuses a non-buffer.
-- `collector.lua`: log strings; `prune_wpm_ring` ignores a non-number;
-  `session_timeout_ms` is stored and never read.
-- `scope.lua` 60 and 65: both modes write every widget and panel path.
-- `typed_input_withheld.lua` 53: a nil observer under `pcall` changes nothing.
-- `perf/phase_stats.lua` 68 and 69: inside the reset hook only tests call.
-- `journal/ledger_publication.lua` 63, 74, 85: any other status reads as done.
-- Newline joins between statements that each end with `;` (writer, ledger).
+- `reader/sqlite_reader.lua`: `M.read_system_days` has no caller in the product.
 
 A removed check must never be one that protects privacy, history, capture or
 purge behavior just because no test reaches it (parent's rule).
