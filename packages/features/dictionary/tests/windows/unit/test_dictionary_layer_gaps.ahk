@@ -3,36 +3,22 @@
 ; ==============================================================================
 ; MODULE: Dictionary Layer Lifecycle and Settings (dictionary-autocorrect)
 ; DESCRIPTION:
-; What dictionary/engine/layer.ahk loads, reloads and releases as the settings
-; and the typed languages change, what it reads from a setting of the wrong
-; shape, and what a menu row writes. The dictionaries are two small ones under
-; TestLongTemp(), and the load turns are run one by one.
+; How dictionary/engine/layer.ahk has the words follow the settings and the typed
+; languages and lets them go, what it reads from a setting of the wrong shape,
+; and what a menu row writes. Its data is a small folder under TestLongTemp().
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 #Include %A_ScriptDir%/support/long_temp.ahk
 
-; The French words of the fixture; the English file holds one word of its own.
+; The two files the layer reads itself, and those the word engine is told of.
 _DCL_WriteData(Dir) {
-	DirCreate(Dir . "\dictionaries")
+	DirCreate(Dir)
 	Write(Name, Text) => FileAppend(Text, Dir . "\" . Name, "UTF-8-RAW")
-	Write("charset.txt", "a A a`nb B b`nh H h`ne E e`né É e`nj J j`nl L l`nn N n`no O o`nr R r`ns S s`nt T t`n"
-		. "u U u`nz Z z`n")
-	Write("keyboard_neighbours.txt", "a z`n")
 	Write("excluded_apps.json", '{"apps":[{"id":"t","windows":["cmd.exe"],"macos":[],"linux":[]}]}')
-	Write("constants.toml", "[correction]`nmin_word_length = 3`nmin_edit_word_length = 4`n"
-		. "min_candidate_zipf10 = 30`nedit_margin_zipf10 = 10`ncost_adjacent_substitution = 5`n"
-		. "cost_transposition = 5`ncost_doubled_letter = 5`ncost_other_edit = 15`ncost_unfinished = 15`n[completion]`n"
-		. "min_prefix_length = 3`nmin_extra_letters = 2`nmin_zipf10 = 30`n"
-		. '[ledger]' . "`n" . 'category = "autocorrection"' . "`n" . 'correction_section = "dictionary"' . "`n"
-		. 'completion_section = "dictionary_completion"' . "`n" . 'accept_label_key = "ui_typing.key_tab"' . "`n"
-		. '[words]' . "`n" . 'strength = "normal"' . "`n" . '[words.files]' . "`n" . 'charset = "charset.txt"' . "`n"
-		. "[build]`ncompletion_bucket_length = 3`n")
-	Write("dictionaries\sources.json", '[{"language":"fr"},{"language":"en"}]')
-	Write("dictionaries\fr.txt", "@format 1`n@language fr`n@alphabet abehjlnorstuzé`n@count 3`n@frequent`n"
-		. "60`tbonjour trés`n@lexicon`n@accents`ntres`ttrés`n@completions`nbon`tbonjour`tbonjour`n@end`n")
-	Write("dictionaries\en.txt", "@format 1`n@language en`n@alphabet abehjlnorstuz`n@count 1`n@frequent`n"
-		. "50`thello`n@end`n")
+	Write("constants.toml", '[ledger]' . "`n" . 'category = "autocorrection"' . "`n"
+		. 'correction_section = "dictionary"' . "`n" . 'completion_section = "dictionary_completion"' . "`n"
+		. '[words]' . "`n" . 'strength = "normal"' . "`n" . '[words.files]' . "`n" . 'charset = "charset.txt"' . "`n")
 }
 
 _DCL_Typed(Languages := [], Apps := Map()) {
@@ -44,14 +30,12 @@ _DCL_Features(Autocorrect := true, Completion := true, Languages := ["fr"], Disa
 		"languages", Languages, "disabled_apps", Disabled)))
 }
 
-; Runs Body with no layer, a temporary data folder and its own settings, with
-; the timers held so a load turn runs only when Body runs it.
+; Runs Body with no layer, a temporary data folder and its own settings.
 _DCL_With(Body) {
 	global _DictionaryLayer, Features, _LC_Settings
 	Saved := { Layer: _DictionaryLayer, Features: Features, Languages: _LC_Settings }
 	Dir := TestLongTemp() . "\dct_layer_" . A_TickCount
 	_DCL_WriteData(Dir)
-	Previous := Critical("On")
 	try {
 		_DictionaryLayer := 0
 		Features := _DCL_Features()
@@ -62,20 +46,16 @@ _DCL_With(Body) {
 		_DictionaryLayer := Saved.Layer
 		Features := Saved.Features
 		_LC_Settings := Saved.Languages
-		Critical(Previous)
 		DirDelete(Dir, true)
 	}
 }
 
-; Runs every pending load turn; returns how many ran.
-_DCL_Load() {
-	global _DictionaryLayer
-	Turns := 0
-	while IsObject(_DictionaryLayer.Job) && Turns < 10 {
-		_DictionaryLayer_LoadStep(_DictionaryLayer, _DictionaryLayer.Generation)
-		Turns += 1
-	}
-	return Turns
+; The layer over Dir, following words a test reads.
+_DCL_Start(Dir) {
+	DictionaryLayer_Init(Dir)
+	Trial := _DLT_Trial()
+	DictionaryLayer_UseWords(_DLT_Words(Trial))
+	return Trial
 }
 
 ; The log lines Body writes, as one text.
@@ -95,107 +75,58 @@ TestDictionaryLayerSettings_Init() {
 	Check(Dir) {
 		global _DictionaryLayer, _SharedDir
 		AssertThrows(() => DictionaryLayer_ConfigureProbes(() => false, () => ""), "no probes before Init")
-		AssertThrows(() => DictionaryLayer_UseEngine({}), "no engine before Init")
+		AssertThrows(() => DictionaryLayer_UseWords({}), "no words before Init")
 		DictionaryLayer_Shutdown()
 		DictionaryLayer_Init(Dir)
 		Layer := _DictionaryLayer
 		AssertEqual(Dir, Layer.DataDir)
-		AssertEqual("en, fr", _DictionaryLayer_Join(Layer.Available))
-		AssertTrue(Layer.Engine == 0 && Layer.Job == 0 && !Layer.Autocorrect && !Layer.Completion, "nothing is loaded")
+		AssertTrue(Layer.Words == 0 && !Layer.Autocorrect && !Layer.Completion && !Layer.Learn, "nothing is on")
 		AssertTrue(Layer.Excluded.Call("cmd.exe") ? true : false)
-		AssertEqual(3, Layer.Constants["correction"]["min_word_length"])
+		AssertEqual("normal", Layer.Constants["words"]["strength"])
+		State := DictionaryLayer_WordsWaiting()
+		AssertEqual(0, State.Coming.Length + State.Missing.Length, "nothing waits for words")
 		DictionaryLayer_Shutdown()
 		DictionaryLayer_Init()
-		AssertEqual(_SharedDir . "\dictionary\data", _DictionaryLayer.DataDir, "the bundled dictionaries")
+		AssertEqual(_SharedDir . "\dictionary\data", _DictionaryLayer.DataDir, "the bundled data")
 	}
 	_DCL_With(Check)
 }
 Test("dictionary layer: it starts empty over the folder it is given (dictionary-autocorrect)",
 	TestDictionaryLayerSettings_Init)
 
-TestDictionaryLayerSettings_Load() {
-	Check(Dir) {
-		global _DictionaryLayer, Features
-		Features := _DCL_Features(true, false, ["fr"], ["WinWord.EXE"])
-		DictionaryLayer_Init(Dir)
-		_DictionaryLayer.Offer := {}
-		DictionaryLayer_Sync()
-		Layer := _DictionaryLayer
-		AssertTrue(Layer.Autocorrect && !Layer.Completion)
-		AssertTrue(Layer.DisabledApps.Has("winword.exe") && Layer.DisabledApps.Count == 1)
-		AssertEqual(0, Layer.Offer, "a change of settings retires the offer")
-		AssertEqual("fr", _DictionaryLayer_Join(Layer.Job.Languages))
-		Generation := Layer.Generation
-		DictionaryLayer_Sync()
-		AssertEqual(Generation, Layer.Generation, "the same languages keep the running load")
-		_DictionaryLayer_LoadStep(Layer, Generation - 1)
-		AssertFalse(IsObject(Layer.Job.Engine), "a stale turn does nothing")
-		AssertEqual(2, _DCL_Load(), "the shared files, then one language a turn")
-		AssertEqual("fr", _DictionaryLayer_Join(Layer.Loaded))
-		AssertTrue(Layer.Engine.Dicts.Count == 1 && Layer.Engine.Dicts.Has("fr"))
-		Engine := Layer.Engine
-		DictionaryLayer_Sync()
-		AssertTrue(Layer.Engine == Engine && Layer.Job == 0, "nothing is loaded twice")
-		_DictionaryLayer_LoadStep(Layer, Layer.Generation)
-		AssertTrue(Layer.Engine == Engine, "a turn with no job does nothing")
-	}
-	_DCL_With(Check)
-}
-Test("dictionary layer: the settings load the chosen dictionary once (dictionary-autocorrect)",
-	TestDictionaryLayerSettings_Load)
-
-TestDictionaryLayerSettings_ReloadAndRelease() {
+TestDictionaryLayerSettings_Follows() {
 	Check(Dir) {
 		global _DictionaryLayer, Features, _LC_Settings
-		Features := _DCL_Features(false, true, [])
-		DictionaryLayer_Init(Dir)
+		Features := _DCL_Features(true, false, ["fr"], ["WinWord.EXE"])
+		_LC_Settings := _DCL_Typed(["fr", "es"], Map("notepad.exe", ["en"]))
+		Trial := _DCL_Start(Dir)
+		_DictionaryLayer.Offer := {}, _DictionaryLayer.Suggested := {}
 		DictionaryLayer_Sync()
 		Layer := _DictionaryLayer
-		AssertEqual(1, _DCL_Load(), "no language still loads the shared files")
-		AssertTrue(IsObject(Layer.Engine) && Layer.Engine.Dicts.Count == 0 && Layer.Loaded.Length == 0)
-		_LC_Settings := _DCL_Typed(["fr", "es"], Map("notepad.exe", ["en"]))
+		AssertTrue(Layer.Autocorrect && !Layer.Completion && Layer.Learn)
+		AssertTrue(Layer.DisabledApps.Has("winword.exe") && Layer.DisabledApps.Count == 1)
+		AssertTrue(Layer.Offer == 0 && Layer.Suggested == 0, "a change of settings retires the offer")
+		AssertEqual("fr", _DT_Text(Trial.Followed[1].Languages))
+		Lists := Trial.Followed[1].Lists
+		AssertEqual("fr,es|en", _DT_Text(Lists[1]) . "|" . _DT_Text(Lists[2]), "the languages typed, everywhere then per application")
+		Features := _DCL_Features(false, true, ["fr"], [])
 		DictionaryLayer_Sync()
-		AssertEqual("en, fr", _DictionaryLayer_Join(Layer.Job.Languages),
-			"the typed languages, global and per application, that have a dictionary")
-		AssertEqual(3, _DCL_Load())
-		AssertEqual("en, fr", _DictionaryLayer_Join(Layer.Loaded))
-		Generation := Layer.Generation
+		AssertEqual(2, Trial.Followed.Length, "completion alone keeps the words")
+		AssertEqual(0, Layer.DisabledApps.Count, "an application removed from the list is served again")
+		AssertEqual(0, Trial.Released)
 		Features := _DCL_Features(false, false)
 		DictionaryLayer_Sync()
-		AssertTrue(Layer.Engine == 0 && Layer.Job == 0 && Layer.Loaded.Length == 0, "both off release everything")
-		AssertEqual(Generation + 1, Layer.Generation)
-		DictionaryLayer_Sync()
-		AssertEqual(Generation + 1, Layer.Generation, "nothing left to release")
-		Features := _DCL_Features(true, false)
-		DictionaryLayer_Sync()
-		Pending := Layer.Generation
-		Features := _DCL_Features(false, false)
-		DictionaryLayer_Sync()
-		AssertTrue(Layer.Job == 0 && Layer.Generation == Pending + 1, "a running load is dropped too")
+		AssertEqual("2 1", Trial.Followed.Length . " " . Trial.Released, "both off let the words go, learning included")
 	}
 	_DCL_With(Check)
 }
-Test("dictionary layer: typed languages reload it and both switches off release it (dictionary-autocorrect)",
-	TestDictionaryLayerSettings_ReloadAndRelease)
+Test("dictionary layer: the words follow the settings, and are let go when both switches are off (dictionary-autocorrect)",
+	TestDictionaryLayerSettings_Follows)
 
-TestDictionaryLayerSettings_LoadFailure() {
+TestDictionaryLayerSettings_Boot() {
 	Check(Dir) {
-		global _DictionaryLayer
-		DictionaryLayer_Init(Dir)
-		FileDelete(Dir . "\dictionaries\fr.txt")
-		DictionaryLayer_Sync()
-		Log := _DCL_Log(() => _DCL_Load())
-		AssertContains(Log, "Loading the dictionaries failed: Dictionary file missing: ")
-		AssertTrue(_DictionaryLayer.Job == 0 && _DictionaryLayer.Engine == 0, "nothing half loaded is published")
-	}
-	_DCL_With(Check)
-}
-Test("dictionary layer: a dictionary that cannot load publishes nothing (dictionary-autocorrect)",
-	TestDictionaryLayerSettings_LoadFailure)
-
-TestDictionaryLayerSettings_BootAndUseEngine() {
-	Check(Dir) {
-		global _DictionaryLayer, _SharedDir
+		global _DictionaryLayer, _SharedDir, Features
+		Features := _DCL_Features(false, false)
 		Saved := _SharedDir
 		try {
 			_SharedDir := Dir . "\absent"
@@ -206,19 +137,13 @@ TestDictionaryLayerSettings_BootAndUseEngine() {
 			_DCL_WriteData(Dir . "\shared\dictionary\data")
 			_SharedDir := Dir . "\shared"
 			DictionaryLayer_BootStart()
-			AssertEqual("fr", _DictionaryLayer_Join(_DictionaryLayer.Job.Languages), "the boot syncs the settings")
+			AssertTrue(_DictionaryLayer.Words is WordsOwner, "the boot gives it its words")
 		} finally _SharedDir := Saved
-		Engine := Dictionary_New(Dir, ["fr", "en"], _DictionaryLayer.Constants)
-		Generation := _DictionaryLayer.Generation
-		DictionaryLayer_UseEngine(Engine)
-		AssertTrue(_DictionaryLayer.Engine == Engine && _DictionaryLayer.Job == 0)
-		AssertEqual(Generation + 1, _DictionaryLayer.Generation, "a pending load turn is retired")
-		AssertEqual("en, fr", _DictionaryLayer_Join(_DictionaryLayer.Loaded))
 	}
 	_DCL_With(Check)
 }
-Test("dictionary layer: the boot start creates and syncs it, or logs why not (dictionary-autocorrect)",
-	TestDictionaryLayerSettings_BootAndUseEngine)
+Test("dictionary layer: the boot start creates it with its words, or logs why not (dictionary-autocorrect)",
+	TestDictionaryLayerSettings_Boot)
 
 TestDictionaryLayerSettings_Shapes() {
 	Check(Dir) {
@@ -272,18 +197,18 @@ TestDictionaryLayerSettings_Toggle() {
 		Toggle() {
 			global _DictionaryLayer, Features, _TrayRootRequestedGeneration
 			Features := _DCL_Features(false, false)
-			DictionaryLayer_Init(Dir)
+			Trial := _DCL_Start(Dir)
 			Redraws := _TrayRootRequestedGeneration
 			Result := DictionaryLayer_ToggleFeature(Path)
 			AssertTrue(Result.handled && Result.ok)
 			AssertTrue(Features["hotstrings"]["dictionary"]["autocorrect"] == true)
 			AssertFalse(Features["hotstrings"]["dictionary"]["completion"] ? true : false)
 			AssertContains(FileRead(Dir . "\config.toml", "UTF-8"), "autocorrect = true")
-			AssertTrue(_DictionaryLayer.Autocorrect && IsObject(_DictionaryLayer.Job), "applied at once")
+			AssertTrue(_DictionaryLayer.Autocorrect && Trial.Followed.Length == 1, "applied at once")
 			AssertEqual(Redraws + 1, _TrayRootRequestedGeneration, "the menu is redrawn")
 			AssertTrue(DictionaryLayer_ToggleFeature(Path).ok)
 			AssertFalse(Features["hotstrings"]["dictionary"]["autocorrect"] ? true : false)
-			AssertTrue(!_DictionaryLayer.Autocorrect && _DictionaryLayer.Job == 0)
+			AssertTrue(!_DictionaryLayer.Autocorrect && Trial.Released == 1)
 			AssertTrue(_DictionaryLayer.Learn && DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN).ok)
 			AssertFalse(_DictionaryLayer.Learn, "the learning switch applies at once too")
 			Features := Map()

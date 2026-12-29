@@ -1629,9 +1629,9 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				}
 				HSEMatch := HSE_TryRepeatKey(ScriptInformation["MagicKey"])
 			}
-			; The dictionary layer is the lowest priority of all: asked only when no
-			; hotstring and no fallback answered this end character. Its correction is
-			; an end-character Spec, dispatched below like any autocorrection.
+			; The dictionary layer is told of an end character that no hotstring and no
+			; fallback answered: its correction comes on a later turn of the driver, and
+			; is sent only if nothing was typed since (dictionary/engine/layer.ahk).
 			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 			; Above it, the space after a magic-key expansion: a sign of the word takes
 			; it back.
@@ -1654,10 +1654,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			if (HSEMatch == "" and !WinnerExpired) {
 				DictionaryStarted := HotPath_Now()
-				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
+				DictionaryLayer_WordFinished(Char)
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
-				if (HSEMatch != "")
-					HSE_LastEndChar := Char
 			}
 			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
 			; dashes (design page typography.md), an immediate Spec with no end character.

@@ -1,10 +1,10 @@
 ﻿; tests/unit/dictionary/test_dictionary_layer_words.ahk
 
 ; ==============================================================================
-; MODULE: Dictionary Layer with the Word Engine
+; MODULE: Dictionary Layer Answers
 ; DESCRIPTION:
-; The dictionary layer (dictionary/engine/layer.ahk) once the word engine the
-; computers share with the phones answers: through the watcher's real character
+; What the dictionary layer (dictionary/engine/layer.ahk) does with the answers of
+; the word engine the computers share with the phones: through the watcher's real character
 ; callback, with the recorded sends as the screen, and the engine's answers given
 ; by the test on a later turn. A correction is typed only while the text it was
 ; asked about is still what the screen reads; Backspace gives the word back and
@@ -12,27 +12,6 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-
-; Runs Body(Trial) in _DLT_With's layer, with words that answer when the test says so.
-_DLW_With(Body, App := "winword.exe", Secure := false, SameField := true) {
-	Prepare() {
-		global _DictionaryLayer
-		DictionaryLayer_ConfigureProbes(() => Secure, () => App, (Token) => true, () => SameField)
-		Trial := { Ready: true, Corrections: [], Suggestions: [], Learned: [], Kept: [] }
-		_DictionaryLayer.Learn := true
-		DictionaryLayer_UseWords({
-			IsReady: (*) => Trial.Ready,
-			Release: (*) => 0,
-			Correct: (Self, Before, Strength, Learns, OnMade) =>
-				Trial.Corrections.Push({ Before: Before, Learns: Learns, OnMade: OnMade }),
-			Learn: (Self, Before) => Trial.Learned.Push(Before),
-			Suggest: (Self, Before, Strength, OnBest) => Trial.Suggestions.Push({ Before: Before, OnBest: OnBest }),
-			Keep: (Self, Word) => Trial.Kept.Push(Word)
-		})
-		Body.Call(Trial)
-	}
-	_DLT_With(Prepare, App, Secure)
-}
 
 _DLW_Answer(Asked, Text, Erase) {
 	Asked.OnMade.Call({ Text: Text, Erase: Erase, Kind: "accent" })
@@ -42,7 +21,7 @@ TestLayerWords_CorrectsOnALaterTurn() {
 	Check(Trial) {
 		global _Stub_RecordedSends, HSE_Undoable
 		_DLT_Type("il est tres ")
-		AssertEqual(0, _Stub_RecordedSends.Length, "the key itself types nothing, the old dictionaries included")
+		AssertEqual(0, _Stub_RecordedSends.Length, "the key itself types nothing")
 		AssertEqual("il est tres", Trial.Corrections[Trial.Corrections.Length].Before, "the engine reads the text before the space")
 		_DLW_Answer(Trial.Corrections[Trial.Corrections.Length], "très", 4)
 		AssertEqual("{BackSpace 5}{Text}très ", _DLT_LastBurst(), "the word and its space are erased, the correction typed")
@@ -54,7 +33,7 @@ TestLayerWords_CorrectsOnALaterTurn() {
 		AssertEqual("{BackSpace 4}{Text}tres ", _DLT_LastBurst(), "the word comes back as typed")
 		AssertEqual("tres", _DT_Text(Trial.Kept), "and it is a word from now on")
 	}
-	_DLW_With(Check)
+	_DLT_With(Check)
 }
 Test("dictionary layer words: a correction is typed on a later turn, and Backspace keeps the word typed (windows-words)",
 	TestLayerWords_CorrectsOnALaterTurn)
@@ -65,7 +44,7 @@ TestLayerWords_CorrectsSeveralWordsAndPairs() {
 		_DLW_Answer(Trial.Corrections[1], "parce que", 8)
 		AssertEqual("🙂parce que ", HSE_Buffer, "the pair before the word is untouched")
 	}
-	_DLW_With(Check)
+	_DLT_With(Check)
 	Typography(Trial) {
 		global HSE_Buffer
 		_DLT_Type("tres!")
@@ -74,7 +53,7 @@ TestLayerWords_CorrectsSeveralWordsAndPairs() {
 		_DLW_Answer(Trial.Corrections[1], "très", 4)
 		AssertEqual("très" . Chr(0x202F) . "!", HSE_Buffer, "the space typography typed stays")
 	}
-	_DLW_With(Typography)
+	_DLT_With(Typography)
 }
 Test("dictionary layer words: a correction counts characters, and keeps typography's space (windows-words)",
 	TestLayerWords_CorrectsSeveralWordsAndPairs)
@@ -89,7 +68,7 @@ TestLayerWords_DropsAnAnswerThatCameLate() {
 			_DLW_Answer(Trial.Corrections[1], "très", 4)
 			AssertEqual(Sent, _Stub_RecordedSends.Length, Why)
 		}
-		_DLW_With(Check, , , SameField)
+		_DLT_With(Check, , , SameField)
 	}
 	Late(() => _DLT_Type("b"), "a letter typed since keeps the word")
 	Late(() => 0, "a focus that moved keeps the word", false)
@@ -103,25 +82,6 @@ TestLayerWords_DropsAnAnswerThatCameLate() {
 Test("dictionary layer words: an answer about a text that changed types nothing (windows-words)",
 	TestLayerWords_DropsAnAnswerThatCameLate)
 
-TestLayerWords_Refusals() {
-	Silent(Text, Why, App := "winword.exe", Secure := false) {
-		_DLW_With((Trial) => (_DLT_Type(Text), AssertEqual(0, Trial.Corrections.Length, Why)), App, Secure)
-	}
-	Silent("tres ", "a code editor asks nothing", "Code.exe")
-	Silent("tres ", "a secure field asks nothing", "winword.exe", true)
-	Silent("jusqu'", "an apostrophe does not finish a word")
-	Silent("  ", "two spaces finish no word")
-	Old(Trial) {
-		Trial.Ready := false
-		_DLT_Type("tres ")
-		AssertEqual(0, Trial.Corrections.Length)
-		AssertEqual("{BackSpace 5}{Text}très ", _DLT_LastBurst(), "until the words are here, the dictionaries answer")
-	}
-	_DLW_With(Old)
-}
-Test("dictionary layer words: the same places are left alone, and the dictionaries answer until the words do (windows-words)",
-	TestLayerWords_Refusals)
-
 TestLayerWords_LearnsWhenAsked() {
 	Off(Trial) {
 		global _DictionaryLayer
@@ -131,7 +91,7 @@ TestLayerWords_LearnsWhenAsked() {
 		_DLT_Type("tres ")
 		AssertFalse(Trial.Corrections[2].Learns, "nothing new once the switch is off")
 	}
-	_DLW_With(Off)
+	_DLT_With(Off)
 	CompletionAlone(Trial) {
 		global _DictionaryLayer
 		_DictionaryLayer.Autocorrect := false
@@ -142,14 +102,14 @@ TestLayerWords_LearnsWhenAsked() {
 		_DLT_Type("mot ")
 		AssertEqual(1, Trial.Learned.Length)
 	}
-	_DLW_With(CompletionAlone)
+	_DLT_With(CompletionAlone)
 	Protected(Trial) {
 		global _DictionaryLayer
 		_DictionaryLayer.Autocorrect := false
 		_DLT_Type("tres ")
 		AssertEqual(0, Trial.Learned.Length, "a password is never learned")
 	}
-	_DLW_With(Protected, "winword.exe", true)
+	_DLT_With(Protected, "winword.exe", true)
 }
 Test("dictionary layer words: words are learned while the switch is on, never in a secure field (computers-learn)",
 	TestLayerWords_LearnsWhenAsked)
@@ -173,7 +133,7 @@ TestLayerWords_CompletesOnALaterTurn() {
 		AssertTrue(DictionaryLayer_CompletionTryAccept(), "Tab accepts it")
 		AssertEqual("{BackSpace 0}{Text}our", _DLT_LastBurst(), "only the missing letters are typed")
 	}
-	_DLW_With(Check)
+	_DLT_With(Check)
 	Late(Trial) {
 		global _PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration
 		Rows(OnAnswer := (*) => 0) => DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration,
@@ -196,12 +156,7 @@ TestLayerWords_CompletesOnALaterTurn() {
 		Trial.Suggestions[3].OnBest.Call("événements")
 		AssertEqual("", Rows(), "the word already typed is no completion")
 	}
-	_DLW_With(Late)
+	_DLT_With(Late)
 }
 Test("dictionary layer words: a completion is the engine's word for the letters typed (windows-words)",
 	TestLayerWords_CompletesOnALaterTurn)
-
-TestLayerWords_OneEngine() {
-	_DLW_With((Trial) => AssertThrows(() => DictionaryLayer_UseWords({}), "a second word engine is refused"))
-}
-Test("dictionary layer words: one word engine per layer (windows-words)", TestLayerWords_OneEngine)

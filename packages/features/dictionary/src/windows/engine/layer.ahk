@@ -4,20 +4,17 @@
 ; MODULE: Dictionary Layer
 ; DESCRIPTION:
 ; The runtime of the offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md)
-; on Windows: which dictionaries are loaded and when, and the two questions the
-; hotstring engine asks it, the correction of a finished word and the
-; completion of the word being typed. The decisions themselves belong to the
-; word engine the computers share with the phones (dictionary/engine/words.ahk)
-; once the words of every language written are loaded, and until then to the
-; engine port (dictionary/engine/dictionary.ahk), as on macOS and Linux.
+; on Windows: the two questions the hotstring engine asks it, the correction of a
+; finished word and the completion of the word being typed. The decisions belong
+; to the word engine the computers share with the phones
+; (dictionary/engine/words.ahk), once the words of every language written are
+; loaded; until then nothing is corrected, as on macOS and Linux.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Ownership: DictionaryLayer_Init creates the one layer and refuses a second;
 ;    the boot arms it from a one-shot timer after « ready », never on the boot
-;    path. DictionaryLayer_Sync loads the dictionaries the settings need (one
-;    language per timer turn, so the main thread is held for one file at a
-;    time), reloads them when the languages change and releases them when both
-;    switches are off.
+;    path. DictionaryLayer_Sync has the words follow the languages written, and
+;    lets them go when both switches are off.
 ; 2. Lowest priority: the watcher asks for a correction only when no hotstring,
 ;    no fallback and no visible hotstring preview answered the end character,
 ;    and for a completion only when the preview has no row to show. A correction
@@ -65,7 +62,6 @@ global DICTIONARY_ANSWER_AWAITED := {}
 
 
 
-
 ; ====================================
 ; ====================================
 ; ======= 1/ Lifecycle ===============
@@ -84,23 +80,21 @@ DictionaryLayer_Init(DataDir := "") {
 		DataDir := _SharedDir . "\dictionary\data"
 	Layer := {
 		DataDir: DataDir,
-		Available: Dictionary_AvailableLanguages(DataDir),
 		Excluded: Dictionary_ExcludedAppMatcher(DataDir, "windows"),
 		Constants: ParseTomlFile(DataDir . "\constants.toml"),
-		Engine: 0, Loaded: [], Job: 0, Generation: 0, Words: 0, Suggested: 0,
+		Words: 0, Suggested: 0,
 		Autocorrect: false, Completion: false, Learn: false, Selected: [], DisabledApps: Map(),
 		Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp,
 		SurfaceFn: TooltipSurfaceTokenIsCurrent, SameFieldFn: _PrefixEnsureInputContext
 	}
 	_DictionaryLayer := Layer
-	LoggerInfo("Dictionary", "Dictionary layer initialised: {1} language(s) available ({2}).",
-		Layer.Available.Length, _DictionaryLayer_Join(Layer.Available))
+	LoggerInfo("Dictionary", "Dictionary layer initialised.")
 }
 
 /**
  * The boot's entry, from a one-shot timer armed after « Driver fully
- * initialised — ready »: creates the layer, then loads what the settings ask.
+ * initialised — ready »: creates the layer, then has the words follow the settings.
  */
 DictionaryLayer_BootStart() {
 	try {
@@ -119,7 +113,6 @@ DictionaryLayer_Shutdown() {
 	global _DictionaryLayer
 	if !IsObject(_DictionaryLayer)
 		return
-	_DictionaryLayer.Generation += 1
 	if IsObject(_DictionaryLayer.Words)
 		_DictionaryLayer.Words.Release()
 	_DictionaryLayer := 0
@@ -165,7 +158,7 @@ DictionaryLayer_ConfigureProbes(SecureFieldFn, AppFn, SurfaceFn := TooltipSurfac
 }
 
 /**
- * Applies the settings: loads, reloads or releases the dictionaries.
+ * Applies the settings: the words follow the languages written, or are let go.
  * Called once the layer starts and after every change of its settings or of
  * the typed languages.
  */
@@ -184,89 +177,10 @@ DictionaryLayer_Sync() {
 	if !Layer.Autocorrect && !Layer.Completion {
 		if IsObject(Layer.Words)
 			Layer.Words.Release()
-		if IsObject(Layer.Engine) || IsObject(Layer.Job) {
-			Layer.Generation += 1
-			Layer.Engine := 0, Layer.Loaded := [], Layer.Job := 0
-			LoggerInfo("Dictionary", "Dictionaries released: autocorrection and completion are off.")
-		}
 		return
 	}
 	if IsObject(Layer.Words)
 		Layer.Words.Follow(Layer.Selected, _DictionaryLayer_TypedLists())
-	Needed := _DictionaryLayer_NeededLanguages(Layer)
-	Wanted := _DictionaryLayer_Join(Needed)
-	if IsObject(Layer.Job) && _DictionaryLayer_Join(Layer.Job.Languages) == Wanted
-		return
-	if IsObject(Layer.Engine) && _DictionaryLayer_Join(Layer.Loaded) == Wanted {
-		; A load still queued for other languages would replace this engine.
-		if IsObject(Layer.Job) {
-			Layer.Generation += 1
-			Layer.Job := 0
-		}
-		return
-	}
-	Layer.Generation += 1
-	Layer.Job := { Languages: Needed, Next: 1, Engine: 0, Started: PerfClockTicks() }
-	LoggerStart("Dictionary", "Loading the dictionaries: {1}.", Wanted == "" ? "none" : Wanted)
-	TimerArmOneShotMs(_DictionaryLayer_LoadStep.Bind(Layer, Layer.Generation), 1)
-}
-
-; One load turn: the shared files first, then one language per turn.
-_DictionaryLayer_LoadStep(Layer, Generation) {
-	if Layer.Generation != Generation || !IsObject(Layer.Job)
-		return
-	Job := Layer.Job
-	try {
-		if !IsObject(Job.Engine) {
-			Job.Engine := Dictionary_New(Layer.DataDir, [], Layer.Constants)
-		} else {
-			Dictionary_AddLanguage(Job.Engine, Job.Languages[Job.Next])
-			Job.Next += 1
-		}
-	} catch as Err {
-		Layer.Job := 0
-		LoggerError("Dictionary", "Loading the dictionaries failed: {1}.", Err.Message)
-		return
-	}
-	if Job.Next <= Job.Languages.Length {
-		TimerArmOneShotMs(_DictionaryLayer_LoadStep.Bind(Layer, Generation), 1)
-		return
-	}
-	Layer.Engine := Job.Engine
-	Layer.Loaded := Job.Languages
-	Layer.Job := 0
-	LoggerSuccess("Dictionary", "Dictionaries loaded ({1}) in {2} ms.",
-		Job.Languages.Length ? _DictionaryLayer_Join(Job.Languages) : "none",
-		Round((PerfClockTicks() - Job.Started) * 1000 / PerfClockFrequency()))
-}
-
-/**
- * Publishes an already built engine (tests, which load the files once).
- * @param {Object} Engine Dictionary_New's result.
- */
-DictionaryLayer_UseEngine(Engine) {
-	Layer := _DictionaryLayer_Require()
-	Layer.Generation += 1
-	Layer.Job := 0
-	Layer.Engine := Engine
-	Loaded := []
-	for Language in Engine.Dicts
-		Loaded.Push(Language)
-	Layer.Loaded := Loaded
-}
-
-; Every language that can be a guard or a candidate: the selected ones and every
-; typed language, global or per application, that has a dictionary.
-_DictionaryLayer_NeededLanguages(Layer) {
-	Wanted := Map()
-	for List in [Layer.Selected, _DictionaryLayer_TypedLists()*]
-		for Language in List
-			Wanted[Language] := true
-	Out := []
-	for Language in Layer.Available
-		if Wanted.Has(Language)
-			Out.Push(Language)
-	return Out
 }
 
 ; The languages typed: the global list, then the one of each application.
@@ -278,7 +192,7 @@ _DictionaryLayer_TypedLists() {
 	return Out
 }
 
-; Whether the word engine shared with the phones answers.
+; Whether the words of every language written are loaded, so that the layer answers.
 _DictionaryLayer_WordsReady(Layer) {
 	return IsObject(Layer.Words) && Layer.Words.IsReady()
 }
@@ -358,30 +272,10 @@ _DictionaryLayer_TrailingWord(Buffer, &StartKnown) {
 	return SubStr(Buffer, Position + 1)
 }
 
-; Whether the layer may answer in the window in front, and which one it is.
-_DictionaryLayer_AdmitApp(Layer, &App) {
+; Whether the layer may answer in the window in front.
+_DictionaryLayer_AdmitApp(Layer) {
 	App := StrLower(Layer.AppFn.Call())
 	return App != "" && !Layer.Excluded.Call(App) && !Layer.DisabledApps.Has(App) && !Layer.SecureFieldFn.Call()
-}
-
-; The languages in force for the window in front, or "" when the layer cannot
-; answer there. The dictionaries a guard needs and the layer has not loaded yet
-; (a typed language just added) are requested, and nothing is answered meanwhile.
-_DictionaryLayer_Admit(Layer, &App) {
-	if !IsObject(Layer.Engine) || !_DictionaryLayer_AdmitApp(Layer, &App)
-		return ""
-	Typed := LanguageConflicts_LanguagesFor(LanguageConflicts_Settings(), "windows", App)["languages"]
-	Active := Dictionary_ActiveLanguages(Layer.Selected, Typed, Layer.Available)
-	for List in [Active.Candidates, Active.Guards] {
-		for Language in List {
-			if !Layer.Engine.Dicts.Has(Language) {
-				if !IsObject(Layer.Job)
-					TimerArmOneShotMs(DictionaryLayer_Sync, 1)
-				return ""
-			}
-		}
-	}
-	return Active
 }
 
 
@@ -395,52 +289,29 @@ _DictionaryLayer_Admit(Layer, &App) {
 ; ====================================
 
 /**
- * The correction of the word an end character just finished, as a transient
- * hotstring Spec for HSE_DispatchMatch, or "". Asked by the watcher only when
- * nothing else answered this character. The word engine is only asked here: its
- * correction is typed later (_DictionaryLayer_Corrected), and a word it leaves is
+ * Asks the word engine about the word an end character just finished. Called by
+ * the watcher only when nothing else answered this character. The correction is
+ * typed on a later turn (_DictionaryLayer_Corrected), and a word it leaves is
  * learned, while completion alone is on too, as on the phone.
  * @param {String} Char The end character just fed to the engine.
- * @returns {Object|String}
  */
-DictionaryLayer_CorrectionSpec(Char) {
+DictionaryLayer_WordFinished(Char) {
 	global _DictionaryLayer, HSE_Buffer, HSE_WORD_TERMINATORS, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 	Layer := _DictionaryLayer
-	if !IsObject(Layer) || !(Layer.Autocorrect || Layer.Learn) || A_IsSuspended
-		return ""
+	if !IsObject(Layer) || !(Layer.Autocorrect || Layer.Learn) || A_IsSuspended || !_DictionaryLayer_WordsReady(Layer)
+		return
 	if Char == "" || !InStr(HSE_WORD_TERMINATORS, Char, true)
 			|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)
-		return ""
+		return
 	; A hotstring preview on screen is the user's next action: the layer stays out.
 	if HSE_PrivateAncestry != "" || (IsObject(_PrefixVisibleFireDecisions) && _PrefixVisibleFireDecisions.Length)
-		return ""
+		return
 	if SubStr(HSE_Buffer, -StrLen(Char)) !== Char
-		return ""
+		return
 	Before := SubStr(HSE_Buffer, 1, StrLen(HSE_Buffer) - StrLen(Char))
 	Word := _DictionaryLayer_TrailingWord(Before, &StartKnown)
-	if !StartKnown || Word == ""
-		return ""
-	if _DictionaryLayer_WordsReady(Layer) {
-		if _DictionaryLayer_AdmitApp(Layer, &App)
-			_DictionaryLayer_AskWord(Layer, Before, Char)
-		return ""
-	}
-	if !Layer.Autocorrect || StrLen(Word) < Layer.Constants["correction"]["min_word_length"]
-		return ""
-	Active := _DictionaryLayer_Admit(Layer, &App)
-	if !IsObject(Active)
-		return ""
-	Started := HotPath_Now()
-	Result := Dictionary_Correct(Layer.Engine, Word, Active, &Reason)
-	HotPath_LogIfSlow("Dictionary.Correct", Started, "letters=" . StrLen(Word))
-	if !IsObject(Result) {
-		if LoggerIsDebugEnabled()
-			LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
-		return ""
-	}
-	LoggerDebug("Dictionary", "Correction ({1}, {2}) of a {3}-letter word.", Result.Kind, Result.Language, StrLen(Word))
-	; The category and section come from constants.toml [ledger], through the engine.
-	return _DictionaryLayer_CorrectionOf(Word, Result.Output, Result.Category, Result.Section)
+	if StartKnown && Word != "" && _DictionaryLayer_AdmitApp(Layer)
+		_DictionaryLayer_AskWord(Layer, Before, Char)
 }
 
 ; The transient Spec that types a correction in place of what was typed.
@@ -490,7 +361,7 @@ _DictionaryLayer_Corrected(Layer, Asked, Made) {
 		Spec := _DictionaryLayer_CorrectionOf(Typed, Made.Text, Ledger["category"], Ledger["correction_section"])
 		; Taken back, the word typed is a word from now on.
 		Spec.OnUndone := () => Layer.Words.Keep(Typed)
-		LoggerDebug("Dictionary", "Correction ({1}, words in context) of {2} character(s).", Made.Kind, Made.Erase)
+		LoggerDebug("Dictionary", "Correction ({1}) of {2} character(s).", Made.Kind, Made.Erase)
 		_PrefixFireLater(Spec, Ending)
 	} finally Critical(PreviousCritical)
 }
@@ -552,26 +423,12 @@ DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputGenerati
 	Word := _DictionaryLayer_TrailingWord(HSE_Buffer, &StartKnown)
 	if !StartKnown || Word !== PrefixSnapshot
 		return ""
-	if _DictionaryLayer_WordsReady(Layer) {
-		if !_DictionaryLayer_AdmitApp(Layer, &App)
-			return ""
-		Best := _DictionaryLayer_Suggestion(Layer, Word, InputGeneration, OnAnswer)
-		if Best == "" || Best == DICTIONARY_ANSWER_AWAITED
-			return Best
-		return _DictionaryLayer_OfferItems(Layer, Best, ContentGeneration, InputGeneration)
-	}
-	if StrLen(Word) < Layer.Constants["completion"]["min_prefix_length"]
+	if !_DictionaryLayer_WordsReady(Layer) || !_DictionaryLayer_AdmitApp(Layer)
 		return ""
-	Active := _DictionaryLayer_Admit(Layer, &App)
-	if !IsObject(Active)
-		return ""
-	Started := HotPath_Now()
-	Result := Dictionary_Complete(Layer.Engine, Word, Active, &Reason)
-	HotPath_LogIfSlow("Dictionary.Complete", Started, "letters=" . StrLen(Word))
-	if !IsObject(Result)
-		return ""
-	Result.Word := Word
-	return _DictionaryLayer_OfferItems(Layer, Result, ContentGeneration, InputGeneration)
+	Best := _DictionaryLayer_Suggestion(Layer, Word, InputGeneration, OnAnswer)
+	if Best == "" || Best == DICTIONARY_ANSWER_AWAITED
+		return Best
+	return _DictionaryLayer_OfferItems(Layer, Best, ContentGeneration, InputGeneration)
 }
 
 ; The best word of the word engine for the word being typed: { Word, Output, Suffix, Category, Section }, "" when
