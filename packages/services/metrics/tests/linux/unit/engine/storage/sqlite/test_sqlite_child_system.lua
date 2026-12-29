@@ -166,7 +166,8 @@ helpers.describe("sqlite child: what a leaving child left in its diagnostics", f
 				return count
 			end
 			calls.poll = function(real, fds, count, timeout)
-				if ended and timeout ~= 0 then waits = waits + 1 end
+				-- A wait on no pipe is for the child itself to leave.
+				if ended and count > 0 and timeout ~= 0 then waits = waits + 1 end
 				return real(fds, count, timeout)
 			end
 			local program = Host.stand_in(dir, "leaves", "while [ -d '" .. dir .. "' ]; do sleep 0.1; done >/dev/null </dev/null &"
@@ -215,6 +216,18 @@ helpers.describe("sqlite child: how one ends", function()
 			local result = child.run(program, db, "SELECT 1;", RUN)
 			helpers.assert_eq(result, { status = "refused", exit_code = 3, stderr = "" })
 			helpers.assert_true(exists(dir .. "/finished"), "it was killed half way")
+		end)
+	end)
+
+	helpers.it("ends at the deadline a child that closed its output and stays", function()
+		Host.with_child(function(child, dir, db)
+			local program = Host.stand_in(dir, "stays", "exec >&-; sleep 3; : > '" .. dir .. "/stayed'")
+			local result
+			local lines = Store.logged(function() result = child.run(program, db, "SELECT 1;", 300) end)
+			helpers.assert_eq(result, { status = "lost", detail = "deadline" }, "nobody knows what became of the script")
+			helpers.assert_eq(exists(dir .. "/stayed"), false, "the daemon waited for it")
+			helpers.assert_nil(child.pid())
+			helpers.assert_eq(Store.count(lines, "error", "missed its 300 ms deadline"), 1)
 		end)
 	end)
 

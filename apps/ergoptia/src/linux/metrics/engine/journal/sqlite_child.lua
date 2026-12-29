@@ -55,6 +55,9 @@ local SIGKILL, SIGPIPE = 9, 13
 local POSIX_SPAWN_SETSIGDEF, POSIX_SPAWN_SETSIGMASK = 4, 8
 local WNOHANG = 1
 
+-- Between two looks at a child that is leaving.
+local EXIT_POLL_MS = 5
+
 -- The FFI bindings, resolved once; false when this runtime has none.
 local _native = nil
 
@@ -132,6 +135,14 @@ local function close_fd(n, fd)
 	if fd and fd >= 0 then n.C.ergopti_sqlite_child_close(fd) end
 end
 
+--- Closes the daemon's ends of a child's three pipes, once.
+local function close_pipes(n, child)
+	close_fd(n, child.stdin)
+	close_fd(n, child.stdout)
+	close_fd(n, child.stderr)
+	child.stdin, child.stdout, child.stderr = -1, -1, -1
+end
+
 --- Decodes a waitpid status: the exit code, or nil for a child a signal ended.
 local function exit_code_of(status)
 	if status % 128 == 0 then return math.floor(status / 256) % 256 end
@@ -141,10 +152,7 @@ end
 --- Ends the child: kill it when asked, then reap it and close its descriptors.
 --- @return number|nil exit_code
 local function reap(n, child, kill)
-	close_fd(n, child.stdin)
-	close_fd(n, child.stdout)
-	close_fd(n, child.stderr)
-	child.stdin, child.stdout, child.stderr = -1, -1, -1
+	close_pipes(n, child)
 	if _child == child and child.pid <= 0 then _child = nil end
 	-- Already reaped: waitpid(-1) would reap another of the daemon's children.
 	if child.pid <= 0 then return nil end
@@ -157,6 +165,30 @@ local function reap(n, child, kill)
 	if _child == child then _child = nil end
 	if waited ~= child.pid then return nil end
 	return exit_code_of(tonumber(status[0]))
+end
+
+--- Lets a child that ended its output leave, then reaps it. One still there at the
+--- end of the time left is killed: waiting for it would hold the whole daemon.
+--- @param budget_ms number The time left; a child already gone is seen even without any.
+--- @return boolean left False when it was killed.
+--- @return number|nil exit_code
+local function reap_leaving(n, child, budget_ms)
+	close_pipes(n, child)
+	local started, status = now_ms(n), n.ffi.new("int[1]")
+	while true do
+		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
+		if waited == child.pid then
+			child.pid = -1
+			reap(n, child, false)
+			return true, exit_code_of(tonumber(status[0]))
+		end
+		if waited == -1 and n.ffi.errno() ~= EINTR then return true, reap(n, child, false) end
+		if now_ms(n) - started >= budget_ms then
+			reap(n, child, true)
+			return false
+		end
+		n.C.ergopti_sqlite_child_poll(nil, 0, EXIT_POLL_MS)
+	end
 end
 
 
@@ -252,7 +284,7 @@ end
 --- @return string outcome "ack", "eof" or "deadline".
 --- @return string stdout
 --- @return string stderr
-local function exchange(n, child, payload, token, deadline_ms)
+local function exchange(n, child, payload, token, started, deadline_ms)
 	local ffi, C = n.ffi, n.C
 	local fds = ffi.new("struct ergopti_sqlite_child_pollfd[3]")
 	local sent, out, err = 0, {}, {}
@@ -260,7 +292,6 @@ local function exchange(n, child, payload, token, deadline_ms)
 	local tail, total = "", 0
 	local ack = token .. "\n"
 	local stdout_open, stderr_open = true, true
-	local started = now_ms(n)
 	while true do
 		local remaining = deadline_ms - (now_ms(n) - started)
 		if remaining <= 0 then return "deadline", table.concat(out), table.concat(err) end
@@ -412,7 +443,8 @@ function M.run(program, db_path, script, deadline_ms)
 	local child = _child
 	local token = Frame.draw_token(script)
 	local payload = Frame.payload(script, token)
-	local outcome, output, stderr = exchange(n, child, payload, token, deadline_ms)
+	local started = now_ms(n)
+	local outcome, output, stderr = exchange(n, child, payload, token, started, deadline_ms)
 	if outcome == "ack" then
 		local trailing, eof = drain_now(n, child.stdout)
 		local late_errors = drain_now(n, child.stderr)
@@ -424,12 +456,16 @@ function M.run(program, db_path, script, deadline_ms)
 		end
 		return { status = "ok", output = output:sub(1, #output - #token - 1), stderr = stderr .. late_errors }
 	end
+	local left, code
 	if outcome == "deadline" then
 		reap(n, child, true)
+	else
+		left, code = reap_leaving(n, child, deadline_ms - (now_ms(n) - started))
+	end
+	if not left then
 		Logger.error(LOG, "The persistent sqlite3 child missed its %d ms deadline; it was ended.", deadline_ms)
 		return { status = "lost", detail = "deadline" }
 	end
-	local code = reap(n, child, false)
 	return { status = "refused", stderr = stderr, exit_code = code }
 end
 
