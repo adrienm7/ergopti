@@ -772,6 +772,25 @@ the trace wrote a file there and the send had no segment, so which one waited is
 known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
 Windows held the send; not named, look outside the key's path.
 
+### project-ahk-test-races-the-drivers-own-timers
+
+A test that takes each step itself still shares the process with the timers the driver
+armed: the retry of a refused handle (50 ms), the poll of the swap handshake (50 ms) and
+the retry of a refused exit (100 ms). On a busy host they came due between two checks.
+Two of them left through a real `ExitApp(0)`, which ended the whole run with no red test
+named. A closed handle's value also goes to the next object any thread opens, so
+« this handle is open » compares the object (`CompareObjectHandles`), never the value.
+Action: double the function that arms the timer; `ERGOPTI_TEST_PACE_MS=70` shows such a
+race every time.
+
+### project-ahk-paste-delay-starts-after-the-chord
+
+`SendInstant` arms the clipboard's return before the Ctrl+V, so that a failure cannot
+keep the text there. The delay then also ran during the wait for clipboard readers
+(up to 100 ms) and the injection: the application had what was left of 200 ms, and past
+it pasted the user's old clipboard. Action: the timer is started again once the chord is
+sent; keep both. The gesture's plain paste and macOS and Linux start theirs after it.
+
 ### project-ahk-key-before-the-first-statement
 
 AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and

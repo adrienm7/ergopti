@@ -87,6 +87,8 @@ ScriptedUpdaterRequest_Serve(Request, Fn) {
 ; Runs Fn and returns the lines it logged, each as "[LEVEL] [module] text",
 ; joined by line feeds. Nothing is folded and nothing reaches a file. A call that
 ; returns while still holding the keyboard thread (Critical) is a failure.
+; No timer interrupts Fn, unless it waits for one: the line of another module's timer
+; joined the answer on a busy host.
 ; @param Fn {Func}
 ; @returns {String}
 UpdaterLog_Of(Fn) {
@@ -103,6 +105,9 @@ UpdaterLog_Of(Fn) {
 		; The next identical line is a line of its own, not a repeat.
 		_LOGGER_DEDUP_KEY := ""
 	}
+	; Held before the first line is kept and until the last one is: a timer due during
+	; Fn runs as soon as it is let go.
+	TestTimersHold(SetTimer, true)
 	try {
 		LOGGER_LOG_PATH := "", LOGGER_ERRORS_LOG_PATH := "", LOGGER_MIN_LEVEL := "TRACE"
 		_LOGGER_DEDUP_KEY := "", _LOGGER_REPEAT_ENABLED := false
@@ -115,6 +120,7 @@ UpdaterLog_Of(Fn) {
 		LOGGER_LOG_PATH := Saved.Path, LOGGER_ERRORS_LOG_PATH := Saved.Errors, LOGGER_MIN_LEVEL := Saved.Level
 		_LOGGER_REPEAT_ENABLED := Saved.Repeat, _LOGGER_TEST_SINK := Saved.Sink
 		_LoggerRefreshFastFlags()
+		TestTimersHold(SetTimer, false)
 	}
 	return Text
 }
@@ -133,12 +139,15 @@ UpdaterExit_Asked(Fn, DuringExit := () => 0) {
 		finally
 			Ended := true
 	}
-	OnExit(Refuse, -1)
-	try {
-		SetTimer(Run, -1)
+	Settle() {
 		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
 		while !Ended && A_TickCount < Deadline
 			Sleep(10)
+	}
+	OnExit(Refuse, -1)
+	try {
+		SetTimer(Run, -1)
+		TestTimersAwait(Settle)
 		AssertTrue(Ended, "the call never ended")
 	} finally {
 		SetTimer(Run, 0)
@@ -173,8 +182,11 @@ UpdaterDoubles_With(Doubles, Fn) {
 ; @param Condition {Func}
 ; @param Message {String} What the user would miss.
 UpdaterWait_Until(Condition, Message) {
-	Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
-	while !Condition() && A_TickCount < Deadline
-		Sleep(10)
+	TestTimersAwait(Settle)
+	Settle() {
+		Deadline := A_TickCount + TEST_NATIVE_SETTLE_TIMEOUT_MS
+		while !Condition() && A_TickCount < Deadline
+			Sleep(10)
+	}
 	AssertTrue(Condition(), Message)
 }

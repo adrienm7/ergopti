@@ -132,7 +132,16 @@ if !IsSet(_AHK_INTERACTIVE)
 
 ; Throw a TestFailure when ``Condition`` is falsy. The accompanying message
 ; describes the property being checked, for use in the CI failure log.
+; Waits before a check when the run asks for it (ERGOPTI_TEST_PACE_MS), as a busy host
+; does: a timer due between two steps of a test then comes due there each time.
+_TestPace() {
+	static Ms := Integer(EnvGet("ERGOPTI_TEST_PACE_MS") || 0)
+	if Ms
+		Sleep(Ms)
+}
+
 Assert(Condition, Message := "assertion failed") {
+	_TestPace()
 	if !Condition {
 		throw Error(Message)
 	}
@@ -166,6 +175,7 @@ _TestAppendProgress(line) {
 ; true is still 1, and object comparison is identity either way — the ONLY
 ; behaviour that changes is string case, which is the behaviour we want back.
 AssertEqual(Expected, Actual, Message := "values differ") {
+	_TestPace()
 	if (Expected !== Actual) {
 		throw Error(Message . " - expected: <" . _DescribeValue(Expected)
 			. ">, actual: <" . _DescribeValue(Actual) . ">")
@@ -177,6 +187,7 @@ AssertTrue(Value, Message := "expected true") {
 }
 
 AssertFalse(Value, Message := "expected false") {
+	_TestPace()
 	if Value {
 		throw Error(Message . " - actual: <" . _DescribeValue(Value) . ">")
 	}
@@ -186,6 +197,7 @@ AssertFalse(Value, Message := "expected false") {
 ; to a case-INSENSITIVE search, so AssertContains(output, "BTW") was satisfied by
 ; an output containing "btw".
 AssertContains(Haystack, Needle, Message := "substring not found") {
+	_TestPace()
 	if !InStr(Haystack, Needle, true) {
 		throw Error(Message . " — needle <" . Needle . "> not in <" . Haystack . ">")
 	}
@@ -1409,20 +1421,35 @@ _TestReplayCommand(Interpreter, Entry, Arguments) {
 	return Command
 }
 
+; How many scenarios hold every timer back now (support/core/timers_due.ahk).
+global TEST_TIMERS_HELD := 0
+
+; Runs a wait for a timer, which timers held back would never end.
+; @param Wait {Func}
+TestTimersAwait(Wait) {
+	global TEST_TIMERS_HELD
+	Thread("NoTimers", false)
+	try Wait.Call()
+	finally Thread("NoTimers", TEST_TIMERS_HELD > 0)
+}
+
 ; Lets every one-shot timer that is due run, even under a scenario's Critical. A
 ; timer armed now fires after those armed before it, so its own run says that
 ; theirs are done; a pause of some milliseconds only hoped so.
 TestTimerTurn() {
 	State := {Runs: 0}
 	Mark := (*) => State.Runs += 1
+	Served() {
+		while State.Runs < Awaited
+			Sleep(1)
+	}
 	Previous := Critical("Off")
 	try {
 		; Twice: the first turn may arm a timer of its own.
 		loop 2 {
 			Awaited := A_Index
 			SetTimer(Mark, -1)
-			while State.Runs < Awaited
-				Sleep(1)
+			TestTimersAwait(Served)
 		}
 	} finally Critical(Previous)
 }
