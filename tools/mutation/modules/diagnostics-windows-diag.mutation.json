@@ -1310,6 +1310,403 @@
 			"replacement": "",
 			"occurrence": 2,
 			"reason": "eleven names always follow, and AutoHotkey v2 appends to an unset local as to an empty string"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "global _CrashReportWorkerSerial := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the number only has to differ from one request to the next"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "return Buffer(Bytes, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut then writes the whole buffer, its last zero included"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "one expression reads the list after it, and an interruption just before that expression is as possible with the call as without"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "one statement clears the flag after it, and an interruption just before that statement is as possible with the call as without"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"handle\", 0,",
+			"original": "\"handle\"",
+			"replacement": "\"\"",
+			"reason": "the entry is written by its own name before it is first read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"handle\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the entry is written again before it is first read"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"cleanup_queued\", false)",
+			"original": "\"cleanup_queued\"",
+			"replacement": "\"\"",
+			"reason": "a missing entry is read as false, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "_CrashReportWorkerClaim(OwnerId, ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the expected owner is only compared when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Callback := Owner.Get(\"deadline_callback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner[\"deadline_callback\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Task := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "FirstExpiry := false",
+			"original": "FirstExpiry := false",
+			"replacement": "",
+			"reason": "it is only read when a task was taken, and the same branch sets both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "FirstExpiry := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "it is only read when a task was taken, and the same branch sets both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "|| !IsObject(Owner.Get(\"deadline_callback\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "if !A_IsSuspended && IsObject(Owner.Get(\"task\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Callback := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Callback := Owner.Get(\"deadline_callback\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner := 0",
+			"original": "Owner := 0",
+			"replacement": "",
+			"reason": "every path that reads the owner sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Phase := \"\"",
+			"original": "Phase := \"\"",
+			"replacement": "",
+			"reason": "every path that reads the phase sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Phase := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "every path that reads the phase sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Cancelled := false",
+			"original": "Cancelled := false",
+			"replacement": "",
+			"reason": "every path that reads the flag sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Cancelled := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every path that reads the flag sets it first; the others return from the block"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner[\"task\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "&& IsObject(Owner.Get(\"task\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "if IsObject(Owner.Get(\"task\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Owner[\"task\"] := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "Task := Owner.Get(\"task\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "SetTimer(Owner[\"deadline_callback\"], -Owner[\"primary_budget_ms\"])",
+			"original": "-",
+			"replacement": "",
+			"reason": "the first tick replaces the timer by its own single retry, and every other end of the primary cancels it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "\"phase\"",
+			"replacement": "\"\"",
+			"reason": "the first attempt writes the phase before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the first attempt writes the phase before anything reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "\"task\"",
+			"replacement": "\"\"",
+			"reason": "a missing task is read as 0, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"options\", ResolvedOptions, \"phase\", \"\", \"attempt\", 0, \"task\", 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the value is only used when it is an object, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"cancel_requested\", false,",
+			"original": "\"cancel_requested\"",
+			"replacement": "\"\"",
+			"reason": "a missing entry is read as false, the value it was given"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk",
+			"source": "\"deadline_expired\", false, \"deadline_busy\", false)",
+			"original": "\"deadline_busy\"",
+			"replacement": "\"\"",
+			"reason": "a missing entry is read as false, the value it was given"
 		}
 	]
 }

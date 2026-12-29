@@ -352,3 +352,123 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	347	not judged	string	""	"mutated"
 {ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	348	not judged	assignment	Ubr := RegRead(KEY, "UBR")	
 {ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	not judged	string	"."	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	90	survived	assignment	Mapping["view"] := 0	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	90	survived	string	"view"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	90	survived	number	0	1
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	98	survived	assignment	Mapping["cleanup_queued"] := false	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	98	survived	string	"cleanup_queued"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	135	survived	statement	Critical(PreviousCritical)	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	156	survived	number	0	1
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	165	survived	string	"Local\ErgoptiCrash_"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	166	survived	string	"_"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	166	survived	string	"_"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	166	survived	number	0xFFFFFFFF	4294967296
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	173	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	177	survived	number	0	1
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	178	survived	condition	!Mapping["handle"]	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	179	survived	string	"CreateFileMappingW"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	264	survived	return	0	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	264	survived	number	0	1
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	270	survived	statement	_CrashReportWorkerDisarmDeadline(Owner)	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	280	survived	condition	!IsObject(Callback)	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	282	survived	number	0	1
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	295	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	295	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	296	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	296	survived	string	"cancel_requested"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	296	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	296	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	296	survived	string	"deadline_busy"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	296	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	297	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	301	survived	assignment	Owner["deadline_busy"] := true	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	301	survived	string	"deadline_busy"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	301	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	326	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	328	survived	condition	_CrashReportWorkerOwners.Has(Owner["id"])\n\t\t\t\t\t&& ObjPtr(_CrashReportWorkerOwners[Owner["id"]]) = ObjPtr(Owner)\n\t\t\t\t\t&& Owner["attempt"] = Attempt && Owner["phase"] = "primary"	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	329	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	330	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	330	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	332	survived	condition	!Owner.Get("cancel_requested", false)	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	332	survived	string	"cancel_requested"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	332	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	336	survived	condition	IsObject(Callback)	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	366	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	371	survived	condition	IsObject(Claimed)	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	380	survived	string	"fallback"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	400	survived	condition	Pending	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	413	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	420	survived	condition	!_CrashReportWorkerOwners.Has(Owner["id"])	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	421	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	422	survived	condition	ObjPtr(_CrashReportWorkerOwners[Owner["id"]]) != ObjPtr(Owner)	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	423	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	432	survived	condition	!IsObject(Task)	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	435	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	440	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	450	survived	condition	IsObject(Claimed)	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	455	survived	assignment	Started := false	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	461	survived	assignment	Terminated := false	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	461	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	463	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	472	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	474	survived	condition	!_CrashReportWorkerOwners.Has(Owner["id"])	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	475	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	477	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	478	survived	condition	Owner["attempt"] != Attempt	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	479	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	480	survived	condition	Owner.Get("cancel_requested", false)	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	480	survived	string	"cancel_requested"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	480	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	481	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	507	survived	string	"\ergopti_crash_worker.ps1"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	512	survived	comparison	<	<=
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	512	survived	number	1	2
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	515	survived	comparison	++	--
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	525	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	541	survived	condition	IsObject(Claimed)	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	558	survived	condition	!IsObject(Task)	(false)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	561	survived	statement	_CrashReportWorkerDisarmDeadline(Owner)	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	569	survived	condition	IsObject(Claimed)	(true)
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	585	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	588	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	589	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	589	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	31	not judged	number	1048576	1048577
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	33	not judged	number	65536	65537
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	37	not judged	number	0x0002	3
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	440	not judged	string	"cancel_requested"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	476	not judged	condition	ObjPtr(_CrashReportWorkerOwners[Owner["id"]]) != ObjPtr(Owner)	(false)
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	64	survived	number	0xDFFF	57344
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	82	survived	statement	DayLog_CheckLimits(Limits)	
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	89	survived	string	"day_log: the log text is missing."	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	102	survived	assignment	Text := ""	
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	103	survived	assignment	Block := ""	
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	108	survived	comparison	+=	-=
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	108	survived	number	1	2
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	109	survived	condition	(Pending < _DayLog_BlockLines() && Index < Source.Length)	(false)
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	109	survived	comparison	<	>=
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	125	survived	string	"ok"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	125	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	125	survived	string	"cap_bytes"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	155	survived	string	"snapshot"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	155	survived	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	155	survived	string	"result"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	155	survived	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	209	survived	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	210	survived	statement	LoggerStart("HealthCheckDayLog", "Collecting today's log for the report…")	
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	213	survived	string	"max_bytes"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	216	survived	condition	Reason == "missing"	(true)
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	216	survived	condition	Reason == "missing"	(false)
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	216	survived	comparison	==	!==
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	216	survived	string	"missing"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	224	survived	statement	LoggerWarn("HealthCheckDayLog", "Today's log is not attachable: {1} ({2} of {3} bytes).",\n\t\t\tResult["reason"], Result["bytes"], Result["cap_bytes"])	
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	232	survived	statement	LoggerSuccess("HealthCheckDayLog", "Today's log is ready: {1} lines, {2} bytes.", Result["lines"], Result["bytes"])	
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	46	not judged	condition	!(Limits is Map)	(false)
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	47	not judged	string	"day_log: the limits must be the parsed day_log.json."	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	50	not judged	string	"day_log: "	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	50	not judged	string	" must be a positive integer."	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	167	not judged	string	"size"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	167	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	167	not judged	string	"text"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	167	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/ui/healthcheck/day_log.ahk	169	not judged	string	""	"mutated"

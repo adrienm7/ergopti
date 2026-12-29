@@ -65,8 +65,8 @@ as open until it was measured again after its new tests.
 | `engine/reports/error_net.ahk`                | 80.35 %      | 466     | 81   |
 | `engine/reports/crash_reporter.ahk`           | 77.47 %      | 578     | 115  |
 | `engine/reports/snapshot.ahk`                 | 84.94 %      | 694     | 90   |
-| `adapters/crash_report_worker.ahk`            | not measured |         |      |
-| `ui/healthcheck/day_log.ahk`                  | not measured |         |      |
+| `adapters/crash_report_worker.ahk`            | 82.68 %      | 771     | 86   |
+| `ui/healthcheck/day_log.ahk`                  | 92.80 %      | 358     | 34   |
 | `ui/healthcheck/report.ahk`                   | not measured |         |      |
 | `ui/healthcheck/actions.ahk`                  | not measured |         |      |
 | `ui/healthcheck/configuration.ahk`            | not measured |         |      |
