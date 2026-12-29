@@ -10,7 +10,9 @@
 ; The updater read A_IsSuspended alone. On a hosted Windows whose start was held slow
 ; (29 December 2026), an update accepted before the start ended was « aborted on suspend
 ; entry », the first check was put off by five minutes, and a menu rebuild asked before
-; the first menu was logged as an error.
+; the first menu was logged as an error. The network client reads that suspension as a
+; pause too: a check due before the keys are served was refused unsent, and counted as
+; a network failure.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -58,6 +60,37 @@ _TBSU_Check() {
 	AssertFalse(May(false), "a paused driver asks nothing")
 }
 Test("updater slow start: the first check is not put off (updater-slow-start)", _TBSU_Check)
+
+; A check due while the boot registers its hotkeys waits for them: nothing is asked,
+; nothing is recorded, and it looks again a moment later.
+_TBSU_WaitsForTheKeys() {
+	global _DriverInputInitPending
+	Had := IsSet(_DriverInputInitPending), Saved := _DriverInputInitPending ?? 0
+	Armed := [], Asked := 0, Over := false
+	Tick() => UpdaterDoubles_With([
+		[BootHotkeyWindowIsOver, (*) => Over],
+		[_Updater_BackgroundOwnerCurrent, (*) => true],
+		[_Updater_BackgroundMayDispatch, (*) => true],
+		[_Updater_ScheduleDecision, (*) => {Due: true, WaitMs: 0, ReevaluateMs: 300000, Reason: "first_check"}],
+		[_Updater_ArmBackgroundOrRetire, (Owner, WaitMs, *) => (Armed.Push(WaitMs), true)],
+		[_Updater_FetchLatestJsonAsync, (*) => Asked += 1]
+	], () => Updater_BackgroundTick({Phase: "armed", ArmEpoch: 1}, 1))
+	try {
+		_DriverInputInitPending := true
+		Tick()
+		AssertEqual(0, Asked, "the network client would refuse it")
+		AssertEqual(1, Armed.Length)
+		AssertEqual(TimingsGet("ui", "suspended_timer_requeue_ms"), Armed[1], "not five minutes later")
+		Over := true
+		Tick()
+		AssertEqual(1, Asked, "the keys are served, the start goes on")
+		AssertEqual(300000, Armed[2])
+		Over := false, _DriverInputInitPending := false
+		Tick()
+		AssertEqual(2, Asked, "a start that is over holds nothing back")
+	} finally _DriverInputInitPending := Had ? Saved : unset
+}
+Test("updater slow start: a check waits for the keys to be served (updater-slow-start)", _TBSU_WaitsForTheKeys)
 
 _TBSU_Menu() {
 	global _DriverMenuReady

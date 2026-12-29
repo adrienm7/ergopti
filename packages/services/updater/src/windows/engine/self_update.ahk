@@ -443,6 +443,16 @@ Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
 	return Failure == ""
 }
 
+; Whether the boot has not registered its hotkeys yet. It suspends them itself
+; meanwhile, and the network client refuses every request of a suspended driver: a
+; check sent then found « network unreachable » without asking anything, and was
+; put off as a failure (hosted Windows with a slow start, 29 December 2026).
+; @returns {Boolean}
+_Updater_BootServesNoKeyYet() {
+	global _DriverInputInitPending
+	return IsSet(_DriverInputInitPending) && _DriverInputInitPending && !BootHotkeyWindowIsOver() ? true : false
+}
+
 ; Pause invariant: a suspended driver must be fully silent. SetTimer callbacks
 ; are not gated by native Suspend, so the tick re-arms itself first (the loop
 ; survives the pause) and asks nothing here while suspended. The record is left
@@ -473,6 +483,10 @@ Updater_BackgroundTick(Owner, ArmEpoch, *) {
 	}
 	if !MayRun
 		return false
+	if _Updater_BootServesNoKeyYet() {
+		_Updater_ArmBackgroundOrRetire(Owner, TimingsGet("ui", "suspended_timer_requeue_ms"), "wait for the end of the boot")
+		return false
+	}
 	; The wall clock decides, so a timer that slept through a suspend is
 	; corrected at its next re-evaluation.
 	try Decision := _Updater_ScheduleDecision()
