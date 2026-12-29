@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_text_sender_strokes.ahk
+﻿; tests/unit/platform/input/text_sender/test_text_sender_strokes.ahk
 
 ; ==============================================================================
 ; MODULE: TextSender keystrokes, as the windows and the driver receive them

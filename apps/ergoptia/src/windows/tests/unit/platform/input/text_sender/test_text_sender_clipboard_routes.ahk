@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_text_sender_clipboard_routes.ahk
+﻿; tests/unit/platform/input/text_sender/test_text_sender_clipboard_routes.ahk
 
 ; ==============================================================================
 ; MODULE: TextSender clipboard queue and choice of a route
@@ -11,6 +11,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\platform_child.ahk
 
 
 
@@ -268,7 +269,9 @@ Test("text sender: an overtaken paste leaves the right copy (text-sender-clipboa
 
 _TSCR_PasteOutcomes() {
 	Atomic := Map("admission", (*) => true, "erase_before", 3)
+	Before := _TEXT_CLIPBOARD_GENERATION
 	Done := _TSCR_Paste(Atomic)
+	AssertContains(Done["log"], "generation=" . (Before + 1) . ",", "the pastes are numbered one by one")
 	AssertEqual("{Backspace 3}^v", Done["sent"][1], "the erasure and the paste are one batch")
 	AssertTrue(Done["results"][1]["ok"])
 	AssertEqual("", Done["results"][1]["error"])
@@ -295,6 +298,11 @@ _TSCR_PasteOutcomes() {
 	}
 }
 Test("text sender: a paste tells its caller how it ended (text-sender-clipboard-routes)", _TSCR_PasteOutcomes)
+
+_TSCR_FirstPaste() {
+	PlatformChildExpect("text_sender_fresh.ahk", "fresh", "pastes 0")
+}
+Test("text sender: a fresh driver has pasted nothing (text-sender-clipboard-routes)", _TSCR_FirstPaste)
 
 _TSCR_CopyComesBack() {
 	global _TEXT_CLIPBOARD_OWNER_TOKEN

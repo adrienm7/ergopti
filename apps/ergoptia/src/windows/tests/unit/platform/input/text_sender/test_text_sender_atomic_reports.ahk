@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_text_sender_atomic_reports.ahk
+﻿; tests/unit/platform/input/text_sender/test_text_sender_atomic_reports.ahk
 
 ; ==============================================================================
 ; MODULE: TextSender atomic outputs, and what each side learns
@@ -118,6 +118,16 @@ _TSAR_Commit() {
 		"commit_failure", (*) => _TSAR_Fails.Bind("no window")))
 	AssertContains(Done["log"], "fail-safe finalizer failed: no window")
 	AssertFalse(InStr(Done["log"], "fail-safe reset failed"))
+	; An error that cannot even say what it is still asks for the reset.
+	Unreadable(*) {
+		Err := Error("unreadable")
+		Err.DefineProp("Message", {get: _TSAR_Fails.Bind("no message")})
+		throw Err
+	}
+	Reset := []
+	Done := _TSAR_Send(Map("atomic_commit", Unreadable, "commit_failure", (Reason) => (Reset.Push(Reason), 0)))
+	AssertEqual("no message", Reset.Length ? Reset[1] : "no reset")
+	AssertEqual("output emitted but state commit failed: no message", Done["error"])
 }
 Test("text sender: a state left behind by an output is reset and reported (text-sender-atomic-reports)",
 	_TSAR_Commit)

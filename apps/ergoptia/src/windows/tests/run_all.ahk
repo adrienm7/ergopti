@@ -575,7 +575,7 @@ InstallSendNoOps()
 #Include unit/diagnostics/adapters/test_console_window_behaviour.ahk
 #Include unit/diagnostics/adapters/test_diagnostics_control_behaviour.ahk
 #Include unit/core/ui/windows/test_spotlight_ownership.ahk
-#Include unit/platform/input/test_text_sender_modifiers.ahk
+#Include unit/platform/input/text_sender/test_text_sender_modifiers.ahk
 #Include unit/platform/input/dispatch/test_timer_scheduler.ahk
 #Include unit/platform/input/dispatch/test_timer_delay_ceiling.ahk
 #Include unit/menu/test_tray_pause_greys_features.ahk
@@ -1688,11 +1688,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_key_state_held_keys.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_reports.ahk
 #Include unit/platform/input/dispatch/test_key_state_refusals.ahk
-#Include unit/platform/input/test_text_sender_output_guards.ahk
-#Include unit/platform/input/test_text_sender_paste_endings.ahk
-#Include unit/platform/input/test_text_sender_atomic_reports.ahk
-#Include unit/platform/input/test_text_sender_clipboard_routes.ahk
-#Include unit/platform/input/test_text_sender_strokes.ahk
+#Include unit/platform/input/text_sender/test_text_sender_output_guards.ahk
+#Include unit/platform/input/text_sender/test_text_sender_paste_endings.ahk
+#Include unit/platform/input/text_sender/test_text_sender_atomic_reports.ahk
+#Include unit/platform/input/text_sender/test_text_sender_clipboard_routes.ahk
+#Include unit/platform/input/text_sender/test_text_sender_strokes.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
 #Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
@@ -1994,7 +1994,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/onboarding/test_gesture_registration_async.ahk
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
-#Include unit/platform/input/test_text_sender_sendinput_failure.ahk
+#Include unit/platform/input/text_sender/test_text_sender_sendinput_failure.ahk
 #Include meta/settings/persistence/test_savefullconfig_no_delete.ahk
 #Include meta/metrics/engine/test_scan_max_id_tail.ahk
 #Include meta/gestures/test_screenshot_no_tempfile.ahk
