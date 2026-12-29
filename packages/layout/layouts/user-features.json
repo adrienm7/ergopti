@@ -1,0 +1,109 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "layout-emulation",
+			"category": "layout",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"layout.emulated_layout",
+					"layout.ergopti_base",
+					"layout.ergopti_alt_gr",
+					"layout.ergopti_variant",
+					"layout.direct_access_digits",
+					"layout.number_row_reorder_edges",
+					"layout.emulate_number_row",
+					"layout.emulate_top_row",
+					"layout.emulate_home_row",
+					"layout.emulate_bottom_row",
+					"layout.shortcut_layout",
+					"layout.virtual_keyboard",
+					"script.alt_gr_is_kana_remap"
+				],
+				"internal": {
+					"layout.emulated_layout_recents": "Remembers the last choices.",
+					"category_enabled.layout": "The switch of the group, stored by Windows."
+				}
+			},
+			"names": {
+				"layout.ergopti_base": {
+					"en": "Letters of {@layout}",
+					"fr": "Lettres de {@layout}"
+				},
+				"layout.ergopti_alt_gr": {
+					"en": "AltGr layer of {@layout}",
+					"fr": "Couche AltGr de {@layout}"
+				},
+				"layout.ergopti_variant": {
+					"en": "Variant of {@layout}",
+					"fr": "Variante de {@layout}"
+				},
+				"script.alt_gr_is_kana_remap": {
+					"en": "AltGr key of the installed layout",
+					"fr": "Touche AltGr de la disposition installée"
+				}
+			},
+			"systems": {
+				"android": {
+					"see": "phone-layouts"
+				},
+				"ios": {
+					"see": "phone-layouts"
+				}
+			},
+			"page": "layout",
+			"text": {
+				"en": {
+					"name": "Any layout, without installing it",
+					"summary": "{@layout}, BÉPO, Colemak or another layout types at once, over the one of the system.",
+					"details": "Shortcuts can keep the places of another layout, and each row can be left as it is.",
+					"keywords": ["layout", "colemak", "bepo", "dvorak", "ergopti"]
+				},
+				"fr": {
+					"name": "Toute disposition, sans l’installer",
+					"summary": "{@layout}, BÉPO, Colemak ou une autre disposition s’utilise aussitôt, par-dessus celle du système.",
+					"details": "Les raccourcis peuvent garder les places d’une autre disposition, et chaque rangée peut rester comme elle est.",
+					"keywords": ["disposition", "colemak", "bépo", "dvorak", "ergopti"]
+				}
+			}
+		},
+		{
+			"id": "layout-switch-on-pause",
+			"category": "layout",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["layout.pause_switch_enabled"],
+			"covers": {
+				"settings": ["layout.pause_switch_enabled", "layout.on_pause", "layout.on_resume"]
+			},
+			"systems": {
+				"android": {
+					"reason": "absent_internal"
+				},
+				"ios": {
+					"reason": "absent_internal"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Another layout while paused",
+					"summary": "Pausing the app can bring back the usual layout of the computer.",
+					"details": "It comes back on its own when the app resumes.",
+					"keywords": ["layout", "pause", "switch"]
+				},
+				"fr": {
+					"name": "Une autre disposition pendant la pause",
+					"summary": "La mise en pause peut remettre la disposition habituelle de l’ordinateur.",
+					"details": "L’autre revient d’elle-même à la reprise.",
+					"keywords": ["disposition", "pause", "changer"]
+				}
+			}
+		}
+	]
+}

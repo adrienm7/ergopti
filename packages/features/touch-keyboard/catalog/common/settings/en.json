@@ -1,0 +1,881 @@
+{
+	"_comment": "The English of the settings of the phones: the label and the help of each row of pages.json, and of each row the iOS keyboard alone has, by its id. The pages of the site read it; the keyboards still speak French only. A row without its English fails npm run test:user-features.",
+	"rows": {
+		"momentary": {
+			"label": "Layer only while the key is held",
+			"help": "Lifting Shift or AltGr leaves it"
+		},
+		"caps": {
+			"label": "Capital at the start of a sentence"
+		},
+		"shiftCase": {
+			"label": "Shift changes the case of the word",
+			"help": "Long press for the word at the cursor, one tap for selected text: small letters, one capital, all capitals"
+		},
+		"hold": {
+			"label": "Time of a long press"
+		},
+		"swipe": {
+			"label": "Slide on a key",
+			"help": "Up: capital. Down: AltGr"
+		},
+		"glideWords": {
+			"label": "Write a word by drawing it",
+			"help": "One finger slides from letter to letter without lifting. Comes before the other slides on a key. Backspace right after takes the word back"
+		},
+		"glide": {
+			"label": "Slide on Space",
+			"help": "Moves the cursor"
+		},
+		"reach": {
+			"label": "Help with aiming"
+		},
+		"aims": {
+			"label": "Learn where the fingers land"
+		},
+		"point": {
+			"label": "Two spaces make a period"
+		},
+		"undo": {
+			"label": "Backspace undoes a replacement",
+			"help": "Right after a hotstring"
+		},
+		"vibrate": {
+			"label": "Vibration"
+		},
+		"sound": {
+			"label": "Sound of the keys"
+		},
+		"lowBattery": {
+			"label": "Do less when the battery is low",
+			"help": "Under 15% and not charging, or with the battery saver of Android: no glow, no moving background, no guessed words. Correction and hotstrings stay."
+		},
+		"physical": {
+			"label": "Same layout on its keys"
+		},
+		"physicalBar": {
+			"label": "Only the bar of suggestions",
+			"help": "The keys of the screen make room at the first key of the keyboard; a button of the bar brings them back."
+		},
+		"physicalPick": {
+			"label": "Choose a suggestion with",
+			"help": "Each suggestion shows its number."
+		},
+		"look": {
+			"label": "Style"
+		},
+		"round": {
+			"label": "Rounded corners"
+		},
+		"edge": {
+			"label": "Border",
+			"help": "Of the keys, the suggestions and the copied texts. Contrasted by itself with the high-contrast text of Android"
+		},
+		"edgeWidth": {
+			"label": "Width of the border"
+		},
+		"space": {
+			"label": "Space between the keys"
+		},
+		"lines": {
+			"label": "Space between the rows"
+		},
+		"font": {
+			"label": "Font"
+		},
+		"heavy": {
+			"label": "Bold letters"
+		},
+		"capitals": {
+			"label": "Always in capitals",
+			"help": "On the drawing only"
+		},
+		"text": {
+			"label": "Size of the letters"
+		},
+		"bubble": {
+			"label": "Enlarge the key being pressed"
+		},
+		"bumps": {
+			"label": "Marks under the index fingers",
+			"help": "The small line of computer keyboards"
+		},
+		"cornerShift": {
+			"label": "Signs with Shift",
+			"help": "Top left, on the punctuation"
+		},
+		"cornerAlt": {
+			"label": "Signs with AltGr",
+			"help": "Bottom right"
+		},
+		"cornerBoth": {
+			"label": "Signs with Shift and AltGr",
+			"help": "Top right"
+		},
+		"bar": {
+			"label": "Show the bar",
+			"help": "Without it, no more suggestions; the settings open from the icon of the app on the home screen"
+		},
+		"barName": {
+			"label": "Button of the layout"
+		},
+		"barGear": {
+			"label": "Button of the settings"
+		},
+		"barStay": {
+			"label": "Keep the buttons while typing",
+			"help": "Otherwise the whole bar goes to the suggestions; the arrow on the left brings them back"
+		},
+		"emojiStays": {
+			"label": "Emojis always visible",
+			"help": "A button at the end of the bar, beside the suggested words"
+		},
+		"signsBelow": {
+			"label": "Arrow and globe of Android under the keys",
+			"help": "Otherwise “Hide the keyboard” and “Change the keyboard” are in this bar, and the keyboard takes less height"
+		},
+		"barHeight": {
+			"label": "Height of the bar"
+		},
+		"pad": {
+			"label": "Open it for digits"
+		},
+		"padOrder": {
+			"label": "Order of the digits"
+		},
+		"padShape": {
+			"label": "Shape of the keys"
+		},
+		"padSides": {
+			"label": "Columns at the sides",
+			"help": "Tools: letters, clipboard, paste, select all"
+		},
+		"padLetters": {
+			"label": "Letters under the digits",
+			"help": "ABC, DEF…"
+		},
+		"padMixed": {
+			"label": "Mix the digits of a secret code",
+			"help": "Nobody can guess it from where the fingers go; the order changes each time"
+		},
+		"padHeight": {
+			"label": "Height of the keys"
+		},
+		"padText": {
+			"label": "Size of the digits"
+		},
+		"padWidth": {
+			"label": "Width"
+		},
+		"padPlace": {
+			"label": "Place"
+		},
+		"tips": {
+			"label": "Number of suggestions",
+			"help": "Of each kind"
+		},
+		"tipsFill": {
+			"label": "Fill the bar",
+			"help": "As many words as the width allows"
+		},
+		"sums": {
+			"label": "Result of a sum",
+			"help": "After “=”: 12,5 × 4 = offers 50"
+		},
+		"emojiTips": {
+			"label": "Emojis of the word",
+			"help": "“chat” also offers 🐱"
+		},
+		"tipSpace": {
+			"label": "Space after a suggestion"
+		},
+		"selected": {
+			"label": "Act on the selected text",
+			"help": "Capitals, quotation marks, accents, spaces; ★ makes a hotstring of it"
+		},
+		"tipInput": {
+			"label": "Show the abbreviation",
+			"help": "bjr★ → bonjour, instead of bonjour alone"
+		},
+		"tipKey": {
+			"label": "Key that writes it",
+			"help": "★ or Space, before the word"
+		},
+		"tipPlace": {
+			"label": "A lone suggestion"
+		},
+		"tipAsKeys": {
+			"label": "Same corners as the keys"
+		},
+		"tipRound": {
+			"label": "Corners of the suggestions"
+		},
+		"correct": {
+			"label": "Typing mistakes and accents",
+			"help": "Backspace right after gives back what was typed"
+		},
+		"wordsBold": {
+			"label": "Boldness",
+			"help": "For the corrections and the suggested words"
+		},
+		"speller": {
+			"label": "Underline the mistakes",
+			"help": "In the languages chosen above, with the learned words and the known names"
+		},
+		"learn": {
+			"label": "Learn my words"
+		},
+		"learnTimes": {
+			"label": "Offer a word after"
+		},
+		"learnNext": {
+			"label": "Also offer the next word",
+			"help": "From what usually follows"
+		},
+		"learnTake": {
+			"label": "Accept the first suggestion with",
+			"help": "Backspace right after gives back what was typed"
+		},
+		"nameApps": {
+			"label": "Names of the apps",
+			"help": "Those installed on this phone"
+		},
+		"mail": {
+			"label": "Recognize an address",
+			"help": "From the @ on, or in a field made for one: no capital at the start, no space after"
+		},
+		"mailLearn": {
+			"label": "Offer those already typed",
+			"help": "Kept in the app only"
+		},
+		"plainPaste": {
+			"label": "Paste without formatting",
+			"help": "No bold, color or size: only the text"
+		},
+		"clipDays": {
+			"label": "Keep the copied texts",
+			"help": "In the app only, without the passwords marked as such; a code of 4 to 8 digits leaves after ten minutes"
+		},
+		"clipStyle": {
+			"label": "Look of the copies",
+			"help": "Can also be changed from the page of the clipboard"
+		},
+		"dictationLanguage": {
+			"label": "Language",
+			"help": "Also for reading aloud"
+		},
+		"voiceNetwork": {
+			"label": "Voices through the Internet",
+			"help": "Otherwise only the voices of the phone read"
+		},
+		"voiceRate": {
+			"label": "Speed"
+		},
+		"barBelow": {
+			"label": "Suggestions under the letters",
+			"help": "The top bar goes to the very bottom of the keyboard"
+		},
+		"digitsBelow": {
+			"label": "Digits under the letters",
+			"help": "Their row goes under the space bar"
+		},
+		"height": {
+			"label": "Height of the keys"
+		},
+		"width": {
+			"label": "Width of the keyboard"
+		},
+		"hand": {
+			"label": "Position",
+			"help": "When it does not take the whole width"
+		},
+		"side": {
+			"label": "Margin at the sides"
+		},
+		"below": {
+			"label": "Margin under the keyboard"
+		},
+		"sizesApart": {
+			"label": "Sizes of its own for the screen on its side"
+		},
+		"height_flat": {
+			"label": "Height of the keys, screen on its side"
+		},
+		"width_flat": {
+			"label": "Width of the keyboard, screen on its side"
+		},
+		"side_flat": {
+			"label": "Margin at the sides, screen on its side"
+		},
+		"below_flat": {
+			"label": "Margin under the keyboard, screen on its side"
+		},
+		"text_flat": {
+			"label": "Size of the letters, screen on its side"
+		},
+		"space_flat": {
+			"label": "Space between the keys, screen on its side"
+		},
+		"lines_flat": {
+			"label": "Space between the rows, screen on its side"
+		},
+		"barHeight_flat": {
+			"label": "Height of the bar, screen on its side"
+		},
+		"starStyle": {
+			"label": "Star key"
+		},
+		"glowWhen": {
+			"label": "When it glows",
+			"help": "Without an abbreviation, ★ repeats the last letter"
+		},
+		"glowTurn": {
+			"label": "Slowness of the glow"
+		},
+		"glowForce": {
+			"label": "Strength of the glow"
+		},
+		"enterColor": {
+			"label": "Color of Enter",
+			"help": "The accent stays for ★ and the active layers"
+		},
+		"vivid": {
+			"label": "Strength of the color of Enter"
+		},
+		"commands": {
+			"label": "Shade of the command keys"
+		},
+		"veil": {
+			"label": "Darken the background"
+		},
+		"solid": {
+			"label": "Opacity of the keys"
+		},
+		"gifs": {
+			"label": "Turn on the GIFs"
+		},
+		"gifSafe": {
+			"label": "Content for everyone",
+			"help": "Asked of the sites, without a guarantee"
+		},
+		"shape": {
+			"label": "Shape"
+		},
+		"digits": {
+			"label": "Row of digits",
+			"help": "Hidden, the digits stay on the ?123 key"
+		},
+		"zero": {
+			"label": "Beside the 0"
+		},
+		"last": {
+			"label": "Last column on the right",
+			"help": "The right little finger: ^ and ¨ on Ergopti"
+		},
+		"middle": {
+			"label": "Middle key",
+			"help": "Between the two hands, K on Ergopti"
+		},
+		"before": {
+			"label": "Column of the left edge"
+		},
+		"beyond": {
+			"label": "Column of the right edge"
+		},
+		"row": {
+			"label": "Bottom row",
+			"help": "The keys from left to right, with their width"
+		},
+		"split": {
+			"label": "Split the keyboard in two on a wide screen"
+		},
+		"split_gap": {
+			"label": "Gap between the two halves"
+		},
+		"split_row": {
+			"label": "Bottom row, split keyboard"
+		},
+		"center": {
+			"label": "Between the two hands",
+			"help": "On a wide screen, split keyboard"
+		},
+		"theme": {
+			"label": "Theme"
+		},
+		"style": {
+			"label": "Style of the command keys"
+		},
+		"word_fr": {
+			"label": "I write in French"
+		},
+		"word_en": {
+			"label": "I write in English"
+		},
+		"bigSlide": {
+			"label": "Length of a slide",
+			"help": "On the keyboards of big keys, as a part of the height of a key"
+		},
+		"morsePause": {
+			"label": "Silence that ends a letter"
+		},
+		"morseDash": {
+			"label": "A press becomes a dash after",
+			"help": "With a single key"
+		},
+		"morseSound": {
+			"label": "Sound of the dot and the dash"
+		},
+		"braillePause": {
+			"label": "Wait for the other dots",
+			"help": "Above zero, the dots of a letter can be pressed one after the other, with a single finger"
+		},
+		"penPause": {
+			"label": "End of a letter",
+			"help": "The time without a finger that ends the letter: longer to draw without hurry"
+		},
+		"scanStep": {
+			"label": "Length of each step"
+		},
+		"starSpace": {
+			"label": "Space after the ★ key",
+			"help": "bjr★ writes bonjour and a space, which punctuation takes back"
+		},
+		"nameContacts": {
+			"label": "Names of the contacts",
+			"help": "Offered from their first letters, never corrected, written nowhere"
+		},
+		"barMore": {
+			"label": "Tools button while typing",
+			"help": "The arrow at the left of the suggestions; after a space it is always there"
+		},
+		"tipGapAsKeys": {
+			"label": "Margins like the space between the keys",
+			"help": "Around each suggestion, and between two"
+		},
+		"tipGap": {
+			"label": "Margins of the suggestions"
+		},
+		"correctSend": {
+			"label": "Correct the last word before it is sent",
+			"help": "With Enter; the send button of an application does not tell the keyboard"
+		},
+		"lettersBack": {
+			"label": "Back to the letters after a sign",
+			"help": "Space or the apostrophe leaves the page of digits and signs"
+		},
+		"listCase": {
+			"label": "Lists: a capital like the line before",
+			"help": "After “-”, “•” or “1.”, the first line decides for the next ones"
+		},
+		"heldByUse": {
+			"label": "The most used first",
+			"help": "The accents and signs of a long press follow their use; otherwise each keeps its place"
+		},
+		"wrap": {
+			"label": "Surround with a sign",
+			"help": "“(” or “)” on a selected word writes (word). The text stays selected, to add another sign"
+		},
+		"wrap_delimiters": {
+			"label": "Parentheses and brackets",
+			"help": "( ) [ ] { } < >"
+		},
+		"wrap_quotes": {
+			"label": "Quotes and apostrophes",
+			"help": "« » “ ” \" ' ‘ ’ „"
+		},
+		"wrap_formatting": {
+			"label": "Formatting",
+			"help": "* _ ~ `"
+		},
+		"wrap_dashes": {
+			"label": "Dashes",
+			"help": "- – —"
+		},
+		"wrap_decorative": {
+			"label": "Decorative brackets",
+			"help": "【 】 《 》 ❬ ❭"
+		},
+		"wrap_punctuation": {
+			"label": "Punctuation",
+			"help": "! ? . , ; :"
+		},
+		"wrap_operators": {
+			"label": "Bars and operators",
+			"help": "| / \\ + = ^ %"
+		},
+		"wrap_signs": {
+			"label": "Other signs",
+			"help": "@ # $ & °"
+		},
+		"glideBack": {
+			"label": "Backspace takes a drawn word back whole",
+			"help": "Otherwise, one letter at a time"
+		},
+		"enterSign": {
+			"label": "Enter shows what it does",
+			"help": "Send, search, next field… Where it sends, a long press writes a new line"
+		},
+		"languageCue": {
+			"label": "Language of the sentence on Space",
+			"help": "Its name, in a color for each language, as soon as the words tell it"
+		},
+		"quiet": {
+			"label": "“Leave my text alone” button",
+			"help": "Always visible. One tap stops corrections, capitals and added spaces; another, or closing the keyboard, gives them back"
+		},
+		"wordsEnglish": {
+			"label": "English",
+			"help": "British or American spelling"
+		},
+		"wordsFrench": {
+			"label": "French",
+			"help": "In Quebec, no space before ! ? ;"
+		},
+		"wordsGerman": {
+			"label": "German",
+			"help": "Strasse or Straße"
+		},
+		"wordsWhole": {
+			"label": "Offer two words as one",
+			"help": "“Haus tür” offers Haustür, “porte monnaie” offers porte-monnaie"
+		},
+		"wordsMild": {
+			"label": "Hide coarse words",
+			"help": "No suggestion or correction writes one; typed in full, they stay as they are"
+		},
+		"frenchSpace": {
+			"label": "No-break space before ? ! : ;",
+			"help": "In place of the space typed, in French. In a text message, one that has any can count double"
+		},
+		"unitSpace": {
+			"label": "No-break space before a unit",
+			"help": "5 km, 20 %, 10 € no longer break at the end of a line"
+		},
+		"hotCode": {
+			"label": "Hotstrings in fields without help",
+			"help": "Code, user names; ★ always works there"
+		},
+		"trustSlow": {
+			"label": "Leave words spelled slowly",
+			"help": "Nearly a second between letters: the word is meant as it is"
+		},
+		"copyDrops": {
+			"label": "Copying drops the selection",
+			"help": "The next key no longer erases what was just copied"
+		},
+		"backGap": {
+			"label": "Gap before Backspace",
+			"help": "A part of a key where a touch writes nothing and erases nothing"
+		},
+		"floatSolid": {
+			"label": "Opacity of the floating keyboard",
+			"help": "Less opaque, it shows the text below"
+		},
+		"appColor": {
+			"label": "Color of the application",
+			"help": "The accent takes the color of the icon of the application where you write"
+		},
+		"clipMost": {
+			"label": "Number of texts kept",
+			"help": "The oldest leave first; a pinned text stays"
+		},
+		"clipCodes": {
+			"label": "Time a copied code is kept",
+			"help": "A code of 4 to 8 digits is used only once"
+		},
+		"clipLongest": {
+			"label": "Longest text",
+			"help": "A longer text is not kept"
+		},
+		"clipWeight": {
+			"label": "Total length of the texts",
+			"help": "The oldest leave first. The larger it is, the more memory the keyboard takes"
+		},
+		"clipParts": {
+			"label": "Offer a part of the copy",
+			"help": "A link, address, telephone, code, date or amount found in the copied text, to paste alone from the bar"
+		},
+		"clipClean": {
+			"label": "Links without trackers",
+			"help": "Takes out of a link what only serves to follow, such as “utm_source” or “fbclid”. A long press on the copy pastes the original link"
+		},
+		"clipJoin": {
+			"label": "Copies pasted together",
+			"help": "Can also be changed while choosing several copies"
+		},
+		"clipPictures": {
+			"label": "Keep the pictures copied",
+			"help": "Those other applications copy, on the phone only. A tap gives them back to a field that takes pictures"
+		},
+		"clipPicturesMost": {
+			"label": "Number of pictures kept",
+			"help": "The oldest leave first"
+		},
+		"clipPicturesDays": {
+			"label": "Time the pictures are kept",
+			"help": "A pinned picture stays"
+		},
+		"clipPicturesEach": {
+			"label": "Size of a picture",
+			"help": "A heavier picture is not kept"
+		},
+		"clipPicturesTotal": {
+			"label": "Room for all the pictures",
+			"help": "At least 200 MB always stay free on the phone"
+		},
+		"clipSensitive": {
+			"label": "Keep the sensitive copies",
+			"help": "They leave at the end of this time, even with the keyboard closed"
+		},
+		"clipSensitiveTips": {
+			"label": "Offer them in the bar",
+			"help": "Above all in a field for a password or a code"
+		},
+		"clipSensitiveMask": {
+			"label": "Hide them",
+			"help": "Dots in place of the text; a long press shows it"
+		},
+		"clipPrivate": {
+			"label": "Also keep private windows",
+			"help": "What is copied there becomes a sensitive copy, encrypted and kept as long"
+		},
+		"typedSecrets": {
+			"label": "Keep the passwords typed",
+			"help": "Stays on this phone, encrypted"
+		},
+		"capsWord": {
+			"label": "Shift then ★: CapsWord",
+			"help": "The word comes in capitals until a space, a comma, a period or a pause of 10 s"
+		},
+		"loopSpace": {
+			"label": "Lifting the finger writes a space",
+			"help": "After at least one letter, when the finger is back in the circle"
+		},
+		"loopRest": {
+			"label": "Size of the circle",
+			"help": "Larger, it is found without looking; smaller, the loops are shorter"
+		},
+		"keyShape": {
+			"label": "Shape"
+		},
+		"keyMotion": {
+			"label": "Motion",
+			"help": "When the finger leaves the key. Stopped in power saving and when Android removes the animations"
+		},
+		"openApart": {
+			"label": "Sizes of their own, open screen"
+		},
+		"height_open": {
+			"label": "Height of the keys"
+		},
+		"width_open": {
+			"label": "Width of the keyboard"
+		},
+		"side_open": {
+			"label": "Margin at the sides"
+		},
+		"below_open": {
+			"label": "Margin under the keyboard"
+		},
+		"text_open": {
+			"label": "Size of the letters"
+		},
+		"space_open": {
+			"label": "Space between the keys"
+		},
+		"lines_open": {
+			"label": "Space between the rows"
+		},
+		"barHeight_open": {
+			"label": "Height of the bar"
+		},
+		"palm": {
+			"label": "Ignore the palm",
+			"help": "And the hand that holds the edge of the screen. Depends on the phone"
+		},
+		"walk": {
+			"label": "Aim wider while walking",
+			"help": "A small gain, measured on simulated touches: 10.7% of wrong letters instead of 11.6%. Reads the motion sensor and keeps nothing"
+		},
+		"backSpeed": {
+			"label": "Speed when it is held"
+		},
+		"backWords": {
+			"label": "Whole words after a while",
+			"help": "The key stays held: letters, then words"
+		},
+		"backSlide": {
+			"label": "Slide from Backspace",
+			"help": "To the left: one word less at each step. Back to the right gives them back"
+		},
+		"fieldKeys": {
+			"label": "Keys of the field",
+			"help": "“/” or “@”, and “.com”, beside Space. Long press on “.com”: .fr, .org…"
+		},
+		"vibrateKind": {
+			"label": "Strength"
+		},
+		"vibrateForce": {
+			"label": "Intensity"
+		},
+		"vibrateLength": {
+			"label": "Length"
+		},
+		"vibrateApart": {
+			"label": "Different for each kind of key",
+			"help": "Space, Backspace and Enter are told apart without looking"
+		},
+		"soundSet": {
+			"label": "Sounds"
+		},
+		"soundVolume": {
+			"label": "Volume"
+		},
+		"spokenLift": {
+			"label": "Write when the finger lifts",
+			"help": "Otherwise, two quick taps write the key heard"
+		},
+		"spokenState": {
+			"label": "Say the changes",
+			"help": "Shift, page of signs, layout"
+		},
+		"spokenSecret": {
+			"label": "Say passwords without headphones",
+			"help": "Anyone nearby can then hear them"
+		},
+		"dictationGoesOn": {
+			"label": "Go on after a pause",
+			"help": "Until another tap on the microphone, or a long silence"
+		},
+		"dictationSigns": {
+			"label": "Signs said aloud",
+			"help": "“comma”, “question mark”, “new line”…"
+		},
+		"dictationOrders": {
+			"label": "Orders said aloud",
+			"help": "Between two pauses: “delete the last word”, “delete that”, “undo”, “stop the dictation”"
+		},
+		"dictationSound": {
+			"label": "Sound at the start",
+			"help": "Says that the microphone listens"
+		},
+		"whole_row": {
+			"label": "Bottom row, wide screen joined"
+		},
+		"apartOpen": {
+			"label": "Margins of the middle keys",
+			"help": "On a wide screen, with the keyboard split"
+		},
+		"apart_flatOpen": {
+			"label": "Margins of the middle keys, screen on its side"
+		},
+		"stand": {
+			"label": "One hand",
+			"help": "A strip beside the keys changes side or gives the full width back. The floating keyboard is that of the iPad: pinch the keyboard with two fingers"
+		},
+		"standWidth": {
+			"label": "Width of the one-hand keyboard"
+		},
+		"tool8": {
+			"label": "Emojis"
+		},
+		"tool10": {
+			"label": "One hand"
+		},
+		"tool0": {
+			"label": "Undo"
+		},
+		"tool2": {
+			"label": "Copy",
+			"help": "iOS asks for full access"
+		},
+		"tool3": {
+			"label": "Paste",
+			"help": "iOS asks for full access"
+		},
+		"tool4": {
+			"label": "Clipboard"
+		},
+		"tool5": {
+			"label": "Read aloud",
+			"help": "The selected text, or the text around the cursor; a second tap stops"
+		},
+		"tool7": {
+			"label": "Two halves or joined",
+			"help": "On a wide screen"
+		},
+		"tool12": {
+			"label": "Hide the keyboard"
+		},
+		"cHot": {
+			"label": "Another accent color"
+		},
+		"cBack": {
+			"label": "Background"
+		},
+		"cKey": {
+			"label": "Keys"
+		},
+		"cFn": {
+			"label": "Special keys"
+		},
+		"cText": {
+			"label": "Letters"
+		},
+		"cEnter": {
+			"label": "Enter"
+		},
+		"slideBack": {
+			"label": "Slide on Backspace",
+			"help": "To the left, erases one word after another; back to the right gives them back"
+		},
+		"layersLocked": {
+			"label": "Also change the keys while Shift is locked",
+			"help": "Off, Backspace still corrects a slip typed in capitals. The automatic capital at the start of a sentence changes no key"
+		},
+		"back": {
+			"label": "Background picture"
+		},
+		"pickFilter": {
+			"label": "Filter of the layouts"
+		},
+		"pickOrder": {
+			"label": "Order of the layouts"
+		},
+		"physicalCaps": {
+			"label": "Capital at the start of a sentence"
+		},
+		"physicalShortcuts": {
+			"label": "Ctrl and Alt shortcuts",
+			"help": "Sent to the application with the letter Android gives to the key, or that of our layout."
+		},
+		"roles": {
+			"label": "Two-role keys"
+		},
+		"rolesTime": {
+			"label": "Short press up to"
+		},
+		"rolesOnce": {
+			"label": "Shift for one letter, during"
+		},
+		"home": {
+			"label": "Letters as modifiers"
+		},
+		"homeOnce": {
+			"label": "For a single key, in the navigation layer",
+			"help": "Left hand: a tap counts for the next key"
+		},
+		"homeOrder": {
+			"label": "Order, from the little finger to the index"
+		},
+		"homeHold": {
+			"label": "Held from"
+		},
+		"homeIdle": {
+			"label": "Always a letter while typing fast, during"
+		},
+		"homeOpposite": {
+			"label": "Only for the other hand"
+		}
+	}
+}

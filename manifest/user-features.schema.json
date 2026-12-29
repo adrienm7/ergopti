@@ -1,0 +1,162 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$comment": "The format of every user-features.json: what a module does for the people who use the app, once, beside the module. tools/lib/features/user-features.cjs reads it; the site, the README files, the user documentation and the texts of the stores are generated from it.",
+	"title": "User features of a module",
+	"type": "object",
+	"additionalProperties": false,
+	"required": ["schema", "features"],
+	"properties": {
+		"schema": { "const": 1 },
+		"features": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/feature" } }
+	},
+	"$defs": {
+		"id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+		"names": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+		"version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+		"words": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["en", "fr"],
+			"properties": {
+				"en": { "type": "string", "minLength": 2 },
+				"fr": { "type": "string", "minLength": 2 }
+			}
+		},
+		"system": {
+			"oneOf": [
+				{ "enum": ["done", "beta", "planned"] },
+				{
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"note": { "$ref": "#/$defs/words" },
+						"reason": { "type": "string", "minLength": 1 },
+						"see": { "$ref": "#/$defs/id" },
+						"state": { "enum": ["done", "beta", "planned"] }
+					}
+				}
+			],
+			"description": "Only what no data says. A state; or the id of a reason of manifest/user-features.json; or the feature that does it there; a note says what differs."
+		},
+		"text": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["name", "summary", "keywords"],
+			"properties": {
+				"name": { "type": "string", "minLength": 2 },
+				"summary": {
+					"type": "string",
+					"minLength": 10,
+					"description": "One plain sentence: what it does for the person."
+				},
+				"details": { "type": "string", "minLength": 10 },
+				"example": { "type": "string", "minLength": 2 },
+				"keywords": { "$ref": "#/$defs/names" }
+			}
+		},
+		"feature": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["id", "category", "importance", "since", "text"],
+			"properties": {
+				"id": { "$ref": "#/$defs/id" },
+				"category": { "type": "string", "minLength": 1 },
+				"importance": {
+					"enum": [1, 2, 3],
+					"description": "For a store: 1, its text must name it; 2, if there is room; 3, on the pages only."
+				},
+				"since": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"computers": { "$ref": "#/$defs/version" },
+						"android": { "$ref": "#/$defs/version" },
+						"ios": { "$ref": "#/$defs/version" }
+					},
+					"description": "The first version that has it, for each family of versions."
+				},
+				"switch": {
+					"$ref": "#/$defs/names",
+					"description": "The settings that turn it on; without one, it is there as soon as the app is."
+				},
+				"covers": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"settings": {
+							"$ref": "#/$defs/names",
+							"description": "Paths of the features manifest."
+						},
+						"repeats": {
+							"$ref": "#/$defs/names",
+							"description": "Paths with a *: rows that say one thing for each key, gesture or list."
+						},
+						"internal": {
+							"type": "object",
+							"additionalProperties": { "type": "string", "minLength": 10 },
+							"description": "Rows nobody sees as a setting of their own, each with its reason."
+						},
+						"actions": {
+							"$ref": "#/$defs/names",
+							"description": "Headings of the list of actions."
+						},
+						"hotstrings": {
+							"$ref": "#/$defs/names",
+							"description": "Families of the hotstring catalog."
+						},
+						"phone": {
+							"$ref": "#/$defs/names",
+							"description": "Rows of the phones' settings; slot:name for a slot."
+						},
+						"ios": {
+							"$ref": "#/$defs/names",
+							"description": "Rows that the iOS keyboard alone has."
+						}
+					}
+				},
+				"names": {
+					"type": "object",
+					"description": "The name of a covered setting whose label the locales lack: a locale key, or its words.",
+					"additionalProperties": {
+						"oneOf": [{ "type": "string", "minLength": 3 }, { "$ref": "#/$defs/words" }]
+					}
+				},
+				"systems": {
+					"type": "object",
+					"additionalProperties": false,
+					"properties": {
+						"windows": { "$ref": "#/$defs/system" },
+						"macos": { "$ref": "#/$defs/system" },
+						"linux": { "$ref": "#/$defs/system" },
+						"android": { "$ref": "#/$defs/system" },
+						"ios": { "$ref": "#/$defs/system" }
+					}
+				},
+				"page": {
+					"type": "string",
+					"minLength": 2,
+					"description": "The page of the site that says more, by its name in ROUTES."
+				},
+				"picture": {
+					"type": "string",
+					"minLength": 2,
+					"description": "A picture of the phone keyboard, by its scene."
+				},
+				"clip": {
+					"type": "string",
+					"minLength": 2,
+					"description": "A clip of the app, by its file name."
+				},
+				"text": {
+					"type": "object",
+					"additionalProperties": false,
+					"required": ["en", "fr"],
+					"properties": {
+						"en": { "$ref": "#/$defs/text" },
+						"fr": { "$ref": "#/$defs/text" }
+					}
+				}
+			}
+		}
+	}
+}

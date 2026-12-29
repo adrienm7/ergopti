@@ -1,0 +1,277 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "ai-suggestions",
+			"category": "ai",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["llm.enabled"],
+			"covers": {
+				"settings": [
+					"llm.enabled",
+					"llm.display.pred_indent",
+					"llm.display.show_info_bar",
+					"llm.display.streaming",
+					"llm.display.streaming_multi",
+					"llm.generation.context_length",
+					"llm.generation.min_words",
+					"llm.generation.max_words",
+					"llm.generation.temperature",
+					"llm.generation.auto_raise_temp",
+					"llm.generation.reset_on_nav",
+					"llm.generation.sequential_mode",
+					"llm.profiles.num_predictions",
+					"llm.trigger.debounce_ms",
+					"llm.trigger.min_request_interval_ms",
+					"llm.trigger.instant_on_word_end",
+					"llm.trigger.after_hotstring",
+					"llm.trigger.while_hotstring_tooltip",
+					"llm.trigger.inline_autotype",
+					"llm.navigation.nav_modifiers",
+					"llm.navigation.val_modifiers",
+					"llm.navigation.arrow_nav_enabled"
+				],
+				"internal": {
+					"llm.onboarding_seen": "Remembers that a window was shown."
+				},
+				"phone": ["slot:ai"]
+			},
+			"names": {
+				"llm.enabled": {
+					"en": "AI suggestions",
+					"fr": "Suggestions de l’IA"
+				},
+				"llm.display.pred_indent": "menu.llm.indent_label",
+				"llm.display.show_info_bar": "menu.llm.show_info_bar",
+				"llm.display.streaming": "menu.llm.show_streaming",
+				"llm.display.streaming_multi": {
+					"en": "Show several suggestions in streaming",
+					"fr": "Afficher plusieurs suggestions au fil de leur écriture"
+				},
+				"llm.generation.min_words": "menu.llm.min_words_label",
+				"llm.generation.max_words": "menu.llm.max_words_label",
+				"llm.generation.auto_raise_temp": "menu.llm.auto_raise_temp",
+				"llm.generation.reset_on_nav": "menu.llm.reset_on_nav",
+				"llm.generation.sequential_mode": {
+					"en": "Ask for the suggestions one after the other",
+					"fr": "Demander les suggestions l’une après l’autre"
+				},
+				"llm.profiles.num_predictions": "menu.llm.num_predictions_label",
+				"llm.trigger.debounce_ms": "menu.llm.debounce_label",
+				"llm.trigger.instant_on_word_end": "menu.llm.instant_on_word_end",
+				"llm.trigger.after_hotstring": "menu.llm.after_hotstring",
+				"llm.trigger.inline_autotype": "menu.llm.inline_autotype",
+				"llm.navigation.val_modifiers": {
+					"en": "Modifier keys that accept a suggestion by its number",
+					"fr": "Touches à maintenir pour accepter une suggestion par son numéro"
+				},
+				"llm.navigation.arrow_nav_enabled": {
+					"en": "Move between suggestions with the arrows",
+					"fr": "Passer d’une suggestion à l’autre avec les flèches"
+				}
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "ai",
+			"clip": "ai-predictions",
+			"text": {
+				"en": {
+					"name": "AI that finishes the sentence",
+					"summary": "After a short pause, a model on the computer suggests the next words.",
+					"details": "One key accepts, and typing on ignores them. The number of suggestions, their length and the delay can be set. It is off until it is turned on.",
+					"keywords": ["ai", "prediction", "autocomplete", "llm"]
+				},
+				"fr": {
+					"name": "Une IA qui finit la phrase",
+					"summary": "Après une courte pause, un modèle installé sur l’ordinateur propose la suite.",
+					"details": "Une touche accepte, et continuer à taper les ignore. Le nombre de suggestions, leur longueur et le délai se règlent. C’est coupé au départ.",
+					"keywords": ["ia", "prédiction", "complétion", "llm"]
+				}
+			}
+		},
+		{
+			"id": "local-models",
+			"category": "ai",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"llm.models.selected",
+					"llm.models.ollama",
+					"llm.models.mlx",
+					"llm.models.user_models"
+				]
+			},
+			"names": {
+				"llm.models.selected": {
+					"en": "Model used",
+					"fr": "Modèle utilisé"
+				},
+				"llm.models.ollama": {
+					"en": "Ollama model",
+					"fr": "Modèle d’Ollama"
+				},
+				"llm.models.mlx": {
+					"en": "MLX model",
+					"fr": "Modèle de MLX"
+				},
+				"llm.models.user_models": "menu.llm.my_models"
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "ai",
+			"clip": "ai-local",
+			"text": {
+				"en": {
+					"name": "A model on your own computer",
+					"summary": "The model runs on the machine, and nothing typed leaves it.",
+					"details": "A list gives the memory each model needs before the download. A key of an online provider can be added instead: the text then goes to that provider.",
+					"keywords": ["local ai", "ollama", "mlx", "offline", "privacy"]
+				},
+				"fr": {
+					"name": "Un modèle sur l’ordinateur",
+					"summary": "Le modèle tourne sur la machine, et rien de ce qui est tapé n’en sort.",
+					"details": "Une liste donne la mémoire demandée par chaque modèle avant de le télécharger. Une clé d’un fournisseur en ligne peut être ajoutée à la place : le texte va alors chez lui.",
+					"keywords": ["ia locale", "ollama", "mlx", "hors ligne"]
+				}
+			}
+		},
+		{
+			"id": "ai-rewriting",
+			"category": "ai",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"llm.profiles.active",
+					"llm.profiles.auto_profile_for_model",
+					"llm.app_profile_overrides",
+					"llm.user_profiles"
+				],
+				"actions": ["ai"]
+			},
+			"names": {
+				"llm.profiles.active": {
+					"en": "Active profile",
+					"fr": "Profil actif"
+				},
+				"llm.profiles.auto_profile_for_model": {
+					"en": "Choose the profile that suits the model",
+					"fr": "Choisir le profil qui convient au modèle"
+				},
+				"llm.app_profile_overrides": {
+					"en": "Profile of each application",
+					"fr": "Profil de chaque application"
+				}
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "ai",
+			"clip": "ai-actions",
+			"text": {
+				"en": {
+					"name": "Rewrite and translate",
+					"summary": "On selected text, one key corrects it, changes its tone or translates it.",
+					"details": "Instructions of your own can be written, and each application can have its own. A question about an area of the screen works too.",
+					"keywords": ["rewrite", "translate", "tone", "prompt"]
+				},
+				"fr": {
+					"name": "Réécrire et traduire",
+					"summary": "Sur un texte sélectionné, une touche le corrige, le rend plus poli ou le traduit.",
+					"details": "Des consignes personnelles peuvent être écrites, et chaque application peut avoir la sienne. Une question sur une zone de l’écran marche aussi.",
+					"keywords": ["réécrire", "traduire", "style", "consigne"]
+				}
+			}
+		},
+		{
+			"id": "ai-exclusions",
+			"category": "ai",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["llm.trigger.secure_filter_enabled"],
+			"covers": {
+				"settings": [
+					"llm.trigger.disabled_apps",
+					"llm.trigger.secure_filter_enabled",
+					"llm.trigger.url_bar_filter_enabled"
+				]
+			},
+			"names": {
+				"llm.trigger.disabled_apps": "menu.llm.exclude_from_ai",
+				"llm.trigger.secure_filter_enabled": "menu.llm.disable_password_fields",
+				"llm.trigger.url_bar_filter_enabled": "menu.llm.disable_url_bars"
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "ai",
+			"text": {
+				"en": {
+					"name": "What the AI never reads",
+					"summary": "Password fields are skipped, and any application can be left out.",
+					"details": "In doubt, the field counts as private. Address bars can be left out too.",
+					"keywords": ["privacy", "password", "exclude"]
+				},
+				"fr": {
+					"name": "Ce que l’IA ne lit jamais",
+					"summary": "Les champs de mot de passe sont ignorés, et toute application peut être exclue.",
+					"details": "Dans le doute, le champ compte comme privé. Les barres d’adresse peuvent être exclues aussi.",
+					"keywords": ["vie privée", "mot de passe", "exclure"]
+				}
+			}
+		},
+		{
+			"id": "ai-agent",
+			"category": "ai",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["llm.agent_mode"],
+			"covers": {
+				"settings": [
+					"llm.agent_mode",
+					"llm.agent_system1",
+					"llm.agent_system2",
+					"llm.agent_disabled_apps"
+				]
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "Actions found in a text",
+					"summary": "A model spots a date or a task in a text and prepares the event, the reminder or the e-mail.",
+					"details": "Nothing is created before it is accepted. It is off until it is turned on.",
+					"example": "“Lunch with Ana on Friday at noon” proposes a calendar event.",
+					"keywords": ["agent", "calendar", "reminder", "e-mail"]
+				},
+				"fr": {
+					"name": "Des actions trouvées dans un texte",
+					"summary": "Un modèle repère une date ou une tâche dans un texte et prépare l’événement, le rappel ou l’e-mail.",
+					"details": "Rien n’est créé avant d’être accepté. C’est coupé au départ.",
+					"example": "« Déjeuner avec Ana vendredi à midi » propose un événement dans l’agenda.",
+					"keywords": ["agent", "agenda", "rappel", "e-mail"]
+				}
+			}
+		}
+	]
+}

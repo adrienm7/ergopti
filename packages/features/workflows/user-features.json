@@ -1,0 +1,38 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "workflows",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.10"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Workflows",
+					"summary": "Several steps run one after the other from a single key.",
+					"details": "Type, click, wait, open, read the screen, repeat: the steps are put together in a window, without code. Escape stops a run, and an imported one asks before it runs a command.",
+					"keywords": ["automation", "macro", "steps"]
+				},
+				"fr": {
+					"name": "Suites d’actions",
+					"summary": "Plusieurs étapes s’enchaînent avec une seule touche.",
+					"details": "Taper, cliquer, attendre, ouvrir, lire l’écran, répéter : les étapes s’assemblent dans une fenêtre, sans code. Échap arrête tout, et une suite importée demande avant de lancer une commande.",
+					"keywords": ["automatisation", "macro", "étapes"]
+				}
+			}
+		}
+	]
+}

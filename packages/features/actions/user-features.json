@@ -1,0 +1,204 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "window-actions",
+			"category": "control",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"actions": ["windows", "spaces", "tabs", "navigation"]
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"page": "actions",
+			"text": {
+				"en": {
+					"name": "Move and arrange windows",
+					"summary": "A key or a gesture puts a window to one side, in a corner or on the other screen.",
+					"details": "Others change tab, desktop or window. Each action says which systems have it.",
+					"keywords": ["windows", "snap", "tiling", "desktops", "tabs"]
+				},
+				"fr": {
+					"name": "Déplacer et ranger les fenêtres",
+					"summary": "Une touche ou un geste place une fenêtre d’un côté, dans un coin ou sur l’autre écran.",
+					"details": "D’autres changent d’onglet, de bureau ou de fenêtre. Chaque action indique les systèmes qui l’ont.",
+					"keywords": ["fenêtres", "ranger", "bureaux", "onglets"]
+				}
+			}
+		},
+		{
+			"id": "text-actions",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"actions": ["cursor", "selection", "text_transform", "edition", "keys"]
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"page": "actions",
+			"text": {
+				"en": {
+					"name": "Move, select and change text",
+					"summary": "Actions move the cursor, select a word or a line, copy, paste and change capitals.",
+					"details": "Pasting without formatting works in every program.",
+					"keywords": ["copy", "paste", "plain text", "uppercase", "select"]
+				},
+				"fr": {
+					"name": "Déplacer, sélectionner et changer du texte",
+					"summary": "Des actions déplacent le curseur, sélectionnent un mot ou une ligne, copient, collent et changent les majuscules.",
+					"details": "Coller sans mise en forme marche dans tous les programmes.",
+					"keywords": ["copier", "coller", "sans mise en forme", "majuscules"]
+				}
+			}
+		},
+		{
+			"id": "screenshots",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"actions": ["screenshot"]
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"page": "actions",
+			"text": {
+				"en": {
+					"name": "Screenshots, and text read from the screen",
+					"summary": "One key copies or saves a window, an area or the whole screen.",
+					"details": "Another reads the text of an area and copies it, even from a picture.",
+					"keywords": ["screenshot", "ocr", "capture", "text recognition"]
+				},
+				"fr": {
+					"name": "Captures, et texte lu à l’écran",
+					"summary": "Une touche copie ou enregistre une fenêtre, une zone ou tout l’écran.",
+					"details": "Une autre lit le texte d’une zone et le copie, même dans une image.",
+					"keywords": ["capture d’écran", "ocr", "reconnaissance de texte"]
+				}
+			}
+		},
+		{
+			"id": "media-actions",
+			"category": "control",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"actions": ["media"]
+			},
+			"systems": {
+				"android": {
+					"see": "phone-gestures"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"page": "actions",
+			"text": {
+				"en": {
+					"name": "Sound, music and brightness",
+					"summary": "A key or a gesture changes the volume, the track or the brightness of the screen.",
+					"details": "Swipes can follow the finger, for a finer change.",
+					"keywords": ["volume", "music", "brightness"]
+				},
+				"fr": {
+					"name": "Son, musique et luminosité",
+					"summary": "Une touche ou un geste change le volume, le morceau ou la luminosité de l’écran.",
+					"details": "Un glissement peut suivre le doigt, pour un réglage plus fin.",
+					"keywords": ["volume", "musique", "luminosité"]
+				}
+			}
+		},
+		{
+			"id": "system-actions",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"shortcuts.chatgpt_url",
+					"shortcuts.search.search_engine",
+					"shortcuts.search.search_engine_url_query",
+					"shortcuts.take_note.dated_notes",
+					"shortcuts.take_note.destination_folder"
+				],
+				"actions": ["mouse_nav", "system", "file_actions", "system_actions"]
+			},
+			"names": {
+				"shortcuts.chatgpt_url": {
+					"en": "Address of the online assistant",
+					"fr": "Adresse de l’assistant en ligne"
+				},
+				"shortcuts.search.search_engine": {
+					"en": "Search engine",
+					"fr": "Moteur de recherche"
+				},
+				"shortcuts.search.search_engine_url_query": {
+					"en": "Address of a search",
+					"fr": "Adresse d’une recherche"
+				},
+				"shortcuts.take_note.dated_notes": {
+					"en": "One note file per day",
+					"fr": "Un fichier de notes par jour"
+				},
+				"shortcuts.take_note.destination_folder": {
+					"en": "Folder of the notes",
+					"fr": "Dossier des notes"
+				}
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_actions"
+				},
+				"ios": {
+					"reason": "phone_actions"
+				}
+			},
+			"page": "actions",
+			"text": {
+				"en": {
+					"name": "Open, search and control the computer",
+					"summary": "Actions open a program, a folder or a site, search the web, lock the screen or read a text aloud.",
+					"details": "An action can also run a program or a command. Those that cannot be undone ask first.",
+					"keywords": ["launcher", "lock", "web search", "read aloud", "command"]
+				},
+				"fr": {
+					"name": "Ouvrir, chercher et commander l’ordinateur",
+					"summary": "Des actions ouvrent un programme, un dossier ou un site, cherchent sur le Web, verrouillent l’écran ou lisent un texte.",
+					"details": "Une action peut aussi lancer un programme ou une commande. Celles qui ne s’annulent pas demandent d’abord.",
+					"keywords": ["lancer", "verrouiller", "recherche web", "lecture", "commande"]
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,163 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "typing-statistics",
+			"category": "statistics",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["metrics.enabled"],
+			"covers": {
+				"settings": ["metrics.enabled"]
+			},
+			"names": {
+				"metrics.enabled": {
+					"en": "Typing statistics",
+					"fr": "Statistiques de frappe"
+				}
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "statistics",
+			"clip": "metrics",
+			"text": {
+				"en": {
+					"name": "Typing statistics",
+					"summary": "Speed, mistakes and tired fingers are measured, on the computer only.",
+					"details": "Dashboards show each day, each application and each finger, and the keys that abbreviations saved. It is off until it is turned on.",
+					"keywords": ["statistics", "words per minute", "wpm", "dashboard"]
+				},
+				"fr": {
+					"name": "Statistiques de frappe",
+					"summary": "La vitesse, les erreurs et la fatigue des doigts sont mesurées, sur l’ordinateur seulement.",
+					"details": "Des tableaux montrent chaque jour, chaque application et chaque doigt, et les touches économisées par les abréviations. C’est coupé au départ.",
+					"keywords": ["statistiques", "mots par minute", "vitesse", "tableau"]
+				}
+			}
+		},
+		{
+			"id": "screen-time",
+			"category": "statistics",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "phone_has_it"
+				},
+				"ios": {
+					"reason": "phone_has_it"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"page": "statistics",
+			"clip": "screen-time",
+			"text": {
+				"en": {
+					"name": "Time in each application",
+					"summary": "A second dashboard shows where the hours of the day go.",
+					"details": "By application, by category and by hour, with the number of switches between them. It works once the statistics are on.",
+					"keywords": ["screen time", "apps", "productivity"]
+				},
+				"fr": {
+					"name": "Le temps dans chaque application",
+					"summary": "Un second tableau montre où passent les heures de la journée.",
+					"details": "Par application, par catégorie et par heure, avec le nombre de passages de l’une à l’autre. Il marche une fois les statistiques activées.",
+					"keywords": ["temps d’écran", "applications", "productivité"]
+				}
+			}
+		},
+		{
+			"id": "speed-display",
+			"category": "statistics",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["metrics.wpm_widget_visible"],
+			"covers": {
+				"settings": [
+					"metrics.wpm_widget_visible",
+					"metrics.wpm_widget_colors",
+					"metrics.wpm_widget_graph",
+					"metrics.wpm_menubar_visible",
+					"metrics.wpm_menubar_colors"
+				]
+			},
+			"names": {
+				"metrics.wpm_widget_visible": "menu.metrics.show_wpm_widget",
+				"metrics.wpm_widget_colors": "menu.metrics.colors_by_source",
+				"metrics.wpm_widget_graph": "menu.metrics.include_realtime"
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "statistics",
+			"text": {
+				"en": {
+					"name": "The speed while typing",
+					"summary": "A small floating window, or the menu bar, shows the words per minute.",
+					"details": "Its place, its size and its colors can be chosen.",
+					"keywords": ["wpm", "speed", "widget"]
+				},
+				"fr": {
+					"name": "La vitesse pendant la frappe",
+					"summary": "Une petite fenêtre flottante, ou la barre des menus, montre les mots par minute.",
+					"details": "Sa place, sa taille et ses couleurs se choisissent.",
+					"keywords": ["vitesse", "mots par minute", "fenêtre"]
+				}
+			}
+		},
+		{
+			"id": "private-statistics",
+			"category": "statistics",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["metrics.secure_filter_enabled"],
+			"covers": {
+				"settings": [
+					"metrics.private_filter_enabled",
+					"metrics.secure_filter_enabled",
+					"metrics.system_auth_filter_enabled",
+					"metrics.never_clear",
+					"metrics.disabled_apps"
+				]
+			},
+			"names": {
+				"metrics.private_filter_enabled": "menu.metrics.filter_private",
+				"metrics.secure_filter_enabled": "menu.metrics.filter_secure",
+				"metrics.system_auth_filter_enabled": "menu.metrics.filter_sysauth",
+				"metrics.disabled_apps": "menu.metrics.exclude_apps"
+			},
+			"systems": {
+				"android": "planned",
+				"ios": "planned"
+			},
+			"page": "statistics",
+			"text": {
+				"en": {
+					"name": "Private moments left out",
+					"summary": "Passwords, private browsing and system sign-in are not measured.",
+					"details": "Any application can be added to the list. An option encrypts the typed text on the disk.",
+					"keywords": ["privacy", "password", "encryption"]
+				},
+				"fr": {
+					"name": "Les moments privés laissés de côté",
+					"summary": "Les mots de passe, la navigation privée et les authentifications du système ne sont pas mesurés.",
+					"details": "Toute application peut rejoindre la liste. Une option chiffre le texte tapé sur le disque.",
+					"keywords": ["vie privée", "mot de passe", "chiffrement"]
+				}
+			}
+		}
+	]
+}

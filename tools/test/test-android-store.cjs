@@ -18,8 +18,10 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const sharp = require('sharp');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { STORE: storeFolder } = require('../lib/features/user-feature-outputs.cjs');
 
 /** https://support.google.com/googleplay/android-developer/answer/9859152 */
 const MOST = Object.freeze({
@@ -27,9 +29,18 @@ const MOST = Object.freeze({
 	'short_description.txt': 80,
 	'full_description.txt': 4000
 });
-const { texts } = require(repoPaths.abs('ergoptia.android', 'tools', 'store-texts.cjs'));
+/** The page the generator of the features writes (npm run codegen:user-features). */
+const STORE = path.join(repoPaths.REPO_ROOT, storeFolder, 'google-play');
 
-const all = texts();
+const all = fs.readdirSync(STORE).flatMap((language) =>
+	fs
+		.readdirSync(path.join(STORE, language), { withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map(({ name: file }) => {
+			const text = fs.readFileSync(path.join(STORE, language, file), 'utf8').trim();
+			return { language, file, text };
+		})
+);
 const languages = [...new Set(all.map(({ language }) => language))].sort();
 assert.deepEqual(languages, ['en-US', 'fr-FR']);
 for (const language of languages)
