@@ -875,10 +875,11 @@ LegacyFolderMigrationRun(PathsFile) {
 		; A transition an old build left beside its paths.toml is settled in
 		; place before anything moves: its journal names the old locator and
 		; folders, and once paths.toml left, boot recovery would only look beside
-		; the new one. Quarantine throws, as it does at boot.
+		; the new one. A build that died while it first wrote paths.toml left the
+		; journal alone. Quarantine throws, as it does at boot.
 		for Name in Names {
 				for OldPaths in [LocalAppData . "\" . Name . "\" . PathsName, RoamingBase . "\" . Name . "\" . PathsName] {
-						if (FileExist(OldPaths) != "")
+						if (FileExist(OldPaths) != "" || FileExist(ConfigTransitionWalPath(OldPaths)) != "")
 								ConfigTransitionRecoverAtBootOrThrow(OldPaths)
 				}
 		}
