@@ -109,6 +109,8 @@
 				"{tools}/social-preview/published.cjs",
 				"{tools}/mutation/process-tree.cjs",
 				"{tools}/mutation/ahk-batch.cjs",
+				"{tools}/mutation/digest.cjs",
+				"{tools}/mutation/memo.cjs",
 				"{tools}/mutation/ahk-child.cjs",
 				"{tools}/mutation/ahk-compose.cjs",
 				"{tools}/mutation/ahk-confirm.cjs",

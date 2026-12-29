@@ -23,7 +23,6 @@
 
 'use strict';
 
-const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
@@ -33,6 +32,8 @@ const { addAll, OnceCredit } = require('./ahk-once.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { instrument, REACHED, readLogs, recording } = require('./ahk-recorder.cjs');
 const { RedTests } = require('./ahk-red.cjs');
+const { digest } = require('./digest.cjs');
+const { memo } = require('./memo.cjs');
 
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
@@ -40,8 +41,6 @@ const COVERAGE_LIMIT_MS = 600000;
 const COVERAGE_FORMAT = 6;
 const QUOTED_OUTPUT = 2000;
 const QUOTED_FAULT = 300;
-
-const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 
 /**
  * What some tests enter in one source, by the ordinals of its functions: the
@@ -91,7 +90,8 @@ class Coverage {
 		this.once = new Map();
 		this.failing = new Map();
 		this.red = new RedTests();
-		this.places = new Map();
+		// The place of a test file the runner names: its module may keep it.
+		this.tracked = memo((file) => keptPath(path.posix.join(this.suite, file)));
 	}
 
 	/**
@@ -207,12 +207,11 @@ class Coverage {
 		this.writeSources(sources, ({ source, functions, ids }, root) =>
 			instrument(source, functions, ids, childInclude(root))
 		);
-		this.roots.forEach((root) => tellChildren(root));
 		try {
 			await this.each(batches, async (batch, worker) => {
 				const { tests, loading, once } = await this.run(batch, worker);
 				// The files of a process share what its static values entered.
-				batch.forEach((file, index) => keep(file, tests, loading, index === 0 ? once : undefined));
+				batch.forEach((file) => keep(file, tests, loading, once));
 			});
 		} finally {
 			this.writeSources(sources, ({ source }) => source);
@@ -299,12 +298,6 @@ class Coverage {
 		return { results, output, ...written };
 	}
 
-	/** The place of a test file the runner names: its module may keep it. */
-	tracked(file) {
-		if (!this.places.has(file)) this.places.set(file, keptPath(path.posix.join(this.suite, file)));
-		return this.places.get(file);
-	}
-
 	/** Keeps the name of a test that fails here, or ends the process, without any mutant. */
 	noteFailing({ file, test, detail }) {
 		const at = this.tracked(file);
@@ -332,6 +325,5 @@ module.exports = {
 	isOf,
 	listDigest,
 	Coverage,
-	digest,
 	share
 };
