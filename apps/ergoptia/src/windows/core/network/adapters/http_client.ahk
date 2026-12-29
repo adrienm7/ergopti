@@ -357,6 +357,8 @@ class CurlAsyncRequest {
 		this.ManagedAdmissionFn := 0
 		this.ManagedTransportImage := ""
 		this.ManagedPayloadPublished := false
+		; True lets a pause go by: see SetAllowWhileSuspended.
+		this.AllowWhileSuspended := false
 		; A consumer polling after resume still needs the actual revocation cause.
 		this.ManagedPauseRevoked := false
 		this.NativeReceipt := Map()
@@ -434,6 +436,25 @@ class CurlAsyncRequest {
 		this.ManagedOwnerCurrent := OwnerCurrent
 	}
 
+	/**
+	 * Lets this one request start, run and answer while the driver is suspended. For
+	 * what a person asked for during the pause, such as an update; everything else
+	 * stays stopped by it. The request's owner and deadline still end it.
+	 * @param {Boolean} Allowed False takes the permission back.
+	 */
+	SetAllowWhileSuspended(Allowed := true) {
+		if this.SendStarted
+			throw Error("Whether a pause stops the request must be set before dispatch.")
+		if Allowed != true && Allowed != false
+			throw ValueError("Whether a pause stops the request must be true or false.")
+		this.AllowWhileSuspended := !!Allowed
+	}
+
+	; Whether a pause stops this request now.
+	_IsPaused() {
+		return A_IsSuspended && !this.AllowWhileSuspended
+	}
+
 	_RetainManagedPauseRevocation(Paused) {
 		; A completed request or spent deadline is not reclassified by a later
 		; pause. This is called only after actual admission refused this facade.
@@ -442,7 +463,7 @@ class CurlAsyncRequest {
 	}
 
 	_ManagedIsLive() {
-		Paused := A_IsSuspended
+		Paused := this._IsPaused()
 		if this.Completed || this.Aborted || Paused || this._Remaining() <= 0 {
 			this._RetainManagedPauseRevocation(Paused)
 			return false
@@ -456,7 +477,7 @@ class CurlAsyncRequest {
 		}
 		; A captured owner check may itself reenter cancellation. Recheck the
 		; facade and the original clock after it returns, before any effect.
-		Paused := A_IsSuspended
+		Paused := this._IsPaused()
 		Admitted := Current && !this.Completed && !this.Aborted && !Paused && this._Remaining() > 0
 		if !Admitted
 			this._RetainManagedPauseRevocation(Paused)
@@ -527,6 +548,9 @@ class CurlAsyncRequest {
 			? SpawnFn.Call(Executable, Args, ObjBindMethod(this, "_OnManagedDone"), 0, 0, 8192)
 			: ProxyOverride_SpawnWorker(Executable, Args, ObjBindMethod(this, "_OnManagedDone"), 0, 0, 8192)
 		this.Handle := Handle
+		; The runner holds back the end of every other child until the driver resumes.
+		if this.AllowWhileSuspended && IsObject(Handle)
+			Handle.allowWhileSuspended()
 		if !this._ManagedIsLive() {
 			this.Completed := false
 			this.Abort()
@@ -1768,5 +1792,5 @@ _HTTP_ManagedWait(Request) {
 		}
 		Sleep(TimingsGet("adapters", "http_managed_wait_poll_ms"))
 	}
-	return !Request.Aborted && !A_IsSuspended && Request._Remaining() > 0
+	return !Request.Aborted && (!A_IsSuspended || Request.AllowWhileSuspended) && Request._Remaining() > 0
 }

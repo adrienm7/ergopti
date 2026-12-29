@@ -2633,6 +2633,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/network/refusals/test_proxy_override_steps.ahk
 #Include unit/core/network/refusals/test_request_and_lookup_reentry.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_edges.ahk
+#Include unit/core/network/refusals/test_request_during_pause.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_refusals.ahk
 #Include unit/core/network/refusals/test_request_over_failing_windows.ahk
 #Include unit/core/network/refusals/test_send_never_started.ahk
