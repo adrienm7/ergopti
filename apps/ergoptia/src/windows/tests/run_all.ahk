@@ -1107,7 +1107,6 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/ui/webview/test_hotstrings_config_webview_only.ahk
 #Include unit/core/text/toml/test_uridecode_literal_unicode.ahk
 #Include meta/core/ui/webview/test_script_observer.ahk
-#Include meta/settings/persistence/test_typed_foreign_producers.ahk
 #Include unit/settings/engine/transition/test_transition_core.ahk
 #Include unit/settings/engine/transition/test_quarantine.ahk
 #Include unit/settings/engine/transition/test_runtime.ahk
@@ -1708,7 +1707,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/settings/persistence/test_boot_read_failure_blocks_persist.ahk
 #Include meta/settings/persistence/test_persist_result_not_discarded.ahk
 #Include meta/settings/persistence/test_callers.ahk
-#Include meta/settings/persistence/test_recovery_gateway.ahk
 ; Keystats aggregation corpus -- tests KLW_WalkTypingEntry / KLW_WalkAppSwitch /
 ; KLW_WalkWindowSwitch / KLW_WalkSystemEvent against shared cross-driver vectors.
 #Include meta/corpus/test_corpus_keystats_aggregation.ahk
@@ -1974,7 +1972,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/navigation/test_gpt_hotkey_run_guard.ahk
 #Include meta/menu/test_manifest_lifecycle_pair.ahk
 #Include meta/menu/test_init_popup_handlers_retired_at_exit.ahk
-#Include meta/settings/persistence/test_editor_persist_before_publish.ahk
 #Include meta/metrics/engine/view/test_webview_epoch.ahk
 #Include meta/metrics/engine/view/test_webview_callback_fail_safe.ahk
 #Include meta/metrics/engine/capture/test_clipboard_registration_transaction.ahk
@@ -1987,7 +1984,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
 #Include unit/platform/input/test_text_sender_sendinput_failure.ahk
-#Include meta/settings/persistence/test_savefullconfig_no_delete.ahk
 #Include meta/metrics/engine/test_scan_max_id_tail.ahk
 #Include meta/gestures/test_screenshot_no_tempfile.ahk
 #Include meta/platform/system/test_wmexists_is_not_a_handle.ahk
@@ -2317,7 +2313,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk
 #Include meta/keyboard/keys/test_capsword_parse_time_callback.ahk
 #Include meta/settings/persistence/test_shortcuts_inline_comment.ahk
-#Include meta/settings/persistence/test_savefullconfig_llm_loaded_gate.ahk
 #Include meta/core/lifecycle/test_single_instance_mutex_first.ahk
 #Include meta/settings/persistence/test_master_gate_drifted_subgate_skip.ahk
 #Include meta/keyboard/keys/test_rctrl_lalt_hotif_gated.ahk

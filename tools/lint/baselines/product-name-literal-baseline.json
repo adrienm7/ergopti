@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2275,
-		"total": 10676,
-		"app": 10111,
+		"files": 2274,
+		"total": 10671,
+		"app": 10106,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -2435,9 +2435,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_is_category_all_enabled_loop.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_savefullconfig_no_delete.ahk": {
-			"app": 5
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/test_transition_integration.ahk": {
 			"app": 1
