@@ -1,5 +1,5 @@
 {
-	"$comment": "Single source of what the compiled Ergoptia.exe embeds (tools/build/build_static_bundle.py resolves it; tools/test/test-windows-bundle-manifest.cjs proves every path the Windows sources and web pages read is shipped). Every file under an include source ships unless an exclude group matches its repository-relative path. Globs: ** spans directories, * and ? stay inside one path segment. First launch extracts every entry with Expand-Archive, whose cost grows with the file count, so a group that no Windows code reads stays out.",
+	"$comment": "Single source of what the compiled Ergoptia.exe embeds (tools/build/build_static_bundle.py resolves it; tools/test/test-windows-bundle-manifest.cjs proves every path the Windows sources and web pages read is shipped). Every file under an include source ships unless an exclude group matches its repository-relative path. A source may start with a root of manifest/paths.json, « {ergoptia.windows}/vendor/… ». Globs: ** spans directories, * and ? stay inside one path segment. First launch extracts every entry with Expand-Archive, whose cost grows with the file count, so a group that no Windows code reads stays out.",
 	"schema_version": 1,
 	"include": [
 		{
@@ -107,7 +107,16 @@
 		{
 			"name": "lua-sources",
 			"globs": ["**/*.lua", "apps/ergoptia/src/_shared/keyboard/engine/chord/vectors.json"],
-			"why": "Modules of the macOS and Linux drivers and the Lua half of extension packs; AutoHotkey neither loads nor reads them."
+			"except": [
+				"**/_shared/dictionary/engine/words/**/*.lua",
+				"**/_shared/core/lifecycle/engine/compat/utf8.lua",
+				"**/_shared/core/text/engine/json.lua",
+				"**/_shared/core/text/engine/number_policy.lua",
+				"**/_shared/core/text/engine/table_util.lua",
+				"**/_shared/core/text/engine/utils_core.lua",
+				"**/_shared/core/text/engine/unicode_case/data.lua"
+			],
+			"why": "Modules of the macOS and Linux drivers and the Lua half of extension packs; AutoHotkey neither loads nor reads them. The word engine and what it requires ship: the word engine host (platform/script_native/words_host.c) loads them from _SharedDir."
 		},
 		{
 			"name": "documentation",
@@ -398,15 +407,15 @@
 			"dest": "vendor/ergopti_network_pac.LICENSE.txt"
 		},
 		{
-			"source": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.LICENSE.txt",
+			"source": "{ergoptia.windows}/vendor/ergopti_lua_export.LICENSE.txt",
 			"dest": "vendor/ergopti_lua_export.LICENSE.txt"
 		},
 		{
-			"source": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.exe",
+			"source": "{ergoptia.windows}/vendor/ergopti_lua_export.exe",
 			"dest": "vendor/ergopti_lua_export.exe"
 		},
 		{
-			"source": "apps/ergoptia/src/windows/vendor/ergopti_lua_export.json",
+			"source": "{ergoptia.windows}/vendor/ergopti_lua_export.json",
 			"dest": "vendor/ergopti_lua_export.json"
 		},
 		{
