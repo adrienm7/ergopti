@@ -154,6 +154,9 @@ const STYLE = {
 	...{ file: 'flat.ttf', bytes: 12, sha256: 'abc', share: 90 }
 };
 
+/** Two emojis: « le » stands in both names of the first, « feu » is a name, a word of one and a keyword. */
+const EMOJI_NAMES = 'le feu;le le|feu flamme feu\nfeu;blue|\n';
+
 const item = (trigger, output, more = {}) => ({
 	trigger,
 	output,
@@ -216,8 +219,9 @@ function assetsSandbox({ offered, presets, families, data }) {
 		json(`${HOTSTRINGS}/_generated/web/catalogue/${id}-file.json`, { items });
 
 	plantSharedData(plant, offered);
-	for (const name of ['list', 'words', 'license'])
+	for (const name of ['list', 'license'])
 		plant(`${TOUCH}/emoji/${name}.txt`, `content of emoji ${name}\n`);
+	plant(`${TOUCH}/emoji/words.txt`, EMOJI_NAMES);
 	plant(
 		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify(data)};\n`
@@ -248,5 +252,5 @@ function assetsSandbox({ offered, presets, families, data }) {
 
 module.exports = {
 	...{ assetsSandbox, item, APP, BOARD, CATALOG, LANGUAGES },
-	...{ ONE_SHOT_MS, SHARED_ID, STYLE }
+	...{ ONE_SHOT_MS, SHARED_ID, STYLE, TOUCH }
 };

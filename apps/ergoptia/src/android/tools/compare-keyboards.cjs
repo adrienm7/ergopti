@@ -33,6 +33,8 @@ const COMPARED = path.join(OUT, 'compared');
 const TIMES = 8;
 /** The time after which a keyboard still there, or still away, stays so. */
 const SETTLED_MS = 4000;
+/** The time it gives itself, under the twelve minutes of its step: stopped from outside, it would leave its page over the next test. */
+const GIVEN_MS = 600000;
 const ANEW = 'stays with a page made anew';
 /** The least a keyboard may be: what it does badly too is the part of Android. */
 const BARE = `${APP}.probe/probe.Plain`;
@@ -124,53 +126,81 @@ function tellMore(api) {
 	}
 }
 
-/** What each keyboard does; each says whether the keyboard was where it had to be. */
-const DEEDS = {
-	'leaves the Home screen free, on its side'(api) {
-		turnTo(api, TURNS[1]);
-		if (!open('Field')) return null;
-		shell('input', 'keyevent', 'KEYCODE_HOME');
-		sleep(SETTLED_MS);
-		return !there();
-	},
-	'opens again, on its side'(api) {
-		turnTo(api, TURNS[1]);
-		shell('input', 'keyevent', 'KEYCODE_HOME');
-		sleep(SETTLE_MS);
-		return open('Field');
-	},
-	'stays with a page that turns'(api) {
-		turnTo(api, TURNS[0]);
-		if (!open('Field')) return null;
-		turnTo(api, TURNS[1]);
-		sleep(SETTLED_MS);
-		return seen();
-	},
-	[ANEW](api) {
-		turnTo(api, TURNS[0]);
-		if (!open('Remade')) return null;
-		note('before the turn');
-		turnTo(api, TURNS[1]);
-		sleep(SETTLED_MS);
-		note('after the turn');
-		return seen();
-	}
-};
+const LEAVES = 'leaves the Home screen free, on its side';
+const AGAIN = 'opens again, on its side';
+const TURNS_TOO = 'stays with a page that turns';
 
-/** Counts how often a keyboard does each thing well, among the times it could be tried. */
-function count(api, deeds = Object.keys(DEEDS)) {
-	const counts = {};
-	for (const deed of deeds) {
-		const act = DEEDS[deed];
-		const said = Array.from({ length: TIMES }, () => act(api)).filter((good) => good !== null);
-		counts[deed] = { good: said.filter(Boolean).length, tried: said.length };
+/**
+ * What each keyboard does. One visit answers for each of its deeds: whether the keyboard was where it
+ * had to be, or null when the deed could not be tried.
+ */
+const VISITS = [
+	{
+		deeds: [AGAIN, LEAVES],
+		visit(api) {
+			turnTo(api, TURNS[1]);
+			shell('input', 'keyevent', 'KEYCODE_HOME');
+			sleep(SETTLE_MS);
+			if (!open('Field')) return [false, null];
+			shell('input', 'keyevent', 'KEYCODE_HOME');
+			sleep(SETTLED_MS);
+			return [true, !there()];
+		}
+	},
+	{
+		deeds: [TURNS_TOO],
+		visit(api) {
+			turnTo(api, TURNS[0]);
+			if (!open('Field')) return [null];
+			turnTo(api, TURNS[1]);
+			sleep(SETTLED_MS);
+			return [seen()];
+		}
+	},
+	{
+		deeds: [ANEW],
+		visit(api) {
+			turnTo(api, TURNS[0]);
+			if (!open('Remade')) return [null];
+			note('before the turn');
+			turnTo(api, TURNS[1]);
+			sleep(SETTLED_MS);
+			note('after the turn');
+			return [seen()];
+		}
 	}
+];
+
+/**
+ * Counts how often a keyboard does each thing well, among the times it could be tried.
+ * @param {{deeds: string[], visit: (api: number) => (boolean|null)[]}[]} visits What it does.
+ * @param {number} api The version of Android.
+ * @param {() => boolean} late Whether the time given to the tool is over: the rest is then left out.
+ * @returns {{counts: Object<string, {good: number, tried: number}>, whole: boolean}}
+ */
+function count(visits, api, late) {
+	const counts = {};
+	for (const { deeds, visit } of visits) {
+		for (const deed of deeds) counts[deed] = { good: 0, tried: 0 };
+		for (let i = 0; i < TIMES; i++) {
+			if (late()) return { counts, whole: false };
+			visit(api).forEach((good, at) => {
+				if (good === null) return;
+				counts[deeds[at]].tried++;
+				if (good) counts[deeds[at]].good++;
+			});
+		}
+	}
+	return { counts, whole: true };
+}
+
+/** Leaves the phone upright on its Home screen: what stays over it is in the way of the next test. */
+function putBack(api) {
 	// Android forgets a turn asked from the Home screen, and the next test found the phone on its side
 	openPage('Field');
 	turnTo(api, TURNS[0]);
 	sleep(SETTLE_MS);
 	shell('input', 'keyevent', 'KEYCODE_HOME');
-	return counts;
 }
 
 /**
@@ -194,18 +224,34 @@ function main() {
 	const [gestures] = MODES;
 	Systems.useMode(gestures);
 	const table = {};
+	const end = Date.now() + GIVEN_MS;
+	const late = () => Date.now() > end;
+	const cut = [];
 	tellMore(api);
-	for (const keyboard of [other, SERVICE, BARE]) {
-		shell('ime', 'enable', keyboard);
-		shell('ime', 'set', keyboard);
-		sleep(SETTLE_MS);
-		believed.push(`==== ${keyboard}`);
-		table[keyboard] = count(api, keyboard === BARE ? [ANEW] : undefined);
-		for (const [deed, { good, tried }] of Object.entries(table[keyboard]))
-			console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
+	try {
+		for (const keyboard of [other, SERVICE, BARE]) {
+			shell('ime', 'enable', keyboard);
+			shell('ime', 'set', keyboard);
+			sleep(SETTLE_MS);
+			believed.push(`==== ${keyboard}`);
+			const visits = VISITS.filter(({ deeds }) => keyboard !== BARE || deeds.includes(ANEW));
+			const { counts, whole } = count(visits, api, late);
+			table[keyboard] = counts;
+			if (!whole) cut.push(keyboard);
+			for (const [deed, { good, tried }] of Object.entries(counts))
+				console.log(`Android ${api}  ${keyboard}  ${deed}: ${good} of ${tried}`);
+			putBack(api);
+		}
+	} finally {
+		// Whatever stopped it, the phone is given back and what was seen is kept
+		fs.writeFileSync(path.join(COMPARED, 'believed.txt'), believed.join('\n'));
+		fs.writeFileSync(path.join(COMPARED, 'results.json'), JSON.stringify(table, null, '\t'));
+		putBack(api);
 	}
-	fs.writeFileSync(path.join(COMPARED, 'believed.txt'), believed.join('\n'));
-	fs.writeFileSync(path.join(COMPARED, 'results.json'), JSON.stringify(table, null, '\t'));
+	if (cut.length > 0)
+		throw new Error(
+			`${GIVEN_MS / 60000} minutes were not enough: ${cut.join(', ')} not wholly tried`
+		);
 	if (Object.values(table[other]).every(({ good }) => good === 0))
 		throw new Error(`${other} does nothing well: the comparison sees no keyboard`);
 	const faults = worse(table[SERVICE], table[other]);
@@ -215,4 +261,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = Object.freeze({ TIMES, drawn, keyed, worse });
+module.exports = Object.freeze({ GIVEN_MS, TIMES, VISITS, count, drawn, keyed, worse });

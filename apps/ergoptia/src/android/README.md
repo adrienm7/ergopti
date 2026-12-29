@@ -61,7 +61,7 @@ has none.
   (`Loop` follows the finger, `LoopFace` draws the area); `Scan`: one button for all
   ([ways to write](../../../../packages/features/touch-keyboard/docs/ways.md)).
 - `Speller`: the spell checker of Android, over the words of the keyboard while it lives (`Lexicon`), or its own.
-- `Emojis`: the page of emojis, with `EmojiRows` (the list), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search) and `EmojiUses`
+- `Emojis`: the page of emojis, with `EmojiRows` (the list, whose cells are plain views that share one brush), `EmojiTones` (the skin tones), `Emoji` (the list of Unicode and the search), `EmojiNames` (their names and keywords, an index that `tools/emoji-names.mjs` packs) and `EmojiUses`
   (the most used ones, whose counts fade by half in two weeks).
 - `ClipPage`: the page of copied texts, with `ClipRows` and `ClipCell` (its three styles), `ClipChips` and
   `ClipFilter` (groups, days, hours, applications, words), `ClipKind` (links, addresses, colors, codes) and `Clips` (what is
@@ -138,7 +138,7 @@ compare two versions, and a slow phone takes several times more.
 | One move of a floating keyboard           |            0 |         0 | 0.02 ms | 0.02 ms | 0.06 ms |
 
 Hidden, it wakes the phone zero times. An hour of typing leaves about 0.1 MiB, all of it caches that fill once. When Android lacks memory it gives back what can be read again (`Clavier.onTrimMemory`): 6 MiB of objects when words are drawn over the keys, which is off by default, and only 0.6 MiB of the 36.7 MiB of the whole process on an emulated Android 14 with the usual settings. The words of two
-languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 0.9 MiB, of which the code is 0.4, the emojis 0.2 and the layouts 0.2.
+languages take 4.6 MiB and the hotstrings 1.2 MiB. The APK weighs 1.0 MiB, of which the code is 0.5, the emojis 0.2 and the layouts 0.2.
 The pages (emojis, copied texts, layouts, settings) are timed too, but almost all they allocate is the simulator's: only
 their change means something. The settings used to make their first page twice and now make it once.
 
@@ -151,6 +151,18 @@ shown and 36 MiB just after it hides. The emulator draws without a graphics proc
 58 ms after a restart on Android 14, 105 and 60 ms on Android 8 (medians). The words were ready 0.8 s after an install, which
 unpacks and prepares them once, and under 0.1 s after a restart. The emojis took 0.1 to 0.4 s of another thread at each
 start; they are now read at the first word that may name one.
+
+Four things were made lighter on 2026-12-29, measured on a computer only: the emulated phones have not timed them yet.
+
+| Step                                          |     Before |       Now |
+| --------------------------------------------- | ---------: | --------: |
+| Preparing French and English after an install |     246 ms |    157 ms |
+| The service created, once the process is warm |  4,770 KiB | 4,371 KiB |
+| The page of emojis opened and drawn           | 32,073 KiB | 9,153 KiB |
+| The names of the emojis in the APK            |    175 KiB |   140 KiB |
+
+Two languages are now read at a time, each part of a file straight where it stays, and the network is only watched two
+seconds after the start (`Downloads.LISTENS_AFTER`).
 
 `npm run pictures:android` draws the pictures of the website again, light and dark, from
 the keyboard of this source (`tests/pictures/Pictures.java`). Run it when the look changes;

@@ -47,16 +47,21 @@ final class EmojiStyle {
 	/** A set the app can fetch: what the user reads to choose it. */
 	static final class Set {
 
-		final String id, name, credit, size;
+		final String id, name, credit;
 		final int share;
+		private final Downloads.Offer file;
 
 		private Set(String line) {
 			String[] f = line.split("\t");
 			id = f[0];
-			size = new Downloads.Offer("", line).size();
+			file = new Downloads.Offer("", line);
 			name = f[4];
 			credit = f[5];
 			share = Integer.parseInt(f[6]);
+		}
+
+		String size() {
+			return file.size();
 		}
 	}
 
@@ -138,7 +143,8 @@ final class EmojiStyle {
 	static String chosen(Context c) {
 		String id = Store.prefs(c).getString(STYLE, PHONE);
 		if (id.equals(OWN)) return own(c).isFile() ? OWN : PHONE;
-		if (id.equals(APPLICATION)) return id;
+		// Asked at each start: the list needs no reading for the emojis of the phone.
+		if (id.equals(APPLICATION) || id.equals(PHONE)) return id;
 		for (Set s : sets(c)) if (s.id.equals(id)) return id;
 		return PHONE;
 	}

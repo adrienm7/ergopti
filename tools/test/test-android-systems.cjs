@@ -34,7 +34,9 @@ const { frameTimes, memoryOf, processorOf, spread } = require(
 );
 const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
-const { groups, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { emptied, groups, roles, typed, uinput } = require(
+	path.join(TOOLS, 'type-with-keyboard.cjs')
+);
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
@@ -203,6 +205,36 @@ function checkWorse() {
 	assert.deepEqual(Compared.worse(did(0, 0), did(all)), ['deed']);
 }
 
+/** Each thing is tried as often with each keyboard, and a tool that lacks time says so instead of being stopped. */
+function checkCounted() {
+	const visits = [
+		{ deeds: ['opens', 'leaves'], visit: () => [true, false] },
+		{ deeds: ['turns'], visit: () => [null] }
+	];
+	const all = Compared.TIMES;
+	assert.deepEqual(
+		Compared.count(visits, 34, () => false),
+		{
+			counts: {
+				opens: { good: all, tried: all },
+				leaves: { good: 0, tried: all },
+				turns: { good: 0, tried: 0 }
+			},
+			whole: true
+		}
+	);
+	let asked = 0;
+	const late = () => asked++ === 2;
+	const { counts, whole } = Compared.count(visits, 34, late);
+	assert.deepEqual([counts.opens, whole], [{ good: 2, tried: 2 }, false]);
+	const deeds = Compared.VISITS.flatMap((one) => one.deeds);
+	assert.equal(deeds.length, 4, 'what the two keyboards are compared on');
+	assert.equal(new Set(deeds).size, deeds.length);
+	const { steps } = yaml('github.workflows', 'android-emulator.yml').jobs.type;
+	const step = steps.find(({ run }) => run?.includes('compare-keyboards.cjs'));
+	assert.ok(Compared.GIVEN_MS < step['timeout-minutes'] * 60000, 'it ends before it is stopped');
+}
+
 /** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
 function checkNumbers() {
 	const found = numbers(
@@ -300,6 +332,9 @@ function checkStrokes() {
 	);
 	const later = order.slice(locks + 1).flatMap(({ settings }) => settings);
 	assert.ok(locks > 0 && !later.includes('turn-off:roles'), 'The roles stay on after Caps Lock');
+	// Android 8 lost the first letter of a line struck in the very moment its field was emptied
+	assert.ok(emptied(26) > 0);
+	assert.equal(emptied(35), 0, 'the keyboard plugged there comes seconds later');
 	const [plugged, ...rest] = uinput(lines[0].strokes);
 	const first = rest.find(({ command }) => command === 'inject');
 	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
@@ -356,6 +391,7 @@ checkCrashes();
 checkDrawn();
 checkKeyed();
 checkWorse();
+checkCounted();
 checkNumbers();
 checkSystems();
 checkMeasures();

@@ -8,6 +8,7 @@ import java.nio.ByteOrder;
 
 /** Writes numbers and texts the way PreparedReader reads them: each one at a multiple of four bytes, its length first. */
 final class PreparedWriter {
+
 	private static final int CHUNK = 1 << 13;
 	private final OutputStream out;
 	private final ByteBuffer chunk = ByteBuffer.allocate(CHUNK).order(ByteOrder.LITTLE_ENDIAN);
@@ -26,19 +27,23 @@ final class PreparedWriter {
 	}
 
 	private void numbersOnly(int[] values) throws IOException {
-		for (int from = 0; from < values.length;) {
+		for (int from = 0; from < values.length; ) {
 			int count = Math.min(values.length - from, CHUNK / Integer.BYTES);
 			chunk.clear();
-			for (int i = 0; i < count; i++) chunk.putInt(values[from + i]);
+			chunk.asIntBuffer().put(values, from, count);
 			out.write(chunk.array(), 0, count * Integer.BYTES);
 			from += count;
 		}
 	}
 
 	void bytes(byte[] values) throws IOException {
-		number(values.length);
-		out.write(values);
-		out.write(new byte[-values.length & Integer.BYTES - 1]);
+		some(values, 0, values.length);
+	}
+
+	private void some(byte[] values, int from, int length) throws IOException {
+		number(length);
+		out.write(values, from, length);
+		out.write(new byte[-length & (Integer.BYTES - 1)]);
 	}
 
 	void text(String value) throws IOException {
@@ -47,6 +52,10 @@ final class PreparedWriter {
 
 	/** The whole of a text that the reader leaves in the file. */
 	void kept(ByteBuffer text) throws IOException {
+		if (text.hasArray()) {
+			some(text.array(), text.arrayOffset(), text.limit());
+			return;
+		}
 		byte[] all = new byte[text.limit()];
 		ByteBuffer whole = text.duplicate();
 		whole.position(0);
