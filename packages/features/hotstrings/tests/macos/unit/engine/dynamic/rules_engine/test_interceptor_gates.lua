@@ -69,6 +69,22 @@ helpers.describe("dynamic rules: which keystrokes are looked at", function()
 		end)
 	end)
 
+	helpers.it("passes a key without characters even under a magic key spelled as a word", function()
+		with_rule(function(world, engine)
+			-- A silent key reads as no text at all, never as some placeholder
+			-- word a multi-letter magic key could equal.
+			local silent = {
+				getFlags = function() return {} end,
+				getCharacters = function() return nil end,
+			}
+			for _, magic in ipairs({ "magic", "mutated" }) do
+				helpers.assert_true(engine.set_trigger_char(magic))
+				helpers.assert_nil(world.interceptor(silent, "zz"), magic)
+			end
+			helpers.assert_eq(world.reads, 0)
+		end)
+	end)
+
 	helpers.it("answers nothing while the whole group is off", function()
 		with_rule(function(world)
 			world.group_on = false
