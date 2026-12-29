@@ -288,6 +288,22 @@ try {
 	fs.rmSync(root, { recursive: true, force: true });
 }
 
+// A system whose stage has nothing to say adds no line to the description.
+{
+	const stages = require.resolve('../lib/platform-stages.cjs');
+	const loaded = require.cache[SCRIPT];
+	const { exports } = require.cache[stages];
+	require.cache[stages].exports = { ...exports, stageOf: () => ({ notice: undefined }) };
+	delete require.cache[SCRIPT];
+	try {
+		const { description } = JSON.parse(fs.readFileSync(SOURCE, 'utf8'));
+		assert.deepEqual(require(SCRIPT).readMetadata().description, description);
+	} finally {
+		require.cache[stages].exports = exports;
+		require.cache[SCRIPT] = loaded;
+	}
+}
+
 // The command line: each command prints its library value, and nothing on a refusal.
 const cli = (...args) =>
 	spawnSync(process.execPath, [SCRIPT, ...args], {

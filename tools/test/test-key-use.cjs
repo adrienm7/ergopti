@@ -72,9 +72,10 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 		{ share: 4, events: ['roll_in'] },
 		{ share: 2, events: ['roll_out', 'row_jump'] },
 		{ share: 1, events: ['roll_in', 'pinky_ring'] },
-		{ share: 9, events: ['hand_change'] }
+		{ share: 9, events: ['hand_change'] },
+		...['scissors', 'half_scissors', 'lsb'].map((move) => ({ share: 1, events: ['roll_in', move] }))
 	];
-	assert.deepEqual(rolls(pairs), { all: 7, flat: 4 });
+	assert.deepEqual(rolls(pairs), { all: 10, flat: 4 });
 }
 
 {

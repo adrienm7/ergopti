@@ -2321,6 +2321,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
+		},
+		{
+			"id": "lib-locale-set",
+			"ordinal": 1324,
+			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-locale-set.cjs"],
+			"repro": "node tools/test/test-lib-locale-set.cjs"
 		}
 	]
 }

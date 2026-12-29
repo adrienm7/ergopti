@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { writeOrCheck } = require('../lib/host/generated-file.cjs');
+const { isSameJson, writeOrCheck } = require('../lib/host/generated-file.cjs');
 const TOOLS = repoPaths.rel('tools');
 
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-generated-'));
@@ -49,6 +49,11 @@ function run(text, ...args) {
 	}
 	return { status, said };
 }
+
+assert.equal(isSameJson('{"a": [1, 2]}', '{\n\t"a": [\n1,\n2]\n}\n'), true);
+for (const other of ['{"a": [2, 1]}', '{"a": [1, 2], "b": 1}'])
+	assert.equal(isSameJson('{"a": [1, 2]}', other), false, other);
+assert.equal(isSameJson('{"a": 1, "b": 2}', '{"b": 2, "a": 1}'), false, 'the order counts');
 
 const stale = { status: 1, said: [`${output} is stale; run node ${TOOLS}/generate.cjs`] };
 try {

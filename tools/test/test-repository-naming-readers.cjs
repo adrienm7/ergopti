@@ -196,6 +196,25 @@ for (const field of ['nope', 'toString'])
 		message: `${products.MANIFEST_REL}: products.app has no "${field}".`
 	});
 
+{
+	// The application's names, then those the project shares, the longest first.
+	const { app, layout } = products.manifest.products;
+	products.manifest.products.app = {
+		current: { display: 'New+', file_stem: 'New+Win' },
+		former: [{ display: 'Old' }, { display: 'Old', file_stem: 'Older' }]
+	};
+	products.manifest.products.layout = { current: { display: 'Layo.t', slug: 'none' } };
+	try {
+		assert.equal(products.brandSource(), '(?:New\\+Win|Layo\\.t|Older|New\\+|Old)');
+	} finally {
+		Object.assign(products.manifest.products, { app, layout });
+	}
+}
+assert.ok(
+	repoPaths.manifest.anchors[`${repoPaths.APP_ID}.shared`],
+	'the anchor of the application'
+);
+
 const names = (values) => ({ current: values, former: [] });
 const planted = {
 	reverse_dns: { current: 'fr.x', former: ['com.x'] },

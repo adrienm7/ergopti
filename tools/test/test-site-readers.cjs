@@ -15,7 +15,7 @@
 
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
-const { readmeParts, changelogReleases, luaApi } = require('../lib/site/site-content.cjs');
+const { readmeParts, changelogReleases, luaApi, recipes } = require('../lib/site/site-content.cjs');
 const translation = require('../lib/modules/readme-translation.cjs');
 
 const text = (...lines) => lines.join('\n');
@@ -307,5 +307,48 @@ assert.throws(() => translation.pairReadme(english, '# X\n\nA.\n\n## Usage\nB.',
 	message: 'README.fr.md: 1 sections, where README.md has 2 to translate'
 });
 assert.equal(translation.GENERATED, 'Competitors');
+// Each print follows its own part, whatever the page held before.
+const prints = translation
+	.pairReadme(english, french, 'README.fr.md')
+	.map((part) => translation.printOf(part.english));
+const page = (...marks) =>
+	marks.map((mark, i) => `${i === 0 ? '# X' : `## H${i}`}\n\n${mark}\n\nMot ${i}.\n`).join('\n');
+const marked = (list) => page(...list.map((print) => `<!-- translates: ${print} -->`));
+assert.equal(
+	translation.stampReadme(english, marked(['0', 'abc9', 'f']), 'README.fr.md'),
+	marked(prints)
+);
+assert.throws(
+	() =>
+		translation.stampReadme(english, page('<!-- translates: 0 -->', 'A.', 'B.'), 'README.fr.md'),
+	{ message: 'README.fr.md: 1 prints, where README.md has 3 parts' }
+);
+assert.throws(() => translation.stampReadme(english, page('A.', 'B.', 'C.'), 'README.fr.md'), {
+	message: 'README.fr.md: 0 prints, where README.md has 3 parts'
+});
+
+// The recipes: those the index lists, in its order.
+{
+	const texts = {
+		'how/README.md':
+			'# How\n\n- [Second](b-2.md): two.\n- [First](a.md): one.\n  - [Not](c.md)\nsee [d](d.md)\n',
+		'how/b-2.md': '# Two\n\nDo it.\n\n## Then\n\nMore.\n',
+		'how/a.md': '# One\n\nShort.\n'
+	};
+	const read = (rel) => texts[rel] ?? null;
+	assert.deepEqual(recipes('how', read), [
+		{
+			name: 'b-2',
+			source: 'how/b-2.md',
+			title: 'Two',
+			summary: 'Do it.',
+			sections: [{ heading: 'Then', markdown: 'More.' }]
+		},
+		{ name: 'a', source: 'how/a.md', title: 'One', summary: 'Short.', sections: [] }
+	]);
+	assert.throws(() => recipes('none', read), { message: 'none/README.md: lists no recipe' });
+	delete texts['how/a.md'];
+	assert.throws(() => recipes('how', read), { message: 'how/a.md: missing' });
+}
 
 console.log('site readers: ok');
