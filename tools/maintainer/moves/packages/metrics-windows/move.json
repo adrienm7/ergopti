@@ -56,7 +56,7 @@
 			]
 		},
 		{
-			"file": "tools/build/generators.cjs",
+			"file": "tools/build/**/generators.cjs",
 			"replace": [
 				[
 					"{ergoptia.shared}/ui/metrics_typing/_generated/keycode_data.js",

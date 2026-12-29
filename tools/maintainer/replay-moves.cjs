@@ -146,7 +146,9 @@ function replay(group, opts) {
 	}
 	const dirty = git('status', '--porcelain', '--untracked-files=no');
 	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
-	const { projections } = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'));
+	const { projections } = JSON.parse(fs.readFileSync(PROJECTIONS, 'utf8'), (key, value) =>
+		key === 'under' ? repoPaths.expand(value) : value
+	);
 	const before = snapshot(ROOT, gitPaths(ROOT, ['ls-files', '-z']), projections);
 	node(...command, '--apply');
 	stageAll();

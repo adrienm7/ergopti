@@ -21,10 +21,58 @@
 		{
 			"of": "remap_runtime_build.py",
 			"steps": [
-				{ "dropLine": "\"tools/build/fixtures/owned_runtime_queue_test.cpp\":" },
-				{ "dropLine": "\"tools/build/fixtures/owned_runtime_queue_ports.hpp\":" },
-				{ "dropLine": "\"tools/build/fixtures/owned_runtime_dispatcher_test.cpp\":" },
-				{ "pinOf": "remap_runtime_queue_test.py" }
+				{
+					"dropLine": "\"tools/build/fixtures/owned_runtime_queue_test.cpp\":"
+				},
+				{
+					"dropLine": "\"tools/build/fixtures/owned_runtime_queue_ports.hpp\":"
+				},
+				{
+					"dropLine": "\"tools/build/fixtures/owned_runtime_dispatcher_test.cpp\":"
+				},
+				{
+					"pinOf": "remap_runtime_queue_test.py"
+				}
+			]
+		},
+		{
+			"of": "hs274-stream-runtime.hpp",
+			"under": "{tools}/diagnostics",
+			"steps": [
+				{
+					"python": "remap_runtime_producer.py",
+					"call": "owned_stream_runtime"
+				}
+			]
+		},
+		{
+			"of": "hs274-stream-baseline-probe.hpp",
+			"under": "{tools}/diagnostics",
+			"steps": [
+				{
+					"python": "remap_runtime_producer.py",
+					"call": "owned_stream_baseline_probe"
+				}
+			]
+		},
+		{
+			"of": "hs274-raw-capture.hpp",
+			"under": "{tools}/diagnostics",
+			"steps": [
+				{
+					"python": "remap_runtime_producer.py",
+					"call": "owned_stream_record"
+				}
+			]
+		},
+		{
+			"of": "hs274-stream-source.hpp",
+			"under": "{tools}/diagnostics",
+			"steps": [
+				{
+					"python": "remap_runtime_producer.py",
+					"call": "owned_inventory_source"
+				}
 			]
 		}
 	]

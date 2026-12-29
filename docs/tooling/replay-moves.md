@@ -39,8 +39,9 @@ Everything is data in `tools/maintainer/moves/`:
    import of a sibling, `HERE / "a.py"`, `"$SCRIPT_DIR/a.sh"`, `load('a.cjs')`.
 3. Renews the path banners, the spelling and the format, then applies the listed
    replacements. One that no longer fits stops the run and names its file.
-4. Renews the hash pins of every file it changed, chains included, and the prints
-   of the French READMEs. A pin that was already stale stays for its own gate.
+4. Renews the hash pins of every file it changed, chains included, with the byte
+   count a roster keeps after a hash, and the prints of the French READMEs. A pin
+   that was already stale stays for its own gate.
 5. Runs the generators and stages everything.
 
 ## When a replay stops

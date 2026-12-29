@@ -389,7 +389,7 @@ function regenerate() {
 	run(process.execPath, [repoPaths.abs('tools.build', 'gen-all.cjs')]);
 	npm('run', '-s', 'sync:agent-skills');
 	const list = 'process.stdout.write(JSON.stringify(require(process.argv[1]).allOutputs()))';
-	const registry = repoPaths.abs('tools.build', 'generators.cjs');
+	const registry = require.resolve('../build/generators.cjs');
 	const outputs = JSON.parse(run(process.execPath, ['-e', list, registry]));
 	return [...outputs, 'package-lock.json', '.claude/skills'];
 }

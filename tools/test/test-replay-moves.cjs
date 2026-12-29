@@ -122,6 +122,23 @@ try {
 	);
 	assert.throws(() => snapshot(root, files, [{ of: 'none.txt', steps: [] }]), /0 files are named/);
 
+	// A roster keeps the byte count after the hash, and a projection may be a Python
+	// function; a name two folders hold is told apart by its folder.
+	for (const dir of ['live', 'copy']) fs.mkdirSync(path.join(root, dir));
+	write('keep.py', "def keep(text):\n    return text.replace('probe ', '')\n");
+	write('live/head.hpp', '// old/head.hpp\nprobe é\n');
+	write('copy/head.hpp', '// other\n');
+	const row = (text) => `("${sha256(text)}",\n ${Buffer.byteLength(text)},\n)`;
+	const pins = (text) => `${row(text)}\n${sha256(text.replace('probe ', ''))}\n`;
+	write('roster.py', pins(read('live/head.hpp')));
+	const heads = ['keep.py', 'live/head.hpp', 'copy/head.hpp', 'roster.py'];
+	const steps = [{ python: 'keep.py', call: 'keep' }];
+	const rows = snapshot(root, heads, [{ of: 'head.hpp', under: 'live', steps }]);
+	write('live/head.hpp', '// folder/new/head.hpp\nprobe é\n');
+	resealPins(root, rows, (rel) => rel);
+	assert.equal(read('roster.py'), pins(read('live/head.hpp')));
+	assert.throws(() => snapshot(root, heads, [{ of: 'head.hpp', steps }]), /2 files are named/);
+
 	write('text.txt', 'one two two');
 	applyEdits(root, [{ file: 'text.txt', old: 'one', new: '1' }]);
 	applyEdits(root, [{ file: 'text.txt', old: 'two', new: '2', all: true }]);

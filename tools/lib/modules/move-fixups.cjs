@@ -19,11 +19,14 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 const { readmeParts } = require('../site/site-content.cjs');
 const { stampReadme } = require('./readme-translation.cjs');
 
 const HEX64 = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/g;
+// A projected source is a few hundred KiB at most.
+const PYTHON_OUTPUT_BYTES = 16 * 1024 * 1024;
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 
 /** A checkout file as text, or null when it is missing or binary. */
@@ -34,20 +37,38 @@ function readAt(root, rel) {
 	return bytes.subarray(0, 8192).includes(0) ? null : bytes.toString('utf8');
 }
 
+// The module is loaded by its path, and the text goes through the pipes as bytes.
+const PYTHON_CALL = `import runpy, sys
+module = runpy.run_path(sys.argv[1])
+text = sys.stdin.buffer.read().decode("utf-8")
+sys.stdout.buffer.write(module[sys.argv[2]](text).encode("utf-8"))`;
+
+/** What a function of a Python module makes of a text. */
+function pythonProjection(module, call, text) {
+	const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+	return execFileSync(python, ['-B', '-c', PYTHON_CALL, module, call], {
+		input: text,
+		maxBuffer: PYTHON_OUTPUT_BYTES
+	}).toString('utf8');
+}
+
 /**
  * Rebuilds the earlier text a projection describes.
  * @param {string} text The live file.
- * @param {object[]} steps `cutFrom`/`cutTo`, `old`/`new`, `dropLine` or `pinOf`.
+ * @param {object[]} steps `cutFrom`/`cutTo`, `old`/`new`, `dropLine`, `pinOf` or
+ *   `python`/`call`, the projection a Python module computes itself.
  * @param {(of: string) => [string, string]} pinsOf The pin of a live file, and of
  *   its own earlier text.
+ * @param {(name: string) => string} locate Where a named file stands now.
  * @returns {string|null} Null when the file no longer fits the steps.
  */
-function project(text, steps, pinsOf) {
+function project(text, steps, pinsOf, locate) {
 	let out = text;
 	for (const step of steps) {
 		const [was, now] = step.pinOf ? pinsOf(step.pinOf) : [step.old, step.new];
 		const before = out;
-		if (step.cutFrom) {
+		if (step.python) out = pythonProjection(locate(step.python), step.call, out);
+		else if (step.cutFrom) {
 			const from = out.indexOf(step.cutFrom);
 			const to = out.indexOf(step.cutTo, from + step.cutFrom.length);
 			if (from >= 0 && to >= 0) out = out.slice(0, from) + out.slice(to);
@@ -65,21 +86,29 @@ function project(text, steps, pinsOf) {
  * @param {string} root The checkout.
  * @param {string[]} files Its tracked files.
  * @param {Map<string, string>} hashes
- * @param {{of: string, steps: object[]}[]} projections `of` is a file name.
+ * @param {{of: string, under?: string, steps: object[]}[]} projections `of` is a
+ *   file name, `under` the folder that tells it from a file of the same name.
  * @returns {{pin: string, of: string, steps: object[]}[]}
  */
 function projectedPins(root, files, hashes, projections) {
 	const found = [];
-	for (const { of, steps } of projections) {
-		const named = files.filter((rel) => path.posix.basename(rel) === of);
-		if (named.length !== 1) throw new Error(`projection: ${named.length} files are named ${of}.`);
+	const only = (name, under = '') => {
+		const named = files.filter(
+			(rel) => path.posix.basename(rel) === name && (!under || rel.startsWith(`${under}/`))
+		);
+		if (named.length !== 1) throw new Error(`projection: ${named.length} files are named ${name}.`);
+		return named[0];
+	};
+	const locate = (name) => path.join(root, only(name));
+	for (const { of, under, steps } of projections) {
+		const live = only(of, under);
 		const pinsOf = (name) => {
 			const earlier = found.find(({ of: rel }) => path.posix.basename(rel) === name);
 			return [hashes.get(earlier.of), earlier.pin];
 		};
-		const text = project(readAt(root, named[0]), steps, pinsOf);
-		if (text === null) throw new Error(`projection: ${named[0]} no longer fits its steps.`);
-		found.push({ pin: sha256(text), of: named[0], steps });
+		const text = project(readAt(root, live), steps, pinsOf, locate);
+		if (text === null) throw new Error(`projection: ${live} no longer fits its steps.`);
+		found.push({ pin: sha256(text), of: live, steps });
 	}
 	return found;
 }
@@ -90,16 +119,19 @@ function projectedPins(root, files, hashes, projections) {
  * @param {string} root The checkout.
  * @param {string[]} files Its tracked files.
  * @param {{of: string, steps: object[]}[]} [projections]
- * @returns {{hashes: Map<string, string>, holders: Map<string, string[]>, translations: string[], projected: object[]}}
+ * @returns {{hashes: Map<string, string>, sizes: Map<string, number>, holders: Map<string, string[]>, translations: string[], projected: object[]}}
  */
 function snapshot(root, files, projections = []) {
 	const hashes = new Map();
+	const sizes = new Map();
 	const written = new Map();
 	const translations = [];
 	for (const rel of files) {
 		const abs = path.join(root, rel);
 		if (!fs.existsSync(abs) || !fs.lstatSync(abs).isFile()) continue;
-		hashes.set(rel, sha256(fs.readFileSync(abs)));
+		const bytes = fs.readFileSync(abs);
+		hashes.set(rel, sha256(bytes));
+		sizes.set(rel, bytes.length);
 		const found = readAt(root, rel)?.match(HEX64);
 		if (found) written.set(rel, [...new Set(found)]);
 		if (path.posix.basename(rel) === 'README.fr.md' && isCurrent(root, path.posix.dirname(rel)))
@@ -112,7 +144,7 @@ function snapshot(root, files, projections = []) {
 		const pins = found.filter((hash) => known.has(hash));
 		if (pins.length) holders.set(rel, pins);
 	}
-	return { hashes, holders, translations, projected };
+	return { hashes, sizes, holders, translations, projected };
 }
 
 /** The French page of a folder as its English page would print it. */
@@ -164,6 +196,21 @@ function applyEdits(root, edits, tracked = []) {
 }
 
 /**
+ * Renews the byte count a roster keeps right after the hash of a file.
+ * @param {string} text The holder.
+ * @param {string} pin The hash as the holder spells it.
+ * @param {[string, string]} [sizes] The count before and now; none for a projection.
+ * @returns {string}
+ */
+function resized(text, pin, sizes) {
+	if (!sizes || sizes[0] === sizes[1]) return text;
+	return text.replace(
+		new RegExp(`(${pin}["'],\\s*)${sizes[0]}(?!\\d)`, 'g'),
+		(_, before) => before + sizes[1]
+	);
+}
+
+/**
  * Points every hash pin at its file as the move left it, chains included: a file
  * that holds a pin changes with it, and so does the pin of that file.
  * @param {string} root The checkout.
@@ -176,6 +223,11 @@ function resealPins(root, before, target) {
 	for (const [rel, hash] of before.hashes) if (!files.has(hash)) files.set(hash, rel);
 	const pins = new Set([...before.holders.values()].flat());
 	const projected = before.projected ?? [];
+	const locate = (name) =>
+		path.join(
+			root,
+			target([...before.hashes.keys()].find((rel) => path.posix.basename(rel) === name))
+		);
 	const byName = (name) => projected.find(({ of }) => path.posix.basename(of) === name);
 	// A round writes the hashes read at its start, so every holder agrees on them.
 	const measure = () => {
@@ -190,17 +242,26 @@ function resealPins(root, before, target) {
 			// The live file holds what the last round wrote, not what this one read.
 			const written = (name) =>
 				[before.hashes.get(byName(name).of), byName(name).pin].map((p) => before.written.get(p));
-			const text = project(readAt(root, target(of)), steps, written);
+			const text = project(readAt(root, target(of)), steps, written, locate);
 			if (text === null) throw new Error(`projection: ${target(of)} no longer fits its steps.`);
 			now.set(pin, sha256(text));
 		}
 		return now;
+	};
+	const sizesOf = (pin) => {
+		const rel = files.get(pin);
+		const abs = path.join(root, target(rel));
+		const was = before.sizes.get(rel);
+		return [was, fs.existsSync(abs) ? fs.statSync(abs).size : was];
 	};
 	before.written ??= new Map([...pins].map((pin) => [pin, pin]));
 	const resealed = new Set();
 	for (let round = 0; ; round++) {
 		if (round > before.holders.size) throw new Error('hash pins: two files pin each other.');
 		const now = measure();
+		const sizes = new Map(
+			[...pins].filter((pin) => files.has(pin)).map((pin) => [pin, sizesOf(pin)])
+		);
 		const stale = new Set([...pins].filter((pin) => now.get(pin) !== before.written.get(pin)));
 		if (!stale.size) return resealed.size;
 		for (const [holder, held] of before.holders) {
@@ -208,10 +269,15 @@ function resealPins(root, before, target) {
 			const due = held.filter((pin) => stale.has(pin));
 			if (!due.length || !fs.existsSync(abs)) continue;
 			let text = fs.readFileSync(abs, 'utf8');
-			for (const pin of due) text = text.split(before.written.get(pin)).join(now.get(pin));
+			for (const pin of due) {
+				const [was, is] = [before.written.get(pin), now.get(pin)];
+				text = resized(text, was, sizes.get(pin)?.map(String));
+				text = text.split(was).join(is);
+			}
 			fs.writeFileSync(abs, text);
 			for (const pin of due) resealed.add(`${holder} ${pin}`);
 		}
+		for (const [pin, [, size]] of sizes) before.sizes.set(files.get(pin), size);
 		before.written = now;
 	}
 }
