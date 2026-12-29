@@ -2520,6 +2520,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/i18n/test_flag_icon_size.ahk
 #Include unit/core/i18n/test_locale_boundary_rules.ahk
 #Include unit/core/i18n/test_locale_state_rules.ahk
+#Include unit/core/i18n/test_settled_texts.ahk
 #Include unit/core/lifecycle/engine/reload/test_deferral_limits.ahk
 #Include unit/core/lifecycle/engine/reload/test_prepared_files_limits.ahk
 #Include unit/core/lifecycle/engine/reload/test_second_launch_bounds.ahk
