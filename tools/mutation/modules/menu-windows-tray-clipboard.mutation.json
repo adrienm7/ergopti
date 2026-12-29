@@ -1218,6 +1218,374 @@
 			"replacement": "",
 			"occurrence": 1,
 			"reason": "The sequence is assigned by the last statement of the try, so whatever raised came before it and left the 0 of the start."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "global _TEXT_NATIVE_SERIAL := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Tokens are only compared with each other: minted by ++ they start at 2 instead of 1, still nonzero and distinct."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "global _TextSenderNativeTestPort := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The test port is only asked whether it is a Map, which 1 is not, as 0 is not: the shipped port is taken either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "if !HasMethod(Port.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 has a Call method: a port without the operation is refused either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "if Phase < 1 || Phase > 6",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "Phases 4 to 6 returned just above, so phase 6 never reaches this line."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Finalizer := 0",
+			"original": "Finalizer := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The recovery either assigns it or raises, and a raise leaves the function before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Finalizer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The recovery either assigns it or raises, and a raise leaves the function before it is read."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Result := _TextSenderRunAtomicOutput(() => true, Options, \"native editor output\")",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The answer of the sender is not read: only a sender that raises did not send."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
+			"source": "Owner.CallbackPublished := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "_TextSenderFinishNative: Owner.Done already refuses a second finish, and a later fault publishes without reading the flag: nothing reads it again."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "global _TrayMenuFont := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every reader asks IsObject(_TrayMenuFont), false for 1 as for 0, and the initialization replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Faces: 0,            ; menu_faces.json \"faces\", read once",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Faces is only asked whether it is a Map, which 1 is not, as 0 is not: the file is read either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "NextToken: 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A token only has to be nonzero and never given twice: where they start names nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "FontKey: \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The kept font is answered only with a nonzero Font, which is 0 until the first family replaces this key."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Metrics := Buffer(METRICS_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "SystemParametersInfoW fills the whole NONCLIENTMETRICSW, or its refusal raises before any of it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "LogFont := Buffer(LOGFONT_SIZE, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The next line copies the 92 bytes of the system's LOGFONTW over the whole buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static Layout := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The layout is computed when IsObject finds none, which 1 is not, as 0 is not."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "if IsObject(Layout)",
+			"original": "IsObject(Layout)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Computing the layout again gives the same offsets: they only depend on the size of a pointer."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "SubMenu := (P == 8) ? 24 : 20",
+			"original": "20",
+			"replacement": "21",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Layout := { Size: Bitmap + P, Type: 8, State: 12, SubMenu: SubMenu, Data: SubMenu + 3 * P,",
+			"original": "12",
+			"replacement": "13",
+			"occurrence": 1,
+			"reason": "No code reads the offset of the state: only the type, data, text, count and bitmap fields are."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
+			"original": "0x20",
+			"replacement": "33",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
+			"original": "0x40",
+			"replacement": "65",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_BITMAP := 0x80, MIIM_FTYPE := 0x100",
+			"original": "0x80",
+			"replacement": "129",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MIIM_BITMAP := 0x80, MIIM_FTYPE := 0x100",
+			"original": "0x100",
+			"replacement": "257",
+			"occurrence": 1,
+			"reason": "The mask already holds the state flag, 1: both give the same mask."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Buf := Buffer((Chars + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A larger buffer: GetMenuItemInfoW still writes the text and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Buf := Buffer((Chars + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 1,
+			"reason": "A larger buffer: GetMenuItemInfoW still writes the text and its terminating zero, which StrGet stops at."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Buf := Buffer((Chars + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The buffer is read only after GetMenuItemInfoW succeeded, which wrote the text and its terminating zero in it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Handles[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the handle is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "static MFT_SEPARATOR := 0x800, MFT_OWNERDRAW := 0x100",
+			"original": "0x800",
+			"replacement": "2049",
+			"occurrence": 1,
+			"reason": "Windows defines no type flag of value 1, so no row has that bit."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Remeasure := IsObject(Face) && (_TrayMenuFont.MenuFaces.Get(Handle, \"\") != Face.Family)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "No face of menu_faces.json has either name: a menu without a recorded face is measured either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Owned[Token] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the token is ever read, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Face := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The conversion only asks IsObject(Face), false for 1 as for 0: the rows are given back either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "_TrayMenuFont_TextSize: DrawTextW reads and writes the 16 bytes of a RECT, the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 2,
+			"reason": "TrayMenuFont_OnDrawItem copies and reads the 16 bytes of a RECT: the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Rect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "TrayMenuFont_OnDrawItem copies the 16 bytes of the row's rectangle over it before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Token := NumGet(lParam, A_PtrSize == 8 ? 24 : 20, \"uptr\")",
+			"original": "20",
+			"replacement": "21",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Token := NumGet(lParam, P == 8 ? 56 : 44, \"uptr\")",
+			"original": "44",
+			"replacement": "45",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Dc := NumGet(lParam, P == 8 ? 32 : 24, \"ptr\")",
+			"original": "24",
+			"replacement": "25",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "RectOffset := P == 8 ? 40 : 28",
+			"original": "28",
+			"replacement": "29",
+			"occurrence": 1,
+			"reason": "The 32-bit offset: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "CheckRect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "One spare byte: the 16 of the RECT are written and read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "CheckRect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The four sides are written over the whole RECT before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "TextRect := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "One spare byte: the 16 of the RECT are written and read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "TextRect := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The four sides are written over the whole RECT before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Color := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GetThemeColor writes the color, or its refusal has another one assigned before it is used."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Info := Buffer(A_PtrSize == 8 ? 32 : 24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"occurrence": 1,
+			"reason": "The 32-bit size: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Info := Buffer(A_PtrSize == 8 ? 32 : 24, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GetObjectW writes the whole BITMAP, or its refusal returns before any of it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Item := _TrayMenuFont.Items.Get(Token, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "IsObject answers false for 0 and 1 alike: a forgotten row is skipped either way."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
+			"source": "Text := StrReplace(_TrayMenuFont_Split(Item.Text)[1], \"&&\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Only the letter after the next lone ampersand is read, and the replacement holds none."
 		}
 	]
 }
