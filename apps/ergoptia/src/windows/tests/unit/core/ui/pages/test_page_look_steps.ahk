@@ -217,7 +217,7 @@ _look_Files() {
 		"folder, paths", "C:\LOCALAPPDATA\PATHS | variable(LOCALAPPDATA)",
 		"folder, root", "C:\LOCALAPPDATA\SUP\ | variable(LOCALAPPDATA)",
 		"folder, settings", "C:\LOCALAPPDATA\CONF\ | variable(LOCALAPPDATA)",
-		"folder on no variable", "raised Error %V% is empty: the app's folders cannot be resolved. | variable(V)",
+		"folder on no variable", "raised Error %V% is empty: the app folders cannot be resolved. | variable(V)",
 		"folder with more ends", "C:\d | variable(V)",
 		"folder without end", "C:\d | variable(V)",
 		"read", "101100 owners 0 paths 0 |",
