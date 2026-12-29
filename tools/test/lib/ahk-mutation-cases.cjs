@@ -149,7 +149,8 @@ function checkChildren() {
 			assert.ok(text.includes(`\n${include}\n`));
 			assert.doesNotMatch(text, /EnvGet|ProcessExist/);
 		}
-		assert.match(reporting, /if Append\.IsBuiltIn/, 'a replaced writer is not called');
+		assert.match(reporting, /if MutationAppend\.IsBuiltIn/, 'a replaced writer is not called');
+		checkChildNames(reporting);
 		tellChildren(root, 'Z:\\logs\\a`b.txt');
 		assert.equal(
 			fs.readFileSync(childFile(root), 'utf8'),
@@ -160,6 +161,23 @@ function checkChildren() {
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
 	}
+}
+
+/**
+ * A child under « #Warn All, StdOut » says on its output that a local hides a global: a
+ * local « Log » hid AutoHotkey's own function, and every test that reads such a child's
+ * output was red under coverage. Only names no script can have are safe in all of them.
+ */
+function checkChildNames(reporting) {
+	const own = reporting.slice(reporting.indexOf('class MutationChild'));
+	const locals = [...own.matchAll(/(?<![\w.])(\w+) := /g)]
+		.map(([, name]) => name)
+		.filter((name) => !['Seen', 'A_LastError'].includes(name));
+	assert.ok(locals.length > 0);
+	assert.deepEqual(
+		locals.filter((name) => !name.startsWith('Mutation')),
+		[]
+	);
 }
 
 /** A test that already fails without any mutant is named: what it could kill, nothing does. */
