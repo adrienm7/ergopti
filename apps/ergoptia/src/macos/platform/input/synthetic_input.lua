@@ -4133,6 +4133,9 @@ function M.claim_physical_fence(event)
 				physical_owner = prepare_physical_replay(event)
 				if physical_owner == nil then return nil end
 				if edge == "down" then physical_owner.key_down_code = code end
+				-- The scheduler may have ended a wait for idle as it made the replay's
+				-- timer, and that waiter may have canceled output: choose again.
+				adoption = prepare_pending_adoption()
 			end
 		end
 
@@ -4147,6 +4150,9 @@ function M.claim_physical_fence(event)
 			end
 			adoption.consume_original = true
 		end
+		-- Before the loopbacks: canceling one ends its whole transaction, and output
+		-- on its way to Quartz must have left the queue by then.
+		for _, batch in ipairs(adoption.batches) do handoff_returned_batch(batch) end
 
 		-- A loopback must re-enter the keymap tap globally; returning it from that
 		-- same tap would bypass the consumer. Once real input has overtaken the
@@ -4161,7 +4167,6 @@ function M.claim_physical_fence(event)
 		assert(_pending_loopback_count == 0,
 			"platform.input.synthetic_input: physical fence left a loopback pending")
 		adoption.cancelled_loopbacks = cancelled_loopbacks
-		for _, batch in ipairs(adoption.batches) do handoff_returned_batch(batch) end
 		if #adoption.batches == 0 and cancelled_loopbacks == 0
 			and adoption.consume_original ~= true then return nil end
 		return adoption
