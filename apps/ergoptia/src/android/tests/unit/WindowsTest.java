@@ -322,6 +322,48 @@ public class WindowsTest extends Options {
 		};
 	}
 
+	/** A field that tells how wide it is: `wide` the first time it is asked, `then` afterwards. */
+	private Fake sized(final int wide, final int then) {
+		return new Fake(new View(k)) {
+			private int times;
+
+			@Override
+			public boolean requestCursorUpdates(int mode, int filter) {
+				android.graphics.RectF at = new android.graphics.RectF(0, 0, times++ == 0 ? wide : then, 100);
+				k.onUpdateCursorAnchorInfo(
+					new android.view.inputmethod.CursorAnchorInfo.Builder()
+						.setMatrix(new android.graphics.Matrix())
+						.setEditorBoundsInfo(
+							new android.view.inputmethod.EditorBoundsInfo.Builder()
+								.setEditorBounds(at)
+								.setHandwritingBounds(at)
+								.build()
+						)
+						.build()
+				);
+				return true;
+			}
+		};
+	}
+
+	/** Android 16 lets a page that has left tell its cursor, and the keyboard stayed over the home screen. */
+	@Test
+	public void aPageOfTheFormerScreenHasLeft() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		Fake alive = new Fake(new View(k));
+		k.f = alive;
+		k.onStartInput(k.i, false);
+		android.graphics.Rect screen = k.getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
+		int fits = screen.width(),
+			former = 2 * screen.width();
+		turned(alive, sized(former, former));
+		// It had a second time to answer.
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("it kept the size of the former screen", 1, ((Closing) k).closed);
+		Assert.assertEquals("a page on the screen", 0, turned(alive, sized(fits, fits)));
+		Assert.assertEquals("a page slow to take the new size", 0, turned(alive, sized(former, fits)));
+	}
+
 	/** The screen turns: the page made anew keeps its keyboard, the home screen that no field waits on has none. */
 	@Test
 	public void theKeysStayForAFieldAlone() throws Exception {
