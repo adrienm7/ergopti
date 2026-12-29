@@ -2462,6 +2462,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/field_check/test_field_report_opening.ahk
 #Include unit/diagnostics/ui/field_check/test_network_check_calls.ahk
 #Include unit/diagnostics/ui/error_dialog/test_opening_steps.ahk
+#Include unit/diagnostics/ui/error_dialog/test_window_words.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
