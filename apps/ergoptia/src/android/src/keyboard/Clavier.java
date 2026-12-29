@@ -1374,6 +1374,7 @@ public class Clavier
 			layout.big.way,
 			this,
 			view.likely,
+			plain && !secret ? line() : null,
 			new Way.Host() {
 				public void wrote(String text) {
 					Way w = way;
@@ -1398,6 +1399,34 @@ public class Clavier
 			}
 		);
 		return way;
+	}
+
+	private Way.Line line() {
+		return new Way.Line() {
+			public String before() {
+				return Clavier.this.before();
+			}
+
+			public void write(int remove, String text) {
+				last = null;
+				words.lift();
+				put(remove, text);
+				view.buzz(android.view.HapticFeedbackConstants.CLOCK_TICK);
+				done();
+			}
+
+			public int shift() {
+				return view.shift;
+			}
+
+			public boolean ready() {
+				return words.ready();
+			}
+
+			public int likely(String word) {
+				return words.likely(word);
+			}
+		};
 	}
 
 	/** The signals waiting, and the letters they lead to. */

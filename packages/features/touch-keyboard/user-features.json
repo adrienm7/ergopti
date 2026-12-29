@@ -67,6 +67,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "nine",
 			"text": {
 				"en": {
 					"name": "Keyboards of big keys",
@@ -109,6 +110,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "morse",
 			"text": {
 				"en": {
 					"name": "Morse code",
@@ -134,7 +136,7 @@
 				"android": "0.47.0"
 			},
 			"covers": {
-				"phone": ["braillePause"]
+				"phone": ["brailleCode", "braillePause"]
 			},
 			"systems": {
 				"windows": {
@@ -151,20 +153,29 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "braille",
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
-					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
-					"keywords": ["braille", "six dots", "perkins", "accessibility"]
+					"details": "The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
+					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.",
+					"keywords": [
+						"braille",
+						"six dots",
+						"perkins",
+						"accessibility",
+						"contracted",
+						"grade 2",
+						"UEB"
+					]
 				},
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
-					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
-					"keywords": ["braille", "six points", "perkins", "accessibilité"]
+					"details": "Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
+					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».",
+					"keywords": ["braille", "six points", "perkins", "accessibilité", "abrégé", "intégral"]
 				}
 			}
 		},
@@ -193,6 +204,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "pen",
 			"text": {
 				"en": {
 					"name": "Letters drawn with a finger",
@@ -235,6 +247,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "scan",
 			"text": {
 				"en": {
 					"name": "Writing with one button",

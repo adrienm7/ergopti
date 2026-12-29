@@ -17,17 +17,19 @@ import org.robolectric.shadows.ShadowLooper;
 @RunWith(RobolectricTestRunner.class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34)
-public class Pictures extends Bench {
+public class Pictures extends BigBench {
 
 	private static final String PHONE = "w390dp-h860dp",
 		UNFOLDED = "w700dp-h780dp",
 		LIGHT = "-notnight-xhdpi",
 		DARK = "-night-xhdpi";
-	/** The widths of both screens in pixels: twice their width in dp. */
-	private static final int NARROW = 780,
-		OPEN = 1400;
 	/** The moves of a finger from one key to the next, when it draws a word. */
 	private static final int STEPS = 8;
+	/** The letter drawn with a finger, the middle of its shape, how much larger it is drawn, and a wait that ends it. */
+	private static final String DRAWN = "e";
+	private static final float MIDDLE = 48,
+		LARGE = 2.6f;
+	private static final int PEN_ENDS = 3000;
 
 	@Test
 	@Config(qualifiers = PHONE + LIGHT)
@@ -63,6 +65,138 @@ public class Pictures extends Bench {
 	@Config(qualifiers = PHONE + DARK)
 	public void settingsDark() throws Exception {
 		settings("dark");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE + LIGHT)
+	public void bigLight() throws Exception {
+		big("light");
+	}
+
+	@Test
+	@Config(qualifiers = PHONE + DARK)
+	public void bigDark() throws Exception {
+		big("dark");
+	}
+
+	/** The boards of big keys, and those whose keys are only a part of a letter. */
+	private void big(String look) throws Exception {
+		begin("board-nine", "fr");
+		for (char c : "bonjour".toCharArray()) {
+			float[] at = null;
+			for (Board.Key q : keys())
+				if (q.kind == Board.CHAR && Guess.letters(layout().at(q.code, 0)).contains(String.valueOf(c))) at = middle(q);
+			press(at);
+		}
+		settle();
+		eq("bonjour");
+		draw("nine", look);
+
+		begin("board-morse-two", "fr");
+		for (int i = 0; i < 3; i++) press(signal("."));
+		Assert.assertTrue("the bar reads the signals", v.tips.get(0).label.endsWith("s"));
+		draw("morse", look);
+
+		for (String[] code : new String[][] {
+			{ "fr_contracted", "bien" },
+			{ "fr", "b" },
+		}) {
+			begin("board-braille", code[0]);
+			// The letter above the finger would hide the keys that the picture is about.
+			Store.prefs(k).edit().putBoolean("bubble", false).commit();
+			settle();
+			float[] one = signal("1"),
+				two = signal("2");
+			fingers(MotionEvent.ACTION_DOWN, one);
+			fingers(MotionEvent.ACTION_POINTER_DOWN | (1 << 8), one, two);
+			if (code[1].equals("b")) draw("braille", look);
+			fingers(MotionEvent.ACTION_POINTER_UP | (1 << 8), one, two);
+			fingers(MotionEvent.ACTION_UP, one);
+			eq(code[1]);
+		}
+		letter(look);
+		button(look);
+	}
+
+	/** A letter drawn in the area, the finger just lifted. */
+	private void letter(String look) throws Exception {
+		begin("board-pen", "fr");
+		float[] at = null;
+		for (Board.Key q : keys()) if (q.kind == Board.CHAR && Pen.draws(layout().at(q.code, 0))) at = middle(q);
+		String shapes = new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get("out/pen.tsv")), "UTF-8");
+		for (String line : shapes.split("\n")) {
+			String[] shape = line.split("\t");
+			if (!shape[0].equals(DRAWN)) continue;
+			for (String stroke : shape[1].split(";")) {
+				String[] p = stroke.split(" ");
+				float x = 0,
+					y = 0;
+				for (int i = 0; i < p.length; i += 2) {
+					x = at[0] + (Float.parseFloat(p[i]) - MIDDLE) * LARGE;
+					y = at[1] + (Float.parseFloat(p[i + 1]) - MIDDLE) * LARGE;
+					ev(i == 0 ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_MOVE, x, y);
+				}
+				ev(MotionEvent.ACTION_UP, x, y);
+			}
+		}
+		Assert.assertTrue("the bar reads the letter", v.tips.get(0).label.contains(DRAWN));
+		draw("pen", look);
+		ShadowLooper.idleMainLooper(PEN_ENDS, java.util.concurrent.TimeUnit.MILLISECONDS);
+		eq(DRAWN);
+	}
+
+	/** One button: the light is on a row of keys, once it left the suggestions. */
+	private void button(String look) throws Exception {
+		begin("board-scan", "fr");
+		typed("bonj");
+		offers("bonjour");
+		// The suggestions become a row of the light once they are drawn; the picture below takes this one's place.
+		draw("scan", look);
+		press(middle(find("e")));
+		Assert.assertFalse("the suggestions come first", ((Scan) g("scan")).lights(0));
+		ShadowLooper.idleMainLooper(Scan.STEP_USUAL, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertTrue("the first row is lit", ((Scan) g("scan")).lights(0));
+		draw("scan", look);
+		k.onFinishInputView(true);
+	}
+
+	/** Opens a board of big keys on an empty text. */
+	private void begin(String board, String code) throws Exception {
+		Store.prefs(RuntimeEnvironment.getApplication())
+			.edit()
+			.putString("theme", "system")
+			.putString(BrailleCode.CHOICE, code)
+			.commit();
+		board(board, NARROW);
+		typed("");
+	}
+
+	private float[] signal(String signal) throws Exception {
+		for (Board.Key q : keys())
+			if (q.kind == Board.CHAR && layout().at(q.code, 0).equals(Way.value(signal))) return middle(q);
+		throw new AssertionError("no key gives " + signal);
+	}
+
+	private void press(float[] at) {
+		ev(MotionEvent.ACTION_DOWN, at[0], at[1]);
+		ev(MotionEvent.ACTION_UP, at[0], at[1]);
+	}
+
+	/** Several fingers at once, numbered in their order. */
+	private void fingers(int action, float[]... where) {
+		MotionEvent.PointerProperties[] who = new MotionEvent.PointerProperties[where.length];
+		MotionEvent.PointerCoords[] at = new MotionEvent.PointerCoords[where.length];
+		for (int i = 0; i < where.length; i++) {
+			who[i] = new MotionEvent.PointerProperties();
+			who[i].id = i;
+			at[i] = new MotionEvent.PointerCoords();
+			at[i].x = where[i][0];
+			at[i].y = where[i][1];
+		}
+		long now = android.os.SystemClock.uptimeMillis();
+		MotionEvent e = MotionEvent.obtain(now, now, action, where.length, who, at, 0, 0, 1, 1, 0, 0, 0, 0);
+		v.dispatchTouchEvent(e);
+		e.recycle();
 	}
 
 	private void phone(String look) throws Exception {
@@ -183,7 +317,9 @@ public class Pictures extends Bench {
 			for (int i = 1; i < Places.CODES; i++) {
 				String place = Places.name(i);
 				if (place == null || !letter.equals(l.at(place, 0))) continue;
-				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));
+				KeyEvent e = new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i);
+				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, e));
+				k.onKeyUp(KeyEvent.KEYCODE_A, e);
 				break;
 			}
 		settle();

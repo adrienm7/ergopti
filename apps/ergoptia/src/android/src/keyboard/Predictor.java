@@ -382,6 +382,11 @@ final class Predictor {
 		return l != null && engine.knows(l);
 	}
 
+	/** How likely a word in small letters is without its sentence, 0 when it does not exist. */
+	int likely(String word) {
+		return engine == null ? 0 : engine.likely(word);
+	}
+
 	/** Whether a language has this word, whatever the user types. */
 	boolean lists(String word) {
 		String l = engine == null ? null : letters.toLower(apart(word));
@@ -418,7 +423,7 @@ final class Predictor {
 	/** The words the keys may have meant at the end of this text. */
 	List<KeySearch.Found> meant(String before, int count) {
 		List<KeySearch.Found> r = new ArrayList<KeySearch.Found>();
-		for (KeySearch.Found f : search.words(context(before), count)) r.add(f.written(mark(f.text, before)));
+		for (KeySearch.Found f : search.words(context(before), count, engine)) r.add(f.written(mark(f.text, before)));
 		return r;
 	}
 

@@ -103,9 +103,12 @@ How often it is, on 4,000 sentences the word data never learned from, French and
 
 | Letters on                    | French: first | Among three | English: first | Among three |
 | ----------------------------- | ------------: | ----------: | -------------: | ----------: |
-| The eight keys of a telephone |        90.4 % |      97.5 % |         91.2 % |      97.7 % |
-| Neuf touches                  |        93.2 % |      97.6 % |         94.6 % |      97.6 % |
-| Douze touches                 |        95.3 % |      97.7 % |         96.9 % |      98.1 % |
+| The eight keys of a telephone |        92.3 % |      97.6 % |         93.4 % |      97.7 % |
+| Neuf touches                  |        94.4 % |      97.6 % |         95.3 % |      97.8 % |
+| Douze touches                 |        96.2 % |      97.7 % |         97.2 % |      98.2 % |
+
+The whole words are ordered by the word engine, which knows which kind of word follows: « ils se sont » asks for
+« moqués », not « moquer ». With their own order alone, nine keys found 93.2 % in French and 94.6 % in English.
 
 About two words in a hundred are not found at all, mostly names: a long press gives each letter for certain. One key takes
 0.02 ms on a computer, 0.15 ms for the slowest in a hundred; on a phone it is not measured.

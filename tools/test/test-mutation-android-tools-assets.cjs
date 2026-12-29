@@ -170,6 +170,15 @@ assert.deepEqual(
 );
 assert.equal(box.read(`${APP}/out/pen.tsv`), '1\t5 5\t21\na\t0 0 1 1;2 2\téa');
 
+/** The codes of braille go to the phone without their comments; what the reader says of the words goes to its test. */
+assert.deepEqual(JSON.parse(box.asset('braille/xx.json')), { id: 'letters' });
+assert.deepEqual(JSON.parse(box.asset('braille/xx_contracted.json')), { id: 'words' });
+assert.equal(
+	box.read(`${APP}/out/braille.tsv`),
+	'xx_contracted\t1 2\tletters words 4 2\tletters words unread 2\nxx_contracted\t0\t\t'
+);
+assert.equal(box.read(`${APP}/out/braille-likely.tsv`), 'xx_contracted\tone\t4');
+
 // ===============================
 // ======= 2/ The words ==========
 // ===============================

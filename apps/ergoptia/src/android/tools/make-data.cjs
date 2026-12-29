@@ -190,7 +190,6 @@ function sharedClass() {
 		'typing',
 		'practice',
 		'morse',
-		'braille',
 		'chords',
 		'loops',
 		'dates',

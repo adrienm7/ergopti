@@ -437,6 +437,10 @@
 		"morseSound": {
 			"label": "Sound of the dot and the dash"
 		},
+		"brailleCode": {
+			"label": "Code",
+			"help": "With contractions, the word is read as it comes and is settled by the space"
+		},
 		"braillePause": {
 			"label": "Wait for the other dots",
 			"help": "Above zero, the dots of a letter can be pressed one after the other, with a single finger"

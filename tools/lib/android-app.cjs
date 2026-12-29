@@ -57,6 +57,8 @@ const INPUTS = Object.freeze(
 		'{tools.build}/android.cjs',
 		'{tools.build}/site-library-ranking.cjs',
 		// What the phone must read of a drawn letter comes from them.
+		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
+		'{tools.codegen}/touch-keyboard/braille-words.cjs',
 		'{tools.codegen}/touch-keyboard/pen-net.cjs',
 		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
 		'{tools.lib}/android-app.cjs',
