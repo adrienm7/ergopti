@@ -263,12 +263,13 @@ public final class Typist {
 		guard isHeld else { return false }
 		let head = String(String.UnicodeScalarView(target.before.unicodeScalars.reversed().prefix(while: \.isLetter).reversed()))
 		let tail = String(String.UnicodeScalarView(target.after.unicodeScalars.prefix(while: \.isLetter)))
-		let changed = Casing.next(head + tail)
+		let change = Casing.change(for: head + tail)
+		let changed = change(head + tail)
 		if changed.isSame(as: head + tail) { return false }
 		moved()
 		target.move(tail.count)
 		put((head + tail).utf16.count, changed)
-		target.move(-tail.count)
+		target.move(change(head).count - changed.count)
 		return true
 	}
 

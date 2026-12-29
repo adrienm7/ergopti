@@ -2032,7 +2032,7 @@ public class Clavier
 		// What was selected stays so, for the next tap; the cursor goes back into its word.
 		if (marked) c.setSelection(t.startOffset + from, t.startOffset + from + now.length());
 		else {
-			int at = t.startOffset + Math.min(t.selectionEnd, from + now.length());
+			int at = t.startOffset + from + Words.recased(was, t.selectionEnd - from);
 			c.setSelection(at, at);
 		}
 		c.endBatchEdit();

@@ -87,13 +87,13 @@ public class EditingTest extends Bench {
 
 	@Test
 	public void selectionChanges() {
-		Assert.assertEquals("L’Été À Saint-Malo", Selected.turned("l’été à saint-malo"));
-		Assert.assertEquals("L’ÉTÉ À SAINT-MALO", Selected.turned("L’Été À Saint-Malo"));
-		Assert.assertEquals("l’été à saint-malo", Selected.turned("L’ÉTÉ À SAINT-MALO"));
-		Assert.assertEquals("bonjour le monde", Selected.turned("bonJour le Monde"));
-		Assert.assertEquals("A", Selected.turned("a"));
-		Assert.assertEquals("a", Selected.turned("A"));
-		Assert.assertEquals("123", Selected.turned("123"));
+		Assert.assertEquals("L’été À Saint-Malo", Words.recased("l’été à saint-malo"));
+		Assert.assertEquals("L’ÉTÉ À SAINT-MALO", Words.recased("L’été À Saint-Malo"));
+		Assert.assertEquals("l’été à saint-malo", Words.recased("L’ÉTÉ À SAINT-MALO"));
+		Assert.assertEquals("bonjour le monde", Words.recased("bonJour le Monde"));
+		Assert.assertEquals("A", Words.recased("a"));
+		Assert.assertEquals("a", Words.recased("A"));
+		Assert.assertEquals("123", Words.recased("123"));
 		Assert.assertEquals(" «\u00a0oui\u00a0» ", Selected.quoted(" oui "));
 		Assert.assertEquals("oui", Selected.quoted("«\u202foui\u202f»"));
 		Assert.assertEquals("Ca, l'OEuvre d'Aout", Selected.bare("Ça, l'Œuvre d'Août"));

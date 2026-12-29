@@ -23,6 +23,19 @@ final class CasesTests: XCTestCase {
 		}
 	}
 
+	/// « ß » has two capitals: the cursor stays between the same letters.
+	func testTheCursorFollowsAWordThatGetsLonger() throws {
+		let typist = try typist()
+		(field.before, field.after) = ("eine Straß", "e hier")
+		for word in ["STRASS|E", "strass|e"] {
+			XCTAssertTrue(typist.recase(isHeld: true))
+			XCTAssertEqual("\(field.before)|\(field.after)", "eine \(word) hier")
+		}
+		(field.before, field.after) = ("ΟΔ", "ΟΣ")
+		XCTAssertTrue(typist.recase(isHeld: true))
+		XCTAssertEqual("\(field.before)|\(field.after)", "οδ|ος", "the sigma that ends a word")
+	}
+
 	func testASelectionGoesThroughTheCases() throws {
 		let typist = try typist()
 		(field.before, field.selected, field.after) = ("dire à ", "jean-pierre d’abord", ", puis")
