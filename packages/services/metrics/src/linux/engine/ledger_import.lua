@@ -312,22 +312,24 @@ function M.new(opts)
 		end
 	end
 
-	--- The committed watermark of a device: offset, digest, whether a row exists.
+	--- The committed watermark of a device: offset and digest; nil when unreadable.
 	local function watermark(device_id)
 		local lines = store.query_rows(string.format(
 			"SELECT imported_data_sql_size || ' ' || hex(coalesce(imported_data_sql_sha256,'')) FROM devices WHERE device_id='%s';",
 			SqliteCommand.escape_literal(device_id)))
 		if lines == nil then return nil end
-		if #lines == 0 then return 0, nil, false end
+		if #lines == 0 then return 0, nil end
 		local size, hex = lines[1]:match("^(%d+) (%x*)$")
 		if not size then return nil end
 		local digest = (hex:gsub("%x%x", function(pair) return string.char(tonumber(pair, 16)) end))
-		return tonumber(size), digest ~= "" and digest or nil, true
+		return tonumber(size), digest
 	end
 
+	--- Whether a device's raw rows moved since its aggregates were rebuilt. A store that
+	--- cannot answer is asked again at the next scan.
 	local function pending(device_id)
 		local lines = store.query_rows(Queries.render("meta.get", "cli_json", { key = M.PENDING_PREFIX .. device_id }))
-		return lines ~= nil and #lines > 0, lines ~= nil
+		return lines ~= nil and #lines > 0
 	end
 
 	--- Proves the committed prefix, a bounded slice per call.
@@ -417,9 +419,7 @@ function M.new(opts)
 
 	--- Rebuilds the aggregates of a caught-up device whose raw rows moved.
 	local function rebuild(device_id)
-		local is_pending, readable = pending(device_id)
-		if not readable then return "failed" end
-		if not is_pending then return "idle" end
+		if not pending(device_id) then return "idle" end
 		local ok, sql, unread = pcall(opts.rebuild, device_id)
 		if not ok or type(sql) ~= "string" then
 			warn_once(device_id, "its aggregates cannot be rebuilt (" .. tostring(ok and unread or sql) .. ")")
