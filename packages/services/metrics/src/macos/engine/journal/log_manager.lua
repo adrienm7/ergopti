@@ -558,9 +558,6 @@ local function _schedule_deferred_log_drain(delay)
 		_deferred_log_timer = scheduled_handle
 	end
 	if committed ~= true then
-		if not scheduled_handle or scheduled_handle.timer == nil then
-			_deferred_log_timer = nil
-		end
 		Logger.error(LOG, "Cannot schedule deferred keystats drain transactionally.")
 		return false
 	end
