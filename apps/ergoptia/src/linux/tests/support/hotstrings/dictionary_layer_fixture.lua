@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer Fixture (Linux)
 --- DESCRIPTION:
---- The recording ports, the scripted shared engine and the loaded layers the
+--- The recording ports, the scripted word engine and the started layers the
 --- exact-decision suites of the Linux dictionary layer share.
 --- ==============================================================================
 
@@ -14,7 +14,6 @@ local Recorder = require("tests.lua.dictionary.recorder")
 
 local LAYER = "dictionary.engine.dictionary_layer"
 local LOGGER = "core.logger.engine.shim"
-local MONOTONIC = "core.logger.engine.monotonic"
 local FILE_SYSTEM = "core.fs.adapters.file_system"
 -- Loaded now with the runner's own logger, so no dependency keeps a case's.
 require(LAYER)
@@ -23,18 +22,9 @@ local FileSystem = require(FILE_SYSTEM)
 local TAB = EvdevCodes.KEY_TAB
 local DATA_DIR = require("core.fs.engine.paths").shared("dictionary/data")
 
--- The clock before and after a load: 250 ms apart.
-local LOAD_START_MS, LOAD_END_MS = 1000, 1250
-
---- The engine answers of the double, by typed word.
-local CORRECTIONS = {
-	tres = { output = "très", erase = 4, kind = "accent", language = "fr", category = "ledger_category", section = "ledger_section" },
-}
-local COMPLETIONS = {
-	bonj = { output = "bonjour", erase = 4, suffix = "our", language = "fr", category = "ledger_category", accept_label_key = "key.accept" },
-	bonjo = { output = "bonjour", erase = 5, suffix = "ur", language = "fr", category = "ledger_category", accept_label_key = "key.accept" },
-	evene = { output = "événement", erase = 5, language = "fr", category = "ledger_category", accept_label_key = "key.accept" },
-}
+--- What the scripted word engine answers: a correction by the word that ends the text, a completion by the word typed.
+local CORRECTIONS = { tres = { text = "très", kind = "accent" } }
+local COMPLETIONS = { bonj = "bonjour", bonjo = "bonjour", evene = "événement" }
 
 --- Records a call and its exact arguments.
 local function record(calls, ...)
@@ -49,16 +39,9 @@ local function ports_over(state)
 	local ports = {
 		data_dir = DATA_DIR,
 		dictionary = {
-			available_languages = function(...) record(calls, "available_languages", ...); return state.available end,
 			excluded_app_matcher = function(...)
 				record(calls, "excluded_app_matcher", ...)
 				return function(app) return app == "kitty" or app == "code" end
-			end,
-			active_languages = function(...) record(calls, "active_languages", ...); return state.active end,
-			new = function(opts)
-				record(calls, "new", opts)
-				if state.load_error then error(state.load_error, 0) end
-				return state.engine
 			end,
 		},
 		decode_toml = function(text) state.decoded = text; return state.constants end,
@@ -66,9 +49,7 @@ local function ports_over(state)
 			current = function() return state.settings end,
 			refresh = function() record(calls, "refresh"); return state.refresh_ok end,
 		},
-		typed_languages = function(...) record(calls, "typed_languages", ...); return state.typed end,
 		typed_language_lists = function() return state.typed_lists end,
-		defer = function(fn) state.deferred[#state.deferred + 1] = fn end,
 		overlay = {
 			show = function(candidates, meta)
 				record(calls, "show", candidates, meta)
@@ -107,7 +88,12 @@ local function ports_over(state)
 			follow = function(...) record(state.words.calls, "follow", ...) end,
 			release = function() record(state.words.calls, "release") end,
 			refresh_keys = function() record(state.words.calls, "refresh_keys") end,
-			correct = function(...) record(state.words.calls, "correct", ...); return state.words.corrections[(...)] end,
+			correct = function(before, ...)
+				record(state.words.calls, "correct", before, ...)
+				local word = before:match("[^ ,]*$")
+				local made = state.words.corrections[word]
+				return made and { text = made.text, erase = utf8.len(word), kind = made.kind, word = word } or nil
+			end,
 			best_ending = function(...) record(state.words.calls, "best_ending", ...); return state.words.endings[(...)] end,
 			learn = function(...) record(state.words.calls, "learn", ...) end,
 			keep = function(...) record(state.words.calls, "keep", ...) end,
@@ -120,30 +106,14 @@ end
 --- The answers of a healthy daemon with both switches on.
 local function new_state()
 	local state = {
-		calls = {}, deferred = {}, available = { "en", "fr" },
+		calls = {},
 		constants = { source = "constants", words = { strength = "normal" },
 			ledger = { category = "ledger_category", correction_section = "ledger_section",
 				completion_section = "completion_section", accept_label_key = "key.accept" } },
-		words = { ready = false, calls = {}, corrections = {}, endings = {} },
+		words = { ready = false, calls = {}, corrections = CORRECTIONS, endings = COMPLETIONS },
 		settings = { autocorrect = true, completion = true, learn = true, languages = { "fr" }, disabled_apps = {} },
-		typed = { "en" }, typed_lists = {}, active = { source = "active" }, ai = false, blocked = false,
+		typed_lists = {}, ai = false, blocked = false,
 		owner = { field = "owned" }, delivery = { ok = true }, refresh_ok = true,
-	}
-	state.engine = {
-		correct = function(self, ...)
-			helpers.assert_true(self == state.engine, "the shared engine is the receiver")
-			record(state.calls, "correct", ...)
-			local answer = CORRECTIONS[(...)]
-			if answer then return answer end
-			return nil, "no_candidate"
-		end,
-		complete = function(self, ...)
-			helpers.assert_true(self == state.engine, "the shared engine is the receiver")
-			record(state.calls, "complete", ...)
-			local answer = COMPLETIONS[(...)]
-			if answer then return answer end
-			return nil, "too_short"
-		end,
 	}
 	return state
 end
@@ -153,19 +123,12 @@ end
 local function new_layer(state)
 	local logger, lines = Recorder.logger()
 	state.lines = lines
-	local readings = { LOAD_START_MS, LOAD_END_MS }
-	local clock = { now_ms = function() return table.remove(readings, 1) or LOAD_END_MS end }
 	state.reads = {}
 	state.read_file = function(...) record(state.reads, ...); return FileSystem.read(...) end
 	local files = { read = state.read_file }
-	return Recorder.with_modules({ [LOGGER] = logger, [MONOTONIC] = clock, [FILE_SYSTEM] = files }, function()
+	return Recorder.with_modules({ [LOGGER] = logger, [FILE_SYSTEM] = files }, function()
 		return helpers.fresh_module(LAYER)
 	end)
-end
-
---- Runs the loop turns queued so far.
-local function run_turns(state)
-	for _, fn in ipairs(Recorder.take(state.deferred)) do fn() end
 end
 
 --- An initialised layer with nothing recorded yet.
@@ -181,14 +144,15 @@ local function initialised(adjust)
 	return layer, state
 end
 
---- A layer whose dictionaries are loaded, with nothing recorded yet.
+--- A layer whose words are here, with nothing recorded yet.
 local function ready(adjust)
 	local layer, state = initialised(adjust)
 	layer.apply_settings("test")
-	run_turns(state)
-	helpers.assert_eq(layer.is_ready(), true, "the fixture's layer must be loaded")
+	state.words.ready = true
+	helpers.assert_eq(layer.is_ready(), true, "the fixture's layer must answer")
 	Recorder.take(state.calls)
 	Recorder.take(state.lines)
+	Recorder.take(state.words.calls)
 	return layer, state
 end
 
@@ -241,7 +205,6 @@ M.record = record
 M.new_state = new_state
 M.ports_over = ports_over
 M.new_layer = new_layer
-M.run_turns = run_turns
 M.initialised = initialised
 M.ready = ready
 M.calls_of = calls_of

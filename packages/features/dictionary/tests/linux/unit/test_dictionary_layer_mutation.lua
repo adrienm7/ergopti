@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer (Linux) — Start And Lifecycle
 --- DESCRIPTION:
---- Holds the start and the load states of the Linux dictionary layer over
+--- Holds the start and the states of the Linux dictionary layer over
 --- recording ports: each refused port and each lifecycle state, with the exact
 --- calls and log lines of each.
 --- ==============================================================================
@@ -15,10 +15,8 @@ local DATA_DIR = Fixture.DATA_DIR
 local new_state = Fixture.new_state
 local ports_over = Fixture.ports_over
 local new_layer = Fixture.new_layer
-local run_turns = Fixture.run_turns
 local initialised = Fixture.initialised
 local ready = Fixture.ready
-local calls_of = Fixture.calls_of
 local finished = Fixture.finished
 local typing = Fixture.typing
 local results = Fixture.results
@@ -47,18 +45,16 @@ local function init_announces()
 		helpers.assert_eq(layer.is_initialised(), false)
 		helpers.assert_eq(layer.init(ports_over(state)), true)
 		helpers.assert_eq(layer.is_initialised(), true)
-		helpers.assert_eq(layer.is_ready(), false, "initialising loads nothing")
+		helpers.assert_eq(layer.is_ready(), false, "initialising follows nothing")
 		helpers.assert_eq(state.reads, { { n = 1, path } })
 		helpers.assert_eq(state.decoded, shipped)
 		helpers.assert_eq(state.calls, {
-			{ n = 3, "available_languages", DATA_DIR, state.read_file },
 			{ n = 4, "excluded_app_matcher", DATA_DIR, "linux", state.read_file },
 		})
 		helpers.assert_eq(state.lines, {
 			"start dictionary.layer Dictionary layer initialising…",
-			"success dictionary.layer Dictionary layer initialised (shipped languages: en,fr; overlay available).",
+			"success dictionary.layer Dictionary layer initialised (overlay available).",
 		})
-		helpers.assert_eq(#state.deferred, 0)
 	end)
 
 	helpers.it("dictionary layer initializes without an overlay and says that none shows", function()
@@ -68,7 +64,7 @@ local function init_announces()
 		ports.overlay = nil
 		helpers.assert_eq(layer.init(ports), true)
 		helpers.assert_eq(state.lines[2], "success dictionary.layer Dictionary layer initialised "
-			.. "(shipped languages: en,fr; overlay unavailable — no completion shown).")
+			.. "(overlay unavailable — no completion shown).")
 	end)
 end
 
@@ -76,11 +72,11 @@ end
 local function init_refusals()
 	helpers.it("dictionary layer names the port it lacks and stays uninitialized", function()
 		local cases = { { "data_dir", { 5, "" }, "its data_dir" }, { "dry_run", { "no" }, "the dry_run flag" } }
-		for _, name in ipairs({ "typed_languages", "typed_language_lists", "defer", "translate",
+		for _, name in ipairs({ "typed_language_lists", "translate",
 			"capture_text_owner", "blocks_text", "inject", "decode_toml", "record_completion" }) do
 			cases[#cases + 1] = { name, { {} }, "the " .. name .. " port" }
 		end
-		for _, name in ipairs({ "dictionary", "settings", "engine" }) do
+		for _, name in ipairs({ "dictionary", "settings", "engine", "words" }) do
 			cases[#cases + 1] = { name, { function() end }, "the " .. name .. " port" }
 		end
 		for _, case in ipairs(cases) do
@@ -140,8 +136,8 @@ end)
 -- ============================
 -- ============================
 
---- Requests before the start, and the loads asked for.
-local function lifecycle_loads()
+--- Requests before the start, and the languages followed.
+local function lifecycle_follows()
 	helpers.it("dictionary layer answers before its start without a port to ask", function()
 		local state = new_state()
 		local layer = new_layer(state)
@@ -157,143 +153,66 @@ local function lifecycle_loads()
 		helpers.assert_eq(layer.is_ready(), false)
 	end)
 
-	helpers.it("dictionary layer loads the produced and the typed languages that ship, sorted and once each", function()
-		local layer, state = initialised(function(state)
-			state.available = { "de", "en", "es", "fr" }
-			state.settings.languages = { "fr", "xx", "fr" }
-			state.typed_lists = { { "en", "fr" }, { "de", "yy" } }
-		end)
-		helpers.assert_eq(layer.apply_settings("startup"), "pending")
-		helpers.assert_eq(state.lines, { "info dictionary.layer Dictionaries (de,en,fr) scheduled to load (startup)." })
-		helpers.assert_eq(#state.deferred, 1)
-		helpers.assert_eq(state.calls, {}, "nothing is read inside the request")
-		Recorder.take(state.lines)
-		run_turns(state)
-		helpers.assert_eq(state.calls, { { n = 2, "new",
-			{ data_dir = DATA_DIR, languages = { "de", "en", "fr" }, constants = state.constants,
-				read_file = state.read_file } } })
-		helpers.assert_eq(state.lines, {
-			"start dictionary.layer Loading the dictionaries (de,en,fr)…",
-			"success dictionary.layer Dictionaries (de,en,fr) loaded in 250 ms.",
-		})
-		helpers.assert_eq(layer.is_ready(), true)
-	end)
-
-	helpers.it("dictionary layer loads for either switch alone", function()
+	helpers.it("dictionary layer follows the languages while either switch is on, and answers once their words are here", function()
 		for _, switch in ipairs({ "autocorrect", "completion" }) do
 			local layer, state = initialised(function(state)
 				state.settings.autocorrect, state.settings.completion = false, false
 				state.settings[switch] = true
+				state.typed_lists = { { "en" }, { "de" } }
 			end)
-			helpers.assert_eq(layer.apply_settings("test"), "pending", switch)
-			helpers.assert_eq(#state.deferred, 1, switch)
+			helpers.assert_eq(layer.apply_settings("startup"), "waiting", switch)
+			helpers.assert_eq(state.lines, { "info dictionary.layer Dictionary layer on (startup)." })
+			helpers.assert_eq(state.words.calls, { { n = 3, "follow", { "fr" }, { { "en" }, { "de" } } } })
+			helpers.assert_eq(layer.is_ready(), false)
+			helpers.assert_eq(results(layer.correction(finished("tres "))), { n = 2, nil, "not_loaded" })
+			state.words.ready = true
+			helpers.assert_eq(layer.is_ready(), true)
+			helpers.assert_eq(layer.apply_settings("again"), "ready", switch)
+			helpers.assert_eq(#state.words.calls, 2, "each change is followed")
+			helpers.assert_eq(#state.lines, 1, "it is announced once")
 		end
-	end)
-
-	helpers.it("dictionary layer schedules one load per set of languages", function()
-		local layer, state = initialised()
-		layer.apply_settings("first")
-		helpers.assert_eq(layer.apply_settings("second"), "pending")
-		helpers.assert_eq(#state.deferred, 1, "the same languages are asked for once")
-		helpers.assert_eq(#state.lines, 1)
-		state.settings.languages = { "fr", "en" }
-		helpers.assert_eq(layer.apply_settings("third"), "pending")
-		helpers.assert_eq(#state.deferred, 2, "other languages replace the request")
-		run_turns(state)
-		local loads = calls_of(state, "new")
-		helpers.assert_eq(#loads, 1, "the replaced request loads nothing")
-		helpers.assert_eq(loads[1][1].languages, { "en", "fr" })
-		helpers.assert_eq(layer.apply_settings("fourth"), "ready")
-		helpers.assert_eq(#state.deferred, 0)
-		state.settings.languages = { "fr" }
-		helpers.assert_eq(layer.apply_settings("fifth"), "pending", "a loaded layer follows a change of languages")
-		helpers.assert_eq(#state.deferred, 1)
-		run_turns(state)
-		helpers.assert_eq(calls_of(state, "new")[2][1].languages, { "fr" })
 	end)
 end
 
---- Releases, failed loads and what a reset forgets.
+--- What a release lets go.
 local function lifecycle_releases()
-	helpers.it("dictionary layer releases its dictionaries once, and only when it holds something", function()
+	helpers.it("dictionary layer lets the words go once, and only when it was on", function()
 		local layer, state = ready()
 		helpers.assert_eq(layer.on_key(typing("bonj")), true)
 		Recorder.take(state.calls)
 		Recorder.take(state.lines)
+		Recorder.take(state.words.calls)
 		state.settings.autocorrect, state.settings.completion = false, false
 		helpers.assert_eq(layer.apply_settings("the menu"), "off")
-		helpers.assert_eq(layer.is_ready(), false)
+		helpers.assert_eq(state.words.calls, { { n = 1, "release" } })
 		helpers.assert_eq(state.calls, { { n = 1, "hide" } }, "the completion on screen goes with them")
 		helpers.assert_eq(state.lines,
 			{ "info dictionary.layer Dictionary layer released (the menu): autocorrection and completion are off." })
 		helpers.assert_eq(layer.apply_settings("again"), "off")
-		helpers.assert_eq(#state.lines, 1, "an empty layer has nothing to release")
-		state.settings.completion = true
-		helpers.assert_eq(layer.apply_settings("on again"), "pending", "a released layer loads again")
-		run_turns(state)
-		helpers.assert_eq(layer.is_ready(), true)
+		helpers.assert_eq(#state.lines, 1, "a layer that is off has nothing to release")
 	end)
 
-	helpers.it("dictionary layer releases a load that has not run", function()
-		local layer, state = initialised()
-		layer.apply_settings("on")
-		Recorder.take(state.lines)
-		state.settings.autocorrect, state.settings.completion = false, false
-		helpers.assert_eq(layer.apply_settings("off"), "off")
-		helpers.assert_eq(state.lines,
-			{ "info dictionary.layer Dictionary layer released (off): autocorrection and completion are off." })
-		run_turns(state)
-		helpers.assert_eq(calls_of(state, "new"), {})
-		helpers.assert_eq(layer.is_ready(), false)
+	helpers.it("dictionary layer withdraws a completion once a language without its words is added", function()
+		local layer, state = ready()
+		helpers.assert_eq(layer.on_key(typing("bonj")), true)
+		state.words.ready = false
+		helpers.assert_eq(results(layer.on_key(typing("bonjo"))), { n = 2, false, "not_loaded" })
+		helpers.assert_eq(state.shown, nil)
 	end)
 end
 
---- Failed loads, configuration changes and resets.
-local function lifecycle_failures()
-	helpers.it("dictionary layer reports a failed load, stays off and can load later", function()
-		local layer, state = initialised(function(state) state.load_error = "fr.txt is damaged" end)
-		layer.apply_settings("on")
-		Recorder.take(state.lines)
-		run_turns(state)
-		helpers.assert_eq(layer.is_ready(), false)
-		helpers.assert_eq(state.lines, {
-			"start dictionary.layer Loading the dictionaries (fr)…",
-			"error dictionary.layer The dictionaries (fr) were not loaded; the layer stays off: fr.txt is damaged.",
-		})
-		state.load_error = nil
-		helpers.assert_eq(layer.apply_settings("retry"), "pending")
-		run_turns(state)
-		helpers.assert_eq(layer.is_ready(), true)
-	end)
-
-	helpers.it("dictionary layer drops the old dictionaries when their replacement fails", function()
-		local layer, state = ready()
-		helpers.assert_eq(layer.on_key(typing("bonj")), true)
-		state.load_error = "en.txt is damaged"
-		state.settings.languages = { "en", "fr" }
-		layer.apply_settings("one more language")
-		run_turns(state)
-		helpers.assert_eq(layer.is_ready(), false)
-		helpers.assert_eq(results(layer.correction(finished("tres "))), { n = 2, nil, "not_loaded" })
-		Recorder.take(state.calls)
-		Recorder.take(state.lines)
-		-- The completion drawn before the failure is all the layer still holds.
-		state.settings.autocorrect, state.settings.completion = false, false
-		layer.apply_settings("off")
-		helpers.assert_eq(state.calls, { { n = 1, "hide" } })
-		helpers.assert_eq(#state.lines, 1, "the release is announced")
-	end)
-
+--- Configuration changes and resets.
+local function lifecycle_changes()
 	helpers.it("dictionary layer follows a configuration change only when the file was read", function()
 		local layer, state = initialised()
 		state.refresh_ok = false
 		helpers.assert_eq(results(layer.on_config_changed("a window")), { n = 1, false })
-		helpers.assert_eq(#state.deferred, 0)
+		helpers.assert_eq(state.words.calls, {})
 		helpers.assert_eq(state.calls, { { n = 1, "refresh" } })
 		state.refresh_ok = true
 		helpers.assert_eq(results(layer.on_config_changed("a window")), { n = 1, true })
-		helpers.assert_eq(state.lines, { "info dictionary.layer Dictionaries (fr) scheduled to load (a window)." })
-		helpers.assert_eq(#state.deferred, 1)
+		helpers.assert_eq(state.lines, { "info dictionary.layer Dictionary layer on (a window)." })
+		helpers.assert_eq(state.words.calls, { { n = 1, "refresh_keys" }, { n = 3, "follow", { "fr" }, {} } })
 	end)
 
 	helpers.it("dictionary layer keeps its whole state to itself", function()
@@ -304,20 +223,17 @@ local function lifecycle_failures()
 		helpers.assert_eq(Recorder.new_globals(GLOBALS), {}, "with an offer on screen")
 		layer.on_key(typing("bonj", { blocked = true }))
 		state.settings.languages = { "en" }
-		layer.apply_settings("one more load")
+		layer.apply_settings("another language")
 		helpers.assert_eq(Recorder.new_globals(GLOBALS), {})
 	end)
 
-	helpers.it("dictionary layer forgets its load, its offer and its ports on a reset", function()
+	helpers.it("dictionary layer forgets its offer and its ports on a reset", function()
 		local layer, state = ready()
 		layer.on_key(typing("bonj"))
-		state.settings.languages = { "en" }
-		layer.apply_settings("pending")
 		Recorder.take(state.calls)
 		layer._reset_for_tests()
 		helpers.assert_eq(layer.is_initialised(), false)
 		helpers.assert_eq(layer.is_ready(), false)
-		run_turns(state)
 		helpers.assert_eq(results(layer.handle_shortcut(press({}))), { n = 1, false })
 		helpers.assert_eq(state.calls, {})
 		helpers.assert_eq(layer.init(state.ports), true)
@@ -325,7 +241,7 @@ local function lifecycle_failures()
 end
 
 helpers.describe("dictionary layer lifecycle, exactly", function()
-	lifecycle_loads()
+	lifecycle_follows()
 	lifecycle_releases()
-	lifecycle_failures()
+	lifecycle_changes()
 end)

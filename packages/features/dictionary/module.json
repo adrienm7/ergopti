@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "dictionary",
 	"kind": "package",
-	"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
+	"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones.",
 	"entry": "src/common/engine/init.lua",
 	"test": "npm run test:dictionaries",
 	"platforms": {
@@ -15,7 +15,7 @@
 	},
 	"where": [
 		{
-			"task": "Tune a threshold or an edit cost",
+			"task": "Tune how much is corrected by default, or how a correction is counted in the statistics",
 			"path": "catalog/common/constants.toml"
 		},
 		{
@@ -27,12 +27,16 @@
 			"path": "catalog/common/dictionaries/sources.json"
 		},
 		{
-			"task": "Change how a word is corrected or completed (macOS and Linux)",
-			"path": "src/common/engine"
+			"task": "Change when a word is corrected or completed (macOS)",
+			"path": "src/macos/engine/dictionary_layer.lua"
 		},
 		{
-			"task": "Change how a word is corrected or completed (Windows)",
-			"path": "src/windows/engine"
+			"task": "Change when a word is corrected or completed (Linux)",
+			"path": "src/linux/engine/dictionary_layer.lua"
+		},
+		{
+			"task": "Change when a word is corrected or completed (Windows)",
+			"path": "src/windows/engine/layer.ahk"
 		},
 		{
 			"task": "Change how words are corrected in context on the three computers, whose answers must stay those of Android",
@@ -59,8 +63,8 @@
 			"path": "src/common/engine/learned.lua"
 		},
 		{
-			"task": "Add a case every driver replays",
-			"path": "tests/common/unit/dictionary_vectors.json"
+			"task": "Add a case of learned words every system replays",
+			"path": "tests/common/unit/learned_vectors.json"
 		}
 	]
 }

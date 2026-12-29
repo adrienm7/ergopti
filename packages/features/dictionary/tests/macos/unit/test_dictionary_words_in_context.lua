@@ -3,31 +3,20 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer (macOS) — The Word Engine Shared With The Phones
 --- DESCRIPTION:
---- Once the words of every language written are on this Mac, the layer asks
---- the word engine shared with the phones instead of the shipped dictionaries:
---- the correction the keymap sends, the word it learns, the completion the
---- bubble shows, the word Backspace keeps, the languages it follows.
+--- What the layer hands the keymap and the bubble from the word engine shared
+--- with the phones: the correction, the word it learns, the completion, the word
+--- Backspace keeps, the languages it follows.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.hotstrings.dictionary_layer_fixture")
 
---- A loaded layer whose word engine answers, and what that engine was asked.
+--- A started layer whose word engine answers as a case says, and what that engine was asked.
 local function words_ready(answers, settings)
-	local asked = {}
-	local function record(...) asked[#asked + 1] = table.pack(...) end
-	local words = {
-		is_ready = function() return true end,
-		follow = function(...) record("follow", ...) end,
-		release = function() record("release") end,
-		correct = function(...) record("correct", ...); return answers.corrections[(...)] end,
-		best_ending = function(...) record("best_ending", ...); return answers.endings[(...)] end,
-		learn = function(...) record("learn", ...) end,
-		keep = function(...) record("keep", ...) end,
-	}
-	local layer = Fixture.loaded(settings, function(world) world.deps.start_words = function() return words end end)
-	for i = #asked, 1, -1 do asked[i] = nil end
-	return layer, asked
+	local layer, world = Fixture.started(settings, function(world)
+		world.corrections, world.endings = answers.corrections, answers.endings
+	end)
+	return layer, world.asked
 end
 
 helpers.describe("dictionary layer (macOS) with the word engine shared with the phones", function()
@@ -35,7 +24,7 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		local layer, asked = words_ready({ corrections = {
 			["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" } }, endings = {} })
 		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 1,
-			{ word = "sius", output = "suis", erase = 4, kind = "edit", section = "dictionary", words = true } })
+			{ word = "sius", output = "suis", erase = 4, kind = "edit", section = "dictionary" } })
 		helpers.assert_eq(asked, { table.pack("correct", "je sius", "normal") })
 	end)
 

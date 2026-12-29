@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer Lifecycle (macOS)
 --- DESCRIPTION:
---- dictionary/engine/dictionary_layer.lua owns the shared engine: nothing loads
---- while both switches are off nor before the driver is ready, the load runs on
+--- dictionary/engine/dictionary_layer.lua over the shipped data: nothing starts
+--- while both switches are off nor before the driver is ready, the start runs on
 --- a timer turn of its own, a second init or ready is refused, both switches
---- off release the dictionaries, and a word counts only when its start was seen.
+--- off let the words go, and a word counts only when its start was seen.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -33,9 +33,10 @@ local function fresh_layer()
 			return { id = #ports.pending }, true
 		end,
 		cancel = function() return true end,
-		now_ns = function() return 0 end,
-		elapsed_ms = function() return 0 end,
-		start_words = function() return require("tests.lua.dictionary.words_double").silent() end,
+		start_words = function()
+			return require("tests.lua.dictionary.words_double").scripted({ learned = {}, kept = {},
+				corrections = { tres = { text = "très", kind = "accent" } }, endings = { pourq = "pourquoi" } })
+		end,
 		front = {
 			read = function()
 				ports.reads = ports.reads + 1
@@ -58,29 +59,28 @@ local function run_timers(ports)
 end
 
 helpers.describe("dictionary layer lifecycle (macOS)", function()
-	helpers.it("loads nothing while both switches are off, even once ready", function()
+	helpers.it("starts nothing while both switches are off, even once ready", function()
 		local Layer, ports = fresh_layer()
 		Layer.configure({ autocorrect = false, completion = false })
 		Layer.mark_ready()
-		helpers.assert_eq(#ports.pending, 0, "no load is scheduled while the layer is off")
-		helpers.assert_eq(Layer.is_loaded(), false)
-		helpers.assert_nil((Layer.correction_for("tres", true)), "an unloaded layer corrects nothing")
+		helpers.assert_eq(#ports.pending, 0, "no start is scheduled while the layer is off")
+		helpers.assert_eq(Layer.is_started(), false)
+		helpers.assert_nil((Layer.correction_for("tres", true)), "a layer that is off corrects nothing")
 		Layer._reset_for_tests()
 	end)
 
-	helpers.it("waits for ready, loads on a timer turn of its own, answers per application and releases", function()
+	helpers.it("waits for ready, starts on a timer turn of its own, answers per application and releases", function()
 		local Layer, ports = fresh_layer()
 		Layer.configure({ autocorrect = true, completion = false })
-		helpers.assert_eq(#ports.pending, 0, "no load before the driver is ready")
+		helpers.assert_eq(#ports.pending, 0, "no start before the driver is ready")
 		Layer.mark_ready()
-		helpers.assert_eq(#ports.pending, 1, "ready schedules exactly one load")
-		helpers.assert_eq(Layer.is_loaded(), false, "the load never runs inside mark_ready")
+		helpers.assert_eq(#ports.pending, 1, "ready schedules exactly one start")
+		helpers.assert_eq(Layer.is_started(), false, "the start never runs inside mark_ready")
 		run_timers(ports)
-		helpers.assert_true(Layer.is_loaded())
-		helpers.assert_eq(ports.reads, 1, "the application in front is read once at load")
+		helpers.assert_true(Layer.is_started())
+		helpers.assert_eq(ports.reads, 1, "the application in front is read once at the start")
 		helpers.assert_eq(Layer.correction_for("tres", true).output, "très")
 
-		-- One load serves the application checks: the engine load is the slow part.
 		Layer.configure({ autocorrect = true, completion = true, disabled_apps = { "com.example.Mail" } })
 		ports.watched("com.apple.Terminal", "Terminal")
 		local _, why = Layer.correction_for("tres", true)
@@ -94,7 +94,7 @@ helpers.describe("dictionary layer lifecycle (macOS)", function()
 		helpers.assert_eq(Layer.completion_for("pourq", true).output, "pourquoi")
 
 		Layer.configure({ autocorrect = false, completion = false })
-		helpers.assert_eq(Layer.is_loaded(), false, "both switches off release the dictionaries")
+		helpers.assert_eq(Layer.is_started(), false, "both switches off let the words go")
 		helpers.assert_nil(ports.watched, "and stop following the application in front")
 		helpers.assert_nil((Layer.completion_for("pourq", true)), "a released layer completes nothing")
 		Layer._reset_for_tests()

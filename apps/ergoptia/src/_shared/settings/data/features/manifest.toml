@@ -1853,9 +1853,8 @@ description_key = "menu.hotstrings.personal.test"
 # The offline, deterministic dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md),
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
 # always win. Both switches start off (maintainer request of 2026-12-06). The
-# engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
-# windows/dictionary/engine/dictionary.ahk, held together by
-# _shared/tests/corpus/dictionary/dictionary_vectors.json.
+# engine is the phones' (_shared/dictionary/engine/words/), which Windows runs in
+# a program of its own (windows/dictionary/engine/words_host.ahk).
 [[features.hotstrings.dictionary]]
 id = "autocorrect"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }

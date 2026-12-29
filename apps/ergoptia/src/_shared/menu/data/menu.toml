@@ -3140,7 +3140,7 @@ id = "hotstring_personal_only_apps"
 
 # The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its three
 # switches, then a list row whose data is « Langues du dictionnaire » with a
-# checkbox per shipped dictionary and « Désactiver dans <application> » for the
+# checkbox per language with words and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
 # _shared/dictionary/engine/menu_rows.lua for macOS and Linux,
 # windows/dictionary/ui/menu_rows.ahk.

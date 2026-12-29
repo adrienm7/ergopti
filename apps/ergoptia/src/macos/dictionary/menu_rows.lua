@@ -8,7 +8,7 @@
 --- hotstrings.dictionary.autocorrect, .completion and .learn, and the list row
 --- hotstring_dictionary_languages, whose rows _shared/dictionary/engine/menu_rows.lua
 --- builds. A change is saved, then published to the layer through the keymap
---- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
+--- (dictionary/engine/dictionary_layer.lua), which follows it at once.
 --- ==============================================================================
 
 local Languages = require("hotstrings.engine.languages")

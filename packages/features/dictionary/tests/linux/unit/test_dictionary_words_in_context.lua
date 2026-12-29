@@ -3,10 +3,9 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer (Linux) — The Word Engine Shared With The Phones
 --- DESCRIPTION:
---- Once the words of every language written are on this computer, the layer
---- asks the word engine shared with the phones instead of the shipped
---- dictionaries: what it hands the daemon for a correction and a completion,
---- the word it learns, the word Backspace keeps, the languages it follows.
+--- What the layer hands the daemon from the word engine shared with the phones:
+--- a correction and a completion, the word it learns, the word Backspace keeps,
+--- the languages it follows.
 --- Then the transaction that brings a language's words (word_files.lua), on
 --- recorded effects: checked before it is kept, one download at a time.
 --- ==============================================================================
@@ -18,13 +17,12 @@ local Fixture = require("tests.support.hotstrings.dictionary_layer_fixture")
 local WORD_FILES = "dictionary.engine.word_files"
 local LOGGER = "core.logger.engine.shim"
 
---- A layer whose word engine answers, the shipped dictionaries never loaded.
+--- A layer whose word engine answers, only as a case says.
 local function words_ready(adjust)
-	local layer, state = Fixture.initialised(function(state, ports)
-		state.words.ready = true
+	return Fixture.initialised(function(state, ports)
+		state.words.ready, state.words.corrections, state.words.endings = true, {}, {}
 		if adjust then adjust(state, ports) end
 	end)
-	return layer, state
 end
 
 
@@ -40,7 +38,7 @@ end
 helpers.describe("dictionary layer with the word engine shared with the phones", function()
 	helpers.it("corrects from the text before the cursor, as an autocorrection hotstring", function()
 		local layer, state = words_ready(function(s)
-			s.words.corrections["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" }
+			s.words.corrections.sius = { text = "suis", kind = "edit" }
 		end)
 		helpers.assert_eq(layer.is_ready(), true)
 		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("je sius "))), { n = 1, {
@@ -50,7 +48,6 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 			dictionary = { kind = "edit", word = "sius" },
 		} })
 		helpers.assert_eq(state.words.calls, { { n = 3, "correct", "je sius", "normal" } })
-		helpers.assert_eq(state.calls, {}, "the shipped dictionaries are not asked")
 	end)
 
 	helpers.it("keeps the word typed when Backspace takes a correction back", function()
@@ -108,7 +105,7 @@ helpers.describe("dictionary layer learning the words typed", function()
 	helpers.it("learns without correcting while completion alone is on, never in a protected field", function()
 		local layer, state = words_ready(function(s)
 			s.settings.autocorrect = false
-			s.words.corrections["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" }
+			s.words.corrections.sius = { text = "suis", kind = "edit" }
 		end)
 		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("je sius "))), { n = 2, nil, "off" })
 		helpers.assert_eq(state.words.calls, { { n = 2, "learn", "je sius" } })

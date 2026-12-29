@@ -1,11 +1,11 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4069,
-		"total": 17490,
-		"complex_function": 2998,
+		"files": 4066,
+		"total": 17485,
+		"complex_function": 2994,
 		"dead_export": 400,
-		"long_function": 4869,
+		"long_function": 4868,
 		"duplicate_block": 3291,
 		"long_file": 5624,
 		"import_cycle": 308
@@ -561,9 +561,6 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/hotstrings/category_glyph_contract.lua": {
-			"long_function": 1
-		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dictionary_contract.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dynamic_hotstrings_user_scope_contract.lua": {
@@ -6620,12 +6617,6 @@
 		},
 		"packages/features/apps/tests/macos/unit/test_picker_request_ownership.lua": {
 			"long_function": 1
-		},
-		"packages/features/dictionary/src/common/engine/init.lua": {
-			"complex_function": 3
-		},
-		"packages/features/dictionary/src/common/engine/store.lua": {
-			"complex_function": 1
 		},
 		"packages/features/dictionary/src/linux/engine/dictionary_layer.lua": {
 			"complex_function": 1

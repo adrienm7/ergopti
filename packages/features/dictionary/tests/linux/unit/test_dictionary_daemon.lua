@@ -4,9 +4,8 @@
 --- MODULE: Dictionary Layer In The Daemon's Key Callbacks
 --- DESCRIPTION:
 --- Executes Main's actual character and control callbacks with the real
---- hotstring engine, the real dictionary layer and the shipped French
---- dictionary; only the output device, the focus guard and the metrics are
---- doubles. Pins that a correction is committed exactly like an
+--- hotstring engine and the real dictionary layer; only the word engine, the
+--- output device, the focus guard and the metrics are doubles. Pins that a correction is committed exactly like an
 --- autocorrection hotstring (one injection, the end character replayed, the
 --- Backspace undo), that a catalogue hotstring and a protected or excluded
 --- window keep it silent, and that a completion is offered and taken with Tab.
@@ -14,14 +13,17 @@
 
 local helpers = require("tests.helpers")
 local DaemonCallbacks = require("tests.support.hotstrings.daemon_callbacks")
-local Dictionary = require("dictionary.engine")
 local Engine = require("hotstrings.engine.engine")
 
 local LAYER = "dictionary.engine.dictionary_layer"
 local TAB = require("platform.input.evdev_codes").KEY_TAB
 
--- The shipped dictionaries are read once for the whole file.
-local _shared_engine = nil
+--- A word engine that knows the words of these cases.
+local function known_words(kept)
+	return require("tests.lua.dictionary.words_double").scripted({ learned = {}, kept = kept or {},
+		corrections = { tres = { text = "très", kind = "accent" }, sius = { text = "suis", kind = "edit" } },
+		endings = { bonj = "bonjour", bonjo = "bonjour" } })
+end
 
 local function is_end(ch) return ch == " " or ch == "," or ch == "." or ch == "'" end
 
@@ -50,7 +52,6 @@ local function daemon(options)
 	})
 	local layer = helpers.load_module(LAYER)
 	if not options.no_layer then
-		local deferred = {}
 		state.overlay = {
 			show = function(candidates) state.shown = candidates; return true end,
 			shows = function(candidates) return state.shown ~= nil and rawequal(state.shown, candidates) end,
@@ -59,17 +60,12 @@ local function daemon(options)
 		}
 		layer.init({
 			data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
-			dictionary = setmetatable({ new = function(opts)
-				_shared_engine = _shared_engine or Dictionary.new(opts)
-				return _shared_engine
-			end }, { __index = Dictionary }),
+			dictionary = require("dictionary.engine"),
 			decode_toml = require("core.text.engine.toml_codec.codec").decode,
 			settings = { current = function()
 				return { autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = {} }
 			end, refresh = function() return true end },
-			typed_languages = function() return {} end,
 			typed_language_lists = function() return {} end,
-			defer = function(fn) deferred[#deferred + 1] = fn end,
 			overlay = state.overlay, prediction = nil,
 			translate = function() return "Tab" end,
 			capture_text_owner = function() return { field = "owned" } end,
@@ -77,11 +73,9 @@ local function daemon(options)
 			inject = function(erase, text, target) return injector.inject(erase, text, false, nil, target) end,
 			record_completion = function() end,
 			engine = engine, dry_run = false,
-			words = options.words or require("tests.lua.dictionary.words_double").silent(),
+			words = options.words or known_words(),
 		})
-		layer.apply_settings("test")
-		for _, fn in ipairs(deferred) do fn() end
-		helpers.assert_true(layer.is_ready(), "the layer must load its dictionaries on its own turn")
+		helpers.assert_eq(layer.apply_settings("test"), "ready")
 	end
 	return {
 		type = function(text)
@@ -168,16 +162,7 @@ end)
 helpers.describe("word engine shared with the phones in the daemon callbacks", function()
 	helpers.it("dictionary daemon keeps the word typed once Backspace takes a correction of the word engine back", function()
 		local kept = {}
-		local words = require("tests.lua.dictionary.words_double").silent()
-		words.is_ready = function() return true end
-		words.correct = function(before)
-			if before == "je sius" then return { text = "suis", erase = 4, kind = "edit", word = "sius" } end
-			return nil
-		end
-		words.learn = function() end
-		words.best_ending = function() return nil end
-		words.keep = function(word) kept[#kept + 1] = word end
-		local world = daemon({ words = words })
+		local world = daemon({ words = known_words(kept) })
 		world.type("je sius ")
 		helpers.assert_eq(world.injected[#world.injected].text, "suis")
 		helpers.assert_eq(kept, {}, "nothing is kept before the undo")
