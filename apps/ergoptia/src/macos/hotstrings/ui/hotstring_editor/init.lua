@@ -845,12 +845,6 @@ function M.init(toml_path, keymap_mod, update_menu_fn, default_priority, choice_
 	_file_ready = ensure_file()
 end
 
---- Checks if the editor window is currently open.
---- @return boolean True if open, false otherwise.
-function M.is_open() 
-	return _webview ~= nil and owner_is_current(_owner)
-end
-
 --- Checks if the editor's trigger field currently has the focus.
 --- @return boolean True if focused, false otherwise.
 function M.is_editor_focused()
