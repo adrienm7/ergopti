@@ -3535,9 +3535,11 @@ var LayoutEditorPage = (function () {
 									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
 								)
 						}),
-						el('p', { class: 'le-note', text: tl('magic.note') }),
-						magicTableList()
+						el('p', { class: 'le-note', text: tl('magic.note') })
 					);
+					// append() writes a null as the word « null »: a layout may have no table.
+					const tableList = magicTableList();
+					if (tableList) area.append(tableList);
 					// The rules of a table the layout already has; a new one gets
 					// its rules once Apply has placed the key that names it.
 					if (mapping && mapping.magic !== undefined && tables.includes(mapping.magic))
