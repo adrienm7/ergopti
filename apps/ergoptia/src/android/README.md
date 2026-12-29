@@ -71,7 +71,10 @@ has none.
 - `ClipPictures`: the pictures copied in other applications, kept unless turned off, within limits of number, weight and age.
 - `Memes`: the user's own pictures, found by the words they give them (`MemesPage`), in the page of the GIFs without asking
   any site. `Sticker` makes a sticker of one: only a plain background is removed, as telling a subject from any other takes a
-  model of tens of megabytes. `Fit` turns a picture into a form the field takes.
+  model of tens of megabytes, and Android has none of its own to lend. The one of Google (ML Kit) comes through the Google Play
+  services: a closed library, absent from the phones without them. `Fit` turns a picture into a form the field takes.
+- Several copies chosen together, texts and pictures, are given in their order (`Clavier.give`): `Fit` makes every picture
+  ready first, and those the field refuses go to the clipboard as one copy.
 - `ClipLimits`: when each copy leaves. The copies marked as sensitive and those of a password field have a time of their own;
   they are written in a `Vault`, a file encrypted with a key of the Android Keystore, and `Forget` removes them on time
   through an alarm of Android, even when no keyboard opens. After a restart of the phone they go when the keyboard starts.

@@ -3042,56 +3042,115 @@ public class Clavier
 	}
 
 	/** Gives a picture in its own form, or in one the field takes. */
-	private void fit(final java.io.File f, final String mime, final String name, final String copied) {
-		String other = Fit.asked(this, mime);
-		if (other == null) {
-			give(f, mime, takes(mime), name, copied);
-			return;
-		}
+	private void fit(java.io.File f, String mime, final String name, final String copied) {
+		final List<Fit.Ready> one = java.util.Collections.singletonList(new Fit.Ready(f, mime));
 		final int here = visit;
-		Fit.make(
+		Fit.ready(
 			this,
-			f,
-			other,
-			new Fit.Then() {
-				public void fits(java.io.File made, String type) {
-					if (here == visit) give(made, type, true, name, copied);
-				}
-
-				public void lost() {
-					if (here == visit) give(f, mime, false, name, copied);
+			this,
+			one,
+			new Runnable() {
+				public void run() {
+					Fit.Ready r = one.get(0);
+					if (here == visit) give(r.file, r.mime, r.taken, name, copied);
 				}
 			}
 		);
 	}
 
+	/**
+	 * Gives the copies chosen together, in their order: the texts that follow each other as one, and each picture in the
+	 * field. The clipboard gets, together, the pictures the field did not take.
+	 */
+	@Override
+	public void give(final List<Clips.Clip> all, final String join) {
+		closeList();
+		last = null;
+		final List<Fit.Ready> pictures = new ArrayList<Fit.Ready>();
+		for (Clips.Clip k : all) if (!k.picture.isEmpty()) pictures.add(new Fit.Ready(clips.picture(k), k.mime));
+		final int here = visit;
+		Fit.ready(
+			this,
+			this,
+			pictures,
+			new Runnable() {
+				public void run() {
+					if (here == visit) give(all, join, pictures);
+				}
+			}
+		);
+	}
+
+	private void give(List<Clips.Clip> all, String join, List<Fit.Ready> pictures) {
+		List<Fit.Ready> left = new ArrayList<Fit.Ready>();
+		java.util.Iterator<Fit.Ready> next = pictures.iterator();
+		StringBuilder text = null;
+		for (Clips.Clip k : all) {
+			if (k.picture.isEmpty()) {
+				text = text == null ? new StringBuilder() : text.append(join);
+				text.append(ClipLinks.given(Store.prefs(this), k.text));
+				continue;
+			}
+			if (text != null) put(0, text.toString());
+			text = null;
+			Fit.Ready r = next.next();
+			if (!r.taken || !commit(r.file, r.mime, "Image")) left.add(r);
+		}
+		if (text != null) put(0, text.toString());
+		done();
+		int n = left.size();
+		if (n > 0) copy(left, "Image", (n > 1 ? n + " images copiées" : "Image copiée") + " : à coller dans le champ");
+	}
+
 	/** Puts a screenshot in the field when the application takes it there, else in the clipboard. */
 	private void give(java.io.File f, String mime, boolean direct, String name, String copied) {
-		android.net.Uri u = Partage.uri(this, f);
-		android.content.ClipDescription d = new android.content.ClipDescription(name, new String[] { mime });
-		if (Sealed.is(f)) {
+		if (direct && commit(f, mime, name)) done();
+		else copy(java.util.Collections.singletonList(new Fit.Ready(f, mime)), name, copied);
+	}
+
+	/** Puts a picture in the field; tells whether the application took it. */
+	private boolean commit(java.io.File f, String mime, String name) {
+		InputConnection c = getCurrentInputConnection();
+		return (
+			c != null &&
+			c.commitContent(
+				new android.view.inputmethod.InputContentInfo(
+					Partage.uri(this, f),
+					described(name, Sealed.is(f), new String[] { mime })
+				),
+				InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+				null
+			)
+		);
+	}
+
+	/** Puts pictures in the clipboard as one copy, and says so. */
+	private void copy(List<Fit.Ready> all, String name, String copied) {
+		java.util.Set<String> types = new java.util.LinkedHashSet<String>();
+		boolean sensitive = false;
+		for (Fit.Ready r : all) {
+			types.add(r.mime);
+			sensitive |= Sealed.is(r.file);
+		}
+		android.content.ClipData d = null;
+		for (Fit.Ready r : all) {
+			android.content.ClipData.Item i = new android.content.ClipData.Item(Partage.uri(this, r.file));
+			if (d != null) d.addItem(i);
+			else d = new android.content.ClipData(described(name, sensitive, types.toArray(new String[0])), i);
+		}
+		((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(d);
+		said(copied);
+	}
+
+	private static android.content.ClipDescription described(String name, boolean sensitive, String[] types) {
+		android.content.ClipDescription d = new android.content.ClipDescription(name, types);
+		if (sensitive) {
 			// Android then hides it where it shows what was copied.
 			android.os.PersistableBundle x = new android.os.PersistableBundle();
 			x.putBoolean(Clips.SENSITIVE, true);
 			d.setExtras(x);
 		}
-		InputConnection c = getCurrentInputConnection();
-		if (
-			direct &&
-			c != null &&
-			c.commitContent(
-				new android.view.inputmethod.InputContentInfo(u, d),
-				InputConnection.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
-				null
-			)
-		) {
-			done();
-			return;
-		}
-		((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(
-			new android.content.ClipData(d, new android.content.ClipData.Item(u))
-		);
-		said(copied);
+		return d;
 	}
 
 	@Override
