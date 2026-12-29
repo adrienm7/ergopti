@@ -21,10 +21,10 @@ helpers.describe("the shared tree", function()
 		{ name = "beside an absolute entry", chunk = "@/tree/macos/init.lua", shared = "/tree/_shared" },
 		{ name = "from the current folder for a relative entry", chunk = "@macos/init.lua",
 			shared = "/cwd/_shared" },
-		{ name = "beside a relative entry when the host has no current folder", chunk = "@src/macos/init.lua",
-			fs = {}, shared = "src/_shared" },
-		{ name = "beside a relative entry when the host has no file system", chunk = "@src/macos/init.lua",
-			fs = false, shared = "src/_shared" },
+		{ name = "beside a relative entry when the host has no current folder", chunk = "@tree/macos/init.lua",
+			fs = {}, shared = "tree/_shared" },
+		{ name = "beside a relative entry when the host has no file system", chunk = "@tree/macos/init.lua",
+			fs = false, shared = "tree/_shared" },
 	}) do
 		helpers.it("is searched first " .. case.name, function()
 			local world = World.boot({ chunk_name = case.chunk, package_path = "/other/?.lua",
