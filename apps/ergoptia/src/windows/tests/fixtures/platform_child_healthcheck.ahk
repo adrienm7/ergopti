@@ -15,6 +15,8 @@ global Registry := Map()
 global Devices := []
 global Product := Map()
 global Layout := 0
+; The one native call Windows refuses, "" for none.
+global Refused := ""
 global _SharedDir := ""
 
 LoggerWarn(*) => 0
@@ -52,7 +54,11 @@ JsonParse(Text) {
 }
 
 DllCall(Name, Args*) {
-	global Devices, Product
+	global Devices, Product, Refused
+	if (Name == Refused && !(Name == "GetRawInputDeviceList" && Args[2] = 0)) {
+		A_LastError := 5
+		return Name == "GetRawInputDeviceList" ? -1 : 0
+	}
 	switch Name {
 		case "GetRawInputDeviceList":
 			if Args[2] = 0 {
@@ -93,6 +99,8 @@ DllCall(Name, Args*) {
 			NumPut("UInt64", 8000, Args[2], 8)
 			NumPut("UInt64", 3000, Args[2], 16)
 			return 1
+		case "GetCurrentProcess":
+			return -1
 		case "GetUserDefaultLocaleName":
 			Out("locale buffer " . Args[2].Size . " " . Args[4])
 			StrPut("xx-XX", Args[2], "UTF-16")
@@ -201,5 +209,22 @@ ZeroLimit() {
 	_Limits('{"errors_tail_max_bytes": 1, "max_entries": 0}')
 }
 
-ChildMain(Map("smallest", SmallestLimits, "zero", ZeroLimit, "peripherals", Peripherals, "names", ProductNames, "named", NamedDevices, "webview", WebView,
+; What the error of a refused query names: the reader, the call and Windows' code.
+RefusedQueries() {
+	global Devices, Refused
+	Devices := [Map("type", 1, "path", "\\?\HID#VID_046D&PID_C31C#1")]
+	for Row in [["GlobalMemoryStatusEx", _HealthCheck_Memory],
+		["K32GetProcessMemoryInfo", _HealthCheck_ProcessMemory],
+		["GetUserDefaultLocaleName", _HealthCheck_LocaleName],
+		["GetRawInputDeviceList", _HealthCheck_Peripherals.Bind(false)]] {
+		Refused := Row[1]
+		try {
+			Row[2].Call()
+			Out(Refused . " raised nothing")
+		} catch OSError as Err
+			Out(Err.What . " " . Err.Extra . " " . Err.Number)
+	}
+}
+
+ChildMain(Map("refused", RefusedQueries, "smallest", SmallestLimits, "zero", ZeroLimit, "peripherals", Peripherals, "names", ProductNames, "named", NamedDevices, "webview", WebView,
 	"machine", Machine, "apps", Apps, "locale", Locale))
