@@ -19,7 +19,64 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_Menu_SavedApiEntryCurrent: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the saved entry is compared with the live one just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_OnApiValidationDone: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the validation is matched with its entry and its owner finished just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ApiTestProgressShow: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the shown progress is replaced just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_ApiTestProgressHide: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the shown progress is withdrawn just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_LoadApiEntries: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the loaded entries and their active id are published together just as uninterrupted.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_ApiPrivateBeginShutdown: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the shutdown attempt is numbered just as uninterrupted.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_ApiPrivateRefuseShutdown: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the vetoed attempt is withdrawn just as uninterrupted.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_ApiPrivateSourceOwner._PublishCandidateNonCritical: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the claim is checked and the candidate published just as uninterrupted.",
+			"occurrence": 8
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -3360,6 +3417,657 @@
 			"replacement": "\"mutated\"",
 			"reason": "The default is only compared with \"api\"; an absent backend differs from it either way.",
 			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Seen[EntryId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_LLM_Menu_ApiEntryIdsAreUnique only asks Seen.Has: the value stored under an id is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "EntriesBound only asks Seen.Has: the value stored under an id is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "SeenIds[EntryId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The id of an outdated entry: only SeenIds.Has is asked, so the value stored under an id is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "SeenIds[EntryId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The id of a usable entry: only SeenIds.Has is asked, so the value stored under an id is never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "LiveIds[_LLM_MenuApiEntryGet(e, \"Id\", \"\")] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only LiveIds.Has is asked: the value stored under an id is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "LiveIds[_LLM_MenuApiEntryGet(e, \"Id\", \"\")] := true",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Each entry passed _LLM_Menu_ApiEntriesFieldsOwned a few lines above, which refuses one without a String Id: the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "_LLM_Menu_BuildApiProviderChoices(providers, order := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The order is only asked « is Array », which 1 fails as 0 does: the choices follow the Map's own order."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "NotifyFn := Options.Get(\"notify\", SourceOptions.Get(\"notify\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The entry form: NotifyFn is only asked HasMethod(NotifyFn, \"Call\"), by the form, its prompts, the failure report and the commit: 1 falls back to the notifier as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if (_LLM_MenuApiEntryGet(e, \"Id\", \"\") == EditId) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id: the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "def_provider := existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"Provider\", \"openai\") : \"openai\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A Map differs from both texts; with no entry, the getter is asked « Provider » of an empty text, which has no such property, and answers its default « openai », the other branch's value."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "def_provider := existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"Provider\", \"openai\") : \"openai\"",
+			"original": "\"openai\"",
+			"replacement": "\"\"",
+			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id: the default of the entry's Provider is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "_LLM_Menu_TestActiveApiEntry(0, new_entry[\"Id\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The NotifyFn of the test: only asked HasMethod(NotifyFn, \"Call\"), false for 1 as for 0: a message box tells the verdict."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") != Expected[\"Id\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id: the default is never compared."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Value := _LLM_MenuApiEntryGet(Entry, Field, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field is refused by « Value is String », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if (_LLM_Menu_ApiEntryIdCount(Candidate[\"api_entries\"], EditId) != 1)",
+			"original": "(_LLM_Menu_ApiEntryIdCount(Candidate[\"api_entries\"], EditId) != 1)",
+			"replacement": "(false)",
+			"reason": "The ids were just proved unique, so the count is 0 or 1; at 0 the loop below finds no entry of that id and the function answers the same false, the candidate untouched."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") == EditId {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_LLM_Menu_ApiEntryIdsAreUnique has just required a non-empty Id of every entry: the default is never compared."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "After the loop of _LLM_Menu_UpsertApiEntryCandidate: unreachable, the count above proved that one entry has the edited id, and the loop returns on it.",
+			"occurrence": 23
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_LLM_Menu_RemoveApiEntryCandidate, a removal count other than one: unreachable, the same getter just counted exactly one entry of that id.",
+			"occurrence": 31
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_LLM_Menu_SerializeApiEntries, a field that is no String: unreachable, _LLM_Menu_ApiEntriesFieldsOwned refused such an entry just above.",
+			"occurrence": 64
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "TakesActive := _LLM_Menu_ApiEntryTakesActive(Candidate, NewEntry, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The edited id only spares an active id equal to it; this driver's ids begin with « api_ », so no active entry is called « mutated »."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Current := Candidate.Get(\"api_entry_id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without an active id, « » takes the early return true; « mutated » names no entry, so its count differs from one and the last line answers the same true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Current is String) || Current == \"\" || Current == EditId",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty active id then reaches the last line, where _LLM_Menu_ApiEntryIdCount answers 0 for it: the same true."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Current is String) || Current == \"\" || Current == EditId",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "An active id that is no String, or an empty one, then reaches the last line, where _LLM_Menu_ApiEntryIdCount answers 0 for it: the same true.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") == EntryId {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_LLM_Menu_RemoveApiEntryCandidate has just required a non-empty Id of every entry: the default is never compared.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if (Removed != 1)",
+			"original": "(Removed != 1)",
+			"replacement": "(false)",
+			"reason": "The same getter just counted exactly one entry of that id in the same list, so the loop always removes exactly one."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "? _LLM_MenuApiEntryGet(Kept[1], \"Id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The function has just required a non-empty Id of every entry: the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "static Sequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The sequence only makes two ids of one millisecond differ: where it starts cannot be told."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "_LLM_Menu_ParseAndValidateApiEntries(Raw, Providers := unset, DecryptFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "DecryptFn is only asked HasMethod(DecryptFn, \"Call\"), false for 1 as for 0: LLM_ApiToken_Decrypt reads the tokens either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if Active != \"\" {",
+			"original": "Active != \"\"",
+			"replacement": "(true)",
+			"reason": "Validated entries have no empty Id, so an empty request is not found and becomes the default entry id, which is the same empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "_LLM_Menu_SerializeApiEntries(MenuState, EncryptFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "EncryptFn is only asked HasMethod(EncryptFn, \"Call\"), false for 1 as for 0: LLM_ApiToken_Encrypt writes the tokens either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "val := _LLM_MenuApiEntryGet(e, field, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_LLM_Menu_ApiEntriesFieldsOwned has just refused an entry that lacks one of these six fields: the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(val is String)",
+			"original": "!(val is String)",
+			"replacement": "(false)",
+			"reason": "_LLM_Menu_ApiEntriesFieldsOwned has just refused an entry with a field that is no String."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "global _LLM_Menu_ApiPrivateAuthorityGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared for equality with a captured one, or with the default -1 of a missing stamp: where it starts cannot be told."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "static State := Map(\"generation\", 0, \"attempt\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The lifecycle generation is only compared for equality with a captured one, or with the attempt it numbered plus one: where it starts cannot be told.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Standing.registry := 0, Standing.shadow := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The forgotten registry is only compared for equality with the live registry object, which neither 0 nor 1 is: the whole comparison runs again.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Standing.registry := 0, Standing.shadow := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The forgotten shadow is only read once the registry beside it equals the live one, and that registry has just been reset to 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(_LLM_Menu.Get(\"api_entries\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a menu without entries only meets « is Array », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !(_LLM_Menu.Get(\"backend\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a menu without backend only meets « is String », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !(_LLM_Menu.Get(\"api_entry_id\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a menu without active id only meets « is String », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Held[\"providers\"], this.Options.Get(\"decrypt\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a missing decrypt port: the parser only asks HasMethod(DecryptFn, \"Call\"), false for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "NotifyFn, SourceOptions.Get(\"acquire\", 0), SourceOptions.Get(\"settle\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The entry form. The default of a missing « acquire » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the lifecycle bundle is acquired.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "NotifyFn, SourceOptions.Get(\"acquire\", 0), SourceOptions.Get(\"settle\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The entry form. The default of a missing « settle » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the pending full save is settled.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "SourceOptions.Get(\"collect\", 0), SourceOptions.Get(\"build_config\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The entry form. The default of a missing « collect » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the full state is collected.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "SourceOptions.Get(\"collect\", 0), SourceOptions.Get(\"build_config\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The entry form. The default of a missing « build_config » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: config.toml is rendered.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "SourceOptions.Get(\"serialize\", 0), SourceOptions.Get(\"pause\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The entry form. The default of a missing « serialize » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the entries are serialized.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "this.Options.Get(\"notify\", 0), this.Options.Get(\"acquire\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local server's own save. The default of a missing « notify » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: NotifierSend tells a failure.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "this.Options.Get(\"notify\", 0), this.Options.Get(\"acquire\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local server's own save. The default of a missing « acquire » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the lifecycle bundle is acquired.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "this.Options.Get(\"settle\", 0), this.Options.Get(\"collect\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local server's own save. The default of a missing « settle » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the pending full save is settled.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "this.Options.Get(\"settle\", 0), this.Options.Get(\"collect\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local server's own save. The default of a missing « collect » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the full state is collected.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "this.Options.Get(\"build_config\", 0), this.Options.Get(\"serialize\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local server's own save. The default of a missing « build_config » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: config.toml is rendered.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "this.Options.Get(\"build_config\", 0), this.Options.Get(\"serialize\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The local server's own save. The default of a missing « serialize » port: the commit only asks it HasMethod(…, \"Call\"), false for 1 as for 0: the entries are serialized.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Candidate := _LLM_Menu_ApiPrivateSourceReceipts().Get(ObjPtr(Capability), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CandidateCurrent. The default of a released receipt only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Candidate := _LLM_Menu_ApiPrivateSourceReceipts().Get(ObjPtr(Capability), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "PublishCandidate. The default of a released receipt only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Held := _LLM_Menu_ApiPrivateSourceReceipts().Get(ObjPtr(Receipt), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a released receipt only meets « is Map », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Llm := Features.Get(\"llm\", 0), Models := Llm is Map ? Llm.Get(\"models\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of Features without « llm » only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Llm := Features.Get(\"llm\", 0), Models := Llm is Map ? Llm.Get(\"models\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of an AI branch without « models » only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Llm := Features.Get(\"llm\", 0), Models := Llm is Map ? Llm.Get(\"models\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The models of an AI branch that is no Map only meet « is Map », which 1 fails as 0 does.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Llm := Features.Get(\"llm\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeCurrent: the default only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Llm := Features.Get(\"llm\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeContextCurrent: the default only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Llm is Map) || !(Llm.Get(\"models\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeCurrent: the default only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Llm is Map) || !(Llm.Get(\"models\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeContextCurrent: the default only meets « is Map », which 1 fails as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !(Llm[\"models\"].Get(\"selected\", 0) == Held[\"backend\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeCurrent: the captured backend is a String, never 0 nor 1, so models without a selection are refused either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !(Llm[\"models\"].Get(\"selected\", 0) == Held[\"backend\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeContextCurrent: the captured backend is a String, never 0 nor 1, so models without a selection are refused either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& State.owners.Get(Stamp[\"config_token\"].key, 0) == Stamp[\"config_token\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stamped token of config.toml is an object, never 0 nor 1: a lease that is gone is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& State.owners.Get(Stamp[\"api_token\"].key, 0) == Stamp[\"api_token\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stamped token of api_entries.json is an object, never 0 nor 1: a lease that is gone is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& State.owners.Get(Stamp[\"locator_token\"].key, 0) == Stamp[\"locator_token\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stamped token of the paths file is an object, never 0 nor 1: a lease that is gone is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& Features.Get(\"llm\", 0) == Stamp[\"llm\"] && Stamp[\"llm\"].Get(\"models\", 0) == Stamp[\"models\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stamped AI branch is a Map, never 0 nor 1: Features that lost it are refused either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& Features.Get(\"llm\", 0) == Stamp[\"llm\"] && Stamp[\"llm\"].Get(\"models\", 0) == Stamp[\"models\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stamped models are a Map, never 0 nor 1: a branch that lost them is refused either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& Stamp[\"models\"].Get(\"selected\", 0) == Held[\"backend\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The captured backend is a String, never 0 nor 1: models that lost their selection are refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& LLM_Defaults == Held[\"defaults\"] && LLM_Defaults.Get(\"llm_backend\", 0) == Held[\"default_backend\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeClaimCurrent: the captured default backend is a text of the shared defaults, never 0 nor 1: defaults that lost it are refused either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& LLM_Defaults == Held[\"defaults\"] && LLM_Defaults.Get(\"llm_backend\", 0) == Held[\"default_backend\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_NativeContextCurrent: the captured default backend is a text of the shared defaults, never 0 nor 1: defaults that lost it are refused either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& _LLM_Menu.Get(\"backend\", 0) == Held[\"backend\"] && _LLM_Menu.Get(\"api_entry_id\", 0) == Held[\"active_id\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The captured backend is a String, and in a comparison of a String with a number the text « ollama » or « api » equals neither 0 nor 1: a menu that lost it is refused.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& _LLM_Menu.Get(\"api_entries\", 0) == Stamp[\"entries\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The stamped entries are the captured Array, never 0 nor 1: a menu that lost them is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& _LLM_Menu.Get(\"backend\", 0) == Held[\"backend\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The captured backend is « ollama » or « api », equal to neither 0 nor 1: a menu that lost it is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "&& this._EntriesEqual(_LLM_Menu.Get(\"api_entries\", 0), Held[\"entries\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_EntriesEqual first asks « is Array », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "global _LLM_Menu_ApiFailureEpoch := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Each test numbers itself from this counter before it stamps its owner, and the stamps are only compared for equality: where it starts cannot be told."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "_LLM_Menu_ApiEntryPageRows(Rows, Models, Listings := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The listings are only asked « is Map », which 1 fails as 0 does: no entry was ever listed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "ActiveId := _LLM_Menu.Get(\"api_entry_id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id, so without an active id no entry equals « » nor « mutated »: no row takes the active entry's actions."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if Entries.Length == 0",
+			"original": "Entries.Length == 0",
+			"replacement": "(false)",
+			"reason": "With no entry the names, the loop and the later rows are all empty: nothing is added either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Id := _LLM_MenuApiEntryGet(Entry, \"Id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The page's rows. Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id: the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "KeyMissing := LLM_ApiToken_Unusable(_LLM_MenuApiEntryGet(Entry, \"Token\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "LLM_ApiToken_Unusable only accuses a text with the encryption prefix, which neither « » nor « mutated » has."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "_LLM_MenuApiEntryGet(Entry, \"Token\", \"\"), _LLM_MenuApiEntryGet(Entry, \"BaseUrl\", \"\"),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id: the default address is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "0, \",available:false,hint_key:\" . JsonStringLiteral(\"model_browser.hint_api_no_key\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The row's Select is only asked HasMethod(Select, \"Call\"), false for 1 as for 0: an entry without its key cannot be chosen."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "\"extras\", Extras, \"format\", Provider.Get(\"Format\", \"\")),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "LLM_ApiListingPlan only compares the format with « decisions », which neither default is."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Listings is Map ? Listings.Get(Id, 0) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The listing of an entry never asked: LLM_ApiListingPlan only asks it « is Map », which 1 fails as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "Listings is Map ? Listings.Get(Id, 0) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The listing of a page without listings: LLM_ApiListingPlan only asks it « is Map », which 1 fails as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "0, \",available:false,typed:true,hint_key:\" . JsonStringLiteral(Plan[\"typed_hint\"])])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The row's Select is only asked HasMethod(Select, \"Call\"), false for 1 as for 0: the place to type a model cannot be chosen itself."
 		}
 	]
 }
