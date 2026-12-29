@@ -31,35 +31,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
-			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
-			"original": "!ItemId || ItemId == 0xFFFFFFFF",
-			"replacement": "(false)",
-			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
-			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
-			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
-			"original": "0xFFFFFFFF",
-			"replacement": "4294967296",
-			"reason": "Both spellings are the same number."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there.",
-			"occurrence": 9
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
 			"source": "Seen[Handle] := true",
 			"original": "true",
 			"replacement": "false",
@@ -131,13 +102,6 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
-			"source": "Disabled := Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false",
-			"original": "0xFFFFFFFF",
-			"replacement": "4294967296",
-			"reason": "Both spellings are the same number."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -312,6 +276,589 @@
 			"replacement": "false",
 			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
 			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (HMENU) {",
+			"original": "(HMENU)",
+			"replacement": "(true)",
+			"reason": "A handle of 0 counts -1 rows, so the walk makes no turn either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Id and Id != 0xFFFFFFFF) {",
+			"original": "(Id and Id != 0xFFFFFFFF)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "This only adds the answers of a row without a command (0 or 0xFFFFFFFF) to the living set, and no registration is ever kept under either."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Id and Id != 0xFFFFFFFF) {",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "This only adds the answers of a row without a command (0 or 0xFFFFFFFF) to the living set, and no registration is ever kept under either."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Id and Id != 0xFFFFFFFF) {",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"occurrence": 1,
+			"reason": "This only adds 0xFFFFFFFF, the answer of a submenu row, to the living set, and no registration is ever kept under it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "LiveIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the identifier is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Seen[HMENU] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "LiveSet[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the identifier is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Sub)",
+			"original": "(Sub)",
+			"replacement": "(true)",
+			"reason": "Handle 0 counts -1 rows, so walking it adds nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Critical \"On\"",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if Registry.Has(Entry[1]) && Registry[Entry[1]] == Entry[2]",
+			"original": "Registry.Has(Entry[1]) && Registry[Entry[1]] == Entry[2]",
+			"replacement": "(true)",
+			"reason": "Each pair was read from this same registry just before, in the same uninterruptible thread, and handles are its keys: both conditions always hold."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if Registry.Has(Entry[1]) && Registry[Entry[1]] == Entry[2]",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Each pair was read from this same registry just before, in the same uninterruptible thread, and handles are its keys: both conditions always hold."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "ItemId := (CountBefore >= 0 and CountAfter = CountBefore + 1)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Only a menu that was empty is counted otherwise, and its single row is then found by its caption, which no other row shares."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "ItemId := (CountBefore >= 0 and CountAfter = CountBefore + 1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a menu that was empty is counted otherwise, and its single row is then found by its caption, which no other row shares."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Shown := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only the sign is read: any negative value says that the native row gave no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if Args.Length >= 3 && (Args[3] is Menu) && (Args[2] is Integer) && Args[2] > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Position 0 asks for the row before the first, whose state Windows refuses: the predicate answers, as without a position."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Shown := (Flags & MENU_DISPATCH_MF_CHECKED) ? 1 : 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The value is only read as true or false once it is not negative."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "try Shown := CheckedFn.Call() ? 1 : 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The value is only read as true or false once it is not negative."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(TrackedObj.Callback, Args, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(TrackedObj.Callback, Args, 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, Args, Attempt := 0, BusyFn := 0, ArmFn := 0, Registration := 0, HeldKey := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port asks the real busy test either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, Args, Attempt := 0, BusyFn := 0, ArmFn := 0, Registration := 0, HeldKey := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port arms the real timer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "RefusedPath := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array is read from it, and the hold call sets it before that when it has one."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "MenuCommandRun(Callback, [\"\", 0, 0], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (InsertPos > 0) {",
+			"original": "(InsertPos > 0)",
+			"replacement": "(true)",
+			"reason": "Position 0 then asks for the row at index -1, which answers 0, and the caption is searched as before."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (InsertPos > 0) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Position 0 then asks for the row at index -1, which answers 0, and the caption is searched as before."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (!HMENU) {",
+			"original": "(!HMENU)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A handle of 0 counts -1 rows, so every index is refused as beyond the last one and the answer is 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Index < 0 or Index >= Count) {",
+			"original": "(Index < 0 or Index >= Count)",
+			"replacement": "(false)",
+			"reason": "Windows answers 0xFFFFFFFF for a row that does not exist, which the next test turns into 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Index < 0 or Index >= Count) {",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Windows answers 0xFFFFFFFF for a row that does not exist, which the next test turns into 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Index < 0 or Index >= Count) {",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "Windows answers 0xFFFFFFFF for the row after the last one, which the next test turns into 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (!HMENU) {",
+			"original": "(!HMENU)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A handle of 0 counts -1 rows, so the search makes no turn and the answer is 0 as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "FoundId := 0",
+			"original": "FoundId := 0",
+			"replacement": "",
+			"reason": "It is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "FoundId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "With a length of 0 Windows only answers the number of characters and never writes to the address."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Without an address Windows only answers the number of characters, whatever the length."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x0400, \"int\")",
+			"original": "0x0400",
+			"replacement": "1025",
+			"reason": "Only the « by position » bit is read here; the added bit is the grayed state, which this call ignores."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Buf := Buffer((Required + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One spare character more in the buffer; the text ends at its own terminator."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Buf := Buffer((Required + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Spare bytes in the buffer; the text ends at its own terminator."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "Buf := Buffer((Required + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The call writes the whole text and its terminator over the fill."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", Buf, \"int\", Required + 1, \"uint\", 0x0400)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Windows writes the characters of the caption and one terminator, never up to the length it is allowed."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "\"ptr\", Buf, \"int\", Required + 1, \"uint\", 0x0400)",
+			"original": "0x0400",
+			"replacement": "1025",
+			"reason": "Only the « by position » bit is read here; the added bit is the grayed state, which this call ignores."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "if (Matches > 1) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "One match has already returned above, so at least one means more than one here."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "? _MenuDispatchClickRegistration(ItemId, _MenuDispatchTokens[ItemId], [\"\", 0, 0]) : 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The name a click carries is not read to build its registration."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "? _MenuDispatchClickRegistration(ItemId, _MenuDispatchTokens[ItemId], [\"\", 0, 0]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The position is read only beside a native Menu, and this click has none."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
+			"source": "? _MenuDispatchClickRegistration(ItemId, _MenuDispatchTokens[ItemId], [\"\", 0, 0]) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither 0 nor 1 is a native Menu, so the predicate answers either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "MenuItemRef_Parse(Text, &Code := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An omitted output is overwritten by the first statement and read by nobody."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > TimingsGet(\"limits\", \"menu_item_ref_bytes\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a slash, so the grammar just below refuses both with the same code."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Name := Item.Get(\"type\", \"\") == \"feature\" ? Item.Get(\"path\", \"\") : Item.Get(\"id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default is only compared with \"feature\", which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "MenuItemRef_Resolve(Root, Platform, Text, &Code := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An omitted output is overwritten by the parser before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Rows := (Root is Map && Root.Has(Ref[\"menu_key\"])) ? Root[Ref[\"menu_key\"]] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is a Map or an Array, so no row is found either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if Other.Get(\"unavailable\", \"\") == \"grey\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only compared with \"grey\", which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Kind := Item.Get(\"type\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a kind a reference can name, so the row is refused as not bindable either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Resolved[\"reason_key\"] := Item.Get(\"unavailable\", \"\") == \"grey\" && Item.Get(\"reason_key\", \"\") != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default is only compared with \"grey\", which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Checked := (Target.Flags & 0x8) ? true : false",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "The added bit is the grayed state, and a grayed row has already been refused just above."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "MenuItemRef_Run(Reference, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port notifies the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0, Registration)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if !(Item is Map) || !MENU_ITEM_REF_BINDABLE.Has(Item.Get(\"type\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is a kind a reference can name, so the row is left out either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Visited[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "if Identity != \"\" && ByIdentity.Has(Identity)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A row without an identity is then looked up under an empty key, and every key of the table is a composed identity, never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "__New(ReadyFn, ScheduleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port arms the real timer either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A handed-over entry is run and handed on by its row path alone; its callback is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A handed-over entry is run and handed on by its row path alone, and never joins a repeat; its identity is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "A repeat first compares the declared toggle, which a handed-over entry does not have; its repeat callback is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "this.Pending.Push({Callback: 0, Args: [], Identity: 0, RepeatId: \"\", RepeatCallback: 0,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The value is only compared with the identifier of the AI toggle, which neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "Path := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only an Array is read from it, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "Retain(Callback, Args, Registration := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A registration is only read when it is an object, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "RepeatCallback := Callback is MenuStartupRepeatableToggleCommand ? Callback.Callback : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is compared only for the declared AI toggle, which always has a callback of its own."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "MenuCommandRun(Entry.Callback, Entry.Args, 0, 0, 0, Identity)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "MenuCommandRun(Entry.Callback, Entry.Args, 0, 0, 0, Identity)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/startup_commands.ahk",
+			"source": "MenuStartupCommands_Defer(Callback, Args, Registration := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A registration is only read when it is an object, which neither value is."
 		}
 	]
 }
