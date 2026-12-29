@@ -186,14 +186,11 @@ replaces the Lua, Java and Swift ones later.
 
 The older engine (`src/common/engine/init.lua`, `store.lua`, `charset.lua`, and
 `src/windows/engine/dictionary.ahk`) goes once the new one really answers on the
-three computers. Two facts block it today:
+three computers. One fact blocks it today: no published release holds the word
+files, so no computer can load them and the older engine is the only one that
+answers for a user.
 
-1. No published release holds the word files, so no computer can load them: the
-   older engine is the only one that answers for a user.
-2. `words_host.exe` is not committed: it must come from the Windows CI build of
-   the current `words_host.c`.
-
-Once a release publishes the files, the program ships and a real Windows PC, Mac
+Once a release publishes the files and a real Windows PC, Mac
 and Linux machine each corrected, completed and learned a word:
 
 1. Read the languages of the menu from the published word files instead of the

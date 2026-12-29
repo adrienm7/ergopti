@@ -419,6 +419,14 @@
 			"dest": "vendor/ergopti_lua_export.json"
 		},
 		{
+			"source": "{ergoptia.windows}/vendor/words_host.exe",
+			"dest": "vendor/words_host.exe"
+		},
+		{
+			"source": "{ergoptia.windows}/vendor/words_host.json",
+			"dest": "vendor/words_host.json"
+		},
+		{
 			"source": "apps/ergoptia/src/windows/vendor/ergopti-proxy-relay.exe",
 			"dest": "vendor/ergopti-proxy-relay.exe"
 		},
