@@ -12,7 +12,11 @@
 				"{dictionary.package}/src/windows/**/*.ahk",
 				"{i18n.package}/src/windows/**/*.ahk"
 			],
-			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{apps.package}/tests/windows/unit/**/*.ahk",
+				"{dictionary.package}/tests/windows/unit/**/*.ahk"
+			]
 		}
 	],
 	"equivalents": [
@@ -834,6 +838,466 @@
 			"original": "\"en\"",
 			"replacement": "\"\"",
 			"reason": "With 'en' let through, en.json is only parsed a second time into the active table: the same strings."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Bytes := Buffer(StrLen(val) // 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Loop Bytes.Size writes each of the bytes before the buffer is returned; a throw in the loop goes to the catch, which returns another buffer. The fill is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Loop Reg, keyPath, \"V\" {",
+			"original": "\"V\"",
+			"replacement": "\"\"",
+			"reason": "A blank Loop Reg mode enumerates values only, as \"V\" does. Seen under Wine on a key with one value and one subkey: both list the value alone."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "if !Roots.Has(RootName)",
+			"original": "!Roots.Has(RootName)",
+			"replacement": "(false)",
+			"reason": "Names is already an empty array. For an unknown root, Roots[RootName] throws while the arguments of RegOpenKeyExW are evaluated, inside the try whose catch returns the same false; nothing is opened or logged either way. The guard only says it earlier. Not proposed for removal: this inventory decides what Storage clears."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Handle is read only after RegOpenKeyExW returned 0, and a success always writes it; every other status, and a throw, leaves the function before a read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Handle := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Handle is read only after RegOpenKeyExW returned 0, and a success always writes it; every other status, and a throw, leaves the function before a read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Index := 0, Capacity := 256",
+			"original": "256",
+			"replacement": "257",
+			"reason": "Only the first size of a buffer whose announced size matches it. A longer name answers ERROR_MORE_DATA and the size doubles up to the 16384 stop (257 reaches min(16384, 16448) too), so the same names are read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Name := Buffer(Capacity * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The buffer is read only for the Characters units RegEnumValueW wrote with status 0; a status 0 that leaves the length at the capacity is refused before any read. The fill is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Name := Buffer(Capacity * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The buffer is read only for the Characters units RegEnumValueW wrote with status 0; a status 0 that leaves the length at the capacity is refused before any read. The fill is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Capacity := Min(16384, Max(Capacity * 2, Characters + 1))",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Max(Capacity * 2, ...) alone doubles the size up to the 16384 stop, which holds every name; the second operand only changes how many rounds are needed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Capacity := Min(16384, Max(Capacity * 2, Characters + 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One more unit in a buffer whose announced size matches it, still capped at 16384: the same names are read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Capacity := Min(16384, Max(Capacity * 2, Characters + 1))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Faster growth to the same 16384 cap, which holds every name; the announced size still matches the buffer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Capacity := Min(16384, Max(Capacity * 2, Characters + 1))",
+			"original": "16384",
+			"replacement": "16385",
+			"reason": "A value name has at most 16383 units plus its terminator, so a buffer of 16384 already holds every name, and both sizes meet the same « Capacity >= 16384 » stop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Complete := false",
+			"original": "Complete := false",
+			"replacement": "",
+			"reason": "Complete becomes true only just before the break that ends the try, and nothing after it can throw: in the catch it is false already. Kept as the explicit refusal of a storage inventory."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "SubKey := (Slash > 0) ? SubStr(keyPath, Slash + 1) : \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Differs only when the path starts with a backslash: RootName is then \"\", an unknown root, and the function warns and returns false before SubKey is read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "CS_Save(Updates := unset, Context := \"the metrics settings\", WriterFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "NotifyFn := 0, PublishFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "CS_SaveBuilt(Context, BuildFn, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "CS_SaveBuilt(Context, BuildFn, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "WriteFeatureV2(FeaturesMap, V2Path, Value, Prop := \"\", WriterFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "WriteFeatureBatchV2(FeaturesMap, Entries, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "WriteFeatureBatchV2(FeaturesMap, Entries, WriterFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "[Map(\"path\", V2Path, \"value\", Value, \"prop\", Prop)], { applied: 0 })",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The object is created for this call only; _FeatureBuildDesiredPlan assigns its applied field without reading it, and no other reference exists."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") means On, as an omitted parameter does. Seen under Wine: from an inherited Critical(50), both set A_IsCritical to 16; the previous value is restored alike."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "Size += this.Size(Key, Depth + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The key is a string, checked just before, and has no level below it: its depth matters only against the limit. When Depth + 1 exceeds the limit, the value of the same entry is sized next at Depth + 1 and throws the same message; the size of the key is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "this.Need(Bytes, Position, 4)",
+			"original": "4",
+			"replacement": "5",
+			"occurrence": 2,
+			"reason": "The next check asks for (Length + 1) * 2 bytes after these four, at least two and never negative for a UInt length. With exactly four bytes left, both therefore refuse with the same « Registry cache is truncated »."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "return CryptoSha256(\"executable-v1`n\" . A_AhkVersion . \"`n\" . _Bundle_BuildMarker() . \"`n\"",
+			"original": "\"executable-v1`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the digest changes, and it is only compared with another digest of the same program. A constant prefix never makes two different identities equal nor two equal ones different; the other branch hashes the bytes of an executable, which start with MZ."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "return CryptoSha256(\"executable-v1`n\" . A_AhkVersion . \"`n\" . _Bundle_BuildMarker() . \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Only the digest changes, and it is only compared with another digest of the same program. The marker is the version, a line break and the commit: moving a digit between the interpreter's version and the driver's would need one commit with two versions, the same size and the same write time. Inside one process both texts are constants, so no input shows it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": ". FileGetSize(Path) . \"`n\" . FileGetTime(Path))",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the digest changes, and it is only compared with another digest of the same program. FileGetTime gives fourteen digits for every year up to 9999, so the border between size and time stays fixed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "loop files Root . \"\\core\\text\\engine\\toml\\*.ahk\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "A blank Loop Files mode lists files only, as \"F\" does. Seen under Wine on a folder that holds f.ahk and a folder dir.ahk: both list f.ahk alone."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "ParserFiles += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "ParserFiles is only tested for zero, and a count that only goes down is zero for the same case: no file."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "ParserFiles += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ParserFiles is only tested for zero."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "Identity := \"typed-registry-cache-v1`n\" . A_AhkVersion . \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the digest changes, and it is only compared with another digest of the same program. The text after the version always starts with « migrate.ahk », the first file of the fixed list, so two versions still give two texts."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "Identity .= Name . \":\" . Hash . \"`n\"",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "Only the digest changes, and it is only compared with another digest of the same program. Each line ends with 64 hexadecimal digits, checked just before, so the border between name and hash stays fixed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "Identity .= Name . \":\" . Hash . \"`n\"",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "Only the digest changes, and it is only compared with another digest of the same program. A file name holds no colon and each hash has 64 digits, checked just before, so each entry still ends at a fixed place."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "ConfigRegistryCacheLoad(Path, CachePath, CodeIdentity := unset, ParseFn := 0, ValidateFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The parameter is read once, by HasMethod(value, \"Call\"), which answers false for 0 and for 1 (seen under Wine); the shipped function is used in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "ConfigRegistryCacheLoad(Path, CachePath, CodeIdentity := unset, ParseFn := 0, ValidateFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The parameter is read once, by HasMethod(value, \"Call\"), which answers false for 0 and for 1 (seen under Wine); the shipped function is used in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
+			"source": "static Sequence := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number only makes the names of the stage files of one process differ, and it still grows at each publication; the stage is moved or deleted before the function returns."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "global _SEND_INPUT_VOCABULARY := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only reader tests « is Map » before it loads and replaces the value; a refused file throws and leaves a value that is still no Map."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "global _SEND_INPUT_VOCABULARY_JSON := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only reader, SendKeysVocabularyJson, first calls SendKeysVocabulary, which sets both globals together or throws."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "Entry := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The caller only tests Entry with « is Map »; both texts are no Map, and the branch of a named key assigns Entry."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "if (Close > 0 && _SendKeysReadOutputGroup(SubStr(Value, Index, Close - Index),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Index is the place after a brace, at least 2, and the search starts there: a brace found is at 2 or later, and none gives 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "ConfigScopeCommitOperations(ScopeId, Mode, OperationsFn, Options, FileOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FileOwner is only tested with « is Object », false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "NotifyFn := Options.Get(\"notify\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "Swap := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Swap is only tested with HasMethod(value, \"Call\"), false for 0 and for 1 (seen under Wine); a live owner replaces it in Build."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") means On, as an omitted parameter does. Seen under Wine: from an inherited Critical(50), both set A_IsCritical to 16; the previous value is restored alike."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "Roots[_ConfigScopeCategoryRoot(Name)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Roots is a set: it is read by « for Root in Roots », with one variable, and by Has, never by value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "Roots[Parts[1]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Roots is a set: it is read by « for Root in Roots », with one variable, and by Has, never by value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "Roots[ConfigLeaf.TAP_HOLDS] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Roots is a set: it is read by « for Root in Roots », with one variable, and by Has, never by value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0, &RuntimeOut := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "DesiredTapHold is only tested with « is Map » (three places), false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "ConfigScopeDesiredStateSwap(Updates, ClaimFn, DesiredTapHold := 0, &RuntimeOut := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "RuntimeOut is only assigned; the default of an omitted reference is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if ConfigCommitBuilt(Path, \"the scoped configuration '\" . ScopeId . \"'\", Build, 0, Owned.Get(\"notify\", 0)) == true",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The writer reaches only HasMethod(WriterFn, \"Call\") in _ConfigInvokeCommitWriter, false for 0 and for 1 (seen under Wine): the shipped writer runs in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if ConfigCommitBuilt(Path, \"the scoped configuration '\" . ScopeId . \"'\", Build, 0, Owned.Get(\"notify\", 0)) == true",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every use of the value on every path, down to ConfigReportPersistenceFailure, _ConfigInvokeCommitWriter and ConfigCommitBuilt in io.ahk, is HasMethod(value, \"Call\"), or a hand-over to such a use. A run under Wine answers false for 0 and for 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if !(Image is Map) || Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if Image.Get(\"status\", \"\") != \"ok\" || Image.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if !(Extra is Map) || Extra.Get(\"status\", \"\") != \"ok\" || Extra.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "if !(Extra is Map) || Extra.Get(\"status\", \"\") != \"ok\" || Extra.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The default stands for an absent field and is only compared with the one accepted word (« ok » or « rendered »): \"mutated\" is refused as \"\" is, with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "Width := Ord(SubStr(Text, Index, 2)) > 0xFFFF ? 2 : 1",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 1,
+			"reason": "Ord reads one character at the start of the text it gets: the first unit, or the first two when they are a surrogate pair. A third unit is never read, so the comparison answers the same for every text. The other « 2 » of the line (occurrence 2) is the width itself and is tested."
 		}
 	]
 }

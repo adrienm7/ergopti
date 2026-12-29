@@ -375,7 +375,7 @@ Dictionary_Bucket(Dict, Prefix) {
  */
 Dictionary_LoadNeighbours(Path) {
 	Out := Map()
-	loop parse _Dictionary_ReadFile(Path, "keyboard neighbours"), "`n" {
+	loop parse _Dictionary_ReadFile(Path, "keyboard neighbors"), "`n" {
 		Line := A_LoopField
 		if Line == "" || SubStr(Line, 1, 1) == "#"
 			continue

@@ -240,7 +240,8 @@ Reg_DeleteValue(keyPath, valueName) {
 		; the old `e.Extra = 2` check never matched, so every not-found
 		; delete fell through to the false/LoggerError path below despite
 		; the docstring's "true on ... not found" contract).
-		if (e.Number = 2)
+		; An unknown root is a ValueError, which has no Number.
+		if (e is OSError) && e.Number = 2
 			return true
 		LoggerError("registry", "Reg_DeleteValue failed — {1}\{2}: {3}", keyPath, valueName, e.Message)
 		return false
@@ -261,7 +262,8 @@ Reg_DeleteKey(keyPath) {
 	} catch as e {
 		; 2 = ERROR_FILE_NOT_FOUND — treat as success (idempotent delete).
 		; The Win32 error code lands in OSError's Number property, not Extra.
-		if (e.Number = 2)
+		; An unknown root is a ValueError, which has no Number.
+		if (e is OSError) && e.Number = 2
 			return true
 		LoggerError("registry", "Reg_DeleteKey failed — {1}: {2}", keyPath, e.Message)
 		return false
