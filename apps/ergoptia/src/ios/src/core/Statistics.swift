@@ -2,7 +2,7 @@
 
 import Foundation
 
-/// How much was typed each day, as the computers count it (packages/services/metrics): numbers alone, never what was
+/// How much was typed each day, as the computers count it (the metrics service): numbers alone, never what was
 /// written, nor where.
 public struct Statistics: Codable, Equatable, Sendable {
 	/// What one day adds up to.

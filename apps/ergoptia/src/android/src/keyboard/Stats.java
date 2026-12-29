@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * How much was typed each day, as the computers count it (packages/services/metrics): five numbers for each day, in a
+ * How much was typed each day, as the computers count it (the metrics service): five numbers for each day, in a
  * file of their own that no backup and no copy of the settings takes. It hears that a key was pressed and how many
  * characters were written, never which ones, nor in which application.
  */

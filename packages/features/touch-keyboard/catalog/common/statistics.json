@@ -1,5 +1,5 @@
 {
-	"_comment": "The page of the typing statistics of the phones: Android compiles it in, iOS reads it. periods are the days a figure adds up, today included; a day older than the longest one is erased. figures are the lines of a period, in their order: the code computes each by its id, as packages/services/metrics does on a computer. unit follows the value.",
+	"_comment": "The page of the typing statistics of the phones: Android compiles it in, iOS reads it. periods are the days a figure adds up, today included; a day older than the longest one is erased. figures are the lines of a period, in their order: the code computes each by its id, as the metrics service does on a computer. unit follows the value.",
 	"periods": [
 		{ "days": 1, "name": "Aujourd’hui" },
 		{ "days": 7, "name": "7 derniers jours" },
