@@ -16,6 +16,7 @@
 
 local helpers = require("tests.helpers")
 local Dispatch = require("tests.support.platform.input.keyboard_hook.keyboard_hook_dispatch_fixture")
+local Engine = require("tests.support.platform.input.keyboard_hook.keyboard_hook_dispatch_engine")
 
 local assert_eq = helpers.assert_eq
 local J, E, S, CAPS_LOCK = 36, 18, 31, 58
@@ -24,14 +25,15 @@ local function yes() return true end
 
 --- Runs a session where J is held as E and Caps Lock as a modifier.
 --- @param body function Receives (session, told): told lists what the owners heard.
-local function taken(body)
+--- @param engine table|nil Tap-hold engine.
+local function taken(body, engine)
 	local told = {}
 	local function owned(name, hold)
 		return { consume = true, hold_code = hold,
 			repeat_callback = function() told[#told + 1] = name .. " repeats"; return true end,
 			release_callback = function(detail) told[#told + 1] = name .. " ends " .. detail.code end }
 	end
-	Dispatch.session({ start = {
+	Dispatch.session({ engine = engine, start = {
 		onConsume = function(detail) return detail.code == J and owned("key", E) or nil end,
 		onHeldModifierKey = function(detail) return detail.code == CAPS_LOCK and owned("modifier") or nil end,
 	} }, function(s) body(s, told) end)
@@ -94,5 +96,19 @@ helpers.describe("keyboard hook: a taken press across a change", function()
 				assert_eq(s.wire, key == J and { "18:1", "18:0", "31:1" } or { "31:1" })
 			end)
 		end
+	end)
+end)
+
+helpers.describe("keyboard hook: a key held in another's place", function()
+	helpers.it("is not down under a finger for the tap-hold engine", function()
+		local seen
+		local engine = Engine.new({ process = function(_, code, _, _, receipt)
+			if code == S then seen = receipt.physical_down end
+			return nil
+		end }, { has_combinations = false })
+		taken(function(s)
+			s.type({ J, 1 }, { S, 1 })
+			assert_eq({ s.wire, seen }, { { "18:1", "31:1" }, { [J] = true, [S] = true } })
+		end, engine)
 	end)
 end)
