@@ -203,6 +203,19 @@ _SQWP_KeyWhilePaused() {
 }
 Test("shortcut sequences: a key typed during a pause ends the wait (sequences-pause-capture)", _SQWP_KeyWhilePaused)
 
+; The last key of a capture can arrive once the sequences are stopped and the driver paused.
+_SQWP_KeyAfterStop() {
+	_SQWP_Waiting(Body)
+	Body(World, Runtime, Capture) {
+		ShortcutSequencesStop()
+		World["sent"].Length := 0
+		_SQRW_Paused(() => _ShortcutSequencesOnCaptureDown(Capture, 0x53, 0x1F))
+		AssertEqual(1, World["sent"].Length, "the key typed is given back once")
+	}
+}
+Test("shortcut sequences: a key typed after the end and during a pause is given back (sequences-pause-capture)",
+	_SQWP_KeyAfterStop)
+
 ; A swallowed first tap is not typed later, once the driver runs again.
 _SQWP_TapWhilePaused() {
 	_SQRW_With(Map("double-primary_k", Map("action", "none_such", "swallow", true)), Map("double_tap_window_ms", 60000), Body)
