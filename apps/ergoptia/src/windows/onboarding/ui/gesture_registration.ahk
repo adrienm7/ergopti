@@ -120,7 +120,6 @@ _Onboarding_StartGestureAuto(OnDone) {
 		try LoggerError("Onboarding", "Could not write gesture PS script.")
 		return false
 	}
-	Pid := 0
 	try GestureRestartRunElevated(ScriptPath, &Pid)
 	catch as err {
 		FSDelete(ScriptPath)

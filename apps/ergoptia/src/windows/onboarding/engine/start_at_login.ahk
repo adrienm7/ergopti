@@ -105,7 +105,7 @@ _StartupScriptArgumentPath(Arguments) {
 ; Windows path spelling is normalized only after the argument shape is proven.
 _StartupScriptArgumentMatches(Arguments, Script) {
 	Path := _StartupScriptArgumentPath(Arguments)
-	return Path != "" && _StartupShortcutTargetMatches(Path, Script)
+	return _StartupShortcutTargetMatches(Path, Script)
 }
 
 ; Manual source links may launch the script through its file association.
@@ -251,11 +251,8 @@ StartupOtherSourceConfigured(Folder, Command, ApprovalFn := _StartupReadApproval
 		FileGetShortcut(Link, &Target, , &Arguments)
 		if Arguments == ""
 			Script := Target
-		else {
+		else
 			Script := _StartupScriptArgumentPath(Arguments)
-			if Script == ""
-				continue
-		}
 		if !_StartupOtherSourceIdentity(Script, ReadFn)
 			continue
 		; Its interpreter may have been uninstalled since: it starts nothing.

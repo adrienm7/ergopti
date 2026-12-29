@@ -132,7 +132,6 @@ _Onboarding_TryWeb() {
 		SessionEpoch := _OnbWeb_SessionEpoch
 		_OnbWeb_ResetDone := false
 		_OnbWeb_Ready := false
-		SavedQueue := _OnbWeb_Queue
 		_OnbWeb_Queue := []
 	} finally Critical(PreviousCritical)
 
@@ -532,7 +531,6 @@ _OnbWeb_PickConfigDir(Current, PickFn := Ui_DirSelect, EvalFn := _OnbWeb_Eval) {
 	if A_IsSuspended
 		return false
 	SessionEpoch := _OnbWeb_SessionEpoch
-	chosen := ""
 	try chosen := PickFn.Call("*" . Current, 3, t("dialog.config_folder.title"), t("dialog.config_folder.window_title"), 0)
 	catch as PickerError {
 		LoggerError("Onboarding", "Native configuration-folder selection failed: {1}", PickerError.Message)
@@ -920,7 +918,6 @@ _OnbWeb_Reset(ExpectedGui := unset, ExpectedEpoch := unset) {
 		SavedController := IsSet(_OnbWeb_Controller) ? _OnbWeb_Controller : 0
 		SavedWebView := IsSet(_OnbWeb_WebView) ? _OnbWeb_WebView : 0
 		SavedSubscription := IsSet(_OnbWeb_MsgSub) ? _OnbWeb_MsgSub : 0
-		SavedQueue := _OnbWeb_Queue
 		_OnbWeb_ResetDone := true
 		_OnbWeb_SessionEpoch += 1
 		_OnbWeb_Controller := unset
