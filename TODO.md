@@ -328,6 +328,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
         after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
         stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
+  - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
+        `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
+        file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
+        that ends with a backslash and spaces. On the Windows PC, `_TOML_ReapStaleTemps("name.toml", 0)` must leave an
+        abandoned `\name.toml.4294967295-1.tmp` at the root of the drive.
   - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
         languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
