@@ -1096,7 +1096,7 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 
 ### Typing statistics
 
-The speed and the mistakes are measured, on the device only. On a computer, dashboards show each day, each application and each finger, how tired it is, and the keys that abbreviations saved. The phone shows the speed, the keys, the mistakes and the typing time of each period. It is off until it is turned on.
+The speed and the mistakes are measured, on the device only. On a computer, dashboards show each day, each application and each finger, how tired it is, and the keys that abbreviations saved. The phone shows the speed, the keys, the mistakes and the typing time of each period. It starts on a phone, where the settings turn it off; on a computer it waits to be turned on.
 
 Settings: Typing statistics · Count the keys and the speed
 
@@ -1112,7 +1112,7 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 ### Private moments left out
 
-Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk.
+Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk. On iOS, only password fields are recognized.
 
 Settings: Ignore private browsing · Ignore password fields · Ignore system authentication · Never write the typed text in clear · Ignore applications
 

@@ -197,7 +197,8 @@ The header comment in `keystats.ahk` section 13 referenced a `TODO_UIA` note tha
 The Android and iOS keyboards count on their own (`Stats.java`, `Statistics.swift`), with the definitions of the
 computers and the same replayed vectors. None of the layers above exists there:
 
-- **Off by default.** Nothing is counted before the user turns the setting on.
+- **On by default,** unlike the computers, by decision of the maintainer: only numbers are kept. The setting « Statistiques
+  de frappe » turns it off, and the speed in the bar stays off until asked for.
 - **Numbers only.** One record per day holds five numbers: keys, errors, milliseconds of typing, characters the
   keyboard wrote by itself and characters these replaced. No text, no n-gram, no application, no time of day. A day
   older than the longest period shown (a year) is erased.

@@ -106,10 +106,11 @@ nothing about you or what you type to anyone. Its network requests are:
 - **Bug reports**: only when you choose to report one, it opens a prefilled
   GitHub issue in your browser, which you review before posting.
 
-The typing metrics are off by default. Once enabled, their data stays on your
-computer or your phone and nothing is uploaded. The phone keyboards keep numbers
-per day only, never the text nor the application, and count nothing in a password
-or private field. On a computer, content exclusions and optional payload
+The typing metrics are off by default on a computer and on by default in the
+phone keyboards, whose settings turn them off. Their data stays on your computer
+or your phone and nothing is uploaded. The phone keyboards keep numbers per day
+only, never the text nor the application, and count nothing in a password or
+private field; iOS tells a keyboard of password fields only. On a computer, content exclusions and optional payload
 encryption have platform-specific boundaries; they do not guarantee that every
 retained artifact or activity field is excluded or encrypted. See the
 [metrics privacy notes](apps/ergoptia/docs/security/keystats_privacy.md),

@@ -2037,8 +2037,8 @@
 			"title": "Your keystrokes are nobody else’s business.",
 			"items": {
 				"off": {
-					"title": "Off by default",
-					"text": "Nothing is measured before you turn it on in the menu."
+					"title": "Your choice",
+					"text": "On a computer, nothing is measured before you turn it on in the menu. On a phone, it is on from the start and the settings turn it off."
 				},
 				"local": {
 					"title": "On your device",
@@ -2425,7 +2425,7 @@
 				"images": "The pictures you copied in other apps, for a week and fifty at most, unless you choose otherwise.",
 				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it.",
 				"names": "The names of your contacts, only if you turn this on: in the memory of the keyboard while it is on, written nowhere and sent to nobody.",
-				"stats": "Numbers for each day, only if you turn this on: the keys, the mistakes and the typing time. Never the text or the app, and nothing in a password or private field. You can erase them at any time."
+				"stats": "Numbers for each day: the keys, the mistakes and the typing time. Never the text or the app, and nothing in a password or private field (on iOS, only password fields are recognized). This is on from the start: you can turn it off and erase the numbers at any time, in “Typing statistics” in the settings."
 			},
 			"gifs": {
 				"title": "What the search of GIFs sends, once turned on",

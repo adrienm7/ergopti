@@ -1096,7 +1096,7 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 
 ### Statistiques de frappe
 
-La vitesse et les erreurs sont mesurées, sur l’appareil seulement. Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est coupé au départ.
+La vitesse et les erreurs sont mesurées, sur l’appareil seulement. Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est activé au départ sur le téléphone, où les réglages le coupent, et coupé au départ sur l’ordinateur.
 
 Réglages : Statistiques de frappe · Compter les touches et la vitesse
 
@@ -1112,7 +1112,7 @@ Un second tableau montre où passent les heures de la journée. Par application,
 
 ### Les moments privés laissés de côté
 
-Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi, toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque.
+Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi, toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque. Sur iOS, seuls les champs de mot de passe sont reconnus.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
 

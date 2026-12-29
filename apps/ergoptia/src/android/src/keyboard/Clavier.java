@@ -925,7 +925,7 @@ public class Clavier
 	/** Whether this field is counted: never one of a password, on a locked screen, nor one the application says is private. */
 	private void counting() {
 		SharedPreferences p = Store.prefs(this);
-		counted = p.getBoolean(Stats.ON, false) && !secret && learns;
+		counted = p.getBoolean(Stats.ON, true) && !secret && learns;
 		gauged = counted && p.getBoolean(Stats.BAR, false);
 		listens();
 	}
