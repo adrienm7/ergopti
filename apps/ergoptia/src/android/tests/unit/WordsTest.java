@@ -231,7 +231,7 @@ public class WordsTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void casing() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("words_en", false).commit();
 		idle();
 		tip("ct", "ct★", "c’était");
 		tip("Ct", "Ct★", "C’était");
@@ -259,7 +259,7 @@ public class WordsTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void mail() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("words_fr", false).commit();
+		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("words_en", false).commit();
 		ShadowLooper.idleMainLooper();
 		// In a sentence: the capital goes at the @, and no hotstring touches the rest.
 		Assert.assertEquals(1, v.shift);
@@ -352,7 +352,12 @@ public class WordsTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
 	public void learned() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("words_fr", false).putBoolean("caps", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.putBoolean("caps", false)
+			.commit();
 		ShadowLooper.idleMainLooper();
 		v.shift = 0;
 		write("le Zorblax vert, ");
