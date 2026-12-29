@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Ordbok",
 	"menu.hotstrings.dictionary.autocorrect": "Rett skrivefeil (frakoblet ordbok)",
 	"menu.hotstrings.dictionary.completion": "Foreslå fullføring av ord (Tab)",
+	"menu.hotstrings.dictionary.learn": "Lær ordene som skrives",
 	"menu.hotstrings.dictionary.languages": "Ordbokspråk",
 	"menu.hotstrings.dictionary.disabled_apps": "Apper uten ordbok",
 	"menu.hotstrings.dictionary.app_disable": "Slå av i {1}",

@@ -502,6 +502,7 @@ _HS_TryLiveToggleV2(V2Path) {
 	; The dictionary switches are no hotstring section: they load or release the
 	; dictionaries (dictionary/engine/layer.ahk), live.
 	if V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT || V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
+			|| V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_LEARN
 		return DictionaryLayer_ToggleFeature(V2Path)
 	; Nor are the typography ones (hotstrings/engine/dynamic/typography/layer.ahk).
 	if InStr(V2Path, ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".", true) == 1

@@ -3138,7 +3138,7 @@ id = "hotstring_disabled_apps"
 type = "list"
 id = "hotstring_personal_only_apps"
 
-# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
+# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its three
 # switches, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
@@ -3158,6 +3158,11 @@ i18n = "menu.hotstrings.dictionary.autocorrect"
 type = "feature"
 path = "hotstrings.dictionary.completion"
 i18n = "menu.hotstrings.dictionary.completion"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.learn"
+i18n = "menu.hotstrings.dictionary.learn"
 
 [[menu.hotstrings_dictionary_group]]
 type = "---"

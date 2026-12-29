@@ -40,7 +40,7 @@ _DCL_Typed(Languages := [], Apps := Map()) {
 }
 
 _DCL_Features(Autocorrect := true, Completion := true, Languages := ["fr"], Disabled := []) {
-	return Map("hotstrings", Map("dictionary", Map("autocorrect", Autocorrect, "completion", Completion,
+	return Map("hotstrings", Map("dictionary", Map("autocorrect", Autocorrect, "completion", Completion, "learn", true,
 		"languages", Languages, "disabled_apps", Disabled)))
 }
 
@@ -284,6 +284,8 @@ TestDictionaryLayerSettings_Toggle() {
 			AssertTrue(DictionaryLayer_ToggleFeature(Path).ok)
 			AssertFalse(Features["hotstrings"]["dictionary"]["autocorrect"] ? true : false)
 			AssertTrue(!_DictionaryLayer.Autocorrect && _DictionaryLayer.Job == 0)
+			AssertTrue(_DictionaryLayer.Learn && DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN).ok)
+			AssertFalse(_DictionaryLayer.Learn, "the learning switch applies at once too")
 			Features := Map()
 			Redraws := _TrayRootRequestedGeneration
 			Result := DictionaryLayer_ToggleFeature(ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION)

@@ -3512,6 +3512,11 @@
 			"i18n": "menu.hotstrings.dictionary.completion"
 		},
 		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.learn",
+			"i18n": "menu.hotstrings.dictionary.learn"
+		},
+		{
 			"type": "---"
 		},
 		{

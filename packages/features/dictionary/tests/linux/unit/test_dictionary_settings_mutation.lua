@@ -24,9 +24,9 @@ local MANIFEST = "menu.engine.manifest_reader"
 require(SETTINGS)
 
 local HEADER = "[hotstrings.dictionary]\n"
-local DEFAULTS = { autocorrect = false, completion = false, languages = { "fr" }, disabled_apps = {} }
+local DEFAULTS = { autocorrect = false, completion = false, learn = true, languages = { "fr" }, disabled_apps = {} }
 local PATHS = {
-	autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
+	autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion", learn = "hotstrings.dictionary.learn",
 	languages = "hotstrings.dictionary.languages", disabled_apps = "hotstrings.dictionary.disabled_apps",
 }
 
@@ -112,13 +112,13 @@ local function read_cases()
 
 	helpers.it("dictionary settings refresh reads the file, sorts its lists and says what is in force", function()
 		with_settings({ config = HEADER
-			.. 'autocorrect = true\ncompletion = true\nlanguages = ["fr", "en"]\ndisabled_apps = ["zed", "Gimp"]\n' },
+			.. 'autocorrect = true\ncompletion = true\nlearn = false\nlanguages = ["fr", "en"]\ndisabled_apps = ["zed", "Gimp"]\n' },
 		function(Settings, lines)
 			helpers.assert_eq(Settings.refresh(), true)
-			helpers.assert_eq(Settings.current(), { autocorrect = true, completion = true, languages = { "en", "fr" },
+			helpers.assert_eq(Settings.current(), { autocorrect = true, completion = true, learn = false, languages = { "en", "fr" },
 				disabled_apps = { "Gimp", "zed" } })
 			helpers.assert_eq(lines, { "debug dictionary.settings Dictionary settings: autocorrect=true completion=true "
-				.. "languages=en,fr disabled_apps=2." })
+				.. "learn=false languages=en,fr disabled_apps=2." })
 		end)
 	end)
 
@@ -151,7 +151,7 @@ end
 local function read_shape_cases()
 	helpers.it("dictionary settings refuse a value of the wrong shape and report it once", function()
 		local cases = {
-			{ "autocorrect", '"yes"' }, { "completion", "1" }, { "languages", '"fr"' }, { "languages", '["en", ""]' },
+			{ "autocorrect", '"yes"' }, { "completion", "1" }, { "learn", "1" }, { "languages", '"fr"' }, { "languages", '["en", ""]' },
 			{ "languages", "[1]" }, { "languages", '["en", 2]' }, { "disabled_apps", "true" },
 			{ "disabled_apps", '{ gimp = "x" }' },
 		}
@@ -183,7 +183,7 @@ local function read_shape_cases()
 		with_settings({ config = HEADER .. "autocorrect = false\n", manifest = {
 			default_for = function(path) if path == PATHS.languages or path == PATHS.disabled_apps then return {} end; return true end,
 		} }, function(Settings)
-			helpers.assert_eq(Settings.current(), { autocorrect = false, completion = true, languages = {}, disabled_apps = {} })
+			helpers.assert_eq(Settings.current(), { autocorrect = false, completion = true, learn = true, languages = {}, disabled_apps = {} })
 		end)
 	end)
 
@@ -231,7 +231,7 @@ helpers.describe("dictionary settings over an unreadable file", function()
 			reads = reads + 1
 			return nil, "error", "permission denied"
 		end } }, function(Settings, lines)
-			local off = { autocorrect = false, completion = false, languages = {}, disabled_apps = {} }
+			local off = { autocorrect = false, completion = false, learn = false, languages = {}, disabled_apps = {} }
 			helpers.assert_eq(Settings.current(), off, "no language either: the defaults are not in force")
 			helpers.assert_eq(#lines, 2)
 			helpers.assert_contains(lines[1], "error dictionary.settings Dictionary configuration refresh refused: ")

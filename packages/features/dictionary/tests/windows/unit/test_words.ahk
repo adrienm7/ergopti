@@ -224,24 +224,27 @@ TestWords_LearnsWhatItLeaves() {
 	Check(Trial) {
 		_WDT_Ready(Trial)
 		Made := []
-		Trial.Owner.Correct("il est tres", "normal", (Correction) => Made.Push(Correction))
+		Trial.Owner.Correct("il est tres", "normal", true, (Correction) => Made.Push(Correction))
 		_WDT_Answer(Trial, "correct|normal|il est tres", "ok", ["très", "4", "accent"])
 		AssertEqual("très 4 accent", Made[1].Text . " " . Made[1].Erase . " " . Made[1].Kind)
 		AssertEqual(0, Trial.Asked.Length, "a word corrected is not learned")
 		loop WORDS_LEARNED_SAVE_EVERY {
-			Trial.Owner.Correct("mot", "normal", (Correction) => Made.Push(Correction))
+			Trial.Owner.Correct("mot", "normal", true, (Correction) => Made.Push(Correction))
 			_WDT_Answer(Trial, "correct|normal|mot", "none")
 			_WDT_Answer(Trial, "learn|mot")
 		}
 		AssertEqual(1, Made.Length, "a word left as it is corrects nothing")
 		_WDT_Answer(Trial, "save", "ok", ["learned`tmot`n"])
 		AssertEqual("learned`tmot`n", FileRead(Trial.Dir . "\learned\learned_words.txt", "UTF-8"), "what was learned is written down")
+		Trial.Owner.Correct("mot", "normal", false, (Correction) => Made.Push(Correction))
+		_WDT_Answer(Trial, "correct|normal|mot", "none")
+		AssertEqual(0, Trial.Asked.Length, "nothing is learned once its switch is off")
 		Trial.Owner.Keep("tres")
 		_WDT_Answer(Trial, "keep|tres")
 		_WDT_Answer(Trial, "save", "ok", ["kept`ttres`n"])
 		AssertEqual("kept`ttres`n", FileRead(Trial.Dir . "\learned\learned_words.txt", "UTF-8"), "a word kept is written at once")
 		Trial.Layout := "bepo"
-		Trial.Owner.Correct("mot", "normal", (*) => 0)
+		Trial.Owner.Correct("mot", "normal", true, (*) => 0)
 		_WDT_Answer(Trial, "keyboard|bepo|word_keyboards.json")
 		_WDT_Answer(Trial, "correct|normal|mot", "none")
 		_WDT_Answer(Trial, "learn|mot")
@@ -280,7 +283,7 @@ TestWords_ARefusalNeverLogsTheText() {
 	Check(Trial) {
 		_WDT_Ready(Trial)
 		Refuse() {
-			Trial.Owner.Correct("secret", "normal", (*) => 0)
+			Trial.Owner.Correct("secret", "normal", true, (*) => 0)
 			_WDT_Answer(Trial, "correct|normal|secret", "refused", ["bad text: secret"])
 		}
 		Log := _DCL_Log(Refuse)

@@ -292,14 +292,16 @@ helpers.describe("dictionary group and ports (linux)", function()
 		return reader.find_entry_by_path("hotstrings.dictionary." .. name).description_key
 	end
 
-	helpers.it("shows both switches from the settings, then the languages", function()
-		World.run(function(world) world.dictionary.autocorrect = true; world.dictionary.completion = "yes" end,
+	helpers.it("shows its switches from the settings, then the languages", function()
+		World.run(function(world) world.dictionary.autocorrect = true; world.dictionary.completion = "yes"
+				world.dictionary.learn = true end,
 			function(world)
 				local rows = group(world)
 				helpers.assert_eq(World.titles(rows),
-					{ caption("autocorrect"), caption("completion"), "-", "dictionary_languages row" })
+					{ caption("autocorrect"), caption("completion"), caption("learn"), "-", "dictionary_languages row" })
 				helpers.assert_eq(rows[1].checked, true)
 				helpers.assert_eq(rows[2].checked, false)
+				helpers.assert_eq(rows[3].checked, true)
 			end)
 	end)
 

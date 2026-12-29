@@ -336,7 +336,7 @@ _TMER_PausedSwitches(Fixture) {
 	Suspend(true)
 	try {
 		for Path in [ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT, ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION,
-				ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".enabled", ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE] {
+				ConfigKey.HOTSTRINGS_DICTIONARY_LEARN, ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".enabled", ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE] {
 			Result := _HS_TryLiveToggleV2(Path)
 			AssertTrue(Result.handled && !Result.ok && Result.paused, Path . " waits for the resume")
 			AssertFalse(ToggleFeatureV2(Path, "label"), Path)

@@ -2478,6 +2478,7 @@ DictionaryLayer.init(DictionaryLayer.production_deps())
 if keymap.set_dictionary_settings({
 	autocorrect = boot_saved_prefs.dictionary_autocorrect,
 	completion = boot_saved_prefs.dictionary_completion,
+	learn = boot_saved_prefs.dictionary_learn,
 	languages = boot_saved_prefs.dictionary_languages,
 	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
 }) ~= true then

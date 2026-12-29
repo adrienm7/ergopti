@@ -53,16 +53,6 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 		helpers.assert_eq(state.calls, {}, "the shipped dictionaries are not asked")
 	end)
 
-	helpers.it("learns a word it leaves, never one of a protected field", function()
-		local layer, state = words_ready()
-		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax "))), { n = 2, nil, "no_correction" })
-		helpers.assert_eq(state.words.calls, { { n = 3, "correct", "le zorblax", "normal" }, { n = 2, "learn", "le zorblax" } })
-		Recorder.take(state.words.calls)
-		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax ", { blocked = true }))),
-			{ n = 2, nil, "protected_field" })
-		helpers.assert_eq(state.words.calls, {}, "nothing typed in a protected field is read")
-	end)
-
 	helpers.it("keeps the word typed when Backspace takes a correction back", function()
 		local layer, state = words_ready()
 		layer.undone({ kind = "edit", word = "sius" })
@@ -93,6 +83,41 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 		state.settings.autocorrect, state.settings.completion = false, false
 		helpers.assert_eq(layer.apply_settings("test"), "off")
 		helpers.assert_eq(state.words.calls, { { n = 1, "release" } })
+	end)
+end)
+
+helpers.describe("dictionary layer learning the words typed", function()
+	helpers.it("learns a word it leaves, never one of a protected field", function()
+		local layer, state = words_ready()
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax "))), { n = 2, nil, "no_correction" })
+		helpers.assert_eq(state.words.calls, { { n = 3, "correct", "le zorblax", "normal" }, { n = 2, "learn", "le zorblax" } })
+		Recorder.take(state.words.calls)
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax ", { blocked = true }))),
+			{ n = 2, nil, "protected_field" })
+		helpers.assert_eq(state.words.calls, {}, "nothing typed in a protected field is read")
+	end)
+
+	helpers.it("learns nothing new once the switch is off, and still keeps the word of a correction taken back", function()
+		local layer, state = words_ready(function(s) s.settings.learn = false end)
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax "))), { n = 2, nil, "no_correction" })
+		helpers.assert_eq(state.words.calls, { { n = 3, "correct", "le zorblax", "normal" } })
+		layer.undone({ kind = "edit", word = "sius" })
+		helpers.assert_eq(state.words.calls[2], { n = 2, "keep", "sius" })
+	end)
+
+	helpers.it("learns without correcting while completion alone is on, never in a protected field", function()
+		local layer, state = words_ready(function(s)
+			s.settings.autocorrect = false
+			s.words.corrections["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" }
+		end)
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("je sius "))), { n = 2, nil, "off" })
+		helpers.assert_eq(state.words.calls, { { n = 2, "learn", "je sius" } })
+		Recorder.take(state.words.calls)
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("je sius ", { blocked = true }))),
+			{ n = 2, nil, "protected_field" })
+		state.settings.learn = false
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("je sius "))), { n = 2, nil, "off" })
+		helpers.assert_eq(state.words.calls, {})
 	end)
 end)
 

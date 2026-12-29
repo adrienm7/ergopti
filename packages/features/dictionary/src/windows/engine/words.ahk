@@ -109,22 +109,29 @@ class WordsOwner {
 	}
 
 	/**
-	 * Asks what replaces the word that ends the text before the cursor, now that an end of word follows it; the
-	 * word it leaves is learned.
+	 * Asks what replaces the word that ends the text before the cursor, now that an end of word follows it.
 	 * @param {String} Before
 	 * @param {String} Strength quiet, normal or eager.
+	 * @param {Boolean} Learns Whether a word it leaves is learned.
 	 * @param {Func} OnMade ({ Text, Erase, Kind }) → told only when there is a correction.
 	 */
-	Correct(Before, Strength, OnMade) {
+	Correct(Before, Strength, Learns, OnMade) {
 		this._FollowKeyboard()
-		this._Ask(["correct", Strength, Before], ObjBindMethod(this, "_Corrected", Before, OnMade))
+		this._Ask(["correct", Strength, Before], ObjBindMethod(this, "_Corrected", Before, Learns, OnMade))
 	}
 
-	_Corrected(Before, OnMade, Answer) {
+	_Corrected(Before, Learns, OnMade, Answer) {
 		if Answer.Kind == "ok"
 			return OnMade.Call({ Text: Answer.Fields[1], Erase: Integer(Answer.Fields[2]), Kind: Answer.Fields[3] })
-		if Answer.Kind != "none"
-			return
+		if Answer.Kind == "none" && Learns
+			this.Learn(Before)
+	}
+
+	/**
+	 * Learns the word that ends the text before the cursor: at an end of word, never in a private field.
+	 * @param {String} Before
+	 */
+	Learn(Before) {
 		this._Ask(["learn", Before], (*) => 0)
 		this.Unsaved += 1
 		if this.Unsaved >= WORDS_LEARNED_SAVE_EVERY

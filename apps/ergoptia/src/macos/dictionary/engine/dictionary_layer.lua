@@ -48,6 +48,7 @@ local PLATFORM = "macos"
 M.SETTING = {
 	autocorrect = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_AUTOCORRECT,
 	completion = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
+	learn = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN,
 	languages = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
 	disabled_apps = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
 }
@@ -99,12 +100,12 @@ local function string_list(value, label)
 end
 
 --- Normalises published settings, the manifest default standing for an absent value.
---- @param raw table { autocorrect, completion, languages, disabled_apps }
+--- @param raw table { autocorrect, completion, learn, languages, disabled_apps }
 --- @return table
 local function normalised(raw)
 	if type(raw) ~= "table" then error("dictionary settings must be a table", 2) end
 	local out = {}
-	for _, key in ipairs({ "autocorrect", "completion" }) do
+	for _, key in ipairs({ "autocorrect", "completion", "learn" }) do
 		local value = raw[key]
 		if value == nil then value = default_of(key) end
 		if type(value) ~= "boolean" then error("dictionary settings: " .. key .. " must be a boolean", 2) end
@@ -294,12 +295,12 @@ function M.mark_ready()
 end
 
 --- Publishes the hotstrings.dictionary settings: loads, keeps or releases.
---- @param raw table { autocorrect, completion, languages, disabled_apps }; nil fields are the defaults.
+--- @param raw table { autocorrect, completion, learn, languages, disabled_apps }; nil fields are the defaults.
 --- @return boolean committed
 function M.configure(raw)
 	_settings = normalised(raw)
-	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, languages %s, %d disabled application(s).",
-		tostring(_settings.autocorrect), tostring(_settings.completion),
+	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, learn %s, languages %s, %d disabled application(s).",
+		tostring(_settings.autocorrect), tostring(_settings.completion), tostring(_settings.learn),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps)
 	if wanted() then
 		schedule_load()
@@ -321,10 +322,10 @@ function M.publish(raw)
 end
 
 --- The settings in force (menu rows).
---- @return table { autocorrect, completion, languages, disabled_apps }
+--- @return table { autocorrect, completion, learn, languages, disabled_apps }
 function M.settings()
 	local s = settings()
-	return { autocorrect = s.autocorrect, completion = s.completion,
+	return { autocorrect = s.autocorrect, completion = s.completion, learn = s.learn,
 		languages = s.languages, disabled_apps = s.disabled_apps }
 end
 
@@ -381,6 +382,18 @@ function M.trailing_word(charset, text, start_is_word_boundary)
 	return text:sub(start)
 end
 
+--- What the word engine shared with the phones answers for the text before the end character: its correction, else the
+--- word is learned, unless `hotstrings.dictionary.learn` is off.
+local function words_correction(before, s)
+	local made = s.autocorrect and _words.correct(before, _constants.words.strength) or nil
+	if made == nil then
+		if s.learn then _words.learn(before) end
+		return nil, s.autocorrect and "no_correction" or "off"
+	end
+	return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
+		section = _constants.ledger.correction_section, words = true }
+end
+
 --- The correction of the word that ends `before` (the buffer without the end
 --- character just typed), or nil and why there is none.
 --- @param before string
@@ -390,20 +403,15 @@ end
 function M.correction_for(before, start_is_word_boundary, end_chars)
 	if NOT_A_WORD_END[end_chars] then return nil, "not_a_word_end" end
 	if _engine == nil then return nil, "not_loaded" end
-	if not settings().autocorrect then return nil, "off" end
+	local s = settings()
+	local answering = _words ~= nil and _words.is_ready()
+	-- A word is learned while completion alone is on, as on the phone.
+	if not (s.autocorrect or (s.learn and answering)) then return nil, "off" end
 	local refusal = front_refusal()
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_engine.charset, before, start_is_word_boundary)
 	if word == nil then return nil, "no_word" end
-	if _words ~= nil and _words.is_ready() then
-		local made = _words.correct(before, _constants.words.strength)
-		if made == nil then
-			_words.learn(before)
-			return nil, "no_correction"
-		end
-		return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
-			section = _constants.ledger.correction_section, words = true }
-	end
+	if answering then return words_correction(before, s) end
 	local result, reason = _engine:correct(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language,

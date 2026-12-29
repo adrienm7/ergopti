@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local Fixture = require("tests.support.hotstrings.dictionary_layer_fixture")
 
 --- A loaded layer whose word engine answers, and what that engine was asked.
-local function words_ready(answers)
+local function words_ready(answers, settings)
 	local asked = {}
 	local function record(...) asked[#asked + 1] = table.pack(...) end
 	local words = {
@@ -25,7 +25,7 @@ local function words_ready(answers)
 		learn = function(...) record("learn", ...) end,
 		keep = function(...) record("keep", ...) end,
 	}
-	local layer = Fixture.loaded(nil, function(world) world.deps.start_words = function() return words end end)
+	local layer = Fixture.loaded(settings, function(world) world.deps.start_words = function() return words end end)
 	for i = #asked, 1, -1 do asked[i] = nil end
 	return layer, asked
 end
@@ -43,6 +43,23 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		local layer, asked = words_ready({ corrections = {}, endings = {} })
 		helpers.assert_eq(Fixture.results(layer.correction_for("le zorblax", true, " ")), { n = 2, nil, "no_correction" })
 		helpers.assert_eq(asked, { table.pack("correct", "le zorblax", "normal"), table.pack("learn", "le zorblax") })
+	end)
+
+	helpers.it("learns nothing new once the switch is off", function()
+		local layer, asked = words_ready({ corrections = {}, endings = {} }, { autocorrect = true, learn = false })
+		helpers.assert_eq(Fixture.results(layer.correction_for("le zorblax", true, " ")), { n = 2, nil, "no_correction" })
+		helpers.assert_eq(asked, { table.pack("correct", "le zorblax", "normal") })
+	end)
+
+	helpers.it("learns without correcting while completion alone is on", function()
+		local answers = { corrections = { ["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" } },
+			endings = {} }
+		local layer, asked = words_ready(answers, { completion = true })
+		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 2, nil, "off" })
+		helpers.assert_eq(asked, { table.pack("learn", "je sius") })
+		layer, asked = words_ready(answers, { completion = true, learn = false })
+		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 2, nil, "off" })
+		helpers.assert_eq(asked, {})
 	end)
 
 	helpers.it("offers the best ending of the word typed, and its missing letters", function()

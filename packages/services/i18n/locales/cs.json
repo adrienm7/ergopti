@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Slovník",
 	"menu.hotstrings.dictionary.autocorrect": "Opravovat překlepy (offline slovník)",
 	"menu.hotstrings.dictionary.completion": "Navrhovat dokončení slov (Tab)",
+	"menu.hotstrings.dictionary.learn": "Učit se psaná slova",
 	"menu.hotstrings.dictionary.languages": "Jazyky slovníku",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplikace bez slovníku",
 	"menu.hotstrings.dictionary.app_disable": "Vypnout v {1}",

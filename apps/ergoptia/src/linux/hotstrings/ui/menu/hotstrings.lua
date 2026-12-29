@@ -1791,15 +1791,15 @@ local function _manifest_hotstring_rows(ctx, config)
 	params_handlers["delays_colors"] = nil
 
 	local group_builders = {
-		-- « Dictionnaire »: the autocorrection and completion switches, drawn where
-		-- the manifest hangs its two `feature` rows, then the languages list.
+		-- « Dictionnaire »: the autocorrection, completion and learning switches, drawn
+		-- where the manifest hangs its `feature` rows, then the languages list.
 		["hotstrings_dictionary"] = function(c)
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
 			local dictionary_ctx = {}
 			for key, value in pairs(c) do dictionary_ctx[key] = value end
 			dictionary_ctx.feature_rows = {}
 			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
-			for _, name in ipairs({ "autocorrect", "completion" }) do
+			for _, name in ipairs({ "autocorrect", "completion", "learn" }) do
 				local path = DictionarySettings.PATH[name]
 				local label = i18n_safe(require("menu.engine.manifest_reader").find_entry_by_path(path).description_key)
 				dictionary_ctx.feature_rows[path] = function()

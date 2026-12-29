@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Sözlük",
 	"menu.hotstrings.dictionary.autocorrect": "Yazım hatalarını düzelt (çevrimdışı sözlük)",
 	"menu.hotstrings.dictionary.completion": "Kelime tamamlama öner (Tab)",
+	"menu.hotstrings.dictionary.learn": "Yazılan kelimeleri öğren",
 	"menu.hotstrings.dictionary.languages": "Sözlük dilleri",
 	"menu.hotstrings.dictionary.disabled_apps": "Sözlüksüz uygulamalar",
 	"menu.hotstrings.dictionary.app_disable": "{1} içinde kapat",

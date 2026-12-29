@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "शब्दकोश",
 	"menu.hotstrings.dictionary.autocorrect": "टाइपिंग की गलतियाँ सुधारें (ऑफ़लाइन शब्दकोश)",
 	"menu.hotstrings.dictionary.completion": "शब्द पूरा करने के सुझाव दें (Tab)",
+	"menu.hotstrings.dictionary.learn": "टाइप किए गए शब्द सीखें",
 	"menu.hotstrings.dictionary.languages": "शब्दकोश की भाषाएँ",
 	"menu.hotstrings.dictionary.disabled_apps": "शब्दकोश के बिना ऐप्स",
 	"menu.hotstrings.dictionary.app_disable": "{1} में बंद करें",

@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "מילון",
 	"menu.hotstrings.dictionary.autocorrect": "תיקון שגיאות הקלדה (מילון לא מקוון)",
 	"menu.hotstrings.dictionary.completion": "הצעת השלמת מילים (Tab)",
+	"menu.hotstrings.dictionary.learn": "לימוד המילים שמוקלדות",
 	"menu.hotstrings.dictionary.languages": "שפות המילון",
 	"menu.hotstrings.dictionary.disabled_apps": "יישומים ללא מילון",
 	"menu.hotstrings.dictionary.app_disable": "כיבוי ב־{1}",

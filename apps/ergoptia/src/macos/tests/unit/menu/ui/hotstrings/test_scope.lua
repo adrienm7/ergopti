@@ -528,18 +528,18 @@ helpers.describe("macOS hotstrings scope", function()
 		helpers.assert_eq(f.files.config, config)
 	end)
 
-	helpers.it("resets the dictionary layer's four leaves and publishes them to the layer as one", function()
+	helpers.it("resets the dictionary layer's leaves and publishes them to the layer as one", function()
 		local config = ORIGINAL_CONFIG:gsub("future = { keep = 1 }", 'future = { keep = 1 }\n'
-			.. 'dictionary = { autocorrect = true, completion = true, languages = ["en", "fr"], disabled_apps = ["com.apple.Notes"] }')
+			.. 'dictionary = { autocorrect = true, completion = true, learn = false, languages = ["en", "fr"], disabled_apps = ["com.apple.Notes"] }')
 		local f = fixture({ config = config })
-		f.state.dictionary_autocorrect, f.state.dictionary_completion = true, true
+		f.state.dictionary_autocorrect, f.state.dictionary_completion, f.state.dictionary_learn = true, true, false
 		f.state.dictionary_languages, f.state.dictionary_disabled_apps = { "en", "fr" }, { "com.apple.Notes" }
 		helpers.assert_eq(f.owner.apply("recommended"), true)
-		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = false, completion = false,
+		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = false, completion = false, learn = true,
 			languages = { "fr" }, disabled_apps = {} }, "the layer runs the recommended leaves")
 		helpers.assert_eq(f.state.dictionary_autocorrect, false)
 		helpers.assert_eq(f.owner.revert(), true)
-		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = true, completion = true,
+		helpers.assert_eq(f.km.dictionary_settings, { autocorrect = true, completion = true, learn = false,
 			languages = { "en", "fr" }, disabled_apps = { "com.apple.Notes" } }, "the revert publishes the user's leaves again")
 		helpers.assert_eq(f.files.config, config)
 	end)

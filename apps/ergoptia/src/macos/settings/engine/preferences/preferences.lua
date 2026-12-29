@@ -126,6 +126,7 @@ local KEY_MAP = {
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
 	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
+	dictionary_learn                     = { sec = "hotstrings", path = "dictionary", key = "learn"            },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
 	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).

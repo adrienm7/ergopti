@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "القاموس",
 	"menu.hotstrings.dictionary.autocorrect": "تصحيح الأخطاء المطبعية (قاموس دون اتصال)",
 	"menu.hotstrings.dictionary.completion": "اقتراح إكمال الكلمات (Tab)",
+	"menu.hotstrings.dictionary.learn": "تعلّم الكلمات المكتوبة",
 	"menu.hotstrings.dictionary.languages": "لغات القاموس",
 	"menu.hotstrings.dictionary.disabled_apps": "التطبيقات دون قاموس",
 	"menu.hotstrings.dictionary.app_disable": "إيقاف في {1}",

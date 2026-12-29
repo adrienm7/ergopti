@@ -88,7 +88,7 @@ DictionaryLayer_Init(DataDir := "") {
 		Excluded: Dictionary_ExcludedAppMatcher(DataDir, "windows"),
 		Constants: ParseTomlFile(DataDir . "\constants.toml"),
 		Engine: 0, Loaded: [], Job: 0, Generation: 0, Words: 0, Suggested: 0,
-		Autocorrect: false, Completion: false, Selected: [], DisabledApps: Map(),
+		Autocorrect: false, Completion: false, Learn: false, Selected: [], DisabledApps: Map(),
 		Offer: 0, TabClaimed: false, TabKeyDownSeen: false,
 		SecureFieldFn: SFD_IsSecureField, AppFn: _DictionaryLayer_ForegroundApp,
 		SurfaceFn: TooltipSurfaceTokenIsCurrent, SameFieldFn: _PrefixEnsureInputContext
@@ -162,12 +162,13 @@ DictionaryLayer_Sync() {
 	Layer := _DictionaryLayer_Require()
 	Layer.Autocorrect := _DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT)
 	Layer.Completion := _DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION)
+	Layer.Learn := _DictionaryLayer_Switch(ConfigKey.HOTSTRINGS_DICTIONARY_LEARN)
 	Layer.Selected := _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)
 	Layer.DisabledApps := Map()
 	for App in _DictionaryLayer_List(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS)
 		Layer.DisabledApps[StrLower(App)] := true
-	LoggerDebug("Dictionary", "Settings: autocorrect={1} completion={2} languages={3} disabled_apps={4}.",
-		Layer.Autocorrect, Layer.Completion, _DictionaryLayer_Join(Layer.Selected), Layer.DisabledApps.Count)
+	LoggerDebug("Dictionary", "Settings: autocorrect={1} completion={2} learn={3} languages={4} disabled_apps={5}.",
+		Layer.Autocorrect, Layer.Completion, Layer.Learn, _DictionaryLayer_Join(Layer.Selected), Layer.DisabledApps.Count)
 	Layer.Offer := 0, Layer.Suggested := 0
 	if !Layer.Autocorrect && !Layer.Completion {
 		if IsObject(Layer.Words)
@@ -386,14 +387,15 @@ _DictionaryLayer_Admit(Layer, &App) {
  * The correction of the word an end character just finished, as a transient
  * hotstring Spec for HSE_DispatchMatch, or "". Asked by the watcher only when
  * nothing else answered this character. The word engine is only asked here: its
- * correction is typed later (_DictionaryLayer_Corrected).
+ * correction is typed later (_DictionaryLayer_Corrected), and a word it leaves is
+ * learned, while completion alone is on too, as on the phone.
  * @param {String} Char The end character just fed to the engine.
  * @returns {Object|String}
  */
 DictionaryLayer_CorrectionSpec(Char) {
 	global _DictionaryLayer, HSE_Buffer, HSE_WORD_TERMINATORS, HSE_PrivateAncestry, _PrefixVisibleFireDecisions
 	Layer := _DictionaryLayer
-	if !IsObject(Layer) || !Layer.Autocorrect || A_IsSuspended
+	if !IsObject(Layer) || !(Layer.Autocorrect || Layer.Learn) || A_IsSuspended
 		return ""
 	if Char == "" || !InStr(HSE_WORD_TERMINATORS, Char, true)
 			|| InStr(DICTIONARY_WORD_JOINERS, Char, true) || InStr(DICTIONARY_HELD_END_KEYS, Char, true)
@@ -409,10 +411,10 @@ DictionaryLayer_CorrectionSpec(Char) {
 		return ""
 	if _DictionaryLayer_WordsReady(Layer) {
 		if _DictionaryLayer_AdmitApp(Layer, &App)
-			_DictionaryLayer_AskCorrection(Layer, Before, Char)
+			_DictionaryLayer_AskWord(Layer, Before, Char)
 		return ""
 	}
-	if StrLen(Word) < Layer.Constants["correction"]["min_word_length"]
+	if !Layer.Autocorrect || StrLen(Word) < Layer.Constants["correction"]["min_word_length"]
 		return ""
 	Active := _DictionaryLayer_Admit(Layer, &App)
 	if !IsObject(Active)
@@ -448,11 +450,13 @@ _DictionaryLayer_CorrectionOf(Typed, Output, Category, Section) {
 	}
 }
 
-; Asks the word engine about the word an end character just finished.
-_DictionaryLayer_AskCorrection(Layer, Before, Char) {
+; Asks the word engine to correct the word an end character just finished, or only to learn it.
+_DictionaryLayer_AskWord(Layer, Before, Char) {
 	global _PrefixInputContextGeneration
+	if !Layer.Autocorrect
+		return Layer.Words.Learn(Before)
 	Asked := { Before: Before, Char: Char, InputGeneration: _PrefixInputContextGeneration }
-	Layer.Words.Correct(Before, Layer.Constants["words"]["strength"], _DictionaryLayer_Corrected.Bind(Layer, Asked))
+	Layer.Words.Correct(Before, Layer.Constants["words"]["strength"], Layer.Learn, _DictionaryLayer_Corrected.Bind(Layer, Asked))
 }
 
 /**
@@ -743,13 +747,14 @@ _DictionaryLayer_ApplyWritten() {
 }
 
 /**
- * Toggles one of the two switches from its menu row and applies it live.
- * @param {String} Path ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT or _COMPLETION.
+ * Toggles one of the switches from its menu row and applies it live.
+ * @param {String} Path ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT, _COMPLETION or _LEARN.
  * @returns {Object} {handled, ok} for ToggleFeatureV2 (paused when refused for the pause).
  */
 DictionaryLayer_ToggleFeature(Path) {
 	global Features
 	if Path !== ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT && Path !== ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
+			&& Path !== ConfigKey.HOTSTRINGS_DICTIONARY_LEARN
 		throw ValueError("Not a dictionary switch: " . Path)
 	if A_IsSuspended {
 		NotifyPausedRefusal("The dictionary switch")

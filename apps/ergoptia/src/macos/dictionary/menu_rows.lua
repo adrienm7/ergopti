@@ -4,8 +4,8 @@
 --- MODULE: Dictionary Menu Rows (macOS)
 --- DESCRIPTION:
 --- The data of the hotstrings menu's « Dictionnaire » group
---- (_shared/menu/data/menu.toml hotstrings_dictionary_group): the two feature
---- switches hotstrings.dictionary.autocorrect and .completion, and the list row
+--- (_shared/menu/data/menu.toml hotstrings_dictionary_group): the feature switches
+--- hotstrings.dictionary.autocorrect, .completion and .learn, and the list row
 --- hotstring_dictionary_languages, whose rows _shared/dictionary/engine/menu_rows.lua
 --- builds. A change is saved, then published to the layer through the keymap
 --- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
@@ -26,21 +26,23 @@ local LOG = "dictionary.menu_rows"
 local FIELD = {
 	autocorrect = "dictionary_autocorrect",
 	completion = "dictionary_completion",
+	learn = "dictionary_learn",
 	languages = "dictionary_languages",
 	disabled_apps = "dictionary_disabled_apps",
 }
 
---- The four settings as the menu state holds them (nil: the manifest default).
+--- The settings as the menu state holds them (nil: the manifest default).
 local function published(state)
 	return {
 		autocorrect = state[FIELD.autocorrect], completion = state[FIELD.completion],
+		learn = state[FIELD.learn],
 		languages = state[FIELD.languages], disabled_apps = state[FIELD.disabled_apps],
 	}
 end
 
---- Saves one setting and publishes the four to the layer.
+--- Saves one setting and publishes them all to the layer.
 --- @param ctx table Menu context (state, save_prefs, keymap, updateMenu).
---- @param key string autocorrect, completion, languages or disabled_apps.
+--- @param key string autocorrect, completion, learn, languages or disabled_apps.
 --- @param value any The new value.
 --- @return boolean committed
 local function commit(ctx, key, value)

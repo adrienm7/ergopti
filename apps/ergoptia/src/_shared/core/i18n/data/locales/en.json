@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Dictionary",
 	"menu.hotstrings.dictionary.autocorrect": "Correct typos (offline dictionary)",
 	"menu.hotstrings.dictionary.completion": "Suggest word completions (Tab)",
+	"menu.hotstrings.dictionary.learn": "Learn the words typed",
 	"menu.hotstrings.dictionary.languages": "Dictionary languages",
 	"menu.hotstrings.dictionary.disabled_apps": "Applications without the dictionary",
 	"menu.hotstrings.dictionary.app_disable": "Turn off in {1}",

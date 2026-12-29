@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Wörterbuch",
 	"menu.hotstrings.dictionary.autocorrect": "Tippfehler korrigieren (Offline-Wörterbuch)",
 	"menu.hotstrings.dictionary.completion": "Wortvervollständigung vorschlagen (Tab)",
+	"menu.hotstrings.dictionary.learn": "Getippte Wörter lernen",
 	"menu.hotstrings.dictionary.languages": "Wörterbuchsprachen",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps ohne Wörterbuch",
 	"menu.hotstrings.dictionary.app_disable": "In {1} deaktivieren",

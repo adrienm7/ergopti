@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Słownik",
 	"menu.hotstrings.dictionary.autocorrect": "Poprawiaj literówki (słownik offline)",
 	"menu.hotstrings.dictionary.completion": "Podpowiadaj dokończenie słów (Tab)",
+	"menu.hotstrings.dictionary.learn": "Ucz się wpisywanych słów",
 	"menu.hotstrings.dictionary.languages": "Języki słownika",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplikacje bez słownika",
 	"menu.hotstrings.dictionary.app_disable": "Wyłącz w {1}",

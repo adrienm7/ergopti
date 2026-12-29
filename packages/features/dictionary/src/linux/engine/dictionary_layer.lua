@@ -289,9 +289,9 @@ end
 -- ===================================
 -- ===================================
 
---- Why the layer leaves the word an end character just finished, or nil.
+--- Why the layer neither corrects nor learns the word an end character just finished, or nil.
 local function correction_refusal(settings, ctx)
-	if not settings.autocorrect then return "off" end
+	if not (settings.autocorrect or (settings.learn and words_ready())) then return "off" end
 	if ctx.preview_showing then return "preview_shown" end
 	if ctx.blocked then return "protected_field" end
 	if NOT_WORD_ENDS[ctx.terminator] then return "not_a_word_end" end
@@ -320,15 +320,15 @@ local function correction_result(ctx, typed, output, erase, category, section, d
 end
 
 --- The correction of the word engine shared with the phones, which reads the text before the cursor; a word it
---- leaves is learned.
-local function words_correction(ctx)
+--- leaves is learned, unless `hotstrings.dictionary.learn` is off.
+local function words_correction(settings, ctx)
 	local cps = {}
 	for cp in ctx.buffer:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
 	local before = table.concat(cps, "", 1, #cps - codepoints(ctx.terminator))
-	local made = _ports.words.correct(before, _constants.words.strength)
+	local made = settings.autocorrect and _ports.words.correct(before, _constants.words.strength) or nil
 	if not made then
-		_ports.words.learn(before)
-		return nil, "no_correction"
+		if settings.learn then _ports.words.learn(before) end
+		return nil, settings.autocorrect and "no_correction" or "off"
 	end
 	Logger.debug(LOG, "Correction (%s, words in context): %d char(s) replaced.", made.kind, made.erase)
 	return correction_result(ctx, made.word, made.text, made.erase, _constants.ledger.category,
@@ -346,7 +346,7 @@ function M.correction(ctx)
 	if reason then return nil, reason end
 	local word, unread = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true)
 	if not word then return nil, unread end
-	if words_ready() then return words_correction(ctx) end
+	if words_ready() then return words_correction(settings, ctx) end
 	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
 	local correction, refusal = _engine:correct(word, active_for(settings, ctx.app_id))
 	if not correction then return nil, refusal end

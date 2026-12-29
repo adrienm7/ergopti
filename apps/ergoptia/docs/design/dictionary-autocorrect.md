@@ -137,10 +137,10 @@ nor accepts an AI offer. Accepting erases the typed prefix only when its accents
 ## Settings and menu
 
 Manifest section `hotstrings.dictionary`: `autocorrect` and `completion`
-(features, default off), `languages` (setting, enum of the shipped languages),
+(features, default off), `learn` (setting, default on), `languages` (setting, enum of the shipped languages),
 `disabled_apps` (setting, per application identity as the other per-app
-lists). Tray: Hotstrings › « Dictionnaire » with the two switches, a check per
-language and « Désactiver dans <application> » for the window in front.
+lists). Tray: Hotstrings › « Dictionnaire » with the three switches, a check
+per language and « Désactiver dans <application> » for the window in front.
 
 ## Cross-driver sharing
 
@@ -172,9 +172,11 @@ replaces the Lua, Java and Swift ones later.
 - **When a correction is typed.** At the end character on macOS and Linux. On
   Windows on a later turn, only if nothing was typed since and the field is the
   same, so the key itself never waits for the engine.
-- **Learning.** A word left as typed is learned; a correction taken back with
-  Backspace makes the word typed a word. Both stay in `dictionary/learned_words.txt`
-  of the configuration folder.
+- **Learning.** A word left as typed is learned while `hotstrings.dictionary.learn`
+  is on, as it is at first, with completion alone on too. A correction taken back
+  with Backspace makes the word typed a word, whatever that switch says. Both stay
+  in `dictionary/learned_words.txt` of the configuration folder. Nothing typed in
+  a secure field, an excluded application or a private expansion is read.
 
 ## Retiring the dictionaries
 

@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Ordbog",
 	"menu.hotstrings.dictionary.autocorrect": "Ret tastefejl (offline ordbog)",
 	"menu.hotstrings.dictionary.completion": "Foreslå fuldførelse af ord (Tab)",
+	"menu.hotstrings.dictionary.learn": "Lær de ord, der skrives",
 	"menu.hotstrings.dictionary.languages": "Ordbogens sprog",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps uden ordbog",
 	"menu.hotstrings.dictionary.app_disable": "Slå fra i {1}",

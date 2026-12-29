@@ -241,7 +241,8 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_settings"] = {
-		PATH = { autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion" },
+		PATH = { autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
+			learn = "hotstrings.dictionary.learn" },
 		current = function() return world.dictionary end,
 		set = setter("dictionary_set"),
 	}

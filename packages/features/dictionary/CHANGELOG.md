@@ -4,6 +4,8 @@
 
 ## 0.1.0
 
+- The computers have a switch that stops learning the words typed; it is on at first, as on the phone, and passwords are
+  never learned.
 - Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it,
   a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release
   publishes the words of the languages written; until then the lists shipped with the application do.

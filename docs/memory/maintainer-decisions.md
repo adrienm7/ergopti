@@ -5236,3 +5236,15 @@ less on a computer, where it is offered too. So `hotstrings.magic_key_space_enab
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
 Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+
+## The computers have one word engine, learn at first and wait for their words (2026-12-29)
+
+The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
+
+- The older dictionaries of the computers are removed as soon as the Windows word engine host is delivered, without
+  waiting for trials on real machines.
+- While the words of a language download, the computer corrects nothing and the menu says that they are coming.
+- The words typed are learned at first, like on the phone, never those of a password field, with a switch in the menu
+  (`hotstrings.dictionary.learn`).
+
+Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.

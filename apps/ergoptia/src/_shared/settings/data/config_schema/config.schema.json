@@ -191,6 +191,7 @@
 					"properties": {
 						"autocorrect": { "type": "boolean" },
 						"completion": { "type": "boolean" },
+						"learn": { "type": "boolean" },
 						"languages": {
 							"type": "array",
 							"uniqueItems": true,

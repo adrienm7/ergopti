@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "词典",
 	"menu.hotstrings.dictionary.autocorrect": "纠正拼写错误（离线词典）",
 	"menu.hotstrings.dictionary.completion": "建议补全单词（Tab）",
+	"menu.hotstrings.dictionary.learn": "学习输入的单词",
 	"menu.hotstrings.dictionary.languages": "词典语言",
 	"menu.hotstrings.dictionary.disabled_apps": "不使用词典的应用",
 	"menu.hotstrings.dictionary.app_disable": "在 {1} 中关闭",

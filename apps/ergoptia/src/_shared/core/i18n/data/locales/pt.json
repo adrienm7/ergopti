@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Dicionário",
 	"menu.hotstrings.dictionary.autocorrect": "Corrigir erros de digitação (dicionário offline)",
 	"menu.hotstrings.dictionary.completion": "Sugerir o final das palavras (Tab)",
+	"menu.hotstrings.dictionary.learn": "Aprender as palavras digitadas",
 	"menu.hotstrings.dictionary.languages": "Idiomas do dicionário",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplicativos sem dicionário",
 	"menu.hotstrings.dictionary.app_disable": "Desativar em {1}",

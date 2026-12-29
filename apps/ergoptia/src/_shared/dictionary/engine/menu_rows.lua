@@ -43,10 +43,10 @@ function M.toggled(list, value)
 	return out
 end
 
---- The group's two switches as the renderer's feature rows (ctx.feature_rows
+--- The group's switches as the renderer's feature rows (ctx.feature_rows
 --- of _shared/menu/engine/renderer.lua): the manifest decides that each row
 --- exists and where it hangs, this only supplies its data.
---- @param opts table { t, paths = { autocorrect = path, completion = path },
+--- @param opts table { t, paths = { autocorrect = path, completion = path, learn = path },
 ---   checked = function(key) -> boolean, toggle = function(key, value) -> boolean }
 --- @return table path -> function returning one row
 function M.feature_rows(opts)
@@ -54,7 +54,7 @@ function M.feature_rows(opts)
 		error("The dictionary switches need their checked and toggle ports.")
 	end
 	local rows = {}
-	for _, key in ipairs({ "autocorrect", "completion" }) do
+	for _, key in ipairs({ "autocorrect", "completion", "learn" }) do
 		local path = opts.paths[key]
 		if type(path) ~= "string" then error("The dictionary switch " .. key .. " has no setting path.") end
 		rows[path] = function()

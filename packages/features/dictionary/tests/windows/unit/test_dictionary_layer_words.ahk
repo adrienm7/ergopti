@@ -16,12 +16,16 @@
 ; Runs Body(Trial) in _DLT_With's layer, with words that answer when the test says so.
 _DLW_With(Body, App := "winword.exe", Secure := false, SameField := true) {
 	Prepare() {
+		global _DictionaryLayer
 		DictionaryLayer_ConfigureProbes(() => Secure, () => App, (Token) => true, () => SameField)
-		Trial := { Ready: true, Corrections: [], Suggestions: [], Kept: [] }
+		Trial := { Ready: true, Corrections: [], Suggestions: [], Learned: [], Kept: [] }
+		_DictionaryLayer.Learn := true
 		DictionaryLayer_UseWords({
 			IsReady: (*) => Trial.Ready,
 			Release: (*) => 0,
-			Correct: (Self, Before, Strength, OnMade) => Trial.Corrections.Push({ Before: Before, OnMade: OnMade }),
+			Correct: (Self, Before, Strength, Learns, OnMade) =>
+				Trial.Corrections.Push({ Before: Before, Learns: Learns, OnMade: OnMade }),
+			Learn: (Self, Before) => Trial.Learned.Push(Before),
 			Suggest: (Self, Before, Strength, OnBest) => Trial.Suggestions.Push({ Before: Before, OnBest: OnBest }),
 			Keep: (Self, Word) => Trial.Kept.Push(Word)
 		})
@@ -117,6 +121,38 @@ TestLayerWords_Refusals() {
 }
 Test("dictionary layer words: the same places are left alone, and the dictionaries answer until the words do (windows-words)",
 	TestLayerWords_Refusals)
+
+TestLayerWords_LearnsWhenAsked() {
+	Off(Trial) {
+		global _DictionaryLayer
+		_DLT_Type("tres ")
+		AssertTrue(Trial.Corrections[1].Learns, "a word left is learned at first")
+		_DictionaryLayer.Learn := false
+		_DLT_Type("tres ")
+		AssertFalse(Trial.Corrections[2].Learns, "nothing new once the switch is off")
+	}
+	_DLW_With(Off)
+	CompletionAlone(Trial) {
+		global _DictionaryLayer
+		_DictionaryLayer.Autocorrect := false
+		_DLT_Type("tres ")
+		AssertEqual(0, Trial.Corrections.Length, "nothing is corrected")
+		AssertEqual("tres", _DT_Text(Trial.Learned), "the word is learned, as on the phone")
+		_DictionaryLayer.Learn := false
+		_DLT_Type("mot ")
+		AssertEqual(1, Trial.Learned.Length)
+	}
+	_DLW_With(CompletionAlone)
+	Protected(Trial) {
+		global _DictionaryLayer
+		_DictionaryLayer.Autocorrect := false
+		_DLT_Type("tres ")
+		AssertEqual(0, Trial.Learned.Length, "a password is never learned")
+	}
+	_DLW_With(Protected, "winword.exe", true)
+}
+Test("dictionary layer words: words are learned while the switch is on, never in a secure field (computers-learn)",
+	TestLayerWords_LearnsWhenAsked)
 
 TestLayerWords_CompletesOnALaterTurn() {
 	Check(Trial) {

@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Ordlista",
 	"menu.hotstrings.dictionary.autocorrect": "Rätta skrivfel (offlineordlista)",
 	"menu.hotstrings.dictionary.completion": "Föreslå ordkomplettering (Tab)",
+	"menu.hotstrings.dictionary.learn": "Lär in orden som skrivs",
 	"menu.hotstrings.dictionary.languages": "Ordlistans språk",
 	"menu.hotstrings.dictionary.disabled_apps": "Appar utan ordlista",
 	"menu.hotstrings.dictionary.app_disable": "Stäng av i {1}",

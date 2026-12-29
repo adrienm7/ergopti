@@ -7992,6 +7992,7 @@
 	"menu.hotstrings.dictionary": "Словник",
 	"menu.hotstrings.dictionary.autocorrect": "Виправляти друкарські помилки (офлайн-словник)",
 	"menu.hotstrings.dictionary.completion": "Пропонувати завершення слів (Tab)",
+	"menu.hotstrings.dictionary.learn": "Запам’ятовувати набрані слова",
 	"menu.hotstrings.dictionary.languages": "Мови словника",
 	"menu.hotstrings.dictionary.disabled_apps": "Застосунки без словника",
 	"menu.hotstrings.dictionary.app_disable": "Вимкнути в {1}",
