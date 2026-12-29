@@ -62,8 +62,9 @@ local OWNERS = {
 	["idle-timer"] = function(w) return timer_of(w, Timings.sec("keystats", "idle_check_interval_ms")), "stop" end,
 	["tap-watchdog"] = function(w) return timer_of(w, Timings.sec("keystats", "tap_watchdog_interval_ms")), "stop" end,
 	["ax-observer"] = function(w)
-		w.state.ax_observer = { stop = function() return true end }
-		return w.state.ax_observer, "stop"
+		w.state.ax_observer = {}
+		w.tracker.update_ax_observer = function() w.state.ax_observer = nil return true end
+		return w.tracker, "update_ax_observer"
 	end,
 	["hardware-watchers"] = function() return package.loaded["metrics.engine.system.watchers"], "stop_hardware_watchers" end,
 	["log-manager"] = function(w) return w.log, "stop" end,

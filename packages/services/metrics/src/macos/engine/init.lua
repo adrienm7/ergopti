@@ -2138,12 +2138,8 @@ local function teardown_runtime(opts)
 		{
 			name = "ax-observer",
 			run = function()
-				local observer = CoreState.ax_observer
-				if not observer then return true end
-				if type(observer.stop) ~= "function" then return false end
-				if observer:stop() == false then return false end
-				if CoreState.ax_observer == observer then CoreState.ax_observer = nil end
-				return true
+				-- The tracker's own release: it also forgets the field and its text
+				return CoreState.ax_observer == nil or ContextTracker.update_ax_observer(nil) == true
 			end,
 		},
 		{
