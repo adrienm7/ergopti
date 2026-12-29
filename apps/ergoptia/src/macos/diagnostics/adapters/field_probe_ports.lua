@@ -862,15 +862,9 @@ local function scratch_typing(keys, callback, options)
 		-- A selftest key is consumed only by the keymap tap: with it off, the
 		-- key would reach whatever has the focus when it is delivered.
 		if not keymap_taps_enabled() then return settle(index == 1 and "keymap_tap_off" or "keymap_tap_lost") end
-		if publication == nil then
-			local published, generation = pcall(Selftest.publish, reason)
-			if not published then
-				require("core.logger.engine.logger").error("diagnostics.adapters.field_probe_ports", "The selftest window could not be published: %s.",
-					tostring(generation))
-				return settle("selftest_busy")
-			end
-			publication = generation
-		end
+		-- Reading the focus and the taps can deliver a skip or the bound: the
+		-- window is then withdrawn, and a key would reach another application.
+		if settled then return end
 		outcome.focused = true
 		started = started or hs.timer.absoluteTime()
 		-- The selftest class: the keymap decodes these keys as typing in this

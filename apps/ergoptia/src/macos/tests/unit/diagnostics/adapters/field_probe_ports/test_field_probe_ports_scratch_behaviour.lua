@@ -301,3 +301,22 @@ helpers.describe("field run scratch typing: awaited effects", function()
 		helpers.assert_eq(r.outcomes, 1)
 	end)
 end)
+
+helpers.describe("scratch typing ended while the focus is read (selftest-window-withdrawn)", function()
+	helpers.it("types nothing more and leaves no selftest window published", function()
+		local skipped = false
+		local result = Scratch.run({ keys = { "a", "b" }, front_is_other = function(run)
+			if #run.emitted == 1 and not skipped then
+				skipped = true
+				-- The person skips the step: its message arrives during the read.
+				run.page_message({})
+				run.published = nil
+			end
+			return false
+		end })
+		helpers.assert_eq(result.outcome.aborted, "skipped_by_person")
+		helpers.assert_eq(result.emitted, { "a" })
+		helpers.assert_eq(result.retracted, 7)
+		helpers.assert_nil(result.published, "nothing is published after the end")
+	end)
+end)
