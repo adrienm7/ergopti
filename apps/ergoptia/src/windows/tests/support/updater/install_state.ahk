@@ -24,7 +24,7 @@ UpdaterInstall_With(Fn, Doubles := []) {
 	global _UpdaterExitIntent, _UpdaterExitInvocation, _UpdaterInstallObserver, _UpdaterInstallObserverEpoch
 	global _UpdaterManagedFailureOwner, _UpdaterRecoveryPublishTarget, _UpdaterDownloadProgress
 	global _UpdaterDownloadProgressPresenter, _UpdaterManagedFailurePresenter, _UpdaterManagedFailureRetireFn
-	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterCurlCaptureDebt, _UpdaterManagedFailureContract
+	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterCurlCaptureDebt, _UpdaterCurlCaptureRetry, _UpdaterManagedFailureContract
 	static Serial := 0
 	Saved := [_UpdaterDownloadInProgress, _UpdaterDownloadWorker, _UpdaterDownloadRequest, _UpdaterDownloadArtifacts,
 		_UpdaterDownloadStartedTick, _UpdaterSelfUpdateEpoch, _UpdaterDownloadRetirement, _UpdaterSwapOwner,
@@ -48,6 +48,9 @@ UpdaterInstall_With(Fn, Doubles := []) {
 		_UpdaterManagedFailureRetireFn := (*) => 0, _UpdaterDownloadProgressPresenter := _UpdaterTestProgressWindow()
 		_UpdaterManagedFailureContract := 0
 		AssertEqual(0, _UpdaterCurlCaptureDebt.Count, "an earlier test left a download behind")
+		; An earlier test may have asked for a removal whose moment has not come yet:
+		; taken for this test's own, it kept this one from asking.
+		_UpdaterCurlCaptureRetry := 0, SetTimer(_Updater_RetryCurlCaptureDebt, 0)
 		DirCreate(Install.Folder)
 		EnvSet("LOCALAPPDATA", Install.Folder)
 		All := [[Ui_MsgBox, Box], [Updater_IsLocalSource, () => false], [_Updater_RebuildMenu, (*) => true],
@@ -60,6 +63,7 @@ UpdaterInstall_With(Fn, Doubles := []) {
 	} finally {
 		_Updater_CancelSelfUpdateTransaction("test teardown", false)
 		SetTimer(_Updater_MonitorStagingWorker, 0), SetTimer(_Updater_RebuildMenu, 0)
+		_UpdaterCurlCaptureRetry := 0, SetTimer(_Updater_RetryCurlCaptureDebt, 0)
 		EnvSet("LOCALAPPDATA", LocalAppData)
 		_UpdaterDownloadInProgress := Saved[1], _UpdaterDownloadWorker := Saved[2], _UpdaterDownloadRequest := Saved[3]
 		_UpdaterDownloadArtifacts := Saved[4], _UpdaterDownloadStartedTick := Saved[5], _UpdaterSelfUpdateEpoch := Saved[6]
