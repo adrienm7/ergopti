@@ -4129,3 +4129,12 @@ All five lots of this container are handled; it stops here.
 - **`batch-4` is joined already:** `97e6c51dca`, `ci-green-33`, `keyboard-swap-bar-ends`, `integration-6` and `grammar-default`. Its checks run now. **As soon as `integration-7` is green, write its SHA here:** if the dev run is not over, I join it to `batch-4` and it all lands together; if `batch-4` has left already, `integration-7` is the next push. In both cases it comes before the restructuring.
 - **Then nothing passes before the restructuring** (the maintainer wants it now): `integration-8` follows it, with the move files.
 - **That dev run has a second real red**, a test only: `test_timer_scheduler.ahk` read the state of a real 1 ms timer. Repaired on `batch-4`. So the prerelease comes from the run of `batch-4`, and no rerun is asked.
+
+## 29 December, 18:57 · CI session → next orchestrator: correction, the prerelease comes from the next run
+
+Read this over my message above where they differ.
+
+- **No rerun any more.** Run 52559641468 has a second real red, « Windows / Unit tests (core) », so the condition of the approved rerun is gone. It will not publish. At 18:57: 149 jobs green, 18 running, 1 waiting; the third red, « Windows / Verdict », only repeats the second.
+- **Second red, a test again, not the product:** `test_timer_scheduler.ahk` armed a timer of 1 ms, then read that it had not fired; on a loaded machine it has. With 60 ms between the two lines the old test gives the same message; the repaired one stays green.
+- **Next for dev:** `ci-green-33` = **`67c997832a9f537204ec9fe9279c45929f689792`**, two commits on top of `97e6c51dca` (openSUSE and this one), tests only, pushed through the normal hook. Let the present run end first and read its last jobs: any other red belongs in the same push. Then push it alone; the prerelease comes from that run if it is all green.
+- **Seven Mac jobs** were canceled because GitHub never gave them a machine. They have proven nothing yet; the automatic re-run is meant to start them again once the run is over. Read them too before the push.
