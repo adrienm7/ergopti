@@ -148,9 +148,9 @@ def load(path):
 
 
 def leading_number(value):
-    match = re.match(r"^(\d+(?:\.\d+)?)", str(value if value is not None else ""))
+    match = re.match(r"^(\d+(?:\.\d+)?)", str(value))
     if match is None:
-        match = re.match(r"^[A-Za-z_]+:(\d+(?:\.\d+)?)", str(value if value is not None else ""))
+        match = re.match(r"^[A-Za-z_]+:(\d+(?:\.\d+)?)", str(value))
     return float(match.group(1)) if match else None
 
 
@@ -263,8 +263,6 @@ def judge_check(check, spec_steps, results, collector, installed):
         elif (limit is not None or floor is not None) and out_of_bounds(leading_number(value)):
             states.append("fail")
             parts[-1] += out_of_bounds(leading_number(value))
-        else:
-            states.append("pass")
     return worst(states), f"{step_id}[{' '.join(parts)}]"
 
 
@@ -317,7 +315,7 @@ def render_markdown(records, installed, section="To confirm on the Mac"):
         "",
         "Totals: "
         + ", ".join(
-            f"{MARKS.get(name, '')} {name} {counts[name]}"
+            f"{MARKS[name]} {name} {counts[name]}"
             for name in ORDER + ["not_testable"]
             if name in counts
         ),
@@ -330,7 +328,7 @@ def render_markdown(records, installed, section="To confirm on the Mac"):
             "| `{}` {} | {} {} | {} | {} | {} |".format(
                 record["id"],
                 cell(record["title"]),
-                MARKS.get(record["verdict"], ""),
+                MARKS[record["verdict"]],
                 record["verdict"],
                 cell("; ".join(record["evidence"]) or "—"),
                 cell(record["condition"] or "—"),
@@ -421,10 +419,8 @@ def normalized_table(text):
 
 
 def doc_block(text):
-    start, end = text.find(DOC_START), text.find(DOC_END)
-    if start < 0 or end < start:
-        return None
-    return text[start : end + len(DOC_END)]
+    block = re.search(re.escape(DOC_START) + r".*?" + re.escape(DOC_END), text, re.DOTALL)
+    return block.group(0) if block else None
 
 
 # ==========================
@@ -502,7 +498,7 @@ def main(argv):
         handle.write("\n")
     for record in records:
         print(
-            f"{MARKS.get(record['verdict'], '')} {record['verdict']:<13} {record['id']}"
+            f"{MARKS[record['verdict']]} {record['verdict']:<13} {record['id']}"
             + (
                 f"  (not field-testable: {record['not_testable']})"
                 if record["verdict"] == "not_testable"

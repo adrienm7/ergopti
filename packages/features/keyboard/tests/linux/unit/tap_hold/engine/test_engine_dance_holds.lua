@@ -100,6 +100,14 @@ local function hold_cases()
 		helpers.assert_eq(play(lone, { { 42, 1, 7000 }, { 42, 0, 7020 }, { "t", 7500 } }), "(42v)(42^)t()")
 	end)
 
+	helpers.it("types the tap that waited before a press heard ahead of its late tick takes the modifier", function()
+		local late = engine({ caps_lock = dance({ tap_action = "enter", hold_after_taps_1 = "paste" }) })
+		helpers.assert_eq(play(late, { { 58, 1, 1000 }, { 58, 0, 1060 }, { 58, 1, 1400 } }),
+			"(29v)(29^)(28v 28^ 29v)")
+		helpers.assert_eq(play(late, { { 30, 1, 1430 }, { 30, 0, 1450 }, { 58, 0, 1500 }, { "t", 2000 } }),
+			"(pass)(pass)(29^)t()", "the key struck under it is Ctrl+key")
+	end)
+
 	helpers.it("runs an action held once, and holds a layer of a later count until its release", function()
 		local action = engine({ caps_lock = dance({ tap_action = "enter", hold_after_taps_1 = "paste" }) })
 		helpers.assert_eq(play(action, { { 58, 1, 1000 }, { 58, 0, 1060 }, { 58, 1, 1100 }, { "t", 1400 }, { 58, 0, 1450 }, { "t", 2000 } }),

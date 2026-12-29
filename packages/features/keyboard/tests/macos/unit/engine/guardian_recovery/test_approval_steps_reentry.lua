@@ -51,6 +51,12 @@ helpers.describe("the approval steps", function()
 			end)
 	end)
 
+	helpers.it("leave no poll beside a layout change", function()
+		with_acting_steps("active", function(_, calls) calls.publish_failed(TOKENS[1]) end,
+			function(_, calls) calls.input_source_callback("layout-b") end,
+			function(calls) helpers.assert_eq(#calls.recovery_timers, 0, "the settled layout asks again") end)
+	end)
+
 	helpers.it("leave one question open when the lease is lost again", function()
 		with_acting_steps("active", function(_, calls) calls.publish_failed(TOKENS[1]) end,
 			function(_, calls) calls.publish_phase("failed", TOKENS[2]) end,
