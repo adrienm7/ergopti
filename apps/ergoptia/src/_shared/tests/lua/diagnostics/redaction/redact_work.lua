@@ -1,4 +1,4 @@
---- _shared/tests/lua/diagnostics/redact_work.lua
+--- _shared/tests/lua/diagnostics/redaction/redact_work.lua
 
 --- ==============================================================================
 --- MODULE: Redaction Work Contract

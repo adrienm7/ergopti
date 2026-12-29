@@ -392,13 +392,27 @@ local function _build_llm(ctx)
 		-- The applications the trigger never runs in: the submenu the other two drivers draw.
 		local AppRows = require("apps.ui.menu.exclusion_rows")
 		local exclusion_title = i18n_safe("menu.llm.exclude_from_ai")
+		--- Stores the list, or tells the user that nothing was saved.
+		local function set_exclusions(list)
+			if not ready() then return false end
+			-- The writer names a setting spelled twice itself; an older receipt says nothing of this click.
+			local Writer = require("core.text.engine.toml_codec.writer")
+			Writer.take_case_twin_notice()
+			if TriggerSettings.set_disabled_apps(list) then return true end
+			local named = Writer.take_case_twin_notice() ~= nil
+			local okay, notifier = pcall(require, "platform.system.notifier")
+			if not named and okay and type(notifier.send) == "function" then
+				pcall(notifier.send, i18n_safe("dialog.personal_info.save_failed_title"), { level = "error" })
+			end
+			return false
+		end
 		rows[#rows + 1] = {
 			label = AppRows.caption(#TriggerSettings.disabled_apps(),
 				{ none = "menu.llm.exclude_from_ai", counted = "menu.llm.disabled_in_label" }),
 			disabled = not ready() or nil,
 			items = AppRows.rows({
 				get = TriggerSettings.disabled_apps,
-				set = function(list) return ready() and TriggerSettings.set_disabled_apps(list) end,
+				set = set_exclusions,
 				current = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app or function() return nil end,
 				prompt = function(title, text, initial, hidden, choices, on_answer)
 					return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer)
