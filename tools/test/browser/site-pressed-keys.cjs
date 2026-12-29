@@ -87,7 +87,7 @@ async function expectKeyboard(page) {
 			};
 		});
 	assert.equal((await shown(page)).role, 'toolbar');
-	await page.locator(`${BOARD} .keyviz-root:visible [tabindex="0"]`).focus();
+	await page.locator(`${BOARD} .keyviz-root:visible [tabindex="0"]`).first().focus();
 	const first = await focused();
 	assert.ok(first.name, 'the key has a name');
 	await page.keyboard.press('ArrowRight');
