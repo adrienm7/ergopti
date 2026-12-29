@@ -135,8 +135,6 @@ _I18nParseTSV(Content, MagicKey, Status := unset) {
 	ExpectedCount := -1
 	Loop Parse Content, "`n", "`r" {
 		line := A_LoopField
-		if (line == "")
-			continue
 		p := InStr(line, "`t")
 		if (!p && InStr(line, _I18N_TSV_SENTINEL, true) == 1) {
 			RawCount := SubStr(line, StrLen(_I18N_TSV_SENTINEL) + 1)
