@@ -257,6 +257,10 @@ ios = { status = "partial", evidence = "ios/app/HotstringsView.swift#hotstrings 
 android = { status = "have", evidence = "android/Predictor.java#shared dictionary engine" }
 ios = { status = "have", evidence = "ios/core/WordService.swift#WordService" }
 
+[rules."hotstrings.dictionary.words_mild"]
+android = { status = "have", evidence = "android/Predictor.java#wordsMild" }
+ios = { status = "could", reason = "The word service of the iOS keyboard has no list of coarse words yet." }
+
 [rules."hotstrings.dictionary.disabled_apps"]
 android = { status = "have", evidence = "android/PerApp.java#aids" }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }

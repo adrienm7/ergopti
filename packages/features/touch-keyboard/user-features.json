@@ -830,13 +830,13 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"android": "done",
 				"ios": "done"
@@ -942,13 +942,13 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"android": "done",
 				"ios": "planned"

@@ -290,7 +290,7 @@ _TLTSH_EveryDirectAcceptCallIsCanonical() {
 	DispatcherBody := _DriverFuncBody("_LLM_Bridge_OnDispatcherKey")
 	FireTabBody := _DriverFuncBody("LLM_Tooltip_FireTabOrAccept")
 	InjectCompleteBody := _DriverFuncBody("_LLM_Bridge_OnInjectComplete")
-	PrefixBody := _DriverFuncBody("_OnPrefixKeyDown")
+	PrefixBody := _DriverFuncBody("_OnPrefixKeyDown") . _DriverFuncBody("_PrefixLeaveOnKey")
 	PrefixStartBody := _DriverFuncBody("_StartInputHook")
 
 	Assert(InStr(FeedBody, "LLM_Tooltip_TryAcceptTab(IsPhysicalEvent, [])") > 0,

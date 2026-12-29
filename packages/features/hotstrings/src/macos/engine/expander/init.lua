@@ -1550,6 +1550,8 @@ local _tc_complex_mult = 1
 local _tc_window_mode  = false
 -- Whether the space of a magic-key expansion is right before the character.
 local _tc_after_space  = false
+-- The modifiers held with the character: a held-back Shift+Return is pressed again as such.
+local _tc_flags        = nil
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1567,6 +1569,19 @@ local function mapping_fires(m)
 	-- the tooltip came to promise expansions the engine would refuse.
 	local allowed = CoreState.mapping_delay_remaining(m, _tc_dt, _tc_complex_mult)
 	return allowed
+end
+
+--- Corrects the last word before the shortcut that sends (Cmd or Ctrl and Return) reaches the application, as the
+--- end-character path does for Return alone.
+--- @param flags table The modifiers held.
+--- @return boolean corrected The key is held back, and pressed once the word is corrected.
+local function correct_before_sending(flags)
+	if flags.alt or LLMBridge.is_hotstring_preview_visible() then return false end
+	-- A trigger is typed as meant, though the shortcut fires no hotstring.
+	local word = CoreState.buffer:match("[^%s]+$")
+	if word ~= nil and Registry.is_known_trigger(word) then return false end
+	local correction = DictionaryLayer.correction_for(CoreState.buffer, CoreState.start_is_word_boundary, "\r")
+	return correction ~= nil and Expander.try_dictionary_correction(correction, "\r", 1, flags)
 end
 
 --- The typed path's delay gate, asked of a mapping once it won: an expired
@@ -1669,7 +1684,7 @@ local function run_trigger_checks()
 		and not LLMBridge.is_hotstring_preview_visible() then
 		local correction = DictionaryLayer.correction_for(
 			CoreState.buffer:sub(1, #CoreState.buffer - #chars), CoreState.start_is_word_boundary, chars)
-		if correction and Expander.try_dictionary_correction(correction, chars, _tc_char_len) then
+		if correction and Expander.try_dictionary_correction(correction, chars, _tc_char_len, _tc_flags) then
 			return true
 		end
 	end
@@ -2095,6 +2110,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		Reminder.caret_moved()
 		-- The application's own undo brings an erased text back: the user keeps it.
 		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
+		local sent = (keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER) and not window_mode
+			and not suppress_triggers and correct_before_sending(flags)
 		local resets = CoreState.shortcut_resets_word == true
 		if from_tap_hold then resets = CoreState.tap_hold_resets_word == true end
 		if keyCode == Keycodes.BACKSPACE or UNOBSERVED_JUMP_KEYCODES[keyCode] then
@@ -2104,7 +2121,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		end
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
-		return false
+		return sent
 	end
 
 	-- 6. Handle Backspace.
@@ -2126,6 +2143,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 		end
 		if #CoreState.buffer > 0 then
 			local before = CoreState.buffer
+			if not window_mode then DictionaryLayer.erased(before) end
 			-- macOS Backspace deletes a composed character, not just its last scalar.
 			local ok, offset = pcall(ComposedText.last_start, CoreState.buffer)
 			if ok and offset then
@@ -2277,6 +2295,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	end
 	_tc_dt           = dt
 	_tc_window_mode  = window_mode
+	_tc_flags        = flags
 	_tc_after_space  = MagicKeySpace.precedes(undo, keyCode, flags)
 	_tc_complex_mult = complex_mult
 	-- The same two values for the cascade's further steps (expander.lua).

@@ -35,7 +35,11 @@ global WORDS_LEARNED_SAVE_EVERY := 20
 global WORDS_OFFER_FIELDS := 5
 
 ; The requests about typed text: the reason of a refusal is not logged for them.
-global WORDS_TYPED_REQUESTS := Map("correct", true, "suggest", true, "learn", true, "keep", true)
+global WORDS_TYPED_REQUESTS := Map("correct", true, "offer", true, "suggest", true, "next", true, "erased", true,
+	"learn", true, "keep", true)
+
+; The key of the board the engine knows by its place, whatever types it.
+global WORDS_SPACE_CODE := "Space"
 
 class WordsOwner {
 	/**
@@ -44,12 +48,13 @@ class WordsOwner {
 	 *   DataFiles: the files of that data the host reads (constants.toml [words.files]),
 	 *   WordsDir: the folder of the downloaded words, LearnedPath: what the typing taught,
 	 *   Version: the release that runs, "" for a build that no release publishes,
-	 *   KeyboardFn: () → the id of the layout in use, "" when it is not known,
+	 *   KeyboardFn: () → { Id: the layout the driver types, "" for none, Hkl: the system's layout in front },
+	 *   KeysFn: (Hkl) → what each key of that system layout types, by its W3C code,
 	 *   HostFn: (Folders, OnFailed) → a WordsHost, or why this build has none,
 	 *   FetchFn: the download of WordFiles }
 	 */
 	__New(Ports) {
-		for Name in ["SharedDir", "DataDir", "DataFiles", "WordsDir", "LearnedPath", "Version", "KeyboardFn", "HostFn", "FetchFn"]
+		for Name in ["SharedDir", "DataDir", "DataFiles", "WordsDir", "LearnedPath", "Version", "KeyboardFn", "KeysFn", "HostFn", "FetchFn"]
 			if !Ports.HasOwnProp(Name)
 				throw ValueError("The words owner needs its " . Name . ".")
 		this.Ports := Ports
@@ -63,6 +68,25 @@ class WordsOwner {
 		this.Keyboard := ""
 		this.Unsaved := 0
 		this.Releasing := false
+		this.Choices := 0
+	}
+
+	/**
+	 * Applies the choices of the user that the engine itself holds.
+	 * @param {Object} Choices DictionaryChoices_Read's.
+	 */
+	Configure(Choices) {
+		this.Choices := Choices
+		if IsObject(this.Host)
+			this._TellChoices()
+	}
+
+	_TellChoices() {
+		if !IsObject(this.Choices)
+			return
+		this._Ask(["grammar", this.Choices.Grammar ? "on" : "off"], (*) => 0)
+		this._Ask(["coarse", this.Choices.WordsMild ? "on" : "off", this.Ports.DataFiles["coarse"]], (*) => 0)
+		this._Ask(["times", String(this.Choices.LearnTimes)], (*) => 0)
 	}
 
 	/**
@@ -113,19 +137,49 @@ class WordsOwner {
 	 * word it leaves is learned.
 	 * @param {String} Before
 	 * @param {String} Strength quiet, normal or eager.
+	 * @param {String} EndedBy That end of word.
 	 * @param {Func} OnMade ({ Text, Erase, Kind }) → told only when there is a correction.
 	 */
-	Correct(Before, Strength, OnMade) {
+	Correct(Before, Strength, EndedBy, OnMade) {
 		this._FollowKeyboard()
-		this._Ask(["correct", Strength, Before], ObjBindMethod(this, "_Corrected", Before, OnMade))
+		this._Ask(["correct", Strength, Before, EndedBy], ObjBindMethod(this, "_Corrected", Before, EndedBy, OnMade))
 	}
 
-	_Corrected(Before, OnMade, Answer) {
+	/**
+	 * Asks the same for a key the driver holds back, which waits for the answer.
+	 * @param {Integer} WaitMs How long at most.
+	 * @returns {Object|Integer} { Text, Erase, Kind }, 0 without a correction or without an answer in time.
+	 */
+	CorrectNow(Before, Strength, EndedBy, WaitMs) {
+		Asked := { Made: 0, Answered: false, Late: false }
+		this._FollowKeyboard()
+		this._Ask(["correct", Strength, Before, EndedBy], ObjBindMethod(this, "_CorrectedNow", Before, EndedBy, Asked))
+		this.Host.AnswerWithin(WaitMs, () => Asked.Answered)
+		Asked.Late := !Asked.Answered
+		if Asked.Late
+			LoggerDebug("Dictionary", "The word engine took more than {1} ms: the key goes out alone.", WaitMs)
+		return Asked.Made
+	}
+
+	_CorrectedNow(Before, EndedBy, Asked, Answer) {
+		Asked.Answered := true
+		this._Corrected(Before, EndedBy, _WordsOwner_KeepMade.Bind(Asked), Answer)
+	}
+
+	_Corrected(Before, EndedBy, OnMade, Answer) {
 		if Answer.Kind == "ok"
-			return OnMade.Call({ Text: Answer.Fields[1], Erase: Integer(Answer.Fields[2]), Kind: Answer.Fields[3] })
-		if Answer.Kind != "none"
-			return
-		this._Ask(["learn", Before], (*) => 0)
+			return OnMade.Call(_WordsOwner_MadeOf(Answer))
+		if Answer.Kind == "none"
+			this.Learn(Before, EndedBy)
+	}
+
+	/**
+	 * Learns the word that ends the text before the cursor.
+	 * @param {String} Before
+	 * @param {String} EndedBy The end of word that follows it.
+	 */
+	Learn(Before, EndedBy) {
+		this._Ask(["learn", Before, EndedBy], (*) => 0)
 		this.Unsaved += 1
 		if this.Unsaved >= WORDS_LEARNED_SAVE_EVERY
 			this._Save()
@@ -140,6 +194,29 @@ class WordsOwner {
 	Suggest(Before, Strength, OnBest) {
 		this._Ask(["suggest", Strength, "1", Before],
 			(Answer) => OnBest.Call(Answer.Kind == "ok" && Answer.Fields.Length ? Answer.Fields[1] : ""))
+	}
+
+	/**
+	 * Asks what the word being typed could be corrected to, when the user only wants it offered.
+	 * @param {Func} OnMade ({ Text, Erase, Kind } or 0).
+	 */
+	Offer(Before, Strength, OnMade) {
+		this._Ask(["offer", Strength, Before],
+			(Answer) => OnMade.Call(Answer.Kind == "ok" ? _WordsOwner_MadeOf(Answer) : 0))
+	}
+
+	/**
+	 * Asks the word the user most often types after the one the text ends with, after a space.
+	 * @param {Func} OnBest (Word) → "" when there is none.
+	 */
+	Next(Before, OnBest) {
+		this._Ask(["next", "1", Before],
+			(Answer) => OnBest.Call(Answer.Kind == "ok" && Answer.Fields.Length ? Answer.Fields[1] : ""))
+	}
+
+	/** A letter is erased from the text before the cursor, which still holds it. */
+	Erased(Before) {
+		this._Ask(["erased", Before], (*) => 0)
 	}
 
 	/**
@@ -184,6 +261,7 @@ class WordsOwner {
 			this._Ask(["open", "", Saved, Data["charset"], Data["rules"]],
 				ObjBindMethod(this, "_Opened"))
 			this.Keyboard := ""
+			this._TellChoices()
 			this._FollowKeyboard()
 			this._Ask(["offers", this.Ports.Version, Data["downloads"]], ObjBindMethod(this, "_Offered"))
 		} catch as Err {
@@ -276,13 +354,20 @@ class WordsOwner {
 			this._Refresh()
 	}
 
-	; Gives the engine the keys of the layout in use, when it changed: none for a layout whose keys are not known.
+	; Gives the engine the keys of the layout in use, when it changed: those of the layout the driver types (none when
+	; they are not listed), else what the keys of the system's own layout type.
 	_FollowKeyboard() {
 		Now := this.Ports.KeyboardFn.Call()
-		if Now == this.Keyboard
+		Name := Now.Id != "" ? Now.Id : "system " . Now.Hkl
+		if Name == this.Keyboard
 			return
-		this.Keyboard := Now
-		this._Ask(["keyboard", Now, this.Ports.DataFiles["keyboards"]], (*) => 0)
+		this.Keyboard := Name
+		if Now.Id != ""
+			return this._Ask(["keyboard", Now.Id, this.Ports.DataFiles["keyboards"]], (*) => 0)
+		Fields := ["typed-keys", this.Ports.DataFiles["keyboards"], WORDS_SPACE_CODE . "= "]
+		for Code, Letter in this.Ports.KeysFn.Call(Now.Hkl)
+			Fields.Push(Code . "=" . Letter)
+		this._Ask(Fields, (*) => 0)
 	}
 
 	; Writes down what the user's typing taught, as the engine gives it.
@@ -312,6 +397,17 @@ class WordsOwner {
 		this._Forget()
 		LoggerError("Dictionary", "The word engine stopped: {1}. The dictionaries answer alone.", Why)
 	}
+}
+
+; A correction as the host answers it.
+_WordsOwner_MadeOf(Answer) {
+	return { Text: Answer.Fields[1], Erase: Integer(Answer.Fields[2]), Kind: Answer.Fields[3] }
+}
+
+; Keeps the correction a held key waits for; one that comes later is dropped, the key being gone.
+_WordsOwner_KeepMade(Asked, Made) {
+	if !Asked.Late
+		Asked.Made := Made
 }
 
 ; Hands an answer over; a refusal is logged with its reason, never the text it is about.
@@ -355,6 +451,7 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 		LearnedPath: _ConfigDir . "dictionary\learned_words.txt",
 		Version: Version == "local" ? "" : Version,
 		KeyboardFn: _WordsOwner_Keyboard,
+		KeysFn: _WordsOwner_SystemKeys,
 		HostFn: _WordsOwner_StartHost.Bind(_VendorDir),
 		FetchFn: WordFiles_Fetch
 	})
@@ -367,13 +464,38 @@ _WordsOwner_StartHost(VendorDir, Folders, OnFailed) {
 	return Program is Map ? WordsHost(Program["exe"], Folders, OnFailed) : Program
 }
 
-; The layout the driver emulates: the system's own layout is not known here, as on Linux.
+; The layout in use: the one the driver types, else the system's own in the window in front.
 _WordsOwner_Keyboard() {
-	if !IsCategoryGated("Layout")
-		return ""
-	Id := KeylayoutEmulation_SelectedId()
-	if Id != ""
-		return Id
-	; Both built-in variants have the same letters at the same places: one only adds to AltGr.
-	return ErgoptiLayout_LayoutIsSelected() ? "ergopti" : ""
+	Id := ""
+	if IsCategoryGated("Layout") {
+		Id := KeylayoutEmulation_SelectedId()
+		; Both built-in variants have the same letters at the same places: one only adds to AltGr.
+		if Id == "" && ErgoptiLayout_LayoutIsSelected()
+			Id := "ergopti"
+	}
+	return { Id: Id, Hkl: Id == "" ? KS_ResolveKeyboardLayout() : 0 }
+}
+
+/**
+ * What each key of a system layout types without a modifier, by its W3C code: the letters one hits by mistake are its
+ * neighbors. A dead key and one that types more than a character are left out.
+ * @param {Integer} Hkl The layout.
+ * @returns {Map}
+ */
+_WordsOwner_SystemKeys(Hkl) {
+	global _SharedDir
+	Typed := Map()
+	Path := _SharedDir . "\layouts\data\keycodes\physical_keys.json"
+	Registry := JsonParseShared(Path, FSReadStrict(Path))
+	for Code, Key in Registry["keys"] {
+		if Key["kind"] != "key" || Key["group"] != "alphanumeric" || Code == WORDS_SPACE_CODE
+				|| !RegExMatch(Key["ahk"], "i)^SC([0-9A-F]{3})$", &Scancode)
+			continue
+		Position := Integer("0x" . Scancode[1])
+		Vk := KS_ScancodeToVk(Position, Hkl)
+		Read := KS_KeyTextNoStateChange(Vk, Position, Hkl)
+		if Read.Count > 0 && _TextCodepointLength(Read.Text) == 1 && Ord(Read.Text) > 0x20
+			Typed[Code] := Read.Text
+	}
+	return Typed
 }

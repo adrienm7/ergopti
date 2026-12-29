@@ -40,11 +40,22 @@ local CORRECTION = { output = "très", erase = 4, kind = "accent", language = "f
 	section = "dictionary" }
 local COMPLETION = { output = "pourquoi", erase = 5, suffix = "uoi", language = "fr", category = "autocorrection",
 	section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" }
-local DEFAULTS = { autocorrect = false, completion = false, languages = { "fr" }, disabled_apps = {} }
+-- The driver's own manifest declares the settings; the cases choose their defaults.
+local find_entry_by_path = require("menu.engine.manifest_reader").find_entry_by_path
+local DEFAULTS = { correct = "off", correct_send = true, grammar = true, completion = false, learn_times = 2,
+	learn_next = true, words_bold = "normal", words_mild = false, languages = { "fr" }, disabled_apps = {} }
+
+--- The defaults with some settings replaced.
+function M.settings_with(changes)
+	local settings = {}
+	for name, value in pairs(DEFAULTS) do settings[name] = value end
+	for name, value in pairs(changes) do settings[name] = value end
+	return settings
+end
 
 --- The constants the double of the TOML codec reads: the text, and what the word engine asks of them.
 function M.decoded(text)
-	return { decoded = text, words = { strength = "normal" },
+	return { decoded = text,
 		ledger = { correction_section = "dictionary", completion_section = "dictionary_completion" } }
 end
 
@@ -122,6 +133,7 @@ local function new_layer()
 		["hotstrings.engine.expander.language_filter"] = { settings = function() return { source = "filter" } end },
 		["menu.engine.manifest_reader"] = {
 			default_for = function(path) return world.defaults[path:match("^hotstrings%.dictionary%.([%w_]+)$")] end,
+			find_entry_by_path = find_entry_by_path,
 		},
 	}, function() return require(LAYER) end)
 	return layer, world
@@ -147,7 +159,7 @@ local function prepared(settings, adjust)
 	local layer, world = new_layer()
 	if adjust then adjust(world) end
 	layer.init(world.deps)
-	layer.configure(settings or { autocorrect = true, completion = true })
+	layer.configure(settings or { correct = "auto", completion = true })
 	layer.mark_ready()
 	forget(world)
 	return layer, world

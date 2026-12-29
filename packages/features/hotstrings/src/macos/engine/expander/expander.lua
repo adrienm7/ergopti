@@ -1648,6 +1648,15 @@ function M.try_repeat_feature(chars, is_ignored)
 	return true
 end
 
+--- The modifiers held with a key, as the key press names them.
+local function held_modifiers(flags)
+	local held = {}
+	for _, name in ipairs({ "cmd", "ctrl", "shift", "alt" }) do
+		if flags ~= nil and flags[name] then held[#held + 1] = name end
+	end
+	return held
+end
+
 --- Sends a dictionary correction (dictionary/engine/dictionary_layer.lua) as an
 --- autocorrection hotstring on the end-character path: the typed word is
 --- erased, the correction typed, then the held-back end character replayed;
@@ -1657,11 +1666,15 @@ end
 ---   section ([ledger] of _shared/dictionary/data/constants.toml) is the keystats variant.
 --- @param chars string The end character typed, not on screen yet.
 --- @param char_len number Its code points.
+--- @param flags table|nil The modifiers held with it, for Return: Shift+Return stays Shift+Return.
 --- @return boolean fired
-function M.try_dictionary_correction(correction, chars, char_len)
+function M.try_dictionary_correction(correction, chars, char_len, flags)
 	if not require_state("try_dictionary_correction") then return false end
 	local word = correction.word
-	local buffer = _state.buffer
+	local sends = chars == "\r" or chars == "\n"
+	-- The shortcut that sends (Cmd or Ctrl and Return) types nothing: the buffer ends with the word alone.
+	local chord = sends and flags ~= nil and (flags.cmd or flags.ctrl) and true or false
+	local buffer = _state.buffer .. (chord and chars or "")
 	local start_byte = #buffer - #chars - #word + 1
 	if start_byte < 1 or buffer:sub(start_byte) ~= word .. chars then
 		Logger.error(LOG, "Dictionary correction refused: the buffer no longer ends with the corrected word.")
@@ -1675,6 +1688,7 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	local buffer_before = buffer:sub(1, start_byte - 1)
 	local boundary_before = _state.start_is_word_boundary
 	local replayed = injection.tail
+	if sends then injection.replay.mods = held_modifiers(flags) end
 	local replacement_ok = M.perform_text_replacement(
 		injection.erase,
 		function()
@@ -1696,8 +1710,15 @@ function M.try_dictionary_correction(correction, chars, char_len)
 		end,
 		false, false, "hotstring", correction.section, false, injection.replay)
 	if not replacement_ok then return false end
-	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
-		buffer_before, boundary_before)
+	if chord or chars == "\t" then
+		-- What a shortcut leaves in the field is unknown, and Tab moves to another one: no Backspace takes it back.
+		_state.undoable = nil
+		if chars == "\t" then TypedWordOwner.empty(_state, "elsewhere", true) end
+	else
+		-- Return is not typed again with the word: it may send what the field holds.
+		remember_undo(true, word, injection.text .. (replayed or ""), not sends and replayed or nil, false, true,
+			buffer_before, boundary_before)
+	end
 	-- A correction of the word engine shared with the phones taken back keeps the word typed.
 	if correction.words and _state.undoable then
 		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(word) end

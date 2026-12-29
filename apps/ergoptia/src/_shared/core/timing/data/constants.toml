@@ -2298,6 +2298,12 @@ word_host_poll_ms = 10
 word_host_start_timeout_ms = 10000
 word_host_answer_timeout_ms = 60000
 
+# Windows: how long Enter, Tab or the shortcut that sends waits for the
+# correction of the word before it, then goes out alone. The engine answers in a
+# few milliseconds; below 100 ms a key still feels immediate.
+# AHK: dictionary/engine/layer.ahk.
+word_host_send_wait_ms = 80
+
 # Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the
 # extension's state. An enabled extension reports as soon as the name appears,

@@ -74,6 +74,7 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
 		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors,
 		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true,
+		coarse = {},
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -165,6 +166,71 @@ end
 -- ===================================
 
 
+--- The words a language has although nobody may want them offered: no suggestion nor correction writes one, but a word
+--- the user writes stays as it is typed. One of two languages is held back only when it is coarse in the one where it
+--- is usual: « bite » in French, not in an English sentence of who writes both.
+--- @param lists table Language → its coarse words, in lower case; empty to hold none back.
+function Engine:set_coarse(lists)
+	local held, by_language = {}, {}
+	for language, words in pairs(lists) do
+		by_language[language] = {}
+		for _, word in ipairs(words) do by_language[language][word] = true end
+	end
+	for language, words in pairs(by_language) do
+		for word in pairs(words) do
+			if not self:is_usual_elsewhere(word, language, by_language) then held[word] = true end
+		end
+	end
+	self.coarse = held
+end
+
+--- Whether a word is more usual in another language offered, where it is not coarse.
+function Engine:is_usual_elsewhere(word, language, coarse)
+	local own, elsewhere = NEVER, NEVER
+	for _, vocabulary in ipairs(self.languages) do
+		local place = vocabulary:place_of(word)
+		if place >= 0 then
+			local code = vocabulary.language
+			if code == language then
+				own = vocabulary:alone_of(place)
+			elseif not (coarse[code] and coarse[code][word]) then
+				elsewhere = max(elsewhere, vocabulary:alone_of(place))
+			end
+		end
+	end
+	return elsewhere > own
+end
+
+--- Whether letters are a word some of whose letters were held too long: « puttain ».
+local function is_repeating(typed, word)
+	if typed == nil then return false end
+	local letters, wanted = Text.chars(typed), Text.chars(word)
+	if #letters <= #wanted then return false end
+	local at = 0
+	for _, letter in ipairs(letters) do
+		if letter == wanted[at + 1] then
+			at = at + 1
+		elseif at == 0 or letter ~= wanted[at] then
+			return false
+		end
+	end
+	return at == #wanted
+end
+
+--- Whether a word may be written for the user: a coarse one never is, unless they wrote it.
+--- @param shown string The word as it would be written.
+--- @param typed string What the user wrote.
+function Engine:is_offered(shown, typed)
+	local lower = self.letters:to_lower(shown)
+	return lower == nil or not self.coarse[lower] or is_repeating(self.letters:to_lower(typed), lower)
+end
+
+--- A correction, or nil when it would write a coarse word nobody wrote.
+function Engine:admitted(made, typed)
+	if made == nil or self:is_offered(made.text, typed) then return made end
+	return nil
+end
+
 --- Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one.
 function Engine:is_listed(word)
 	-- The word lists write « coeur »: « cœur » is the same word, better written.
@@ -199,6 +265,15 @@ end
 --- Whether a lower-case word exists for this user.
 function Engine:knows(word)
 	return self.user:knows(word) or self.names[word] == true or self:is_listed(word)
+end
+
+--- A lower-case word as the languages write it: « paris » is « Paris ».
+function Engine:shown(word)
+	for _, vocabulary in ipairs(self.languages) do
+		local place = vocabulary:place_of(word)
+		if place >= 0 then return vocabulary:shown_of(place) end
+	end
+	return word
 end
 
 --- Whether the user alone writes a lower-case word, often enough to be one.
@@ -365,8 +440,10 @@ function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
 	local agreed = self:agreeing(context, next_word, beyond, strength)
 	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
-	if agreed == nil or (alone ~= nil and agreed.text ~= self.letters:to_lower(alone.text)) then return alone end
-	return agreed
+	if agreed == nil or (alone ~= nil and agreed.text ~= self.letters:to_lower(alone.text)) then
+		return self:admitted(alone, context.typed)
+	end
+	return self:admitted(agreed, context.typed)
 end
 
 --- What the words around say of a word, before its verb is made to agree with its subject.
@@ -425,7 +502,9 @@ function Engine:alternatives(context, count)
 		for _, entry in ipairs(Contest.ranked(listing.offers)) do
 			local text = letters:write(entry.text, shape)
 			if #chosen == count or (listing == mistakes and entry.score < self.min_score) then break end
-			if text ~= context.typed and not contains(chosen, text) then chosen[#chosen + 1] = text end
+			if text ~= context.typed and not contains(chosen, text) and self:is_offered(text, context.typed) then
+				chosen[#chosen + 1] = text
+			end
 		end
 	end
 	return chosen
@@ -494,7 +573,7 @@ function Engine:join(context, next_word, strength)
 			end
 		end
 	end
-	return best
+	return self:admitted(best, context.typed)
 end
 
 return M

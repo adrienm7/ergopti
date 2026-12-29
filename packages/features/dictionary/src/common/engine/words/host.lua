@@ -74,6 +74,12 @@ local function answer(...)
 	return answer_list({ ... })
 end
 
+--- A correction as « ok, text, characters erased, kind, what was typed », or « none ».
+local function made_answer(made)
+	if not made then return "none" end
+	return answer(made.text, tostring(made.erase), made.kind, made.word)
+end
+
 --- The files a release offers: for each its language, address, size, SHA-256 and name once here. None without a
 --- version, for a build that no release publishes.
 local function offers_of(listed, version)
@@ -139,16 +145,49 @@ local function requests(read_data, read_words)
 			service():set_keys(Keys.of_rows(Json.decode(must(f[3])).layouts[f[2]] or {}))
 			return answer()
 		end,
+		-- « code=character » for each key of the board: what the keys of the system's own layout type.
+		["typed-keys"] = function(f)
+			local typed = {}
+			for i = 3, #f do
+				local code, letter = f[i]:match("^(%w+)=(.+)$")
+				if not code then error("a key that is no key: " .. f[i], 0) end
+				typed[code] = letter
+			end
+			service():set_keys(Keys.of_board(Json.decode(must(f[2])).board, typed))
+			return answer()
+		end,
 		correct = function(f)
-			local made = service():correct(f[3], f[2])
-			if not made then return "none" end
-			return answer(made.text, tostring(made.erase), made.kind, made.word)
+			return made_answer(service():correct(f[3], f[2], f[4]))
+		end,
+		-- What the word being typed could be corrected to, for a driver that only offers.
+		offer = function(f)
+			return made_answer(service():offer(f[3], f[2]))
+		end,
+		-- The words that often follow the one the text ends with, after a space.
+		next = function(f)
+			return answer_list(service():next_words(f[3], tonumber(f[2])))
+		end,
+		-- A letter is erased from the text before the cursor.
+		erased = function(f)
+			service():erased(f[2])
+			return answer()
+		end,
+		-- « on » and the file of the coarse words that nothing writes, or « off ».
+		coarse = function(f)
+			if f[2] ~= "on" and f[2] ~= "off" then error("coarse is on or off: " .. tostring(f[2]), 0) end
+			service():set_coarse(f[2] == "on" and Json.decode(must(f[3])).languages or {})
+			return answer()
+		end,
+		-- How many times a word is typed before it is offered.
+		times = function(f)
+			service():set_learn_times(tonumber(f[2]) or error("times is a number: " .. tostring(f[2]), 0))
+			return answer()
 		end,
 		suggest = function(f)
 			return answer_list(service():suggest(f[4], f[2], tonumber(f[3])))
 		end,
 		learn = function(f)
-			service():learn(f[2])
+			service():learn(f[2], f[3])
 			return answer()
 		end,
 		keep = function(f)

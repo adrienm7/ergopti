@@ -4105,6 +4105,10 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
+						"Windows, macOS and Linux have the choices of the phones: a correction typed, only offered or never, how sure it must be, the grammar, how many times a word is written before it is offered, the word that usually follows, and no coarse word.",
+						"Enter, Tab and the shortcuts that send correct the last word first, and the Backspace after Enter gives it back.",
+						"A letter erased twice at the same place is trusted as typed, and a site, a file or the start of an address keeps its letters.",
+						"A mistake is weighed by the keys around it on the keyboard in use: on macOS and Linux too, and on any system layout.",
 						"A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting turns it off.",
 						"In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text never changes.",
 						"Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it, a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release publishes the words of the languages written; until then the lists shipped with the application do.",
@@ -19304,15 +19308,157 @@
 			"subsections": [],
 			"settings": [
 				{
-					"path": "hotstrings.dictionary.autocorrect",
-					"id": "autocorrect",
-					"family": "feature",
+					"path": "hotstrings.dictionary.correct",
+					"id": "correct",
+					"family": "setting",
+					"type": "enum",
+					"default": "off",
+					"recommended": "off",
+					"enum_values": [
+						"auto",
+						"offer",
+						"off"
+					],
+					"active_by_default": false,
+					"label": "Typos and accents",
+					"label_key": "menu.hotstrings.dictionary.correct",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.grammar",
+					"id": "grammar",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Correct grammar and conjugation too",
+					"label_key": "menu.hotstrings.dictionary.grammar",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.correct_send",
+					"id": "correct_send",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Correct the last word before sending (Enter, Tab)",
+					"label_key": "menu.hotstrings.dictionary.correct_send",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.words_bold",
+					"id": "words_bold",
+					"family": "setting",
+					"type": "enum",
+					"default": "normal",
+					"recommended": "normal",
+					"enum_values": [
+						"quiet",
+						"normal",
+						"eager"
+					],
+					"active_by_default": false,
+					"label": "Boldness",
+					"label_key": "menu.hotstrings.dictionary.words_bold",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.words_mild",
+					"id": "words_mild",
+					"family": "setting",
 					"type": "boolean",
 					"default": false,
 					"recommended": false,
 					"active_by_default": false,
-					"label": "Correct typos (offline dictionary)",
-					"label_key": "menu.hotstrings.dictionary.autocorrect",
+					"label": "Hide coarse words",
+					"label_key": "menu.hotstrings.dictionary.words_mild",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -19346,6 +19492,72 @@
 					"active_by_default": false,
 					"label": "Suggest word completions (Tab)",
 					"label_key": "menu.hotstrings.dictionary.completion",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.learn_times",
+					"id": "learn_times",
+					"family": "setting",
+					"type": "number",
+					"default": 2,
+					"recommended": 2,
+					"active_by_default": false,
+					"label": "Suggest a new word after typing it",
+					"label_key": "menu.hotstrings.dictionary.learn_times",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.dictionary.learn_next",
+					"id": "learn_next",
+					"family": "setting",
+					"type": "boolean",
+					"default": true,
+					"recommended": true,
+					"active_by_default": false,
+					"label": "Suggest the next word too",
+					"label_key": "menu.hotstrings.dictionary.learn_next",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -52905,11 +53117,11 @@
 			"macos": 299,
 			"linux": 280
 		},
-		"settings": 409,
+		"settings": 415,
 		"settings_per_os": {
-			"windows": 296,
-			"macos": 372,
-			"linux": 352
+			"windows": 302,
+			"macos": 378,
+			"linux": 358
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -52941,10 +53153,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1463,
+			"js_checks": 1464,
 			"windows_ahk_files": 3911,
-			"macos_lua_files": 5466,
-			"linux_lua_files": 3361,
+			"macos_lua_files": 5468,
+			"linux_lua_files": 3364,
 			"shared_lua_files": 4
 		}
 	},

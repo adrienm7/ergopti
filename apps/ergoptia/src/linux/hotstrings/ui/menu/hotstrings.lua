@@ -1791,27 +1791,30 @@ local function _manifest_hotstring_rows(ctx, config)
 	params_handlers["delays_colors"] = nil
 
 	local group_builders = {
-		-- « Dictionnaire »: the autocorrection and completion switches, drawn where
-		-- the manifest hangs its two `feature` rows, then the languages list.
+		-- « Dictionnaire »: its switches and its choices, drawn where the manifest
+		-- hangs their rows, then the languages list.
 		["hotstrings_dictionary"] = function(c)
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
 			local dictionary_ctx = {}
 			for key, value in pairs(c) do dictionary_ctx[key] = value end
 			dictionary_ctx.feature_rows = {}
 			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
-			for _, name in ipairs({ "autocorrect", "completion" }) do
-				local path = DictionarySettings.PATH[name]
-				local label = i18n_safe(require("menu.engine.manifest_reader").find_entry_by_path(path).description_key)
-				dictionary_ctx.feature_rows[path] = function()
-					local checked = DictionarySettings.current()[name] == true
-					return { label = label, checked = checked, action = function()
-						local committed = DictionarySettings.set(name, not checked)
-						if committed then require("menu.ui.builder.feature_notice").feature(label, not checked) end
-						-- Reports a refused write and has the layer follow a committed one.
-						return language_changed(committed)
-					end }
-				end
-			end
+			dictionary_ctx.commands, dictionary_ctx.state_getters = {}, {}
+			for key, value in pairs(c.commands or {}) do dictionary_ctx.commands[key] = value end
+			for key, value in pairs(c.state_getters or {}) do dictionary_ctx.state_getters[key] = value end
+			require("dictionary.engine.menu_rows").build(dictionary_ctx, {
+				t = i18n_safe, paths = DictionarySettings.PATH,
+				value = function(name) return DictionarySettings.current()[name] end,
+				set = function(name, value)
+					local committed = DictionarySettings.set(name, value)
+					if committed and type(value) == "boolean" then
+						local entry = require("menu.engine.manifest_reader").find_entry_by_path(DictionarySettings.PATH[name])
+						require("menu.ui.builder.feature_notice").feature(i18n_safe(entry.description_key), value)
+					end
+					-- Reports a refused write and has the layer follow a committed one.
+					return language_changed(committed)
+				end,
+			})
 			return ManifestMenu.build("hotstrings_dictionary_group", "Hotstrings", nil, nil, dictionary_ctx, providers)
 		end,
 		["hotstrings_typography"] = function(c)

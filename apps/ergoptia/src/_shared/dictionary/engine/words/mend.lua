@@ -214,8 +214,8 @@ function M:mend(before, next_word, strength, touches)
 	local sign = Text.utf8(sign_unit)
 	local is_capital = at == 0 and ((self.neighbors:plain(sign) ~= sign and not is_apostrophe_unit(sign_unit))
 		or Context.of(Text.from_units(units, 1, start), self.elisions, self.shortened, letters):starts_sentence())
-	if is_capital then return { text = letters:write(contest.shown, Letters.TITLE), kind = U.EDIT } end
-	return { text = contest.shown, kind = U.EDIT }
+	local shown = is_capital and letters:write(contest.shown, Letters.TITLE) or contest.shown
+	return self:admitted({ text = shown, kind = U.EDIT }, "")
 end
 
 return M

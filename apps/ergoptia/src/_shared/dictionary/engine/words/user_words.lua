@@ -217,6 +217,18 @@ function UserWords:starting_with(prefix)
 	return out
 end
 
+--- The learned words that follow a word, the most used first.
+--- @return table words in lower case
+function UserWords:followers(before)
+	local extras, out = self:after(before), {}
+	for word in pairs(extras) do out[#out + 1] = word end
+	table.sort(out, function(a, b)
+		if extras[a] ~= extras[b] then return extras[a] > extras[b] end
+		return a < b
+	end)
+	return out
+end
+
 --- The learned words that follow a word, each with what its use adds.
 function UserWords:after(before)
 	local out = {}

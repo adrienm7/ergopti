@@ -22,7 +22,10 @@
 --- 3. Only a word whose start the daemon saw: the letters back to the previous
 ---    end character, or to the start of a buffer that began at a word start.
 --- 4. Typed text is never logged: decisions are logged by their reason.
---- 5. The word engine shared with the phones (word_owner.lua) answers once the words
+--- 5. Enter, Tab and the shortcut that sends correct the last word before the
+---    key reaches the application (before_key), and the Backspace that follows
+---    Enter gives it back as typed (take_back).
+--- 6. The word engine shared with the phones (word_owner.lua) answers once the words
 ---    of every language written are here, the shipped dictionaries until then.
 --- ==============================================================================
 
@@ -31,16 +34,15 @@ local M = {}
 local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.shim")
 local Monotonic = require("core.logger.engine.monotonic")
+local Choices = require("dictionary.engine.choices")
 local GameKeys = require("layouts.engine.emulation.game_keys")
 local EvdevCodes = require("platform.input.evdev_codes")
 local LEAF = require("settings.engine.keys").LEAF
 
 local LOG = "dictionary.layer"
 
--- End characters that never finish a word to correct, as on Windows: an
--- apostrophe joins an elision to the next word (« jusqu' », « aujourd'hui »),
--- and Enter or Tab submit or move instead of ending prose.
-local NOT_WORD_ENDS = { ["'"] = true, ["’"] = true, ["\n"] = true, ["\r"] = true, ["\t"] = true }
+-- The keys that leave the line or send it, and the end of word each one is.
+local SENDING_KEYS = { [EvdevCodes.KEY_ENTER] = "\n", [EvdevCodes.KEY_TAB] = "\t" }
 
 -- One UTF-8 code point.
 local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
@@ -58,6 +60,9 @@ local _loaded = {}
 local _pending = nil
 -- The completion on screen: { candidates, completion }.
 local _offer = nil
+-- The correction made just before Enter reached the application, that the Backspace after it takes back:
+-- { typed, text, kept, ended_by, destination, committed_ms, before, at_boundary }.
+local _sent = nil
 
 
 
@@ -79,14 +84,16 @@ local _offer = nil
 ---   overlay = core/ui/ui/tooltip/llm or nil, prediction = the AI prediction engine or nil,
 ---   translate = function(key) -> text, capture_text_owner = function() -> destination|nil,
 ---   blocks_text = function() -> boolean, inject = function(erase, text, destination) -> delivery,
----   record_completion = function(typed, output, erase, category) ledgers an accepted completion,
+---   caret_steps = function(text) -> how many Backspaces erase it,
+---   record_completion = function(typed, output, erase, category) ledgers an accepted completion or a correction
+---   made before Enter or Tab,
 ---   engine = the hotstring engine, dry_run = boolean,
 ---   words = _shared/dictionary/engine/word_owner (the word engine shared with the phones) }
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
 	for _, name in ipairs({ LEAF.TYPED_LANGUAGES, "typed_language_lists", "defer", "translate",
-		"capture_text_owner", "blocks_text", "inject", "decode_toml", "record_completion" }) do
+		"capture_text_owner", "blocks_text", "inject", "caret_steps", "decode_toml", "record_completion" }) do
 		if type(ports[name]) ~= "function" then error("the dictionary layer needs the " .. name .. " port", 2) end
 	end
 	for _, name in ipairs({ "dictionary", "settings", "engine", "words" }) do
@@ -185,17 +192,18 @@ local function release(reason)
 	Logger.info(LOG, "Dictionary layer released (%s): autocorrection and completion are off.", reason)
 end
 
---- Follows the settings: schedules a load when a switch is on and the loaded
---- languages differ, releases the dictionaries when both switches are off.
+--- Follows the settings: schedules a load when something needs them and the loaded
+--- languages differ, releases the dictionaries when nothing needs them.
 --- @param reason string What asked, for the log.
 --- @return string state "off", "ready" or "pending".
 function M.apply_settings(reason)
 	if _ports == nil then error("the dictionary layer is not initialized", 2) end
 	local settings = _ports.settings.current()
-	if not (settings.autocorrect or settings.completion) then
+	if not Choices.needs_words(settings) then
 		release(reason)
 		return "off"
 	end
+	_ports.words.configure(Choices.engine_choices(settings))
 	_ports.words.follow(settings.languages, _ports.typed_language_lists())
 	local languages = languages_to_load(settings)
 	local key = table.concat(languages, ",")
@@ -289,12 +297,10 @@ end
 -- ===================================
 -- ===================================
 
---- Why the layer leaves the word an end character just finished, or nil.
-local function correction_refusal(settings, ctx)
-	if not settings.autocorrect then return "off" end
+--- Why the layer never reads the word an end character just finished, or nil.
+local function reading_refusal(settings, ctx)
 	if ctx.preview_showing then return "preview_shown" end
 	if ctx.blocked then return "protected_field" end
-	if NOT_WORD_ENDS[ctx.terminator] then return "not_a_word_end" end
 	return app_refusal(settings, ctx.app_id)
 end
 
@@ -321,18 +327,39 @@ end
 
 --- The correction of the word engine shared with the phones, which reads the text before the cursor; a word it
 --- leaves is learned.
-local function words_correction(ctx)
+--- @param refusal string|nil Why nothing may be corrected here: the word is then only learned.
+local function words_correction(ctx, settings, refusal)
 	local cps = {}
 	for cp in ctx.buffer:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
 	local before = table.concat(cps, "", 1, #cps - codepoints(ctx.terminator))
-	local made = _ports.words.correct(before, _constants.words.strength)
+	local made = not refusal and _ports.words.correct(before, settings.words_bold, ctx.terminator)
 	if not made then
-		_ports.words.learn(before)
-		return nil, "no_correction"
+		_ports.words.learn(before, ctx.terminator)
+		return nil, refusal or "no_correction"
 	end
 	Logger.debug(LOG, "Correction (%s, words in context): %d char(s) replaced.", made.kind, made.erase)
 	return correction_result(ctx, made.word, made.text, made.erase, _constants.ledger.category,
 		_constants.ledger.correction_section, { kind = made.kind, word = made.word })
+end
+
+--- The correction of the shipped dictionaries, while the words of a language written are not here.
+--- @return table|nil correction, string|nil reason
+local function shipped_correction(settings, word, app_id)
+	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
+	return _engine:correct(word, active_for(settings, app_id))
+end
+
+--- The correction of the word before a key that leaves the line, by the engine that answers.
+--- @return table|nil { word, text, erase, kind, category }
+local function correction_before(settings, before, word, ended_by, app_id)
+	if words_ready() then
+		local made = _ports.words.correct(before, settings.words_bold, ended_by)
+		return made and { word = made.word, text = made.text, erase = made.erase, kind = made.kind,
+			category = _constants.ledger.category } or nil
+	end
+	local correction = shipped_correction(settings, word, app_id)
+	return correction and { word = word, text = correction.output, erase = correction.erase, kind = correction.kind,
+		category = correction.category } or nil
 end
 
 --- The autocorrection of the word an end character just finished, as a
@@ -342,17 +369,117 @@ end
 function M.correction(ctx)
 	if not M.is_ready() then return nil, "not_loaded" end
 	local settings = _ports.settings.current()
-	local reason = correction_refusal(settings, ctx)
+	local reason = reading_refusal(settings, ctx)
 	if reason then return nil, reason end
-	local word, unread = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true)
+	local word, unread
+	if words_ready() then
+		local before = Choices.judged(ctx.buffer:sub(1, #ctx.buffer - #ctx.terminator))
+		word, unread = M.word_before(before, ctx.at_boundary, ctx.is_terminator, false)
+	else
+		word, unread = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator, true)
+	end
 	if not word then return nil, unread end
-	if words_ready() then return words_correction(ctx) end
-	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
-	local correction, refusal = _engine:correct(word, active_for(settings, ctx.app_id))
-	if not correction then return nil, refusal end
+	local refusal = Choices.correction_refusal(settings, ctx.terminator)
+	-- Enter and Tab already reached the application: what they end was corrected before (before_key).
+	if Choices.SENDING[ctx.terminator] then refusal = refusal or "not_a_word_end" end
+	if words_ready() then return words_correction(ctx, settings, refusal) end
+	if refusal then return nil, refusal end
+	local correction, unknown = shipped_correction(settings, word, ctx.app_id)
+	if not correction then return nil, unknown end
 	Logger.debug(LOG, "Correction (%s, %s): %d char(s) replaced.", correction.kind, correction.language, correction.erase)
 	return correction_result(ctx, word, correction.output, correction.erase, correction.category, correction.section,
 		{ kind = correction.kind, language = correction.language })
+end
+
+--- The end of word a key about to reach the application is: Enter, alone or in the shortcut that sends, or Tab.
+--- @param detail table The key press { code, mods }.
+--- @return string|nil ended_by, boolean|nil chord Whether a shortcut sends rather than the key itself.
+local function sending(detail)
+	local ended_by = SENDING_KEYS[detail.code]
+	if ended_by == nil then return nil end
+	local mods = type(detail.mods) == "table" and detail.mods or {}
+	if mods.alt or mods.altgr then return nil end
+	local chord = (mods.ctrl or mods.meta) and true or false
+	if ended_by == "\t" and (chord or mods.shift) then return nil end
+	return ended_by, chord
+end
+
+--- Corrects the word before the cursor as Enter, Tab or the shortcut that sends is about to reach the application.
+--- @param detail table The key press { code, mods }.
+--- @param ctx table { app_id, is_terminator, preview_showing, blocked, claimed = function(word) -> whether a hotstring
+---   takes that word at this key }
+--- @return boolean corrected
+function M.before_key(detail, ctx)
+	if type(detail) ~= "table" then return false end
+	-- Only the very next key takes the last correction back, and only when it is Backspace (take_back).
+	if detail.code ~= EvdevCodes.KEY_BACKSPACE then _sent = nil end
+	if not M.is_ready() or _ports.dry_run then return false end
+	local ended_by, chord = sending(detail)
+	if ended_by == nil then return false end
+	local settings = _ports.settings.current()
+	if Choices.correction_refusal(settings, ended_by) or reading_refusal(settings, ctx) then return false end
+	local before, at_boundary = _ports.engine:current_buffer(), _ports.engine:buffer_starts_at_word_boundary()
+	-- A word a space already ended was judged there: nothing is left to judge.
+	local word = M.word_before(words_ready() and Choices.judged(before) or before, at_boundary, ctx.is_terminator, false)
+	if not word or ctx.claimed(word) then return false end
+	local made = correction_before(settings, before, word, ended_by, ctx.app_id)
+	if not made then
+		if chord and words_ready() then _ports.words.learn(before, ended_by) end
+		return false
+	end
+	local destination = _ports.capture_text_owner()
+	if not destination then return false end
+	local called, delivery = pcall(_ports.inject, made.erase, made.text, destination)
+	if not called or type(delivery) ~= "table" or delivery.ok ~= true then
+		_ports.engine:reset(false, nil, nil, "gone")
+		Logger.error(LOG, "The last word was not corrected; the word buffer is reset: %s.",
+			tostring(called and type(delivery) == "table" and delivery.error or delivery))
+		return false
+	end
+	_ports.engine:apply_expansion({ backspace_count = made.erase, replacement = made.text })
+	_ports.record_completion(made.word, made.text, made.erase, made.category)
+	Logger.debug(LOG, "Last word corrected before it is sent (%s): %d char(s) replaced.", made.kind, made.erase)
+	-- What a shortcut leaves in the field is unknown and Tab moves elsewhere: only after Enter does the field still
+	-- hold the word, when it holds anything.
+	if ended_by == "\n" and not chord then
+		local cps = {}
+		for cp in before:gmatch(CODEPOINT) do cps[#cps + 1] = cp end
+		_sent = { typed = made.word, text = made.text, ended_by = ended_by, destination = destination,
+			committed_ms = Monotonic.now_ms(), before = table.concat(cps, "", 1, #cps - made.erase),
+			at_boundary = at_boundary }
+	end
+	return true
+end
+
+--- A Backspace that reached the application: right after Enter, it gives back the word it corrected. Enter
+--- is not typed again, since it may send what the field holds.
+--- @param ctx table { enabled = whether a Backspace undoes at all, window_ms = for how long }
+--- @return boolean restored True when the word buffer already follows it.
+function M.take_back(ctx)
+	local sent = _sent
+	_sent = nil
+	if sent == nil or not ctx.enabled then return false end
+	if Monotonic.now_ms() - sent.committed_ms > ctx.window_ms then return false end
+	local buffer, expected = _ports.engine:current_buffer(), sent.text .. sent.ended_by
+	if buffer:sub(-#expected) ~= expected then return false end
+	-- Another field, or one nobody can answer for: nothing is written there.
+	if type(sent.destination.current) == "function" and sent.destination.current() ~= true then return false end
+	if words_ready() then _ports.words.keep(sent.typed) end
+	local called, delivery = pcall(_ports.inject, _ports.caret_steps(sent.text), sent.typed, sent.destination)
+	if called and type(delivery) == "table" and delivery.ok == true then
+		_ports.engine:restore(sent.before .. sent.typed, sent.at_boundary, math.floor(Monotonic.now_ms()))
+		Logger.debug(LOG, "The last word is back as typed (%d char(s)).", codepoints(sent.typed))
+		return true
+	end
+	_ports.engine:reset(false, nil, nil, "gone")
+	Logger.error(LOG, "The last word was not given back: %s.",
+		tostring(called and type(delivery) == "table" and delivery.error or delivery))
+	return true
+end
+
+--- A letter is about to leave the word buffer, erased by the user: one erased twice and typed again is meant.
+function M.erased()
+	if words_ready() then _ports.words.erased(_ports.engine:current_buffer()) end
 end
 
 --- A correction of the word engine taken back by Backspace: the word typed is a word from now on.
@@ -379,9 +506,10 @@ end
 
 --- Why no completion is offered after this key, or nil.
 local function completion_refusal(settings, ctx)
-	if not settings.completion then return "off" end
+	if not Choices.offers(settings) then return "off" end
 	if ctx.expanded then return "expanded" end
-	if ctx.is_terminator then return "word_end" end
+	-- After a space, only the word that usually follows is offered.
+	if ctx.is_terminator and not (words_ready() and ctx.buffer:sub(-1) == " ") then return "word_end" end
 	if ctx.preview_showing then return "preview_shown" end
 	if ctx.blocked then return "protected_field" end
 	if not _ports.overlay then return "no_overlay" end
@@ -389,21 +517,21 @@ local function completion_refusal(settings, ctx)
 	return app_refusal(settings, ctx.app_id)
 end
 
---- The best word of the word engine shared with the phones for the word being typed, as a completion.
-local function words_completion(word, ctx)
-	local best = _ports.words.best_ending(word, ctx.buffer, _constants.words.strength)
-	if best == nil then return nil, "no_completion" end
-	local ledger = _constants.ledger
-	return { output = best, erase = codepoints(word),
-		suffix = best:sub(1, #word) == word and best:sub(#word + 1) or nil,
-		category = ledger.category, section = ledger.completion_section, accept_label_key = ledger.accept_label_key }
-end
-
---- The completion of the word being typed, or nil and why.
-local function completion_of(word, settings, ctx)
-	if words_ready() then return words_completion(word, ctx) end
-	if _engine == nil or not loaded_for(settings) then return nil, "not_loaded" end
-	return _engine:complete(word, active_for(settings, ctx.app_id))
+--- What the bubble offers for the word being typed, or nil and why.
+local function completion_of(settings, ctx)
+	local word, unread
+	if not ctx.is_terminator then
+		word, unread = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator_char, false)
+		if not word then return nil, unread end
+	end
+	if words_ready() then
+		local offer = Choices.offer(_ports.words, settings, word, ctx.buffer, _constants.ledger)
+		return offer, offer == nil and "no_completion" or nil
+	end
+	if _engine == nil or not loaded_for(settings) or not settings.completion then return nil, "not_loaded" end
+	local completion, refusal = _engine:complete(word, active_for(settings, ctx.app_id))
+	if completion then completion.typed = word end
+	return completion, refusal
 end
 
 --- Offers the completion of the word being typed after a text key, or
@@ -417,12 +545,10 @@ function M.on_key(ctx)
 	local reason = completion_refusal(settings, ctx)
 	local completion
 	if not reason then
-		local word
-		word, reason = M.word_before(ctx.buffer, ctx.at_boundary, ctx.is_terminator_char, false)
-		if word then completion, reason = completion_of(word, settings, ctx) end
+		completion, reason = completion_of(settings, ctx)
 		if completion then
-			local chunks = completion.suffix
-				and { { type = "equal", text = word }, { type = "insert", text = completion.suffix } }
+			local chunks = completion.suffix and completion.typed ~= ""
+				and { { type = "equal", text = completion.typed }, { type = "insert", text = completion.suffix } }
 				or { { type = "insert", text = completion.output } }
 			local candidates = { { to_type = completion.output, chunks = chunks,
 				shortcut_label = _ports.translate(completion.accept_label_key) } }
@@ -436,7 +562,7 @@ function M.on_key(ctx)
 				_offer = nil
 				return false, "overlay_refused"
 			end
-			_offer = { candidates = candidates, completion = completion, typed = word }
+			_offer = { candidates = candidates, completion = completion, typed = completion.typed }
 			return true
 		end
 	end
@@ -492,7 +618,7 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _available, _excluded, _constants = nil, nil, nil, nil
-	_engine, _loaded_key, _loaded, _pending, _offer = nil, nil, {}, nil, nil
+	_engine, _loaded_key, _loaded, _pending, _offer, _sent = nil, nil, {}, nil, nil, nil
 end
 
 return M

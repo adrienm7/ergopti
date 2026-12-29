@@ -1,0 +1,9 @@
+# _shared/tests/corpus/config_migrations/shipped_dictionary_switch_on_corrects/expected.toml
+
+[_meta]
+schema_version = 33
+
+[hotstrings.dictionary]
+correct = "auto"
+completion = true
+languages = ["en", "fr"]

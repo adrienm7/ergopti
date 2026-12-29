@@ -39,6 +39,7 @@ local function daemon_double()
 	daemon.dry_run = true
 	daemon.inject = function() end
 	daemon.record_completion = function() end
+	daemon.caret_steps = function() end
 	daemon.defer = function(fn) daemon.deferred[#daemon.deferred + 1] = fn end
 	daemon.focus_guard = {
 		capture_text_owner = function() return daemon.owner end,
@@ -81,7 +82,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 				dictionary = require("dictionary.engine"), settings = require(SETTINGS),
 				decode_toml = require("core.text.engine.toml_codec.codec").decode,
 				defer = daemon.defer, overlay = daemon.overlay, prediction = daemon.prediction, inject = daemon.inject,
-				record_completion = daemon.record_completion, engine = daemon.engine,
+				record_completion = daemon.record_completion, caret_steps = daemon.caret_steps, engine = daemon.engine,
 			}) do
 				helpers.assert_true(rawequal(ports[name], owner), name .. " must be its owner's")
 			end
@@ -125,7 +126,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 			[START] = false, [LAYER] = false, [LOGGER] = logger, [WORDS] = words_double(),
 			[LANGUAGES] = { current = function() return { languages = { "en" }, apps = {} } end },
 			[SETTINGS] = { current = function()
-				return { autocorrect = true, completion = false, languages = { "fr" }, disabled_apps = {} }
+				return { correct = "auto", completion = false, languages = { "fr" }, disabled_apps = {} }
 			end, refresh = function() return true end },
 		}, function()
 			require(START).start(daemon)

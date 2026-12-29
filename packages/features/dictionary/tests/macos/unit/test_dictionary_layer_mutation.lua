@@ -37,10 +37,17 @@ local GLOBALS = Recorder.global_names()
 local function port_starts()
 	helpers.it("names the setting path of each leaf", function()
 		local layer = new_layer()
-		helpers.assert_eq(layer.SETTING, {
-			autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
-			languages = "hotstrings.dictionary.languages", disabled_apps = "hotstrings.dictionary.disabled_apps",
-		})
+		local paths, fields = {}, {}
+		for name in pairs(DEFAULTS) do
+			paths[name] = "hotstrings.dictionary." .. name
+			fields["dictionary_" .. name] = "kept " .. name
+		end
+		helpers.assert_eq(layer.SETTING, paths)
+		fields.other = "not a dictionary setting"
+		local leaves = {}
+		for name in pairs(DEFAULTS) do leaves[name] = "kept " .. name end
+		helpers.assert_eq(layer.of_state(fields), leaves, "the menu state holds each under its own field")
+		helpers.assert_eq(layer.of_state({}), {}, "an absent field stays absent: the default applies")
 	end)
 
 	helpers.it("refuses a start without each of its ports, and can still start after", function()
@@ -83,9 +90,9 @@ local function port_starts()
 	end)
 
 	helpers.it("announces a start and a ready driver with the layer on", function()
-		for _, switch in ipairs({ "autocorrect", "completion" }) do
+		for _, switch in ipairs({ { "correct", "auto" }, { "correct", "offer" }, { "completion", true } }) do
 			local layer, world = new_layer()
-			helpers.assert_eq(layer.configure({ [switch] = true }), true, "settings may come before the ports")
+			helpers.assert_eq(layer.configure({ [switch[1]] = switch[2] }), true, "settings may come before the ports")
 			Recorder.take(world.lines)
 			layer.init(world.deps)
 			helpers.assert_eq(#world.timers, 0, "no load before the driver is ready")
@@ -94,8 +101,8 @@ local function port_starts()
 				"start dictionary.layer Initializing the dictionary layer…",
 				"success dictionary.layer Dictionary layer initialized (on).",
 				"debug dictionary.layer Driver ready — dictionaries load now.",
-			}, switch)
-			helpers.assert_eq(#world.timers, 1, switch)
+			}, switch[1])
+			helpers.assert_eq(#world.timers, 1, switch[1])
 		end
 	end)
 end
@@ -111,25 +118,31 @@ local function port_settings()
 	helpers.it("takes the manifest default of each absent setting", function()
 		local layer, world = new_layer()
 		helpers.assert_eq(layer.settings(), DEFAULTS, "before any publication")
-		world.defaults = { autocorrect = true, completion = true, languages = { "en" }, disabled_apps = { "com.example.Mail" } }
+		world.defaults = Fixture.settings_with({ correct = "auto", completion = true, languages = { "en" },
+			disabled_apps = { "com.example.Mail" } })
 		layer.configure({})
 		helpers.assert_eq(layer.settings(), world.defaults)
-		local given = { autocorrect = false, completion = false, languages = { "fr", "en" }, disabled_apps = { "a", "b" } }
+		local given = { correct = "off", correct_send = false, grammar = false, completion = false, learn_times = 7,
+			learn_next = false, words_bold = "eager", words_mild = true, languages = { "fr", "en" }, disabled_apps = { "a", "b" } }
 		layer.configure(given)
 		helpers.assert_eq(layer.settings(), given, "a published false wins over a default that is on")
-		helpers.assert_eq(world.lines[#world.lines], "debug dictionary.layer Settings: autocorrect false, completion false, "
+		helpers.assert_eq(world.lines[#world.lines], "debug dictionary.layer Settings: correct off, completion false, "
 			.. "languages fr,en, 2 disabled application(s).")
 	end)
 
 	helpers.it("refuses malformed settings with their reason and keeps those in force", function()
 		local layer, world = new_layer()
-		local in_force = { autocorrect = true, completion = false, languages = { "en" }, disabled_apps = { "a" } }
+		local in_force = Fixture.settings_with({ correct = "auto", languages = { "en" }, disabled_apps = { "a" } })
 		layer.configure(in_force)
 		Recorder.take(world.lines)
 		local cases = {
 			{ "on", "dictionary settings must be a table" },
-			{ { autocorrect = "yes" }, "dictionary settings: autocorrect must be a boolean" },
-			{ { completion = 1 }, "dictionary settings: completion must be a boolean" },
+			{ { correct = "yes" }, "dictionary settings: correct refuses this value" },
+			{ { correct = true }, "dictionary settings: correct refuses this value" },
+			{ { completion = 1 }, "dictionary settings: completion refuses this value" },
+			{ { words_bold = "loud" }, "dictionary settings: words_bold refuses this value" },
+			{ { learn_times = 0 }, "dictionary settings: learn_times refuses this value" },
+			{ { learn_times = 2.5 }, "dictionary settings: learn_times refuses this value" },
 			{ { languages = "fr" }, "dictionary settings: languages must be a list" },
 			{ { languages = { "fr", "" } }, "dictionary settings: languages[2] is not a non-empty string" },
 			{ { languages = { 1 } }, "dictionary settings: languages[1] is not a non-empty string" },
@@ -183,7 +196,7 @@ end)
 --- Loads scheduled, canceled and refused.
 local function load_scheduling()
 	helpers.it("loads every shipped dictionary on the next timer turn, once", function()
-		local layer, world = prepared({ autocorrect = true })
+		local layer, world = prepared({ correct = "auto" })
 		helpers.assert_eq(#world.timers, 1)
 		helpers.assert_eq(world.timers[1].delay, 0)
 		layer.configure({ completion = true })
@@ -203,7 +216,7 @@ local function load_scheduling()
 			"start dictionary.layer Loading the dictionaries…",
 			"success dictionary.layer Dictionaries loaded in 12 ms (en, fr).",
 		})
-		layer.configure({ autocorrect = true })
+		layer.configure({ correct = "auto" })
 		helpers.assert_eq(#world.timers, 1, "a loaded layer does not load again")
 		forget(world)
 		world.timers[1].fire()
@@ -212,32 +225,32 @@ local function load_scheduling()
 	end)
 
 	helpers.it("cancels a load that has not run, and ignores a turn that still comes", function()
-		local layer, world = prepared({ autocorrect = true })
+		local layer, world = prepared({ correct = "auto" })
 		local handle = world.timers[1]
-		layer.configure({ autocorrect = false })
+		layer.configure({ correct = "off" })
 		local cancelled = calls_of(world, "cancel")
 		helpers.assert_eq(#cancelled, 1)
 		helpers.assert_true(rawequal(cancelled[1][1], handle), "the pending timer itself")
 		handle.fire()
 		helpers.assert_eq(layer.is_loaded(), false)
 		helpers.assert_eq(calls_of(world, "read_file"), {})
-		layer.configure({ autocorrect = false })
+		layer.configure({ correct = "off" })
 		helpers.assert_eq(#calls_of(world, "cancel"), 1, "a canceled load is forgotten")
 		for _, line in ipairs(world.lines) do
 			helpers.assert_true(line ~= RELEASED, "nothing was loaded, nothing is released")
 		end
-		layer.configure({ autocorrect = true })
+		layer.configure({ correct = "auto" })
 		helpers.assert_eq(#world.timers, 2, "switching on again asks for a load again")
 	end)
 
 	helpers.it("reports a load the timer refused and asks again later", function()
 		for _, refusal in ipairs({ false, "armed" }) do
-			local layer, world = prepared({ autocorrect = true }, function(world) world.armed = refusal end)
+			local layer, world = prepared({ correct = "auto" }, function(world) world.armed = refusal end)
 			helpers.assert_eq(#world.timers, 1)
-			layer.configure({ autocorrect = true })
+			layer.configure({ correct = "auto" })
 			helpers.assert_eq(world.lines[#world.lines], "error dictionary.layer The dictionary load could not be scheduled.")
 			helpers.assert_eq(#world.timers, 2, "a refused timer is not kept as pending")
-			layer.configure({ autocorrect = false })
+			layer.configure({ correct = "off" })
 			helpers.assert_eq(calls_of(world, "cancel"), {}, "nor cancelled")
 		end
 	end)
@@ -253,7 +266,7 @@ local function load_release()
 		}
 		for _, case in ipairs(cases) do
 			local field, broken, reason = case[1], case[2], case[3]
-			local layer, world = prepared({ autocorrect = true })
+			local layer, world = prepared({ correct = "auto" })
 			local healthy = world[field]
 			world[field] = broken
 			world.timers[1].fire()
@@ -265,7 +278,7 @@ local function load_release()
 			helpers.assert_contains(world.lines[2], reason)
 			helpers.assert_eq(world.watcher, nil, "no application is followed for nothing")
 			world[field] = healthy
-			layer.configure({ autocorrect = true })
+			layer.configure({ correct = "auto" })
 			helpers.assert_eq(#world.timers, 2, field)
 			world.timers[2].fire()
 			helpers.assert_eq(layer.is_loaded(), true, field)
@@ -274,10 +287,10 @@ local function load_release()
 
 	helpers.it("releases the dictionaries and the watcher once when both switches go off", function()
 		local layer, world = loaded()
-		layer.configure({ autocorrect = true, completion = false })
+		layer.configure({ correct = "auto", completion = false })
 		helpers.assert_eq(layer.is_loaded(), true, "one switch is enough to keep them")
 		forget(world)
-		layer.configure({ autocorrect = false, completion = false })
+		layer.configure({ correct = "off", completion = false })
 		helpers.assert_eq(layer.is_loaded(), false)
 		helpers.assert_eq(#world.calls, 1, "a finished load has no timer left to cancel")
 		helpers.assert_eq(world.calls[1][1], "stop")
@@ -296,13 +309,13 @@ local function load_release()
 	end)
 
 	helpers.it("forgets its ports, its settings and its ready driver on a reset", function()
-		local layer, world = prepared({ autocorrect = true, languages = { "en" } })
+		local layer, world = prepared({ correct = "auto", languages = { "en" } })
 		layer._reset_for_tests()
 		helpers.assert_eq(#calls_of(world, "cancel"), 1)
 		layer._reset_for_tests()
 		helpers.assert_eq(layer.settings(), DEFAULTS)
 		layer.init(world.deps)
-		layer.configure({ autocorrect = true })
+		layer.configure({ correct = "auto" })
 		helpers.assert_eq(#world.timers, 1, "the driver is not ready again yet")
 		layer.mark_ready()
 		helpers.assert_eq(#world.timers, 2)

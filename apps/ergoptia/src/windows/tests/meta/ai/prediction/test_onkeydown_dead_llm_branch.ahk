@@ -34,8 +34,11 @@ _OKDLB_TabEnterBranchFeedsBridge() {
 	Assert(KeyClass != "", "the canonical context-reset owner must exist")
 	TabEntry := InStr(KeyClass, "0x09, true")
 	EnterEntry := InStr(KeyClass, "0x0D, true")
-	BridgeFeed := InStr(Seg,
-		"LLM_Bridge_FeedKeyDownIfActive(VK, true)", true, ResetBranch)
+	; The branch leaves the word through its owner, which feeds the bridge.
+	Leave := _DriverFuncBody("_PrefixLeaveOnKey")
+	Assert(InStr(Leave, "LLM_Bridge_FeedKeyDownIfActive(VK, true)") > 0,
+		"the owner of a key that leaves the word must feed the LLM bridge")
+	BridgeFeed := InStr(Seg, "_PrefixLeaveOnKey(VK, IsArrow)", true, ResetBranch)
 	CatchPos := InStr(Seg, "} catch", true, ResetBranch)
 	Assert(ResetBranch > 0 and TabEntry > 0 and KS_IsContextResetKey(0x09)
 		and EnterEntry > 0 and KS_IsContextResetKey(0x0D),

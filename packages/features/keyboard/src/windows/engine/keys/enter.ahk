@@ -137,9 +137,18 @@ $SC01C:: _EnterDispatch()
 ; The criterion reads the tap-hold first, as the hook runs it on every Enter.
 #HotIf (TapHoldTapAction(TapHold, "enter") == "" or TapHoldTapAction(TapHold, "enter") == "enter") and TapHoldHoldModifier(TapHold, "enter") == "" and TapHoldHoldLayer(TapHold, "enter") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringEndKeyClaim(0x0D, "`n")
 $SC01C:: {
-	if !HotstringCompleteEndKey("`n")
-		TapHoldEmitKeyTap("Enter")
+	if HotstringCompleteEndKey("`n")
+		return
+	HotstringEndKeyPassed(0x0D)
+	TapHoldEmitKeyTap("Enter")
 }
+#HotIf
+
+; The shortcuts that send, or that start a new line where Enter sends: the last
+; word is corrected before one reaches the application, as before Enter alone.
+#HotIf not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringSendChordClaim()
+$^SC01C:: HotstringSendAfterCorrection("Ctrl")
+$+SC01C:: HotstringSendAfterCorrection("Shift")
 #HotIf
 
 

@@ -99,7 +99,14 @@ local function ports_over(state)
 				helpers.assert_true(self == state.ports.engine, "the hotstring engine is the receiver")
 				record(calls, "reset", ...)
 			end,
+			current_buffer = function() return state.buffer end,
+			buffer_starts_at_word_boundary = function() return state.at_boundary end,
+			restore = function(self, ...)
+				helpers.assert_true(self == state.ports.engine, "the hotstring engine is the receiver")
+				record(calls, "restore", ...)
+			end,
 		},
+		caret_steps = function(...) record(calls, "caret_steps", ...); return state.caret_steps end,
 		dry_run = false,
 		-- The word engine shared with the phones, silent until a case makes it ready (state.words).
 		words = {
@@ -109,6 +116,10 @@ local function ports_over(state)
 			refresh_keys = function() record(state.words.calls, "refresh_keys") end,
 			correct = function(...) record(state.words.calls, "correct", ...); return state.words.corrections[(...)] end,
 			best_ending = function(...) record(state.words.calls, "best_ending", ...); return state.words.endings[(...)] end,
+			offer = function(...) record(state.words.calls, "offer", ...); return state.words.offers[(...)] end,
+			next_word = function(...) record(state.words.calls, "next_word", ...); return state.words.following[(...)] end,
+			configure = function(...) record(state.words.calls, "configure", ...) end,
+			erased = function(...) record(state.words.calls, "erased", ...) end,
 			learn = function(...) record(state.words.calls, "learn", ...) end,
 			keep = function(...) record(state.words.calls, "keep", ...) end,
 		},
@@ -117,16 +128,18 @@ local function ports_over(state)
 	return ports
 end
 
---- The answers of a healthy daemon with both switches on.
+--- The answers of a healthy daemon that corrects and completes.
 local function new_state()
 	local state = {
 		calls = {}, deferred = {}, available = { "en", "fr" },
-		constants = { source = "constants", words = { strength = "normal" },
+		constants = { source = "constants",
 			ledger = { category = "ledger_category", correction_section = "ledger_section",
 				completion_section = "completion_section", accept_label_key = "key.accept" } },
-		words = { ready = false, calls = {}, corrections = {}, endings = {} },
-		settings = { autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = {} },
+		words = { ready = false, calls = {}, corrections = {}, endings = {}, offers = {}, following = {} },
+		settings = { correct = "auto", correct_send = true, grammar = true, completion = true, learn_times = 2,
+			learn_next = true, words_bold = "normal", words_mild = false, languages = { "fr" }, disabled_apps = {} },
 		typed = { "en" }, typed_lists = {}, active = { source = "active" }, ai = false, blocked = false,
+		buffer = "", at_boundary = true, caret_steps = 7,
 		owner = { field = "owned" }, delivery = { ok = true }, refresh_ok = true,
 	}
 	state.engine = {

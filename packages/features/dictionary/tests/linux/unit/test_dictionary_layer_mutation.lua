@@ -77,7 +77,7 @@ local function init_refusals()
 	helpers.it("dictionary layer names the port it lacks and stays uninitialized", function()
 		local cases = { { "data_dir", { 5, "" }, "its data_dir" }, { "dry_run", { "no" }, "the dry_run flag" } }
 		for _, name in ipairs({ "typed_languages", "typed_language_lists", "defer", "translate",
-			"capture_text_owner", "blocks_text", "inject", "decode_toml", "record_completion" }) do
+			"capture_text_owner", "blocks_text", "inject", "caret_steps", "decode_toml", "record_completion" }) do
 			cases[#cases + 1] = { name, { {} }, "the " .. name .. " port" }
 		end
 		for _, name in ipairs({ "dictionary", "settings", "engine" }) do
@@ -180,13 +180,13 @@ local function lifecycle_loads()
 	end)
 
 	helpers.it("dictionary layer loads for either switch alone", function()
-		for _, switch in ipairs({ "autocorrect", "completion" }) do
+		for _, switch in ipairs({ { "correct", "auto" }, { "correct", "offer" }, { "completion", true } }) do
 			local layer, state = initialised(function(state)
-				state.settings.autocorrect, state.settings.completion = false, false
-				state.settings[switch] = true
+				state.settings.correct, state.settings.completion = "off", false
+				state.settings[switch[1]] = switch[2]
 			end)
-			helpers.assert_eq(layer.apply_settings("test"), "pending", switch)
-			helpers.assert_eq(#state.deferred, 1, switch)
+			helpers.assert_eq(layer.apply_settings("test"), "pending", switch[1])
+			helpers.assert_eq(#state.deferred, 1, switch[1])
 		end
 	end)
 
@@ -220,7 +220,7 @@ local function lifecycle_releases()
 		helpers.assert_eq(layer.on_key(typing("bonj")), true)
 		Recorder.take(state.calls)
 		Recorder.take(state.lines)
-		state.settings.autocorrect, state.settings.completion = false, false
+		state.settings.correct, state.settings.completion = "off", false
 		helpers.assert_eq(layer.apply_settings("the menu"), "off")
 		helpers.assert_eq(layer.is_ready(), false)
 		helpers.assert_eq(state.calls, { { n = 1, "hide" } }, "the completion on screen goes with them")
@@ -238,7 +238,7 @@ local function lifecycle_releases()
 		local layer, state = initialised()
 		layer.apply_settings("on")
 		Recorder.take(state.lines)
-		state.settings.autocorrect, state.settings.completion = false, false
+		state.settings.correct, state.settings.completion = "off", false
 		helpers.assert_eq(layer.apply_settings("off"), "off")
 		helpers.assert_eq(state.lines,
 			{ "info dictionary.layer Dictionary layer released (off): autocorrection and completion are off." })
@@ -278,7 +278,7 @@ local function lifecycle_failures()
 		Recorder.take(state.calls)
 		Recorder.take(state.lines)
 		-- The completion drawn before the failure is all the layer still holds.
-		state.settings.autocorrect, state.settings.completion = false, false
+		state.settings.correct, state.settings.completion = "off", false
 		layer.apply_settings("off")
 		helpers.assert_eq(state.calls, { { n = 1, "hide" } })
 		helpers.assert_eq(#state.lines, 1, "the release is announced")

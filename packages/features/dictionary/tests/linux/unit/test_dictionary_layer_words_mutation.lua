@@ -98,7 +98,7 @@ helpers.describe("dictionary layer correction, exactly", function()
 		helpers.assert_eq(layer.correction(finished("tres ", { terminator = " ;" })).backspace_count, 6)
 	end)
 
-	helpers.it("dictionary correction never follows an apostrophe, Enter or Tab", function()
+	helpers.it("dictionary correction never follows an apostrophe, nor Enter or Tab once they are typed", function()
 		local layer, state = ready()
 		for _, terminator in ipairs({ "'", "’", "\n", "\r", "\t" }) do
 			helpers.assert_eq(results(layer.correction(finished("tres ", { terminator = terminator }))),
@@ -112,19 +112,19 @@ helpers.describe("dictionary layer correction, exactly", function()
 		local cases = {
 			{ { preview_showing = true, blocked = true, terminator = "'", app_id = "kitty" }, "preview_shown" },
 			{ { blocked = true, terminator = "'", app_id = "kitty" }, "protected_field" },
-			{ { terminator = "'", app_id = "kitty" }, "not_a_word_end" },
-			{ { app_id = "kitty" }, "excluded_app" },
+			{ { terminator = "'", app_id = "kitty" }, "excluded_app" },
 			{ { app_id = "gimp" }, "disabled_app" },
 			{ { app_id = "GIMP" }, "disabled_app" },
-			{ { at_boundary = false }, "word_start_unseen" },
-			{ { buffer = " " }, "empty" },
+			{ { terminator = "'", at_boundary = false }, "word_start_unseen" },
+			{ { terminator = "'", buffer = " " }, "empty" },
+			{ { terminator = "'" }, "not_a_word_end" },
 			{ { buffer = "xyz " }, "no_candidate" },
 		}
 		for _, case in ipairs(cases) do
 			helpers.assert_eq(results(layer.correction(finished("tres ", case[1]))), { n = 2, nil, case[2] }, case[2])
 		end
-		state.settings.autocorrect = false
-		helpers.assert_eq(results(layer.correction(finished("tres ", { preview_showing = true }))), { n = 2, nil, "off" })
+		state.settings.correct = "off"
+		helpers.assert_eq(results(layer.correction(finished("tres "))), { n = 2, nil, "off" })
 		helpers.assert_eq(state.lines, {}, "a silent answer logs no correction")
 	end)
 

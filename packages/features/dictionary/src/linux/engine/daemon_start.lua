@@ -20,6 +20,17 @@ local function typed_language_lists(typed)
 	return lists
 end
 
+--- What each key of the system's layout types, by its W3C code: the letters one hits by mistake are its neighbors.
+local function system_key_text(Json, FileSystem)
+	local keys = Json.decode(assert(FileSystem.read(
+		require("core.fs.engine.paths").shared("layouts/data/keycodes/physical_keys.json")), "physical_keys.json missing")).keys
+	local KeyboardLayout = require("layouts.adapters.keyboard_layout")
+	return function(code)
+		local typed = KeyboardLayout.base_symbol(keys[code].evdev)
+		return typed and not typed.dead and typed.text or nil
+	end
+end
+
 --- Starts the word engine shared with the phones: its words, those the user's typing taught, the keys of the layout.
 local function start_words(data_dir, defer)
 	local Words = require("dictionary.engine.word_owner")
@@ -39,11 +50,12 @@ local function start_words(data_dir, defer)
 		files = function(arrived)
 			return require("dictionary.engine.word_downloads").files(listed, release, defer, arrived)
 		end,
-		-- The layout the daemon emulates; the system's own layout is not known here.
+		-- The layout the daemon emulates, else what the keys of the system's own layout type.
 		keyboard = function()
 			local status = require("layouts.engine.registry.emulation").status()
 			return type(status) == "table" and status.active == true and type(status.id) == "string" and status.id or nil
 		end,
+		key_text = system_key_text(Json, FileSystem),
 	})
 	return Words
 end
@@ -69,6 +81,7 @@ local function start_layer(daemon)
 		capture_text_owner = function() return guard.capture_text_owner() end,
 		blocks_text = function() return guard.blocks_text() == true end,
 		inject = daemon.inject,
+		caret_steps = daemon.caret_steps,
 		record_completion = daemon.record_completion,
 		engine = daemon.engine,
 		dry_run = daemon.dry_run,
@@ -79,7 +92,7 @@ end
 
 --- Starts the layer later; a refusal is logged and leaves it off.
 --- @param daemon table { engine, defer, overlay, prediction, focus_guard, dry_run,
----   inject = function(erase, text, destination), record_completion =
+---   inject = function(erase, text, destination), caret_steps = function(text), record_completion =
 ---   function(typed, output, erase, category) }.
 function M.start(daemon)
 	daemon.defer(function()

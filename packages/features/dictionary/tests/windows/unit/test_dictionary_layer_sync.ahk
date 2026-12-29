@@ -24,7 +24,7 @@ TestDictionaryLayer_SyncDropsTheQueuedLoad() {
 	SavedLayer := _DictionaryLayer
 	SavedFeatures := Features
 	Features := ManifestBuildFeaturesMap()
-	SavedSwitch := _DLTS_Set(ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT, true)
+	SavedChoice := _DLTS_Set(ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT, "auto")
 	Languages := _DLTS_Set(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES, ["fr"])
 	_DictionaryLayer := 0
 	try {
@@ -43,7 +43,7 @@ TestDictionaryLayer_SyncDropsTheQueuedLoad() {
 		AssertTrue(_DictionaryLayer.Engine == Engine, "the loaded engine stays")
 	} finally {
 		_DictionaryLayer := SavedLayer
-		_DLTS_Set(ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT, SavedSwitch)
+		_DLTS_Set(ConfigKey.HOTSTRINGS_DICTIONARY_CORRECT, SavedChoice)
 		_DLTS_Set(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES, Languages)
 		Features := SavedFeatures
 	}

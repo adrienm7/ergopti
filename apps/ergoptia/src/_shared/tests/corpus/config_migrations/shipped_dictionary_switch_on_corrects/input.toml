@@ -1,0 +1,9 @@
+# _shared/tests/corpus/config_migrations/shipped_dictionary_switch_on_corrects/input.toml
+
+[_meta]
+schema_version = 32
+
+[hotstrings.dictionary]
+autocorrect = true
+completion = true
+languages = ["en", "fr"]

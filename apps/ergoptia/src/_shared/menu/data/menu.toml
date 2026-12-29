@@ -3138,8 +3138,8 @@ id = "hotstring_disabled_apps"
 type = "list"
 id = "hotstring_personal_only_apps"
 
-# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its two
-# switches, then a list row whose data is « Langues du dictionnaire » with a
+# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): what a
+# mistake becomes, what a word being typed offers, how much the engine dares, then a list row whose data is « Langues du dictionnaire » with a
 # checkbox per shipped dictionary and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
 # _shared/dictionary/engine/menu_rows.lua for macOS and Linux,
@@ -3150,14 +3150,60 @@ id = "hotstrings_dictionary"
 i18n = "menu.hotstrings.dictionary"
 
 [[menu.hotstrings_dictionary_group]]
+type = "choice"
+id = "dictionary_correct"
+path = "hotstrings.dictionary.correct"
+i18n = "menu.hotstrings.dictionary.correct"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_dictionary_group]]
 type = "feature"
-path = "hotstrings.dictionary.autocorrect"
-i18n = "menu.hotstrings.dictionary.autocorrect"
+path = "hotstrings.dictionary.correct_send"
+i18n = "menu.hotstrings.dictionary.correct_send"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.grammar"
+i18n = "menu.hotstrings.dictionary.grammar"
+
+[[menu.hotstrings_dictionary_group]]
+type = "---"
 
 [[menu.hotstrings_dictionary_group]]
 type = "feature"
 path = "hotstrings.dictionary.completion"
 i18n = "menu.hotstrings.dictionary.completion"
+
+[[menu.hotstrings_dictionary_group]]
+type = "choice"
+id = "dictionary_learn_times"
+path = "hotstrings.dictionary.learn_times"
+i18n = "menu.hotstrings.dictionary.learn_times"
+choice_registry = "hotstrings.dictionary.learn_times"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.learn_next"
+i18n = "menu.hotstrings.dictionary.learn_next"
+
+[[menu.hotstrings_dictionary_group]]
+type = "---"
+
+[[menu.hotstrings_dictionary_group]]
+type = "choice"
+id = "dictionary_words_bold"
+path = "hotstrings.dictionary.words_bold"
+i18n = "menu.hotstrings.dictionary.words_bold"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.words_mild"
+i18n = "menu.hotstrings.dictionary.words_mild"
 
 [[menu.hotstrings_dictionary_group]]
 type = "---"

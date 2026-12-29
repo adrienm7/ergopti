@@ -124,8 +124,14 @@ local KEY_MAP = {
 	hotstrings_personal_only_apps        = { sec = "hotstrings", key = LEAF.PERSONAL_ONLY_APPS        },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
-	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
+	dictionary_correct                   = { sec = "hotstrings", path = "dictionary", key = "correct"          },
+	dictionary_correct_send              = { sec = "hotstrings", path = "dictionary", key = "correct_send"     },
+	dictionary_grammar                   = { sec = "hotstrings", path = "dictionary", key = "grammar"          },
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
+	dictionary_learn_times               = { sec = "hotstrings", path = "dictionary", key = "learn_times"      },
+	dictionary_learn_next                = { sec = "hotstrings", path = "dictionary", key = "learn_next"       },
+	dictionary_words_bold                = { sec = "hotstrings", path = "dictionary", key = "words_bold"       },
+	dictionary_words_mild                = { sec = "hotstrings", path = "dictionary", key = "words_mild"       },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
 	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).

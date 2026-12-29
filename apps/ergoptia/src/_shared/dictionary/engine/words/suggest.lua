@@ -183,7 +183,9 @@ function M:suggest(context, strength, count)
 	local least = self.rules:number("suggestion.min_score", strength)
 	for _, entry in ipairs(Contest.ranked(offers)) do
 		if #chosen == count or entry.score < least then break end
-		chosen[#chosen + 1] = { text = letters:write(entry.text, shape), score = entry.score }
+		if self:is_offered(entry.text, context.typed) then
+			chosen[#chosen + 1] = { text = letters:write(entry.text, shape), score = entry.score }
+		end
 	end
 	return chosen
 end

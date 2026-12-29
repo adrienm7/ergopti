@@ -627,10 +627,10 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
 | [Les mots collés ou coupés](#glued-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [La fin de la phrase](#sentence-end) | Non | Non | Non | Oui | Oui |
+| [La fin de la phrase](#sentence-end) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Les mots d’avant](#earlier-words) | Non | Non | Non | Oui | Oui |
 | [Les mots qui sonnent pareil](#sound-alike-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Aucun gros mot de lui-même](#coarse-words) | Non | Non | Non | Oui | Pas encore |
+| [Aucun gros mot de lui-même](#coarse-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
 | [L’orthographe d’un pays](#words-of-a-country) | Non | Non | Non | Oui | Pas encore |
 
 <a id="offline-dictionary"></a>
@@ -643,7 +643,7 @@ Par exemple : bonjuor devient « bonjour ».
 
 Coupée au départ.
 
-Réglages : Corriger les fautes de frappe (dictionnaire hors ligne) · Proposer la fin des mots (Tab) · Langues du dictionnaire · Applications sans dictionnaire
+Réglages : Fautes de frappe et accents · Corriger le dernier mot avant l’envoi (Entrée, Tab) · Corriger aussi la grammaire et la conjugaison · Proposer la fin des mots (Tab) · Proposer un mot nouveau après l’avoir tapé · Proposer aussi le mot suivant · Audace · Masquer les gros mots · Langues du dictionnaire · Applications sans dictionnaire
 
 <a id="french-corrections"></a>
 
@@ -765,7 +765,7 @@ Un point, une virgule ou un autre signe aide aussi à corriger le mot d’avant.
 
 Par exemple : « j’ai manger. » devient « j’ai mangé. »
 
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- Windows : Pas encore sur Windows.
 
 <a id="earlier-words"></a>
 
@@ -793,7 +793,7 @@ Par exemple : « elles on dit » devient « elles ont dit ».
 
 Aucune suggestion ni correction n’écrit de gros mot, une fois ce réglage activé. Un gros mot tapé en entier reste tel quel.
 
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- Windows : Pas encore sur Windows.
 
 Réglages : Masquer les gros mots
 

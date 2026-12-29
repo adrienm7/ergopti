@@ -3502,14 +3502,105 @@
 	],
 	"hotstrings_dictionary_group": [
 		{
+			"type": "choice",
+			"id": "dictionary_correct",
+			"path": "hotstrings.dictionary.correct",
+			"i18n": "menu.hotstrings.dictionary.correct",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "auto",
+					"i18n": "menu.hotstrings.dictionary.correct.auto"
+				},
+				{
+					"value": "offer",
+					"i18n": "menu.hotstrings.dictionary.correct.offer"
+				},
+				{
+					"value": "off",
+					"i18n": "menu.hotstrings.dictionary.correct.off"
+				}
+			]
+		},
+		{
 			"type": "feature",
-			"path": "hotstrings.dictionary.autocorrect",
-			"i18n": "menu.hotstrings.dictionary.autocorrect"
+			"path": "hotstrings.dictionary.correct_send",
+			"i18n": "menu.hotstrings.dictionary.correct_send"
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.grammar",
+			"i18n": "menu.hotstrings.dictionary.grammar"
+		},
+		{
+			"type": "---"
 		},
 		{
 			"type": "feature",
 			"path": "hotstrings.dictionary.completion",
 			"i18n": "menu.hotstrings.dictionary.completion"
+		},
+		{
+			"type": "choice",
+			"id": "dictionary_learn_times",
+			"path": "hotstrings.dictionary.learn_times",
+			"i18n": "menu.hotstrings.dictionary.learn_times",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": 1,
+					"i18n": "menu.hotstrings.dictionary.learn_times.1"
+				},
+				{
+					"value": 2,
+					"i18n": "menu.hotstrings.dictionary.learn_times.2"
+				},
+				{
+					"value": 3,
+					"i18n": "menu.hotstrings.dictionary.learn_times.3"
+				},
+				{
+					"value": 5,
+					"i18n": "menu.hotstrings.dictionary.learn_times.5"
+				}
+			]
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.learn_next",
+			"i18n": "menu.hotstrings.dictionary.learn_next"
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "choice",
+			"id": "dictionary_words_bold",
+			"path": "hotstrings.dictionary.words_bold",
+			"i18n": "menu.hotstrings.dictionary.words_bold",
+			"show_current_choice": true,
+			"current_choice_label_value": true,
+			"choices": [
+				{
+					"value": "quiet",
+					"i18n": "menu.hotstrings.dictionary.words_bold.quiet"
+				},
+				{
+					"value": "normal",
+					"i18n": "menu.hotstrings.dictionary.words_bold.normal"
+				},
+				{
+					"value": "eager",
+					"i18n": "menu.hotstrings.dictionary.words_bold.eager"
+				}
+			]
+		},
+		{
+			"type": "feature",
+			"path": "hotstrings.dictionary.words_mild",
+			"i18n": "menu.hotstrings.dictionary.words_mild"
 		},
 		{
 			"type": "---"

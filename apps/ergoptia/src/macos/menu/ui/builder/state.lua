@@ -385,12 +385,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				disabled_apps = state.hotstrings_disabled_apps,
 				personal_only_apps = state.hotstrings_personal_only_apps,
 			} },
-			{ fn = "set_dictionary_settings",         val = {
-				autocorrect = state.dictionary_autocorrect,
-				completion = state.dictionary_completion,
-				languages = state.dictionary_languages,
-				disabled_apps = state.dictionary_disabled_apps,
-			} },
+			{ fn = "set_dictionary_settings",
+				val = require("dictionary.engine.dictionary_layer").of_state(state) },
 		}) do
 			try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 		end

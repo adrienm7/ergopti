@@ -106,6 +106,23 @@ TestWordsHost_AsksAndHears() {
 Test("words host: requests and answers cross the pipe in order, whatever their characters (windows-words)",
 	TestWordsHost_AsksAndHears)
 
+TestWordsHost_AnswersWithin() {
+	Check(Host, Server, State) {
+		Heard := []
+		Host.Ask(["correct", "normal", "tres", "x"], (Answer) => Heard.Push(Answer.Kind))
+		Host.AnswerWithin(0, () => Heard.Length > 0)
+		AssertEqual(0, Heard.Length, "a wait that ends hears nothing")
+		AssertEqual("correct`tnormal`ttres`tx`n", Server.Read(), "but the request is on its way")
+		Server.Answer("none`n")
+		Host.AnswerWithin(5000, () => Heard.Length > 0)
+		AssertEqual("none", _DT_Text(Heard), "an answer in time ends the wait")
+		AssertEqual(0, State.Failures.Length)
+	}
+	_WHT_With(Check)
+}
+Test("words host: a held key hears its answer without a timer turn (words-computers-menus)",
+	TestWordsHost_AnswersWithin)
+
 TestWordsHost_OneBadHearerEndsNothing() {
 	Check(Host, Server, State) {
 		Heard := []

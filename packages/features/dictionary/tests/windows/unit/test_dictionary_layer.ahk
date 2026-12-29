@@ -29,7 +29,7 @@ _DLT_Type(Text) {
 }
 
 ; Runs Body with a fresh layer over the shipped dictionaries (French selected,
-; both switches on) in front of App, and restores every global it touches.
+; mistakes corrected, words completed) in front of App, and restores every global it touches.
 _DLT_With(Body, App := "winword.exe", Secure := false) {
 	global _DictionaryLayer, CategoryEnabled, Features, _PrefixBuffer, _PrefixFocusedControlToken
 	global _LC_Settings, HSE_Undoable, UI_LLM_HINT_ACCEPT_KEY, _SharedDir
@@ -42,10 +42,11 @@ _DLT_With(Body, App := "winword.exe", Secure := false) {
 	HSE_TestReset()
 	_DictionaryLayer := 0
 	try {
+		Features := ManifestBuildFeaturesMap()
 		DictionaryLayer_Init(_DT_DataDir())
 		DictionaryLayer_UseEngine(DictionaryTestEngine())
-		_DictionaryLayer.Autocorrect := true
-		_DictionaryLayer.Completion := true
+		_DictionaryLayer.Choices.Correct := "auto"
+		_DictionaryLayer.Choices.Completion := true
 		_DictionaryLayer.Selected := ["fr"]
 		DictionaryLayer_ConfigureProbes(() => Secure, () => App, (Token) => true)
 		CategoryEnabled := Map("Hotstrings", true)
@@ -125,7 +126,7 @@ TestDictionaryLayer_Refusals() {
 	Silent("jusqu'", "an apostrophe does not finish a word")
 	Silent("maison ", "a real word stays")
 	Silent("tres ", "the switch off keeps the word", "winword.exe", false,
-		() => (_DictionaryLayer.Autocorrect := false))
+		() => (_DictionaryLayer.Choices.Correct := "off"))
 }
 Test("dictionary layer: secure fields, excluded and disabled applications and unseen starts are left alone (dictionary-autocorrect)",
 	TestDictionaryLayer_Refusals)
@@ -185,9 +186,10 @@ Test("dictionary layer: a completion is stale after any other key, and absent wh
 	TestDictionaryLayer_CompletionGoesStale)
 
 TestDictionaryLayer_Lifecycle() {
-	global _DictionaryLayer
-	Saved := _DictionaryLayer
+	global _DictionaryLayer, Features
+	Saved := _DictionaryLayer, SavedFeatures := Features
 	_DictionaryLayer := 0
+	Features := ManifestBuildFeaturesMap()
 	try {
 		DictionaryLayer_Init(_DT_DataDir())
 		AssertThrows(() => DictionaryLayer_Init(_DT_DataDir()), "a second initialization is refused")
@@ -196,7 +198,7 @@ TestDictionaryLayer_Lifecycle() {
 		DictionaryLayer_Shutdown()
 		AssertEqual(0, _DictionaryLayer, "shutdown forgets the layer")
 		AssertThrows(() => DictionaryLayer_Sync(), "a layer that is not initialized cannot sync")
-	} finally _DictionaryLayer := Saved
+	} finally _DictionaryLayer := Saved, Features := SavedFeatures
 }
 Test("dictionary layer: one owner, a second initialization is refused (dictionary-autocorrect)",
 	TestDictionaryLayer_Lifecycle)
