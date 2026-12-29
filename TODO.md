@@ -287,6 +287,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       text; try there a sensitive picture in applications that may refuse to read one through a pipe.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
+  - `settings` (branch `mutation/settings-dev`, 27 December): the 20 Linux survivors, `obsolete_parents.lua`,
+    `outdated.lua`, `legacy_folder_rows.lua` and `keys.lua` are settled; the last two `keys.lua` facts were
+    checked outside the tool, which gives its large constant tables no test (`STATEMENT_LINES` in
+    `tools/mutation/lua-lane.cjs`). Left: part of the macOS survivors and of the files of the lot page never
+    judged; `migrate.lua`, `respell.lua` and `script_config_authority.lua` wait for `hotstrings-windows`. No
+    score of the whole lot since these tests. No bug found. Resume with the command of the lot page.
   - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
     branches. Each branch has the details in its own `TODO.md` and lot page: keep its entries when it lands. The latest
     notes and commit numbers are in `RESUME-MUTATION.md`, branch `coordination`.
