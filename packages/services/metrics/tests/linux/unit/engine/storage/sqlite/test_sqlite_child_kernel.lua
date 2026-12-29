@@ -135,14 +135,19 @@ helpers.describe("sqlite child: a call that fails for good", function()
 		local calls = {}
 		Kernel.with(calls, function(child, dir, db)
 			local program = Host.stand_in(dir, "stays", Host.ANSWER_TOKENS
-				.. 'echo "${line#.print }";; esac; done; exec sleep 30')
+				.. 'echo "${line#.print }";; esac; done; exec sleep 5')
 			helpers.assert_eq(child.run(program, db, "SELECT 1;", RUN).status, "ok")
-			local pid = child.pid()
+			local pid, killed = child.pid(), {}
+			calls.kill = function(real, ...)
+				killed[#killed + 1] = { ... }
+				return real(...)
+			end
 			calls.waitpid = Kernel.refused_first(10) -- ECHILD
 			local asked
 			calls.poll, asked = Kernel.waits()
 			helpers.assert_eq(child.close(300), true)
 			helpers.assert_eq(asked(), {}, "it waited for that child")
+			helpers.assert_eq(killed, { { pid, 9 } }, "it was left to end when it liked")
 			helpers.assert_nil(child.pid())
 			helpers.assert_true(Host.reaped(pid))
 		end)
@@ -221,6 +226,20 @@ helpers.describe("sqlite child: the edge of the deadline", function()
 		helpers.assert_eq(outcome(500, 500 * MS), "lost")
 	end)
 
+	helpers.it("leaves a child that ended its output only the rest of the deadline", function()
+		-- Each look at the clock costs a fifth of the deadline.
+		local elapsed = -100
+		Kernel.with({ clock_gettime = function(_, _, spec)
+			elapsed = elapsed + 100
+			spec[0], spec[1] = math.floor(elapsed / 1000), elapsed % 1000 * MS
+			return 0
+		end }, function(child, dir, db)
+			local result = child.run(Host.stand_in(dir, "lingers", "exec >&-; exec sleep 5"), db, "SELECT 1;", 500)
+			helpers.assert_eq({ result.status, result.detail }, { "lost", "deadline" })
+			helpers.assert_true(elapsed <= 600, "it was ended " .. elapsed .. " ms after the start")
+		end)
+	end)
+
 	helpers.it("counts whole seconds and their fraction to the nanosecond", function()
 		helpers.assert_eq(outcome(1000500, 1000 * 1000 * MS), "ok")
 		helpers.assert_eq(outcome(999.9995, 999999999), "lost")
@@ -244,6 +263,8 @@ helpers.describe("sqlite child: the edge of the deadline", function()
 				calls.clock_gettime = nil
 				helpers.assert_eq(child.run("sqlite3", db, "SELECT 1;", RUN).status, "ok")
 				calls.clock_gettime = Kernel.clock(0, case[1])
+				-- However fast it leaves, the first look finds it there.
+				calls.waitpid = function() calls.waitpid = nil return 0 end
 				local lines = Store.logged(function() helpers.assert_eq(child.close(), true) end)
 				helpers.assert_eq(Store.count(lines, "warn", "it was killed"), case[2])
 			end

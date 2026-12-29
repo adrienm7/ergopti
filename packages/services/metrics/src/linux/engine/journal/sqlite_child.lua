@@ -146,14 +146,15 @@ local function exit_code_of(status)
 	return nil
 end
 
---- Ends the child: kill it when asked, then reap it and close its descriptors.
+--- Ends the child: kills it unless it was already waited for, then reaps it and
+--- closes its descriptors. Waiting for a child left alive would hold the daemon.
 --- @return number|nil exit_code
-local function reap(n, child, kill)
+local function reap(n, child)
 	close_pipes(n, child)
 	if _child == child and child.pid <= 0 then _child = nil end
 	-- Already reaped: waitpid(-1) would reap another of the daemon's children.
 	if child.pid <= 0 then return nil end
-	if kill then n.C.ergopti_sqlite_child_kill(child.pid, SIGKILL) end
+	n.C.ergopti_sqlite_child_kill(child.pid, SIGKILL)
 	local status = n.ffi.new("int[1]")
 	local waited
 	repeat
@@ -359,17 +360,17 @@ local function await_exit(n, child, budget_ms)
 		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, WNOHANG)
 		if waited == child.pid then
 			child.pid = -1
-			reap(n, child, false)
+			reap(n, child)
 			return true, exit_code_of(tonumber(status[0]))
 		end
-		if waited == -1 and n.ffi.errno() ~= EINTR then return true, reap(n, child, false) end
+		if waited == -1 and n.ffi.errno() ~= EINTR then return true, reap(n, child) end
 		drain_now(n, child.stdout)
 		drain_now(n, child.stderr)
 		-- Pipes already closed are ignored by the kernel, which then only waits
 		fds[0].fd, fds[0].events = child.stdout, POLLIN
 		n.C.ergopti_sqlite_child_poll(fds, 1, 5)
 	until now_ms(n) - started >= budget_ms
-	reap(n, child, true)
+	reap(n, child)
 	return false
 end
 
@@ -417,13 +418,13 @@ function M.run(program, db_path, script, deadline_ms)
 		local status = n.ffi.new("int[1]")
 		if n.C.ergopti_sqlite_child_waitpid(_child.pid, status, WNOHANG) == _child.pid then
 			_child.pid = -1
-			reap(n, _child, false)
+			reap(n, _child)
 			Logger.warn(LOG, "The persistent sqlite3 child had ended (status %d); a new one starts.", tonumber(status[0]))
 		else
 			-- Bytes waiting before anything was sent belong to no call.
 			local stale, eof = drain_now(n, _child.stdout)
 			if stale ~= "" or eof then
-				reap(n, _child, true)
+				reap(n, _child)
 				Logger.error(LOG, "The persistent sqlite3 child wrote out of frame; it was ended.")
 			end
 		end
@@ -447,7 +448,7 @@ function M.run(program, db_path, script, deadline_ms)
 		local late_errors = drain_now(n, child.stderr)
 		if trailing ~= "" or eof then
 			-- Bytes after the acknowledgement: the frame is not this call's.
-			reap(n, child, true)
+			reap(n, child)
 			Logger.error(LOG, "The persistent sqlite3 child answered out of frame; it was ended.")
 			return { status = "lost", detail = "out of frame" }
 		end
@@ -455,7 +456,7 @@ function M.run(program, db_path, script, deadline_ms)
 	end
 	local left, code
 	if outcome == "deadline" then
-		reap(n, child, true)
+		reap(n, child)
 	else
 		close_pipes(n, child)
 		left, code = await_exit(n, child, deadline_ms - (now_ms(n) - started))
