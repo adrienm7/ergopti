@@ -77,7 +77,8 @@ Test("hook dispatcher: without an input hook there is no start, without wheel me
 _HDLF_Costs() {
 	_HDLF_Expect("costs", "hook.sub_samples.probe.Named 2", "hook.sub_samples.probe.owner 2",
 		"hook.sub_samples.probe.unnamed 2", "hook.sub_us.probe.Named 2", "hook.sub_us.probe.owner 2",
-		"hook.sub_us.probe.unnamed 2", "clock readings 6", "hook.char 1", "hook.keydown 8", "hook.keydown_pre_samples 1",
+		"hook.sub_us.probe.unnamed 2", "clock readings 6", "closed Hook.KeyDown from 77 8",
+		"closed Hook.KeyUp from 77 1", "hook.char 1", "hook.keydown 8", "hook.keydown_pre_samples 1",
 		"hook.keydown_pre_us 1", "hook.keyup 1", "clock readings 1")
 }
 Test("hook dispatcher: one event in eight is timed, under its subscribers' names (hook-dispatcher-life)", _HDLF_Costs)
@@ -177,12 +178,11 @@ _HDLF_FaultsAMinuteApart() {
 	Rows := [[HookDispatcher._err_cache, Evt . ":hdlf fault", () => HookDispatcher.Dispatch(Evt), "Subscriber for"],
 		[HookDispatcher._track_err_cache, "Hdlf:hdlf fault", () => HookDispatcher._TrackFault("Hdlf", Error("hdlf fault")),
 			"Tap-hold tracker"]]
+	Raised(Row) => InStr(_INTS_LogOf(Row[3]), Row[4]) > 0
 	Reported(Row, Age) {
 		Raise(Now) {
-			if (Age != "")
-				Row[1][Row[2]] := Now - Age
-			Text := _INTS_LogOf(Row[3])
-			return InStr(Text, Row[4]) > 0
+			Row[1][Row[2]] := Now - Age
+			return Raised(Row)
 		}
 		return _HDLF_WithinOneTick(Raise)
 	}
@@ -199,7 +199,7 @@ _HDLF_FaultsAMinuteApart() {
 			AssertEqual(false, Reported(Row, 0), Row[4] . ": 255 faults are remembered")
 			Row[1]["one more"] := A_TickCount
 			AssertEqual(256, Row[1].Count)
-			AssertEqual(true, Reported(Row, ""), Row[4] . ": the next one forgets them all")
+			AssertEqual(true, Raised(Row), Row[4] . ": the next one forgets them all")
 			AssertEqual(1, Row[1].Count)
 		}
 	} finally {

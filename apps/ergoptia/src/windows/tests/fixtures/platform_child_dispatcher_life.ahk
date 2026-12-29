@@ -32,8 +32,8 @@ PerfStage_Begin() {
 	return 0
 }
 PerfElapsedUs(Start) => 1
-HotPath_Now() => 0
-HotPath_LogIfSlow(*) => 0
+HotPath_Now() => 77
+HotPath_LogIfSlow(Label, Start) => PerfCount("closed " . Label . " from " . Start)
 TapHoldTrackKeyDownByScancode(VK, SC) => 0
 TapHoldTrackKeyUpByScancode(VK, SC) => 0
 TapHoldTrackOtherKeyActivityByScancode(VK, SC) => 0
