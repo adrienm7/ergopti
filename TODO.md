@@ -360,7 +360,8 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       (0xc0000005 at 0x14005F01E). Traced under Wine, about one reload in 400 at a key every 15 ms on a loaded host; not
       measured on a real Windows. Cures: register these hotkeys from the script (sure, but it changes every tap-hold
       file); report it to AutoHotkey and pin the repaired version; or have the previous driver start a dead successor
-      again (prepared reload only). Until then the test of the prepared reload can fail. Details: `windows-ahk.md`,
+      again (prepared reload only; the first boot, hit on 2026-12-29, stays exposed). Until then the test of the
+      prepared reload can fail. Details: `windows-ahk.md`,
       `project-ahk-key-before-the-first-statement`.
 
 Only the maintainer can do these: add the Android signing secrets, read the Dependabot alerts, submit the layout to
