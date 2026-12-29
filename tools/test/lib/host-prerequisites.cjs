@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { chromiumExecutable } = require('./chromium-executable.cjs');
 const { canCreateSymlinks } = require('./host-capabilities.cjs');
 
 // A probe answers in well under this; a hung interpreter shim counts as absent.
@@ -143,6 +144,10 @@ const PROBES = {
 		fs.existsSync(process.env.ERGOPTI_MANAGED_NATIVE_MODERN_CURL || '')
 			? null
 			: 'ERGOPTI_MANAGED_NATIVE_MODERN_CURL names no curl built by setup_validation_curl.py',
+	chromium: () => {
+		const found = chromiumExecutable(require('playwright').chromium);
+		return found ? null : 'no Chromium (npx playwright install chromium, or CHROMIUM_EXECUTABLE)';
+	},
 	'nix-single-user': () => {
 		if (!fs.existsSync('/usr/bin/nix')) return 'no /usr/bin/nix';
 		try {
@@ -167,7 +172,9 @@ const GATE_REQUIRES = {
 	'linux-updater-archive-native': ['zstd', 'linux-packaging-host', 'managed-curl'],
 	'linux-managed-http-native': ['managed-curl'],
 	'linux-runtime-native': ['zstd'],
-	'linux-portable-network-native': ['zstd', 'linux-packaging-host']
+	'linux-portable-network-native': ['zstd', 'linux-packaging-host'],
+	site: ['chromium'],
+	'rename-drill': ['luajit', 'lua5.4', 'makensis', 'xmllint', 'sqlite3']
 };
 
 const cache = new Map();

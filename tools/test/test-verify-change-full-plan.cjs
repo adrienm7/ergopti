@@ -208,6 +208,25 @@ assert.deepEqual(
 	['hs', 'cross-cutting', 'feature-js'],
 	'a focused Hammerspoon test change must not select unrelated platform suites'
 );
+for (const [file, selected] of [
+	['manifest/paths.json', true],
+	[repoPaths.rel('tools.maintainer', 'move-folder.cjs'), true],
+	[repoPaths.rel('tools.test', 'verify-change.cjs'), false]
+])
+	assert.equal(selectGates([file]).has('rename-drill'), selected, `${file}: the rename drill`);
+// Six dev runs in a row were red on a page nobody had built before the push.
+for (const [file, selected] of [
+	[repoPaths.rel('site', 'src', 'web', 'routes', '(site)', 'docs', '+page.svelte'), true],
+	['vite.config.js', true],
+	[repoPaths.rel('site', 'tests', 'probe.test.js'), false],
+	[repoPaths.rel('tools.test', 'verify-change.cjs'), false],
+	['package.json', false]
+])
+	assert.equal(
+		selectGates([file]).has('site'),
+		selected,
+		`${file} ${selected ? 'must' : 'must not'} build and walk the site`
+	);
 assert.deepEqual(
 	[...selectGates(['docs/audits/performance/ahk/2026_09_13/probe/report.md']).keys()],
 	['format', 'report-style', 'cross-cutting', 'feature-js'],

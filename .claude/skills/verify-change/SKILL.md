@@ -135,6 +135,16 @@ node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
 node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
 ```
 
+Two gates run what only a dev push used to run, when the change reaches it:
+
+- `site` (`npm run test:site`): a change of what a page shows, or of what the site
+  reads, builds the production site, checks its search engine rules, walks the smoke
+  routes and measures the visual geometry in the three listed languages. It needs a
+  Chromium (`CHROMIUM_EXECUTABLE` names one); WebKit runs in CI only;
+- `rename-drill` (`npm run test:rename-drill:linux`): a change of the manifests, of the
+  maintainer movers or of the drill moves every movable root and renames the application
+  in two scratch copies of the last commit.
+
 A red that looks random: [references/unstable-tests.md](references/unstable-tests.md).
 
 ## 2. Two silent failures it checks first
@@ -164,6 +174,8 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 | `locales/**`, any user-facing string        | **`test:js`**                             | the translations audit                                                                  |
 | `macos/**`                                  | `test:hs`                                 | —                                                                                       |
 | `linux/**`                                  | `test:linux`                              | —                                                                                       |
+| a page, or data the site reads              | `test:site`                               | a view that leaves the site makes its geometry list stale                               |
+| `manifest/**`, `tools/maintainer/**`        | `test:rename-drill:linux`                 | the gates of the renamed tree run nowhere else before the push                          |
 | section banners, anything                   | `lint:conventions:strict`                 | already enforced by the pre-commit hook                                                 |
 
 **The row that has actually bitten us:** adding one name to an `ADAPTER_*`
