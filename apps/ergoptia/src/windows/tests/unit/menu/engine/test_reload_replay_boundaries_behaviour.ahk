@@ -69,3 +69,16 @@ _RRB_RefusedWrite(Fixture) {
 }
 Test("reload replay: a hand-off that cannot be written says which step failed (reload-replay-boundaries)",
 	(*) => _MRR_Run(_RRB_RefusedWrite))
+
+_RRB_RebuiltUnderWalk(Fixture) {
+	global _MenuReloadReplayRoot
+	Tray := _MRR_BuildTray(Fixture, "here")
+	_MenuReloadReplayRoot := Tray.Root
+	; A menu rebuilt between two reads of one row answers no item, or the failure value.
+	for Answer in [0, 0xFFFFFFFF]
+		AssertEqual(false, _MWT_Override(TrayMenuHandleItemId, ((Value, *) => Value).Bind(Answer),
+			() => MenuReloadReplay_Resolve(["Features", "Toggle"])), "item " . Answer)
+	AssertEqual(2, MenuReloadReplay_Resolve(["Features", "Toggle"]).Position)
+}
+Test("reload replay: a row rebuilt while it is read is not replayed (reload-replay-boundaries)",
+	(*) => _MRR_Run(_RRB_RebuiltUnderWalk))
