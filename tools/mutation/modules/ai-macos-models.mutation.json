@@ -1008,13 +1008,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
-			"source": "if owner.authorized ~= true or owner.committed ~= true",
-			"original": "or",
-			"replacement": "and",
-			"reason": "pause_join is the only place that revokes mid-delivery and it clears authorized and committed together, so these reads cannot differ."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager.lua",
 			"source": "return owner.authorized == true and owner.committed == true",
 			"original": "and",
 			"replacement": "or",
@@ -1402,27 +1395,6 @@
 			"original": "\"stop\"",
 			"replacement": "\"\"",
 			"reason": "The kind read here is only compared with shutdown; the installed intent has its own default."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "if settled ~= true and owner.intent == intent then",
-			"original": "settled ~= true and owner.intent == intent",
-			"replacement": "false",
-			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "if settled ~= true and owner.intent == intent then",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "if settled ~= true and owner.intent == intent then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Every refusal of settle_server_owner already withdrew the intent, so this branch cannot find it still installed."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
@@ -1815,20 +1787,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The owner leaves the native phase on the next line, which already refuses a completion claim."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "if cancel_server_readiness(owner) == true then",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
-			"source": "if cancel_server_readiness(owner) == true then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The stop settlement settles the owner's requests right after this callback, and settling refuses while a probe or timer remains, so this test cannot change who is released."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_server.lua",
@@ -2294,13 +2252,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "if flow.webview ~= nil or flow.usercontent ~= nil then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A window or bridge that stays held is live work for the final test, and try_release_flow retries the bridge release."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
 			"source": "if type(flow.close_webview) ~= \"function\" then return false end",
 			"original": "type(flow.close_webview) ~= \"function\"",
 			"replacement": "false",
@@ -2662,20 +2613,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "owner.callback_running = false",
-			"original": "owner.callback_running = false",
-			"replacement": "do end",
-			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "owner.callback_running = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Another consumed, committed or release guard already stops a second delivery or release, and the flag is not read once the owner is gone."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
 			"source": "return ok == true",
 			"original": "ok == true",
 			"replacement": "nil",
@@ -2729,13 +2666,6 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "A schedule that returns no handle table also fails the observer registration, so it is refused all the same."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "if owner.callback_consumed == true",
-			"original": "owner.callback_consumed == true\n\t\t\t\t\t\tand owner.callback_running ~= true",
-			"replacement": "false",
-			"reason": "The observer's later branch and the delivery's own release cover this check."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
@@ -2865,13 +2795,6 @@
 			"original": "\"HuggingFace prompt cancellation\"",
 			"replacement": "\"\"",
 			"reason": "Every caller that does not pause passes its own label."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "if webview == nil then",
-			"original": "webview == nil",
-			"replacement": "false",
-			"reason": "close_webview reports a refusal or success that pause_flow and the other callers recompute from the live work."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
@@ -3059,23 +2982,9 @@
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
 			"source": "if owner.authorized ~= true or flow.prompt_callback_expected ~= true",
-			"original": "owner.authorized ~= true or flow.prompt_callback_expected ~= true\n\t\t\t\tor not flow_is_authorized(flow)",
-			"replacement": "false",
-			"reason": "The same authority is checked again at the start of open_hf_prompt_impl."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "if owner.authorized ~= true or flow.prompt_callback_expected ~= true",
 			"original": "or",
 			"replacement": "and",
 			"reason": "The same authority is checked again at the start of open_hf_prompt_impl."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
-			"source": "or not flow_is_authorized(flow) then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "An unauthorized delivery also stops at the same check at the start of open_hf_prompt_impl."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_hf.lua",
@@ -4815,13 +4724,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if type(message) ~= \"string\" or message == \"\" then return end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The one caller passes a non-empty line; it checks that before calling."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
 			"source": "is_current = type(opts) == \"table\" and opts.is_current or function() return true end,",
 			"original": "true",
 			"replacement": "false",
@@ -5184,20 +5086,6 @@
 			"source": "if operation.command_observed == command then",
 			"original": "operation.command_observed == command",
 			"replacement": "true",
-			"reason": "One command is owned at a time, so the callback's command is the owned and observed one."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if operation.command_observed == command then",
-			"original": "operation.command_observed == command",
-			"replacement": "false",
-			"reason": "One command is owned at a time, so the callback's command is the owned and observed one."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if operation.command_observed == command then",
-			"original": "==",
-			"replacement": "~=",
 			"reason": "One command is owned at a time, so the callback's command is the owned and observed one."
 		},
 		{
@@ -6035,20 +5923,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if owner.retry_timer_observed == handle then",
-			"original": "owner.retry_timer_observed == handle",
-			"replacement": "false",
-			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if owner.retry_timer_observed == handle then",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "The observer of a retry timer fires before a successor can be armed, and the marker only spares a second registration of a dead timer."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
 			"source": "owner.retry_timer_observed = nil",
 			"original": "owner.retry_timer_observed = nil",
 			"replacement": "do end",
@@ -6156,20 +6030,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if owner.retry_delivery_seen == true and candidate.timer == nil then",
-			"original": "owner.retry_delivery_seen == true and candidate.timer == nil",
-			"replacement": "false",
-			"reason": "A committed timer is still live here, so this immediate start cannot be reached."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if owner.retry_delivery_seen == true and candidate.timer == nil then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A committed timer is still live here, so this immediate start cannot be reached."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
 			"source": "local digest_mismatch = pull_output:find(\"OLLAMA_PULL_ERROR digest_mismatch\", 1, true) ~= nil",
 			"original": "true",
 			"replacement": "false",
@@ -6180,13 +6040,6 @@
 			"source": "if out ~= \"\" then",
 			"original": "out ~= \"\"",
 			"replacement": "true",
-			"reason": "An empty chunk holds no line to read."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if out ~= \"\" then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
 			"reason": "An empty chunk holds no line to read."
 		},
 		{
@@ -6208,13 +6061,6 @@
 			"source": "if last_line ~= \"\" then update_progress_ui(owner, pct, last_line, done, total) end",
 			"original": "last_line ~= \"\"",
 			"replacement": "true",
-			"reason": "The progress update ignores an empty line itself."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_ollama.lua",
-			"source": "if last_line ~= \"\" then update_progress_ui(owner, pct, last_line, done, total) end",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
 			"reason": "The progress update ignores an empty line itself."
 		},
 		{
@@ -7991,7 +7837,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
-			"reason": "In finish_launcher's PID adoption, the joined output is only matched against __DLPID__ followed by digits; the replacement text for an absent standard output holds neither the mark nor a digit, so the same PID or none is found."
+			"reason": "The joined output of finish_launcher is only searched for __DLPID__ followed by digits, by the adoption and by the failure line; the text put for an absent standard output holds neither the mark nor a digit, so the same process or none is found."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
@@ -7999,23 +7845,7 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
-			"reason": "In finish_launcher's PID adoption, the joined output is only matched against __DLPID__ followed by digits; the replacement text for an absent standard error holds neither the mark nor a digit, so the same PID or none is found."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "local final_output = tostring(stdout or \"\") .. tostring(stderr or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 3,
-			"reason": "In finish_launcher's failure line, the joined output only answers whether the PID mark with digits is in it; the replacement text for an absent standard output holds neither, and the logged lines come from launcher_output, not from this text."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "local final_output = tostring(stdout or \"\") .. tostring(stderr or \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 4,
-			"reason": "In finish_launcher's failure line, the joined output only answers whether the PID mark with digits is in it; the replacement text for an absent standard error holds neither, and the logged lines come from launcher_output, not from this text."
+			"reason": "The joined output of finish_launcher is only searched for __DLPID__ followed by digits, by the adoption and by the failure line; the text put for an absent standard error holds neither the mark nor a digit, so the same process or none is found."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
@@ -8391,13 +8221,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "if deps.active_tasks and owner.tasks.tail == nil then",
-			"original": "deps.active_tasks and owner.tasks.tail == nil",
-			"replacement": "false",
-			"reason": "Clearing the stopped tail has already put the monitor back in the shared slot."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
 			"source": "if owner.paused == true then return finish_reattach_dispatch(false) end",
 			"original": "owner.paused == true",
 			"replacement": "false",
@@ -8483,13 +8306,6 @@
 			"source": "or owner.retry_pending ~= true then",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "if owner.revoked or owner.terminal_sent",
-			"original": "owner.revoked or owner.terminal_sent\n\t\t\t\t\t\t\t\t\t\tor not owner.retry_pending",
-			"replacement": "false",
 			"reason": "A cancellation or pause sets revoked and clears retry_pending together, so another of these clauses still holds."
 		},
 		{
@@ -8631,13 +8447,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every caller of the cleanup retry ignores what it returns."
-		},
-		{
-			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
-			"source": "cancel_owner_timers(owner, owner.retry_pending and \"retry\" or nil)",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Every caller has already canceled all timers and cleared retry_pending, so which slot is spared changes nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
@@ -8826,6 +8635,14 @@
 			"replacement": "true",
 			"occurrence": 1,
 			"reason": "Only the cancel button of the progress window cancels loudly, and without a presentation no window was ever shown, so the notice branch of do_cancel always has one."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
+			"source": "if download_window then pcall(download_window.complete, false, model) end",
+			"original": "download_window",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only the cancel button of the progress window ends a reattached download loudly as canceled by the user, and without a presentation no window is ever shown, so this branch always has one."
 		},
 		{
 			"file": "{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua",
