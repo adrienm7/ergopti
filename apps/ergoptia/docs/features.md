@@ -666,7 +666,7 @@ On at the start.
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
 
 <a id="brand-capitals"></a>
 

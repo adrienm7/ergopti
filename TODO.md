@@ -278,6 +278,17 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       tests saw them.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
+- [ ] **Grammar on by default, what is left** (branch `grammar-default`, lands after the prerelease): a « Grammaire et
+      conjugaison » switch in the computers' menus (Windows, macOS, Linux, under the word engine's correction rows), sent
+      as `grammar on|off` to the words host or `Service:set_grammar`; check on a real phone and on each computer that « tu
+      a fait quoi » becomes « tu as fait quoi »; the subjunctive after « que », « nous » and « vous » as subjects, and the
+      past participle by the subject's gender; teach the mistake generator person slips (« tu a », « il as », « he go »)
+      so the floors measure them.
+- [ ] **English shorthands, what is left** (branch `grammar-default`): check on a real phone and on each computer that « u »
+      becomes « you » and « i » becomes « I » in English, with a capital at the start of a sentence, and that a French
+      text never changes; other shorthands only from measured messages (`shorthands` in `context.toml`).
+- [ ] **Grammar correction for every other language** (German, Spanish, Italian, Portuguese, Dutch): their
+      `conjugation_` lines in `context.toml`, shared cases, and floors that only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
       keys of its own; try a sticker in WhatsApp and Signal; receive a picture shared by the gallery in « Mes images ».
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving

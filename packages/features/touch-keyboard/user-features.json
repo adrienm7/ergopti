@@ -696,6 +696,7 @@
 			"covers": {
 				"phone": [
 					"correct",
+					"grammar",
 					"wordsBold",
 					"slot:languages",
 					"correctSend",

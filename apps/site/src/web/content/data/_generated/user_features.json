@@ -6352,6 +6352,17 @@
 					]
 				},
 				{
+					"id": "grammar",
+					"name": {
+						"en": "Grammar and verb forms",
+						"fr": "Grammaire et conjugaison"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "wordsBold",
 					"name": {
 						"en": "Boldness",

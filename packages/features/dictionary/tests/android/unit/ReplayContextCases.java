@@ -29,6 +29,8 @@ public final class ReplayContextCases {
 	private final Map<String, Vocabulary> languages = new HashMap<>();
 	private final Map<String, KeyNeighbours> keyboards = new HashMap<>();
 	private UserWords user;
+	/** Whether the engines asked make the words agree, as the last « grammar » line said. */
+	private boolean grammar = true;
 
 	private ReplayContextCases(Path catalog, String[] sources) throws IOException {
 		letters = new Letters(read(catalog.resolve("common/charset.txt")));
@@ -116,6 +118,12 @@ public final class ReplayContextCases {
 		return out.toString();
 	}
 
+	/** « on » or « off », as a line of the cases writes it. */
+	private static boolean switched(String value) {
+		if (!value.equals("on") && !value.equals("off")) throw new IllegalArgumentException("on or off: " + value);
+		return value.equals("on");
+	}
+
 	private String answer(String[] f) {
 		switch (f[0]) {
 			case "keyboard":
@@ -123,6 +131,10 @@ public final class ReplayContextCases {
 				return "";
 			case "forget-all":
 				user = new UserWords(letters, rules);
+				grammar = true;
+				return "";
+			case "grammar":
+				grammar = switched(f[1]);
 				return "";
 			case "learn":
 				user.learn(Context.of(f[2], rules.elisions(f[1]), rules.shortened(f[1]), letters), f[3]);
@@ -156,6 +168,7 @@ public final class ReplayContextCases {
 			case "alternatives":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), rules.shortened(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
+				engine.grammar(grammar);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct") || f[0].equals("mend") || f[0].equals("join")) {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;

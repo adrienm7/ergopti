@@ -155,6 +155,12 @@ local OPERATIONS = {
 	end,
 	["forget-all"] = function(state)
 		state.user = UserWords.new(state.letters, state.rules)
+		state.grammar = true
+		return ""
+	end,
+	grammar = function(state, f)
+		if f[2] ~= "on" and f[2] ~= "off" then error("on or off: " .. tostring(f[2])) end
+		state.grammar = f[2] == "on"
 		return ""
 	end,
 	learn = function(state, f)
@@ -212,7 +218,9 @@ local function answer(state, f)
 	local operation = OPERATIONS[f[1]]
 	if not operation then error("unknown operation " .. f[1]) end
 	if not ASKED[f[1]] then return operation(state, f) end
-	return operation(state, f, engine_for(state, f), context_of(state, f[6], split(f[2], ",")[1]))
+	local engine = engine_for(state, f)
+	engine:set_grammar(state.grammar)
+	return operation(state, f, engine, context_of(state, f[6], split(f[2], ",")[1]))
 end
 
 --- @param read function read(name): the text of a file of the catalog (« common/charset.txt »), or nil.
@@ -223,7 +231,7 @@ function M.new(read, names)
 	local letters = Letters.new(must("common/charset.txt"))
 	local rules = Rules.new(must("languages/context.toml"))
 	local state = { letters = letters, rules = rules, user = UserWords.new(letters, rules), languages = {}, keyboards = {},
-		engines = {} }
+		engines = {}, grammar = true }
 	for _, named_language in ipairs(names) do
 		local code, folder = named_language:match("^([^=]+)=(.+)$")
 		local words = read("common/dictionaries/" .. code .. ".txt") or must("languages/" .. folder .. "/words.txt")
