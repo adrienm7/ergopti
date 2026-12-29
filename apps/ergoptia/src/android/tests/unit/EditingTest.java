@@ -163,6 +163,45 @@ public class EditingTest extends Bench {
 		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
 
+	/** Nothing selected, no field, no abbreviation or a sign that would cut it: nothing is written, nor kept. */
+	@Test
+	@Config(qualifiers = "w390dp-h860dp-night-480dpi")
+	public void nothingToMakeAHotstringOf() throws Exception {
+		start(1170);
+		ready();
+		k.f.commitText("un texte", 1);
+		Selected s = new Selected(k);
+		Assert.assertFalse("nothing is selected", s.make());
+		String mine = Store.mine(k);
+		select(3, 8);
+		k.value("★");
+		k.value("★");
+		Assert.assertEquals(":Annuler;:Abréviation à taper…;", bar());
+		write("a=");
+		Assert.assertEquals(":Annuler;:Sans le signe =;", bar());
+		k.value("★");
+		Assert.assertEquals(mine, Store.mine(k));
+		tip("Annuler").run();
+		select(8, 8);
+		select(3, 8);
+		Tip change = tip("« »");
+		Fake field = k.f;
+		k.f = null;
+		change.run();
+		Assert.assertFalse("no field", s.make());
+		k.f = field;
+		eq("un texte");
+		Store.prefs(k).edit().putBoolean(Selected.ON, false).commit();
+		Assert.assertFalse("turned off", s.make());
+		Store.prefs(k).edit().putBoolean(Selected.ON, true).commit();
+		StringBuilder all = new StringBuilder();
+		for (int i = 0; i < 6000; i++) all.append('a');
+		k.f.e.clear();
+		k.f.commitText(all, 1);
+		select(0, 6000);
+		Assert.assertFalse("too long to be read at each move", s.make());
+	}
+
 	private static String grown(String text, int start, int end) {
 		int[] r = Words.grow(text, start, end);
 		return text.substring(r[0], r[1]);

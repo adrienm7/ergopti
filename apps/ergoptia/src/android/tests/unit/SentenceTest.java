@@ -239,6 +239,32 @@ public class SentenceTest extends Bench {
 		eq("une bonne ");
 	}
 
+	/** What the keys touched is told from what stands in the text, and only while the two agree. */
+	@Test
+	public void theStarIsReadBackOnlyWhereItWas() throws Exception {
+		open();
+		Predictor p = k.words();
+		p.lift();
+		Assert.assertEquals("bonnour", p.starred("bonnour"));
+		for (String x : new String[] { "b", "o", "n", "★", "o", "u", "r" }) p.touch(x, 1, 1);
+		Assert.assertEquals("bon★our", p.starred("bonnour"));
+		Assert.assertEquals("another word stands there", "bonjour", p.starred("bonjour"));
+		Assert.assertEquals("the star came before it", "our", p.starred("our"));
+		Assert.assertEquals("★our", p.starred("★our"));
+	}
+
+	/** Two halves the engine cannot read, or written on purpose, stay on their lines. */
+	@Test
+	public void aLineIsJoinedOnlyInAWord() throws Exception {
+		open();
+		Predictor p = k.words();
+		float[] at = { 14, 4 };
+		Assert.assertNull(p.unbroken("un ", "par", at, "i-ng", Predictor.OPEN));
+		Assert.assertNull(p.unbroken("un ", "cœ", at, "ur", Predictor.OPEN));
+		Assert.assertEquals("PARKING", p.unbroken("UN ", "PAR", at, "ING", Predictor.OPEN));
+		Assert.assertEquals("parking", p.unbroken("un ", "par", at, "Ing", Predictor.OPEN));
+	}
+
 	/** Under « k » here, Enter cut the word in two lines: a finger on its edge wanted the letter above. */
 	@Test
 	public void aTouchOnEnterIsTheLetterBesideIt() throws Exception {
@@ -254,8 +280,14 @@ public class SentenceTest extends Bench {
 		eq("un parking ");
 		k.back();
 		eq("un part\ning ");
-		write("ici ");
-		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith("un part\n"));
+		// Given back once, it stays as it was written while the field is there.
+		k.f.e.clear();
+		write("un ");
+		letters("par");
+		slip(Board.ENTER, codeOf("k"));
+		letters("ing");
+		k.value(" ");
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().contains("\n"));
 		// In the middle of its key it was meant, and two words are two lines.
 		for (String[] lines : new String[][] {
 			{ "par", "ing", "", "un part\n" },

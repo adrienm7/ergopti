@@ -546,14 +546,15 @@ final class Predictor {
 	 */
 	String unbroken(String before, String left, float[] at, String right, String next) {
 		if (engine == null || ligated(left + right)) return null;
-		float[] a = earlier.containsKey(left) ? earlier.get(left).places : null,
-			b = fell(right).places,
+		// Enter leaves the touches of the word before it: those of both halves follow each other.
+		float[] both = fell(left + right).places,
 			all = null;
-		if (a != null && b != null) {
-			all = new float[a.length + 2 + b.length];
-			System.arraycopy(a, 0, all, 0, a.length);
-			System.arraycopy(at, 0, all, a.length, 2);
-			System.arraycopy(b, 0, all, a.length + 2, b.length);
+		if (both != null) {
+			int cut = 2 * left.length();
+			all = new float[both.length + 2];
+			System.arraycopy(both, 0, all, 0, cut);
+			System.arraycopy(at, 0, all, cut, 2);
+			System.arraycopy(both, cut, all, cut + 2, both.length - cut);
 		}
 		// The capital of a line that begins came by itself.
 		String lower = letters.shape(left) == ergopti.dictionary.Letters.Shape.UPPER ? right : letters.toLower(right);

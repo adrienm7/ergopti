@@ -436,6 +436,7 @@ public class LanguagesTest extends Bench {
 		Predictor p = new Predictor(c);
 		Assert.assertFalse(p.ready() || p.knows("bonjour") || p.lists("bonjour"));
 		Assert.assertNull(p.joined("bon jour", "bon", Predictor.OPEN));
+		Assert.assertNull(p.unbroken("un ", "par", new float[2], "ing", Predictor.OPEN));
 		Assert.assertNull(p.correct("bonjuor", Predictor.END));
 		Assert.assertTrue(p.suggest("bonj").isEmpty() && p.alternatives("bonj", 2).isEmpty() && p.next("bonj").isEmpty());
 		p.keep("zorblax");

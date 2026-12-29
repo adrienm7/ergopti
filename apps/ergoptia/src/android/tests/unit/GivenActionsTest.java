@@ -306,6 +306,29 @@ public class GivenActionsTest extends Options {
 		is("a|");
 	}
 
+	/** So many workflows of so many steps, as they are stored. */
+	private String many(int workflows, int steps) {
+		List<String> all = new ArrayList<>(),
+			one = new ArrayList<>();
+		for (int i = 0; i < steps; i++) one.add("{\"kind\":\"run_action\",\"action\":\"copy\"}");
+		for (int i = 0; i < workflows; i++) all.add(
+			"{\"id\":\"" + i + "\",\"name\":\"n\",\"steps\":[" + String.join(",", one) + "]}"
+		);
+		return "{\"schema_version\":" + Shared.Workflows.SCHEMA_VERSION + ",\"workflows\":[" + String.join(",", all) + "]}";
+	}
+
+	/** The signs that go around a selection are chosen in a list. */
+	@Test
+	public void theSignsAreChosen() throws Exception {
+		text("|");
+		press(Reglages.GESTURES, Gestes.MOVE_NAMES[0]);
+		choose(Needs.NAMES[0]);
+		choose(Shared.WrapSymbols.PAIRS_LEFT[1] + "…" + Shared.WrapSymbols.PAIRS_RIGHT[1]);
+		String action = Gestes.action(p, 2, Gestes.TAP);
+		Assert.assertEquals("wrap=" + Shared.WrapSymbols.PAIRS_LEFT[1], action);
+		Assert.assertTrue(Gestes.name(k, action).startsWith("Encadrer : "));
+	}
+
 	/** Every step is kept as the computers write theirs, and what they would refuse is refused. */
 	@Test
 	public void theStoredWorkflows() throws Exception {
@@ -322,12 +345,18 @@ public class GivenActionsTest extends Options {
 		for (int i = 0; i < l.length(); i++) kinds.add(l.getJSONObject(i).getString("kind"));
 		Assert.assertEquals(Arrays.asList("type_text", "wait", "open", "open", "run_action", "run_action"), kinds);
 		String good = p.getString(Workflows.KEY, "");
+		Assert.assertTrue(
+			"as many as allowed",
+			Known.takes(Workflows.KEY, many(Shared.Workflows.WORKFLOWS_MAX, Shared.Workflows.STEPS_MAX))
+		);
 		for (String bad : new String[] {
 			"{",
 			good.replace("copy", "nothing known"),
 			good.replace("\"copy\"", "\"workflow\",\"parameter\":\"w\""),
 			good.replace("\"duration_ms\":5", "\"duration_ms\":-5"),
 			good.replace("type_text", "click"),
+			many(Shared.Workflows.WORKFLOWS_MAX + 1, 1),
+			many(1, Shared.Workflows.STEPS_MAX + 1),
 		})
 			Assert.assertFalse(bad, Known.takes(Workflows.KEY, bad));
 	}
