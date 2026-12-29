@@ -503,7 +503,7 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "The header is written with « \\n » as line ending or with none named: Python translates no line ending in either case."
+			"reason": "The header is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		},
 		{
 			"file": "{tools}/build/prepare_network_pac_sources.py",
@@ -511,7 +511,7 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "The receipt is written with « \\n » as line ending or with none named: Python translates no line ending in either case."
+			"reason": "The receipt is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		},
 		{
 			"file": "{tools}/build/verify-macos-managed-ollama-publication.py",
@@ -685,7 +685,7 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "The text is only parsed to compare its values, and TOML reads the last line the same with or without its line ending."
+			"reason": "The file was parsed just above and its lines are only trimmed, so this second parse succeeds, and a last line ending changes no value."
 		},
 		{
 			"file": "{tools}/format_toml.py",

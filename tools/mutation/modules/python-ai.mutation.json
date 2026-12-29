@@ -516,7 +516,7 @@
 			"original": "keysym",
 			"replacement": "None",
 			"occurrence": 4,
-			"reason": "The first call for a state is made by _run_conversion, which ignores the answer; every later call is answered by the table filled on the line above."
+			"reason": "A conversion is only run by _run_conversion, which first asks for every state the layout holds and ignores the answers: every later call is answered by the table filled on the line above."
 		},
 		{
 			"file": "{generator}/src/linux/xkb_generation/keylayout_to_xkb.py",
@@ -740,7 +740,7 @@
 			"original": "\"unavailable\"",
 			"replacement": "\"\"",
 			"occurrence": 3,
-			"reason": "A processor no runtime exists for: the refusal is caught by this very function, which prints its type and its place, never its word."
+			"reason": "This refusal is never raised: the processor equals the one asked for, and the arguments only admit the two of the table."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/ollama/managed_ollama_hint.py",

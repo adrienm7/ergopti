@@ -187,7 +187,7 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"occurrence": 2,
-			"reason": "An idle duration or a direct flag of another kind: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+			"reason": "An idle duration of another kind or too long for the worker, or a direct flag of another kind: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
@@ -259,7 +259,7 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"occurrence": 11,
-			"reason": "An owner its progress port closed before anything was acquired: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+			"reason": "An owner its progress port left open but already equipped: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
@@ -299,7 +299,7 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"occurrence": 16,
-			"reason": "A role flag of other characters: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+			"reason": "A role flag without its two dashes or with other characters: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
@@ -419,7 +419,7 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"occurrence": 31,
-			"reason": "An owner its progress port closed during a wait: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+			"reason": "An owner its progress port closed, whenever the time left is read: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_http.py",
@@ -626,7 +626,7 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"occurrence": 1,
-			"reason": "A listener with other fields: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+			"reason": "A listener that is no object or has other fields: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",
@@ -674,7 +674,7 @@
 			"original": "\"protocol\"",
 			"replacement": "\"\"",
 			"occurrence": 7,
-			"reason": "A discovery that carries parts of a request: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
+			"reason": "A discovery without a total duration, or carrying parts of a request: the error class turns the empty reason, absent from its closed list, into « protocol », so the caller reads the same failure."
 		},
 		{
 			"file": "{ergoptia.macos}/core/network/adapters/native_ollama_api.py",

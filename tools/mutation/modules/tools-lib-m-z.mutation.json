@@ -414,7 +414,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "The search for the end of a long comment then starts at its first bracket or inside its opening mark, which holds no closing one."
+			"reason": "The search for the end of a long comment then starts at or inside its opening mark, which holds no closing bracket."
 		},
 		{
 			"file": "{tools.lib}/drivers/script-source.cjs",
@@ -422,7 +422,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "The search for the end of a long string then starts inside its opening mark, which holds no closing one."
+			"reason": "The search for the end of a long string then starts at or inside its opening mark, which holds no closing bracket."
 		},
 		{
 			"file": "{tools.lib}/drivers/script-source.cjs",

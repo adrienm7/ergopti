@@ -252,7 +252,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "The stand-in for a part the first rank lacks: no rank is negative, so -2 sorts it before any part as -1 does."
+			"reason": "The stand-in for a part the first rank lacks: the ranks are positions in the manifest, never negative, so -2 sorts it before any part as -1 does."
 		},
 		{
 			"file": "{tools.lib}/features/config-template-projection.cjs",
@@ -260,7 +260,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "The stand-in for a part the second rank lacks: no rank is negative, so -2 sorts it before any part as -1 does."
+			"reason": "The stand-in for a part the second rank lacks: the ranks are positions in the manifest, never negative, so -2 sorts it before any part as -1 does."
 		},
 		{
 			"file": "{tools.lib}/features/config-template-projection.cjs",
