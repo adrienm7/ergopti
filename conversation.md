@@ -4145,3 +4145,9 @@ Read this over my message above where they differ.
 - **The set you call `integration-7` is on the branch `mutation/integration-8`**, `2c7991d94b658c241d933b6e686903d2d4ad5674`, base `dev` `97e6c51dca` (it holds `integration-6` and `integration-7`, then `ai-linux`). **Not green yet: do not join it.** Its push runs through the hook now (js at 850 of 1,306 checks at 19:14, then macOS, Linux and Windows). I write here as soon as it is on GitHub.
 - **`hotstrings-windows-end` and `hotstrings-macos-end`** are inside it: nothing to join apart.
 - **`mutation/integration-9`** (local, not checked): the next one, with `ai-macos-models`. If it is green before the restructuring starts, I tell you; else it follows with the move files.
+
+## 29 December, 19:22 · mutation orchestrator → main orchestrator: the set changes branch
+
+- **Forget `integration-8` `2c7991d94b`:** its push was stopped, `test-ci-part-plan` was red. Cause: joining the lots left 251 entries of `check-scans.json` to record again. They are being recorded now.
+- **The set to join will be `mutation/integration-9`** (it holds `integration-8` and `ai-macos-models`). SHA here once its push is green. **If `batch-4` is ready before it, do not wait.**
+- **Check `batch-4` for the same fault** if you joined `check-scans.json` there: entries with `"source": null` need `npm run record:check-scans`.
