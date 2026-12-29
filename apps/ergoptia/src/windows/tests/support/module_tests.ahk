@@ -1871,6 +1871,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_background_cadence.ahk"] := true
 		Names["unit/updater/engine/test_background_check.ahk"] := true
 		Names["unit/updater/engine/test_balloon_click_ownership.ahk"] := true
+		Names["unit/updater/engine/test_boot_suspension.ahk"] := true
 		Names["unit/updater/engine/test_build_labels.ahk"] := true
 		Names["unit/updater/engine/test_capture_files.ahk"] := true
 		Names["unit/updater/engine/test_capture_files_end.ahk"] := true
@@ -3839,6 +3840,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_cadence.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_check.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_balloon_click_ownership.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_boot_suspension.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_build_labels.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files_end.ahk

@@ -449,7 +449,7 @@ Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
 ; unchanged, so the check runs at the first re-evaluation after resuming.
 _Updater_BackgroundMayDispatch(Owner) {
 	global _UpdaterAsyncAdmissionBoundary
-	return !A_IsSuspended and !IsObject(_UpdaterAsyncAdmissionBoundary)
+	return !_Updater_IsPaused() and !IsObject(_UpdaterAsyncAdmissionBoundary)
 		and _Updater_BackgroundOwnerCurrent(Owner) and !Updater_IsLocalSource()
 }
 
@@ -1122,7 +1122,7 @@ _Updater_RequestRecoveryHandoffExit(*) {
 _Updater_PrepareRecoverySuspendHandoff() {
 	global _UpdaterRecoverySuspendPrepared
 	Path := _SuspendMarkerPath()
-	if !A_IsSuspended {
+	if !_Updater_IsPaused() {
 		; A prior refused attempt may have left inert pending state. Resuming the
 		; still-live recovery driver revokes that intent before the next ExitApp.
 		Cleaned := _SuspendHandoffCancelMarker(Path)
@@ -1317,7 +1317,7 @@ _Updater_InstallPromptRelease(G, Release) {
 	; The self-update transaction still stops at a pause (its staging monitor,
 	; completion and swap), so an install asked while paused is refused visibly
 	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if A_IsSuspended
+	if _Updater_IsPaused()
 		return _Updater_RefuseInstallWhileSuspended()
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
 	_Updater_CloseGui(G)
@@ -1844,7 +1844,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; The self-update transaction still stops at a pause (its staging monitor,
 	; completion and swap), so an install asked while paused is refused visibly
 	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if (IsSuspended ?? A_IsSuspended)
+	if (IsSuspended ?? _Updater_IsPaused())
 		return _Updater_RefuseInstallWhileSuspended(NotifyFn)
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
@@ -1950,7 +1950,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; START precedes owner publication. A logger sink can pump Pause; that callback
 	; must see no transaction until START has returned and the reservation below
 	; atomically claims the exact request + epoch.
-	BoundarySuspended := IsSuspended ?? A_IsSuspended
+	BoundarySuspended := IsSuspended ?? _Updater_IsPaused()
 	Reservation := _Updater_BeginDownloadTransaction(
 		Request, BoundarySuspended, Release.Tag, Asset.Url, ExpectedFailureOwner, InstallObserver)
 	if Reservation.RetryStale
@@ -2206,7 +2206,7 @@ _Updater_MonitorStagingWorker(*) {
 		SetTimer(_Updater_MonitorStagingWorker, 0)
 		return
 	}
-	if !A_IsSuspended {
+	if !_Updater_IsPaused() {
 		_Updater_PublishDownloadProgress()
 		return _Updater_EnforceDownloadDeadline()
 	}
@@ -2542,7 +2542,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
-	if A_IsSuspended {
+	if _Updater_IsPaused() {
 		try LoggerWarn("Updater", "Update staging completion discarded while suspended.")
 		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
@@ -3222,7 +3222,7 @@ _Updater_PollSwapHandshake(TransactionId, NowTick := unset,
 	Owner := _Updater_CurrentSwapOwner(TransactionId)
 	if !(Owner is Map)
 		return
-	if A_IsSuspended {
+	if _Updater_IsPaused() {
 		FailFn.Call(TransactionId,
 			"the driver was suspended before the swap handshake completed")
 		return
@@ -3352,7 +3352,7 @@ _Updater_ExitInvocationOwner() {
 _Updater_ExitIntentStillAuthorized(Owner, SuspendedOverride := unset) {
 	PreviousCritical := Critical("On")
 	try {
-		if (SuspendedOverride ?? A_IsSuspended)
+		if (SuspendedOverride ?? _Updater_IsPaused())
 			return false
 		return _Updater_WaitHandleState(Owner["ProcessHandle"]) == 0
 	} finally {

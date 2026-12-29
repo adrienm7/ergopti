@@ -26,14 +26,15 @@ _UCNO_ChildSource(Fixture) {
 	global _DriverDir, _SharedDir
 	Source := "#Requires AutoHotkey v2.0`n#NoTrayIcon`n#SingleInstance Off`n#Warn All, StdOut`n#Warn VarUnset, Off`n"
 	Source .= 'global _SharedDir := "' . _SharedDir . '"`n'
-	for Symbol in ["JsonParse", "WebView_SharedEnvironment", "LoggerInfo", "WallClockTimestamp", "TickElapsed", "UpdateCheck_Begin", "UpdateChannels_Field", "WMPresentWindow"] {
+	for Symbol in ["JsonParse", "WebView_SharedEnvironment", "LoggerInfo", "WallClockTimestamp", "TickElapsed", "UpdateCheck_Begin", "UpdateChannels_Field", "WMPresentWindow",
+		"BootHotkeyWindowHoldsSuspend"] {
 		Owner := _DriverProductionFileForSymbol(Symbol, _DriverDir)
 		AssertTrue(Owner != "", "The consent child needs the unique whole owner of " . Symbol)
 		Source .= "#Include " . Owner . "`n"
 	}
 	for Symbol in ["WindowTitle", "UpdateChannelRegistryData"]
 		Source .= "#Include " . _UCNO_GeneratedOwner(Symbol) . "`n"
-	for Symbol in ["Gui_Create", "Gui_HarmoniseButtonWidths", "_Updater_NewRequestContext", "_Updater_ChannelLabel",
+	for Symbol in ["Gui_Create", "Gui_HarmoniseButtonWidths", "_Updater_IsPaused", "_Updater_NewRequestContext", "_Updater_ChannelLabel",
 		"_Updater_NormalizeTag", "_Updater_ParseVersion", "_Updater_CompareDecimal", "_Updater_ComparePreId", "_Updater_ComparePre", "_Updater_CompareVersions"] {
 		Body := _DriverFuncBody(Symbol)
 		AssertTrue(Body != "", "Every genuine reached function must be nonempty: " . Symbol)
