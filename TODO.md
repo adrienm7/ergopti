@@ -144,6 +144,11 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
 - [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
 - [ ] **First opening after an install:** the window, 51 of 123 ms.
+- [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
+      now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
+      demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,
+      weight and time on a phone. Otherwise offer ML Kit (subject segmentation) as an option, off by default: closed
+      code, needs the Google Play services, which download its model. Android has no API of its own for it.
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
@@ -460,7 +465,6 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
-- [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
 
 ## Maintainer decisions pending
 
