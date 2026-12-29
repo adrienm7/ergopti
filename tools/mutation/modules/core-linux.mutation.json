@@ -243,6 +243,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The number only tells one request from the next; where the count starts reaches no reader."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/driver_control.lua",
+			"source": "if not ok then reason = ran and why or \"failed\" end",
+			"original": "not ok",
+			"replacement": "true",
+			"reason": "The reason is only read by the branch that refuses: when the boot succeeded, the text it then holds is never used."
 		}
 	]
 }
