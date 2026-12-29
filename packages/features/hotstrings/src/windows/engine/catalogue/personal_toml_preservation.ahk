@@ -511,7 +511,9 @@ _PersonalTomlFaultLine(Content) {
 ; @param {Array} Origins - Receives, for each line of the answer, its line in Content.
 ; @returns {String} The same text, its names joined.
 _PersonalTomlJoinNames(Content, &Origins := 0) {
-	Lines := StrSplit(Content, "`n"), Names := Map(), Tables := Map(), Named := Map()
+	; The mark of the encoding is before the first line, not in it.
+	Mark := SubStr(Content, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
+	Lines := StrSplit(SubStr(Content, StrLen(Mark) + 1), "`n"), Names := Map(), Tables := Map(), Named := Map()
 	Zone := ""
 	for Index, Line in Lines {
 		Header := TOML_StripInlineComment(Trim(Line, " `t`r"))
@@ -543,5 +545,5 @@ _PersonalTomlJoinNames(Content, &Origins := 0) {
 		if Joined.Has(Index)
 			Origins.Push(Joined[Index])
 	}
-	return ArrayJoin(Kept, "`n")
+	return Mark . ArrayJoin(Kept, "`n")
 }

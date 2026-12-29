@@ -130,9 +130,11 @@ _SDF_Delimiters() {
 	Asked := []
 	Move(Answer) => (Word, Consumed) => (Asked.Push(Word . "|" . Consumed), Answer)
 	Failed := "ERROR HotstringsConfig: The override file could not be rewritten without its delimiter strings; the move is retried at the next start."
+	Durable := []
 	Good(Path, Logged) {
 		global _HotstringsLegacyDelimiters
-		AssertTrue(HotstringsDelimitersBoot(Move(1)) == true)
+		AssertTrue(_HUI_With([[FSWriteDurable, _HUI_Note(Durable, "durable", 1)]], () => HotstringsDelimitersBoot(Move(1))) == true)
+		AssertEqual(0, Durable.Length, "the file is rewritten by the owned native writer")
 		AssertExact("a|b", _HUI_Join(Asked, " "))
 		AssertExact("[rolls] priority = 7", _OLD_Stored(Path))
 		AssertExact("|", _HotstringsLegacyDelimiters.Word . "|" . _HotstringsLegacyDelimiters.Consumed)

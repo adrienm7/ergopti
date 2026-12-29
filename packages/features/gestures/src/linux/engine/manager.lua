@@ -550,6 +550,15 @@ local function screenshot_to_file(capture)
 	return "{ : > %s && " .. capture .. " %s && [ -s %s ]; }"
 end
 
+-- The desktop portal candidate is a whole script with a `%s` of its own (its
+-- printf): the cascade holds this mark until its destinations are written.
+local PORTAL_TOKEN = "__PORTAL__"
+
+local function with_portal(command)
+	local script = SystemCommands.fill(require("platform.system.portal_screenshot").command(true))
+	return (command:gsub(PORTAL_TOKEN, function() return script end))
+end
+
 local SCREENSHOT_COMMANDS = {
 	["screenshot_fullscreen_clipboard"] =
 		screenshot_to_clipboard("@{grim}", "@{wl-copy} --type image/png")
@@ -566,7 +575,7 @@ local SCREENSHOT_COMMANDS = {
 		screenshot_to_file('@{grim} -g "$(@{slurp})"') .. " || " .. screenshot_to_file("@{gnome-screenshot} -af")
 		.. " || " .. screenshot_to_file("@{spectacle} -bnro")
 		-- GNOME 42+ and Plasma 6 ship neither tool above: the desktop's own portal draws the region.
-		.. " || " .. screenshot_to_file(require("platform.system.portal_screenshot").command(true))
+		.. " || " .. screenshot_to_file(PORTAL_TOKEN)
 		.. " || " .. screenshot_to_file("@{maim} -s"),
 	["screenshot_window_clipboard"] =
 		"@{gnome-screenshot} -wc || @{spectacle} -bnac || "
@@ -600,7 +609,8 @@ end
 --- @param path string The destination file, shell-quoted by the caller.
 --- @return string
 function M.region_screenshot_command(path)
-	return (SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"]):gsub("%%s", function() return path end))
+	local cascade = SystemCommands.fill(SCREENSHOT_COMMANDS["screenshot_region_save"])
+	return with_portal((cascade:gsub("%%s", function() return path end)))
 end
 
 --- The tag each save action stamps into its filename.
@@ -914,7 +924,7 @@ local function _execute_action(action_name, go_next, binding)
 			-- mktemp -d provides a fresh name without GNU's --suffix option. The
 			-- noclobber reservation also refuses an existing PNG from an older run.
 			local template = shell_quote(screenshot_path(kind) .. ".XXXXXXXX")
-			shot = shot:gsub("%%s", '"$f"')
+			shot = with_portal((shot:gsub("%%s", '"$f"')))
 			local mktemp, rmdir = SystemCommands.path("mktemp"), SystemCommands.path("rmdir")
 			shot = '( d=$(' .. mktemp .. ' -d ' .. template .. ') || exit 1; f="$d.png"; '
 				.. '( set -C; : > "$f" ) || { ' .. rmdir .. ' "$d"; exit 1; }; ' .. rmdir .. ' "$d"; '
@@ -1356,16 +1366,25 @@ local stop_reading_preserving_clicks
 -- Defined with the dispatch below; declared here for the incremental tracker.
 local answering_slot
 
+--- Whether the master state can be saved; says why when it cannot. Asked before
+--- the configuration owner and the click fence are taken: raising after that
+--- would leave both held (gesture-switch-without-writer).
+--- @return boolean
+local function can_save_switch()
+	if not _persist or (type(TomlWriter) == "table" and type(TomlWriter.prepare_batch) == "function") then return true end
+	Logger.error(LOG, "Cannot switch gestures: there is no configuration writer — nothing changed.")
+	return false
+end
+
 --- Persists and applies the master gesture state as one transaction.
 --- @param enabled boolean
 --- @return boolean True when the requested state was committed.
 function M.set_enabled(enabled)
-	if _gesture_click_fence ~= nil or not admit_mutation() then return false end
+	if _gesture_click_fence ~= nil or not admit_mutation() or not can_save_switch() then return false end
 	if type(enabled) ~= "boolean" then
 		Logger.error(LOG, "Gesture state must be a boolean — nothing changed.")
 		return false
 	end
-
 	local snapshot = M.capture_scope_state()
 	if not snapshot then return false end
 	local candidate = M.capture_scope_state()
@@ -1979,6 +1998,9 @@ end
 function M.set_action_parameter(binding, action_name, value)
 	if not admit_mutation() then return false end
 	if M.action_parameter_binding_fits(binding) == false then return false end
+	-- The validator accepts any value for an action that takes none, and a stored
+	-- one names no parameter: the runtime could then never be applied again.
+	if M.get_action_parameter_spec(action_name) == nil then return false end
 	if not M.validate_action_parameter(action_name, value) then return false end
 	local key = parameter_key(binding, action_name)
 	local staged = copy_state(_action_params)

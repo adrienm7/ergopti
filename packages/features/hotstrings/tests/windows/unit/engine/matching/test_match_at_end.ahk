@@ -242,3 +242,24 @@ _MAE_Boundaries() {
 		AssertTrue(_HSE_WordBoundaryAllows(Row[1], Repeat) == Row[2], "a letter is doubled from the second one on: " . A_Index)
 }
 Test("match: where a word starts (match-at-end)", _MAE_Boundaries)
+
+; The catalogue keeps its star entry and only replaces its chars, so the set
+; must follow every non-ASCII magic character, the first one past ASCII too, and
+; drop only that character, never its other case.
+_MAE_BoundariesFollowTheMagicKey() {
+	global HSE_Terminators, HSE_WORD_TERMINATORS, HOTSTRINGS_QUOTE_WORD_BOUNDARIES
+	Saved := [HSE_Terminators, HSE_WORD_TERMINATORS, HOTSTRINGS_QUOTE_WORD_BOUNDARIES]
+	Star := Map("key", "star", "chars", ["*"])
+	try {
+		HSE_Terminators := { all: (*) => [Map("key", "space", "chars", [" "]), Star] }
+		HSE_WORD_TERMINATORS := " *" . Chr(128) . "Éé", HOTSTRINGS_QUOTE_WORD_BOUNDARIES := "«"
+		AssertExact(" *" . Chr(128) . "Éé«", _HSE_WordBoundarySet(), "an ASCII magic key removes nothing")
+		Star["chars"] := [Chr(128)]
+		AssertExact(" *Éé«", _HSE_WordBoundarySet(), "the first character past ASCII is a magic key")
+		Star["chars"] := ["*"]
+		AssertExact(" *" . Chr(128) . "Éé«", _HSE_WordBoundarySet(), "and is a boundary again once replaced")
+		Star["chars"] := ["é"]
+		AssertExact(" *" . Chr(128) . "É«", _HSE_WordBoundarySet(), "its other case stays a boundary")
+	} finally HSE_Terminators := Saved[1], HSE_WORD_TERMINATORS := Saved[2], HOTSTRINGS_QUOTE_WORD_BOUNDARIES := Saved[3], _HSE_WordBoundarySet()
+}
+Test("match: the word starts follow the magic key in place (match-at-end)", _MAE_BoundariesFollowTheMagicKey)

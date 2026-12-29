@@ -318,3 +318,66 @@ test('two trigrams of the same ends add up in one skipgram', async () => {
 	const written = JSON.parse(world.files.get('/tmp/t1/data/corpus/list.txt.json'));
 	assert.deepEqual([written.Skipgrams, written.TotalSkipgramsCount], [{ ac: 5 }, 5]);
 });
+
+test('every row after the header is a ranking, and only its weight row is skipped', async () => {
+	// No weight or blank row: the first layout comes right after the header.
+	const tight = (names) => ({
+		status: 0,
+		stdout: csv(names, (lines) => lines.filter((line) => !/^(0,Weight|1,,)/.test(line)))
+	});
+	assert.deepEqual((await keycraft({ rank: tight })).err, []);
+	// keycraft's weight row is never the ranking of a layout named after it; any
+	// other name is read, whatever it says.
+	for (const [name, err] of [
+		['Weight', ['verify-analyser-scores: keycraft on txt: no row for Weight']],
+		['mutated', []]
+	]) {
+		const files = { ...FILES, [`/k/data/layouts/${name}.klf`]: '' };
+		const requires = {
+			'../../build/import-keycraft-layouts.cjs': {
+				readKlf: (file) =>
+					file.endsWith(`/${name}.klf`)
+						? KLF.zed
+						: KLF[
+								file
+									.split('/')
+									.at(-1)
+									.replace(/\.klf$/i, '')
+							],
+				isReference: (layout) => layout !== '_own'
+			}
+		};
+		const rank = (names) => ({
+			status: 0,
+			stdout: csv(
+				names.filter((layout) => layout !== 'Weight'),
+				(lines) => lines
+			)
+		});
+		assert.deepEqual((await keycraft({ files, requires, rank })).err, err, name);
+	}
+});
+
+test('the first three columns of the ranking are never read as metrics', async () => {
+	// A metric named in the third column is the thumb column of keycraft: never a value.
+	const shifted = (names) => ({
+		status: 0,
+		stdout: csv(names, (lines) =>
+			lines.map((line) => (line.startsWith('Rank,') ? 'Rank,Name,SFB,Score' : line))
+		)
+	});
+	const world = await keycraft({ rank: shifted });
+	assert.equal(world.err.length, 1, world.out.join('\n'));
+	assert.match(world.err[0], /SFB/);
+});
+
+test('a quoted cell of the ranking holds no value of its own', async () => {
+	// keycraft quotes only its thumb column; a quoted metric reads as an empty one.
+	const quoted = (names) => ({
+		status: 0,
+		stdout: csv(names, (lines) =>
+			lines.map((line) => line.replace(/^(\d+,\w+,"a,b",)([^,]+)/, '$1"$2"'))
+		)
+	});
+	assert.deepEqual((await keycraft({ rank: quoted })).err, []);
+});
