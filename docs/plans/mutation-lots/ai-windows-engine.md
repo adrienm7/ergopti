@@ -1,30 +1,27 @@
 # Mutation lot ai-windows-engine: handover
 
-Branch `mutation/ai-windows-engine`. Scope: `packages/services/ai/src/windows`.
+Branch `mutation/ai-windows-engine-fin`. Scope: `packages/services/ai/src/windows`.
 Lane `windows` (AutoHotkey v2 under Wine), configuration
 `tools/mutation/modules/ai-windows-engine.mutation.json`.
 
 ## State
 
-**The lot is not at 100 %, and no complete run of the configuration ever ended.**
-The table is built from the verdict cache, which held the last verdict of each
-mutant on 2026-12-26.
+Under way on 2026-12-29. **No run of the whole configuration has ended yet**: the
+figures below come from runs over a few files, with a budget and without
+`--check-equivalents`, so they are no final score.
 
-- 72 files, 49,088 mutants; 23 files have every mutant killed or listed as
-  equivalent on their present source.
-- 582 open survivors. Nearly all come from runs of 2026-12-25. Tests were written
-  for those groups afterward and tried by hand, never judged again by the tool:
-  take the figure as an upper bound.
-- 1971 mutants have no verdict on the last source measured. 969 are in
-  `adapters/nav_event_owner.ahk`: the ten-second budget cut them, or they only
-  fall to the slow tests.
-- `engine/api/parser_overlap.ahk` is new and was never measured.
-- « Source unchanged since: no » means the file changed after its verdicts, mostly
-  when `dev` or a fix was merged: measure it again first.
-- `ai-windows-engine.survivors.tsv` lists every survivor of each file's last
-  verdicts. States: `equivalent-recorded` (listed in the configuration),
-  `survived-later-tests-not-rerun` (open), `line-changed-since` (the line is no
-  longer in the source), `reason-not-recorded` (its line was rewritten).
+- At 100 % on their present source: `engine/api/common.ahk`,
+  `engine/api/parser.ahk`, `engine/api/parser_overlap.ahk`,
+  `engine/ollama/managed_bootstrap.ahk`, `engine/ollama/webview.ahk`,
+  `graph_off.ahk`.
+- The other engine and `data/` files are being judged: about 1,400 mutants that need
+  a process of their own, or tests longer than the budget of the earlier runs.
+- `adapters/nav_event_owner.ahk` comes last: its 7,595 mutants have no verdict on
+  this branch.
+- Every listed equivalent names one mutant and carries its own reason, read by a
+  reader told to refute it. `broad-equivalents.cjs` lists nothing here.
+- `ai-windows-engine.survivors.tsv` and the table at the end date from before this
+  work: both are written again when the run ends.
 
 ## Command
 
@@ -52,19 +49,20 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 - Both test folders are measured: the module's own, and the ten AI files that
   stayed in `apps/ergoptia/src/windows/tests/unit/ai`.
 
-## Since the table below (2026-12-27)
+## Since the table below
 
-Corrected, with tests seen red: a prediction made only of no-break spaces was
-offered, and the reason of a failed managed Ollama start could be lost, which made
-`test_ollama_managed_origin.ahk` unstable. Another of its tests depended on the
-order of the run. No new score: a first run over the parser and Ollama files was
-stopped before its end. `parser.ahk` and `managed_bootstrap.ahk` changed: measure
-them first.
+Corrected in shipped code, each with a test seen red:
 
-Take the tool from `mutation/tools-maintainer-mutation-tests` until it is on `dev`,
-without its configurations and without committing it:
+- A prediction made only of no-break spaces was offered.
+- The reason of a failed managed Ollama start could be lost when a poll fired while
+  the failure was logged. This is what made `test_ollama_managed_origin.ahk`
+  unstable; one of its tests also read an epoch of 0 as no epoch.
+- An `inference.json` cut before its end was read as if it were whole. macOS and
+  Linux read it with a whole JSON parser and refuse it.
 
-    git checkout 56288bac93 -- tools/mutation ':!tools/mutation/modules'
+Asked and answered: a provider's reply that comes twice is delivered once on
+Windows. `test_remote_poll_outcomes.ahk` holds it for a plain request, and
+`test_backboard_exchange_after.ahk` for Backboard.
 
 ## Pitfalls
 
@@ -73,9 +71,6 @@ without its configurations and without committing it:
   the whole suite, about six seconds each. The other tests take five seconds
   together. The small children under `tests/fixtures/ai/nav_owner` play the same
   owner without loading the suite: add cases there.
-- Its last run used two repairs of the tool that this branch does not hold:
-  `f534da20ba` and `a5b4968b31` on `mutation/tool-ahk`. Take them first, or nearly
-  every process judges a single mutant.
 - Do not run a gate beside a measurement: tests slow down and a budget cuts
   mutants that quick tests kill.
 - Do not edit the tree while a measurement runs: the tool watches it.
