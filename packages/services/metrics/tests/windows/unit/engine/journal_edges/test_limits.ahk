@@ -21,6 +21,8 @@ _KLIM_Row(Day) => '{"type":"typing","timestamp":"2026-01-' . Day . ' 11:00:00.00
 _KLIM_SetAside(Home) {
 	Path := Keystats.today_log_path, File := Path . ".sealed"
 	Asked := KL_LedgerPurge_Instant("2026-01-02 10:00:00.000", "2026-01-02 11:00:00.000")
+	KL_SetAside_Purge(Path, "an instant nobody can read")
+	AssertEqual("", FileExist(File), "without a row set aside, a purge asks nothing more")
 	FileAppend(_KLIM_Row("03"), File, "UTF-8-RAW")
 	KL_SetAside_Purge(Path, Asked)
 	AssertEqual(_KLIM_Row("03"), FileRead(File, "UTF-8"), "a file with nothing to remove is not written again")

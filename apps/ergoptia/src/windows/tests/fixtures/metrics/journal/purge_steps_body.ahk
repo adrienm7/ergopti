@@ -375,6 +375,15 @@ Case_Look() {
 	Same(One . " x1", Looked(), "nor does it hide the one before it")
 }
 
+; A row that was cut must not take the purge behind it with it, whatever word it holds.
+Case_LookPastACutRow() {
+	One := "2026-01-02 10:00:00.000|2026-01-02 11:00:00.000"
+	for Word in ["old_metrics_purge", "metrics_purge_old", "METRICS_PURGE"] {
+		Disk.files[HISTORY] := "INSERT OR IGNORE INTO events_system (action) VALUES ('" . Word . "'`n" . PurgeRow() . "`n"
+		Same(One . " x1", Looked(), Word)
+	}
+}
+
 ; It is read a piece at a time, cut anywhere.
 Case_LookInPieces() {
 	Whole := PurgeRow("2026-01-01 10:00:00.000") . "`n" . PurgeRow() . "`n", First := StrLen(PurgeRow("2026-01-01 10:00:00.000"))
@@ -393,4 +402,4 @@ Case_LookInPieces() {
 }
 
 Child_RunCases(Clean, Case_Tick, Case_KeptForCopies, Case_EndNotSaved, Case_WithJournal, Case_WhileOff, Case_Order, Case_Unknown,
-	Case_OneAtATime, Case_AskedMeanwhile, Case_Refusals, Case_ClosedBeforeRemoved, Case_SeveralPasses, Case_Look, Case_LookInPieces)
+	Case_OneAtATime, Case_AskedMeanwhile, Case_Refusals, Case_ClosedBeforeRemoved, Case_SeveralPasses, Case_Look, Case_LookPastACutRow, Case_LookInPieces)

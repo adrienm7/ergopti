@@ -13,7 +13,7 @@
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
 #Include %A_ScriptDir%/support/metrics/journal_home.ahk
 
-Test("Purge steps: the cleaning, in its order and when a step fails (purge-steps)", ChildCases_Run.Bind("journal\purge_steps_body.ahk", 14))
+Test("Purge steps: the cleaning, in its order and when a step fails (purge-steps)", ChildCases_Run.Bind("journal\purge_steps_body.ahk", 15))
 Test("Purge steps: what is done once another device's purge was read (purge-steps)", ChildCases_Run.Bind("journal\purge_receipts_body.ahk", 4))
 
 
