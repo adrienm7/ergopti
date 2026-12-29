@@ -140,7 +140,7 @@ _AMA_ToggleRefusesReentry() {
 		AssertTrue(LLM_Menu_OnToggle())
 		AssertEqual(2, Seen.Length)
 		AssertEqual(false, Seen[2], "a click landing inside the first is refused")
-		AssertEqual(1, _AMA_Logged(H, "status=reentrant-refusal"))
+		AssertEqual(1, _AMA_Logged(H, "LLMObservation.toggle-entry.returned] LLM stage returned (status=reentrant-refusal"))
 		AssertEqual(1, _AMA_Logged(H, "Toggle clicked"), "only one switch happened")
 		AssertFalse(_LLM_Menu["enabled"])
 
