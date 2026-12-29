@@ -163,6 +163,18 @@ public class EditingTest extends Bench {
 		eq("12 rue des Lilas\n44000 Nantes ok");
 	}
 
+	/** The button that reads the text aloud says that a password never is. */
+	@Test
+	public void aPasswordIsNotReadAloud() throws Exception {
+		start(1170);
+		ready();
+		k.i.inputType = android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD;
+		k.onStartInput(k.i, false);
+		k.onStartInputView(k.i, false);
+		k.tool(5);
+		Assert.assertTrue(bar(), bar().contains("La lecture est coupée dans les mots de passe"));
+	}
+
 	/** Nothing selected, no field, no abbreviation or a sign that would cut it: nothing is written, nor kept. */
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-night-480dpi")

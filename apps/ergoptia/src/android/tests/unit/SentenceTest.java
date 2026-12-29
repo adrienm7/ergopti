@@ -239,6 +239,34 @@ public class SentenceTest extends Bench {
 		eq("une bonne ");
 	}
 
+	/** Enter on its edge after no word, after a number, before a space, before a number, or in a field of code: a line all the same. */
+	@Test
+	public void aLineThatCutNoWordStays() throws Exception {
+		open();
+		for (String[] lines : new String[][] {
+			{ "un ", "ing " },
+			{ "par3", "ing " },
+			{ "par", " " },
+			{ "par", "i3g " },
+		}) {
+			k.f.e.clear();
+			field();
+			write(lines[0]);
+			slip(Board.ENTER, codeOf("k"));
+			String first = k.f.e.toString();
+			Assert.assertTrue(first, first.endsWith("\n"));
+			write(lines[1]);
+			Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith(first));
+		}
+		k.f.e.clear();
+		k.i.inputType |= android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+		field();
+		write("par");
+		slip(Board.ENTER, codeOf("k"));
+		write("ing ");
+		eq("par\ning ");
+	}
+
 	/** What the keys touched is told from what stands in the text, and only while the two agree. */
 	@Test
 	public void theStarIsReadBackOnlyWhereItWas() throws Exception {
