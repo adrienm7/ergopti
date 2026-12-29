@@ -279,3 +279,33 @@ H.describe("restarting and restoring the speed widget", function()
 		end)
 	end)
 end)
+
+H.describe("resizing a speed widget with no size of its own", function()
+	H.it("starts from size one once dropped after a reset (widget-resize-dropped)", function()
+		editing({}, function(W, widget)
+			widget.reset_position()
+			W.moved(300, 200)
+			H.assert_eq(W.press(W.frame.edit.grip.x + 1, W.frame.edit.grip.y + 1), "resize")
+			W.resize(40, 0, true)
+			H.assert_eq(W.stored["wpm_widget.scale"], 1.5, "half the pill's width was added")
+		end)
+	end)
+
+	H.it("a restored graph that does not say its size is at size one (widget-resize-unsized)", function()
+		local saved = {}
+		for index, sized in ipairs({ true, false }) do
+			editing({ graph = true, place = { ["wpm_widget.pos_x"] = 500, ["wpm_widget.pos_y"] = 400 } },
+				function(W, widget)
+					local state = widget.configuration_snapshot()
+					H.assert_eq(state.last_frame.scale, 1)
+					if not sized then state.last_frame.scale = nil end
+					H.assert_eq(widget.apply_configuration(state), true)
+					W.press(W.frame.edit.grip.x + 1, W.frame.edit.grip.y + 1)
+					W.resize(40, 0, true)
+					saved[index] = W.stored
+				end)
+		end
+		H.assert_eq(saved[1]["wpm_widget.scale"], 1.5)
+		H.assert_eq(saved[2], saved[1])
+	end)
+end)

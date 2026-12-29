@@ -75,6 +75,28 @@ H.describe("statistics pages during a slow write", function()
 		end
 	end)
 
+	H.it("let go of the page once the write is over or was never followed (flush-let-go)", function()
+		for name, follows in pairs({ settled = true, refused = false }) do
+			local K, kept = owner(true), nil
+			-- The writer still holds its callback
+			K.when_flush_settled = function(callback) kept = callback; return follows end
+			local state, context = page(K)
+			local answered, held = 0, setmetatable({}, { __mode = "k" })
+			do
+				local function execute() return { name = name } end
+				held[execute] = true
+				Flush.new("metrics_typing", function() answered = answered + 1 end).run(state, context, execute, false)
+			end
+			K.settle()
+			kept()
+			collectgarbage()
+			collectgarbage()
+			H.assert_eq(answered, follows and 1 or 0, name)
+			H.assert_nil(next(held), name .. ": the request is not kept with the callback")
+			H.assert_eq(type(kept), "function")
+		end
+	end)
+
 	H.it("answer the first page ever opened (flush-first-page)", function()
 		local state, context = page(owner(false))
 		local controller = Flush.new("metrics_typing", function() end)
