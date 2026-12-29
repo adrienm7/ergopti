@@ -1,0 +1,72 @@
+# .github/workflows/windows-update-probe.yml
+
+# Throwaway, never for dev: builds the application of this branch, publishes nothing,
+# and runs the update proof on it several times.
+
+name: Windows update probe
+
+on:
+  push:
+    branches: [ci-green-29-probe4]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build the application
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: 'npm'
+
+      - uses: ./.github/actions/build-windows
+        with:
+          release: 'false'
+          version: 2.0.0-dev.1
+          tag: ''
+          prerelease: ''
+          channel: dev
+          source_sha: ${{ github.sha }}
+
+  probe:
+    name: 'Update proof (${{ matrix.turn }})'
+    needs: [build]
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        turn: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: assets-windows
+          path: ${{ runner.temp }}/package
+
+      - name: Update to it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          python -B tools/diagnostics/windows_update_proof.py run --disposable \
+              "$RUNNER_TEMP"/package/apps/*/src/windows/*a.exe "$RUNNER_TEMP/update-proof"
+
+      - name: Read what each start said of the update
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/update-proof/homes"
+          grep -rhE "fully initialised|Boot complete|Uncaught|\[Updater\]" --include=*.log . | sort -u | cut -c1-260 | head -300
