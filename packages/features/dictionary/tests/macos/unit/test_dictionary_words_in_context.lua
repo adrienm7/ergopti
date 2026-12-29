@@ -77,7 +77,9 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		local layer = words_ready({ corrections = {}, endings = {} })
 		helpers.assert_eq(Fixture.results(layer.completion_for("je pe", true)), { n = 2, nil, "no_completion" })
 	end)
+end)
 
+helpers.describe("dictionary layer (macOS) starting the word engine shared with the phones", function()
 	helpers.it("starts the word engine once, with the languages typed in every application", function()
 		local layer, _, starts = words_ready({ corrections = {}, endings = {} }, function(world)
 			world.filter = { languages = { "en" }, apps = { ["com.apple.Notes"] = { "de" } } }

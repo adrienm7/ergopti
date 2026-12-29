@@ -243,7 +243,10 @@ local function register_loading(helpers)
 		run_loop(world)
 		eq(world.lines[#world.lines], "success dictionary.words Words of en loaded in 7 ms.")
 	end)
+end
 
+local function register_newer_words(helpers)
+	local eq = helpers.assert_eq
 	helpers.it("loads words that came in place of the earlier ones, for a language still written", function()
 		local owner, world = initialized({ "fr", "de" })
 		owner.set_languages({ "fr" }, { "de" })
@@ -379,6 +382,9 @@ end
 --- @param helpers table Driver test API.
 return function(helpers)
 	helpers.describe("words owner: initialization", function() register_initialization(helpers) end)
-	helpers.describe("words owner: loading", function() register_loading(helpers) end)
+	helpers.describe("words owner: loading", function()
+		register_loading(helpers)
+		register_newer_words(helpers)
+	end)
 	helpers.describe("words owner: words", function() register_words(helpers) end)
 end
