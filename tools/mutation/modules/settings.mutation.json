@@ -2456,20 +2456,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
-			"source": "table.sort(rows, function(left, right) return left.key < right.key end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Removal rows of distinct keys give the same file in any order."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
-			"source": "table.sort(rows, function(left, right) return left.key < right.key end)",
-			"original": "<",
-			"replacement": ">=",
-			"reason": "Removal rows of distinct keys give the same file in any order."
-		},
-		{
-			"file": "{ergoptia.macos}/settings/engine/preferences/preferences.lua",
 			"source": "if captured ~= nil then BindingIdentity.script_binding_fits(\"script__\", captured) end",
 			"original": "captured ~= nil",
 			"replacement": "true",
