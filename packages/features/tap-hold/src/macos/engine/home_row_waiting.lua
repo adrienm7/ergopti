@@ -166,11 +166,28 @@ local function rolled(ctx, key, events, others)
 		extend(events, decided(keys, true), last)
 		extend(events, { set("held", 0), set("real", 0) }, last)
 	end
-	events[#events + 1] = when(set("nested", 0), last)
+	events[#events + 1] = when(set("nested", 0), last, is("armed", 0))
 	events[#events + 1] = when(set("rolled", 0),
 		{ type = "expression_if", expression = string.format("%s >= %s + 1", name("held_by_" .. key.code), others) })
 	events[#events + 1] = when(set("rolled", 1), is_not("rank_" .. key.code, 0), is("waiting", 0), is("held", 1),
 		{ type = "expression_if", expression = others .. " >= 1" }, Events.before("lone_until_" .. key.code))
+end
+
+--- With no other home row key down, of either hand, nothing waits or holds any
+--- more: what a hand left behind goes, or it would modify the next letter struck,
+--- or be typed late.
+local function all_up(ctx, key, events)
+	local names, left = {}, { set("held", 0), set("real", 0), set("alone", 0) }
+	for _, hand in ipairs({ "left", "right" }) do
+		for _, letter in ipairs(ctx.home[hand]) do
+			left[#left + 1] = set("rank_" .. letter.code, 0)
+			if letter ~= key then
+				names[#names + 1] = Events.name("down_" .. letter.code)
+				names[#names + 1] = Events.name("held_by_" .. letter.code)
+			end
+		end
+	end
+	extend(events, left, { type = "expression_if", expression = "0 >= " .. table.concat(names, " + ") })
 end
 
 --- What a home row key's release does, whatever became of it.
@@ -195,10 +212,15 @@ local function released(ctx, key)
 	-- The modifiers the other keys of the hand still are stay, as a number.
 	local holds = any_of("nested", "held_by_" .. key.code)
 	events[#events + 1] = when(set("nested", 0), holds)
+	-- One-shots armed on the layer while the key was down stay whole, for the next
+	-- key: without their number, a second tap of one made it negative.
+	for _, modifier in ipairs(Events.MODIFIERS) do
+		events[#events + 1] = when(add("nested", modifier.bit), holds, is("armed_" .. modifier.id, 1))
+	end
 	for _, other in ipairs(keys) do
 		if other ~= key then
 			events[#events + 1] = when(add("nested", other.bit), holds, is("down_" .. other.code, 1),
-				is("held_by_" .. other.code, 0), is("waiting", 0))
+				is("held_by_" .. other.code, 0), is("waiting", 0), is("armed", 0))
 		end
 	end
 	decides(ctx, key, events, decided(keys, ctx.opposite_hand), undecided[1], undecided[2])
@@ -222,7 +244,7 @@ local function released(ctx, key)
 		end
 		local nothing = none_holds(ctx)
 		nothing[#nothing + 1] = own[1]
-		extend(events, { set("held", 0), set("real", 0) }, table.unpack(nothing))
+		events[#events + 1] = when(set("held", 0), table.unpack(nothing))
 	end
 	local others = held_by_others(ctx, key)
 	rolled(ctx, key, events, others)
@@ -234,6 +256,7 @@ local function released(ctx, key)
 		{ type = "expression_if", expression = "0 >= " .. others } }) do
 		decides(ctx, key, events, { set("rank_" .. key.code, 0) }, over)
 	end
+	if not ctx.opposite_hand then all_up(ctx, key, events) end
 	return events
 end
 

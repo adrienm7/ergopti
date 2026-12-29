@@ -79,7 +79,7 @@ function M.new(native, arm)
 			else cancelled=true;op.result={ok=false,error='native_timer_start_refused'}end
 		end
 		acquiring=false
-		if handle then if cancelled then retire()elseif early then fired()end end
+		if cancelled then retire()elseif early then fired()end
 		return op
 	end
 	return port

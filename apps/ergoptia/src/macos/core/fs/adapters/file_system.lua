@@ -663,7 +663,7 @@ local function classify_read_path(path)
 			if attributes_err ~= nil then return nil, nil, attributes_err, chain end
 			if attributes == nil then
 				if index < #components then
-					return nil, "error", MISSING_PREFIX .. prefix, chain
+					return nil, nil, MISSING_PREFIX .. prefix, chain
 				end
 				if final_link_requires_target then
 					return nil, nil, "dangling final symlink resolves to: " .. prefix, chain

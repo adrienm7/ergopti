@@ -28,9 +28,6 @@ local table_unpack = table.unpack or unpack
 
 local M = {}
 
--- UTF-8 codepoint byte pattern: leading byte followed by 0–3 continuation bytes.
-local UTF8_CHAR = "[%z\\1-\\127\\194-\\244][\\128-\\191]*"
-
 --- Decodes one Unicode scalar value at a byte boundary.
 --- The lead/second-byte ranges reject overlong encodings, UTF-16 surrogates,
 --- and values above U+10FFFF rather than merely checking continuation shape.

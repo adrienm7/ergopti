@@ -260,6 +260,13 @@ helpers.describe("models manager: queries that name no model", function()
 		end)
 	end)
 
+	helpers.it("takes an Ollama address that is a bare name as that name", function()
+		local bare = catalogue_of({ { name = "Bare", urls = { ollama = "mutated" } } })
+		Fixture.with({ catalogue = bare }, function(f)
+			eq(f.manager.backend_actual_model_name("ollama", "Bare"), "mutated")
+		end)
+	end)
+
 	helpers.it("answers the default information and RAM for them", function()
 		Fixture.with({ catalogue = odd_catalogue }, function(f)
 			eq(f.manager.get_model_info(nil).type, "completion", "an absent name reads as the empty one")

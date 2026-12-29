@@ -149,39 +149,36 @@
 			"reason": "Generations are only compared for equality and only grow: a step of two retires the same work."
 		},
 		{
-			"file": "{ai.package}/src/macos/engine/prediction/tone_rewrite.lua",
-			"source": "if generation ~= _generation or not publication.current() then return end",
-			"original": "generation ~= _generation or not publication.current()",
+			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
+			"source": "if not front then return nil end",
+			"original": "not front",
 			"replacement": "false",
-			"reason": "The same condition was checked at the top of the function, and only the pure tone plan runs between the two checks."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/prediction/tone_rewrite.lua",
-			"source": "if generation ~= _generation or not publication.current() then return end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The same condition was checked at the top of the function, and only the pure tone plan runs between the two checks."
+			"occurrence": 1,
+			"reason": "inline_completion_length has already returned without an application, and resolve_focused is only called by the two field checks after their own test of it: this guard is never met with nil."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
 			"source": "if not front then return nil end",
 			"original": "not front",
 			"replacement": "false",
-			"reason": "Without an application the reads below fail inside pcall and the same nil is returned; both callers already checked it."
+			"occurrence": 2,
+			"reason": "Indexing a missing application raises inside the pcall below, and the function then answers the same nil."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
 			"source": "if not front then return false end",
 			"original": "not front",
 			"replacement": "false",
-			"reason": "Without an application the focused element resolves to nil, which the next line answers with the same false."
+			"occurrence": 1,
+			"reason": "Without an application the element read answers nil without a failure mark, and the next line gives the same false."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
 			"source": "if not focused then return false end",
 			"original": "not focused",
 			"replacement": "false",
-			"reason": "SecureFieldDetector.isElementSecure answers false for a missing element."
+			"occurrence": 1,
+			"reason": "isElementSecure answers false for a missing element, and it is called here without an observer."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
@@ -216,7 +213,8 @@
 			"source": "if id_lower:find(pattern, 1, true) then return true end",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The patterns are plain lower-case words without a Lua pattern character: both searches find the same text."
+			"occurrence": 1,
+			"reason": "The five patterns are lower-case words without a Lua pattern character: the plain and the pattern search find the same identifiers."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
@@ -244,7 +242,8 @@
 			"source": "bid, path, name = bid or \"\", path or \"\", TextUtils.trig_fold(name or \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The surviving placeholder is the path one: an entry holding a path returned earlier when the path is unknown, so the placeholder is never compared."
+			"occurrence": 2,
+			"reason": "This placeholder is the application path. An exclusion that holds a path has already returned true when the path is unknown, so it is compared with nothing."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
@@ -252,13 +251,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty text has no first character, so the second half is false for it anyway, as it is for the replacement text."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/prediction/app_filter.lua",
-			"source": "or (plain ~= \"\" and not plain_path and bid ~= \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty text never equals the non-empty one the other guard requires, so the comparison is false without either guard."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/progressive_reveal.lua",
@@ -277,23 +269,18 @@
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/progressive_reveal.lua",
 			"source": "generation = generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Generations are only compared for equality, so any step makes a new one; in the fallback, finished is already true and stops every later turn."
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The number is local to one reveal, only grows and is only compared for equality: ending the reveal with a step of two leaves every armed timer as stale as a step of one."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/progressive_reveal.lua",
 			"source": "generation = generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Generations are only compared for equality, so any step makes a new one; in the fallback, finished is already true and stops every later turn."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/prediction/progressive_reveal.lua",
-			"source": "generation = generation + 1",
-			"original": "generation = generation + 1",
-			"replacement": "do end",
-			"reason": "Generations are only compared for equality, so any step makes a new one; in the fallback, finished is already true and stops every later turn."
+			"occurrence": 2,
+			"reason": "The number is local to one reveal, only grows and is only compared for equality: a step of two makes the same timers stale."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/progressive_reveal.lua",
@@ -314,7 +301,16 @@
 			"source": "if detail:find(NOT_AUTHORIZED_CODE, 1, true) or detail:find(\"Not authorized to send Apple events\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Neither text holds an active Lua pattern character (a leading hyphen is literal): both searches find the same text."
+			"occurrence": 1,
+			"reason": "The code « -1743 » opens with a hyphen, which is literal at the start of a Lua pattern: both searches find the same text."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/agent/connectors.lua",
+			"source": "if detail:find(NOT_AUTHORIZED_CODE, 1, true) or detail:find(\"Not authorized to send Apple events\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "« Not authorized to send Apple events » holds no Lua pattern character: both searches find the same text."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/agent/learning.lua",
@@ -475,14 +471,24 @@
 			"source": "_installer_generation = _installer_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Generations are only compared for equality and only grow: a step of two retires the same consents."
+			"occurrence": 1,
+			"reason": "The generation only grows and an open offer only tests it for equality: a new installer that steps by two retires the same offers."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/ollama/local_model_offer.lua",
+			"source": "_installer_generation = _installer_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The generation only grows and an open offer only tests it for equality: a reset that steps by two retires the same offers."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/bootstrap/managed_native_python.lua",
 			"source": "if type(home) ~= \"string\" or home:sub(1, 1) ~= \"/\" or home:find(\"\\0\", 1, true)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The first character is already known to be a slash, and a NUL is no pattern character: both searches find the same byte."
+			"occurrence": 3,
+			"reason": "The test before it has established that the first character is a slash, so a search for a NUL from the second one finds the same byte."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/bootstrap/managed_native_python.lua",
@@ -517,21 +523,48 @@
 			"source": "and (text:find(\"not found\", 1, true) or text:find(\"not loaded\", 1, true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The words hold no Lua pattern character: both searches find the same text."
+			"occurrence": 1,
+			"reason": "« not found » holds no Lua pattern character: the plain and the pattern search find the same text."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/local_servers/local_servers.lua",
+			"source": "and (text:find(\"not found\", 1, true) or text:find(\"not loaded\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "« not loaded » holds no Lua pattern character: the plain and the pattern search find the same text."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/local_servers/local_servers.lua",
 			"source": "or text:find(\"does not exist\", 1, true) or text:find(\"no model\", 1, true)) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The words hold no Lua pattern character: both searches find the same text."
+			"occurrence": 1,
+			"reason": "« does not exist » holds no Lua pattern character: the plain and the pattern search find the same text."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/local_servers/local_servers.lua",
+			"source": "or text:find(\"does not exist\", 1, true) or text:find(\"no model\", 1, true)) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "« no model » holds no Lua pattern character: the plain and the pattern search find the same text."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/local_servers/local_servers.lua",
 			"source": "local source_generation, pending_generation, pending_at_refresh = nil, 0, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The first view is always a change because its source generation is nil, and it then copies one counter into the other."
+			"occurrence": 1,
+			"reason": "The pending counter is only compared with the copy of it. The first view is a change anyway, as no source generation is known yet, and it takes that copy."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/local_servers/local_servers.lua",
+			"source": "local source_generation, pending_generation, pending_at_refresh = nil, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This copy is first read by the first view, which is a change anyway because no source generation is known yet, and which then overwrites it."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/local_servers/local_servers.lua",
@@ -580,7 +613,16 @@
 			"source": "local lower = type(line) == \"string\" and line:lower() or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "No signature is found in an empty line, nor in the replacement text itself."
+			"occurrence": 1,
+			"reason": "The text stands for an entry that is no string, and none of the download signatures is part of the word that replaces it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/local_servers/mlx_bootstrap_diagnosis.lua",
+			"source": "local lower = type(line) == \"string\" and line:lower() or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The text stands for an entry that is no string, and none of the connection refusals is part of the word that replaces it."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/local_servers/mlx_bootstrap_diagnosis.lua",
@@ -629,7 +671,24 @@
 			"source": "_warmup_gen = _warmup_gen + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The generation is only compared for equality and only grows: a step of two supersedes the same chains."
+			"occurrence": 1,
+			"reason": "The generation only grows and is only compared for equality: a schedule refused by the AI switch retires the same chains with a step of two."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/local_servers/warmup_controller.lua",
+			"source": "_warmup_gen = _warmup_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The new chain copies the generation on the next line and only compares it for equality: a step of two retires the same earlier chains."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/local_servers/warmup_controller.lua",
+			"source": "_warmup_gen = _warmup_gen + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The generation only grows and is only compared for equality: a stop that steps by two retires the same chains. The debug line prints an opaque number."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/bootstrap/dependency_bootstrap_pause_owner.lua",
@@ -706,7 +765,16 @@
 			"source": "CoreState.last_backend_check = 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The clock counts seconds since 1970: zero and one are both far more than the ten-second window ago."
+			"occurrence": 1,
+			"reason": "The clock counts seconds since 1970: a check stamped at second one is as far outside the ten-second window as one stamped at zero."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/init.lua",
+			"source": "CoreState.last_backend_check = 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The clock counts seconds since 1970: a check stamped at second one is as far outside the ten-second window as one stamped at zero."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/init.lua",
@@ -720,7 +788,16 @@
 			"source": "local ollama_ok, mlx_ok = false, false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Both are read only once both probes have answered, and each answer writes its own first."
+			"occurrence": 1,
+			"reason": "The final step reads the Ollama verdict only once its probe is done, and every path that marks it done writes the verdict first."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/init.lua",
+			"source": "local ollama_ok, mlx_ok = false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The final step reads the MLX verdict only once its probe is done, and every path that marks it done writes the verdict first."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/init.lua",
@@ -811,7 +888,8 @@
 			"source": "ids[entry_id] = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "In the journal reader only the keys of the set are read, so any value but nil keeps the account in it."
+			"occurrence": 2,
+			"reason": "sorted_ids walks the keys of this set with pairs and reads no value, so an account marked false is listed as well."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/init.lua",
@@ -1018,20 +1096,6 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/agent/runner.lua",
-			"source": "_generation = _generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The generation is only compared for equality and always moves the same way: any step makes a new one."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/agent/runner.lua",
-			"source": "_generation = _generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The generation is only compared for equality and always moves the same way: any step makes a new one."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/agent/runner.lua",
 			"source": "local _, count = text:gsub(\"[^\\128-\\191]\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1056,7 +1120,16 @@
 			"source": "_ollama_daemon_recovery_generation = _ollama_daemon_recovery_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The generation is only compared for equality and always moves the same way: any step makes a new one."
+			"occurrence": 1,
+			"reason": "The recovery generation only grows, at its two steps, and is only compared for equality: retiring by two makes the same callbacks stale."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
+			"source": "_ollama_daemon_recovery_generation = _ollama_daemon_recovery_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The recovery generation only grows, at its two steps, and is only compared for equality: a daemon exit counted twice makes the same callbacks stale."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
@@ -1084,7 +1157,16 @@
 			"source": "_chain_generation = _chain_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The generation is only compared for equality and always moves the same way: any step makes a new one."
+			"occurrence": 1,
+			"reason": "The chain generation only grows and descriptors only test it for equality: a reset that steps by two retires the same descriptors."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
+			"source": "_chain_generation = _chain_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The chain generation only grows and descriptors only test it for equality: a revocation that steps by two retires the same descriptors."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
@@ -1119,7 +1201,16 @@
 			"source": "_model_transition_generation = _model_transition_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The generation is only compared for equality and always moves the same way: any step makes a new one."
+			"occurrence": 1,
+			"reason": "The transition number only grows and is only compared for equality with the copy a model change took: any step up supersedes it."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
+			"source": "_model_transition_generation = _model_transition_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The change copies the number right after this step and only compares it for equality: a step of two supersedes the same earlier changes."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
@@ -1148,13 +1239,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the keys of this table are read, so any value but nil keeps the owner in it."
-		},
-		{
-			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",
-			"source": "and _ollama_daemon_recovery_timer.timer ~= nil then return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only a start that ends after its retry was armed comes here, and nothing reads what that late end returns."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/prediction/engine.lua",

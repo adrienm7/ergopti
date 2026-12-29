@@ -20,7 +20,8 @@
 ;    worker, polled like any other remote request.
 ; 4. The key file's own token_uri is never followed: the assertion goes to the
 ;    catalogue's token_url only, so a key cannot send its assertion elsewhere.
-; 5. No key, assertion or token reaches a log or a refusal. Tokens live in memory.
+; 5. No key, assertion or token reaches a log or a refusal, even when the service
+;    repeats one in its answer (Redact_MaskSent). Tokens live in memory.
 ;    A refusal is the corpus's sentence, shared by every driver, not a closed log reason.
 ; ==============================================================================
 
@@ -288,7 +289,9 @@ _LLM_TokenExchange_SignedRequest(Auth, Fields, UnixNow, &Refusal) {
 	if !(Signature is Buffer)
 		return ""
 	Jwt := Input . "." . _LLM_TokenExchange_Base64Url(CryptoBase64Encode(Signature))
-	return _LLM_TokenExchange_FormRequest(Auth, _LLM_TokenExchange_EncodeForm(Spec["body"], (*) => Jwt, &Missing))
+	Request := _LLM_TokenExchange_FormRequest(Auth, _LLM_TokenExchange_EncodeForm(Spec["body"], (*) => Jwt, &Missing))
+	Request["assertion"] := Jwt
+	return Request
 }
 
 /**
@@ -297,7 +300,7 @@ _LLM_TokenExchange_SignedRequest(Auth, Fields, UnixNow, &Refusal) {
  * @param {Any} Key The stored key.
  * @param {Integer} UnixNow The wall-clock time, whole seconds since 1970 (a JWT's iat).
  * @param {VarRef} Refusal Receives why the key cannot fill the form; never the key.
- * @returns {Map|String} Map("url", "headers", "body"), "" when refused.
+ * @returns {Map|String} Map("url", "headers", "body"[, "assertion"]), "" when refused.
  */
 LLM_TokenExchange_Request(Auth, Key, UnixNow, &Refusal := "") {
 	if !(Auth is Map)
@@ -328,11 +331,13 @@ _LLM_TokenExchange_FillKey(Key, Fields, Placeholder) {
  * The message a refusing token service gives, in the field its error format
  * uses (OAuth error_description and error, IAM errorMessage, Google's
  * error.message), flattened to one line and cut on a whole character at the
- * token_exchange.max_service_message_bytes of _shared/ai/data/inference.json.
+ * token_exchange.max_service_message_bytes of _shared/ai/data/inference.json. A
+ * secret the exchange sent and the service repeats is masked.
  * @param {Any} Decoded The decoded JSON body.
+ * @param {Array} Secrets The secrets the exchange sent; none by default.
  * @returns {String} The message, "" when the service gives none.
  */
-_LLM_TokenExchange_ServiceMessage(Decoded) {
+_LLM_TokenExchange_ServiceMessage(Decoded, Secrets := []) {
 	if !(Decoded is Map)
 		return ""
 	Nested := Decoded.Get("error", "")
@@ -341,7 +346,7 @@ _LLM_TokenExchange_ServiceMessage(Decoded) {
 			Decoded.Get("message", ""), Decoded.Get("error", "")] {
 		if !(Candidate is String)
 			continue
-		Line := Trim(RegExReplace(RegExReplace(Candidate, "[[:cntrl:]]", " "), "\s+", " "))
+		Line := Trim(RegExReplace(RegExReplace(Redact_MaskSent(Candidate, Secrets), "[[:cntrl:]]", " "), "\s+", " "))
 		if (Line == "")
 			continue
 		Limit := _LLM_Common_Cfg("token_exchange", "max_service_message_bytes")
@@ -367,17 +372,19 @@ _LLM_TokenExchange_ServiceMessage(Decoded) {
  * @param {Any} Status The HTTP status.
  * @param {Any} Decoded The decoded JSON body.
  * @param {Number} Now The current time, in seconds.
- * @param {VarRef} Refusal Receives why the answer is refused; never its content.
+ * @param {VarRef} Refusal Receives why the answer is refused; never a secret.
+ * @param {Array} Secrets The stored key and the assertion the exchange sent, masked
+ *     in the refusal; none by default.
  * @returns {Map|String} Map("token", "expires_at"), "" when refused.
  */
-LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal := "") {
+LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal := "", Secrets := []) {
 	global LLM_TOKEN_EXCHANGE_MIN_EXPIRES_SECONDS, LLM_TOKEN_EXCHANGE_MAX_EXPIRES_SECONDS
 	Refusal := ""
 	if (Status != 200) {
 		; The service's own sentence explains the refusal better than its status
 		; (AID-2, 2026-11-11); the Lua twin is api_token_exchange.read.
 		Refusal := "the token exchange answered HTTP " . String(Status)
-		Message := _LLM_TokenExchange_ServiceMessage(Decoded)
+		Message := _LLM_TokenExchange_ServiceMessage(Decoded, Secrets)
 		if (Message != "")
 			Refusal .= ": " . Message
 		return ""
@@ -519,7 +526,8 @@ _LLM_TokenExchange_Begin(Slot, ProviderId, Auth, Key) {
 		return
 	}
 	LoggerStart("LLM.remote", "Exchanging the key of provider '{1}' for an access token…", ProviderId)
-	OnAnswer := _LLM_TokenExchange_OnAnswer.Bind(Slot, ProviderId, Auth)
+	Secrets := [Key, Request.Get("assertion", "")]
+	OnAnswer := (Answer) => _LLM_TokenExchange_OnAnswer(Slot, ProviderId, Auth, Answer, Secrets)
 	try {
 		if HasMethod(_LLM_TokenExchange_PostFn, "Call")
 			_LLM_TokenExchange_PostFn.Call(Request, OnAnswer)
@@ -534,7 +542,8 @@ _LLM_TokenExchange_Begin(Slot, ProviderId, Auth, Key) {
 
 ; Reads the token service's answer into the slot.
 ; @param {Map} Answer "status", "body"[, "network_report"].
-_LLM_TokenExchange_OnAnswer(Slot, ProviderId, Auth, Answer) {
+; @param {Array} Secrets The stored key and the assertion the exchange sent, masked in a refusal.
+_LLM_TokenExchange_OnAnswer(Slot, ProviderId, Auth, Answer, Secrets := []) {
 	PauseRevoked := Answer.Get("pause_revoked", false)
 	if PauseRevoked is Integer && PauseRevoked == true {
 		LoggerInfo("LLM.remote", "Access token of provider '{1}' canceled because the driver was paused.", ProviderId)
@@ -547,7 +556,7 @@ _LLM_TokenExchange_OnAnswer(Slot, ProviderId, Auth, Answer) {
 	catch
 		Decoded := 0
 	Now := _LLM_TokenExchange_Now()
-	Token := LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal)
+	Token := LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal, Secrets)
 	if (Token is Map) {
 		Slot["token"] := Token["token"], Slot["expires_at"] := Token["expires_at"]
 		for Stale in ["retry_at", "failure"] {

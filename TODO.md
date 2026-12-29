@@ -398,7 +398,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
 - [ ] **Finish the mutation campaign:** the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md), table « Lots to finish ». Started again on
       2026-12-29, one session per lot; the live state is `conversation.md` and `mutation-brief.md` on `coordination`.
-      What is ready is joined on `mutation/integration-6`, then `-7`.
+      What is ready is joined on the `mutation/integration-` branches.
   - [ ] **Not chased to their last mutant,** since these engines move to Rust: the hotstring matcher, `tap-hold`,
         `tap-hold-windows`, `layouts-windows`.
   - [ ] **Two AutoHotkey helpers without a verdict:** `ahk-line-sampler.ahk` and `notepad-callers.ahk` (115 and 625
@@ -409,6 +409,41 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         letter typed late, a slow roll taken for a shortcut. Only the grave ones are repaired (decided on 29
         December).
   - [ ] **`swift` is not on `dev` before the trial on a real Mac** its page describes.
+  - [ ] **The home row, on real machines**: hold a modifier, lock or put to sleep, let go, then type the password. On a
+        Mac with either hand allowed, fast overlaps of one hand must leave no modifier. The slow rolls wait for Rust.
+  - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
+        a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
+        the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
+        On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
+        text must be typed. On a Mac, two web searches in a row by gesture.
+        On a Mac, an MLX model download: « Retry » then « Cancel » as soon as the window opens (one process left, then none),
+        and the port changed several times in a row (the last one wins).
+  - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
+        languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
+  - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
+        ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
+        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, the prediction
+        engine and the model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
+  - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
+        of exiting. With the lot `entry-points`.
+  - [ ] **Seen by `ai-linux`, not repaired:** with the AI off, the grayed rows of the trigger, the display, the
+        navigation, Ollama and the number of suggestions give no reason (Linux; the two others not looked at); a
+        prompt chosen for one application and the agent's list of excluded applications say nothing when they are
+        not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
+        `a02a2915c1`; a test holds that macOS hands each reply over once).
+  - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
+        alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
+        mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
+        lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
+        platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572,
+        diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251,
+        settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows
+        14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113,
+        python-drivers 9/85, python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58,
+        tap-hold 13/36, keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
+        keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4,
+        tools-lib-m-z-menu 1/2.
 - [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere; the
       purge question says what a purge leaves (exported files, copies in a former folder); the macOS statistics files
       whose row numbers restarted are repaired; a damaged personal hotstring file loads its readable lines and names

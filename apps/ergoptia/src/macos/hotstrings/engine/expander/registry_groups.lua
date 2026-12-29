@@ -650,12 +650,11 @@ local function merge_section_sources(data, section_sources, toml_reader)
 		placed[name] = true
 	end
 	for _, source in ipairs(section_sources) do
-		local ok, bound, committed = pcall(toml_reader.parse, source.path)
-		if not ok or type(bound) ~= "table" or committed ~= true then
-			return nil, "cannot parse the bound file '" .. source.path .. "': " .. tostring(bound)
-		end
+		local bound, names, refusal = require("hotstrings.engine.catalogue.damaged_files").bound(source, toml_reader.parse)
+		if not bound then return nil, refusal end
+		if refusal then Logger.error(LOG, "%s", refusal) end
 		local bound_meta = type(bound.meta) == "table" and bound.meta or {}
-		for _, name in ipairs(source.sections) do
+		for _, name in ipairs(names) do
 			local section = type(bound.sections) == "table" and bound.sections[name] or nil
 			if section == nil then
 				return nil, "the bound file '" .. source.path .. "' carries no section '" .. name .. "'"
@@ -714,7 +713,8 @@ function M.load_toml(name, path, section_sources, personal_source, source_conten
 		if source_content ~= nil then
 			ok, data, committed = pcall(require("core.text.engine.toml_codec.reader").parse_text, source_content)
 		else
-			ok, data, committed = pcall(toml_reader.parse, path)
+			-- A file we did not ship loses its damaged lines only.
+			ok, data, committed = require("hotstrings.engine.catalogue.damaged_files").load(name, path, toml_reader.parse)
 		end
 		if not ok or type(data) ~= "table" or committed ~= true then
 			Logger.error(LOG, "Failed to parse TOML '%s': %s.", path, tostring(data))

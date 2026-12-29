@@ -627,11 +627,14 @@ function M.delete_user_profile(profile_id, admission)
 		end
 	end
 	if not found then return false end
+	-- Taken before the reads below: one of them may drop the registry, and with it
+	-- the entries this build cannot read.
+	local registry = stored_registry(next_profiles)
 
 	local active = M.get(LEAF.ACTIVE)
 	local ok, Storage = pcall(require, "ai.engine.preferences")
 	if not ok or not Storage or type(Storage.set_many) ~= "function" then return false end
-	local writes = { [USER_PROFILES_KEY] = RegistryCodec.encode(stored_registry(next_profiles)) }
+	local writes = { [USER_PROFILES_KEY] = RegistryCodec.encode(registry) }
 	if active == profile_id then writes[KEY.LLM_PROFILES_ACTIVE] = "basic" end
 	-- An application mapped to the deleted profile would name nothing: its
 	-- override goes in the same write, as on Windows.

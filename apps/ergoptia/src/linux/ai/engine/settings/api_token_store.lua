@@ -529,7 +529,10 @@ function M.probe_lock_async(timeout_ms, callback)
 	local function ask(object, method, args, on_answer)
 		local argv = { "call", "--session", "--dest", "org.freedesktop.secrets", "--object-path", object, "--method", method }
 		for _, value in ipairs(args) do argv[#argv + 1] = value end
-		running = run_async(_probe_tool_override or SystemCommands.path("gdbus"), argv, nil, timeout_ms, on_answer)
+		running = nil
+		local child = run_async(_probe_tool_override or SystemCommands.path("gdbus"), argv, nil, timeout_ms, on_answer)
+		-- A start refused at once has already asked the next question: that child runs
+		if running == nil then running = child end
 	end
 	ask("/org/freedesktop/secrets/aliases/default", "org.freedesktop.DBus.Properties.Get",
 		{ "org.freedesktop.Secret.Collection", "Locked" }, function(status, output, stderr, reason)

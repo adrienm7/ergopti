@@ -122,6 +122,17 @@ function M.release_all()
 	if machine then machine:release_all(ports.now_ms()) end
 end
 
+--- What a lock or a sleep does: the modifiers held go up, or they would act on
+--- what is typed next, the password first.
+--- @param forget function Called first: what else the session's end forgets.
+--- @return function on_session_left
+function M.on_session_left(forget)
+	return function()
+		forget()
+		M.release_all()
+	end
+end
+
 
 
 
