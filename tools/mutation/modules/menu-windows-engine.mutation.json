@@ -1190,6 +1190,56 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A comparison answers -1, 0 or 1 and two compared paths are never equal, so below 1 means below 0."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "global _MM_MANIFEST_STAMP := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The stamp is only given once the root is loaded, and loading the root has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "Root := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text that cannot be decoded leaves this value, and neither one is the Map asked just below."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "_MM_MANIFEST_STAMP := FileGetTime(FilePath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"reason": "Without a choice of time, AutoHotkey answers the time of the last change, which « M » names."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "if !(Root is Map)",
+			"original": "!(Root is Map)",
+			"replacement": "(false)",
+			"reason": "A root that is no Map holds no debug menu, so the next test gives the same built-in order."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "if !(Entry is Map)",
+			"original": "!(Entry is Map)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "An entry that is no Map has an empty identifier, for which the next test leaves it out as well."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "Platforms := _MM_MapGet(Entry, \"platforms\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array of platforms filters the row, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
+			"source": "Dots := Entry.Get(\"health_dot\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a Map of glyphs is read, which neither value is."
 		}
 	]
 }
