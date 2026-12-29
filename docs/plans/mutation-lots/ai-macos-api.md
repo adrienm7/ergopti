@@ -17,7 +17,24 @@ The API entries were counted as 1,231 places: 328 of them were the same change n
 by two to five entries. Every entry of the three configurations now names one change.
 A second reader, told to refute, read each new entry; what was refuted got a test.
 
-The final run of the whole configurations is under way (command below).
+## Final run
+
+Every change judged, the listed equivalents included (command below): no survivor, no
+stale entry, no broad entry.
+
+| Lot               | Score | Changes | Killed | Out of time | Equivalent | Does not load | Commit       |
+| ----------------- | ----: | ------: | -----: | ----------: | ---------: | ------------: | ------------ |
+| `ai-macos-api`    | 100 % |  18,037 | 17,318 |          15 |        702 |             2 | `26239c83a4` |
+| `ai-macos-engine` | 100 % |  17,370 | 17,194 |           7 |        168 |             1 | `2a35d5bb3c` |
+| `ai-macos-menu`   | 100 % |  14,274 | 14,163 |           2 |        104 |             5 | `26239c83a4` |
+
+A first full run had left five changes alive, none of them behind a broad entry. Three
+in the API would have shown the caller the network library's own error as the
+provider's message: `test_remote_transport_error_unshown.lua` holds them. Two in the
+menu are equivalent and were never listed. It also disproved 23 older entries with a
+single place, which a test now kills, and found one that named nothing and 21 that
+named a change already listed: the 45 are gone. The engine was not run again after
+that, since neither its sources nor its configuration changed.
 
 ## What the shared reasons had hidden
 
