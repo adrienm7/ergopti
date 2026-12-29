@@ -118,8 +118,10 @@ Test("manifest reader: an inventory refuses by name and is sorted by its text (m
 _MRB_Tree() {
 	global FEATURES_MANIFEST
 	FEATURES_MANIFEST["features"].Push(Map("path", "root", "id", "root", "section", "", "default", 3,
-		"recommended", 3, "type", "int"))
+		"recommended", 3, "type", "int"),
+		Map("path", "s..far.x", "id", "x", "section", "s..far", "default", 4, "recommended", 4, "type", "int"))
 	Tree := ManifestBuildFeaturesMap()
+	AssertEqual(4, Tree["s"].Get("far", Map()).Get("x", "absent"), "an empty segment opens no level of its own")
 	AssertEqual(3, Tree.Get("root", "absent"), "a setting without a section lies at the root")
 	FEATURES_MANIFEST["scopes"]["all"]["dynamic_defaults"].Push(Map("prefix", "s.a", "depth", 1))
 	AssertEqual("Dynamic namespace s.a crosses a setting that is not a table.",

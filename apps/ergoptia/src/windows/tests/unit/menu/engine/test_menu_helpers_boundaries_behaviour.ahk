@@ -72,6 +72,8 @@ _MHB_Files() {
 		Lines := _DRB_Logged(() => AssertEqual(0, _ParseExtTomlSections(Path).Length))
 		AssertEqual(0, Lines.Length, "a file that is gone is no failure to report")
 		_ParseExtTomlSectionsCache := Map()
+		AssertEqual(0, _PBB_Calls(HotstringsFileText, () => _ParseExtTomlSections(Path)).Length, "nor is it read")
+		_ParseExtTomlSectionsCache := Map()
 		FileAppend('[one]`n"#tag" = "v"`nplain = "v"`n', Path, "UTF-8-RAW")
 		AssertEqual(2, _ParseExtTomlSections(Path)[1]["count"], "a quoted key may start with a number sign")
 	} finally {
