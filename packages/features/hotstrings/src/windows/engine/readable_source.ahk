@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/catalogue/readable_source.ahk
+﻿; hotstrings/engine/readable_source.ahk
 
 ; ==============================================================================
 ; MODULE: What Can Be Read of a Damaged Hotstring File
@@ -22,10 +22,6 @@
 class HotstringReadableSource {
 	; Path → the lines last told, so that a reload does not repeat them.
 	static told := Map()
-	; A file damaged throughout is told by its first line numbers only.
-	static MAX_TOLD_LINES := 20
-	; Lines repeated between two parts of one file are found one reading at a time.
-	static MAX_WHOLE_READS := 20
 
 	/**
 	 * Whether a hotstring file is one of the program's own.
@@ -118,10 +114,8 @@ class HotstringReadableSource {
 			}
 			Header := Parsed.header || Header, Start := Position + 1
 		}
-		loop this.MAX_WHOLE_READS {
-			Faults := this.Parse(this.Joined(Lines, 1)).faults
-			if !Faults.Length
-				break
+		; What two parts of the file repeat; each reading leaves a line out, so it ends.
+		while (Faults := this.Parse(this.Joined(Lines, 1)).faults).Length {
 			for Position in Faults
 				Lines[Position] := "", LeftOut.Push(Position)
 		}
@@ -178,7 +172,7 @@ class HotstringReadableSource {
 	static Tell(Path, Lines) {
 		List := ""
 		for Number in Lines {
-			if A_Index > this.MAX_TOLD_LINES {
+			if A_Index > PersonalFileDamagedLinesTold() {
 				List .= ", …"
 				break
 			}

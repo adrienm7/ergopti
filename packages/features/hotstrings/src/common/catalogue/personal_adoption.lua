@@ -11,7 +11,7 @@ local M = {}
 local Files = require("hotstrings.engine.catalogue.personal_files")
 local Policy = require("hotstrings.engine.catalogue.personal_scope")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
-local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
+local ReadableLines = require("hotstrings.engine.catalogue.readable_lines")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 
 local function primary_identity(path, ports)
@@ -45,7 +45,7 @@ end
 --- Whether each section of a source has one safe owner. A damaged line costs only
 --- itself here too: the readable lines are judged, as the loaders register them.
 local function supported_rule_identity(content)
-	local parsed, _, _, readable = ReadableSource.parse(content)
+	local parsed, _, _, readable = ReadableLines.parse(content)
 	local scanned = readable and Scanner.scan_records(readable, { quoted_headers = true })
 	if not parsed or not scanned then return false end
 	for _, header in ipairs(scanned.headers) do

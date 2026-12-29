@@ -18,7 +18,7 @@
 
 
 #Include personal_toml_preservation.ahk
-#Include readable_source.ahk
+#Include ../readable_source.ahk
 #Include ../../../core/text/engine/source_text_codec.ahk
 
 

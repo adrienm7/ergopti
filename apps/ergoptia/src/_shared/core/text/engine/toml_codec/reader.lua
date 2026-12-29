@@ -35,6 +35,7 @@ local LOG    = "toml_reader"
 local Bom    = require("core.text.engine.toml_codec.bom")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local Codec = require("core.text.engine.toml_codec.codec")
+local DamagedLine = require("core.text.engine.toml_codec.damaged_line")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local SourceOpen = require("core.text.engine.toml_codec.source_open")
@@ -137,23 +138,6 @@ local function malformed(s, i)
 		return nil
 	end
 	return PARSE_ERROR
-end
-
---- Whether a value written without quotes or brackets is one TOML knows: a
---- number, a date, a time or a truth value.
-local function is_bare_value(text)
-	return text == "true" or text == "false" or text:match("^[+-]?inf$") ~= nil or text:match("^[+-]?nan$") ~= nil
-		or text:match("^[+-]?%d[%w_%.:+-]*$") ~= nil or text:match("^%d%d%d%d%-%d%d%-%d%d %d%d:%d%d[%d%.:Zz+-]*$") ~= nil
-end
-
---- Whether a line that gave nothing is damaged rather than data nobody reads:
---- no assignment, no name, or a value TOML does not know. It is skipped alone, and
---- its number reaches the caller so that the user can be told.
-local function is_damaged(line)
-	local key, value = RecordScanner.split_assignment(line)
-	if not key or not KeyPath.parse(key, true) then return true end
-	value = RecordScanner.without_comment(value)
-	return not value:find("^[%[{\"']") and not is_bare_value(value)
 end
 
 --- Skips whitespace at a position and returns the new position.
@@ -287,11 +271,6 @@ local function parse_entry(line, hotstring)
 
 	local result = {}
 	local seen = {}
-	-- A text cut short by a stray quote would otherwise be kept, its flags dropped:
-	-- after a text comes a comma, the closing brace, the end or the next member.
-	local function ends_value(at)
-		return line:find("^%s*[,}]", at) or line:find("^%s*$", at) or line:find("^%s*[%w_]+%s*=", at)
-	end
 	while i <= #line do
 		-- One member per turn: an optional comma, a key, an equals sign. Anything
 		-- else ends the table, its closing brace first.
@@ -308,7 +287,7 @@ local function parse_entry(line, hotstring)
 		local first = line:byte(i)
 		if first == QUOTE or first == APOSTROPHE then
 			local val, ni = parse_string_value(line, i)
-			if val == nil or not ends_value(ni) then return malformed(line, i) end
+			if val == nil or not DamagedLine.ends_value(line, ni) then return malformed(line, i) end
 			result[key] = val
 			i = ni
 		elseif first == OPENING_BRACKET then
@@ -819,13 +798,10 @@ local function parse_lines(lines)
 			end
 
 			-- Nothing was read of this line: it is told when TOML refuses it too.
-			if (key == nil or val == nil) and line ~= "" and is_damaged(line) then _line_refused = true end
+			if (key == nil or val == nil) and line ~= "" and DamagedLine.is(line) then _line_refused = true end
 
 			::continue::
-			if _line_refused then
-				result.refused_lines = result.refused_lines or {}
-				result.refused_lines[#result.refused_lines + 1] = record_line
-			end
+			if _line_refused then DamagedLine.note(result, record_line) end
 		end
 	end)
 

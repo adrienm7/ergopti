@@ -19,6 +19,7 @@ local WebviewResult = require("core.ui.adapters.webview_result")
 local hs            = hs
 local toml_reader   = require("core.text.engine.toml.reader")
 local toml_writer   = require("core.text.engine.toml.writer")
+local ReadableLines = require("hotstrings.engine.catalogue.readable_lines")
 local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
 local ui_builder    = require("core.ui.ui.builder")
 local Logger        = require("core.logger.engine.logger")
@@ -297,7 +298,7 @@ local function load_js_data(open_mode)
 				Logger.error(LOG, "Personal hotstrings changed while the editor snapshot was loading.")
 			end
 		else
-			raw, _file_ready = ReadableSource.parse(FileSystem.read_with_status(_toml_path)) or raw, false
+			raw, _file_ready = ReadableLines.parse(FileSystem.read_with_status(_toml_path)) or raw, false
 			_source_snapshot = nil
 			Logger.error(LOG, "Personal hotstrings parse failed; editor remains read-only "
 				.. "(failure content withheld).")

@@ -77,28 +77,7 @@ local unowned = {
 	'[rolls]\ncolor.x = 1\n',
 }
 
-helpers.describe("hotstrings config: what a change writes", function()
-	helpers.it("writes each field in its stored form under its own table", function()
-		with_config({}, function(Config, world)
-			world.init()
-			helpers.assert_eq(Config.set_override("Rolls", "CT", "delay", 1), true)
-			helpers.assert_eq(Config.set_override("rolls", nil, "delay", 0), true)
-			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#aBc"), true)
-			helpers.assert_eq(Config.set_override("rolls", nil, "show_tooltip", false), true)
-			helpers.assert_eq(Config.set_override("rolls", nil, "priority", 80), true)
-			local content = read(world.path)
-			local section, category = content:match("%[rolls%.ct%]\n(.-)\n\n"), content:match("%[rolls%]\n(.*)$") .. "\n"
-			helpers.assert_eq(section, "delay_offset = 0.250")
-			helpers.assert_contains(category, "delay_unlimited = true\n")
-			helpers.assert_contains(category, 'color = "#aBc"\n')
-			helpers.assert_contains(category, "show_tooltip = false\n")
-			helpers.assert_contains(category, "priority = 80\n")
-			helpers.assert_eq(Config.get_user_override("rolls", nil),
-				{ delay = 0, color = "#aBc", show_tooltip = false, priority = 80 })
-			helpers.assert_eq(Config.get_user_override("rolls", "ct"), { delay = 1.0 })
-		end)
-	end)
-
+helpers.describe("hotstrings config: changes that once blocked the file", function()
 	helpers.it("refuses a tooltip choice that is no truth value, and still saves the next change", function()
 		with_config({}, function(Config, world)
 			world.init()
@@ -123,6 +102,29 @@ helpers.describe("hotstrings config: what a change writes", function()
 				helpers.assert_eq(Config.clear_override("rolls", section, "color"), true, header)
 			end)
 		end
+	end)
+end)
+
+helpers.describe("hotstrings config: what a change writes", function()
+	helpers.it("writes each field in its stored form under its own table", function()
+		with_config({}, function(Config, world)
+			world.init()
+			helpers.assert_eq(Config.set_override("Rolls", "CT", "delay", 1), true)
+			helpers.assert_eq(Config.set_override("rolls", nil, "delay", 0), true)
+			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#aBc"), true)
+			helpers.assert_eq(Config.set_override("rolls", nil, "show_tooltip", false), true)
+			helpers.assert_eq(Config.set_override("rolls", nil, "priority", 80), true)
+			local content = read(world.path)
+			local section, category = content:match("%[rolls%.ct%]\n(.-)\n\n"), content:match("%[rolls%]\n(.*)$") .. "\n"
+			helpers.assert_eq(section, "delay_offset = 0.250")
+			helpers.assert_contains(category, "delay_unlimited = true\n")
+			helpers.assert_contains(category, 'color = "#aBc"\n')
+			helpers.assert_contains(category, "show_tooltip = false\n")
+			helpers.assert_contains(category, "priority = 80\n")
+			helpers.assert_eq(Config.get_user_override("rolls", nil),
+				{ delay = 0, color = "#aBc", show_tooltip = false, priority = 80 })
+			helpers.assert_eq(Config.get_user_override("rolls", "ct"), { delay = 1.0 })
+		end)
 	end)
 
 	helpers.it("replaces one delay form with the other and keeps foreign bytes", function()
