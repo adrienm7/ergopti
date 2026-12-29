@@ -5,6 +5,50 @@ Branch `mutation/hotstrings-macos-end`. Scope: `{hotstrings}/src/macos` and
 `tools/mutation/modules/hotstrings-macos.mutation.json`, which now also selects the
 package tests.
 
+## Finished (29 December)
+
+**Take this part first**; « State on 27 December » below is the history of the lot.
+
+- **Final run** on `ff80c2c6a9` (it holds `mutation/hotstrings-windows-end` `befae7840a` and dev `dba566d396`), whole
+  configuration, `--check-equivalents`, no budget, tool of `dc04c85e66` (`tools/mutation` restored uncommitted):
+  **99.89 % over 26,678 mutants**: 25,500 killed, 17 timeouts, 1,127 equivalent, 7 invalid, 27 survived, none
+  left out. No stale, refused or broad equivalent: every entry names one mutant by its `occurrence`.
+- **Equivalents read twice:** the 238 entries split out of broad ones and the 504 written after the tests of
+  29 December were each read by a second reader trying to refute them. 37 were refuted: 6 got a test, 11 became
+  stale once the new tests killed them, the rest are survivors below.
+- **Tests added on 29 December:** about 190 mutants killed, each test seen red with the mutant applied to the
+  package source and its mounted copy, then green. No shipped line changed in this lot today.
+- **The survivors that are left, each with its reason:**
+  - `config.lua` 444, 448, 453, 466, 470 and 481 (16 mutants): the guards over the bytes of the override file
+    are reached only through the `show_tooltip` bug below; a test would pin that bug.
+  - `config.lua` 649 (`writes_blocked = true` to `false` at creation): the begin step of `init` sets it again
+    before any reader.
+  - Thread or callback order only: `utils.lua` 1623 (the clock read again a few microseconds later),
+    `hotstring_editor/init.lua` 427 (only a re-entrant close inside `force_focus`).
+  - Readings that disagree, to settle by a third reader: `personal_info.lua` 371 (`or` to `and`: one reader
+    makes `save_info` raise when the reload fails, another finds that path always returns « ok ») and
+    `hotstrings_config_window/init.lua` 837 (a delay message with an empty group).
+  - Not built in time: `expander.lua` 2018 (twice, only `try_expand("")` reaches it, with a longer-over record
+    waiting), `init.lua` 2139 (twice, the typography layer's provisional state after an erase),
+    `utils.lua` 196 (see the clipboard suspicion below).
+  - `hotstring_editor/init.lua` 202: the editor bug below; the mutant only adds the missing log line.
+- **Seen, not fixed (shipped code):**
+  - `set_override` does not check that `show_tooltip` is a boolean: a value whose text holds `[` or a line
+    break writes unclosed bytes, and the next change is refused.
+  - The editor gives up in silence when reading its file raises (`ensure_file`); a read that only answers an
+    error status is logged.
+  - The fail-closed masking policy of `personal_info_fields.lua` never validates (`math.huge % 1` is NaN): its
+    fields are dead and `Mask.mask` masks the separators too, against the declared `preserve_separators`.
+  - A refused `init` leaves the common autocorrection admitted when a reload inside its delay callback admitted
+    it; `reload` and a lost adoption reset it.
+  - Suspected, not shown: a second paste refused inside one programmable publication, then the publication
+    canceled, may clear the user's clipboard instead of restoring it (`utils.lua` 196).
+  - The repeat fallback of `init.lua` 1645 to 1647 can never fire, though its comment promises it.
+  - The shared TOML codec accepts a line without `=` (`foo [`): the file loads, then every later change is
+    refused with « unterminated TOML assignment ».
+- **To try on a real Mac:** the space after a magic-key expansion (type a hotstring the magic key ends, then a
+  sign, Return and Backspace), a personal file with a damaged line, and the settings window with it.
+
 ## State on 27 December
 
 Every file was measured once with a narrowed test list, then tests were added. No
