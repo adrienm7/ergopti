@@ -155,6 +155,15 @@ rows = [
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
 	{ id = "glideWords" },
+	{ id = "bigSlide" },
+	{ id = "morsePause" },
+	{ id = "morseDash" },
+	{ id = "morseSound" },
+	{ id = "braillePause" },
+	{ id = "penPause", help = "Le temps sans doigt qui termine la lettre. Les lettres sont lues d’après UJI Pen Characters (Version 2), de F. Prat, M. Castro, D. Llorens, A. Marzal et J. Vilar, licence CC BY 4.0" },
+	{ id = "loopSpace" },
+	{ id = "loopRest" },
+	{ id = "scanStep", help = "Un appui n’importe où sur les touches choisit ce qui est allumé" },
 	{ id = "swipe" },
 	{ id = "glide" },
 	{ id = "glideBack" },
@@ -343,8 +352,6 @@ barHeight_open = "see openApart"
 "slot:nightTheme" = "a theme of its own for the dark mode"
 "slot:shareTheme" = "a theme written as a line of text"
 # Possible, and not written yet.
-# The boards of big keys, with Morse, braille, drawn letters and scanning, are not
-# written yet either: their rows name Android alone, and need no line here.
 walk = "aiming wider while the user walks"
 fieldKeys = "the keys of a site or of an address"
 backSpeed = "the speed of a held Backspace"

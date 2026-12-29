@@ -99,6 +99,7 @@ struct PreviewView: UIViewRepresentable {
 			model.setWide(mode.isWide)
 			let screen = UIScreen.main.bounds
 			let sizes = Sizes(settings, mode, isLying: screen.width > screen.height)
+			model.setHand(isLeft: sizes.isLeft)
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
 			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {

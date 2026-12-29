@@ -21,6 +21,12 @@ protocol KeyboardViewDelegate: AnyObject {
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch)
 	/// A gesture asks for an action.
 	func keyboardView(_ view: KeyboardView, acts action: String)
+	/// Fingers did something on a big key; a long press opened a layer for it.
+	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?)
+	/// Fingers pressed these keys together, for one signal.
+	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key])
+	/// The whole keyboard is one button, and was pressed.
+	func keyboardViewPressedAnywhere(_ view: KeyboardView)
 }
 
 /// A preview of the keyboard has no text to change.
@@ -30,13 +36,16 @@ extension KeyboardViewDelegate {
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool { false }
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {}
 	func keyboardView(_ view: KeyboardView, acts action: String) {}
+	func keyboardView(_ view: KeyboardView, pressed key: Key, _ gesture: BigGesture, on level: Layout.Level?) {}
+	func keyboardView(_ view: KeyboardView, pressedTogether keys: [Key]) {}
+	func keyboardViewPressedAnywhere(_ view: KeyboardView) {}
 }
 
 /// Draws the keys in one picture and follows the fingers. One view and no
 /// object per key: a keyboard extension counts every megabyte.
 final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// Shares of the height of a key, and the most points each may take.
-	private enum Size {
+	enum Size {
 		static let letter = (share: CGFloat(0.46), most: CGFloat(25))
 		/// How wide « W » is, for its size.
 		static let widest: CGFloat = 0.98
@@ -89,7 +98,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// The letters stay readable under the trace.
 	private static let traceForce: CGFloat = 0.67
 	/// The width a finger crosses on Space for one character.
-	private static let cursorStep: CGFloat = 10
+	static let cursorStep: CGFloat = 10
 	/// The width it crosses on Backspace for one word: more, since a word is more to lose.
 	private static let eraseStep: CGFloat = 26
 	private static let repeating: Set<KeyKind> = [.back, .word, .delete, .deleteWord, .left, .right, .up, .down, .wordLeft, .wordRight]
@@ -118,7 +127,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var group = FingerGroup<UITouch>()
 
 	weak var delegate: KeyboardViewDelegate?
-	private let model: KeyboardModel
+	let model: KeyboardModel
+	/// The fingers on big keys, which follow rules of their own.
+	private(set) lazy var fingers = BigFingers(self)
 	private var presses: [UITouch: Press] = [:]
 	private var order: [UITouch] = []
 	private var timers: [UITouch: Timer] = [:]
@@ -170,14 +181,20 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private var rowHeight: CGFloat {
 		let room = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight - look.sizes.below
-		return min(isPad ? look.sizes.padHeight : look.sizes.keyHeight, room / CGFloat(model.board.height))
+		let wanted = isPad ? look.sizes.padHeight : model.big.map { look.sizes.rowHeight(of: $0.board) } ?? look.sizes.keyHeight
+		return min(wanted, room / CGFloat(model.board.height))
 	}
 
 	private var isPad: Bool { model.page == .numbers }
 
 	/// Where the keys stand, without the margins the user leaves around them.
 	var ground: CGRect {
-		let keys = look.sizes.keys(in: bounds.width, isPad: isPad)
+		var keys = look.sizes.keys(in: bounds.width, isPad: isPad)
+		if let board = model.big?.board {
+			// Big keys stop growing on a wide screen, where they stay on the side of the hand that types.
+			let width = Double(board.column(Float(keys.width)) * model.board.width)
+			keys = (model.isMirrored ? keys.left : keys.left + keys.width - width, width)
+		}
 		return CGRect(x: keys.left, y: 0, width: keys.width, height: max(0, bounds.height - look.sizes.below))
 	}
 
@@ -186,6 +203,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let now = Shown(
 			board: model.boardVersion, page: model.page, shift: model.shift, altgr: model.altgr, deadKey: model.typist.deadKey,
 			layout: model.typist.layout.id)
+		fingers.dry()
 		guard now != shown else { return }
 		shown = now
 		setNeedsDisplay()
@@ -204,7 +222,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	// ======= Places =======
 
-	private var unit: CGSize {
+	var unit: CGSize {
 		let ground = ground
 		return CGSize(width: ground.width / CGFloat(model.board.width), height: ground.height / CGFloat(model.board.height))
 	}
@@ -212,7 +230,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	/// The height of a row for the width of a key.
 	var ratio: Float { bounds.isEmpty ? 1 : Float(unit.height / unit.width) }
 
-	private func frame(_ key: Key) -> CGRect {
+	func frame(_ key: Key) -> CGRect {
 		let unit = unit
 		let start = ground.minX
 		// Edges and gaps stand on whole pixels: every gap is then as wide as the others.
@@ -236,6 +254,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { draw(key) }
 		if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
 		for press in presses.values where press.draws { drawTrace(press.trace ?? []) }
+		if model.big != nil { drawFingers() }
 	}
 
 	private func draw(_ key: Key) {
@@ -244,11 +263,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let isActive = model.isActive(key)
 		let place = Double((key.x + key.width / 2) / model.board.width)
 		let dress = palette.dress(key.kind, at: place, isActive: isActive)
-		let isPressed = presses.values.contains { !$0.draws && $0.key.x == key.x && $0.key.y == key.y }
+		let isPressed = presses.values.contains { !$0.draws && $0.key.x == key.x && $0.key.y == key.y } || fingers.finger(on: key) != nil
+			|| model.isLit(key)
 		let fill = isPressed ? palette.pressed : dress.fill
 		let isStrong = key.kind == .enter || key.kind == .star || isActive || isPressed
 		let isDigit = isPad && key.kind == .text
 		let isAlone = isDigit && look.padShape == .bare
+		if let big = model.big, key.kind == .character { return draw(key, of: big, fill: fill, isPressed: isPressed) }
 		if isPressed || !(dress.isBare || isAlone) {
 			drawShape(frame, fill, isPill: dress.isPill || (isDigit && look.padShape == .round), isStrong: isStrong)
 		}
@@ -315,7 +336,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		}
 	}
 
-	private func drawText(_ text: String, _ center: CGPoint, _ size: CGFloat, _ room: CGFloat, _ ink: Tone) {
+	func drawText(_ text: String, _ center: CGPoint, _ size: CGFloat, _ room: CGFloat, _ ink: Tone) {
 		var drawn = attributed(text, size, UIColor(ink))
 		// A long text gets smaller rather than cut.
 		let width = drawn.size().width
@@ -430,7 +451,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		return CGRect(x: x - width / 2, y: y, width: width, height: Size.bubble.height)
 	}
 
-	private func drawTrace(_ points: [CGPoint]) {
+	func drawTrace(_ points: [CGPoint]) {
 		guard let first = points.first else { return }
 		let line = UIBezierPath()
 		line.move(to: first)
@@ -523,11 +544,17 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
 		touched = ProcessInfo.processInfo.systemUptime
+		if model.big?.scan != nil {
+			delegate?.keyboardViewPressedAnywhere(self)
+			return
+		}
 		for touch in touches {
 			let point = touch.location(in: self)
-			let (x, y) = position(point)
-			guard let key = model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width))
-			else { continue }
+			guard let key = key(at: point) else { continue }
+			if model.big != nil, fingers.land(touch, key, point) {
+				delegate?.keyboardViewFeels(self, .key)
+				continue
+			}
 			if join(touch, key, point) { continue }
 			// Another finger already down writes its key first: two thumbs overlap in a fast typing.
 			for earlier in order where presses[earlier]?.holdsLayer != true { finish(earlier) }
@@ -549,6 +576,22 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 				schedule(touch, after: Double(model.settings.number("hold")) / 1000) { [weak self] in self?.holdShift(touch) }
 			}
 		}
+	}
+
+	private func key(at point: CGPoint) -> Key? {
+		let unit = unit
+		if model.big != nil {
+			let start = ground.minX
+			return model.key(
+				at: SIMD2(point),
+				area: {
+					Area(
+						left: Float(start + CGFloat($0.x) * unit.width), top: Float(CGFloat($0.y) * unit.height),
+						width: Float(CGFloat($0.width) * unit.width), height: Float(CGFloat($0.height) * unit.height))
+				}, unit: SIMD2(Float(unit.width), Float(unit.height)))
+		}
+		let (x, y) = position(point)
+		return model.key(atX: x, y: y, likely: delegate?.likelyLetters() ?? [:], ratio: Float(unit.height / unit.width))
 	}
 
 	// ======= Several fingers =======
@@ -631,6 +674,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
+			if fingers.move(touch, event) { continue }
 			guard let press = presses[touch] else { continue }
 			let point = touch.location(in: self)
 			if group.contains(touch) {
@@ -699,6 +743,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
 		for touch in touches {
+			if fingers.lift(touch) { continue }
 			guard group.contains(touch) else {
 				finish(touch)
 				continue
@@ -715,6 +760,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			group.clear()
 		}
 		for touch in touches {
+			if fingers.cancel(touch) { continue }
 			if let press = presses[touch], press.holdsLayer { _ = model.release(press.key.kind) }
 			forget(touch)
 		}
@@ -754,7 +800,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	// ======= Screen reader =======
 
 	/// A key as a screen reader finds it.
-	private final class KeyElement: UIAccessibilityElement {
+	final class KeyElement: UIAccessibilityElement {
 		var press: (() -> Void)?
 
 		override func accessibilityActivate() -> Bool {
@@ -765,7 +811,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	override var accessibilityElements: [Any]? {
 		get {
-			if keyElements.isEmpty { keyElements = model.board.keys.map(element) }
+			if keyElements.isEmpty { keyElements = model.board.keys.flatMap { key in model.big.flatMap { elements(key, of: $0) } ?? [element(key)] } }
 			return keyElements
 		}
 		set { preconditionFailure("the keys are the elements") }

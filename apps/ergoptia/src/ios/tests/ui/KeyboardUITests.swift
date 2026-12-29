@@ -19,8 +19,10 @@ final class KeyboardUITests: XCTestCase {
 
 	/// Starts the app with these settings and no others, so that no test depends on the one before.
 	/// - Parameter values: « "id": value », as a file of settings holds them.
-	private func launch(_ values: String = "") {
-		app.launchArguments = ["-settings", "{\"values\": {\(values)}, \"families\": {}}"]
+	/// - Parameter layout: The layout of the library to type with, the usual one when nil.
+	private func launch(_ values: String = "", layout: String? = nil) {
+		let chosen = layout.map { "\"layout\": \"\($0)\", " } ?? ""
+		app.launchArguments = ["-settings", "{\(chosen)\"values\": {\(values)}, \"families\": {}}"]
 		app.launch()
 	}
 
@@ -233,6 +235,46 @@ final class KeyboardUITests: XCTestCase {
 			XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")
 			XCTAssertNotEqual(app.buttons["bar-more"].exists, key == "part", "the arrow brings back only what is away")
 			picture("offer-\(key)")
+		}
+	}
+
+	func testWritesWithBigKeys() {
+		launch(layout: "board-honeycomb")
+		var field = open("try")
+		press("k1")
+		let sides = key("k0")
+		sides.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+			.press(forDuration: 0, thenDragTo: sides.coordinate(withNormalizedOffset: CGVector(dx: 2.5, dy: 0.5)))
+		XCTAssertEqual(text(field), "Oé", "a touch, then a slide to the right")
+		picture("board-honeycomb")
+		launch(layout: "board-twelve")
+		field = open("try")
+		press("k0", "k6", "k6", "k3", "k6", "k10", "k7")
+		XCTAssertEqual(text(field), "Bonjour", "the words tell which letter of each key")
+		picture("board-twelve")
+	}
+
+	/// The signals wait as long as they may, since a test is slower than a finger.
+	func testWritesWithSignals() {
+		launch("\"morsePause\": 3000", layout: "board-morse-two")
+		var field = open("try")
+		press("k0", "k1")
+		picture("board-morse-two")
+		press("space")
+		XCTAssertEqual(text(field), "A ", "a dot and a dash")
+		launch("\"braillePause\": 3000", layout: "board-braille")
+		field = open("try")
+		press("k0", "k1")
+		picture("board-braille")
+		press("space")
+		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
+	}
+
+	func testDrawsTheOtherWays() {
+		for layout in ["board-pen", "board-loops", "board-scan", "board-chords"] {
+			launch(layout: layout)
+			_ = open("try")
+			picture(layout)
 		}
 	}
 

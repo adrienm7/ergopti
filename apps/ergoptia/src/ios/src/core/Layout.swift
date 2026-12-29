@@ -26,6 +26,7 @@ public struct Layout: Sendable {
 		let name: String
 		let rows: [String: [String?]]
 		let dead: [String: [String: String]]
+		let board: BigBoard?
 	}
 
 	private static let deadMark: Character = "\u{1}"
@@ -45,6 +46,8 @@ public struct Layout: Sendable {
 	private let dead: [String: [String: String]]
 	/// The dead keys that open a whole layer rather than add one mark, as the « 1dk » of Ergo-L and others does.
 	private let layers: Set<String>
+	/// The big keys that this layout comes with, or nil for one that every usual board can take.
+	public let big: BigBoard?
 	/// Whether a key other than Space writes something with AltGr.
 	public private(set) var hasAltgr: Bool
 
@@ -54,6 +57,7 @@ public struct Layout: Sendable {
 		name = file.name
 		rows = file.rows.mapValues { values in (0..<Layout.levels).map { $0 < values.count ? values[$0] : nil } }
 		dead = file.dead
+		big = file.board
 		layers = Set(file.dead.filter { name, table in Layout.isLayer(name, table) }.keys)
 		hasAltgr = rows.contains { $0.key != Layout.space && $0.value[Level.altgr.rawValue] != nil }
 	}

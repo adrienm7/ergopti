@@ -24,19 +24,19 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | --- | --- | --- | --- | --- | --- |
 | [Hundreds of layouts](#phone-layouts) | In another form | In another form | In another form | Yes | Yes |
 | [A word drawn with one finger](#swipe-typing) | No | No | No | Yes | Yes |
-| [Keyboards of big keys](#big-keys) | No | No | No | Yes | No |
-| [Morse code](#morse-keyboard) | No | No | No | Yes | No |
-| [Braille with six dots](#braille-keyboard) | No | No | No | Yes | No |
-| [Writing with one button](#one-button) | No | No | No | Yes | No |
+| [Keyboards of big keys](#big-keys) | No | No | No | Yes | Yes |
+| [Morse code](#morse-keyboard) | No | No | No | Yes | Yes |
+| [Braille with six dots](#braille-keyboard) | No | No | No | Yes | Yes |
+| [Writing with one button](#one-button) | No | No | No | Yes | Yes |
 | [A number pad](#number-pad) | No | No | No | Yes | Yes |
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
 | [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
 | [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |
-| [Letters drawn with a finger](#finger-writing) | No | No | No | Yes | No |
-| [Chords of eight fingers](#finger-chords) | No | No | No | Yes | No |
-| [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | No |
+| [Letters drawn with a finger](#finger-writing) | No | No | No | Yes | Yes |
+| [Chords of eight fingers](#finger-chords) | No | No | No | Yes | Yes |
+| [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | Yes |
 | [The keys an address needs](#field-keys) | No | No | No | Yes | Not yet |
 | [The signs of a long press](#long-press-signs) | No | No | No | Yes | Not yet |
 | [Enter shows what it does](#enter-key) | No | No | No | Yes | Not yet |
@@ -76,7 +76,6 @@ Few keys, two to three times as wide as usual: a touch writes a letter, a slide 
 For example: Choose “Neuf touches” in the layouts: one touch for each letter, and the word is found.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 Settings: Length of a slide
 
@@ -89,7 +88,6 @@ One key or two write in Morse code, and the bar shows the letter as it forms. Th
 For example: Dot, dash, then a silence: “a” is written.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 Settings: Silence that ends a letter · A press becomes a dash after · Sound of the dot and the dash
 
@@ -97,12 +95,11 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. With TalkBack, this keyboard does not work: TalkBack keeps the fingers for itself. TalkBack and VoiceOver also have a braille keyboard of their own.
 
 For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 Settings: Wait for the other dots
 
@@ -110,12 +107,11 @@ Settings: Wait for the other dots
 
 ### Writing with one button
 
-The rows, then the keys, light up in turn: a single press chooses. The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.
+The rows, then the keys, light up in turn: a single press chooses. The button is all the keys on the screen, or on Android a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.
 
 For example: The row lights up: press. The key lights up: press again, and the letter is written.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 Settings: Length of each step
 
@@ -197,7 +193,6 @@ A finger draws one letter at a time, large, and the letter is written. Everythin
 For example: Draw an “m” in the area, lift the finger: “m” is written.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 Settings: End of a letter
 
@@ -208,7 +203,6 @@ Settings: End of a letter
 On an open screen, one or several fingers pressed together write a letter. One finger writes the eight most frequent letters, two or three together write the others. A chord is one letter, never a whole word.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 <a id="finger-loops"></a>
 
@@ -217,7 +211,6 @@ On an open screen, one or several fingers pressed together write a letter. One f
 The finger leaves a circle, turns around it and comes back: a letter is written. A whole word can be written without lifting the finger. It is one of the layouts. The size of the circle can be set, and lifting the finger can write the space.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: Only in the Android keyboard for now.
 
 Settings: Lifting the finger writes a space · Size of the circle
 

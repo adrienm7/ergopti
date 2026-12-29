@@ -155,6 +155,19 @@ final class TipsBar: UIView {
 		arrow.addArrangedSubview(button)
 	}
 
+	/// The offers in sight, for a light that goes over what one sees.
+	var inSight: [Tip] {
+		layoutIfNeeded()
+		return zip(shown ?? [], offers).filter { $1.frame.minX < scroll.bounds.maxX }.map(\.0)
+	}
+
+	private var offers: [OfferView] { stack.arrangedSubviews.compactMap { $0 as? OfferView } }
+
+	/// Rings the offers the light is on.
+	func light(_ isLit: (Int) -> Bool) {
+		for (place, offer) in offers.enumerated() { offer.isLit = isLit(place) }
+	}
+
 	func showPageButtons() {
 		shown = nil
 		fill((TipsBar.pageButtons + (hasGlobe ? [.globe] : [])).map { button($0, isShort: true) })
@@ -232,7 +245,7 @@ final class TipsBar: UIView {
 		NSLayoutConstraint.deactivate(widths)
 		widths = []
 		fitted = scroll.bounds.size
-		let offers = stack.arrangedSubviews.compactMap { $0 as? OfferView }
+		let offers = offers
 		stackFill.isActive = offers.isEmpty
 		stackStart.constant = TipsBar.inset
 		let height = fitted.height - TipsBar.inset

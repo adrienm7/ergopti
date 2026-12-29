@@ -41,6 +41,7 @@ enum Store {
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
+	private static var thumbsFile: URL { ownFolder.appendingPathComponent("thumbs.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
 	private static var emojiTonesFile: URL { ownFolder.appendingPathComponent("tones.json") }
@@ -211,6 +212,18 @@ enum Store {
 	}
 
 	static func save(_ addresses: Addresses) throws { try JSONEncoder().encode(addresses.all).write(to: addressesFile, options: .atomic) }
+
+	/// Where each thumb goes on the big keys, forgotten with the words learned.
+	static func thumbs(_ settings: Settings) throws -> Thumbs {
+		guard let data = try optional(thumbsFile) else { return Thumbs() }
+		if let forgotten = settings.forgotten, let written = date(thumbsFile), written <= forgotten {
+			try FileManager.default.removeItem(at: thumbsFile)
+			return Thumbs()
+		}
+		return try JSONDecoder().decode(Thumbs.self, from: data)
+	}
+
+	static func save(_ thumbs: Thumbs) throws { try JSONEncoder().encode(thumbs).write(to: thumbsFile, options: .atomic) }
 
 	/// What the keyboard learned from the user.
 	struct Known: Codable {
