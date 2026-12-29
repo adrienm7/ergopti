@@ -28,14 +28,31 @@ Test("profile refusals: refused per-application rows name themselves", _PRF_With
 ; Another action replaces the menu state while the file system answers.
 _PRJ_ReplacedWhileLookingForTheFile() {
 	global _LLM_Menu
-	Reads := []
-	_PRF_Stub(FSStrictExists, (*) => (_LLM_Menu := _LLM_Menu.Clone(), 1))
+	Looks := [], Reads := []
+	; The write admission looks at the file too: only the capture's own look counts.
+	_PRF_Stub(ConfigFullStateCanPersist, (*) => true)
+	_PRF_Stub(FSStrictExists, (Path) => (Looks.Push(Path), _LLM_Menu := _LLM_Menu.Clone(), 1))
 	_PRF_Stub(FSConfigReadUtf8Exact, (Path) => (Reads.Push(Path), ""))
 	AssertEqual(0, _LLM_Menu_CaptureProfileSource(), "the state the dialog opened on is gone")
+	AssertEqual(1, Looks.Length, "the state moved during the capture, not before it")
 	AssertEqual(0, Reads.Length, "its configuration is not read for a state that is gone")
 }
 Test("profile refusals: a state replaced during the capture is dropped before the file is read",
 	_PRF_World.Bind(_PRJ_ReplacedWhileLookingForTheFile))
+
+_PRJ_FileNotWrittenYet() {
+	global ConfigurationFile
+	_PRF_Stub(ConfigFullStateCanPersist, (*) => true)
+	; Which values an empty file stands for is the matter of the projection.
+	_PRF_Stub(_LLM_Menu_ProfileSourceProjectionMatches, (*) => true)
+	FileDelete(ConfigurationFile)
+	Source := _LLM_Menu_CaptureProfileSource()
+	AssertTrue(Source is Map, "a configuration never saved is a valid source")
+	AssertEqual(0, Source["present"])
+	AssertEqual("", Source["content"], "an absent file has no content")
+}
+Test("profile refusals: a configuration that was never saved is captured as empty",
+	_PRF_World.Bind(_PRJ_FileNotWrittenYet))
 
 _PRJ_PortDefaultMissing() {
 	global LLM_Defaults
