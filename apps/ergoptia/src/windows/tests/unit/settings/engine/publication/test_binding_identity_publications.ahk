@@ -114,6 +114,10 @@ _TBIP_ScriptPublication() {
 			ConfigBindingIdentityScriptPublication.Bind(Row[2]))
 	; The hole is refused where it is read, before the count of the names.
 	AssertRefused("UnsetError", "variable", ConfigBindingIdentityScriptPublication.Bind(_TBIP_SparseIds()))
+	Short := ["a", "b"]
+	Short.DefineProp("__Enum", { Call: (This, Count) => ["a"].__Enum(Count) })
+	AssertRefused("ValueError", "script chords: invalid published slot catalogue",
+		ConfigBindingIdentityScriptPublication.Bind(Short))
 	Ids := ["a", "A", "b"]
 	Published := ConfigBindingIdentityScriptPublication(Ids)
 	Assert(Published.Source == Ids, "the publication names the declaration it was built from")

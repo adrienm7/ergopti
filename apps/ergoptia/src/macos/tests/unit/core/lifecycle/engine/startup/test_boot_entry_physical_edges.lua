@@ -166,7 +166,9 @@ helpers.describe("a physical session replaced under the teardown", function()
 		helpers.assert_eq(script.done(true), false)
 		helpers.assert_eq(world.ready, { false })
 	end)
+end)
 
+helpers.describe("a physical session replaced while its proof is made", function()
 	helpers.it("is refused at once when arming its proof replaced it", function()
 		local script, armed = {}, false
 		local world

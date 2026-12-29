@@ -18,7 +18,7 @@ local function templates(shared) return shared .. "/?.lua;" .. shared .. "/?/ini
 
 helpers.describe("the shared tree", function()
 	for _, case in ipairs({
-		{ name = "beside an absolute entry", chunk = "@/apps/macos/init.lua", shared = "/apps/_shared" },
+		{ name = "beside an absolute entry", chunk = "@/tree/macos/init.lua", shared = "/tree/_shared" },
 		{ name = "from the current folder for a relative entry", chunk = "@macos/init.lua",
 			shared = "/cwd/_shared" },
 		{ name = "beside a relative entry when the host has no current folder", chunk = "@src/macos/init.lua",
@@ -43,10 +43,10 @@ end)
 
 helpers.describe("what the entry point loads by path", function()
 	for _, case in ipairs({
-		{ chunk = "@/apps/macos/init.lua", guard = "/apps/macos/core/lifecycle/engine/boot_guard.lua",
-			base = "/apps/macos/" },
-		{ chunk = "/apps/macos/init.lua", guard = "/apps/macos/core/lifecycle/engine/boot_guard.lua",
-			base = "/apps/macos/" },
+		{ chunk = "@/tree/macos/init.lua", guard = "/tree/macos/core/lifecycle/engine/boot_guard.lua",
+			base = "/tree/macos/" },
+		{ chunk = "/tree/macos/init.lua", guard = "/tree/macos/core/lifecycle/engine/boot_guard.lua",
+			base = "/tree/macos/" },
 		{ chunk = "@init.lua", guard = "./core/lifecycle/engine/boot_guard.lua", base = "./" },
 	}) do
 		helpers.it("is its guard and its settings base, for " .. case.chunk, function()
@@ -60,7 +60,7 @@ end)
 helpers.describe("the bundled trackpad module", function()
 	--- The searcher the entry point inserted, over a loadlib that answers `found`.
 	local function searcher(found)
-		local world = World.booted({ chunk_name = "@/apps/macos/init.lua" })
+		local world = World.booted({ chunk_name = "@/tree/macos/init.lua" })
 		local asked = {}
 		world.env.package.loadlib = function(path, symbol)
 			asked[#asked + 1] = { path, symbol }
@@ -68,7 +68,7 @@ helpers.describe("the bundled trackpad module", function()
 		end
 		return world.env.package.searchers[2], asked
 	end
-	local LIBRARY = "/apps/macos/vendor/hs_asm/undocumented/touchdevice/internal.so"
+	local LIBRARY = "/tree/macos/vendor/hs_asm/undocumented/touchdevice/internal.so"
 	local SYMBOL = "luaopen_hs__asm_undocumented_touchdevice_internal"
 
 	helpers.it("is opened by the first symbol the library has", function()
@@ -80,7 +80,7 @@ helpers.describe("the bundled trackpad module", function()
 
 	helpers.it("is asked for again when the first symbol is absent, then said missing", function()
 		local answers = 0
-		local world = World.booted({ chunk_name = "@/apps/macos/init.lua" })
+		local world = World.booted({ chunk_name = "@/tree/macos/init.lua" })
 		local function opener() return "module" end
 		world.env.package.loadlib = function()
 			answers = answers + 1
