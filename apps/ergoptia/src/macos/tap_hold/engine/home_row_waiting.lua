@@ -166,7 +166,7 @@ local function rolled(ctx, key, events, others)
 		extend(events, decided(keys, true), last)
 		extend(events, { set("held", 0), set("real", 0) }, last)
 	end
-	events[#events + 1] = when(set("nested", 0), last)
+	events[#events + 1] = when(set("nested", 0), last, is("armed", 0))
 	events[#events + 1] = when(set("rolled", 0),
 		{ type = "expression_if", expression = string.format("%s >= %s + 1", name("held_by_" .. key.code), others) })
 	events[#events + 1] = when(set("rolled", 1), is_not("rank_" .. key.code, 0), is("waiting", 0), is("held", 1),
@@ -175,11 +175,9 @@ end
 
 --- With no other home row key down, of either hand, nothing waits or holds any
 --- more: what a hand left behind goes, or it would modify the next letter struck,
---- or be typed late. An armed one-shot waits in `nested` with no key down.
+--- or be typed late.
 local function all_up(ctx, key, events)
-	local names = { Events.name("armed") }
-	local left = { set("held", 0), set("real", 0), set("waiting", 0), set("wanted", 0), set("nested", 0), set("alone", 0),
-		set("rolled", 0) }
+	local names, left = {}, { set("held", 0), set("real", 0), set("alone", 0) }
 	for _, hand in ipairs({ "left", "right" }) do
 		for _, letter in ipairs(ctx.home[hand]) do
 			left[#left + 1] = set("rank_" .. letter.code, 0)
@@ -214,10 +212,15 @@ local function released(ctx, key)
 	-- The modifiers the other keys of the hand still are stay, as a number.
 	local holds = any_of("nested", "held_by_" .. key.code)
 	events[#events + 1] = when(set("nested", 0), holds)
+	-- One-shots armed on the layer while the key was down stay whole, for the next
+	-- key: without their number, a second tap of one made it negative.
+	for _, modifier in ipairs(Events.MODIFIERS) do
+		events[#events + 1] = when(add("nested", modifier.bit), holds, is("armed_" .. modifier.id, 1))
+	end
 	for _, other in ipairs(keys) do
 		if other ~= key then
 			events[#events + 1] = when(add("nested", other.bit), holds, is("down_" .. other.code, 1),
-				is("held_by_" .. other.code, 0), is("waiting", 0))
+				is("held_by_" .. other.code, 0), is("waiting", 0), is("armed", 0))
 		end
 	end
 	decides(ctx, key, events, decided(keys, ctx.opposite_hand), undecided[1], undecided[2])

@@ -109,6 +109,17 @@ local LAYER_ONE_SHOTS = {
 	{ "LAYER +escape -escape", "escape" },
 }
 
+-- One-shots armed while a home row key is down wait for the next key all the same.
+local ARMED_UNDER_A_KEY = {
+	{ "+s LAYER +f 20 -f BASE -s +u -u", "s ctrl+u" },
+	{ "+s LAYER +d -d +f -f BASE -s +u -u", "s ctrl+shift+u" },
+	{ "+k LAYER +f 20 -f -k 220 BASE +k LAYER +f 20 -k -f BASE +u -u", "k ctrl+k ctrl+u" },
+	{ "+s 20 +f 300 LAYER +a 20 -a 20 -s 20 -f BASE 2000 +u -u", "s f super+u" },
+	{ "+j 20 +l 220 LAYER +f -f 20 -j 20 -l BASE 2000 +u -u", "j l ctrl+u" },
+	-- A roll across the layer forgets the one-shot; a second tap of it then takes no letter.
+	{ "+a 60 +f LAYER +k 220 -k BASE +k 20 -a 20 -f 20 -k LAYER +k 20 -k BASE +u -u", "a f k u" },
+}
+
 local LAYER_AND_TAP_HOLDS = {
 	{ "LAYER +f -f BASE +j -j +j -j", "ctrl+j j" },
 	{ "LAYER +f -f BASE +escape -escape +j -j", "j" },
@@ -172,6 +183,13 @@ helpers.describe("home row random strikes, either hand allowed (home-row-same-ha
 
 	helpers.it("leaves nothing for the letters struck once every key is up", function()
 		typed({
+			-- Each one shows one part of what the last release clears.
+			{ "+l 220 +k -l +l -k -l +j 300 +u -u -j", "alt+k ctrl+u" },
+			{ "+a 220 +s -a +a -a -s +a -a", "a" },
+			{ "+f +d +u -d -f -u +u -u", "ctrl+d ctrl+shift+u u" },
+			{ "+a +s 220 +d -s -a +a -a -d", "a" },
+			{ "+l +k 300 -l +l -k +k -k -l", "k l k" },
+			{ "+f +a 300 -f +f -a +a -a -f", "a f a" },
 			{ "+f 300 +d 20 -f 20 +s 20 -s 20 -d 300 +a 20 -a", "ctrl+shift+s a" },
 			{ "+s 520 +j 20 +f 220 -s 60 +d 20 -f 520 -d 160 -j 300 +a 20 -a", "alt+j a" },
 			{ "+a 20 +s 220 -a 20 +a 20 +j 60 -a 20 -s 20 -j 300 +a 20 -a", "super+j a" },
@@ -192,5 +210,10 @@ helpers.describe("home row sequences (home-row-sequences)", function()
 	helpers.it("arms, spends and cancels the layer's one-shot modifiers", function()
 		typed(LAYER_ONE_SHOTS, LAYER_ONLY)
 		typed(LAYER_AND_TAP_HOLDS)
+	end)
+
+	helpers.it("keeps the one-shots armed while a home row key is down (home-row-armed-under-key)", function()
+		typed(ARMED_UNDER_A_KEY)
+		typed(ARMED_UNDER_A_KEY, ANY_HAND)
 	end)
 end)

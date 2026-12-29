@@ -44,6 +44,10 @@ waits for the Rust core. A lock or a sleep releases the modifier a home row key 
   typed an old letter late. The release that leaves no home row key down, of either hand, now clears what is left
   (`all_up` in `home_row_waiting.lua`). Over 6,000 random strikes: none left, no right answer lost. With the rule on (the
   default) neither was ever seen. Two cases joined the shared corpus.
+- **Fixed, macOS, a letter lost:** a one-shot armed on the layer while a home row key was down lost its number at that
+  key's release and stayed marked as armed; its next tap made the number negative and the next letter vanished. The
+  release keeps the armed one-shots, as the shared machine does. In about one random strike in 15,000 with the layer, a
+  roll still forgets the one-shot, and no letter with it.
 - **Fixed, the three systems:** a lock or a sleep releases the modifier (`on_session_left`, `HomeRowOnSessionEnd`,
   `let_go`). On macOS, only what the rules keep as a number and the armed one-shots: a modifier Karabiner holds as a key
   goes up with the finger, for it has no command to release one.
