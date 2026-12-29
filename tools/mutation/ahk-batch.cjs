@@ -104,18 +104,16 @@ async function judgeBatch(session, desktop, { runner, told, budget }, tests, mut
 			)
 			.join('')
 	);
-	let size = -1;
-	let progress = Date.now();
-	let limit = LOADING_MS;
 	const read = () =>
 		fs.existsSync(at('steps.txt')) ? fs.readFileSync(at('steps.txt'), 'utf8') : '';
 	let learned = 0;
-	const steps = () => {
-		const result = readSteps(read());
+	const steps = (text) => {
+		const result = readSteps(text);
 		for (const [index, reached] of [...result.tried].slice(learned)) learn(index, reached);
 		learned = result.tried.size;
 		return result;
 	};
+	let [seen, progress, limit] = [];
 	const { output } = await runScript(session, desktop, runner, {
 		dir,
 		env: {
@@ -127,15 +125,15 @@ async function judgeBatch(session, desktop, { runner, told, budget }, tests, mut
 			ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap'))
 		},
 		stop: () => {
-			const now = fs.existsSync(at('steps.txt')) ? fs.statSync(at('steps.txt')).size : 0;
-			if (now !== size) {
-				[size, progress] = [now, Date.now()];
-				limit = limitAfter(steps(), tests);
+			const text = read();
+			if (text !== seen) {
+				[seen, progress] = [text, Date.now()];
+				limit = limitAfter(steps(text), tests);
 			}
 			return Date.now() - progress > limit ? 'silence' : null;
 		}
 	});
-	const result = steps();
+	const result = steps(read());
 	fs.rmSync(dir, { recursive: true, force: true });
 	return { ...result, refusedLine: refusalOf(result, output), output };
 }
@@ -168,18 +166,19 @@ class BatchJudge {
 		this.fitness = new Fitness(this.cache, { get: (file) => this.killStates(file) });
 		// The place of each woven mutant in its source.
 		this.places = new Map();
-		// Of each source, where its mutants are and which places every script notes.
+		// Of each source, where its mutants are, every place holding one, and those every script notes.
 		this.sites = new Map();
 		// Of each source, the processes in a row that ended on their first mutant.
 		this.stuck = new Map();
 	}
 
-	/** The places of a source that hold a mutant, and how to find the one of a mutant. */
+	/** The places of a source that hold a mutant, those to note, and how to find the one of a mutant. */
 	site({ file, source }) {
 		if (!this.sites.has(file)) {
 			const at = placeFinder(source);
-			const every = listMutants(source, path.extname(file).slice(1)).map(at);
-			this.sites.set(file, { at, noted: new Set(every.filter((place) => place !== undefined)) });
+			const mutants = listMutants(source, path.extname(file).slice(1));
+			const every = new Set(mutants.map(at).filter((place) => place !== undefined));
+			this.sites.set(file, { at, every, noted: every });
 		}
 		return this.sites.get(file);
 	}
@@ -274,11 +273,11 @@ class BatchJudge {
 	}
 
 	/** The places of a source one test evaluates in a process of its own, or null. */
-	async probe(worker, { file, source, paths }, test) {
-		const every = listMutants(source, path.extname(file).slice(1));
-		const { text } = weave(source, every, childInclude(this.roots[worker]), true);
+	async probe(worker, mutant, test) {
+		const { every } = this.site(mutant);
+		const { text } = weave(mutant.source, [], childInclude(this.roots[worker]), every);
 		const listed = [{ ...this.listed(test), tries: 1 }];
-		const { places } = await this.launch(worker, { file, source, paths }, text, listed, []);
+		const { places } = await this.launch(worker, mutant, text, listed, []);
 		return places;
 	}
 
@@ -319,7 +318,6 @@ class BatchJudge {
 			jobs[0].mutant.source,
 			jobs.map(({ mutant }) => mutant),
 			childInclude(this.roots[worker]),
-			false,
 			this.site(jobs[0].mutant).noted
 		);
 		// What this process learns changes what the next one is given.
