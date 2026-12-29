@@ -66,6 +66,21 @@ helpers.describe("field run: what a stopped run ignores", function()
 		helpers.assert_eq(lines(world.events, "cancel"), { "cancel 45" })
 	end)
 
+	helpers.it("records a timeout that comes before its timer was handed back", function()
+		for step, expected in pairs({ alpha = { 45, "timeout", "deadline_45s" }, again = { 30, "timeout", "reload_not_started" } }) do
+			local _, world = started({ step }, function(_, w)
+				local after = w.ports.after
+				w.ports.after = function(seconds, callback)
+					if seconds ~= expected[1] then return after(seconds, callback) end
+					callback()
+					return nil, false
+				end
+			end)
+			local result = world.json("results/r1/01_" .. step .. ".json")
+			helpers.assert_eq({ result.verdict, result.codes[1] }, { expected[2], expected[3] }, step)
+		end
+	end)
+
 	helpers.it("names no step when the run is stopped before its first", function()
 		local session, world = started(nil, function(_, w)
 			w.ports.config_snapshot = function() w.session:stop(); return {} end
