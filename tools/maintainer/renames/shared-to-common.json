@@ -82,8 +82,8 @@
 		},
 		{
 			"file": "{ergoptia.linux}/tests/e2e/startup_child.lua",
-			"line": "package\\.path = |DRIVER \\.\\. \"/\\.\\./_shared|\\{linux,_shared\\}",
-			"reason": "Runs inside that installed tree."
+			"line": "\\{linux,_shared\\}",
+			"reason": "The installed tree the scenarios stage."
 		},
 		{
 			"file": "{ergoptia.linux}/tests/hardware/updater/run_updater_live.sh",
