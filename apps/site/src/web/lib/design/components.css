@@ -497,6 +497,8 @@
 		display: inline-flex;
 		font-weight: 600;
 		min-block-size: var(--target);
+		/* « iOS » alone is narrower than a finger. */
+		min-inline-size: var(--target);
 		/* Its text is a flex item: only this lets a word wider than the window break. */
 		overflow-wrap: anywhere;
 		text-decoration: none;

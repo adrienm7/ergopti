@@ -33,6 +33,8 @@
 			gap: 0.75rem;
 			list-style: decimal;
 			margin-block-start: var(--gap);
+			/* Eighty characters a line at the most, for narrow letters too. */
+			max-inline-size: 39rem;
 			padding-inline-start: 1.5rem;
 		}
 	}
