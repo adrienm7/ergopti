@@ -149,8 +149,13 @@ class ImportPath(unittest.TestCase):
 
     def test_its_own_checkout_comes_before_a_package_of_the_same_name(self):
         with tempfile.TemporaryDirectory() as folder:
-            put(Path(folder), "tools/__init__.py", "")
-            kept = {name: module for name, module in sys.modules.items() if name[:5] != "tools"}
+            package = TOOL.parents[1].name
+            put(Path(folder) / package, "__init__.py", "")
+            kept = {
+                name: module
+                for name, module in sys.modules.items()
+                if name.split(".")[0] != package
+            }
             with (
                 mock.patch.dict(sys.modules, kept, clear=True),
                 mock.patch.object(sys, "path", [folder, *sys.path]),
