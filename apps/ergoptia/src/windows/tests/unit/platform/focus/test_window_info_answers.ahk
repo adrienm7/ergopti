@@ -106,7 +106,11 @@ _WIAN_ProcessIdentity() {
 		Done := _WIAN_Identity(Row*)
 		AssertEqual(false, Done["answer"], "row " . A_Index)
 		AssertEqual("CloseHandle(Ptr 55 Int)", Done["calls"][Done["calls"].Length], "its handle is closed, row " . A_Index)
+		AssertEqual("", Done["log"], "a handle that closes is no error")
 	}
+	Refused := (Name, *) => Name == "QueryFullProcessImageNameW" || Name == "CloseHandle" ? 0 : ""
+	AssertContains(_WIAN_Over(Refused, () => _WIAcquireProcessIdentity(4300))["log"],
+		"[ERROR] [WindowInfo] Could not close a rejected native focus-process handle.")
 }
 Test("window info answers: a process is named by the end of its path (window-info-answers)", _WIAN_ProcessIdentity)
 
@@ -420,7 +424,9 @@ _WIAN_FocusedControl() {
 	AssertEqual(31, Done["answer"])
 	AssertContains(Done["calls"][1], "GetGUIThreadInfo(UInt 0 Ptr buf72,0=72", "the thread in front is asked")
 	AssertEqual(30, Token(0, 30)["answer"], "a window without a focused control answers for it")
-	AssertEqual(700, Token(0, 0)["answer"])
+	Done := Token(0, 0)
+	AssertEqual(700, Done["answer"])
+	AssertEqual("GetForegroundWindow(Ptr)", Done["calls"][2])
 	AssertEqual(700, Token(31, 30, 0)["answer"])
 	AssertEqual(0, _WIAN_Over(_KSLC_Fails, WIGetFocusedControlToken)["answer"], "0 is unknown")
 }
