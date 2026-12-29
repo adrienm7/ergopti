@@ -350,32 +350,34 @@ test('a half dead contrast key fades from its hatching to its face at its middle
 	assert.deepEqual(drawn('base'), [...band(`${clip}-hatch`, 45, [HIDDEN, SHOWN]), hatching]);
 });
 
-test('a half dead classic key splits between its pair and keeps the other half’s face', () => {
+test('a half dead classic key splits between its pair, its stripes over its own face', () => {
 	const clip = 'keyviz-dead-K';
 	// The pair's characters are 0.329 and 0.639 down the key: 0.484 is between them.
 	const split = 0.484 * KEY;
 	const drawn = (legends) => draw({ legends }, CLASSIC).button.children.slice(4);
-	const faces = el(
+	const stripes = el(
 		'g',
 		{ 'clip-path': `url(#${clip})` },
-		el('rect', {
-			class: 'keyviz-dead-live',
-			width: KEY,
-			height: KEY,
-			mask: `url(#${clip}-live-mask)`
-		}),
 		el('g', { mask: `url(#${clip}-hatch-mask)` }, hatch(KEY, KEY))
 	);
 	assert.deepEqual(drawn([text('base', 'a'), dead('shift', '^')]), [
 		...band(`${clip}-hatch`, split, [SHOWN, HIDDEN]),
-		...band(`${clip}-live`, split, [HIDDEN, SHOWN]),
-		faces
+		stripes
 	]);
 	assert.deepEqual(drawn([dead('base', '^'), text('shift', 'b')]), [
 		...band(`${clip}-hatch`, split, [HIDDEN, SHOWN]),
-		...band(`${clip}-live`, split, [SHOWN, HIDDEN]),
-		faces
+		stripes
 	]);
+});
+
+test('the stripes reach both corners a diagonal leaves last', () => {
+	const drawn = draw({ w: 2, legends: [dead('single', '^')] }, CONTRAST);
+	const [, group] = drawn.button.children.slice(3);
+	const starts = [...group.children[0].attrs.d.matchAll(/M (-?[\d.]+) /g)].map(([, x]) =>
+		Number(x)
+	);
+	assert.equal(starts[0], -KEY, 'the upper left corner');
+	assert.ok(starts.at(-1) >= 190, 'the lower right corner, on a key as wide as two');
 });
 
 // =================================

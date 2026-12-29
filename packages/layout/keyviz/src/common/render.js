@@ -90,10 +90,12 @@ const FLAT = Object.freeze({ side: 0, top: 0, bottom: 0 });
 const CLASSIC_DRAWING = Object.freeze({ radius: 0.064 });
 const CLASSIC_LINE_SHIFT = 0.04;
 
-// A dead key's hatching (maintainer, 2026-12-20), in key units: the lines'
-// spacing and width, and the half height of the soft band where a half-hatched
-// key turns from its hatching to its face.
-const DEAD_HATCH = Object.freeze({ step: 0.1, width: 0.03, fade: 0.06 });
+// A dead key's stripes, as a striped progress bar's (maintainer, 2026-12-29): bands at
+// 45 degrees as wide as the gaps between them. In key units: how far one band starts
+// from the next along the key's edge, and the half height of the soft change where a
+// half-striped key turns to its plain face. A band is measured across, at 45 degrees.
+const DEAD_STRIPES = Object.freeze({ step: 0.3, fade: 0.06 });
+const STRIPE_WIDTH = DEAD_STRIPES.step / 2 / Math.SQRT2;
 // Where a half-hatched key splits, as a fraction of its height: between the
 // classic look's stacked pair, at the middle otherwise.
 const DEAD_SPLIT = Object.freeze({ classic: 0.484, contrast: 0.5 });
@@ -280,10 +282,10 @@ function deadPart(arranged) {
 	return upper ? 'upper' : lower ? 'lower' : null;
 }
 
-/** Diagonal lines across a box, as one path. */
-function hatchLines(width, height, step) {
+/** The middle of each diagonal band across a box, as one path. */
+function stripeLines(width, height, step) {
 	const parts = [];
-	for (let start = -height; start < width; start += step)
+	for (let start = -height; start < width + step; start += step)
 		parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
 	return parts.join(' ');
 }
@@ -448,23 +450,18 @@ function renderKey(key, drawing, origin, focusId) {
 			`width="${n(width - 2 * inset.side * unit)}" height="${n(height - (inset.top + inset.bottom) * unit)}" ` +
 			`rx="${n(Math.max(radius - inset.side, 0.04) * unit)}"/>`;
 	}
-	// The dead outputs it shows hatch their part of the key; in the classic
-	// look the rest keeps its face, the cap itself left clear under both.
+	// The dead outputs it shows stripe their part of the key, over its own face.
 	let mark = '';
 	if (hatched) {
 		const clip = escapeXml(`${drawing.id}-dead-${key.id}`);
 		const lines =
-			`<path class="keyviz-dead-hatch" stroke-width="${n(DEAD_HATCH.width * unit)}" ` +
-			`d="${hatchLines(width, height, DEAD_HATCH.step * unit)}"/>`;
-		const live = (maskUrl) =>
-			classic
-				? `<rect class="keyviz-dead-live" width="${n(width)}" height="${n(height)}"${maskUrl}/>`
-				: '';
+			`<path class="keyviz-dead-hatch" stroke-width="${n(STRIPE_WIDTH * unit)}" ` +
+			`d="${stripeLines(width, height, DEAD_STRIPES.step * unit)}"/>`;
 		mark = `<clipPath id="${clip}">${outline('keyviz-dead-clip', scaled(0, 0))}</clipPath>`;
 		if (hatched === 'whole') mark += `<g clip-path="url(#${clip})">${lines}</g>`;
 		else {
 			const split = DEAD_SPLIT[drawing.look] * height;
-			const fade = DEAD_HATCH.fade * unit;
+			const fade = DEAD_STRIPES.fade * unit;
 			const band = (id, from) =>
 				`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(split - fade)}" x2="0" y2="${n(split + fade)}">` +
 				`<stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${from === '#ffffff' ? '#000000' : '#ffffff'}"/>` +
@@ -474,9 +471,7 @@ function renderKey(key, drawing, origin, focusId) {
 			const upper = hatched === 'upper';
 			mark +=
 				band(`${clip}-hatch`, upper ? '#ffffff' : '#000000') +
-				(classic ? band(`${clip}-live`, upper ? '#000000' : '#ffffff') : '') +
-				`<g clip-path="url(#${clip})">${live(` mask="url(#${clip}-live-mask)"`)}` +
-				`<g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
+				`<g clip-path="url(#${clip})"><g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
 		}
 	}
 	// The surface the legends sit on: the top of the key (the upper row of an

@@ -25,9 +25,11 @@
 		var(--keyviz-dark, rgba(0, 0, 0, 0.65));
 	--keyviz-text: var(--keyviz-light, #111111) var(--keyviz-dark, #f4f4f6);
 	--keyviz-text-secondary: var(--keyviz-light, #2b2b2b) var(--keyviz-dark, #dedee4);
-	--keyviz-text-option: var(--keyviz-light, #0a4677) var(--keyviz-dark, #a9d4ff);
+	--keyviz-text-option: var(--keyviz-light, #093f6b) var(--keyviz-dark, #a9d4ff);
 	--keyviz-dead: var(--keyviz-light, #7a0019) var(--keyviz-dark, #ffb3c0);
 	--keyviz-dead-bg: var(--keyviz-light, #fff0f3) var(--keyviz-dark, #3a1720);
+	--keyviz-stripe: #000000;
+	--keyviz-stripe-strength: var(--keyviz-light, 0.09) var(--keyviz-dark, 0.28);
 	--keyviz-active-bg: var(--keyviz-light, #ffe28a) var(--keyviz-dark, #5a4500);
 	--keyviz-active-border: var(--keyviz-light, #6b5200) var(--keyviz-dark, #ffe28a);
 	--keyviz-function-bg: var(--keyviz-light, #e9ecf1) var(--keyviz-dark, #1a202b);
@@ -140,9 +142,9 @@
 .keyviz-dead-hatch {
 	fill: none;
 	pointer-events: none;
-	stroke: var(--keyviz-dead-hatch, var(--keyviz-dead));
+	stroke: var(--keyviz-stripe);
 	stroke-linecap: square;
-	stroke-opacity: var(--keyviz-light, 0.15) var(--keyviz-dark, 0.1);
+	stroke-opacity: var(--keyviz-stripe-strength);
 }
 
 .keyviz-root .keyviz-pressed .keyviz-cap,
@@ -274,6 +276,8 @@
 	--keyviz-classic-rim-lift: 0.09;
 	--keyviz-classic-rim-chroma: 1.15;
 	--keyviz-classic-text: #ffffff;
+	--keyviz-classic-stripe-strength: 0.2;
+	--keyviz-classic-stripe-hover-strength: 0.07;
 	--keyviz-classic-function: rgb(10, 10, 10);
 	--keyviz-classic-hover: rgba(255, 255, 255, 0.85);
 	--keyviz-classic-hover-text: #333333;
@@ -341,27 +345,9 @@
 	--keyviz-classic-saturation: 0%;
 	--keyviz-classic-lightness: 100%;
 }
-.keyviz-root[data-look='classic'] .keyviz-key {
-	--keyviz-classic-dead-face: hsla(
-		var(--keyviz-classic-hue),
-		var(--keyviz-classic-face-saturation),
-		var(--keyviz-classic-face-lightness),
-		35%
-	);
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-hatched .keyviz-cap {
-	fill: transparent;
-}
-
-.keyviz-root[data-look='classic'] .keyviz-dead-live {
-	fill: var(--keyviz-classic-dead-face);
-	pointer-events: none;
-}
 
 .keyviz-root[data-look='classic'] .keyviz-dead-hatch {
-	stroke: var(--keyviz-classic-dead-face);
-	stroke-opacity: 1;
+	stroke-opacity: var(--keyviz-classic-stripe-strength);
 }
 
 .keyviz-root[data-look='classic'] .keyviz-legends {

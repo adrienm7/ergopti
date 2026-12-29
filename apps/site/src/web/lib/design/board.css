@@ -4,7 +4,6 @@
 
 @layer components {
 	.board {
-		--hatch-strength: 0.25;
 		isolation: isolate;
 		position: relative;
 	}
@@ -140,10 +139,14 @@
 		display: flex;
 	}
 
-	/* A dark line in both themes: a light one under light type takes it below 7:1. */
-	.board .keyviz-dead-hatch {
-		stroke: var(--hatch);
-		stroke-opacity: var(--hatch-strength);
+	/*
+	 * A dead key's stripes are its own color, a little deeper: its finger's glow over
+	 * the light theme's pale faces, the page's ground over the dark ones, where a
+	 * lighter band would take light type below 7:1.
+	 */
+	.board .keyviz-key {
+		--keyviz-stripe: var(--stripe, var(--glow, var(--edge)));
+		--keyviz-stripe-strength: var(--stripe-strength);
 	}
 
 	/* The playground's layers lie on each other: each is painted once, and a key only composites another. */

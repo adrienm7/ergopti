@@ -163,12 +163,15 @@ export const hatchedPart = (legends, options) => {
 	return part?.replace('keyviz-dead-', '') ?? null;
 };
 
-/** Lines 10 pixels apart, from the lower left to the upper right, across a key. */
+/**
+ * Bands 30 pixels apart along the key's edge, from the lower left to the upper right.
+ * At 45 degrees that is 21.213 pixels across: 10.607 of band, 10.607 of the key's face.
+ */
 export const hatch = (width, height) => {
 	const lines = [];
-	for (let start = -height; start < width; start += 10)
+	for (let start = -height; start < width + 30; start += 30)
 		lines.push(`M ${start} ${height} L ${start + height} 0`);
-	return el('path', { class: 'keyviz-dead-hatch', 'stroke-width': 3, d: lines.join(' ') });
+	return el('path', { class: 'keyviz-dead-hatch', 'stroke-width': 10.607, d: lines.join(' ') });
 };
 
 /** A soft change from one shade to the other, 6 pixels each side of a height. */

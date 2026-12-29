@@ -45,6 +45,9 @@ const STYLED = [
 const HUE_STEP = 5;
 const TEXT_AAA = 7;
 const CONTROL_MIN = 3;
+/** Under the first a dead key's stripes are not seen; over the second they cut its letter. */
+const STRIPE_SEEN = 1.08;
+const STRIPE_SOFT = 1.6;
 const GROUNDS = ['bg', 'surface', 'raised', 'tint'];
 
 /** Every file under a folder with one of the extensions, generated ones left out. */
@@ -114,6 +117,31 @@ function contrastProblems(colours, contrast) {
 	const fingers = Object.keys(colours).filter((name) => name.startsWith('finger-'));
 	assert.equal(fingers.length, 8, 'one key colour per finger');
 	for (const finger of fingers) hold('ink', finger, TEXT_AAA);
+	return problems;
+}
+
+/**
+ * A dead key's stripes, over every finger's key: its own color a little darker, seen from
+ * the key without cutting its letter, whose contrast holds on both bands.
+ */
+function stripeProblems(colours, { strength, of }, contrast) {
+	const channels = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+	const problems = [];
+	for (const finger of Object.keys(colours).filter((name) => name.startsWith('finger-'))) {
+		const key = channels(colours[finger]);
+		const laid = channels(colours[of ?? finger.replace('finger', 'glow')]);
+		const band = `#${key
+			.map((part, at) => Math.round(part + (laid[at] - part) * strength))
+			.map((part) => part.toString(16).padStart(2, '0'))
+			.join('')}`;
+		const step = contrast(band, colours[finger]);
+		if (step < STRIPE_SEEN || step > STRIPE_SOFT)
+			problems.push(`a stripe of ${finger} is ${step.toFixed(2)}:1 from its key`);
+		if (contrast(band, colours.shade) >= contrast(colours[finger], colours.shade) && of)
+			problems.push(`a stripe of ${finger} is lighter than its key`);
+		const letter = contrast(colours.ink, band);
+		if (letter < TEXT_AAA) problems.push(`ink on a stripe of ${finger} is ${letter.toFixed(2)}:1`);
+	}
 	return problems;
 }
 
@@ -232,11 +260,20 @@ async function main() {
 	for (let accent = 0; accent < 360; accent += HUE_STEP)
 		for (const theme of ['light', 'dark']) {
 			const hues = { ...tokens.hues, accent, neutral: (accent + apart + 360) % 360 };
-			const problems = contrastProblems(palette(tokens, theme, hues), contrast);
+			const colours = palette(tokens, theme, hues);
+			const problems = [
+				...contrastProblems(colours, contrast),
+				...stripeProblems(colours, tokens.stripe[theme], contrast)
+			];
 			assert.deepEqual(problems, [], `${theme} theme at hue ${accent}`);
 		}
 	const faded = { ...palette(tokens, 'light'), muted: '#8a8a8a' };
 	assert.ok(contrastProblems(faded, contrast).length > 0, 'a faint text is refused');
+	for (const stripe of [{ strength: 0.02 }, { strength: 0.9 }])
+		assert.ok(
+			stripeProblems(palette(tokens, 'light'), stripe, contrast).length > 0,
+			`a stripe of ${stripe.strength} is refused`
+		);
 
 	assert.equal(
 		fs.readFileSync(path.join(repoPaths.REPO_ROOT, tokensGenerator.OUTPUT), 'utf8'),

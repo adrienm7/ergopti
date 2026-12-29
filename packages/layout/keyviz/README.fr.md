@@ -8,7 +8,7 @@ Dessine n’importe quelle disposition de clavier au format .keylayout de macOS 
 
 ## Rôle
 
-<!-- translates: 725dc4da6ea8 -->
+<!-- translates: 9f38d7580f91 -->
 
 C’est l’affichage de clavier que partagent le site, le Lab et les WebViews de l’application. Il ne prend en entrée
 qu’un `.keylayout` et n’importe rien du dépôt. La lecture et l’écriture du format source d’Ergopti reviennent aux
@@ -44,10 +44,10 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
   bleu-vert par défaut) est assombri, juste assez pour y parvenir. La teinte et le bord ne changent pas.
 - **Des touches lisibles :** le caractère d’une couche occupe la même place sur toutes les touches. La base est en bas à
   gauche, Maj en haut à gauche, AltGr en bas à droite et Maj + AltGr en haut à droite. Si deux couches donnent le même
-  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour, les touches mortes sont hachurées
-  à l’endroit de leur caractère mort, et les légendes restent droites sur les touches pivotées. Leur taille vient d’une
-  échelle typographique unique, en unités de touche, et diminue jusqu’à ce que le texte tienne. Sous le clavier, une
-  légende explique les places et les couleurs.
+  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour. Les touches mortes portent des
+  rayures larges et douces à l’endroit de leur caractère mort, de leur propre couleur, un peu plus foncée. Les légendes
+  restent droites sur les touches pivotées. Leur taille vient d’une échelle typographique unique, en unités de touche, et
+  diminue jusqu’à ce que le texte tienne. Sous le clavier, une légende explique les places et les couleurs.
 - **Une loupe :** survoler une touche ou lui donner le focus l’affiche en grand. Chaque caractère y est accompagné de sa
   couche, de son point de code et de son nom Unicode. Les noms viennent d’une fonction `characterName` que fournit la
   page, car le paquet ne contient aucune table de caractères.

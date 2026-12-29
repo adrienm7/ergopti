@@ -1037,11 +1037,11 @@ var KEYVIZ = (function(exports) {
 	});
 	const CLASSIC_DRAWING = Object.freeze({ radius: .064 });
 	const CLASSIC_LINE_SHIFT = .04;
-	const DEAD_HATCH = Object.freeze({
-		step: .1,
-		width: .03,
+	const DEAD_STRIPES = Object.freeze({
+		step: .3,
 		fade: .06
 	});
+	const STRIPE_WIDTH = DEAD_STRIPES.step / 2 / Math.SQRT2;
 	const DEAD_SPLIT = Object.freeze({
 		classic: .484,
 		contrast: .5
@@ -1226,9 +1226,9 @@ var KEYVIZ = (function(exports) {
 		if (upper && lower) return "whole";
 		return upper ? "upper" : lower ? "lower" : null;
 	}
-	function hatchLines(width, height, step) {
+	function stripeLines(width, height, step) {
 		const parts = [];
-		for (let start = -height; start < width; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
+		for (let start = -height; start < width + step; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
 		return parts.join(" ");
 	}
 	function unmarked(text) {
@@ -1352,16 +1352,15 @@ var KEYVIZ = (function(exports) {
 		let mark = "";
 		if (hatched) {
 			const clip = escapeXml(`${drawing.id}-dead-${key.id}`);
-			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(DEAD_HATCH.width * unit)}" d="${hatchLines(width, height, DEAD_HATCH.step * unit)}"/>`;
-			const live = (maskUrl) => classic ? `<rect class="keyviz-dead-live" width="${n(width)}" height="${n(height)}"${maskUrl}/>` : "";
+			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(STRIPE_WIDTH * unit)}" d="${stripeLines(width, height, DEAD_STRIPES.step * unit)}"/>`;
 			mark = `<clipPath id="${clip}">${outline("keyviz-dead-clip", scaled(0, 0))}</clipPath>`;
 			if (hatched === "whole") mark += `<g clip-path="url(#${clip})">${lines}</g>`;
 			else {
 				const split = DEAD_SPLIT[drawing.look] * height;
-				const fade = DEAD_HATCH.fade * unit;
+				const fade = DEAD_STRIPES.fade * unit;
 				const band = (id, from) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(split - fade)}" x2="0" y2="${n(split + fade)}"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${from === "#ffffff" ? "#000000" : "#ffffff"}"/></linearGradient><mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${n(width)}" height="${n(height)}"><rect width="${n(width)}" height="${n(height)}" fill="url(#${id})"/></mask>`;
 				const upper = hatched === "upper";
-				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + (classic ? band(`${clip}-live`, upper ? "#000000" : "#ffffff") : "") + `<g clip-path="url(#${clip})">${live(` mask="url(#${clip}-live-mask)"`)}<g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
+				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + `<g clip-path="url(#${clip})"><g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
 			}
 		}
 		const surfaceX = inset.side * unit;

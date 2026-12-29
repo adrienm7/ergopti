@@ -283,11 +283,6 @@ test('a dead output hatches its half of a stacked key, both halves the whole fac
 				// The hatching fades into the face at the split, inside the key's rounded outline.
 				assert.match(markup, /<clipPath id="[^"]+"><rect class="keyviz-dead-clip"[^>]*rx=/);
 				assert.match(markup, /<g mask="url\(#[^)]+-hatch-mask\)"><path class="keyviz-dead-hatch"/);
-				assert.equal(
-					/class="keyviz-dead-live"/.test(markup),
-					look === 'classic',
-					'the classic look keeps the live half in its face'
-				);
 			}
 			for (const [, ref] of markup.matchAll(/url\(#([^)]+)\)/g))
 				assert.match(markup, new RegExp(`id="${ref}"`), `#${ref} is defined in the key`);
