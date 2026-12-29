@@ -109,6 +109,19 @@ _LXO_BlockedTemp(Seams, State, Destination) {
 Test("log export: a staging folder that cannot be made is no leftover (log-export-staging-blocked)",
 	_LEXF_Run.Bind(_LXO_Fails.Bind(_LXO_BlockedTemp, "")))
 
+; A temporary folder that cannot be written is the reason given, even when the
+; redaction could not be prepared either.
+_LXO_NoStagingBody(State, LogsDir, DefaultDir, Destination) {
+	Seams := _LEX_Seams(State, LogsDir, DefaultDir, RTrim(Destination, "\"))
+	Asked := []
+	_LXO_BlockedTemp(Seams, State, Destination)
+	Seams["redaction_context"] := () => Asked.Push(1)
+	AssertFalse(LogExport_Command(Seams))
+	AssertEqual(0, Asked.Length, "no log is prepared without a folder to stage it in")
+}
+Test("log export: nothing is prepared before the staging folder exists (log-export-staging-first)",
+	_LEXF_Run.Bind(_LXO_NoStagingBody))
+
 _LXO_EmptyBody(State, LogsDir, DefaultDir, Destination) {
 	loop files, LogsDir . "*"
 		FileDelete(A_LoopFileFullPath)

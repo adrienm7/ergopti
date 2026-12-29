@@ -63,7 +63,8 @@ Test("error net: a fault before the log file is known opens one (error-net-start
 _ENM_Stuck(Scenario, Key) {
 	global _ENM_FIXTURE
 	PlatformChildExpect(_ENM_FIXTURE, Scenario, "send {" . Key . " Up}",
-		"error ErgoptiPlus Uncaught ValueError in Site (mod.ahk:7): m | stack", "window A", "reports 1")
+		"error ErgoptiPlus Uncaught ValueError in Site (mod.ahk:7): m | stack", "window A", "report started",
+		"a later timer", "reports 1")
 }
 Test("error net: a stuck AltGr is released once and one report starts (error-net-stuck-altgr)",
 	_ENM_Stuck.Bind("stuck-plain", "RAlt"))

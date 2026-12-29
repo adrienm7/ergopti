@@ -51,6 +51,7 @@ HealthCheck_Run() => Map("sections", Answer("sections"))
 CrashReportWorker_Start(Text, Done) {
 	global Reports
 	Reports += 1
+	Note("report started")
 	return true
 }
 NotifierSend(Text, Options) {
@@ -134,7 +135,10 @@ Stuck(AltGr, Keys) {
 	global Facts
 	Ready()
 	Facts["altgr"] := AltGr, Facts["stuck"] := Keys
+	Critical("On")
 	ErgoptiGlobalErrorHandler(Fault(), "Return")
+	SetTimer(() => Out("a later timer"), -1)
+	Critical("Off")
 	Sleep(100) ; host-bound: the deferred report is started by a timer
 	Out("reports " . Reports)
 }
