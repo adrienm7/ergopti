@@ -2390,13 +2390,6 @@
 			"occurrence": 3
 		},
 		{
-			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
-			"source": "if !(SourceOwner is LLM_Menu_ApiPrivateSourceOwner) || !HasMethod(AdmissionFn, \"Call\")",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A request that fails only one of the two conditions goes on to the third operand of the same `||`: _LLM_Menu_ApiRetainedSourceAdmitted begins with these same two conditions, answers false for either one before it reads the owner or calls the admission, and the same refusal is returned."
-		},
-		{
 			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
 			"source": "global _LLM_MenuBuildCoordinator := 0",
 			"original": "0",
@@ -3172,7 +3165,7 @@
 			"source": "if !HasMethod(SelectFn, \"Call\")",
 			"original": "!HasMethod(SelectFn, \"Call\")",
 			"replacement": "(false)",
-			"reason": "LLM_Menu_BindProfileHotkeys: SelectFn only goes to _LLM_Menu_BuildProfileHotkeyPlan, which puts the same native selection in place of one that is not callable.",
+			"reason": "LLM_Menu_BindProfileHotkeys: SelectFn only goes to _LLM_Menu_BuildProfileHotkeyPlan, which puts the same native selection in place of one that is not callable. Only a native COM object, for which HasMethod raises, would tell them apart, and no caller in the app gives a selection.",
 			"occurrence": 1
 		},
 		{
@@ -3180,7 +3173,7 @@
 			"source": "if !HasMethod(SelectFn, \"Call\")",
 			"original": "!HasMethod(SelectFn, \"Call\")",
 			"replacement": "(false)",
-			"reason": "_LLM_Menu_BuildProfileHotkeyPlan: SelectFn only goes to _LLM_Menu_MakeProfileHotkey, which puts the same native selection in place of one that is not callable.",
+			"reason": "_LLM_Menu_BuildProfileHotkeyPlan: SelectFn only goes to _LLM_Menu_MakeProfileHotkey, which puts the same native selection in place of one that is not callable. Only a native COM object, for which HasMethod raises, would tell them apart, and no caller in the app gives a selection.",
 			"occurrence": 2
 		},
 		{
@@ -3188,7 +3181,7 @@
 			"source": "if !HasMethod(SelectFn, \"Call\")",
 			"original": "!HasMethod(SelectFn, \"Call\")",
 			"replacement": "(false)",
-			"reason": "_LLM_Menu_MakeProfileHotkey: SelectFn only goes to _LLM_Menu_OnProfileHotkey, which puts the same native selection in place of one that is not callable.",
+			"reason": "_LLM_Menu_MakeProfileHotkey: SelectFn only goes to _LLM_Menu_OnProfileHotkey, which puts the same native selection in place of one that is not callable. Only a native COM object, for which HasMethod raises, would tell them apart, and no caller in the app gives a selection.",
 			"occurrence": 3
 		},
 		{
