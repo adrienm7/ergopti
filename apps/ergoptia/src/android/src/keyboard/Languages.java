@@ -2,12 +2,11 @@ package keyboard;
 
 import android.content.Context;
 import android.util.Log;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.RandomAccessFile;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
@@ -42,6 +41,9 @@ final class Languages {
 
 	/** The most a file may hold once unpacked. */
 	private static final int UNPACKED_MOST = 16 << 20;
+	private static final int LENGTH_MOST = String.valueOf(UNPACKED_MOST).length();
+	/** Bytes of a packed file read at once: 512 without it, thousands of calls. */
+	private static final int READ_AT_ONCE = 1 << 16;
 	private static final String PACKED = ".gz",
 		PREPARED = ".bin";
 	/** Enough of the digest to tell the files of two versions apart. */
@@ -103,38 +105,53 @@ final class Languages {
 		for (File f : all) if (!f.equals(but) && !f.delete()) Log.w("Clavier", f + " not deleted");
 	}
 
-	/** The words of a file, then those it expects after others. */
+	/**
+	 * The words of a file, then those it expects after others. Each part is unpacked where it stays: megabytes that no copy
+	 * passes through, since this is most of what the first opening after an install waits for.
+	 */
 	static byte[][] read(File words) throws IOException {
-		InputStream in = new GZIPInputStream(new FileInputStream(words));
+		int all = unpacked(words);
+		DataInputStream in = new DataInputStream(new GZIPInputStream(new FileInputStream(words), READ_AT_ONCE));
 		try {
-			ByteArrayOutputStream out = new ByteArrayOutputStream();
-			byte[] b = new byte[16384];
-			int n;
-			while ((n = in.read(b)) > 0) {
-				out.write(b, 0, n);
-				if (out.size() > UNPACKED_MOST) throw new IOException("too large");
-			}
-			return parts(out.toByteArray());
+			String length = line(in);
+			int one = Integer.parseInt(length),
+				two = all - length.length() - 1 - one;
+			if (one < 0 || two < 0) throw new IOException("cut short");
+			byte[] first = new byte[one],
+				second = new byte[two];
+			in.readFully(first);
+			in.readFully(second);
+			// Reading past the end is what checks the sum of the whole file.
+			if (in.read() >= 0) throw new IOException("longer than it says");
+			return new byte[][] { first, second };
+		} catch (NumberFormatException e) {
+			throw new IOException("no length", e);
 		} finally {
 			in.close();
 		}
 	}
 
-	/** A file is the length of its first part, on a line, then its two parts. */
-	private static byte[][] parts(byte[] all) throws IOException {
-		int line = 0;
-		while (line < all.length && all[line] != '\n') line++;
+	/** How long a file is once unpacked, which its last bytes tell. */
+	private static int unpacked(File words) throws IOException {
+		RandomAccessFile f = new RandomAccessFile(words, "r");
 		try {
-			int first = Integer.parseInt(new String(all, 0, line, "US-ASCII"));
-			byte[][] r = { new byte[first], new byte[all.length - line - 1 - first] };
-			ByteArrayInputStream from = new ByteArrayInputStream(all, line + 1, all.length);
-			for (byte[] part : r) if (from.read(part, 0, part.length) != part.length) throw new IOException("cut short");
-			return r;
-		} catch (NumberFormatException e) {
-			throw new IOException("no length", e);
-		} catch (NegativeArraySizeException e) {
-			throw new IOException("cut short", e);
+			f.seek(Math.max(0, f.length() - Integer.BYTES));
+			int bytes = Integer.reverseBytes(f.readInt());
+			if (bytes < 0 || bytes > UNPACKED_MOST) throw new IOException("too large");
+			return bytes;
+		} finally {
+			f.close();
 		}
+	}
+
+	/** A file starts with the length of its first part, on a line. */
+	private static String line(DataInputStream in) throws IOException {
+		StringBuilder r = new StringBuilder();
+		for (int b; (b = in.readUnsignedByte()) != '\n'; ) {
+			if (r.length() == LENGTH_MOST) throw new IOException("no length");
+			r.append((char) b);
+		}
+		return r.toString();
 	}
 
 	// ----- The downloads -----

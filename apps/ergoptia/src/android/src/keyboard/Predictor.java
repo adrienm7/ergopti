@@ -26,6 +26,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -68,6 +71,8 @@ final class Predictor {
 	private static final Pattern PAIR = Pattern.compile("(?:^|\\s)(\\p{L}+) (\\p{L}+)$");
 
 	private static final int LONGEST = 40;
+	/** Languages read together: each takes a core, and megabytes until it is prepared. */
+	private static final int READ_TOGETHER = 2;
 
 	private final Context c;
 	private volatile WordEngine engine;
@@ -133,13 +138,13 @@ final class Predictor {
 		List<Region> written = new ArrayList<Region>();
 		Set<String> left = new HashSet<String>();
 		Map<String, List<String>> coarse = new HashMap<String, List<String>>();
+		Map<String, Future<Vocabulary>> reading = vocabularies(l);
 		for (String[] g : Languages.ALL) {
 			if (!uses(c, g[0])) continue;
 			Collections.addAll(dots, r.shortened(g[0]));
-			File words = Languages.stored(c, g[0]);
-			if (words == null) continue;
+			if (!reading.containsKey(g[0])) continue;
 			try {
-				offered.add(vocabulary(words, l));
+				offered.add(Store.waited(reading.get(g[0])));
 				codes.add(g[0]);
 				if (!Store.prefs(c).getBoolean(FIXES + g[0], true)) left.add(g[0]);
 				Region own = Region.of(c, g[0], r);
@@ -171,6 +176,28 @@ final class Predictor {
 			loaded = codes;
 			notifyAll();
 		}
+	}
+
+	/** The words of the languages the user writes, two read at a time: after an install, preparing them takes a moment each. */
+	private Map<String, Future<Vocabulary>> vocabularies(final Letters l) {
+		Map<String, Future<Vocabulary>> r = new HashMap<String, Future<Vocabulary>>();
+		ExecutorService readers = Executors.newFixedThreadPool(READ_TOGETHER);
+		for (String[] g : Languages.ALL) {
+			final File words = uses(c, g[0]) ? Languages.stored(c, g[0]) : null;
+			if (words == null) continue;
+			r.put(
+				g[0],
+				readers.submit(
+					new Callable<Vocabulary>() {
+						public Vocabulary call() throws IOException {
+							return vocabulary(words, l);
+						}
+					}
+				)
+			);
+		}
+		readers.shutdown();
+		return r;
 	}
 
 	/**
