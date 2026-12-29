@@ -93,14 +93,14 @@ as open until it was measured again after its new tests.
 | `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 176  |
 | `ui/field_check/field_report.ahk`             | 91.99 %      | 1088    | 64   |
 | `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 58   |
-| `engine/field_run/startup_smoke.ahk`          | not measured |         |      |
-| `engine/test_progress.ahk`                    | not measured |         |      |
-| `adapters/control.ahk`                        | not measured |         |      |
-| `adapters/console_window.ahk`                 | not measured |         |      |
-| `ui/console_window.ahk`                       | not measured |         |      |
-| `ui/report_shortcut.ahk`                      | not measured |         |      |
-| `ui/log_openers.ahk`                          | not measured |         |      |
-| `engine/reports/issue_link.ahk`               | not measured |         |      |
+| `engine/field_run/startup_smoke.ahk`          | 94.56 %      | 147     | 6    |
+| `engine/test_progress.ahk`                    | 100.00 %     | 106     | 0    |
+| `adapters/control.ahk`                        | 84.62 %      | 65      | 8    |
+| `adapters/console_window.ahk`                 | 100.00 %     | 22      | 0    |
+| `ui/console_window.ahk`                       | 100.00 %     | 76      | 0    |
+| `ui/report_shortcut.ahk`                      | 97.14 %      | 35      | 1    |
+| `ui/log_openers.ahk`                          | 95.24 %      | 47      | 0    |
+| `engine/reports/issue_link.ahk`               | 100.00 %     | 459     | 0    |
 | `ui/error_dialog.ahk`                         | not measured |         |      |
 | `engine/field_run/input_probe.ahk`            | not measured |         |      |
 | `engine/field_run/field_run.ahk`              | not measured |         |      |

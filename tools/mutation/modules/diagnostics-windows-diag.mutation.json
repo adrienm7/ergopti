@@ -3482,6 +3482,90 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty text turns Critical on as \"On\" does, A_IsCritical is 16 for both"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/control.ahk",
+			"source": "if Period == 0",
+			"original": "Period == 0",
+			"replacement": "(false)",
+			"reason": "the next line gives SetTimer minus zero, which cancels as zero does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/adapters/control.ahk",
+			"source": "if Period == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no period above zero passes the line before, and the next line gives SetTimer minus zero, which cancels as zero does"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenFolder(RunFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number has no Call method either, so the folder still opens through Run"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "if !DirExist(LogDir) {",
+			"original": "!DirExist(LogDir)",
+			"replacement": "(true)",
+			"reason": "DirCreate returns at once on a folder that exists, so asking first changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayLog(RunFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the launch seam is only asked for a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayLog(RunFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "LoggerReadAfterFlush replaces every port that is not a Map by an empty one"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the launch seam is only asked for a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the notification seam is only asked for a Call method, which 1 has no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/log_openers.ahk",
+			"source": "LogOpeners_OpenTodayErrors(RunFn := 0, NotifyFn := 0, FlushPorts := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "LoggerReadAfterFlush replaces every port that is not a Map by an empty one"
 		}
 	]
 }

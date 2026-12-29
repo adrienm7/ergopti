@@ -1184,3 +1184,18 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	53	not judged	number	15000	15001
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	54	not judged	number	20000	20001
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	55	not judged	number	100	101
+{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk	40	survived	string	"true"	""
+{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk	73	survived	assignment	PreviousCritical := Critical("On")	
+{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk	84	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk	91	survived	string	"true"	""
+{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk	106	survived	number	10000	10001
+{ergoptia.windows}/diagnostics/engine/field_run/startup_smoke.ahk	106	survived	number	10	11
+{ergoptia.windows}/diagnostics/adapters/control.ahk	22	survived	number	32	33
+{ergoptia.windows}/diagnostics/adapters/control.ahk	22	survived	number	0	1
+{ergoptia.windows}/diagnostics/adapters/control.ahk	24	survived	arithmetic	+	-
+{ergoptia.windows}/diagnostics/adapters/control.ahk	24	survived	number	8	9
+{ergoptia.windows}/diagnostics/adapters/control.ahk	24	survived	arithmetic	+	-
+{ergoptia.windows}/diagnostics/adapters/control.ahk	24	survived	number	16	17
+{ergoptia.windows}/diagnostics/adapters/control.ahk	24	survived	arithmetic	+	-
+{ergoptia.windows}/diagnostics/adapters/control.ahk	24	survived	number	24	25
+{ergoptia.windows}/diagnostics/ui/report_shortcut.ahk	63	survived	number	0	1
