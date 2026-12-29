@@ -1394,18 +1394,64 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "SQLite_BackupInto(dest_db, source_db, before_call := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SQLite_BackupInto, before_call: IsObject answers no for 1 exactly as for 0, and the parameter is read nowhere else."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "SQLite_CloneInto(source_db, OpenFn, before_call := 0, close_fn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "before_call: the value is only handed on to SQLite_BackupInto, where IsObject answers no for 1 exactly as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "SQLite_CloneInto(source_db, OpenFn, before_call := 0, close_fn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "close_fn: its only reading is IsObject, which answers no for 1 exactly as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "SQLite_CloneMemory(source_db, before_call := 0, close_fn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "before_call: the value is only handed on through SQLite_CloneInto to SQLite_BackupInto, where IsObject answers no for 1 exactly as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "SQLite_CloneMemory(source_db, before_call := 0, close_fn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "close_fn: the value is only handed on to SQLite_CloneInto, where IsObject answers no for 1 exactly as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "SQLite_EachRow(db, sql, consumer, YieldEvery := 0, Failure := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "SQLite_EachRow, Failure: the only reading is \"Failure is Map\", which 1 is no more than 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "global _SQLite_ProgressCb := CallbackCreate(_SQLite_ProgressYield, \"C\", 1)",
+			"original": "\"C\"",
+			"replacement": "\"\"",
+			"reason": "The vendored sqlite3.dll is an x64 build that only a 64-bit process can load, and there Windows has one calling convention only and the C option of CallbackCreate has no effect."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
 			"source": "if !candidate",
 			"original": "!candidate",
 			"replacement": "(false)",
 			"reason": "The next call refuses a missing database by itself, with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
-			"source": "if !db",
-			"original": "!db",
-			"replacement": "(false)",
-			"reason": "In SQLite_Close: no overlay is kept under 0, and sqlite3_close_v2 of a null pointer is a no-op; the function answers nothing either way.",
-			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
@@ -1464,11 +1510,32 @@
 			"reason": "The rest of the text: sqlite3_prepare_v2 writes it when it answers OK, and any other answer returns before it is read."
 		},
 		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "static TYPE_NULL  := 5",
+			"original": "5",
+			"replacement": "6",
+			"reason": "SQLite gives a column no type 6, so an empty column goes to the default branch, where sqlite3_column_text answers a null pointer and SQLite_Utf8ToStr gives the same empty text."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "\"element\", \"\\G()\" . Ws . Scalar . Ws . \"([,\\]])\")",
 			"original": "\"element\"",
 			"replacement": "\"\"",
 			"reason": "Without its pattern the try beside it gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"elements\", _JsonSkipRunPattern(Element, \"\\]\"),",
+			"original": "\"elements\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"key\", \"\\G\" . Key,",
+			"original": "\"key\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1479,10 +1546,101 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"members\", _JsonSkipRunPattern(Member, \"\\}\"),",
+			"original": "\"members\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"scalar\", \"\\G\" . Level0)",
+			"original": "\"scalar\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "\"value\", \"\\G\" . Level2,",
+			"original": "\"value\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "&& (!escapeHtml || !RegExMatch(text, '[&<>]'))",
+			"original": "'[&<>]'",
+			"replacement": "\"\"",
+			"reason": "A shortcut: a text without any character to escape goes through the replacements unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "&& (!escapeHtml || !RegExMatch(text, '[&<>]'))",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A shortcut: a text without any character to escape goes through the replacements unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
+			"original": "\"(?:,\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
+			"original": "\")*+|\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
+			"original": "\")\\])\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": ". \"|\\[(?:\" . Item . \"(?:,\" . Item . \")*+|\" . Ws . \")\\])\"",
 			"original": "\"|\\[(?:\"",
 			"replacement": "\"\"",
 			"reason": "Without it the pattern does not compile, and the try around each use gives up: A shortcut: what it leaves is read by the exact walk below, with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\{(?:\" . Pair . \"(?:,\" . Pair . \")*+|\" . Ws . \")\\}\"",
+			"original": "\"(?:,\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\{(?:\" . Pair . \"(?:,\" . Pair . \")*+|\" . Ws . \")\\}\"",
+			"original": "\")*+|\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\{(?:\" . Pair . \"(?:,\" . Pair . \")*+|\" . Ws . \")\\}\"",
+			"original": "\")\\}\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|\\{(?:\" . Pair . \"(?:,\" . Pair . \")*+|\" . Ws . \")\\}\"",
+			"original": "\"|\\{(?:\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": ". \"|true(*MARK:t)|false(*MARK:f)|null(*MARK:n))\"",
+			"original": "\"|true(*MARK:t)|false(*MARK:f)|null(*MARK:n))\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1508,10 +1666,192 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Key := Ws . '\"(' . Plain . '*+)\"' . Ws . \":\" . Ws",
+			"original": "'\"('",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Key := Ws . '\"(' . Plain . '*+)\"' . Ws . \":\" . Ws",
+			"original": "'*+)\"'",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Scalar := '(?:\"(' . Plain . '*+)\"(*MARK:s)|(-?(?:0|[1-9][0-9]{0,17}))(?![0-9.eE+\\-])(*MARK:i)'",
+			"original": "'(?:\"('",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Scalar := '(?:\"(' . Plain . '*+)\"(*MARK:s)|(-?(?:0|[1-9][0-9]{0,17}))(?![0-9.eE+\\-])(*MARK:i)'",
+			"original": "'*+)\"(*MARK:s)|(-?(?:0|[1-9][0-9]{0,17}))(?![0-9.eE+\\-])(*MARK:i)'",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseArray(&text, &pos, depth, Fast := 0, Lossless := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A number is no set of patterns: reading one from it raises inside the try, and the exact walk reads the same text with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseArray(&text, &pos, depth, Fast := 0, Lossless := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_JsonParseValue, the only caller, always gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast := 0, Lossless := false) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "For the selection only an object counts; for the patterns, reading one from a number raises inside the try. The exact walk reads the same text either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseObject(&text, &pos, depth, selection := 0, WellFormed := false, Fast := 0, Lossless := false) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "For the selection only an object counts; for the patterns, reading one from a number raises inside the try. The exact walk reads the same text either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "_JsonParseValue(&text, &pos, depth, Fast := 0, Lossless := false) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A number is no set of patterns: reading one from it raises inside the try, and the exact walk reads the same text with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "_JsonSkipValue(&text, &pos, depth, WellFormed := false) {",
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every call where that value is read gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "afterRun := false",
+			"original": "afterRun := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "afterRun := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "afterRun := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "afterRun := true",
+			"original": "afterRun := true",
+			"replacement": "",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "afterRun := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Each repetition of the pattern is possessive and it is always there: the engine never gives up on a key, so this line never runs."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := 0",
+			"original": "found := 0",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "Each repetition of the pattern is possessive and it is always there: the engine never gives up on a key, so this line never runs."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := RegExMatch(text, Fast[\"element\"], &match, pos)",
+			"original": "\"element\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := RegExMatch(text, Fast[\"key\"], &match, pos)",
+			"original": "\"key\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := RegExMatch(text, Fast[\"key\"], &match, pos)",
+			"original": "found := RegExMatch(text, Fast[\"key\"], &match, pos)",
+			"replacement": "",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := RegExMatch(text, Fast[\"member\"], &match, pos)",
+			"original": "\"member\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := kind != \"array\" && RegExMatch(text, Patterns[\"scalar\"], &match, position)",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := kind != \"array\" && RegExMatch(text, Patterns[\"scalar\"], &match, position)",
+			"original": "\"array\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "found := kind != \"array\" && RegExMatch(text, Patterns[\"scalar\"], &match, position)",
+			"original": "\"scalar\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !Delimiters {",
+			"original": "!Delimiters",
+			"replacement": "(true)",
+			"reason": "The set kept is built again from the same characters."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if !RegExMatch(text, '[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]')",
+			"original": "!RegExMatch(text, '[\\x00-\\x1f\"\\\\\\x{2028}\\x{2029}]')\n\t\t\t&& (!escapeHtml || !RegExMatch(text, '[&<>]'))",
+			"replacement": "(false)",
+			"reason": "A shortcut: a text without any character to escape goes through the replacements unchanged."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1538,6 +1878,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (Ord(c) < 0x20)",
+			"original": "(Ord(c) < 0x20)",
+			"replacement": "(false)",
+			"reason": "The scan below stops on the same character and refuses it with the same words and place."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "if (SubStr(text, pos, 1) == \"-\")",
 			"original": "\"-\"",
 			"replacement": "\"\"",
@@ -1545,10 +1892,135 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "(SubStr(text, pos, 1) == \"-\")",
+			"replacement": "(false)",
+			"reason": "The scan below takes a minus sign as it takes a digit, and the grammar then judges the same text; any other character is refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "(SubStr(text, pos, 1) == \"-\")",
+			"replacement": "(true)",
+			"reason": "The scan below takes a minus sign as it takes a digit, and the grammar then judges the same text; any other character is refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The scan below takes a minus sign as it takes a digit, and the grammar then judges the same text; any other character is refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (SubStr(text, pos, 1) == \"-\")",
+			"original": "==",
+			"replacement": "!==",
+			"reason": "The scan below takes a minus sign as it takes a digit, and the grammar then judges the same text; any other character is refused with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code < 0x20)",
+			"original": "0x20",
+			"replacement": "33",
+			"reason": "The scan stopped on a delimiter or a control character, never on a space or an exclamation mark."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code < 0x20)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The scan stopped on a delimiter or a control character, never on a space or an exclamation mark."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code == 0x20 or code == 0x09 or code == 0x0D or code == 0x0A)",
+			"original": "(code == 0x20 or code == 0x09 or code == 0x0D or code == 0x0A)",
+			"replacement": "(true)",
+			"reason": "Without a blank there, the native scan counts none and the position moves by 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code == 0x20 || code == 0x0A || code == 0x0D || code == 0x09) {",
+			"original": "(code == 0x20 || code == 0x0A || code == 0x0D || code == 0x09)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Without a blank there, the native scan takes nothing and the same unit is read again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (code == 0x20 || code == 0x0A || code == 0x0D || code == 0x09) {",
+			"original": "(code == 0x20 || code == 0x0A || code == 0x0D || code == 0x09)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "Without a blank there, the native scan takes nothing and the same unit is read again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "if (code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09) {",
 			"original": "(code2 == 0x20 || code2 == 0x0A || code2 == 0x0D || code2 == 0x09)",
 			"replacement": "(true)",
 			"reason": "The span of whitespace is empty where there is none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (expect != 3 && !afterRun && depth + stack.Length + 2 <= JSON_MAX_NESTING_DEPTH) {",
+			"original": "!",
+			"replacement": "",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (expect != 3 && !afterRun && depth + stack.Length + 2 <= JSON_MAX_NESTING_DEPTH) {",
+			"original": "(expect != 3 && !afterRun && depth + stack.Length + 2 <= JSON_MAX_NESTING_DEPTH)",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (expect != 3 && !afterRun && depth + stack.Length + 2 <= JSON_MAX_NESTING_DEPTH) {",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (expect != 3 && !afterRun && depth + stack.Length + 2 <= JSON_MAX_NESTING_DEPTH) {",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": "(found && match.Len > 0)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A run that takes anything takes at least a key, its colon and a value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (found && match.Len > 0) {",
+			"original": ">",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1572,6 +2044,88 @@
 			"original": "(pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
 			"replacement": "(false)",
 			"reason": "The loop meets the same character next and refuses it with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "0x20",
+			"replacement": "33",
+			"reason": "The scan stopped on a delimiter or a control character, never on a space or an exclamation mark."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ord reads the first character of the text only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The scan stopped on a delimiter or a control character, never on a space or an exclamation mark."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos <= len && Ord(SubStr(text, pos, 1)) < 0x20)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A control character that ends the text is refused by the first line of the loop, with the same words and place."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (pos > StrLen(text))",
+			"original": "(pos > StrLen(text))",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "The unit after the last one is the end of the text, which is no blank, and no caller goes further."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if (s == \"\" or !RegExMatch(s, \"^-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?$\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The grammar beside it refuses an empty text as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if Fast {",
+			"original": "Fast",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if Fast {",
+			"original": "Fast",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if Fast {",
+			"original": "Fast",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if Fast {",
+			"original": "Fast",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "if RegExMatch(text, Patterns[\"member_key\"], &match, position) {",
+			"original": "RegExMatch(text, Patterns[\"member_key\"], &match, position)",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1609,8 +2163,23 @@
 			"source": "key := _JsonParseString(&text, &position, true)",
 			"original": "true",
 			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The whole text was validated first, and a key that holds an end of text was refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "key := _JsonParseString(&text, &position, true)",
+			"original": "true",
+			"replacement": "false",
 			"occurrence": 2,
 			"reason": "The whole text was validated first, and a key that holds an end of text was refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "kind := expect == 2 ? \"members\"",
+			"original": "\"members\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1698,6 +2267,21 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return \"(?:\" . Scalar",
+			"original": "\"(?:\"",
+			"replacement": "\"\"",
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return Sets[WellFormed]",
+			"original": "Sets[WellFormed]",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A shortcut: without it, or when its pattern does not compile inside the try, the exact walk reads the same text with the same answer and the same counts."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "return _JsonMemberSpanTreeAt(&text, &position, wellFormed, [], 1)",
 			"original": "1",
 			"replacement": "2",
@@ -1705,10 +2289,52 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return _JsonParseObject(&text, &pos, depth, 0, false, Fast, Lossless)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an object is a selection, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return _JsonParseObject(&text, &pos, depth, 0, false, Fast, Lossless)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a selection reads this value, and there is none here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "return wellFormed",
 			"original": "wellFormed",
 			"replacement": "\"\"",
 			"reason": "It only chooses between two sets of patterns, and what the stricter one leaves is read by the exact walk with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "static KnownText := \"\", KnownRoot := false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The root is looked at first: before one is recorded it is no Map, whatever this value is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "static KnownText := \"\", KnownRoot := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The root is looked at first: before one is recorded it is no Map, whatever this value is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The two callers that select start at depth 0 or 1, far from the limit on both sides of the comparison."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "useRun := selective && selection.Run != \"\" && depth + 3 <= JSON_MAX_NESTING_DEPTH",
+			"original": "3",
+			"replacement": "4",
+			"reason": "A stricter limit only leaves more to the exact member walk, which gives the same answer at any depth."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1724,6 +2350,20 @@
 			"replacement": "1",
 			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them.",
 			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "wanted := selecting ? parts[partIndex] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Nothing is wanted there: each use of this value follows a test of the selection."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "wanted := selective ? selection.Keys : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a selection reads this value, and there is none here."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -2111,7 +2751,7 @@
 			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only the presence of the slot is asked for, never this value."
+			"reason": "An underscore has no capital, so the search finds the same two of them with or without case."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
@@ -2205,13 +2845,6 @@
 			"original": "ExactRight.CaseSense := \"On\"",
 			"replacement": "",
 			"reason": "A Map is case sensitive from its creation: this line only says so."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "Generations.Delete(Key)",
-			"original": "Generations.Delete(Key)",
-			"replacement": "",
-			"reason": "The next lines take the published snapshot away, which using the kept one again asks for, and a new one replaces it."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -2342,13 +2975,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if Cache[Section].Has(Key)",
-			"original": "Cache[Section].Has(Key)",
-			"replacement": "(false)",
-			"reason": "Two records never share one place: the document refuses the same path twice, and TOML_RenderKey writes two names in two ways."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
 			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
 			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
 			"replacement": "(false)",
@@ -2404,13 +3030,6 @@
 			"original": "\"The native configuration snapshot producer was replaced\"",
 			"replacement": "\"\"",
 			"reason": "A function name is a constant and its static copy never changes: this error is never raised."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "throw ValueError(\"Configuration paths alias one native cache slot\")",
-			"original": "\"Configuration paths alias one native cache slot\"",
-			"replacement": "\"\"",
-			"reason": "Two records never share one place: the document refuses the same path twice, and TOML_RenderKey writes two names in two ways."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
