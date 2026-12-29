@@ -111,7 +111,7 @@ const touch = (...file) =>
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** The steps and the limits of the workflows, and how long one may wait: both are those of the computers. */
-const STEPS = repoPaths.abs('packages', 'features', 'workflows', 'catalog', 'common', 'steps.json');
+const STEPS = repoPaths.abs('workflows', 'catalog', 'common', 'steps.json');
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
