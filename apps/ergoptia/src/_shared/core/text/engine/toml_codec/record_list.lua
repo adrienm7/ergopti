@@ -325,7 +325,7 @@ local function end_lines(capture, kept)
 		if entry.original then followed = following and not following.original
 		else followed = following or list_end < #capture.source end
 		if followed and entry.raw:sub(-1) ~= "\n" then
-			entry.raw, entry.ending = entry.raw .. eol, eol
+			entry.raw = entry.raw .. eol
 		end
 	end
 end
@@ -365,7 +365,7 @@ local function render(capture, desired, mapping, removed)
 	for index, element in ipairs(capture.elements) do
 		for _, entry in ipairs(restored[index] or {}) do kept[#kept + 1] = entry end
 		if not removed[index] and (not element.valid or targets[index]) then
-			kept[#kept + 1] = { original = index, ending = "",
+			kept[#kept + 1] = { original = index,
 				raw = targets[index] and changed_fragment(capture, index, targets[index]) or element.raw }
 		end
 	end

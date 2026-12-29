@@ -102,6 +102,7 @@ helpers.describe("ZIP writer: exact bytes (engine-zip-writer)", function()
 		helpers.assert_eq(Zip.crc32("one\n"), 0xF817A89F)
 		helpers.assert_eq(Zip.crc32("a"), 0xE8B7BE43)
 		helpers.assert_eq(Zip.crc32("\0"), 0xD202EF8D)
+		helpers.assert_eq(Zip.crc32("\255"), 0xFF000000)
 	end)
 
 	helpers.it("dates an entry before 1980 with the first DOS day, and 1981 with year one", function()
