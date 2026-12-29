@@ -30,10 +30,10 @@ class HotstringReadableSource {
 	 */
 	static IsShipped(Path) {
 		global _SharedDir, _ExtensionsDir
-		File := FileReadActivityKey(Path)
+		Wanted := FileReadActivityKey(Path)
 		; The layouts the program ships carry an extension of their own.
 		for Root in [_SharedDir, _ExtensionsDir, LayoutRegistry_BundledDir()] {
-			if InStr(File, RTrim(FileReadActivityKey(Root), "\") . "\") == 1
+			if InStr(Wanted, RTrim(FileReadActivityKey(Root), "\") . "\") == 1
 				return true
 		}
 		return false
@@ -79,16 +79,39 @@ class HotstringReadableSource {
 		Mark := SubStr(Content, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 		Plain := StrReplace(TOML_LoneReturnsAsLineFeeds(SubStr(Content, StrLen(Mark) + 1)), "`r`n", "`n")
 		; The names the editor writes beside a section's settings are no damage.
-		Joined := _PersonalTomlJoinNames(Plain, &Origins)
+		Joined := this.QuotedNames(_PersonalTomlJoinNames(Plain, &Origins))
 		Parsed := this.Parse(Joined)
 		if !Parsed.faults.Length
 			return this.Answer(Content, [], Parsed, Joined == Plain)
 		Rows := StrSplit(Joined, "`n"), Lines := StrSplit(Plain, "`n"), LeftOut := Map(), Numbers := []
 		for Position in this.LeaveOut(Rows)
 			Lines[Origins[Position]] := "", LeftOut[Origins[Position]] := true
-		for Number in LeftOut
-			Numbers.Push(Number)
+		for LineNumber in LeftOut
+			Numbers.Push(LineNumber)
 		return this.Answer(Mark . ArrayJoin(Lines, "`n"), Numbers, this.Parse(ArrayJoin(Rows, "`n")), false)
+	}
+
+	/**
+	 * The section names the readers take as they are written, « [[Équipe d'été]] »,
+	 * put between quotes: TOML refuses them bare, and they are no damage.
+	 * @param {String} Text
+	 * @returns {String} The same lines; Text itself when no name needs it.
+	 */
+	static QuotedNames(Text) {
+		global HS_TOML_SECTION_HEADER_PATTERN
+		Rows := StrSplit(Text, "`n"), Changed := false
+		for Position, Row in Rows {
+			Header := TOML_StripInlineComment(Trim(Row, " `t"))
+			if SubStr(Header, 1, 1) != "[" || !RegExMatch(Header, HS_TOML_SECTION_HEADER_PATTERN, &Name)
+				continue
+			try TOML_ParseKeyPath(Trim(Name[1]), true)
+			catch {
+				Quoted := '"' . TOML_EscapeBasicStringContents(Trim(Name[1])) . '"'
+				Rows[Position] := SubStr(Header, 1, 2) == "[[" ? "[[" . Quoted . "]]" : "[" . Quoted . "]"
+				Changed := true
+			}
+		}
+		return Changed ? ArrayJoin(Rows, "`n") : Text
 	}
 
 	static Answer(Text, Numbers, Parsed, Exact) {
@@ -171,12 +194,12 @@ class HotstringReadableSource {
 	 */
 	static Tell(Path, Lines) {
 		List := ""
-		for Number in Lines {
+		for LineNumber in Lines {
 			if A_Index > PersonalFileDamagedLinesTold() {
 				List .= ", …"
 				break
 			}
-			List .= (List == "" ? "" : ", ") . Number
+			List .= (List == "" ? "" : ", ") . LineNumber
 		}
 		if List == "" {
 			if this.told.Has(Path)

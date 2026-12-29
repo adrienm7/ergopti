@@ -86,6 +86,14 @@ _DLT_Lines() {
 	AssertExact("", Lines(_DLT_Text(, _PSV_Line("n", "y", ", priority = 99999999999999999999"))), "a wide priority keeps its hotstring")
 	AssertExact("", Lines('[_meta.sections]`nnear = "Near"`n[_meta.sections.near]`ndelay = 1`n' . _DLT_Text(, "# a note")),
 		"the names the editor itself writes beside a setting are no damage")
+	for Name in ["Équipe d'été", "with spaces", ".probe", "a..b", 'quote"section', "Équipe"]
+		for Shape in ["[[{}]]", "[{}]", "[[{}]] # a note"] {
+			Header := StrReplace(Shape, "{}", Name)
+			if Name == 'quote"section' && InStr(Shape, "#")
+				continue ; no reader of this driver finds the end of that header
+			AssertExact("", Lines(Header . "`n" . _DLT_Row("zz1") . "`n"), "a name taken as it is written: " . Header)
+			AssertExact("3", Lines(Header . "`n" . _DLT_Row("zz1") . "`nbroken`n"), "a line under it: " . Header)
+		}
 	AssertExact("3,5,6", Lines("[[near]]`n" . _DLT_Row("zz1") . "`nbroken`n" . _DLT_Row("zz2") . "`n= =`n" . '"zz3" = {'), "each of several")
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r`n")), "a file of Windows")
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r")), "lines that end in a return")
