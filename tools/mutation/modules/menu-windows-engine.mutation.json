@@ -10,20 +10,6 @@
 	"equivalents": [
 		{
 			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
-			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
-			"original": "-",
-			"replacement": "",
-			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
-			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
-			"original": "2",
-			"replacement": "3",
-			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
 			"source": "Bytes := Buffer(Size + 1)",
 			"original": "1",
 			"replacement": "2",
@@ -102,13 +88,6 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "throw ValueError(\"A menu capability name must be snake_case.\", -1, Name)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The offset only picks the caller named in the error; a bad name is refused either way."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1240,6 +1219,20 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Only a Map of glyphs is read, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_order.ahk",
+			"source": "Unlisted := Rank.Count + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Any rank above those of the listed names puts the unlisted ones after them, in the same order."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_order.ahk",
+			"source": "if PreviousRank < ItemRank || (PreviousRank == ItemRank && StrCompare(Previous, Item, true) <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Only two identical names are then exchanged, which leaves the same list."
 		}
 	]
 }
