@@ -52934,7 +52934,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1400,
+			"js_checks": 1463,
 			"windows_ahk_files": 3848,
 			"macos_lua_files": 5332,
 			"linux_lua_files": 3274,
