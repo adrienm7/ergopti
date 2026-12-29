@@ -286,8 +286,10 @@ _MMER_Cohort(Root) {
 	Commands := Map("c", (*) => 0), Getters := Map("n", () => "4"), Root["m"] := [Item]
 	Admit(Values*) => _MMPP_Answer(_MR_NumberedCommandCohort(Values*))
 	AssertEqual("admitted", Admit(Item, "m", Commands, Getters))
-	for Bad in [["row", "m", Commands, Getters], [Item, "m", "", Getters], [Item, "m", Commands, ""]]
+	for Bad in [["row", "m", Commands, Getters], [Item, "m", "", Getters], [Item, "m", Commands, ""],
+		[Item, "m", _MMXC_Derived(Commands), Getters]]
 		AssertEqual("refused 0", Admit(Bad*), "a row and its ports are records")
+	AssertEqual("0", String(_MR_RenderCommand(Menu(), Item, "m", Commands, "")), "a number without readers")
 	Cohort := _MR_NumberedCommandCohort(Item, "m", Commands, Getters)
 	Cohort["owners"][1] := (*) => Root
 	AssertEqual("0", String(_MR_NumberedCommandCurrent(Cohort)), "another owner of the root")

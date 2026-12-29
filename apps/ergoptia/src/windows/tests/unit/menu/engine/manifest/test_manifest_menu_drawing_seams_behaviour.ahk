@@ -143,7 +143,8 @@ _MMDS_Inert(Root) {
 	AssertEqual("", Target.Answer, "a stand-in runs nothing")
 	Drawn := [], Shipped := Menu.Prototype.GetOwnPropDesc("SetIcon")
 	Menu.Prototype.DefineProp("SetIcon", {Call: (Self, Label, Icon) => Drawn.Push(Label . "=" . Icon)})
-	try _MR_RenderRows(Menu(), [Map("label", "flag", "icon", "fr.ico"), Map("label", "none")], "x", 1)
+	try _MR_RenderRows(Menu(), [Map("label", "flag", "icon", "fr.ico"),
+		Map("label", "blank", "icon", ""), Map("label", "none")], "x", 1)
 	finally Menu.Prototype.DefineProp("SetIcon", Shipped)
 	AssertEqual("flag=fr.ico", _TSCS_Join(Drawn))
 }

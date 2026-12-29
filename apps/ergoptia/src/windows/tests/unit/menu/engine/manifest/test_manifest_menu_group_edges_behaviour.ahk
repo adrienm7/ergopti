@@ -60,6 +60,19 @@ _MMGE_Reasons(Root) {
 Test("group edges: a disabled reason is a whole record, a free number is plain",
 	() => _MMGE_With(_MMGE_Reasons))
 
+_MMGE_Choices(Root) {
+	Item := _MMRD_ChoiceItem(), Item["i18n"] := "k.slot", Root["m"] := [Item]
+	Read(Getters) => MenuRenderer_ChoiceRow("m", "c", Map("c", (*) => 0), Getters)["label"]
+	AssertEqual("Size {1}!", Read(Map("p", () => "a")), "a title keeps its slot unless the row shows its value")
+	Item["show_current_choice"] := true
+	AssertEqual("Size Aye!", Read(Map("p", () => "a")))
+	AssertEqual("Size !", Read(Map()), "an unread value is shown as nothing")
+	Group := Map("type", "group", "id", "g", "i18n", "k.a")
+	AssertEqual("A menu replay identity requires nonempty canonical parts.",
+		_MMPC_Message(() => _MR_RenderGroup(Menu(), Group, "Cat", Map("g", () => Menu()))), "a group names its menu")
+}
+Test("group edges: a choice shows its value only when declared", () => _MMGE_With(_MMGE_Choices))
+
 _MMGE_Titles(Root) {
 	Counted := _MMPC_Counted(_MMPC_Policy()), Counted["i18n"] := "k.amp"
 	Child := Menu(), Child.Add("inside", (*) => 0)

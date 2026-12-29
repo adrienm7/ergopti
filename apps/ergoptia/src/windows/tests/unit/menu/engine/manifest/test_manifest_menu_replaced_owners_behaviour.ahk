@@ -120,8 +120,15 @@ _MMLI_Greyed(Root) {
 	AssertEqual(1, MenuRenderer_CommandRow("m", "d", Commands, Getters)["disabled"])
 	AssertEqual(0, _MenuItemRefGreyedReasons.Count, "a row grayed without a reason names none")
 	Choice["disabled_reason_key"] := "k.why", Command["disabled_reason_key"] := "k.why"
+	Live := Map("p", () => "a", "ready", () => 1)
+	MenuRenderer_ChoiceRow("m", "c", Commands, Live), MenuRenderer_CommandRow("m", "d", Commands, Live)
+	AssertEqual(0, _MenuItemRefGreyedReasons.Count, "a live row refuses with no reason")
 	MenuRenderer_ChoiceRow("m", "c", Commands, Getters), MenuRenderer_CommandRow("m", "d", Commands, Getters)
 	AssertEqual(2, _MenuItemRefGreyedReasons.Count)
+	Command.Delete("disabled_reason_key")
+	Command["disabled_reasons"] := [Map("when", "newer", "reason_key", "k.newer")]
+	Text := _MMDG_Lines(() => AssertEqual(1, _MMFX_Field(MenuRenderer_CommandRow("m", "d", Commands, Getters), "disabled")))
+	AssertEqual("", Text, "without a reason key no other reason is looked for")
 	Nameless := Map("type", "command", "command", "d", "i18n", "k.a"), Answer := ""
 	Text := _MMDG_Lines(() => Answer := _MR_CommandRowData(Nameless, "m", Commands, Getters))
 	AssertEqual("0", String(Answer))
@@ -220,8 +227,8 @@ Test("replaced owners: a replacement looks nothing up for a malformed name and a
 
 _MMLI_Extension(Root, Key, Make, Owned) {
 	Made() => Make() == "made" ? Root : 0
-	for Owner in [MenuRenderer_TemplateRows, _MR_AppendTemplateRowsAdmitted, _MR_GetManifestRoot, _MR_ReasonedGroupSnapshot,
-		_MR_ReasonedGroupCurrent, _MR_FrameNativeConstructorCurrent, _SC_ObserveExtensionMenu]
+	for Owner in [_MR_DeclaredParentCallable, MenuRenderer_TemplateRows, _MR_AppendTemplateRowsAdmitted,
+		_MR_GetManifestRoot, _MR_ReasonedGroupSnapshot, _MR_ReasonedGroupCurrent, _MR_FrameNativeConstructorCurrent, _SC_ObserveExtensionMenu]
 		AssertEqual("refused 0, asked 0", _MMLI_Asked(Owner, [Map("label", "x")], Made), "without " . Owner.Name)
 	Recipe := Root[Key]
 	try Answer := _MMLI_OnLook(Recipe, 2, () => _MMXC_Wrap(_MR_GetManifestRoot), Make)
@@ -250,6 +257,11 @@ _MMLI_Markers(Root, Key, Make, Owned) {
 	Root[EmptyKey] := [Map("type", "label", "id", "x", "i18n", "common.error_title", "platforms", ["hs"])]
 	AssertEqual("refused 0", Make(), "no marker to show for a missing builder")
 	Root[EmptyKey] := Empty
+	ErrorKey := "shortcut_extension_error_frame", Failed := Root[ErrorKey]
+	Root[ErrorKey] := [Map("type", "label", "id", "x", "i18n", "mmli.number")]
+	AssertEqual("refused 0", _MWT_Override(t, (Self, Key) => Key == "mmli.number" ? 5 : Key, Make),
+		"a failure marker that is no text")
+	Root[ErrorKey] := Failed
 	AssertEqual("refused 0", _MMLI_During("common.error_prefix",
 		() => (Root.Delete(EmptyKey), Root.Extra := 1), Make), "nothing more is read once the source moved")
 	Root[EmptyKey] := Empty, Root.DeleteProp("Extra")
