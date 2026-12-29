@@ -524,7 +524,7 @@
 			"source": "if not identity_ok then pcall(fh.close, fh); return false, \"error\", identity_err end",
 			"original": "false, \"error\", identity_err",
 			"replacement": "nil",
-			"reason": "A claimed payload without a proven identity is never removed, so the cleanup below always fails, and its own refusal replaces this answer whole."
+			"reason": "A claimed payload without a proven identity is never removed: the cleanup below refuses, or raises a message, and its own refusal replaces this answer whole."
 		},
 		{
 			"file": "{ergoptia.macos}/core/fs/adapters/file_system.lua",
@@ -1814,7 +1814,7 @@
 			"source": "local own = { state = \"pending\" }",
 			"original": "\"pending\"",
 			"replacement": "\"\"",
-			"reason": "The state is only compared with done and failed: any other text means that the flush is still running."
+			"reason": "The state is only compared with done and failed: any other text answers that the caller must wait."
 		}
 	]
 }

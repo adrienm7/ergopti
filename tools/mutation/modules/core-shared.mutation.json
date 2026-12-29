@@ -14,12 +14,18 @@
 		{
 			"lane": "linux",
 			"mutate": ["{ergoptia.shared}/core/fs/**/*.lua"],
-			"tests": ["{ergoptia.linux}/tests/unit/core/fs/**/*.lua"]
+			"tests": [
+				"{ergoptia.linux}/tests/unit/core/fs/**/*.lua",
+				"{ergoptia.linux}/tests/unit/core/text/**/test_*path*.lua"
+			]
 		},
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.shared}/core/fs/**/*.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/core/fs/**/*.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/fs/**/*.lua",
+				"{ergoptia.macos}/tests/unit/core/text/**/test_*path*.lua"
+			]
 		},
 		{
 			"lane": "linux",
@@ -79,7 +85,8 @@
 			"mutate": ["{ergoptia.shared}/core/timing/**/*.lua"],
 			"tests": [
 				"{ergoptia.linux}/tests/unit/core/timing/**/*.lua",
-				"{ergoptia.linux}/tests/unit/settings/test_*timing*.lua"
+				"{ergoptia.linux}/tests/unit/settings/test_*timing*.lua",
+				"{ai}/tests/linux/unit/engine/runtime/test_owned_timer_slots.lua"
 			]
 		},
 		{
@@ -87,7 +94,8 @@
 			"mutate": ["{ergoptia.shared}/core/timing/**/*.lua"],
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/timing/**/*.lua",
-				"{ergoptia.macos}/tests/unit/settings/test_*timing*.lua"
+				"{ergoptia.macos}/tests/unit/settings/test_*timing*.lua",
+				"{ai}/tests/macos/unit/engine/test_owned_timer_slots.lua"
 			]
 		},
 		{
@@ -98,7 +106,10 @@
 		{
 			"lane": "macos",
 			"mutate": ["{ergoptia.shared}/core/ui/**/*.lua"],
-			"tests": ["{ergoptia.macos}/tests/unit/core/ui/**/*.lua"]
+			"tests": [
+				"{ergoptia.macos}/tests/unit/core/ui/**/*.lua",
+				"{gestures}/tests/macos/unit/adapters/test_*switcher*.lua"
+			]
 		}
 	],
 	"equivalents": [
@@ -494,6 +505,13 @@
 			"reason": "Without the guard a non-string gets the empty iterator from utf8_codes and nothing is unpacked."
 		},
 		{
+			"file": "{ergoptia.shared}/core/lifecycle/engine/compat/utf8.lua",
+			"source": "if not b1 then return nil, nil, i end",
+			"original": "nil, nil, i",
+			"replacement": "nil",
+			"reason": "Every caller reads at a position within the string, so the first byte is never missing."
+		},
+		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/entry_guard.lua",
 			"source": "local MARKER = \"ergopti_boot_guard\"",
 			"original": "\"ergopti_boot_guard\"",
@@ -875,13 +893,6 @@
 			"reason": "The status must equal the retired byte, an integer from 0 to 255, which refuses every such value too."
 		},
 		{
-			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua",
-			"source": "if invalid or joined or received ~= 0 or type(was_start_attempted) ~= \"function\" then",
-			"original": "invalid or joined or received ~= 0 or type(was_start_attempted) ~= \"function\"",
-			"replacement": "false",
-			"reason": "The same conditions are checked again after the predicates, which fail closed and answer 'pending'."
-		},
-		{
 			"file": "{ergoptia.shared}/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua",
 			"source": "if type(raw) ~= \"string\" or #raw > M.maximum_bytes or raw:find(\"\\\\\", 1, true)",
 			"original": "true",
@@ -936,13 +947,6 @@
 			"original": "\"body\"",
 			"replacement": "\"\"",
 			"reason": "Any key other than 'template' selects the body."
-		},
-		{
-			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
-			"source": "local variant = _dedup.variant or \"info\"",
-			"original": "\"info\"",
-			"replacement": "\"\"",
-			"reason": "A non-zero count is only ever set together with its variant."
 		},
 		{
 			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
@@ -2827,13 +2831,6 @@
 			"reason": "The chunk name only labels tracebacks of bit operations that cannot raise here."
 		},
 		{
-			"file": "{ergoptia.shared}/core/i18n/engine/core.lua",
-			"source": "_state.load_failure_reported[code] = nil",
-			"original": "_state.load_failure_reported[code] = nil",
-			"replacement": "do end",
-			"reason": "A loaded catalogue is read again only after set_locale, which clears the same flag."
-		},
-		{
 			"file": "{ergoptia.shared}/core/i18n/engine/product_names.lua",
 			"source": "if not text:find(\"{@\", 1, true) then return text end",
 			"original": "not text:find(\"{@\", 1, true)",
@@ -2938,6 +2935,99 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "While disarmed only the line under way when it stopped can read the size, one instead of zero being as far from the capacity; arming then sets it to zero."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "local _sink_refusal = { count = 0, last = nil, reporting = false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is only read once a sink accepted a line, and installing a sink clears it."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "local date = ts:sub(1, 10)",
+			"original": "10",
+			"replacement": "11",
+			"reason": "The character after the date is always the same space, so two stamps differ in eleven characters when they do in ten."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "elseif _repeat.oldest ~= nil and (now - _repeat.oldest) >= REPEAT_WINDOW_SEC then",
+			"original": "_repeat.oldest ~= nil and (now - _repeat.oldest) >= REPEAT_WINDOW_SEC",
+			"replacement": "true",
+			"reason": "This test only saves work: the closing it lets through judges each streak by its own start."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "elseif _repeat.oldest ~= nil and (now - _repeat.oldest) >= REPEAT_WINDOW_SEC then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A streak is open here, so the oldest start is known, and the closing it lets through judges each streak by its own start."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "elseif _repeat.oldest ~= nil and (now - _repeat.oldest) >= REPEAT_WINDOW_SEC then",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The clock never goes below zero, so the sum reaches the window whenever the difference does; a closing asked too soon judges each streak by its own start."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.use = _repeat.use + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter only orders the streaks by recency: steps of two keep the order."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_repeat.seq = _repeat.seq + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The counter only orders the streaks by creation: steps of two keep the order."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.oldest == nil or now < _repeat.oldest then _repeat.oldest = now end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Two equal starts write the same value."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "if _repeat.enabled then expire_repeat_streaks(now, ts) end",
+			"original": "_repeat.enabled",
+			"replacement": "true",
+			"reason": "While disarmed the only streak there can be is that of the line under way when it stopped, which counts no repeat and so gives no summary; arming then clears the rest."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "_dedup.time    = 0",
+			"original": "_dedup.time    = 0",
+			"replacement": "do end",
+			"reason": "The time is compared only when the line matches, and the line was just cleared."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "local _dedup = { line = nil, time = 0, count = 0, variant = nil }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The time is compared only when a line matches the last one, and there is none yet."
+		},
+		{
+			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
+			"source": "local key = variant .. \"\\31\" .. module_text .. \"\\31\" .. text",
+			"original": "\"\\31\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "No variant name is the beginning of another one, so the module name after it still starts at one known place."
+		},
+		{
+			"file": "{ergoptia.shared}/core/i18n/engine/core.lua",
+			"source": "display_text = function(text) return text end,",
+			"original": "text",
+			"replacement": "nil",
+			"reason": "The caller keeps the text it had when the provider gives no text."
 		}
 	]
 }
