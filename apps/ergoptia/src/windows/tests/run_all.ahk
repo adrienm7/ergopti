@@ -734,6 +734,7 @@ InstallSendNoOps()
 #Include unit/platform/focus/test_secure_field_detector_cache.ahk
 #Include unit/platform/focus/test_secure_field_detector_probe.ahk
 #Include unit/platform/focus/test_window_info_native.ahk
+#Include unit/platform/focus/test_window_info_answers.ahk
 #Include unit/platform/focus/test_window_manager_native.ahk
 #Include unit/core/network/test_external_url_policy.ahk
 #Include unit/core/lifecycle/engine/test_value_check_vectors.ahk

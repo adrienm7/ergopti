@@ -13,8 +13,11 @@
 
 
 
-; One native argument as text: a buffer is its size and its bytes that are not 0.
+; One native argument as text: a buffer is its size and its bytes that are not 0,
+; a variable its value behind « & ».
 _KSLC_Shown(Value) {
+	if Value is VarRef
+		return "&" . %Value%
 	if !(Value is Buffer)
 		return Value
 	Text := "buf" . Value.Size
@@ -30,10 +33,12 @@ _KSLC_NameOf(Target) {
 	static Names := 0
 	if !IsObject(Names) {
 		Names := Map()
-		for Module, List in Map("user32", ["GetAsyncKeyState", "GetForegroundWindow", "GetGUIThreadInfo",
-				"GetKeyboardLayout", "GetKeyboardLayoutList", "GetQueueStatus", "GetWindowThreadProcessId", "KillTimer",
-				"MapVirtualKeyExW", "PeekMessageW", "SetTimer", "SystemParametersInfoW", "ToUnicodeEx", "VkKeyScanExW"],
-				"kernel32", ["GetCurrentThreadId", "GlobalMemoryStatusEx"]) {
+		for Module, List in Map("user32", ["GetAsyncKeyState", "GetClassNameW", "GetForegroundWindow", "GetGUIThreadInfo",
+				"GetKeyboardLayout", "GetKeyboardLayoutList", "GetQueueStatus", "GetWindowTextW", "GetWindowThreadProcessId",
+				"KillTimer", "MapVirtualKeyExW", "PeekMessageW", "SendMessageTimeoutW", "SetTimer", "SetWinEventHook",
+				"SystemParametersInfoW", "ToUnicodeEx", "VkKeyScanExW"],
+				"kernel32", ["CloseHandle", "GetCurrentThreadId", "GetLastError", "GlobalMemoryStatusEx", "OpenProcess",
+				"QueryFullProcessImageNameW", "SetLastError", "WaitForSingleObject"]) {
 			Handle := DllCall("GetModuleHandleW", "Str", Module, "Ptr")
 			for Name in List
 				Names[DllCall("GetProcAddress", "Ptr", Handle, "AStr", Name, "Ptr")] := Name

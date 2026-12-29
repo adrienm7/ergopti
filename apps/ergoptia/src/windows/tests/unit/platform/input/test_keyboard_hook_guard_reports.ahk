@@ -357,7 +357,7 @@ _KHGE_SystemReadings() {
 	AssertEqual("HKCU\Control Panel\Desktop", Asked[1][1])
 	AssertEqual("LowLevelHooksTimeout", Asked[1][2])
 	Fill(Name, Args) {
-		NumPut("UInt", 63, Args[2], 4), NumPut("Int64", 3 * 1048576 + 5, Args[2], 16)
+		NumPut("UInt", 63, Args[2], 4), NumPut("Int64", 3 * 1048576, Args[2], 16)
 		return 1
 	}
 	Done := _KSLC_Over(Fill, SystemMemoryStatus)
