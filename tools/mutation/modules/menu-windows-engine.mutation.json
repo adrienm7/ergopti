@@ -258,18 +258,11 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (HMENU) {",
-			"original": "(HMENU)",
-			"replacement": "(true)",
-			"reason": "A handle of 0 counts -1 rows, so the walk makes no turn either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "if (Id and Id != 0xFFFFFFFF) {",
 			"original": "(Id and Id != 0xFFFFFFFF)",
 			"replacement": "(true)",
 			"occurrence": 1,
-			"reason": "This only adds the answers of a row without a command (0 or 0xFFFFFFFF) to the living set, and no registration is ever kept under either."
+			"reason": "Every registration takes its identifier from a reading that refuses 0 and 0xFFFFFFFF, so neither value in the living set keeps anything."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -277,7 +270,7 @@
 			"original": "and",
 			"replacement": "or",
 			"occurrence": 1,
-			"reason": "This only adds the answers of a row without a command (0 or 0xFFFFFFFF) to the living set, and no registration is ever kept under either."
+			"reason": "Every registration takes its identifier from a reading that refuses 0 and 0xFFFFFFFF, so neither value in the living set keeps anything."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -285,7 +278,7 @@
 			"original": "0xFFFFFFFF",
 			"replacement": "4294967296",
 			"occurrence": 1,
-			"reason": "This only adds 0xFFFFFFFF, the answer of a submenu row, to the living set, and no registration is ever kept under it."
+			"reason": "Every registration takes its identifier from a reading that refuses 0 and 0xFFFFFFFF, so neither value in the living set keeps anything."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -310,13 +303,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (Sub)",
-			"original": "(Sub)",
-			"replacement": "(true)",
-			"reason": "Handle 0 counts -1 rows, so walking it adds nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -337,20 +323,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if Registry.Has(Entry[1]) && Registry[Entry[1]] == Entry[2]",
-			"original": "Registry.Has(Entry[1]) && Registry[Entry[1]] == Entry[2]",
-			"replacement": "(true)",
-			"reason": "Each pair was read from this same registry just before, in the same uninterruptible thread, and handles are its keys: both conditions always hold."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if Registry.Has(Entry[1]) && Registry[Entry[1]] == Entry[2]",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Each pair was read from this same registry just before, in the same uninterruptible thread, and handles are its keys: both conditions always hold."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -386,31 +358,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "ItemId := (CountBefore >= 0 and CountAfter = CountBefore + 1)",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "Only a menu that was empty is counted otherwise, and its single row is then found by its caption, which no other row shares."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "ItemId := (CountBefore >= 0 and CountAfter = CountBefore + 1)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Only a menu that was empty is counted otherwise, and its single row is then found by its caption, which no other row shares."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "Shown := -1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only the sign is read: any negative value says that the native row gave no answer."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if Args.Length >= 3 && (Args[3] is Menu) && (Args[2] is Integer) && Args[2] > 0 {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Position 0 asks for the row before the first, whose state Windows refuses: the predicate answers, as without a position."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -483,39 +434,11 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (InsertPos > 0) {",
-			"original": "(InsertPos > 0)",
-			"replacement": "(true)",
-			"reason": "Position 0 then asks for the row at index -1, which answers 0, and the caption is searched as before."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (InsertPos > 0) {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Position 0 then asks for the row at index -1, which answers 0, and the caption is searched as before."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "if (!HMENU) {",
 			"original": "(!HMENU)",
 			"replacement": "(false)",
 			"occurrence": 1,
 			"reason": "A handle of 0 counts -1 rows, so every index is refused as beyond the last one and the answer is 0 as well."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (Index < 0 or Index >= Count) {",
-			"original": "(Index < 0 or Index >= Count)",
-			"replacement": "(false)",
-			"reason": "Windows answers 0xFFFFFFFF for a row that does not exist, which the next test turns into 0 as well."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "if (Index < 0 or Index >= Count) {",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Windows answers 0xFFFFFFFF for a row that does not exist, which the next test turns into 0 as well."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
@@ -892,22 +815,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "_MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Only the operations that write or slice rows read it, and each of their calls gives it."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "_MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "Only the slice reads it, and its one call gives it."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
 			"source": "static Slots := Map(), Serial := 0",
 			"original": "0",
 			"replacement": "1",
@@ -919,21 +826,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "Stamps only have to differ from one another and from 0; the step between two does not matter."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 3,
-			"reason": "The only caller is the destructor of a ticket, which ignores the answer."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "return Serial",
-			"original": "Serial",
-			"replacement": "\"\"",
-			"reason": "The only caller is the constructor of a ticket, which ignores the answer."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/population.ahk",
@@ -974,13 +866,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "this.CompleteWhere((Row) => Row.Get(\"replay_id\", \"\") == Identity, \"reload replay identity\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A row without an identity must match none, and every identity asked is a composed one that starts with a length: neither text is."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
 			"source": "Complete(Handle, Reason := \"navigation\", RenderFn := 0, MaxRows := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -993,13 +878,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "This is the drawing port of Complete: neither 0 nor 1 is callable, so the rows are drawn the usual way either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/population.ahk",
-			"source": "if this.Pending.Count > 0 && HasMethod(this.Timer, \"Call\") {",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "When nothing is left, the completion just above has already stopped the owner and dropped its timer, so the second half refuses."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/population.ahk",
@@ -1057,7 +935,7 @@
 			"source": "Loop n - 1 {",
 			"original": "-",
 			"replacement": "+",
-			"reason": "The two passes more find a list already sorted and change nothing."
+			"reason": "The two turns added have an inner loop of no turn, so they compare nothing."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
@@ -1088,22 +966,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A dot has no upper or lower case, so the search finds the same one either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
-			"source": "Dot := InStr(Prefix, \".\", true, -1)",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "Only a path ending with a dot is cut elsewhere, and no manifest table holds an empty key: it is refused with the same message either way."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
-			"source": "Dot := InStr(Prefix, \".\", true, -1)",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "Only a path ending with a dot is cut elsewhere, and the loop below refuses one whatever its prefix: the answer is false either way."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_reader.ahk",
@@ -1168,14 +1030,14 @@
 			"source": "while Position <= Paths.Length && StrCompare(Paths[Position], Path, true) < 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A comparison answers -1, 0 or 1 and two compared paths are never equal, so below 1 means below 0."
+			"reason": "A comparison answers a whole number, never 0 for two different paths, and two compared paths always differ: below 1 means below 0."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
 			"source": "global _MM_MANIFEST_STAMP := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The stamp is only given once the root is loaded, and loading the root has just set it."
+			"reason": "The hotstring groups load the manifest while the script itself loads, which sets the stamp; a time that cannot be read there stops the script."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest.ahk",
@@ -1225,14 +1087,14 @@
 			"source": "Unlisted := Rank.Count + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Any rank above those of the listed names puts the unlisted ones after them, in the same order."
+			"reason": "No rule lists a name twice, so the count is the last rank given, and any rank above it puts the unlisted names after, in the same order."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/row_order.ahk",
 			"source": "if PreviousRank < ItemRank || (PreviousRank == ItemRank && StrCompare(Previous, Item, true) <= 0)",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "Only two identical names are then exchanged, which leaves the same list."
+			"reason": "Every name is a text, so only two identical texts are then exchanged, which leaves the same list."
 		}
 	]
 }
