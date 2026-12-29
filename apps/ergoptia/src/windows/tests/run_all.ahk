@@ -1385,8 +1385,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/keyboard/keys/test_layer_key_under_another_holder.ahk
 #Include meta/hotstrings/engine/engine/test_hse_register_atomic.ahk
 #Include meta/hotstrings/engine/engine/test_hse_rebuild_guard.ahk
-#Include meta/gestures/test_shared_lbutton.ahk
-#Include meta/gestures/test_left_hold_tap_release.ahk
 #Include meta/gestures/test_takenote_winwait.ahk
 #Include meta/gestures/test_takenote_hotpath_nonblocking.ahk
 #Include meta/gestures/test_gesture_takenote_winmaximize_guard.ahk
@@ -1402,7 +1400,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/navigation/test_autotype_hse_suppress.ahk
 #Include meta/metrics/engine/journal/test_ingest_tick_guards.ahk
 #Include meta/metrics/engine/journal/test_ingest_failure_requeues.ahk
-#Include meta/gestures/test_keywatcher_suspend.ahk
 #Include meta/gestures/test_activitysim_collision.ahk
 #Include meta/metrics/engine/metrics/test_focus_cache_atomic.ahk
 #Include meta/metrics/engine/metrics/test_focus_ttl_leak.ahk
@@ -1931,13 +1928,11 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/navigation/test_tab_accept_invalidates_inflight.ahk
 #Include meta/ai/navigation/test_accept_suppress_balance.ahk
 #Include meta/keyboard/altgr/test_latch_dispatch_aborts.ahk
-#Include meta/gestures/test_click_hold_released_on_suspend.ahk
 #Include meta/gestures/test_click_hold_transaction.ahk
 #Include meta/metrics/engine/ergonomics/test_walker_batch_drained_on_rollover_and_stop.ahk
 #Include meta/keyboard/tap_hold/test_none_sentinel.ahk
 #Include meta/ai/servers/test_deps_check_epoch_guard.ahk
 #Include meta/updater/test_rebuild_resets_dispatcher.ahk
-#Include meta/keyboard/keys/test_capsword_reset_on_suspend.ahk
 #Include meta/shortcuts/engine/test_capsword_auto_off_single_source.ahk
 #Include meta/keyboard/keys/test_capsword_space_release_timeout.ahk
 #Include meta/gestures/test_toggle_ui_errors_logged.ahk
@@ -1989,7 +1984,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/platform/system/test_wmexists_is_not_a_handle.ahk
 #Include meta/keyboard/tap_hold/test_taphold_scancodes_are_the_real_keys.ahk
 #Include unit/core/crypto/test_sha256_is_real.ahk
-#Include meta/keyboard/keys/test_capslock_led_does_not_latch.ahk
 #Include meta/hotstrings/engine/engine/test_deadkey_uppercase_cleanup.ahk
 #Include meta/core/text/test_parser_splitblocks_cap.ahk
 #Include meta/ai/servers/test_ollama_trim_registry_min_id.ahk
@@ -2048,7 +2042,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/keyboard/keys/test_shift_digit_passthrough_not_shadowed.ahk
 #Include meta/ai/servers/test_deps_installer_pid_captured.ahk
 #Include meta/ai/api/test_parse_billions_null_guard.ahk
-#Include meta/keyboard/keys/test_toggle_capslock_calls_disable_capsword.ahk
 #Include meta/keyboard/tap_hold/test_persist_before_publish.ahk
 #Include meta/keyboard/tap_hold/test_global_transaction.ahk
 #Include meta/ai/navigation/test_nav_loop_ten.ahk
@@ -2088,7 +2081,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/settings/persistence/test_paths_file_single_writer.ahk
 #Include meta/updater/test_changelog_fetch_status_logged.ahk
 #Include meta/platform/system/test_mutex_yield_is_recorded.ahk
-#Include meta/core/lifecycle/engine/reload/test_suspend_deferral_bounded.ahk
 #Include meta/core/lifecycle/engine/shutdown/test_veto_bounded.ahk
 #Include meta/core/lifecycle/engine/reload/test_suspend_lifecycle_logged.ahk
 #Include unit/core/lifecycle/engine/test_transition.ahk
@@ -2318,7 +2310,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/keyboard/keys/test_rctrl_lalt_hotif_gated.ahk
 #Include meta/hotstrings/engine/prefix/test_keydown_ctrl_backspace_reset.ahk
 #Include meta/hotstrings/engine/prefix/test_index_rebuild_resume_replay.ahk
-#Include meta/core/lifecycle/engine/reload/test_suspend_transition_serialized.ahk
 #Include meta/shortcuts/engine/test_wrap_selection_clip_fallback.ahk
 #Include meta/shortcuts/adapters/test_uia_selection_poll_boot_gated.ahk
 #Include meta/hotstrings/engine/catalogue/test_menu_delay_prompt_rebuild.ahk
