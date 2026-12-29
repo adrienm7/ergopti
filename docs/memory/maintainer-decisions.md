@@ -1839,7 +1839,7 @@ the reference), Linux `LiveWpm.retract` (`_shared/metrics/engine/wpm/live_wpm.lu
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring` and the AI commit.
-Windows and Linux replay
+The three OS replay
 `packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.

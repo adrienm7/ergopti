@@ -178,3 +178,38 @@ _PSM_Named() {
 	AssertEqual("", Model.CodeFor(""))
 }
 Test("physical slots: a refusal names the key, an empty capture none", _PSM_Named)
+
+; The vectors both Lua drivers replay, on the shipped registry: a slot saved on one
+; computer must be the same slot on the two others.
+_PSM_Corpus() {
+	global _SharedDir
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\shortcuts\physical_slots.json", "UTF-8"))
+	Model := PhysicalSlots.Load()
+	AssertTrue(Corpus["valid"].Length > 0 && Corpus["invalid_slots"].Length > 0, "the corpus holds both answers")
+	for Vector in Corpus["valid"] {
+		Parsed := Model.Parse(Vector["slot"])
+		AssertTrue(Parsed is Map, Vector["slot"] . " is owned")
+		AssertEqual(Vector["slot"], Parsed["slot"])
+		AssertEqual(Vector["code"], Parsed["code"], Vector["slot"])
+		AssertEqual(Vector["mods"].Count, Parsed["mods"].Count, Vector["slot"] . ": number of modifiers")
+		for Name in Vector["mods"]
+			AssertTrue(Parsed["mods"].Has(Name), Vector["slot"] . " holds " . Name)
+		AssertEqual(Vector["slot"], Model.Encode(Vector["code"], Vector["mods"]))
+	}
+	for Slot in Corpus["invalid_slots"]
+		AssertFalse(Model.Owns(Slot), "'" . Slot . "' is no slot")
+	for Code in Corpus["arbitrary_codes"] {
+		AssertEqual("physical_none_" . Code, Model.Encode(Code))
+		AssertEqual(Code, Model.Parse("physical_none_" . Code)["code"])
+	}
+	; The other fields are the identities macOS and Linux read.
+	Checked := 0
+	for Fact in Corpus["native"] {
+		if (Fact["field"] != "ahk")
+			continue
+		Checked += 1
+		AssertEqual(Fact["identity"], Model.Native[Model.Parse(Fact["slot"])["code"]], Fact["slot"])
+	}
+	AssertTrue(Checked > 0, "the corpus holds a Windows identity")
+}
+Test("physical slots: the shared vectors both Lua drivers replay hold on Windows (physical-slots)", _PSM_Corpus)
