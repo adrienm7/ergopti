@@ -172,3 +172,36 @@ helpers.describe("leftover: a kept press of another device set", function()
 		end)
 	end)
 end)
+
+helpers.describe("stop leftovers: the keys that were down", function()
+	local ENDINGS = { stop = function(s) s.hook.stop() end, ["emergency stop"] = function(s) s.hook.emergency_stop("test") end }
+
+	helpers.it("are down no more", function()
+		for name, ending in pairs(ENDINGS) do
+			Dispatch.session(nil, function(s)
+				s.type({ A, 1 })
+				ending(s)
+				assert_eq({ s.wire, s.hook.held_forwarded_keys() }, { { "30:1", "30:0" }, {} }, name)
+			end)
+		end
+	end)
+
+	helpers.it("are not swallowed in the next capture when an engine lets one go during the end", function()
+		for name, ending in pairs(ENDINGS) do
+			local session
+			local engine = Engines.buffering(A, function(token)
+				local frame = Engines.step(token, {}, { fresh = false, orphans = { token }, ack = function() ending(session); return true end })
+				frame.owned = true
+				return {}, nil, nil, frame
+			end)
+			Dispatch.session({ engine = engine }, function(s)
+				session = s
+				s.type({ A, 1 })
+				assert_eq({ s.hook.isRunning(), s.wire }, { false, {} }, name)
+				s.hook.start(s.start)
+				s.type({ A, 1 }, { A, 0 })
+				assert_eq(s.wire, { "30:1", "30:0" }, name)
+			end)
+		end
+	end)
+end)
