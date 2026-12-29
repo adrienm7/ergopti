@@ -492,20 +492,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if Classification == \"current\" || Classification == \"migrate\" || Classification == \"newer\"",
-			"original": "Classification == \"current\" || Classification == \"migrate\" || Classification == \"newer\"\n\t\t\t\t|| Classification == \"invalid\" || Classification == \"unsupported\"",
-			"replacement": "(false)",
-			"reason": "only skips caching a deterministic classification"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if Row.phase != \"owned\" || Row.owned_bundle != OwnerBundle",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "the later FinalAdmission re-checks phase and owned_bundle, so the answer is the same false"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
@@ -551,30 +537,6 @@
 			"replacement": "\"\"",
 			"occurrence": 6,
 			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateBoot is protected the same way."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "StageTicks := PerfStage_Begin()",
-			"original": "StageTicks := PerfStage_Begin()",
-			"replacement": "",
-			"occurrence": 2,
-			"reason": "The ticks only feed the duration of the row_compare_and_shadow stage in the performance log, which then also counts the stage before: no answer and no file changes."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "StageTicks := PerfStage_Begin()",
-			"original": "StageTicks := PerfStage_Begin()",
-			"replacement": "",
-			"occurrence": 3,
-			"reason": "The ticks only feed the duration of the row_read_image stage in the performance log, which then also counts the stages before: no answer and no file changes."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "StageTicks := PerfStage_Begin()",
-			"original": "StageTicks := PerfStage_Begin()",
-			"replacement": "",
-			"occurrence": 4,
-			"reason": "The ticks only feed the duration of the row_classify_image stage in the performance log, which then also counts the stage before: no answer and no file changes."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
@@ -1140,13 +1102,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "throw ValueError(\"Malformed paused script chord line.\", -1, Line)",
-			"original": "-",
-			"replacement": "",
-			"reason": "only the error What changes, and the one caller reads Message only"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "if !ConfigCommitUpdates(Path != \"\" ? Path : ConfigurationFile, [Row], \"the script chords switch\", 0, 0,",
 			"original": "0",
 			"replacement": "1",
@@ -1167,13 +1122,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a rebuild value of 1 is not callable, exactly like 0: the tray is rebuilt either way"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "throw ValueError(\"A script scope row left its section.\", -1, Row.Section)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "only the error What changes, and the plan builder reads Message only"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -3600,6 +3548,2734 @@
 			"replacement": "&&",
 			"occurrence": 2,
 			"reason": "The mutant differs only for a map of two entries that lacks either present or hash. Reading the missing one just below throws, the catch of the function returns the same false, and the boot owner is never called; a Default property that would answer instead is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "\"old_present\", 0, \"old_hash\", CONFIG_TRANSITION_HASH_ABSENT,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value only feeds the length of one sample target line that sets CONFIG_TRANSITION_MAX_TARGETS, and the presence digit 1 is written on the same single character as 0, so the bound stays 601."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "\"new_present\", 0, \"new_hash\", CONFIG_TRANSITION_HASH_ABSENT), 1))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value only feeds the length of one sample target line that sets CONFIG_TRANSITION_MAX_TARGETS, and the new presence digit 1 is as long as 0, so the bound stays 601."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "\"new_present\", 0, \"new_hash\", CONFIG_TRANSITION_HASH_ABSENT), 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This is the index of the sample target whose line length sets CONFIG_TRANSITION_MAX_TARGETS, and index 2 is written on one character like index 1, so the bound stays 601."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(Path is String) || Path == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path that passes this check is neither a drive path nor a UNC path, so the else branch below returns the same false, and the text \"mutated\" itself is a relative path that is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
+			"original": "Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
+			"replacement": "(false)",
+			"reason": "Every path this line refuses is refused below with the same false: a leading space or tab matches neither the drive form nor the UNC form, a trailing space fails the segment ending rule, a trailing tab is a control character, and a trailing backslash leaves an empty last segment, or no segment at all for a bare drive."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The mutant lets through a path with only outer white space or only a trailing backslash, and both are refused below with the same false: by the drive and UNC forms, the control character loop, the segment ending rule, the empty segment rule or the empty segment list of a bare drive."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
+			"original": "-",
+			"replacement": "",
+			"reason": "SubStr(Normalized, 1) is the whole path, so the mutant stops refusing a trailing backslash here, but such a path has an empty last segment, or no segment for a bare drive, and is refused below with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "SubStr(Normalized, -2) is one backslash only for the path that is a backslash alone, so the mutant stops refusing a trailing backslash here, but such a path has an empty last segment, or no segment for a bare drive, and is refused below with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Trim(Normalized) !== Normalized || SubStr(Normalized, -1) == \"\\\"",
+			"original": "\"\\\"",
+			"replacement": "\"\"",
+			"reason": "The last character of a nonempty path is never empty, so the mutant stops refusing a trailing backslash here, but such a path has an empty last segment, or no segment for a bare drive, and is refused below with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if InStr(Normalized, Forbidden, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity decides nothing here, because the six searched characters are punctuation marks without an upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if InStr(SubStr(Normalized, 4), \":\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity decides nothing here, because the searched character is a colon, which has no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if InStr(Normalized, \":\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity decides nothing here, because the searched character is a colon, which has no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Segments.Length == 0",
+			"original": "Segments.Length == 0",
+			"replacement": "(false)",
+			"reason": "The segment list is never empty here: only a bare drive such as C:\\ would split into nothing and its trailing backslash was already refused above, while a UNC path with fewer than three segments has already returned false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 22,
+			"reason": "This return is never reached: a bare drive such as C:\\ is the only path that splits into no segment and its trailing backslash was already refused above, while a UNC path with fewer than three segments has already returned false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Segment == \"\" || Segment == \".\" || Segment == \"..\"",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "A segment that is a single dot is still refused by the last condition of the same test, which refuses any segment that ends with a dot or a space."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Segment == \"\" || Segment == \".\" || Segment == \"..\"",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The mutant no longer compares the segment with one dot or with two dots, but both end with a dot, so the last condition of the same test still refuses them."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if Segment == \"\" || Segment == \".\" || Segment == \"..\"",
+			"original": "\"..\"",
+			"replacement": "\"\"",
+			"reason": "A segment that is two dots is still refused by the last condition of the same test, which refuses any segment that ends with a dot or a space."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(Normalized is String)",
+			"original": "!(Normalized is String)",
+			"replacement": "(false)",
+			"reason": "A refused locator is the integer 0, so the mutant normalizes the relative name 0.config-transition.wal, which is neither a drive path nor a UNC path, and returns the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Bytes := Buffer(ByteCapacity, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fill byte is never read: StrPut writes the whole text and its terminator over the buffer, and the loop reads only the bytes that StrPut reported as written."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Bytes := Buffer(ByteCount + 1, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The buffer only gains one unused byte, because the loop writes ByteCount bytes and StrGet reads at most ByteCount bytes."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Bytes := Buffer(ByteCount + 1, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fill byte is never read: the loop writes every one of the ByteCount bytes, and StrGet reads at most ByteCount bytes, so it never reaches the byte after them."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(WalPath is String) || !(NormalizedPathsFile is String)",
+			"original": "!(WalPath is String) || !(NormalizedPathsFile is String)",
+			"replacement": "(false)",
+			"reason": "A locator without a journal path still ends in the same false: when the locator itself is refused its key is \"0\", which equals no normalized record locator, and when only the journal name is too long the stage names derived from 0 are relative and the loop below refuses the first one."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "LocatorKey, \"locator\")",
+			"original": "\"locator\"",
+			"replacement": "\"\"",
+			"reason": "Occupied is only queried with Has, so the text stored for the locator key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Occupied[_ConfigTransitionPathKey(Candidate)] := \"wal_stage\"",
+			"original": "\"wal_stage\"",
+			"replacement": "\"\"",
+			"reason": "Occupied is only queried with Has, so the text stored for a journal stage key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Occupied[TargetKey] := \"target\"",
+			"original": "\"target\"",
+			"replacement": "\"\"",
+			"reason": "Occupied is only queried with Has, so the text stored for a target key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Occupied[_ConfigTransitionPathKey(Candidate)] := \"artifact\"",
+			"original": "\"artifact\"",
+			"replacement": "\"\"",
+			"reason": "Occupied is only queried with Has, so the text stored for an artifact key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The loop on the next line always runs over the six header lines, and the .= operator of AutoHotkey v2 takes an unset variable as an empty text without an error, so the frame is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "return (StrPut(Content, \"UTF-8\") - 1 <= CONFIG_TRANSITION_MAX_WAL_BYTES)",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "A valid record holds only ASCII in its frame, since the paths are hexadecimal and the identifier, phase and hashes are ASCII by validation, and the default code page also stores each ASCII character on one byte, so the length is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "return (StrPut(Content, \"UTF-8\") - 1 <= CONFIG_TRANSITION_MAX_WAL_BYTES)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The check inside the loop above has already refused every ASCII frame longer than the budget after its last target, so a frame that reaches this line is at most 65536 bytes long and passes with one more byte allowed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(Content is String) || Content == \"\" || InStr(Content, \"`r\", true)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty content that passes this check splits into no line and is refused by the minimum of 11 lines just below, and the text \"mutated\" is a single line that is refused the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !(Content is String) || Content == \"\" || InStr(Content, \"`r\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity decides nothing here, because the searched character is a carriage return, which has no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "|| StrPut(Content, \"UTF-8\") - 1 > CONFIG_TRANSITION_MAX_WAL_BYTES",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The two lengths differ only for a content with non-ASCII characters, and every line of a frame must then match an ASCII grammar or an ASCII phase name, so such a content is refused with the same false further down."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": ". (StrLen(CONFIG_TRANSITION_MAX_TARGETS) - 1) . \"})$\", &CountMatch)",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The mutant accepts a count of four or five digits here, but such a count exceeds CONFIG_TRANSITION_MAX_TARGETS, which is 601, and the check of TargetCount below returns the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if TargetCount < 1 || TargetCount > CONFIG_TRANSITION_MAX_TARGETS",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The count is at least 1 because the pattern above starts with a digit from 1 to 9, and more than 601 complete target lines need more bytes than the 64 KiB budget already checked, so the line count or the line patterns of the loop below return the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if TargetCount < 1 || TargetCount > CONFIG_TRANSITION_MAX_TARGETS",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only a count of exactly 601 tells the two operators apart, and a frame with 601 targets needs at least 601 times 109 bytes plus its header, which exceeds the 64 KiB budget that was refused above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "|| (Version == CONFIG_TRANSITION_LEGACY_WAL_VERSION && TargetCount > CONFIG_TRANSITION_LEGACY_MAX_TARGETS)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A frame of the first version with more than eight targets passes this line in the mutant, but _ConfigTransitionRecordIsValid at the end of the parse applies the same limit of eight and returns the same false; a count above 601 cannot fit the byte budget checked above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "if !DecodedPath[\"ok\"]",
+			"original": "!DecodedPath[\"ok\"]",
+			"replacement": "(false)",
+			"reason": "A failed decode carries an empty value, so the target gets an empty path, which _ConfigTransitionRecordIsValid refuses at the end of the parse with the same false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "Result := _ConfigTransitionResult(\"ok\", \"target_deleted\")",
+			"original": "\"target_deleted\"",
+			"replacement": "\"\"",
+			"reason": "The kind of a successful deletion is never read: the caller of this local result only tests its status, then reads the target again and builds its own answer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "LegacyFolderMergeEntries(FromDir, ToDir, BackupDir, Report, Left := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Left is only used behind IsObject(Left), and a text is no object whatever it says, so a call without the argument leaves no entry behind in both versions."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "Close := InStr(Line, \"'\", true, Pos + 1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity decides nothing here, because the searched character is an apostrophe, which has no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "Trailing := IsObject(Tail) ? StrReplace(StrReplace(Tail[0], \"\\\\\", \"\\\"), \"/\", \"\\\") : \"\"",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "A trailing separator run that holds a slash means that the value holds one, and then the last step of the function turns every backslash of the result into a slash, so the slash left in Trailing ends up the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (OldFolder != \"\" && StrLen(Current) > StrLen(Prefix) && SubStr(Current, 1, StrLen(Prefix)) = Prefix) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two operators differ only for a value as long as the prefix, but the prefix ends with a backslash and LegacyFolderNormalize has removed every trailing backslash of the value, so such a value never equals the prefix."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (New == \"\")",
+			"original": "(New == \"\")",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "With an empty New the mutant goes on to replace separators inside an empty text and returns New, which is the same empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Out is returned only when Changed is true, and then at least one line was appended; the .= operator of AutoHotkey v2 takes an unset variable as an empty text without an error, so the text is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if FileExist(Stage)",
+			"original": "FileExist(Stage)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "FSDelete of an absent file changes nothing: it asks the write gate only for an existing path, answers success for a file that is not there and logs nothing, and its answer is not read here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if FileExist(Stage)",
+			"original": "FileExist(Stage)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "FSDelete of an absent file changes nothing: it asks the write gate only for an existing path, answers success for a file that is not there and logs nothing, and its answer is not read here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "Rewrites.Push(Map(\"key\", Key, \"old\", [Row[\"from\"]], \"new\", Row[\"from\"], \"keep\", true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "LegacyFolderRewritePathsText only asks Rule.Has(\"keep\") and never reads the value, so a rule marked false is kept exactly like one marked true."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "Roaming := RTrim(AppFoldersBase(\"APPDATA\"), \"\\\")",
+			"original": "\"\\\"",
+			"replacement": "\"\"",
+			"reason": "AppFoldersBase already returns the folder without any trailing slash or backslash, so there is nothing left for this RTrim to remove."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "LegacyFolderMigrateClones(Name, LocalAppData, Root, ProgramsDir, Report, Ports := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Ports is only used behind Ports is Map, and a text is no Map whatever it says, so the default shortcut writer is chosen in both versions."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "NewMenu := (ProgramsDir != \"\") ? ProgramsDir . \"\\\" . AppDirsFolderName() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The two versions differ only for an empty ProgramsDir, where NewMenu is never read because OldMenu is then empty and no shortcut is listed, and for the relative name \"mutated\", which is never passed: ProgramsDir is empty or the absolute Start Menu folder."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "NewMenu := (ProgramsDir != \"\") ? ProgramsDir . \"\\\" . AppDirsFolderName() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This value is chosen only for an empty ProgramsDir, where NewMenu is never read: OldMenu is then empty, so no shortcut is listed and the loop that uses NewMenu does not run."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (OldMenu != \"\" && DirExist(OldMenu)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "OldMenu is either empty or a path that contains a backslash, never this word, and for an empty OldMenu the second condition already refuses, because DirExist of an empty text answers an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (OldMenu != \"\" && DirExist(OldMenu)) {",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "An empty OldMenu is refused by both conditions, because DirExist of an empty text answers an empty text, and for a folder that does not exist the mutant lists its shortcuts, which finds none."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "loop files OldMenu . \"\\*.lnk\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "An empty mode is the default mode of a file loop in AutoHotkey v2, which lists files and no folders, exactly like F."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (Id != \"\")",
+			"original": "(Id != \"\")",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Without an identifier the mutant stores an empty key in KeptIds, and that is harmless because KeptIds is only asked about names of existing profile folders, which are never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "KeptIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "KeptIds is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "OldProfile := (Id != \"\") ? OldProfiles . \"\\\" . Id : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This value is chosen only for an empty Id, and OldProfile is read only behind Id != \"\" or as the needle of a replacement that also requires a nonempty Id, so it is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "NewProfile := (Id != \"\") ? NewProfiles . \"\\\" . Id : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This value is chosen only for an empty Id, and NewProfile is read only behind Id != \"\" or after a profile was moved, which also requires a nonempty Id, so it is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "KeptIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "KeptIds is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (Id != \"\")",
+			"original": "(Id != \"\")",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "With an empty Id both OldProfile and NewProfile are empty, and StrReplace with an empty needle returns the command line unchanged, which is the value the clone of the fields already holds."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (FileExist(NewShortcut) != \"\")",
+			"original": "(FileExist(NewShortcut) != \"\")",
+			"replacement": "(true)",
+			"reason": "FSDelete of an absent file changes nothing: it asks the write gate only for an existing path, answers success for a file that is not there and logs nothing, and its answer is not read here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (FileExist(NewShortcut) != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "FileExist never answers this word, so the mutant always calls FSDelete, and for an absent file that changes nothing: it asks the write gate only for an existing path and its answer is not read here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "KeptIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "KeptIds is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (Id != \"\")",
+			"original": "(Id != \"\")",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "Without an identifier the mutant stores an empty key in KeptIds, and that is harmless because KeptIds is only asked about names of existing profile folders, which are never empty."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "KeptIds[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "KeptIds is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if DirExist(OldProfiles)",
+			"original": "DirExist(OldProfiles)",
+			"replacement": "(true)",
+			"reason": "LegacyFolderRemoveIfEmpty starts with the same check through LegacyFolderIsEmptyDir and returns without a row when the folder does not exist."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (OldMenu != \"\" && DirExist(OldMenu))",
+			"original": "(OldMenu != \"\" && DirExist(OldMenu))",
+			"replacement": "(true)",
+			"reason": "LegacyFolderRemoveIfEmpty starts with the same check through LegacyFolderIsEmptyDir and returns without a row for an empty text or a folder that does not exist."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (OldMenu != \"\" && DirExist(OldMenu))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "OldMenu is either empty or a path that contains a backslash, never this word, and for an empty OldMenu the second condition already refuses, because DirExist of an empty text answers an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if (OldMenu != \"\" && DirExist(OldMenu))",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The mutant also calls LegacyFolderRemoveIfEmpty for a folder that does not exist, and that function starts with the same existence check and returns without a row."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "Below(Key) => SubStr(Key, InStr(Key, \"\\\") + 1)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Both callers' keys hold a backslash after the root, so the results for From and for the current key both start two characters earlier in the mutant and the remainder is the same text; only a hive root spelled without a backslash would differ, and it is never passed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "\"paths_file\", \"absent\")",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "LegacyFolderPublishPathsFile replaces this value on every run before anything reads it, and a run that raises earlier returns no report."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "if DirExist(OldLocal)",
+			"original": "DirExist(OldLocal)",
+			"replacement": "(true)",
+			"reason": "LegacyFolderMergeEntries starts with the same check and returns without a row when the folder does not exist, and its extra argument only reads families.json once more, which LegacyFolderMigrateClones has just read successfully."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "static Refused := Map(\"rename_failed\", true, \"parent_unavailable\", true, \"list_failed\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Refused is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "static Refused := Map(\"rename_failed\", true, \"parent_unavailable\", true, \"list_failed\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Refused is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "static Refused := Map(\"rename_failed\", true, \"parent_unavailable\", true, \"list_failed\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Refused is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "\"restore_failed\", true, \"refused\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Refused is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/legacy_folder_migration.ahk",
+			"source": "\"restore_failed\", true, \"refused\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Refused is only queried with Has, so the stored value is never read and false marks the entry exactly as true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ResetScriptComboKeys(SuffixSC, ReleaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of ReleaseFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the release through the hook runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "\"script_pause_toggle\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SCRIPT_SHORTCUT_SUSPEND_ALLOWED has one reader, ScriptShortcutSlotRunsAction, which only asks Has(Action): the key \"script_pause_toggle\" admits the action while paused, and its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "\"script_reload\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SCRIPT_SHORTCUT_SUSPEND_ALLOWED has one reader, ScriptShortcutSlotRunsAction, which only asks Has(Action): the key \"script_reload\" admits the action while paused, and its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "\"script_quit\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SCRIPT_SHORTCUT_SUSPEND_ALLOWED has one reader, ScriptShortcutSlotRunsAction, which only asks Has(Action): the key \"script_quit\" admits the action while paused, and its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "\"open_personal_shortcuts\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "SCRIPT_SHORTCUT_SUSPEND_ALLOWED has one reader, ScriptShortcutSlotRunsAction, which only asks Has(Action): the key \"open_personal_shortcuts\" admits the action while paused, and its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "global ScriptShortcutPausedChords := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader of ScriptShortcutPausedChords (ScriptShortcutLiveChords and ScriptShortcutPausedChordsPersist) only asks « is Map », which is false for 1 as for 0, and the first pause replaces the value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SetScriptShortcutAction(Slot, ActionName, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RebuildFn is only asked « HasMethod(…, \"Call\") » after two hand-overs, by MenuFollowLiveChange, and a run under Wine answers false for 1 as for 0: the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ScriptShortcutsMenuFollow(RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RebuildFn is only asked « HasMethod(…, \"Call\") » after one hand-over, by MenuFollowLiveChange, and a run under Wine answers false for 1 as for 0: the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "MenuFollowLiveChange(Source, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RebuildFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SetScriptShortcutChordsOn(On, Path := \"\", RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RebuildFn is only asked « HasMethod(…, \"Call\") » after two hand-overs, by MenuFollowLiveChange, and a run under Wine answers false for 1 as for 0: the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ScriptShortcutScopePlan.Bind(Mode, Path, Stamp, Backup), 0, Owned.Get(\"notify\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The writer given here to ConfigCommitBuilt is only asked « HasMethod(…, \"Call\") », which is false for 1 as for 0: the real configuration writer runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ScriptShortcutScopePlan.Bind(Mode, Path, Stamp, Backup), 0, Owned.Get(\"notify\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The notifier read when no \"notify\" port is given is only asked « HasMethod(…, \"Call\") » by ConfigReportPersistenceFailure, which is false for 1 as for 0: the real notifier runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Current := ScriptShortcutAssignments.Has(Slot) ? ScriptShortcutAssignments[Slot] : \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The value of a slot without a record is counted only when GESTURE_ACTIONS has it and it is not \"none\": the catalogue has no action with an empty name, so \"\" is left out of the count exactly as \"none\" is."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Mods.Push(Modifier == \"win\" ? \"cmd\" : Modifier)",
+			"original": "\"win\"",
+			"replacement": "\"\"",
+			"reason": "With this change the Windows key goes to ChordFormat as \"win\" instead of \"cmd\", and CHORD_MOD_ALIASES maps both to \"cmd\", so the chord is the same text; no modifier of SlotRoleNative is the empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new AutoHotkey v2 Map already compares its keys with case (a run under Wine reads CaseSense as \"On\" on a fresh Map), so the removed line sets what is set."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Slots[Entry[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "KeyboardSlotIsCatalogued only asks this Map Has(Slot) and KeyboardSlotCatalogueIds only lists its keys, so the value stored under a key is never read and false says what true says."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Slots[Prefix . Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "KeyboardSlotIsCatalogued only asks this Map Has(Slot) and KeyboardSlotCatalogueIds only lists its keys, for the group and key pairs as for the shipped slots, so the value stored under a key is never read and false says what true says."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Slots[\"meta_\" . Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "KeyboardSlotCatalogueIds only lists the keys of this freshly built Map to fill the Array it returns, so the value stored under a key is never read and false says what true says."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SlotsToRead[Slot] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "SlotsToRead is a local Map read once, by a loop over its keys that drops the value; here the shipped slots, so the value stored under a key is never read and false says what true says."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SlotsToRead[Slot] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "SlotsToRead is a local Map read once, by a loop over its keys that drops the value; here the slots of the file, so the value stored under a key is never read and false says what true says."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (Value != \"_\" and (Value == \"none\" or GESTURE_ACTIONS.Has(Value)))",
+			"original": "\"_\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The two texts this comparison now judges differently, \"_\" and \"\", are both refused by the second half of the condition (neither is \"none\" nor a catalogue action), so both still reach the next branch, whose own test against \"_\" is unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return Scan != \"\" && KeyboardSlotPhysicalScan(\"meta_\" . Scan) != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Only an empty Scan is judged differently, since KeyboardSlotWinScan answers \"\" or an SCnnn text; it then reaches KeyboardSlotPhysicalScan(\"meta_\"), which is empty because its pattern needs a scan code, so the answer is still false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Binding := _KeyboardShortcutBindings().Get(Slot, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of this lookup is only asked « is Map » (both conditions on Binding start with it), which answers no for the Integer 1 as for the Integer 0, and it is read nowhere else in the function."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowBroker(RestartFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RestartFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the real broker restart runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Source := unset",
+			"original": "Source := unset",
+			"replacement": "",
+			"reason": "Source is a local variable that nothing assigns before this line, and the line is outside any loop, so it has no value yet with or without the statement and the later IsSet(Source) answers the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (Stored.Cache.Get(ConfigKey.SHORTCUTS_KEYBOARD, 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default for an absent [shortcuts.keyboard] section is only asked « is Map », which answers no for 1 as for 0, so Present stays the empty Map; the next line reads the section itself."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0, PhysicalFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of SetEnabledFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the registrar's own switch runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0, PhysicalFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of BindFn is only asked « HasMethod(…, \"Call\") », by _KeyboardShortcutBindLive, which receives it, and a run under Wine answers false for 1 as for 0: the registrar's own bind runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutApplyLive(Slot, Action, SetEnabledFn := 0, BindFn := 0, PhysicalFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of PhysicalFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the delivery owner's Follow runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Binding := _KeyboardShortcutBindings().Get(Slot, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of this lookup is only asked « is Map » (the one block that reads Binding), which answers no for the Integer 1 as for the Integer 0, and it is read nowhere else in the function."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowCategory(SetEnabledFn := 0, BindFn := 0, BrokerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of SetEnabledFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the registrar's own switch runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowCategory(SetEnabledFn := 0, BindFn := 0, BrokerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of BindFn is only asked « HasMethod(…, \"Call\") », by _KeyboardShortcutBindLive, which receives it, and a run under Wine answers false for 1 as for 0: the registrar's own bind runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowCategory(SetEnabledFn := 0, BindFn := 0, BrokerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of BrokerFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the real broker follow-up runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Binding := _KeyboardShortcutBindings().Get(Slot, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of this lookup is only asked « is Map » (a Binding that is no Map ends the pass over this slot), which answers no for the Integer 1 as for the Integer 0, and it is read nowhere else in the function."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowLayout(UnbindFn := 0, SetEnabledFn := 0, BindFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of UnbindFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the registrar's own release runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowLayout(UnbindFn := 0, SetEnabledFn := 0, BindFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of SetEnabledFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the registrar's own switch runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowLayout(UnbindFn := 0, SetEnabledFn := 0, BindFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of BindFn is only asked « HasMethod(…, \"Call\") », by _KeyboardShortcutBindLive, which receives it, and a run under Wine answers false for 1 as for 0: the registrar's own bind runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Binding := Bindings.Get(Slot, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of this lookup is only asked « is Map » (every condition on Binding starts with it), which answers no for the Integer 1 as for the Integer 0, and it is read nowhere else in the function."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Action := KeyboardShortcutAssignments.Has(SlotId) ? KeyboardShortcutAssignments[SlotId] : \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The default for a slot without a record is refused on the next line either way: \"none\" by name, and \"\" because GESTURE_ACTIONS has no action with an empty name; nothing is logged or run before that return."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "KeyboardShortcutsFollowAiSwitch(SetEnabledFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of SetEnabledFn is only asked « HasMethod(…, \"Call\") », and a run under Wine answers false for 1 as for 0: the registrar's own switch runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Wanted := !AiActionBlocked(KeyboardShortcutAssignments.Get(SlotId, \"none\"))",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The default is only given to AiActionBlocked, which asks whether the text starts with \"llm_\": neither \"none\" nor \"\" does, so a slot without a record is not held back in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SetKeyboardShortcutAction(SlotId, ActionName, RebuildFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of RebuildFn is only asked « HasMethod(…, \"Call\") » after one hand-over, by MenuFollowLiveChange, and a run under Wine answers false for 1 as for 0: the real tray rebuild runs either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Label := \"\"",
+			"original": "Label := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The first use of Label is « .= » in the loop just below, which starts an unset variable from the empty string (measured under Wine), and the loop always runs: SlotRoleParse refuses a slot without a modifier, so Native[\"modifiers\"] has at least one."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if SubStr(Slot, 1, StrLen(Prefix)) == Prefix && StrLen(Prefix) > StrLen(Found)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The two comparisons differ only for a second matching prefix of the same length as Found; two prefixes of one slot with one length are the same text, and KEYBOARD_SLOT_GROUPS lists four different prefixes, none of them empty."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return Separator > 1 && KeyboardSlotGroupOf(SubStr(Rest, 1, Separator - 1)) == Prefix",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The slot loses only its last character, which is never \"_\" (the first \"__\" would then start one character earlier), while every group prefix ends with \"_\": the prefixes that match the slot are the ones that match the shorter text, so KeyboardSlotGroupOf answers the same group."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return Native.exists == FSStrictExists && Native.read == FSConfigReadUtf8Exact && Native.generic_read == FSReadUtf8Exact",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the exists comparison and the read comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return Native.exists == FSStrictExists && Native.read == FSConfigReadUtf8Exact && Native.generic_read == FSReadUtf8Exact",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the read comparison and the generic_read comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.load_registry == ConfigMigrateLoadRegistry",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the generic_read comparison and the load_registry comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.registry == ConfigMigrateShippedRegistry",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the registry_path comparison and the registry comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the registry comparison and the decode comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.decode == TOML_ParseDocumentShared && Native.classify == _ConfigMigrateClassifyDocument",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the decode comparison and the classify comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the classify comparison and the settlement_port comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_port == ConfigTransitionProductionPort && Native.settlement_inspect == ConfigTransitionInspect",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_port comparison and the settlement_inspect comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_inspect comparison and the settlement_result comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_result == ConfigTransitionResultIs && Native.settlement_matches == FSUtf8ExactMatches",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_result comparison and the settlement_matches comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_matches comparison and the settlement_debt comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_debt comparison and the settlement_refusal comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.settlement_bounds == _ConfigTransitionPresenceHashIsValid",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_refusal comparison and the settlement_bounds comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the settlement_bounds comparison and the migrate comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.migrate == ConfigMigrateRun && Native.key == FileReadActivityKey",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the migrate comparison and the key comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.same == ConfigMigrateSameValue",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the key comparison and the same comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.same_registry == ConfigMigrateSameRegistry",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the same comparison and the same_registry comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.terminal_owns == _ConfigWriteTerminalOwnsExact",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the same_registry comparison and the terminal_owns comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the variant_refusal comparison and the move comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the move comparison and the generic_move comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.move == FSConfigAtomicMoveReplace && Native.generic_move == FSAtomicMoveReplace && Native.noop == FSNativeAcknowledge",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 3,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the generic_move comparison and the noop comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.config_write == TOML_ConfigBatchWrite && Native.generic_write == TOML_BatchWrite",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the noop comparison and the config_write comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.config_write == TOML_ConfigBatchWrite && Native.generic_write == TOML_BatchWrite",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the config_write comparison and the generic_write comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "&& Native.recovery_images == _ConfigTransitionNativeRecoveryImages",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The Native object, a private static of ConfigMigrateBoot that NativeLive reads, is filled once from these very function names and nothing outside ConfigMigrateBoot can reach or assign it, while a global function name always denotes the same Func object, so the generic_write comparison and the recovery_images comparison are both always true here; joining them with || gives the same true, and a replaced function is caught earlier by the own \"Call\" property loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "static SharedShadow := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SharedShadow is only read by \"SharedShadow is Map\", which is false for the integer 1 exactly as for 0, so the first row replaces it with the fresh registry before anything else can read it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": ". Error(\"\", -2).What . \"<\" . Error(\"\", -3).What)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "This string is the message of a temporary Error of which only the What property is read before it is discarded; What comes from the call depth in the second argument, so the message is never seen."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": ". Error(\"\", -2).What . \"<\" . Error(\"\", -3).What)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "This string is the message of the second temporary Error, whose What property alone is read; the name of the caller comes from the depth -3 and the object is discarded with its message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 25,
+			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a read refused because the native owners were withdrawn is refused in the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 26,
+			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a malformed existence answer, which FSStrictExists cannot give anyway, would be refused in the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 27,
+			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so an unreadable file is refused in the same way, and its receipt was already recorded above this line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 28,
+			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a file that appeared between the two existence probes is refused in the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 29,
+			"reason": "Every caller of ReadImage only asks whether the answer \"is Object\", and the integer 1 is no more an Object than 0, so a probe that raised is refused in the same way, and its receipt was already recorded above this line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Present is Integer) || (Present != 0 && Present != 1)",
+			"original": "!(Present is Integer) || (Present != 0 && Present != 1)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Present comes from the genuine FSStrictExists, since NativeLive just refused a replaced one, and that function only returns the integers 1 and 0 or throws, so the condition is always false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Present is Integer) || (Present != 0 && Present != 1)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Present comes from the genuine FSStrictExists, which only returns the integers 1 and 0 or throws, so both operands are always false and || and && agree."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "NativeOpenError := 0",
+			"original": "NativeOpenError := 0",
+			"replacement": "",
+			"reason": "The variable is only read after FSConfigReadUtf8Exact returned a value that is no String, and that function assigns 0 to this reference as its first statement; when no read happens Source is the empty String and the variable is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "NativeOpenError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FSConfigReadUtf8Exact overwrites this reference with 0 as its first statement, before any path that returns or throws, and without that call Source is a String and the variable is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !RegistryLive(ObservedRow) || ObservedRow.phase == \"ready\"",
+			"original": "\"ready\"",
+			"replacement": "\"\"",
+			"reason": "A row only becomes ready after its classification was found \"current\" or \"fresh-missing\" (boot, or a settlement back to ready), and neither word is one of the three the loop below returns, so a ready row answers \"\" with or without this operand."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Image := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Until ReadImage replaces it, Image is only tested with \"is Object\", which is false for 1 as for 0; the bounded path assigns it before its first use."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "|| !(Row.owned_return_phase == \"prepared\" || Row.owned_return_phase == \"ready\")",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "This || joins \"no owned_return_phase\" with \"a return phase other than prepared or ready\". prepare_owned gives every owned row that property, a copy of its phase, which it checked to be prepared, ready or owned. Only a boot interrupting prepare_owned after that check could make the copy \"refused\", and every refusal of a row also registers a write refusal for its path, on which settle_owned returns above; so both operands are false whenever this line is reached with an owned row."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row.DeleteProp(\"owned_bundle\"), Row.DeleteProp(\"owned_return_phase\"), Row.DeleteProp(\"owned_old_image\")",
+			"original": "\"owned_return_phase\"",
+			"replacement": "\"\"",
+			"reason": "The property left behind is only read when the phase is \"owned\", and the only code that sets that phase from another one assigns owned_return_phase first (prepare_owned), so a stale text of a settled row is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row.DeleteProp(\"owned_bundle\"), Row.DeleteProp(\"owned_return_phase\"), Row.DeleteProp(\"owned_old_image\")",
+			"original": "\"owned_old_image\"",
+			"replacement": "\"\"",
+			"reason": "The image left behind is only read when the phase is \"owned\", and the only code that sets that phase from another one assigns owned_old_image first (prepare_owned), so a stale image of a settled row is never read; the row itself is private."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Row.HasOwnProp(\"owned_new_image\")",
+			"original": "Row.HasOwnProp(\"owned_new_image\")",
+			"replacement": "(true)",
+			"reason": "Row is a plain Object and Object.DeleteProp of a property that does not exist returns an empty string without raising, so deleting it unconditionally changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row := { phase: \"constructing\", path: FilePath, image: false, recovery_initialized: Request == \"capture_recovery\" }",
+			"original": "\"constructing\"",
+			"replacement": "\"\"",
+			"reason": "No line compares the phase with \"constructing\"; while the row is being built each test asks for prepared, owned, ready, refused or booting, and \"\" is as different from these five as \"constructing\" is. The phase is replaced before the request goes on, and it is never logged or returned."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row.detail := Err.Message",
+			"original": "Row.detail := Err.Message",
+			"replacement": "",
+			"reason": "No line reads the detail property of a row, which stays private to ConfigMigrateBoot; the message the user and later requests see is the one given to TOML_RefuseWrites on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !Result.Get(\"read_only\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The default is only used when the result has no read_only key, and both producers of a result reaching this function, the first Map of ConfigMigrateRun and the literal Maps of the boot, always contain that key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "try Result := Native.migrate.Call(FilePath, Row.registry_shadow, \"\", 0, 0, 0, MigrationRegistryAdmission)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "This argument is the backup test seam of ConfigMigrateRun, which only uses it when HasMethod(BackupFn, \"Call\") holds; the integers 0 and 1 have no Call method, so the durable backup writer runs in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "try Result := Native.migrate.Call(FilePath, Row.registry_shadow, \"\", 0, 0, 0, MigrationRegistryAdmission)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This argument is the publication test seam of ConfigMigrateRun, which only uses it when HasMethod(PublishFn, \"Call\") holds; the integers 0 and 1 have no Call method, so _ConfigMigratePublish runs in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "try Result := Native.migrate.Call(FilePath, Row.registry_shadow, \"\", 0, 0, 0, MigrationRegistryAdmission)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This argument is the migration context, which every op that receives it only reads after \"Context is Map\"; the integer 1 is no more a Map than 0, so the same handed-in data is found missing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Status := Result.Get(\"status\", \"failed\")",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "The default is only used when the result has no status key, and the first Map of ConfigMigrateRun and the Map built by the catch above always contain that key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row.image := Image",
+			"original": "Row.image := Image",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The image of a row booted ready has three readers. The test \"Row.image is Object\" before a capture is met by the image the preparation already stored. A read receipt compares its identity, but a receipt from before the boot is already refused by its phase and a later one names whichever image the row holds. Its source is only read for a file that is still prepared, or by a boot refusing a schema; a ready file is booted again only after prepare_owned, which replaces the image itself."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Row.HasOwnProp(\"read_failure\")",
+			"original": "Row.HasOwnProp(\"read_failure\")",
+			"replacement": "(true)",
+			"reason": "Row is a plain Object and Object.DeleteProp of a property that does not exist returns an empty string without raising, so deleting the receipt unconditionally changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if NewPresent && ClassifyImage({ present: 1, source: NewContent }, Row) != \"current\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ClassifyImage only tests the truth of the presence of this temporary image (\"if !Image.present\") and neither stores nor returns it, so 2 is read as present exactly like 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if IsSet(Candidate) {",
+			"original": "IsSet(Candidate)",
+			"replacement": "(true)",
+			"reason": "The two lines above return when Candidate is not set, so IsSet(Candidate) is always true here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if ClassifyImage({ present: 1, source: Candidate }, Row) != \"current\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ClassifyImage only tests the truth of the presence of this temporary image (\"if !Image.present\") and neither stores nor returns it, so 2 is read as present exactly like 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "static Issued := Map(), HistoricalIssued := Map(), CanonicalPort := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "CanonicalPort is only read by \"is Map\" and by a comparison with a port that was issued, and a port is only issued after CanonicalPort received the real map. The starting true is no Map either, so the first call issues the port exactly as with false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "CanonicalPort := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "After a retirement CanonicalPort is only read by \"CanonicalPort is Map\", which true fails like false, and the next request then overwrites it with a new port. No retired port can match it again because the Issued entry was deleted first."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "Issued[CanonicalPort] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Issued is a private static map read only through Has and Delete; the value stored under the port is never read, only the presence of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "HistoricalIssued[CanonicalPort] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "HistoricalIssued is a private static map read only through Has; the value stored under the port is never read, only the presence of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "return Native[\"exists\"] == FSStrictExists && Native[\"read\"] == FSReadUtf8Exact",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& Native[\"read_bounded\"] == FSReadUtf8ExactBounded && Native[\"write_create_durable\"] == FSWriteCreateDurable",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& Native[\"read_bounded\"] == FSReadUtf8ExactBounded && Native[\"write_create_durable\"] == FSWriteCreateDurable",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& Native[\"move_create\"] == FSAtomicMoveCreate && Native[\"move_replace\"] == FSAtomicMoveReplace",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& Native[\"move_create\"] == FSAtomicMoveCreate && Native[\"move_replace\"] == FSAtomicMoveReplace",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& Native[\"delete\"] == FSDeleteStrict && Native[\"hash\"] == CryptoSha256",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& Native[\"delete\"] == FSDeleteStrict && Native[\"hash\"] == CryptoSha256",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Native is a private static map never written after its creation and never handed out (callers get a clone), and each right side is the constant name of the function stored there. Every comparison of this chain is always true, so joining two of them with || changes nothing; a replaced Call is refused by the loop above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if PortOwner != ConfigTransitionProductionPort",
+			"original": "PortOwner != ConfigTransitionProductionPort",
+			"replacement": "(false)",
+			"reason": "PortOwner is a static captured from ConfigTransitionProductionPort, and a function name is a constant in AutoHotkey v2, so the two can never differ and the condition is already always false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "throw Error(\"The original native transition port owner was withdrawn\")",
+			"original": "\"The original native transition port owner was withdrawn\"",
+			"replacement": "\"\"",
+			"reason": "This error is only thrown when the static PortOwner differs from ConfigTransitionProductionPort. A function name is a constant in AutoHotkey v2, so that never happens and nobody can read the message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical with an empty string means On in AutoHotkey v2, exactly like the explicit \"On\", and it returns the same previous setting, so the retention runs in the same uninterruptible span."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical with an empty string means On in AutoHotkey v2, exactly like the explicit \"On\", and it returns the same previous setting, so the retained bundle is read in the same uninterruptible span."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical with an empty string means On in AutoHotkey v2, exactly like the explicit \"On\", and it returns the same previous setting, so retired observations are pruned in the same uninterruptible span."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical with an empty string means On in AutoHotkey v2, exactly like the explicit \"On\", and it returns the same previous setting, so the final settlement check and deletion stay uninterruptible."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical with an empty string means On in AutoHotkey v2, exactly like the explicit \"On\", and it returns the same previous setting, so the observation is recorded in the same uninterruptible span."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if !(Bundle is Object) || !Bundle.HasOwnProp(\"kind\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The test just above already returned unless Bundle is a plain object with exactly the five data fields and is the issued terminal bundle, whose kind is terminal_bundle and whose tokens are the issued Array. So \"not an Object\" and \"no kind\" are both false whatever joins them, and the rest of the chain decides alone."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| Bundle.kind != \"terminal_bundle\"",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The test just above already returned unless Bundle is a plain object with exactly the five data fields and is the issued terminal bundle, whose kind is terminal_bundle and whose tokens are the issued Array. So \"no kind\" and \"another kind\" are both false whatever joins them, and the rest of the chain decides alone."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| !Bundle.HasOwnProp(\"tokens\") || !(Bundle.tokens is Array)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The test just above already returned unless Bundle is a plain object with exactly the five data fields and is the issued terminal bundle, whose kind is terminal_bundle and whose tokens are the issued Array. So \"another kind\" and \"no tokens\" are both false whatever joins them, and the rest of the chain decides alone."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| !Bundle.HasOwnProp(\"tokens\") || !(Bundle.tokens is Array)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The test just above already returned unless Bundle is a plain object with exactly the five data fields and is the issued terminal bundle, whose kind is terminal_bundle and whose tokens are the issued Array. So \"no tokens\" and \"tokens are no Array\" are both false whatever joins them, and the rest of the chain decides alone."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "AcquireFn := 0, SettleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "AcquireFn is only asked HasMethod(AcquireFn, \"Call\"), and neither the integer 0 nor 1 has that method, so an omitted argument selects ConfigWriteAcquireLifecycleBundle either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "AcquireFn := 0, SettleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "SettleFn is only asked HasMethod(SettleFn, \"Call\"), and neither the integer 0 nor 1 has that method, so an omitted argument selects _ConfigFullSaveSettleTerminal either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "UseNative := ((Port is Integer) && Port == 0) || ConfigTransitionProductionPort(Port)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "The two forms differ only for a port that is a nonzero integer or another value equal to 0, such as \"0\". None of them is a Map, so ConfigTransitionInspect answers fatal/invalid_arguments and the acquisition returns it before UseNative is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "UseNative := ((Port is Integer) && Port == 0) || ConfigTransitionProductionPort(Port)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "The two forms differ only for a port that is a nonzero integer or another value equal to 0, such as \"0\". None of them is a Map, so ConfigTransitionInspect answers fatal/invalid_arguments and the recovery returns it before UseNative is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "UseNative := ((Port is Integer) && Port == 0) || ConfigTransitionProductionPort(Port)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 4,
+			"reason": "The two forms differ only for a port that is a nonzero integer or another value equal to 0, such as \"0\". None of them is a Map, so ConfigTransitionInspect answers fatal/invalid_arguments and the rollback returns it before UseNative is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "UseNative := ((Port is Integer) && Port == 0) || ConfigTransitionProductionPort(Port)",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 5,
+			"reason": "The two forms differ only for a port that is a nonzero integer or another value equal to 0, such as \"0\". None of them is a Map, so ConfigTransitionInspect answers fatal/invalid_arguments and the boot recovery returns it before UseNative is ever read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if ConfigTransitionResultIs(Inspected, \"absent\")",
+			"original": "ConfigTransitionResultIs(Inspected, \"absent\")",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "Without this return the next statement asks whether the result is \"ready\"; an absent result is not, so the same Inspected object is returned two lines later with nothing done in between."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if ConfigTransitionResultIs(Inspected, \"absent\")",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "No result has an empty kind, so the return is skipped, but the next statement returns the same Inspected object because absent is not \"ready\", with nothing done in between."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace",
+			"original": "PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace\n\t\t\t|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict\n\t\t\t|| NoopOwner != FSNativeAcknowledge",
+			"replacement": "(false)",
+			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The whole condition is therefore already always false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the port owner and the replace owner are both false, whatever joins them."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the replace owner and the create owner are both false, whatever joins them."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the create owner and the delete owner are both false, whatever joins them."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "|| NoopOwner != FSNativeAcknowledge",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Function names are constants in AutoHotkey v2: each owner is captured once in a static and neither side can be reassigned, so every != of this condition is always false. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here. The differences of the delete owner and the acknowledgment owner are both false, whatever joins them."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "throw Error(\"The original configuration native producer was withdrawn\")",
+			"original": "\"The original configuration native producer was withdrawn\"",
+			"replacement": "\"\"",
+			"reason": "This error is only thrown when one of the five static owners differs from the function it was captured from. Function names are constants in AutoHotkey v2, so that never happens and nobody can read the message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "Guards.CaseSense := \"On\"",
+			"original": "Guards.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map already compares its keys with case in AutoHotkey v2, so setting CaseSense to \"On\" on the empty Guards map changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "ReadOnlyMethods := Map(\"exists\", true, \"read\", true, \"read_bounded\", true, \"hash\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "ReadOnlyMethods is only asked Has when the callbacks are bound, so what is stored under \"exists\" is never read, only the presence of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "ReadOnlyMethods := Map(\"exists\", true, \"read\", true, \"read_bounded\", true, \"hash\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "ReadOnlyMethods is only asked Has when the callbacks are bound, so what is stored under \"read\" is never read, only the presence of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "ReadOnlyMethods := Map(\"exists\", true, \"read\", true, \"read_bounded\", true, \"hash\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "ReadOnlyMethods is only asked Has when the callbacks are bound, so what is stored under \"read_bounded\" is never read, only the presence of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "ReadOnlyMethods := Map(\"exists\", true, \"read\", true, \"read_bounded\", true, \"hash\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "ReadOnlyMethods is only asked Has when the callbacks are bound, so what is stored under \"hash\" is never read, only the presence of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "Standing.registry := 0, Standing.shadow := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The registry proof stands only when Standing.registry is the very registry object. The integer 1 is no more that object than 0, so the next guard compares the registry again and then stores the real object."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "Standing.registry := 0, Standing.shadow := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Standing.shadow is only compared with the private shadow object. The integer 1 is no more that object than 0, and the registry half was emptied on the same line, so the next guard compares again and stores the real object."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "return PortOwner == ConfigTransitionProductionPort && InspectOwner == ConfigTransitionInspect",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& ResultOwner == ConfigTransitionResultIs && RecoverOwner == ConfigTransitionRecover",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& ResultOwner == ConfigTransitionResultIs && RecoverOwner == ConfigTransitionRecover",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& SnapshotOwner == _ConfigTransitionReadSnapshot && MatchOwner == _ConfigTransitionSnapshotMatches",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& SnapshotOwner == _ConfigTransitionReadSnapshot && MatchOwner == _ConfigTransitionSnapshotMatches",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "return TerminalIssuer == _ConfigWriteTerminalTryAcquire && StateOwner == _ConfigWriteLeaseState",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& DataOwner == _ConfigWriteLeaseDataObject && ContainerOwner == _ConfigWriteLeasePlainContainer",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& DataOwner == _ConfigWriteLeaseDataObject && ContainerOwner == _ConfigWriteLeasePlainContainer",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& StateDataOwner == _ConfigWriteLeaseStateIsData",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Function names are constants in AutoHotkey v2: each lease owner is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "return PortOwner == ConfigTransitionProductionPort && InspectOwner == ConfigTransitionInspect",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& NamespaceOwner == _ConfigTransitionPreflightOwnedNamespace && ArtifactOwner == _ConfigTransitionReadArtifact",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& NamespaceOwner == _ConfigTransitionPreflightOwnedNamespace && ArtifactOwner == _ConfigTransitionReadArtifact",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& ArtifactPathsOwner == _ConfigTransitionArtifactPaths && SnapshotOwner == _ConfigTransitionReadSnapshot",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& ArtifactPathsOwner == _ConfigTransitionArtifactPaths && SnapshotOwner == _ConfigTransitionReadSnapshot",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& TerminalOwner == _ConfigWriteTerminalOwnsExact && KeyOwner == _ConfigWriteLeaseKey",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& TerminalOwner == _ConfigWriteTerminalOwnsExact && KeyOwner == _ConfigWriteLeaseKey",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 2,
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "&& ResultOwner == ConfigTransitionResultIs",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "Function names are constants in AutoHotkey v2: each recovery image producer is captured once in a static and no script can reassign either side, so every comparison of this chain is always true. A producer replaced through its Call property keeps its identity and is refused by the loop above, not here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if !OwnerLive()",
+			"original": "!OwnerLive()",
+			"replacement": "(false)",
+			"occurrence": 11,
+			"reason": "After this check the code only creates a map of two false values before the loop makes the same check. A lease or producer lost by then is refused there with the same answer, and no step where the loss could end lies in between."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if !OwnerLive()",
+			"original": "!OwnerLive()",
+			"replacement": "(false)",
+			"occurrence": 14,
+			"reason": "After this check the code only chooses the name of the required side before it checks the ownership again and returns the same false. A lease or producer lost by then is refused there with the same answer, and no step where the loss could end lies in between."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "Selected := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Selected is only read by \"Selected is Map\" before any other use. When no target matches, true fails that test exactly like false, and the function returns false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
+			"source": "if StrCompare(CandidateKey, TargetKey, true) == 0 {",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both keys come from _ConfigWriteLeaseKey, which lowers the case of the whole path, so neither holds a letter from A to Z that a comparison without case could fold."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ConfigReportPersistenceFailure(Context, NotifyFn := 0, Detail := \"\", StateUnchanged := true) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ConfigNotifyOlderSchemaAtBoot(NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigReportPathPersistenceFailure(Path, Context, NotifyFn := 0, Detail := \"\", StateUnchanged := true) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") » by ConfigReportPersistenceFailure, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (TargetGeneration > State.committed_generation)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With an equal TargetGeneration the assignment writes the value committed_generation already holds, inside the same Critical section, so nothing differs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (TargetGeneration > State.settled_generation)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "With an equal TargetGeneration the assignment writes the value settled_generation already holds, inside the same Critical section, so nothing differs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (TargetGeneration > State.settled_generation)",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "With an equal TargetGeneration the assignment writes the value settled_generation already holds, inside the same Critical section, so nothing differs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !(Generation is Integer) || Generation <= 0",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 1,
+			"reason": "Generation 0 is then refused further down with the same false: it would have to equal settled_generation + 1, and _ConfigFullSaveCoordinatorDataAdmitted, checked just before, refuses a state whose settled_generation is negative. Nothing is written or logged before that refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !_ConfigFullSaveCoordinatorDataAdmitted(State) || _ConfigFullSaveRequest(true, , 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies 0: it answers from the accepted intents before the parameter is used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| _ConfigFullSaveRequest(true, , 0)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies 0: it answers from the accepted intents before the parameter is used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigFullSaveResolveFailure(Generation, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigFullSaveResumeRejected(Generation, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigQueueFullSave(DelayMs, TimerFn := 0, TerminalRequired := true) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ConfigCommitUpdates(Path, Updates, Context, WriterFn := 0, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") » by _ConfigInvokeCommitWriter, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ConfigCommitUpdates(Path, Updates, Context, WriterFn := 0, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") » by ConfigReportPersistenceFailure, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ConfigCommitBuilt(Path, Context, BuildFn, WriterFn := 0, NotifyFn := 0, ExistingOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") » by _ConfigInvokeCommitWriter, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ConfigCommitBuilt(Path, Context, BuildFn, WriterFn := 0, NotifyFn := 0, ExistingOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") » by ConfigReportPersistenceFailure, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Plan := 0",
+			"original": "Plan := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Plan is read only while FailureDetail is still empty, that is after « Plan := BuildFn.Call() » completed, and a call that returns no value assigns the empty string, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Plan := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Plan is read only while FailureDetail is still empty, that is after « Plan := BuildFn.Call() » completed, and a call that returns no value assigns the empty string, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PlanAdmission := 0",
+			"original": "PlanAdmission := 0",
+			"replacement": "",
+			"reason": "PlanAdmission has two readers: the call to _ConfigCommitOwned and NativePlanAdmission, which is called only for a noop plan. Both are reached only after the plan's own admission was assigned, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PlanAdmission := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "PlanAdmission has two readers: the call to _ConfigCommitOwned and NativePlanAdmission, which is called only for a noop plan. Both are reached only after the plan's own admission was assigned, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "NoOpSourceAdmission := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NoOpSourceAdmission is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0, so an unselected file takes the same branch."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "DurableOutcome := 0",
+			"original": "DurableOutcome := 0",
+			"replacement": "",
+			"reason": "After the finally, DurableOutcome is read only when NoOp is true, and the plan assigns DurableOutcome on the line before NoOp; the other reader, _ConfigCommitOwned, is reached only after that same assignment."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "DurableOutcome := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "After the finally, DurableOutcome is read only when NoOp is true, and the plan assigns DurableOutcome on the line before NoOp; the other reader, _ConfigCommitOwned, is reached only after that same assignment."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "DurableOutcome := _ConfigPlanGet(Plan, \"durable_outcome\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A plan without durable_outcome then holds 1 instead of 0, and both readers (the noop answer and _ConfigDurableWriteStart/End) only ask « is Map », which answers no for either."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Updates := _ConfigPlanGet(Plan, \"updates\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A plan without updates then holds 1 instead of 0, and the next line only asks « is Array », which refuses either number with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if FailureDetail == \"\" && NoOp {",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "A plan that is not a noop has returned from _ConfigCommitOwned or set FailureDetail before this line, and the noop flag is read only while FailureDetail is empty and nothing sets it afterwards: the two operands are both true or both false here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "RollbackUpdates := 0, CleanupFn := 0, RetainFn := 0, ReleaseOwner := true, AdmissionFn := 0, Request := \"commit\", DurableOutcome := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "ConfigCommitUpdates and the two private queries leave DurableOutcome out. The queries return before it is read, and for a commit it is only asked « is Map » by _ConfigDurableWriteStart and _ConfigDurableWriteEnd, which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| !ReconcileOwners.request_owner.Call(true, , CoordinatorState, 2)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "request_owner is _ConfigFullSaveRequest, which never reads TerminalRequired once InspectState is supplied, and this call supplies the coordinator with request 2."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| !ReconcileOwners.request_owner.Call(true, , CoordinatorState, 2)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "request_owner is _ConfigFullSaveRequest, which never reads TerminalRequired once InspectState is supplied, and this call supplies the coordinator with request 2."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !(SourceImage is Map) || SourceImage.Get(\"status\", \"\") != \"ok\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The default stands for an image without a status, and \"mutated\" differs from \"ok\" as \"\" does, so the image is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !(Candidate is Map) || Candidate.Get(\"status\", \"\") != \"ok\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a candidate without a status, and \"mutated\" differs from \"ok\" as \"\" does, so the candidate is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "|| Candidate.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a candidate without a kind, and \"mutated\" differs from \"rendered\" as \"\" does, so the candidate is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "RollbackWritten := false",
+			"original": "RollbackWritten := false",
+			"replacement": "",
+			"reason": "RollbackWritten is read once, in « Compensated && RollbackWritten »: when Compensated is false the operator stops before it, and when it is true the line above has assigned it the writer's answer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "RollbackWritten := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "RollbackWritten is read once, in « Compensated && RollbackWritten »: when Compensated is false the operator stops before it, and when it is true the line above has assigned it the writer's answer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "StateUnchanged := false",
+			"original": "StateUnchanged := false",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "This branch is entered only after a durable write whose finalization failed, and both ways to fail set StateUnchanged to false; the compensation that runs in between never sets it back to true."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "FailureDetail .= (FailureDetail != \"\" ? \"; \" : \"\")",
+			"original": "\"; \"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "The cleanup runs only for a commit that has not failed, and every place that fills FailureDetail before it also marks the commit failed: the detail is empty here and the separator is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PublicationDebt[_ConfigWriteLeaseKey(Path)] := { detail: \"logical ownership was withdrawn after durable acknowledgment\" }",
+			"original": "\"logical ownership was withdrawn after durable acknowledgment\"",
+			"replacement": "\"\"",
+			"reason": "The detail of a retained row is stored in the private PublicationDebt map and never read: the readers only ask whether the row exists or is the same object. The log takes its words from the Error thrown on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "The answer is kept as the snapshot before the write, and its only reader, _ConfigDurableWriteEnd, asks « Before is Map », which the empty string fails as 0 does; the line itself needs a native read that throws, and FSReadWithStatus turns every refusal into a status."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 12,
+			"reason": "The answer is kept as the snapshot before the write, and its only reader, _ConfigDurableWriteEnd, asks « Before is Map », which 1 fails as 0 does; the line itself needs a native read that throws, and FSReadWithStatus turns every refusal into a status."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigInvokeCommitWriter(Path, Updates, WriterFn, Stage, &FailureDetail, AdmissionFn := 0, OwnerAdmission := 0, DurableOutcome := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of DurableOutcome is only asked « is Map » by _ConfigDurableWriteStart and _ConfigDurableWriteEnd, which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "BeforeOutcome := 0, WriteEntered := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "BeforeOutcome is read only once WriteEntered is true or the writer has answered, and the line before WriteEntered assigns it the snapshot, so the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Guarded := !((AdmissionFn is Integer) && AdmissionFn == 0)",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The two forms differ only for an AdmissionFn that is a non-zero integer, or a zero of another type; _FSNativeAdmissionAccepted refuses each of these, as it is neither the integer 0 nor callable, so the admission asked just after this line raises the refusal before Guarded is read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Retained := false",
+			"original": "Retained := false",
+			"replacement": "",
+			"reason": "The variable is read only after « Retained := RetainFn.Call(Stage) » completed, since the catch returns, and a callback that returns no value assigns the empty string: the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Retained := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The variable is read only after « Retained := RetainFn.Call(Stage) » completed, since the catch returns, and a callback that returns no value assigns the empty string: the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Compensated := false",
+			"original": "Compensated := false",
+			"replacement": "",
+			"reason": "The variable is read only after « Compensated := CompensateFn.Call() » completed, since the catch returns, and a callback that returns no value assigns the empty string: the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Compensated := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The variable is read only after « Compensated := CompensateFn.Call() » completed, since the catch returns, and a callback that returns no value assigns the empty string: the initial value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if Value is Integer && (Value == 0 || Value == 1)",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "The checks just above let only 0, 1 and the word \"auto\" of the one enum with Boolean literals reach this line (a dynamic Boolean is already held to 0 and 1): both operands are true for the two integers and both are false for the word, so either operator wraps the same values."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_SaveFullConfigDeferred(WriterFn := 0, TimerFn := 0, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_SaveFullConfigDeferred(WriterFn := 0, TimerFn := 0, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_SaveFullConfigDeferred(WriterFn := 0, TimerFn := 0, NotifyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") » by ConfigReportPersistenceFailure, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "CollectFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of CollectFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Result := _ConfigDrainFullSave(WriterFn, TimerFn, 0, CollectFn)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The argument is the ExistingOwner of SaveFullConfig, which is only asked « is Object »; 1 is no more an object than 0, so the save takes its own lease either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigReportDeferredFullSaveFailure(NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") » by ConfigReportPersistenceFailure, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (Categories.Length == 0)",
+			"original": "(Categories.Length == 0)",
+			"replacement": "(false)",
+			"reason": "An empty list then reaches the loop, which runs zero times, and the function returns the same true at its end."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Bool := (Value = true or Value = 1)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "true is the integer 1 in AutoHotkey, so the two comparisons of the condition always give the same answer and either operator returns it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "CandidateTapHold := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CandidateTapHold is only asked « is Map » by _ConfigPublishDesiredState, which answers no for 1 as for 0, so the tap-holds are left as they are for every other category."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitHotstringIntent(\"dynamic\", \"\", Enable,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The selector is read only by the category, language and personal scopes of _ConfigBuildHotstringIntentPlan; the dynamic scope enumerates the manifest and never looks at it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitHotstringIntent(\"personal\", \"\", Enable,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The personal scope only asks « Selector is Array », which answers no for either string, so every section of the personal file is taken."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Known[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Known is a set: its values are never read, only « Known.Has(Name) » is asked."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Known[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Known is a set: its values are never read, only « Known.Has(Name) » is asked."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Plan := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Plan is read only after ConfigCommitBuilt succeeded, which needs Build to have run and assigned the plan; a refused commit returns before the first read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !ConfigCommitBuilt(ConfigurationFile, Context, Build, Options.Get(\"writer\", 0), Options.Get(\"notify\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value stands for a writer nobody gave, and _ConfigInvokeCommitWriter only asks it « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !ConfigCommitBuilt(ConfigurationFile, Context, Build, Options.Get(\"writer\", 0), Options.Get(\"notify\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value stands for a notifier nobody gave, and ConfigReportPersistenceFailure only asks it « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PersonalPath := ScriptInformation.Get(\"PersonalTomlPath\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without the setting the path becomes \"mutated\", a bare name no personal file has, and the next line refuses it as absent with the same words as the empty path."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if PersonalPath == \"\" || !FSExists(PersonalPath)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path then reaches FSExists, which answers false for it, so the same Error is thrown by the other operand."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Wanted := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Wanted is only asked « is Map » unless the selector is an Array, which replaces it by a Map; 1 answers no as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Wanted[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Wanted is a set: only Has, Delete and Count are asked of it, never the value of a name."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "CandidateCategories := 0, FlippedGates := []",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CandidateCategories is only asked « is Map », here and in _ConfigPublishDesiredState, which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Last.CaseSense := \"On\"",
+			"original": "Last.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map() is case-sensitive from its creation, so setting CaseSense to \"On\" on an empty one changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SaveFullConfig(WriterFn := 0, TimerFn := 0, RegisterRequest := true,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SaveFullConfig(WriterFn := 0, TimerFn := 0, RegisterRequest := true,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ExistingOwner := 0, CollectFn := 0, &RequestedGeneration := 0, PreLeaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of ExistingOwner is only asked « is Object », which answers no for 1 as for 0, so the save takes its own lease either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ExistingOwner := 0, CollectFn := 0, &RequestedGeneration := 0, PreLeaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of CollectFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ExistingOwner := 0, CollectFn := 0, &RequestedGeneration := 0, PreLeaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default applies only when the caller gives no variable, so nobody can read it afterwards, and the function sets the parameter to 0 before its own first read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ExistingOwner := 0, CollectFn := 0, &RequestedGeneration := 0, PreLeaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The default of PreLeaseFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& _ConfigWriteLeaseTryAcquire(\"\", \"\", 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "With InspectToken supplied, _ConfigWriteLeaseTryAcquire answers whether any lease is active and returns before it reads Path."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& _ConfigWriteLeaseTryAcquire(\"\", \"\", 0) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "With InspectToken supplied, _ConfigWriteLeaseTryAcquire answers whether any lease is active and returns before it reads Kind."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& !_ConfigFullSaveRequest(true, , State, 2))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies the coordinator with request 2."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "BoundPathMatches := BoundPath != \"\" && (SelectedPath is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty BoundPath is refused by the « BoundPath = \"\" » of the condition below with the same line and the same words, and a real configuration path is absolute, so it is never the bare name \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (BoundPath = \"\" || !BoundPathMatches) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An empty BoundPath already made BoundPathMatches false, the other operand, so the save is refused with the same words; a real configuration path is absolute, so it is never the bare name \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 21,
+			"reason": "PreviousCritical keeps the 0 of the section above, so the finally restores the same state, and the unprotected lines read the shared global once: what they compare is their own copy of the path, whatever another thread does meanwhile."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 23,
+			"reason": "PreviousCritical keeps the 0 of the section above, so the finally restores the same state. The unprotected line reads both counters in one expression with no script line between them, and this caller holds the file's lease, without which no save can settle a generation."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "Result := CONFIG_SAVE_FAILED",
+			"original": "Result := CONFIG_SAVE_FAILED",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Every way through the try either returns, throws, or assigns Result (the reconciliation answer, or the writer's) before the code below the finally reads it, so the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SourceImage := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SourceImage is only asked « is Map », and only when a custom writer skipped the block that assigns it; 1 answers no as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "BootIntent := _ConfigFullSaveRequest(false, TargetGeneration, State, 3)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies the coordinator with request 3."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if _ConfigFullSaveRequest(false, TargetGeneration, State, 4)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies the coordinator with request 4."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !(SourceImage is Map) || SourceImage.Get(\"status\", \"\") != \"ok\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The default stands for an image without a status, and \"mutated\" differs from \"ok\" as \"\" does, so the source is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigDrainFullSave(WriterFn := 0, TimerFn := 0, ExistingOwner := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigDrainFullSave(WriterFn := 0, TimerFn := 0, ExistingOwner := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigDrainFullSave(WriterFn := 0, TimerFn := 0, ExistingOwner := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of ExistingOwner is only asked « is Object » by SaveFullConfig, which answers no for 1 as for 0, so the save takes its own lease either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigFullSaveSettleTerminal(OwnerBundle, WriterFn := 0, TimerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigFullSaveSettleTerminal(OwnerBundle, WriterFn := 0, TimerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of TimerFn is only asked « HasMethod(…, \"Call\") » by _ConfigArmFullSaveRetry, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "CollectFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of CollectFn is only asked « HasMethod(…, \"Call\") » by SaveFullConfig, to which it is passed unread, which answers no for 1 as for 0, so the driver's own implementation is used either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ActualMandatoryDebt := _ConfigFullSaveRequest(true, , 0)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies 0: it answers from the accepted intents before the parameter is used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if ActualMandatoryDebt && !_ConfigFullSaveRequest(true, , State, 2)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies the coordinator with request 2."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "BoundPathMatches := Requested > Settled && Required > Settled",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "The two forms differ only when Requested equals Settled, and the function returns on « Requested <= Settled » before it reads BoundPathMatches."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "BoundPathMatches := Requested > Settled && Required > Settled",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "The two forms differ only when Required equals Settled, and the function returns on « Required <= Settled » before it reads BoundPathMatches."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& BoundPath != \"\" && (SelectedPath is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty BoundPath is refused by the « BoundPath = \"\" » of the condition below with the same line and the same words, and a real configuration path is absolute, so it is never the bare name \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if ActualMandatoryDebt && (Requested <= Settled || Required <= Settled)",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 1,
+			"reason": "With ActualMandatoryDebt the line above has proved, inside the same Critical section, that the accepted generation is requested and not settled, so Requested is greater than Settled here and both comparisons are false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if (BoundPath = \"\" || !BoundPathMatches) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An empty BoundPath already made BoundPathMatches false, the other operand, so the exit is refused with the same words; a real configuration path is absolute, so it is never the bare name \"mutated\"."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 25,
+			"reason": "PreviousCritical keeps the 0 of the section above, so the finally restores the same state, and the unprotected lines read the shared global once: what they compare is their own copy of the path, whatever another thread does meanwhile."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 26,
+			"reason": "PreviousCritical keeps the 0 of the section above, so the finally restores the same state, and the unprotected lines read the shared global once: what they compare is their own copy of the path, whatever another thread does meanwhile."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The argument is OwnerToken, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The argument is Updates, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The argument is Context, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The argument is WriterFn, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The argument is NotifyFn, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The argument is PublishFn, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "The argument is FinalizeFn, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "The argument is CompensateFn, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(0, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The argument is PublishOnFinalizeFailure, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"query_debt\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The argument is ReleaseOwner, and _ConfigCommitOwned returns from its « query_debt » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The argument is Updates, and the « reconcile_full_save » request of _ConfigCommitOwned replaces that parameter with the collected batch before its first read, or returns before it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The argument is Context, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The argument is WriterFn, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The argument is NotifyFn, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The argument is PublishFn, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The argument is FinalizeFn, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "The argument is CompensateFn, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "return _ConfigCommitOwned(OwnerToken, Path, 0, \"\", 0, 0, 0, 0, 0, false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The argument is PublishOnFinalizeFailure, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"reconcile_full_save\")",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The argument is ReleaseOwner, and _ConfigCommitOwned returns from its « reconcile_full_save » request before it reads that parameter."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ActualMandatoryDebt := _ConfigFullSaveRequest(true, , 0)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "_ConfigFullSaveRequest never reads TerminalRequired once InspectState is supplied, and this call supplies 0: it answers from the accepted intents before the parameter is used."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "&& State.bound_path != \"\" && _ConfigSchemaEntrySelected(State.bound_path)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty bound_path then reaches _ConfigSchemaEntrySelected, which refuses it because ConfigurationFile is never empty when it matches, so the answer is the same false; a real configuration path is absolute, so it is never the bare name \"mutated\"."
 		}
 	]
 }

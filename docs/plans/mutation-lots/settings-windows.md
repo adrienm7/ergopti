@@ -14,27 +14,24 @@ Branch `mutation/settings-windows-fin`, from `dev` acfc93334a with the repaired 
 
 - The 152 entries that waited for a second reading were read by two fresh readers told to refute them: 123 hold and are in the configuration, one mutant each;
   23 were code that decided nothing, removed; 6 were refuted and got a test or lost their code. The list itself is gone.
-- `settings/engine/io.ahk` and `settings/engine/migration/`, 14,942 mutants that no equivalent covers: the batches killed 10,801. The full run was stopped there,
-  before it judged the others alone. The others are open: a batch can miss a kill, so they are not all survivors.
+- `settings/engine/io.ahk` and the seven files of `settings/engine/migration/` are settled: about 4,000 open mutants got a test (43 new test files), or one of
+  365 new reasons. Eight fresh readers tried to refute each reason: 32 fell and got a test. Six mutants of `ConfigMigrateBoot` are still open.
 - The 47 entries that covered 249 mutants at once are gone. 115 of these mutants are named one by one, each read twice; the other 134 are measured again, since
   several were no equivalents (a value read after it was never set, text put in front of the journal, an empty shortcut that raised).
 - The tests of the shortcuts, keyboard, layouts, gestures and hotstrings packages that call these files now judge them too: they never did, so mutants they
   kill passed for survivors.
 
-Left, in this order: the open mutants of `io.ahk` and `migration/` (`migrate.ahk`, `ConfigMigrateBoot` first), the files never measured,
-then the final run with `--check-equivalents` and no budget.
+Left: the 36 other files, whose verdicts are too old to be kept, then the final run with `--check-equivalents` and no budget.
 
-The mutants of `registry_cache.ahk`, `encryptor_core.ahk` and `picker.ahk` that were known to be open now have a test or a reason; the measure of `picker.ahk`
-still has to confirm the condition that reads a version.
-
-Under way on 29 December, 18:45 (Paris): tests for the open mutants of `io.ahk`, `migration/transition.ahk`, `migration/transition_runtime.ahk`,
-`migration/legacy_folder_migration.ahk` and `ConfigMigrateBoot`. They are written, not proven yet, so not on this branch. `migrate_records.ahk`,
-`migrate_respell.ahk`, `unused_keys.ahk` and the rest of `migrate.ahk` are settled: every open mutant got a test or a reason a second reader tried to refute.
+A quick way to judge a few functions: the lane's own judge, asked only for the tests that name them. It settles 700 mutants in eight minutes, where the full lane,
+which asks every test that reaches a function, settled 12 in forty. Its kills are kept in the cache of the lane, so the final run reads them.
 
 Bugs fixed, each with a test seen red first:
 
 - the scan for unused keys raised at startup on a line of text in brackets inside a string;
 - a bracket in a comment, a quoted key or an inline table above the schema number made the migration refuse the file, or drop the comment beside the number;
+- a crash journal without its `paths.toml` was carried to the new folder, where every later start stopped on it;
+- a change whose journal came within five bytes of 64 KiB was applied and could never be closed;
 - the Encryptor left the decrypted text in memory when its file could not be written;
 - start at login from the root of a drive used the current folder of that drive;
 - the wizard got no answer when a gesture start lost its reservation;
@@ -44,7 +41,8 @@ Bugs fixed, each with a test seen red first:
 
 Not a bug: a magic key « Ù » is kept when the default is « ù », since AutoHotkey folds the case of A to Z only. A test says so.
 
-To try on a real machine: start at login for a driver placed at the root of a drive, then a new session.
+To try on a real machine: start at login for a driver placed at the root of a drive, then a new session; the move of the old folders on a PC whose Start Menu is
+redirected; a script chord whose release passes through the real keyboard hook.
 
 ## Command
 
