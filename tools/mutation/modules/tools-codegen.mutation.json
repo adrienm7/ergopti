@@ -485,7 +485,7 @@
 			"original": "lines.push('')",
 			"replacement": "void 0",
 			"occurrence": 1,
-			"reason": "The blank line after the features of a system comes before a heading: the document goes through Prettier, which writes the same blank line there."
+			"reason": "The blank line after the features of a system comes before a heading: its last line is one line of text, and the document goes through Prettier, which writes the same blank line there."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
@@ -493,7 +493,7 @@
 			"original": "lines.push('')",
 			"replacement": "void 0",
 			"occurrence": 2,
-			"reason": "The blank line after the actions of a system comes before a heading: the document goes through Prettier, which writes the same blank line there."
+			"reason": "The blank line after the actions of a system comes before a heading: its last line is one line of text, and the document goes through Prettier, which writes the same blank line there."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
@@ -501,7 +501,7 @@
 			"original": "lines.push('')",
 			"replacement": "void 0",
 			"occurrence": 3,
-			"reason": "The blank line after the menu entries of a system comes before a heading: the document goes through Prettier, which writes the same blank line there."
+			"reason": "The blank line after the menu entries of a system comes before a heading: its last line is one line of text, and the document goes through Prettier, which writes the same blank line there."
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-feature-inventory.cjs",
@@ -616,7 +616,7 @@
 			"original": "||",
 			"replacement": "&&",
 			"occurrence": 1,
-			"reason": "TOML has no null, so the first test is never true, and an entry that is no table has no emit_hs_key: the last test skips it alone."
+			"reason": "A falsy value of TOML is no table either, so the second test skips it as the first did; an entry that is no table has no emit_hs_key, which the last test asks for."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions-linux.cjs",
@@ -631,7 +631,7 @@
 			"original": "||",
 			"replacement": "&&",
 			"occurrence": 1,
-			"reason": "TOML has no null, so the first test is never true, and an entry that is no table has no emit_linux: the last test skips it alone."
+			"reason": "A falsy value of TOML is no table either, so the second test skips it as the first did; an entry that is no table has no emit_linux, which the last test asks for."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-gesture-emit-actions.cjs",
@@ -1879,14 +1879,6 @@
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
-			"source": "if (candidate !== '' && typeof en[candidate] === 'string' && en[candidate] !== '') {",
-			"original": "''",
-			"replacement": "'mutated'",
-			"occurrence": 1,
-			"reason": "No candidate key is empty, so the test holds with either text; « mutated » is no key of a feature."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-onboarding-catalogue.cjs",
 			"source": "if (dot <= 0) throw new Error(`${entryPath} is not a manifest path`);",
 			"original": "0",
 			"replacement": "1",
@@ -2330,24 +2322,8 @@
 			"source": "if (layer < 0 || end < 0)",
 			"original": "<",
 			"replacement": "<=",
-			"occurrence": 1,
-			"reason": "A schema opens with its brace, so the text of the first bound is never at index 0, the one place read otherwise."
-		},
-		{
-			"file": "{tools.codegen}/actions/codegen-tap-dance-schema.cjs",
-			"source": "if (layer < 0 || end < 0)",
-			"original": "<",
-			"replacement": "<=",
 			"occurrence": 2,
 			"reason": "The second bound is searched past the first one, so it is absent or far past index 0, the one place read otherwise."
-		},
-		{
-			"file": "{tools.codegen}/actions/codegen-tap-dance-schema.cjs",
-			"source": "if (layer < 0 || end < 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "A schema opens with its brace, so the text of the first bound is never at index 0: below 1 is below 0."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-tap-dance-schema.cjs",
