@@ -295,6 +295,23 @@ class Moment(unittest.TestCase):
         self.assertEqual(events[-1], "release")
 
 
+class Crash(unittest.TestCase):
+    """Which published release is started again: one that crashed before its place was taken."""
+
+    def crashed(self, log):
+        with mock.patch.object(proof, "read_logs", side_effect=[log]):
+            return proof.crashed(Path("p"))
+
+    def test_only_its_own_crash_before_the_swap_counts(self):
+        self.assertEqual(proof.CRASH_STARTS, 3)
+        crash = "12:00 [ERROR] Uncaught Error: Invalid memory read/write. | #1"
+        self.assertEqual(self.crashed(f"start\n{crash}\nend\n"), crash)
+        self.assertIsNone(self.crashed("start\nUncaught Error: something else\n"))
+        self.assertIsNone(self.crashed(""))
+        self.assertIsNone(self.crashed(f"{crash}\n{proof.SWAP_LINE}\n"))
+        self.assertIsNone(self.crashed(f"{proof.SWAP_LINE}\n{crash}\n"))
+
+
 class Clock:
     def __init__(self):
         self.now, self.sleeps = 50.0, []

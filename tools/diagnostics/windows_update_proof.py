@@ -14,7 +14,10 @@ The user's click comes at two moments, and each has its proof:
 - an update of a published release is accepted once that release has finished its
   start. Known limit: published releases have crashed while they updated (v1.1.5 and
   v1.2.1-dev.7, « Invalid memory read/write »), and a binary already published cannot
-  be repaired. What a hurried user of an old release meets is not proven here;
+  be repaired. What a hurried user of an old release meets is not proven here. A
+  published release that its own log shows crashed so, before it gave its place, is
+  started again, as its user would do: CRASH_STARTS starts at most, each crash is
+  printed, and any other failure is a failure at once;
 - an update of the application of this checkout is accepted as soon as it is offered,
   while its start is still going on, slowed to last long enough. This is the hurried
   user of every coming release, and it must succeed too.
@@ -101,6 +104,9 @@ SLOWED_PERCENT = 0.5
 # How many starts may be held before one is clicked in time. Only a click that could not
 # be made is tried again: an update that fails after it is a failure at once.
 HURRIED_TRIES = 3
+# The crash of the published releases, and how many starts one of them may take.
+CRASH_LINE = "Invalid memory read/write"
+CRASH_STARTS = 3
 # A slowed application opens its window slowly too.
 SLOWED_WINDOW_SECONDS = 240
 # What makes the installed copy of this build another file than the one it is offered.
@@ -391,6 +397,14 @@ def restarted(profile):
     return READY_LINE in read_logs(profile).rpartition(SWAP_LINE)[2]
 
 
+def crashed(profile):
+    """Return the log line of a crash that came before the application gave its place."""
+    log = read_logs(profile)
+    if SWAP_LINE in log:
+        return None
+    return next((line for line in log.splitlines() if CRASH_LINE in line), None)
+
+
 def update(archive, offered, home, hurried=False):
     """Start one application, accept its update and return what is left.
 
@@ -430,6 +444,7 @@ def update(archive, offered, home, hurried=False):
         )
     if observed["ready"]:
         observed["clean"] = bool(wait_for(lambda: len(list(folder.iterdir())) == 1, CLEAN_SECONDS))
+    observed["crash"] = None if observed["replaced"] else crashed(profile)
     kept = [file.read_text(encoding="utf-8") for file in profile.glob(f"*/config/{PERSONAL_FILE}")]
     observed["personal_file"] = kept == [PERSONAL_TEXT]
     observed["programs"] = sorted(file.name for file in folder.glob("*"))
@@ -488,6 +503,25 @@ def trust(work):
     return undo
 
 
+def reason_to_start_again(observed, reasons, hurried, start):
+    """Return why this start proves nothing and another is allowed, or nothing.
+
+    Args:
+        observed: What update() returned.
+        reasons: Why judge() refuses it.
+        hurried: Whether the click had to come before the start ended.
+        start: The number of this start, from 1.
+    """
+    if hurried:
+        if observed["timely"] or start >= HURRIED_TRIES:
+            return None
+        return f"not clicked during the start: try {start + 1} of {HURRIED_TRIES}"
+    if not reasons or not observed["crash"]:
+        return None
+    print(f"  the published version crashed: {observed['crash']}", flush=True)
+    return f"started again: {start + 1} of {CRASH_STARTS}" if start < CRASH_STARTS else None
+
+
 def attempt(name, archive, offered, home, hurried):
     """Update one application in its own folder and report it.
 
@@ -528,11 +562,11 @@ def run(application, output, disposable):
         for name, archive, hurried in [*proofs, ("this build, clicked early", current, True)]:
             home = work / "homes" / archive.parent.name
             observed, reasons = attempt(name, archive, offered / CURRENT_EXE, home, hurried)
-            for again in range(2, HURRIED_TRIES + 1):
-                if not hurried or observed["timely"]:
-                    break
-                print(f"  not clicked during the start: try {again} of {HURRIED_TRIES}", flush=True)
-                home = work / "homes" / f"{archive.parent.name}-{again}"
+            start = 1
+            while again := reason_to_start_again(observed, reasons, hurried, start):
+                start += 1
+                print(f"  {again}", flush=True)
+                home = work / "homes" / f"{archive.parent.name}-{start}"
                 observed, reasons = attempt(name, archive, offered / CURRENT_EXE, home, hurried)
             for reason in reasons:
                 print(f"  FAIL {reason}", flush=True)

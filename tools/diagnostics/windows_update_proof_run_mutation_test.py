@@ -28,7 +28,7 @@ class Updating(unittest.TestCase):
     """One published application, simulated through its files and logs."""
 
     def simulate(self, *, offers=True, opens=True, replaces=True, restarts=True, leaves=False,
-                 keeps=True, windows=(), hurried=False):  # fmt: skip
+                 keeps=True, windows=(), hurried=False, crashes=False):  # fmt: skip
         root = folder(self)
         archive = root / "Published.exe"
         archive.write_bytes(b"old")
@@ -77,7 +77,10 @@ class Updating(unittest.TestCase):
                 if hurried:
                     # The start that was going on ends after the click.
                     say("Driver fully initialised")
-                say("Swap acknowledged; requesting guarded shutdown.")
+                if crashes:
+                    say("Uncaught Error: Invalid memory read/write.")
+                if replaces or not crashes:
+                    say("Swap acknowledged; requesting guarded shutdown.")
             if seconds == proof.READY_SECONDS:
                 self.assertFalse(condition(), "the old application's own line is not the new one's")
                 if restarts:
@@ -118,6 +121,7 @@ class Updating(unittest.TestCase):
                 "replaced": True,
                 "ready": True,
                 "clean": True,
+                "crash": None,
                 "personal_file": True,
                 "programs": ["Published.exe"],
                 "folders": ["Ergopti", "app.log"],
@@ -161,6 +165,12 @@ class Updating(unittest.TestCase):
         self.assertEqual(state.slowed, [proof.SLOWED_PERCENT, "released"])
         self.assertEqual(state.waits, [180, 240, 120, 60])
         self.assertEqual(self.simulate(hurried=True, restarts=False)[0]["ready"], False)
+
+    def test_the_crash_of_an_update_that_did_not_end_is_reported(self):
+        crash = "Uncaught Error: Invalid memory read/write."
+        self.assertEqual(self.simulate(replaces=False, crashes=True)[0]["crash"], crash)
+        self.assertIsNone(self.simulate(replaces=False)[0]["crash"])
+        self.assertIsNone(self.simulate(crashes=True)[0]["crash"])
 
     def test_a_changed_personal_file_is_reported(self):
         self.assertFalse(self.simulate(keeps=False)[0]["personal_file"])
@@ -217,7 +227,17 @@ class Machine(unittest.TestCase):
 
 
 class Running(unittest.TestCase):
-    def run_proof(self, verdicts, *, used=(), crash=False, early=(), timely=("current",)):
+    def run_proof(
+        self,
+        verdicts,
+        *,
+        used=(),
+        crash=False,
+        early=(),
+        timely=("current",),
+        broken=(),
+        judge=None,
+    ):
         root = folder(self)
         application = root / "built.exe"
         application.write_bytes(b"built")
@@ -238,7 +258,8 @@ class Running(unittest.TestCase):
             (home / "profile/x.log").write_text("".join(f"line{i}\n" for i in range(100)))
             return {
                 "timely": home.name in timely,
-                "verdict": early if hurried else verdicts[int(home.name[1:])],
+                "crash": "the crash" if home.name in broken else None,
+                "verdict": early if hurried else verdicts[int(home.name[1:].partition("-")[0])],
             }
 
         output = io.StringIO()
@@ -250,7 +271,7 @@ class Running(unittest.TestCase):
             mock.patch.object(proof, "update", side_effect=update),
             mock.patch.object(proof, "stop", side_effect=lambda h: events.append(("stop", h))),
             mock.patch.object(proof, "command", side_effect=lambda *a: events.append(a)),
-            mock.patch.object(proof, "judge", side_effect=lambda o: o["verdict"]),
+            mock.patch.object(proof, "judge", side_effect=judge or (lambda o: o["verdict"])),
             contextlib.redirect_stdout(output),
         ):
             try:
@@ -292,7 +313,7 @@ class Running(unittest.TestCase):
         self.assertEqual(events[-1], ("undo",))
         self.assertEqual(output.count("  ok   updated and restarted"), 3)
         self.assertIn("t1 (A.exe)\n", output)
-        self.assertIn('  {"timely": false, "verdict": []}\n', output)
+        self.assertIn('  {"timely": false, "crash": null, "verdict": []}\n', output)
         self.assertNotIn("line99", output)
 
     def test_a_refusal_prints_its_reasons_and_the_last_eighty_log_lines(self):
@@ -321,6 +342,42 @@ class Running(unittest.TestCase):
             [event[3].name for event in events if event[0] == "update"][-1], "current-3"
         )
         self.assertEqual(output.count("  FAIL late\n"), 1)
+
+    def homes(self, events):
+        return [event[3].name for event in events if event[0] == "update"]
+
+    def test_a_published_release_that_crashed_is_started_again(self):
+        # Refused while it crashes; its verdict is good once it does not.
+        verdicts = [["not replaced"]]
+
+        def judge(observed):
+            return ["no"] if observed["crash"] else []
+
+        for broken, status, homes in (
+            (("t0",), 0, ["t0", "t0-2", "current"]),
+            (("t0", "t0-2"), 0, ["t0", "t0-2", "t0-3", "current"]),
+            (("t0", "t0-2", "t0-3"), 1, ["t0", "t0-2", "t0-3", "current"]),
+        ):
+            with self.subTest(broken):
+                got, events, output, _ = self.run_proof(verdicts, broken=broken, judge=judge)
+                self.assertEqual((got, self.homes(events)), (status, homes))
+                self.assertEqual(
+                    output.count("  the published version crashed: the crash\n"), len(broken)
+                )
+                self.assertIn("  started again: 2 of 3\n", output)
+                self.assertEqual(output.count("  FAIL no\n"), status)
+
+    def test_any_other_failure_is_red_at_once(self):
+        status, events, output, _ = self.run_proof([["why"]])
+        self.assertEqual((status, self.homes(events)), (1, ["t0", "current"]))
+        self.assertNotIn("started again", output)
+        # An update that succeeded is not started again, whatever its log holds.
+        status, events, _, _ = self.run_proof([[]], broken=("t0",))
+        self.assertEqual((status, self.homes(events)), (0, ["t0", "current"]))
+        # Nor is this build, which has no such excuse.
+        status, events, output, _ = self.run_proof([[]], early=("bad",), broken=("current",))
+        self.assertEqual((status, self.homes(events)), (1, ["t0", "current"]))
+        self.assertNotIn("crashed", output)
 
     def test_a_crash_still_stops_the_application_and_restores_the_machine(self):
         status, events, _, _work = self.run_proof([[]], crash=True)

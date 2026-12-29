@@ -58,7 +58,9 @@ class Running(runs.Running):
             mock.patch.object(proof, "trust", return_value=lambda: None),
             mock.patch.object(proof, "serve"),
             mock.patch.object(proof, "stop"),
-            mock.patch.object(proof, "update", return_value={"timely": True, "verdict": []}),
+            mock.patch.object(
+                proof, "update", return_value={"timely": True, "crash": None, "verdict": []}
+            ),
             mock.patch.object(proof, "judge", return_value=[]),
         ):
             self.assertEqual(proof.run(application, root / "out", True), 0)
@@ -77,7 +79,7 @@ class Running(runs.Running):
         def update(archive, offered, home, hurried):
             (home / "profile").mkdir(parents=True)
             (home / "profile/x.log").write_text("the last line\n")
-            return {"timely": True, "verdict": ["why"] if home.name == "bad" else []}
+            return {"timely": True, "crash": None, "verdict": ["why"] if home.name == "bad" else []}
 
         output = Stream()
         with (
@@ -93,7 +95,7 @@ class Running(runs.Running):
             self.assertEqual(proof.run(application, root / "out", False), 1)
         for line in (
             "bad (A.exe)",
-            '  {"timely": true, "verdict": ["why"]}',
+            '  {"timely": true, "crash": null, "verdict": ["why"]}',
             "  FAIL why",
             "the last line",
             "  ok   updated and restarted",
@@ -129,7 +131,7 @@ class Report(Running):
             (home / "profile/x.log").write_text("the profile's line\n")
             (home / "application").mkdir()
             (home / "application/other.log").write_text("a line beside the program\n")
-            return {"timely": True, "verdict": ["why"]}
+            return {"timely": True, "crash": None, "verdict": ["why"]}
 
         output = io.StringIO()
         with (
