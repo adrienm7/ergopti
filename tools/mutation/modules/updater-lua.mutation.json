@@ -5220,22 +5220,6 @@
 		},
 		{
 			"file": "{updater.package}/src/common/engine/check_session.lua",
-			"source": "if retired or expected ~= generation or revision ~= action_revision then return end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A retirement also takes a new action revision (cancel_report), which the last term still sees."
-		},
-		{
-			"file": "{updater.package}/src/common/engine/check_session.lua",
-			"source": "generation = generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 1,
-			"reason": "Only equality is read, and a session is never started again once retire has moved the counter the other way."
-		},
-		{
-			"file": "{updater.package}/src/common/engine/check_session.lua",
 			"source": "generation = generation + 1",
 			"original": "1",
 			"replacement": "2",
@@ -5245,18 +5229,10 @@
 		{
 			"file": "{updater.package}/src/common/engine/check_session.lua",
 			"source": "generation = generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 2,
-			"reason": "The session is retired, which every reader tests first; start, still running when a port retires it, only needs the number to differ from its own."
-		},
-		{
-			"file": "{updater.package}/src/common/engine/check_session.lua",
-			"source": "generation = generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "The session is retired, which every reader tests first; start, still running when a port retires it, only needs the number to differ from its own."
+			"reason": "Only equality is read and the counter still only grows, so after a retirement it differs from the number of every check already started, a start still running included."
 		},
 		{
 			"file": "{updater.package}/src/common/engine/release_parser.lua",
@@ -6360,6 +6336,55 @@
 			"reason": "The two texts only stand for « no release notified yet »: a release is offered only with a version number as its tag, equal to neither."
 		},
 		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "['last_notified_tag', 'tag']",
+			"original": "'tag'",
+			"replacement": "''",
+			"reason": "The word only names the fallback kind: any spelling but time, count and seed takes the same last branch of sanitizeState."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "if (span <= 0) return 0;",
+			"original": "span <= 0",
+			"replacement": "false",
+			"reason": "A span of 0 gives the remainder by 1, which is 0 as well, and the span is never negative: validateTiming refuses negative jitter settings and nextDue, the only caller, passes a positive interval."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "if (span <= 0) return 0;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "A span of 0 gives the remainder by 1, which is 0 as well."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "else if (now >= lastSuccessAt)",
+			"original": "now >= lastSuccessAt",
+			"replacement": "true",
+			"reason": "With a last success in the future the difference is negative, below the stale period plus the interval: the first is positive (validateTiming) and an interval is never negative."
+		},
+		{
+			"file": "{updater.package}/src/common/data/schedule.js",
+			"source": "else if (now >= lastSuccessAt)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "With both times equal the difference is 0, below the stale period (positive by validateTiming) plus the interval, which is never negative."
+		},
+		{
+			"file": "{updater.package}/src/common/data/version.js",
+			"source": "return left.length > right.length ? 1 : -1;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Both lengths differ here, so the two comparisons agree."
+		},
+		{
+			"file": "{updater.package}/src/common/data/version.js",
+			"source": "return left > right ? 1 : -1;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Equal texts returned on the line above, so the two comparisons agree."
+		},
+		{
 			"file": "{updater.package}/src/linux/engine/ownership_receipt.lua",
 			"source": "or path:sub(1, 1) == \"/\" or path:sub(-1) == \"/\" or path:find(\"//\", 1, true) then return false end",
 			"original": "1",
@@ -6650,55 +6675,6 @@
 			"original": "\".\"",
 			"replacement": "\"\"",
 			"reason": "cancel_path ends with a boot identifier of fixed length, so the path followed by the number still differs from the plain marker and from the one of every other dispatch."
-		},
-		{
-			"file": "{updater.package}/src/common/data/schedule.js",
-			"source": "['last_notified_tag', 'tag']",
-			"original": "'tag'",
-			"replacement": "''",
-			"reason": "The word only names the fallback kind: any spelling but time, count and seed takes the same last branch of sanitizeState."
-		},
-		{
-			"file": "{updater.package}/src/common/data/schedule.js",
-			"source": "if (span <= 0) return 0;",
-			"original": "span <= 0",
-			"replacement": "false",
-			"reason": "A span of 0 gives the remainder by 1, which is 0 as well, and validateTiming refuses the settings that would make it negative."
-		},
-		{
-			"file": "{updater.package}/src/common/data/schedule.js",
-			"source": "if (span <= 0) return 0;",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "A span of 0 gives the remainder by 1, which is 0 as well."
-		},
-		{
-			"file": "{updater.package}/src/common/data/schedule.js",
-			"source": "else if (now >= lastSuccessAt)",
-			"original": "now >= lastSuccessAt",
-			"replacement": "true",
-			"reason": "With a last success in the future the difference is negative, below the stale period, so the answer stays false."
-		},
-		{
-			"file": "{updater.package}/src/common/data/schedule.js",
-			"source": "else if (now >= lastSuccessAt)",
-			"original": ">=",
-			"replacement": ">",
-			"reason": "With both times equal the difference is 0, below the stale period, which validateTiming requires to be positive."
-		},
-		{
-			"file": "{updater.package}/src/common/data/version.js",
-			"source": "return left.length > right.length ? 1 : -1;",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Both lengths differ here, so the two comparisons agree."
-		},
-		{
-			"file": "{updater.package}/src/common/data/version.js",
-			"source": "return left > right ? 1 : -1;",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "Equal texts returned on the line above, so the two comparisons agree."
 		}
 	]
 }

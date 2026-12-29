@@ -422,4 +422,30 @@ helpers.describe("update window interrupted from inside a port", function()
 		helpers.assert_eq(w.session.start(), false)
 		helpers.assert_eq({ #w.pushed, w.logs }, { 1, {} })
 	end)
+
+	helpers.it("(update-window) keeps the check started while an odd answer is logged", function()
+		local w, restarted
+		w = window({ log = function(_, message)
+			if not restarted and message:find("answered without a known phase", 1, true) then
+				restarted = true
+				w.session.start()
+			end
+		end })
+		w.session.start()
+		w.answers[1]("odd")
+		helpers.assert_eq({ restarted, w.session.message().state, w.session.result() }, { true, "checking" })
+	end)
+
+	helpers.it("(update-window) says nothing of a start whose check started another and retired it", function()
+		local w, nested
+		w = window({ check = function()
+			if nested then return true end
+			nested = true
+			w.session.start()
+			w.session.retire()
+			return false
+		end })
+		helpers.assert_eq(w.session.start(), false)
+		helpers.assert_eq({ nested, w.logs }, { true, {} })
+	end)
 end)
