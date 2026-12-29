@@ -324,9 +324,10 @@ Tap-hold keys for the browser: one key that does one thing when tapped and anoth
 
 ### touch-keyboard
 
-What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer. (package, `@ergopti/touch-keyboard`)
+What the phone keyboards share, and the emoji picker of the computers with them: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer. (package, `@ergopti/touch-keyboard`)
 
 - The module: [`packages/features/touch-keyboard`](../packages/features/touch-keyboard)
+- Change how a search ranks the emojis: [`packages/features/touch-keyboard/src/common/emoji_catalogue.js`](../packages/features/touch-keyboard/src/common/emoji_catalogue.js)
 - Update the emojis and their search words: [`packages/features/touch-keyboard/catalog/common/emoji/list.txt`](../packages/features/touch-keyboard/catalog/common/emoji/list.txt)
 - Change the shapes and the rows of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/shapes.json`](../packages/features/touch-keyboard/catalog/common/shapes.json)
 - Change the ready-made rows and centers of the phone keyboard: [`packages/features/touch-keyboard/catalog/common/arrangements.json`](../packages/features/touch-keyboard/catalog/common/arrangements.json)

@@ -17,6 +17,7 @@
 //   changelog_bridge — changelog
 //   config_cleanup_bridge — config_cleanup
 //   dl_bridge — download_window
+//   emoji_picker_bridge — emoji_picker
 //   emulation_picker_bridge — emulation_picker
 //   ergotype_bridge — ergotype
 //   error_dialog — error_dialog

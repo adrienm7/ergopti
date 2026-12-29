@@ -279,7 +279,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Des abréviations personnelles](#personal-hotstrings) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Abréviations sur le téléphone](#phone-hotstrings) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Mots proposés](#word-suggestions) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des emojis avec leur recherche](#emojis) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
+| [Des emojis avec leur recherche](#emojis) | Oui | Oui | Oui | Oui | Oui |
 | [Ce qui a été copié](#clipboard-history) | Non | Non | Non | Oui | Oui |
 | [Dates et informations personnelles](#live-hotstrings) | Oui | Oui | Oui | Oui | Pas encore |
 | [Chercher une abréviation](#hotstring-search) | Oui | Oui | Oui | Pas encore | Pas encore |
@@ -349,7 +349,7 @@ Réglages : Nombre de suggestions · Remplir la barre · Espace après une sugge
 
 ### Des emojis avec leur recherche
 
-Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.
+Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
 
 Par exemple : « chat » propose aussi 🐱.
 
@@ -1552,7 +1552,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Des emojis avec leur recherche](#emojis), [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

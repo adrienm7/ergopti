@@ -269,6 +269,19 @@
 			"from": ["{keyviz}/src/web/keyviz.css"]
 		},
 		{
+			"to": "{lab.ui}/emoji_picker/emoji_catalogue.js",
+			"from": ["{packages}/features/touch-keyboard/src/common/emoji_catalogue.js"]
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/data/_generated/emoji_data.js",
+			"from": ["{packages}/features/touch-keyboard/_generated/web/emoji_data.js"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/data/locales",
+			"from": ["{packages}/features/touch-keyboard/catalog/common/emoji/names"]
+		},
+		{
 			"to": "{ergoptia.shared}/hotstrings/engine",
 			"from": ["{hotstrings}/src/common"]
 		},
@@ -1102,6 +1115,10 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keyboard_map",
 			"from": ["{keyboard.package}/tests/common/unit/keyboard_map"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/emoji_picker",
+			"from": ["{keyboard.package}/tests/common/unit/emoji_picker"]
 		},
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keymap_layers",

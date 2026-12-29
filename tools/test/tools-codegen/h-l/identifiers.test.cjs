@@ -57,7 +57,7 @@ const LUA_ONLY = [
 	'linux_host_environment',
 	'linux_input'
 ];
-const LUA_AND_AHK = ['hotstring_template', 'hotstring_import', 'locales'];
+const LUA_AND_AHK = ['hotstring_template', 'emoji_picker', 'hotstring_import', 'locales'];
 const MACOS_ONLY = ['macos_notifications', 'macos_former', 'macos_host'];
 
 /** One distinct value per group, so a group in the wrong projection shows. */
@@ -258,6 +258,7 @@ test('AutoHotkey gets its own groups as upper-cased statics, BOM first', (t) => 
 		'DevSource',
 		'FieldReport',
 		'HotstringTemplate',
+		'EmojiPicker',
 		'HotstringImport',
 		'Locales',
 		'WindowsVendor',
@@ -276,7 +277,7 @@ test('each written file is reported and the values are counted', (t) => {
 	for (const file of Object.values(OUT))
 		assert.ok(repo.result.stdout.includes(`wrote ${file}\n`), file);
 	// 20 groups of one value and app with two.
-	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 22 value\(s\) in 7 group\(s\)\./);
+	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 23 value\(s\) in 7 group\(s\)\./);
 });
 
 // ===========================

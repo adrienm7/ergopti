@@ -1288,6 +1288,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_writer_picker.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_scope.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_writer_stage.ahk"] := true
+		Names["unit/keyboard/engine/test_emoji_picker.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
@@ -3327,6 +3328,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_picker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_scope.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_writer_stage.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_emoji_picker.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk
