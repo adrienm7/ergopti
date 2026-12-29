@@ -144,7 +144,7 @@ local function install(s, options)
 	package.loaded[ISSUER] = s.issuer
 	package.loaded[FOCUS] = { getFocused = function() return s.focused end }
 	-- The hook trusts only a reader its own load built.
-	package.loaded[READER], package.loaded[HOOK] = nil, nil
+	package.loaded[READER], package.loaded[HOOK] = options.warm_reader and reader or nil, nil
 	package.preload[READER] = function() return reader end
 	s.writer = helpers.load_module(WRITER)
 	s.writer._set_backend(wire_backend(s))
@@ -246,7 +246,7 @@ local function close(s, saved, preloaded)
 end
 
 --- Runs `body(session)` with the hook capturing the scripted keyboard.
---- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, layout_source?, before?(s), idle? }
+--- @param options table|nil { start?, engine?, on_tap?, observe?, keyboards?, pointers?, layout?, layout_source?, warm_reader?, before?(s), idle? }
 ---   `start` adds or replaces start options (false removes a recorder), `idle`
 ---   leaves the hook stopped.
 --- @param body function

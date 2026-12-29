@@ -22,6 +22,14 @@ helpers.describe("position observation: after the capture changed", function()
 		local changes = {
 			["restarted"] = function(s) s.hook.stop(); s.hook.start(s.start) end,
 			["a replaced port"] = function(s) s.hook.cancel_position = yes end,
+			["a keyboard with another name"] = function(s)
+				s.on.finder.physical_sources = function(base, paths)
+					local rows = base(paths)
+					for _, row in ipairs(rows) do row.name = "renamed keyboard" end
+					return rows
+				end
+				s.hook.physical_source_receipt()
+			end,
 			["a replaced finder"] = function() package.loaded["hotstrings.engine.device_finder"] = {} end,
 			["a lost finder"] = function() package.loaded["hotstrings.engine.device_finder"] = nil end,
 		}
@@ -102,6 +110,23 @@ helpers.describe("position observation: a helper replaced by the last check of t
 			assert(s.hook.capture_position(yes, function() told = told + 1; return true end))
 			s.type({ A, 1 })
 			assert_eq({ checks, told, s.wire }, { 2, 0, { "30:1" } })
+		end)
+	end)
+end)
+
+helpers.describe("position observation: a press that ends while its page is asked", function()
+	helpers.it("tells the page nothing", function()
+		Dispatch.session(nil, function(s)
+			local pressed, asked, told = false, 0, 0
+			assert(s.hook.capture_position(function()
+				if pressed then asked = asked + 1 end
+				-- The last question before the page would be told.
+				if asked == 2 then s.on.reader.event_current = function() return false end end
+				return true
+			end, function() told = told + 1; return true end))
+			pressed = true
+			s.type({ A, 1 })
+			assert_eq({ asked, told, s.wire }, { 2, 0, { "30:1" } })
 		end)
 	end)
 end)
