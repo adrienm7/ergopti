@@ -83,6 +83,41 @@ class OrderDirective(unittest.TestCase):
                 owner._hs_parse_ordered("")
 
 
+class LineEnds(unittest.TestCase):
+    """TOML ends a line on a line feed only; Python's splitlines() also cuts elsewhere."""
+
+    MARKS = ("\u2028", "\u2029", "\x85")
+
+    def test_an_ordered_file_keeps_the_marks_it_holds(self):
+        for mark in self.MARKS:
+            with self.subTest(repr(mark)):
+                source = (
+                    f'{DIRECTIVE}\n# a{mark}b\nk = "a{mark}b"\n[[s]]\n'
+                    f'"x{mark}y" = {{ output = "a{mark}b" }}\n'
+                )
+                self.assertEqual(owner._hs_rebuild(owner._hs_parse(source)), source)
+
+    def test_a_sorted_file_keeps_the_marks_it_holds(self):
+        for mark in self.MARKS:
+            with self.subTest(repr(mark)):
+                parsed = owner._hs_parse(
+                    f'k = "a{mark}b"\n[[s]]\n# c{mark}d\n"x{mark}y" = {{ output = "{mark}b" }}\n'
+                )
+                self.assertEqual(
+                    parsed,
+                    {
+                        "meta_lines": [f'k = "a{mark}b"'],
+                        "sections": {"s": [(f"x{mark}y", f'{{ output = "{mark}b" }}')]},
+                        "comments": {("s", f"x{mark}y"): [f"# c{mark}d"]},
+                    },
+                )
+
+    def test_a_mark_in_a_comment_never_opens_the_file_early(self):
+        for mark in self.MARKS:
+            with self.subTest(repr(mark)):
+                self.assertTrue(owner._hs_preserves_rule_order(f"# a{mark}b\n{DIRECTIVE}\n"))
+
+
 class SortKey(unittest.TestCase):
     def test_accents_and_ligatures_sort_with_their_base_letters(self):
         words = ["z", "é", "f", "E", "e", "œuf", "ofx", "of", "æ", "ad", "af"]
