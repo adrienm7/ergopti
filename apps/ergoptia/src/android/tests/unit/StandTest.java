@@ -45,6 +45,8 @@ public class StandTest {
 		dp = t.v.getResources().getDisplayMetrics().density;
 		t.k.setInputView(t.fr);
 		stage = (Stage) t.f(t.k, "stage");
+		// As Android does when it shows the keys.
+		((View) stage.getParent()).setVisibility(View.VISIBLE);
 		lay();
 	}
 
@@ -245,6 +247,11 @@ public class StandTest {
 		Assert.assertEquals(band, o.contentTopInsets);
 		Assert.assertEquals(band, o.visibleTopInsets);
 		Assert.assertEquals(new Rect(0, band, width, stage.getHeight()), o.touchableRegion.getBounds());
+		// Keys put away leave the whole window already.
+		((View) stage.getParent()).setVisibility(View.GONE);
+		o = new InputMethodService.Insets();
+		stage.insets(o);
+		Assert.assertEquals(0, o.contentTopInsets);
 	}
 
 	/** Sideways the keys tell their own height: nothing is added. */

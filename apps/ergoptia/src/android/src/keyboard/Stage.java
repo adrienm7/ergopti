@@ -559,6 +559,8 @@ final class Stage extends FrameLayout {
 	/** Around a floating keyboard and above any other, the application keeps its height and takes the touches. */
 	void insets(InputMethodService.Insets o) {
 		if (!floats()) {
+			// Once Android has put the keys away, it already counts the whole window as the application's.
+			if (getParent() instanceof View && ((View) getParent()).getVisibility() != VISIBLE) return;
 			o.contentTopInsets += clear;
 			o.visibleTopInsets += clear;
 			if (clear == 0 || o.touchableInsets != InputMethodService.Insets.TOUCHABLE_INSETS_FRAME) return;
