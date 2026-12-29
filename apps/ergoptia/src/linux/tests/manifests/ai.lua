@@ -303,4 +303,9 @@ return {
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_every_entry_point",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_a_late_callbacks",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_b_agent_after_the_end",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_interrupted_steps",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_c_agent_dialog",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_agent_command",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_collision_frame",
+	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_interrupted_endings",
 }
