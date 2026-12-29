@@ -184,6 +184,15 @@ helpers.describe("the space after a magic-key expansion (macOS): the next key", 
 		helpers.assert_eq(typed("fb★,", { undo_off = true }), "Facebook,")
 	end)
 
+	helpers.it("is taken back after a hotstring the magic key ended as its end character", function()
+		helpers.assert_eq(typed("gm★"), "Gmail ")
+		helpers.assert_eq(typed("gm★,"), "Gmail,")
+		with_screen({}, function(screen)
+			screen.type("gm★")
+			helpers.assert_eq(screen.backspace(), "Gmail", "Backspace removes the space first")
+		end)
+	end)
+
 	helpers.it("is not doubled by Space, and the second Space is the user's", function()
 		with_screen({}, function(screen)
 			helpers.assert_eq(screen.type("fb★ "), "Facebook ")
