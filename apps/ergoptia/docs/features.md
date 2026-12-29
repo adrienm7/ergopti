@@ -289,7 +289,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
 | [Words it learns](#learned-words) | Not yet | In another form | In another form | Yes | Yes |
 | [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Yes |
-| [Dictation](#dictation) | No | No | No | Yes | Not possible |
+| [Dictation](#dictation) | Yes | Yes | Not possible | Yes | Not possible |
 | [GIFs and memes](#gif-search) | No | No | No | Yes | Not possible |
 | [A preview before the text](#expansion-preview) | Yes | Yes | Yes | In another form | In another form |
 | [A reminder of a forgotten abbreviation](#hotstring-reminder) | Yes | Yes | Yes | Not yet | Not yet |
@@ -461,9 +461,9 @@ Settings: Keep the sensitive copies · Offer them in the bar · Hide them · Als
 
 ### Dictation
 
-The microphone key writes what is said. It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.
+What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Linux: Linux desktops come with no dictation that a program can start.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
 Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
@@ -1550,7 +1550,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Dictation](#dictation), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

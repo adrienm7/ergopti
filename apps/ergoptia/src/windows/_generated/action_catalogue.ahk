@@ -231,6 +231,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
 	Items.Push({ Kind: "action", Id: "search_web" })
 	Items.Push({ Kind: "action", Id: "speak_selection" })
+	Items.Push({ Kind: "action", Id: "dictation" })
 	Items.Push({ Kind: "action", Id: "copy_selected_path" })
 	Items.Push({ Kind: "action", Id: "teleport_mouse" })
 	Items.Push({ Kind: "action", Id: "spotlight_mouse" })
@@ -324,6 +325,7 @@ GestureActionCatalogueData() {
 	Actions["desktop_next_wrap"] := { Family: "sg", LabelKey: "sg_actions.desktop_next_wrap", Parameter: "", Confirm: false }
 	Actions["desktop_prev"] := { Family: "sg", LabelKey: "sg_actions.desktop_prev", Parameter: "", Confirm: false }
 	Actions["desktop_prev_wrap"] := { Family: "sg", LabelKey: "sg_actions.desktop_prev_wrap", Parameter: "", Confirm: false }
+	Actions["dictation"] := { Family: "sg", LabelKey: "sg_actions.dictation", Parameter: "", Confirm: false }
 	Actions["display_mirror_toggle"] := { Family: "sg", LabelKey: "sg_actions.display_mirror_toggle", Parameter: "", Confirm: false }
 	Actions["doc_end"] := { Family: "sg", LabelKey: "sg_actions.doc_end", Parameter: "", Confirm: false }
 	Actions["doc_start"] := { Family: "sg", LabelKey: "sg_actions.doc_start", Parameter: "", Confirm: false }

@@ -4429,35 +4429,30 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "absent",
-					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "absent",
+					"state": "impossible",
 					"reason": {
-						"en": "Only in the phone keyboard for now.",
-						"fr": "Seulement dans le clavier du téléphone pour l’instant."
+						"en": "Linux desktops come with no dictation that a program can start.",
+						"fr": "Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer."
 					},
 					"see": null,
 					"note": null
@@ -4545,8 +4540,8 @@
 			"text": {
 				"en": {
 					"name": "Dictation",
-					"summary": "The microphone key writes what is said.",
-					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.",
+					"summary": "What is said aloud is written.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": [
 						"dictation",
 						"voice",
@@ -4556,8 +4551,8 @@
 				},
 				"fr": {
 					"name": "Dictée",
-					"summary": "La touche du micro écrit ce qui est dit.",
-					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
+					"summary": "Ce qui est dit à voix haute s’écrit.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": [
 						"dictée",
 						"voix",
@@ -16015,6 +16010,7 @@
 					"features": [
 						"hotstring-search",
 						"phone-sums",
+						"dictation",
 						"hotstring-reminder",
 						"typography",
 						"leave-my-text",

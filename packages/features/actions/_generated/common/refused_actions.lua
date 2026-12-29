@@ -78,6 +78,7 @@ return {
 		{ id = "remove_quarantine_selection", reason_key = "platform_reason.action_download_mark_is_each_systems", before = "make_executable_selection" },
 		{ id = "unblock_file_selection", reason_key = "platform_reason.action_download_mark_is_each_systems", before = "make_executable_selection" },
 		{ id = "display_mirror_toggle", reason_key = "platform_reason.action_mirroring_is_the_systems_projection_menu", after = "activity_simulation" },
+		{ id = "dictation", reason_key = "platform_reason.action_dictation_is_not_in_linux_desktops", after = "speak_selection" },
 		{ id = "layer_on", reason_key = "platform_reason.action_navigation_layer_switch_is_karabiner", after = "caps_lock" },
 		{ id = "layer_off", reason_key = "platform_reason.action_navigation_layer_switch_is_karabiner", after = "layer_on" },
 		{ id = "capsword", reason_key = "platform_reason.action_same_action_under_another_name", after = "layer_off" },

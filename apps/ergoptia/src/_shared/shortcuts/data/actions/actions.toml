@@ -1534,6 +1534,15 @@ requires_linux = ["tool:xclip", "tool:xdg-open"]
 platform = "all"
 requires_linux = ["tool:xclip", "tool:spd-say"]
 
+# The dictation of the system: voice typing on Windows (Win+H), the item AppKit
+# adds to the Edit menu of an application on macOS. What is said goes where the
+# user's own settings of the system send it, never through this program.
+[sg_actions.dictation]
+platform = "ahk,hs"
+emit_ahk = "#h"
+reason_linux = "platform_reason.action_dictation_is_not_in_linux_desktops"
+equivalent_linux = ["run_command"]
+
 # Explorer's setting on Windows, for every window; the file manager's own
 # shortcut on macOS (it works in an open or save dialog too) and Linux.
 [sg_actions.hidden_files_toggle]
@@ -2351,6 +2360,7 @@ items = [
     "display_mirror_toggle",
     "search_web",
     "speak_selection",
+    "dictation",
     "copy_selected_path",
     "teleport_mouse",
     "spotlight_mouse",

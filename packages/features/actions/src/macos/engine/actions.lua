@@ -1533,7 +1533,7 @@ end
 for _, id in ipairs({ "sleep_computer", "log_out", "restart_computer", "shut_down", "open_task_manager", "wifi_toggle" }) do
 	sg(id, owner_action("gestures.engine.session_actions", id))
 end
-for _, id in ipairs({ "speak_selection", "hidden_files_toggle" }) do
+for _, id in ipairs({ "speak_selection", "hidden_files_toggle", "dictation" }) do
 	sg(id, owner_action("gestures.engine.speech_actions", id))
 end
 -- Clicks and wheel turns where the pointer is (gestures/engine/pointer_actions.lua).

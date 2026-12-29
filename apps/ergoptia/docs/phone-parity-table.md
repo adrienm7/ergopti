@@ -13,8 +13,8 @@ Every computer feature and setting, bindable action and navigation layer entry o
 
 | Phone   | Have | Partial | Could | Cannot |
 | ------- | ---: | ------: | ----: | -----: |
-| Android |  162 |     160 |   155 |    282 |
-| iOS     |   66 |      95 |   181 |    417 |
+| Android |  163 |     160 |   155 |    282 |
+| iOS     |   66 |      95 |   181 |    418 |
 
 ## Features and settings (425)
 
@@ -446,7 +446,7 @@ Every computer feature and setting, bindable action and navigation layer entry o
 | `layout.on_pause`                                             | Layout when script is paused                                                              | — A setting of the computer's physical keyboard or of the system's layout.                                                                                                                        | — iOS writes with one of Apple's layouts on a physical keyboard; no way was found for an app to supply or change one.                                                               |
 | `layout.on_resume`                                            | Layout when script is active                                                              | — A setting of the computer's physical keyboard or of the system's layout.                                                                                                                        | — iOS writes with one of Apple's layouts on a physical keyboard; no way was found for an app to supply or change one.                                                               |
 
-## Bindable actions (284)
+## Bindable actions (285)
 
 | Entry                                        | Label                                                | Android                                                                                                                                       | iOS                                                                                                       |
 | -------------------------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -637,6 +637,7 @@ Every computer feature and setting, bindable action and navigation layer entry o
 | `sg_actions.open_system_settings`            | ⚙ System settings                                   | ✓ [Actions.java](../src/android/src/keyboard/Actions.java)                                                                                    | — A keyboard extension cannot open another application.                                                   |
 | `sg_actions.copy_selected_path`              | 📋 Copy the path, or open / search the selection     | — An action on the computer's windows, desktops, mouse, files or system that no Android keyboard may perform.                                 | — An action on the computer's windows, desktops, mouse, files or system that no iOS keyboard may perform. |
 | `sg_actions.speak_selection`                 | 🔊 Read the selection aloud                          | ✓ [Lecture.java](../src/android/src/keyboard/Lecture.java)                                                                                    | ○ AVSpeechSynthesizer could read the text before the caret aloud.                                         |
+| `sg_actions.dictation`                       | 🎙️ Dictation                                         | ✓ [Dictee.java](../src/android/src/keyboard/Dictee.java)                                                                                      | — iOS keeps the microphone from every added keyboard; its own dictation key stays under the keyboard.     |
 | `sg_actions.hidden_files_toggle`             | 👁 Show or hide the hidden files                     | — An action on the computer's windows, desktops, mouse, files or system that no Android keyboard may perform.                                 | — An action on the computer's windows, desktops, mouse, files or system that no iOS keyboard may perform. |
 | `sg_actions.search_web`                      | 🔍 Web search [configurable]                         | ✓ [Actions.java](../src/android/src/keyboard/Actions.java)                                                                                    | — A keyboard extension cannot open another application.                                                   |
 | `sg_actions.teleport_mouse`                  | 🖱 Teleport mouse                                    | — An action on the computer's windows, desktops, mouse, files or system that no Android keyboard may perform.                                 | — An action on the computer's windows, desktops, mouse, files or system that no iOS keyboard may perform. |

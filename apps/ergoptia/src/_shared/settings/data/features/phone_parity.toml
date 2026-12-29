@@ -939,6 +939,10 @@ ios = { status = "could", reason = "The app could show the releases of the keybo
 android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
 ios = { status = "could", reason = "AVSpeechSynthesizer could read the text before the caret aloud." }
 
+[rules."sg_actions.dictation"]
+android = { status = "have", evidence = "android/Dictee.java#Dictee" }
+ios = { status = "cannot", reason = "iOS keeps the microphone from every added keyboard; its own dictation key stays under the keyboard." }
+
 [rules."sg_actions.search_web"]
 android = { status = "have", evidence = 'android/Actions.java#"search"' }
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }

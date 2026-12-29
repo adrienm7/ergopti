@@ -224,6 +224,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R25 |
 | `search_web` | 🔍 Web search [configurable] | yes | yes | yes (tool:xclip, tool:xdg-open) |
 | `speak_selection` | 🔊 Read the selection aloud | yes | yes | yes (tool:xclip, tool:spd-say) |
+| `dictation` | 🎙️ Dictation | yes | yes | no, R26; use `run_command` |
 | `copy_selected_path` | 📋 Copy the path, or open / search the selection | yes | yes | yes (tool:xclip, tool:xdg-open) |
 | `teleport_mouse` | 🖱 Teleport mouse | yes | yes | yes (session:x11, tool:xdotool, tool:xrandr) |
 | `spotlight_mouse` | 🔦 Mouse spotlight | yes | yes | yes (session:x11, tool:xdotool, tool:xrandr) |
@@ -232,8 +233,8 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `caps_word` | ⇪★ CapsWord (capitals to the end of the word) | yes | no, R4; use `capsword` | yes |
 | `space` | ␣ Space | yes | yes | yes |
 | `caps_lock` | ⇪ CapsLock | yes | no, R4; use `toggle_capslock` | yes |
-| `layer_on` | 🗂 Nav layer ON | no, R26 | yes | no, R26 |
-| `layer_off` | 🗂 Nav layer OFF | no, R26 | yes | no, R26 |
+| `layer_on` | 🗂 Nav layer ON | no, R27 | yes | no, R27 |
+| `layer_off` | 🗂 Nav layer OFF | no, R27 | yes | no, R27 |
 | `capsword` | ⇪★ CapsWord | no, R4; use `caps_word` | yes | no, R4; use `caps_word` |
 | `sticky_shift` | 📌 Sticky Shift | no, R4; use `one_shot_shift` | yes | no, R4; use `one_shot_shift` |
 | `sticky_ctrl` | 📌 Sticky Ctrl | yes | yes | yes |
@@ -276,31 +277,31 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `script_reload` | ↻ Reload | yes | yes | yes |
 | `script_save_reload` | ↻ Save and reload | yes | yes | yes |
 | `script_quit` | ✕ Quit | yes | yes | yes |
-| `open_console` | ▤ Console | no, R27 | yes | no, R27 |
-| `open_window_spy` | Window inspector | yes | no, R27 | no, R27 |
-| `open_list_vars` | Variable state | yes | no, R27 | no, R27 |
-| `open_key_history` | Key history | yes | no, R27 | no, R27 |
+| `open_console` | ▤ Console | no, R28 | yes | no, R28 |
+| `open_window_spy` | Window inspector | yes | no, R28 | no, R28 |
+| `open_list_vars` | Variable state | yes | no, R28 | no, R28 |
+| `open_key_history` | Key history | yes | no, R28 | no, R28 |
 
 ## Continuous swipes (axis actions)
 
 | Action | Label | Windows | macOS | Linux |
 | --- | --- | --- | --- | --- |
-| `tabs` | ⧉ Tabs | no, R28; use `tab_prev`, `tab_next` | yes | no, R28; use `tab_prev`, `tab_next` |
-| `char` | A Characters | no, R28; use `arrow_left`, `arrow_right` | yes | no, R28; use `arrow_left`, `arrow_right` |
-| `char_sel` | ⬚ A Sel. Characters | no, R28; use `sel_left`, `sel_right` | yes | no, R28; use `sel_left`, `sel_right` |
-| `line_arrow` | ↕ Lines (Arrows) | no, R28; use `arrow_up`, `arrow_down` | yes | no, R28; use `arrow_up`, `arrow_down` |
-| `line_sel` | ⬚ ↕ Sel. Lines | no, R28; use `sel_up`, `sel_down` | yes | no, R28; use `sel_up`, `sel_down` |
-| `words` | ↞↠ Words | no, R28; use `word_prev`, `word_next` | yes | no, R28; use `word_prev`, `word_next` |
-| `words_sel` | ⬚ ↞↠ Sel. Words | no, R28; use `sel_word_prev`, `sel_word_next` | yes | no, R28; use `sel_word_prev`, `sel_word_next` |
-| `windows` | ◱ Windows | no, R28; use `win_prev`, `win_next` | yes | no, R28; use `win_prev`, `win_next` |
-| `spaces` | ▢ Spaces | no, R28; use `desktop_prev`, `desktop_next` | yes | no, R28; use `desktop_prev`, `desktop_next` |
-| `volume` | 🔊 Volume | no, R28; use `vol_down`, `vol_up` | yes | no, R28; use `vol_down`, `vol_up` |
-| `brightness` | ☀ Brightness | no, R28; use `brightness_down`, `brightness_up` | yes | no, R28; use `brightness_down`, `brightness_up` |
-| `tracks` | ♫ Tracks | no, R28; use `track_prev`, `track_next` | yes | no, R28; use `track_prev`, `track_next` |
-| `lines` | ↕ Lines (Alt) | no, R28; use `line_up`, `line_down` | yes | no, R28; use `line_up`, `line_down` |
-| `line_bounds` | ↔ Line (start/end) | no, R28; use `line_start`, `line_end` | yes | no, R28; use `line_start`, `line_end` |
-| `paragraphs` | ¶ Paragraphs | no, R28; use `para_prev`, `para_next` | yes | no, R28; use `para_prev`, `para_next` |
-| `document` | 📄 Document (start/end) | no, R28; use `doc_start`, `doc_end` | yes | no, R28; use `doc_start`, `doc_end` |
+| `tabs` | ⧉ Tabs | no, R29; use `tab_prev`, `tab_next` | yes | no, R29; use `tab_prev`, `tab_next` |
+| `char` | A Characters | no, R29; use `arrow_left`, `arrow_right` | yes | no, R29; use `arrow_left`, `arrow_right` |
+| `char_sel` | ⬚ A Sel. Characters | no, R29; use `sel_left`, `sel_right` | yes | no, R29; use `sel_left`, `sel_right` |
+| `line_arrow` | ↕ Lines (Arrows) | no, R29; use `arrow_up`, `arrow_down` | yes | no, R29; use `arrow_up`, `arrow_down` |
+| `line_sel` | ⬚ ↕ Sel. Lines | no, R29; use `sel_up`, `sel_down` | yes | no, R29; use `sel_up`, `sel_down` |
+| `words` | ↞↠ Words | no, R29; use `word_prev`, `word_next` | yes | no, R29; use `word_prev`, `word_next` |
+| `words_sel` | ⬚ ↞↠ Sel. Words | no, R29; use `sel_word_prev`, `sel_word_next` | yes | no, R29; use `sel_word_prev`, `sel_word_next` |
+| `windows` | ◱ Windows | no, R29; use `win_prev`, `win_next` | yes | no, R29; use `win_prev`, `win_next` |
+| `spaces` | ▢ Spaces | no, R29; use `desktop_prev`, `desktop_next` | yes | no, R29; use `desktop_prev`, `desktop_next` |
+| `volume` | 🔊 Volume | no, R29; use `vol_down`, `vol_up` | yes | no, R29; use `vol_down`, `vol_up` |
+| `brightness` | ☀ Brightness | no, R29; use `brightness_down`, `brightness_up` | yes | no, R29; use `brightness_down`, `brightness_up` |
+| `tracks` | ♫ Tracks | no, R29; use `track_prev`, `track_next` | yes | no, R29; use `track_prev`, `track_next` |
+| `lines` | ↕ Lines (Alt) | no, R29; use `line_up`, `line_down` | yes | no, R29; use `line_up`, `line_down` |
+| `line_bounds` | ↔ Line (start/end) | no, R29; use `line_start`, `line_end` | yes | no, R29; use `line_start`, `line_end` |
+| `paragraphs` | ¶ Paragraphs | no, R29; use `para_prev`, `para_next` | yes | no, R29; use `para_prev`, `para_next` |
+| `document` | 📄 Document (start/end) | no, R29; use `doc_start`, `doc_end` | yes | no, R29; use `doc_start`, `doc_end` |
 
 ## Reasons
 
@@ -331,6 +332,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | R23 | `platform_reason.action_executable_permission_is_unix` | Not on Windows: a file runs there because of its extension, not because of an executable permission. |
 | R24 | `platform_reason.action_take_note_uses_notepad` | macOS provides Quick Note (Fn+Q) instead of opening a plain-text notes file. |
 | R25 | `platform_reason.action_mirroring_is_the_systems_projection_menu` | No toggle on Linux: GNOME and KDE choose Duplicate in their own Super+P display switcher; bind that key as a keystroke. |
-| R26 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
-| R27 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open. |
-| R28 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |
+| R26 | `platform_reason.action_dictation_is_not_in_linux_desktops` | Not on Linux: Linux desktops come with no dictation that another program could start. If a dictation program is installed, run its command instead. |
+| R27 | `platform_reason.action_navigation_layer_switch_is_karabiner` | macOS only: these switch the navigation layer kept inside Karabiner-Elements. On Windows and Linux the layer follows the key held down and has no switch to set. |
+| R28 | `platform_reason.debug_surface_is_each_drivers_own` | Each driver debugs through its own runtime: Windows provides a window inspector, a variable listing and a key history, and macOS provides a Lua console. The other runtimes have nothing equivalent to open. |
+| R29 | `platform_reason.action_continuous_swipe_is_macos` | macOS only: a continuous swipe follows the fingers while they move, which only the macOS driver reads. Windows gets finished gestures from its touchpad settings and Linux acts once a swipe ends: use the equivalent single-step actions. |

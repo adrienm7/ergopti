@@ -289,7 +289,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mots appris](#learned-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Les mots de passe copiés, pendant une heure](#sensitive-copies) | Non | Non | Non | Oui | Oui |
-| [Dictée](#dictation) | Non | Non | Non | Oui | Impossible |
+| [Dictée](#dictation) | Oui | Oui | Impossible | Oui | Impossible |
 | [GIF et mèmes](#gif-search) | Non | Non | Non | Oui | Impossible |
 | [Un aperçu avant le texte](#expansion-preview) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Un rappel des abréviations oubliées](#hotstring-reminder) | Oui | Oui | Oui | Pas encore | Pas encore |
@@ -461,9 +461,9 @@ Réglages : Garder les copies sensibles · Les proposer dans la barre · Les mas
 
 ### Dictée
 
-La touche du micro écrit ce qui est dit. Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».
+Ce qui est dit à voix haute s’écrit. Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.
 
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- Linux : Les bureaux Linux n’ont pas de dictée qu’un programme puisse lancer.
 - iOS : iOS refuse le micro à tout clavier ajouté. Sa propre dictée reste.
 
 Réglages : Langue · Continuer après une pause · Signes dits à voix haute · Ordres à voix haute · Son au départ
@@ -1550,7 +1550,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Dictée](#dictation), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

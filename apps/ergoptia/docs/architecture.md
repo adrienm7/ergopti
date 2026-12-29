@@ -119,6 +119,7 @@ graph TD
         MACOS_clipboard["Clipboard.lua"]
         MACOS_clipboard_telemetry["ClipboardTelemetry.lua"]
         MACOS_connected_keyboards["ConnectedKeyboards.lua"]
+        MACOS_dictation["Dictation.lua"]
         MACOS_dock_frame["DockFrame.lua"]
         MACOS_dock_tile["DockTile.lua"]
         MACOS_editor_selection["EditorSelection.lua"]
