@@ -24,12 +24,19 @@ Paths are below `{lab.ui}/`. `layout_editor/editor_view.js` belongs to the lot s
 
 ### How it was measured
 
-Not with the web tool, which this lot can no longer use: it traces a check for 90 s at most and leaves out one slower than 30 s, and the lot's single check (`test-web-layout-editor-mutation.cjs`) takes about five minutes. A runner kept outside the repository uses the same mutants (`listNodeMutants`, `applyMutant`):
+Not with the web tool, which this lot can no longer use: it traces a check for 90 s at most and leaves out one slower than 30 s, and the lot's single check (`test-web-layout-editor-mutation.cjs`) takes about five minutes. The in-memory tool runs the cases of the test files instead:
 
-- V8 coverage per test says which tests execute a mutant's place; the likeliest run first, in one process per worker with the mutated text given in memory. After each kill the same test runs on the original text and must be green. A kill by a timeout, a crash or an error outside the test is confirmed in a process that loads that file alone.
-- A mutant still alive is judged by every test that executes it: about thirty at a time, all tests once, then each alone against the tests that turned red.
-- `board_keys.js`, `editor_view.js` and `keyboard_map/`: tests that evaluate the file once, as they load, cannot see a text changed later. Their survivors, and every mutant of `keyboard_map/{script,list}.js` and `layout_try/try_page.js`, were judged by `node --test` in one new process per mutant.
-- Cross-check: 120 mutants of `editor_page.js` drawn at random among the killed were replayed, the file of the test that kills each run by `node --test` in a new process: 120 confirmed. The 431 mutants of `list.js` and `try_page.js` gave the same verdicts by both methods.
+```sh
+node tools/mutation/in-memory/run.cjs web-layout-editor.in-memory.json --file=<part of a source's path>
+node tools/mutation/in-memory/run.cjs web-layout-editor.in-memory.json --file=editor_page.js --sample=135 --replay=120
+```
+
+The first command gives the table above, one row per source, and ends with 1 when a mutant is open or an equivalent is wrong; the small sources take minutes, `editor_page.js` hours, and verdicts are kept in `.mutation-cache/in-memory/`. The second judges mutants drawn at random and asks for 120 kills again in new processes.
+
+- `editor_page.js`: V8 coverage per case says which cases execute a mutant's place; the likeliest run first, in shared processes with the mutated text given in memory. After each kill the same case runs on the original text and must be green; a kill that leaves a doubt is settled by `node --test` in new processes. A mutant still alive is judged by every case that executes it, by groups.
+- The other sources: `node --test` in one new process per mutant. Some of their tests evaluate the source once, as they load, and would not see a text changed later.
+
+What was measured with what: the figures of `editor_page.js` come from the draft this tool was written from, on the same day. The committed tool judged 135 of its mutants drawn at random (132 killed, 3 equivalent, none open) and confirmed 120 kills of 120; it gave the figures above in full for `editor_view.js`, `board_keys.js`, `standalone.js`, `routes.js` and `home_row/script.js`. The full run of `editor_page.js` with it is still to do.
 
 ### Second reading
 
