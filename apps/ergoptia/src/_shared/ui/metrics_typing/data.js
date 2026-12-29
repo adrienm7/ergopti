@@ -1250,7 +1250,7 @@ function _build_char_to_kc_map() {
 			: KEYCODE_NAMES;
 	const map = {};
 	Object.entries(layout).forEach(([kc_str, label]) => {
-		if (typeof label === 'string' && label.length === 1) {
+		if (typeof label === 'string' && Array.from(label).length === 1) {
 			map[label.toLowerCase()] = kc_str;
 		}
 	});
@@ -1624,7 +1624,7 @@ let _dist_sort_asc = false; // Ascending when true
  *
  * The keyboard is treated as an orthogonal grid (no row stagger). Distances
  * are Euclidean in KEY_POSITIONS units, then multiplied by KEY_UNIT_MM. See
- * FINGER_DISTANCE_TOOLTIP_HTML for the user-facing explanation.
+ * finger_distance_tooltip_html for the user-facing explanation.
  */
 function render_distance_kpi() {
 	const kc_data = app_state.data.kc || {};
@@ -1761,7 +1761,7 @@ function render_distance_kpi() {
 		// Always display in km with 3 decimal places — avoids unit switching on small values
 		// and keeps the display consistent across sessions regardless of distance magnitude.
 		const unit_str = `${format_number(total_km.toFixed(3))} <span class="stat-unit">km</span>`;
-		dist_val_el.innerHTML = `<span>${unit_str}</span>` + info_mark(FINGER_DISTANCE_TOOLTIP_HTML);
+		dist_val_el.innerHTML = `<span>${unit_str}</span>` + info_mark(finger_distance_tooltip_html());
 	}
 
 	// Identify the most-active finger
@@ -2692,9 +2692,10 @@ function render_rhythm_kpi() {
 	});
 
 	const mean_delay = inter_count > 0 ? inter_sum / inter_count : 0;
-	// Variance = E[X²] − (E[X])². Numerically stable enough for our scales.
+	// Variance = E[X²] − (E[X])². One delay has none, though the drivers round its sum and its
+	// square apart and would give it one.
 	const variance =
-		inter_count > 0 ? Math.max(0, inter_sumsq / inter_count - mean_delay * mean_delay) : 0;
+		inter_count > 1 ? Math.max(0, inter_sumsq / inter_count - mean_delay * mean_delay) : 0;
 	const std_delay = Math.sqrt(variance);
 	const cv = mean_delay > 0 ? std_delay / mean_delay : 0;
 

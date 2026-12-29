@@ -56,6 +56,12 @@ test('CR LF lines, padding and blank lines do not change the figures', () => {
 	]);
 });
 
+test('a line is of the kind of its whole first word, never of its first letter', () => {
+	assert.deepEqual(Report.readGaps('r 1 w\npp 2\npress 3'), [
+		{ unserved_ms: 0, raw: 0, lost: 0, unfocused: 0, asked: false }
+	]);
+});
+
 test('a report without a reload has no entry, and without a character no plain one', () => {
 	assert.deepEqual(Report.readGaps(`c 1 ${PLAIN}\np 2`), []);
 	assert.deepEqual(Report.readGaps('r 1 w\np 2'), [

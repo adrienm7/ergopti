@@ -350,5 +350,13 @@ _HDE_UndoRoutes() {
 	}
 	_HUB_With(Desk, () => _HUI_With([[_HSE_BeginOwnedNotepadTransaction, Take], [_HSE_BeginOwnedTerminalTransaction, Take]], Body))
 	AssertExact("2 1|7 1", Owners[1]["Backspaces"] . " " . Owners[1]["UndoRestore"] . "|" . Owners[2]["Backspaces"] . " " . Owners[2]["UndoRestore"])
+	; Each owner carries the privacy of the text it restores, as an expansion owner does.
+	Private() {
+		for Route in ["notepad", "terminal"]
+			_HSE_UndoThroughOwner(_HUB_Undo("Route", Route, "IsPrivate", true), 7, "ou", Map("Hwnd", 70, "Pid", 80))
+	}
+	_HUB_With(_HTO_Desk(), () => _HUI_With([[_HSE_BeginOwnedNotepadTransaction, Take], [_HSE_BeginOwnedTerminalTransaction, Take]], Private))
+	AssertExact("0 0 1 1", Owners[1].Get("IsPrivate", "none") . " " . Owners[2].Get("IsPrivate", "none") . " "
+		. Owners[3].Get("IsPrivate", "none") . " " . Owners[4].Get("IsPrivate", "none"), "the privacy of the undo record")
 }
 Test("dispatch edges: an undo erases as its application needs (dispatch-edges)", _HDE_UndoRoutes)
