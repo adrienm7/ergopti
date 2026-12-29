@@ -7,6 +7,11 @@
 --- ==============================================================================
 
 return {
+	"tests.unit.ai.engine.local_servers.test_local_servers_look_alikes",
+	"tests.unit.ai.engine.local_servers.test_model_profile_look_alikes",
+	"tests.unit.ai.engine.ollama.managed.test_managed_ollama_proxy_look_alikes",
+	"tests.unit.ai.engine.local_servers.test_model_inventory_look_alikes",
+	"tests.unit.ai.engine.local_servers.test_model_download_look_alikes",
 	"tests.unit.ai.engine.ollama.managed.test_managed_proxy_admission_mutation",
 	"tests.unit.ai.engine.local_servers.test_warmup_stop_reentry",
 	"tests.unit.ai.engine.local_servers.test_runtime_composition_mutation",
