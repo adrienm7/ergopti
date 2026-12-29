@@ -1,367 +1,188 @@
 file	line	state	operator	original	replacement
-{ergoptia.macos}/tap_hold/ui/dance_rows.lua	19	survived	string	"menu.tap_holds"	""
-{ergoptia.macos}/tap_hold/ui/dance_rows.lua	69	survived	statement	SettingEditors.offer({ family = "tap_hold", key = key_id, slot = field }, pick)	do end
-{ergoptia.macos}/tap_hold/ui/dance_rows.lua	69	survived	string	"tap_hold"	""
-{ergoptia.macos}/tap_hold/ui/home_row.lua	34	survived	string	"home row window"	""
-{ergoptia.macos}/tap_hold/ui/keyboards_editor.lua	29	survived	string	"keyboards editor"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	44	survived	string	"menu.tap_holds"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	63	survived	boolean	true	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	258	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	260	survived	number	0	1
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	270	survived	number	0	1
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	274	survived	condition	success_uses_count	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	286	survived	condition	update_menu	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	296	survived	condition	operation_arg ~= nil	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	309	survived	number	0	1
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	320	survived	number	0	1
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	333	survived	assignment	_scope_generation = _scope_generation + 1	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	333	survived	number	1	2
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	341	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	386	survived	number	1000	1001
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	436	survived	condition	_key_catalog == nil	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	499	survived	logic	or	and
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	503	survived	condition	seconds == nil	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	524	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	543	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	553	survived	condition	not key_submenu	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	676	survived	string	"combo"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	695	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	700	survived	string	"KeyCombinations"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	757	survived	number	1	2
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	830	survived	number	1000	1001
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	831	survived	condition	seconds == nil	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	983	survived	string	"1"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	983	survived	string	"0"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	985	survived	string	"1"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	985	survived	string	"0"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	990	survived	number	1	2
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	990	survived	string	"none"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	993	survived	string	"none"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1006	survived	string	"|"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1052	survived	statement	Logger.info(LOG, "Showing the Login Items steps again from the Tap-Holds menu.")	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1056	survived	condition	not ok	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1057	survived	statement	Logger.error(LOG, "The Login Items steps could not be shown: %s.", tostring(shown))	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1093	survived	condition	not spec	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1093	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1096	survived	condition	not rows	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1096	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1100	survived	statement	Logger.info(LOG, "Opening Login Items for the remap guardian (%s).", state)	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1104	survived	condition	not open_rows	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1104	survived	return	rows	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1118	survived	condition	not ok	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1119	survived	statement	Logger.error(LOG, "The pending legacy Karabiner rules could not be read: %s.", tostring(conflicts))	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1120	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1122	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1125	survived	statement	Logger.info(LOG, "Showing the legacy Karabiner rules cleanup from the Tap-Holds menu.")	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1129	survived	condition	not shown_ok	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1130	survived	statement	Logger.error(LOG, "The legacy Karabiner rules cleanup could not be shown: %s.", tostring(shown))	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1145	survived	condition	type(karabiner.user_karabiner_closed) ~= "function"	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1147	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1160	survived	logic	or	and
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1164	survived	statement	Logger.info(LOG, "Close other Karabiner instances toggled to %s from the Tap-Holds menu.", tostring(not consent))	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1164	survived	negation	not	
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1165	survived	string	"Close other Karabiner instances"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1222	survived	statement	Logger.info(LOG, "Showing the %s from the Tap-Holds menu.", label)	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1224	survived	condition	not shown_ok	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1224	survived	condition	not shown_ok	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1224	survived	negation	not	
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1225	survived	statement	Logger.error(LOG, "The %s could not be shown: %s.", label, tostring(shown))	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1226	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1228	survived	return	shown == true	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1228	survived	comparison	==	~=
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1228	survived	boolean	true	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1237	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1240	survived	string	"VirtualHIDDevice driver update"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1249	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1252	survived	string	"owned runtime install"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1265	survived	return	{}	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1268	survived	string	"owned runtime service repair"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1292	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1295	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1296	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1297	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1298	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1299	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1300	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1301	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1302	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1303	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1304	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1305	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1306	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1307	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1308	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1309	survived	string	"reload"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1324	survived	condition	type(reload) ~= "function"	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1327	survived	statement	Logger.info(LOG, "Reloading from the Tap-Holds menu to start the remap runtime again.")	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1328	survived	return	reload()	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1332	survived	assignment	row.joins_reload = true	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1332	survived	boolean	true	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1343	survived	condition	type(karabiner.owned_runtime_status) ~= "function"	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1351	survived	condition	fix == nil	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1408	survived	number	1	2
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1409	survived	number	1	2
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1410	survived	number	1	2
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1442	survived	return	require("layouts.ui.layout_manager").open_editor_on_nav({ karabiner = karabiner })	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1445	survived	return	require("tap_hold.ui.home_row").open(karabiner, function(mutate) return commit_menu_setting(karabiner, "Home row modifiers", mutate, update_menu) end)	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1446	survived	return	commit_menu_setting(karabiner, "Home row modifiers", mutate, update_menu)	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1450	survived	return	require("tap_hold.ui.keyboards_editor").open(karabiner, function(mutate) return commit_menu_setting(karabiner, "Keyboards editor", mutate, update_menu) end)	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1451	survived	return	commit_menu_setting(karabiner, "Keyboards editor", mutate, update_menu)	nil
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1457	survived	logic	or	and
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1457	survived	assignment	render_ctx[key] = value	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1460	survived	assignment	render_ctx.state_getters[key] = value	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1466	survived	string	"TapHolds"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1474	survived	boolean	true	false
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1481	survived	condition	row	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1485	survived	string	"|"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1487	survived	condition	type(update_menu) == "function"	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1509	survived	condition	type(karabiner.regenerate) == "function"	true
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1586	survived	logic	or	and
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1586	survived	assignment	render_ctx[key] = value	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1589	survived	assignment	render_ctx.state_getters[key] = value	do end
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1595	survived	string	"KeyCombinations"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua	1637	survived	logic	and	or
-{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	34	survived	string	"menu.tap_keys"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	125	survived	string	"?"	""
-{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua	127	survived	string	"\0"	""
-{ergoptia.macos}/tap_hold/ui/slot_picker.lua	14	survived	string	"menu.tap_holds.picker"	""
-{ergoptia.macos}/tap_hold/ui/slot_picker.lua	109	survived	statement	require("shortcuts.ui.menu.utils").picker_parameter_fields(gestures, offered)	do end
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	111	survived	return	false, nil	nil
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	111	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	113	survived	condition	not ok	false
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	114	survived	statement	Logger.error(LOG, "The remap %s could not be read: %s.", name, tostring(value))	do end
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	115	survived	return	true, nil	nil
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	115	survived	boolean	true	false
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	126	survived	condition	by_state == nil	false
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	127	survived	statement	Logger.error(LOG, "Unknown owned runtime state '%s': the Tap-Holds title shows it as failed.", tostring(status.state))	do end
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	129	survived	return	unreachable	nil
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	133	survived	statement	Logger.error(LOG, "Unknown owned runtime reason '%s': the Tap-Holds title shows it as failed.", tostring(status.reason))	do end
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	178	survived	condition	type(karabiner) ~= "table"	false
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	178	survived	boolean	false	true
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	180	survived	condition	not present or type(owned) ~= "table"	false
-{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua	180	survived	logic	or	and
-{ergoptia.macos}/init.lua	21	survived	string	"^(.*)/[^/]+$"	""
-{ergoptia.macos}/init.lua	21	survived	logic	or	and
-{ergoptia.macos}/init.lua	21	survived	string	"."	""
-{ergoptia.macos}/init.lua	36	survived	logic	and	or
-{ergoptia.macos}/init.lua	36	survived	logic	and	or
-{ergoptia.macos}/init.lua	36	survived	string	"/"	""
-{ergoptia.macos}/init.lua	36	survived	logic	or	and
-{ergoptia.macos}/init.lua	45	survived	condition	not package.path:find(_shared, 1, true)	true
-{ergoptia.macos}/init.lua	45	survived	number	1	2
-{ergoptia.macos}/init.lua	45	survived	boolean	true	false
-{ergoptia.macos}/init.lua	53	survived	condition	searchers	true
-{ergoptia.macos}/init.lua	64	survived	condition	f	false
-{ergoptia.macos}/init.lua	64	survived	return	f	nil
-{ergoptia.macos}/init.lua	67	survived	condition	f2	false
-{ergoptia.macos}/init.lua	67	survived	return	f2	nil
-{ergoptia.macos}/init.lua	92	survived	statement	require("core.lifecycle.engine.collector_pacing").apply()	do end
-{ergoptia.macos}/init.lua	128	survived	string	"[logger] Privacy initialization refused; bootstrap not continued."	""
-{ergoptia.macos}/init.lua	167	survived	condition	not timers_ok	true
-{ergoptia.macos}/init.lua	183	survived	statement	i18n_boot.set_locale_injector(function(code) require("core.i18n.engine.locale").set_locale(code) end)	do end
-{ergoptia.macos}/init.lua	188	survived	condition	not shown_ok	true
-{ergoptia.macos}/init.lua	220	survived	string	"init"	""
-{ergoptia.macos}/init.lua	234	survived	condition	not ok_lease_controller	false
-{ergoptia.macos}/init.lua	235	survived	assignment	LeaseController = nil	do end
-{ergoptia.macos}/init.lua	236	survived	statement	Logger.error(LOG, "Exact Karabiner lease controller failed to load — remapping remains fail-closed.")	do end
-{ergoptia.macos}/init.lua	282	survived	statement	ReloadBreadcrumb.record_boot()	do end
-{ergoptia.macos}/init.lua	286	survived	string	"INFO"	""
-{ergoptia.macos}/init.lua	288	survived	statement	Boot.begin()	do end
-{ergoptia.macos}/init.lua	289	survived	statement	Boot.trace_requires()	do end
-{ergoptia.macos}/init.lua	299	survived	statement	BootJournal.append("INFO", message)	do end
-{ergoptia.macos}/init.lua	299	survived	string	"INFO"	""
-{ergoptia.macos}/init.lua	305	survived	number	0	1
-{ergoptia.macos}/init.lua	306	survived	number	0	1
-{ergoptia.macos}/init.lua	341	survived	condition	not notified	true
-{ergoptia.macos}/init.lua	349	survived	statement	i18n.set_locale_injector(function(code) locale_mod.set_locale(code) end)	do end
-{ergoptia.macos}/init.lua	350	survived	statement	i18n.init()	do end
-{ergoptia.macos}/init.lua	367	survived	condition	not shown_ok	true
-{ergoptia.macos}/init.lua	381	survived	string	"dialog.fatal_error.cannot_start"	""
-{ergoptia.macos}/init.lua	397	survived	condition	before_exit ~= nil	true
-{ergoptia.macos}/init.lua	399	survived	condition	not cleanup_ok or cleanup_result ~= true	true
-{ergoptia.macos}/init.lua	399	survived	negation	not	
-{ergoptia.macos}/init.lua	425	survived	condition	script_path:sub(1, 1) == "@"	true
-{ergoptia.macos}/init.lua	427	survived	string	"./"	""
-{ergoptia.macos}/init.lua	447	survived	statement	require("hotstrings.engine.template.runtime").set_palette(function() return require("hotstrings.ui.hotstring_palette") end)	do end
-{ergoptia.macos}/init.lua	447	survived	return	require("hotstrings.ui.hotstring_palette")	nil
-{ergoptia.macos}/init.lua	463	survived	assignment	_G.keymap = keymap	do end
-{ergoptia.macos}/init.lua	520	survived	statement	boot_note("Native logger handshake committed: the launcher worker owns %s.", Logger.logs_dir())	do end
-{ergoptia.macos}/init.lua	520	survived	string	"Native logger handshake committed: the launcher worker owns %s."	""
-{ergoptia.macos}/init.lua	565	survived	statement	Logger.install_runtime_error_capture()	do end
-{ergoptia.macos}/init.lua	574	survived	string	"ConfigTomlPath"	""
-{ergoptia.macos}/init.lua	577	survived	string	"factory-reset journal owner unavailable"	""
-{ergoptia.macos}/init.lua	581	survived	logic	or	and
-{ergoptia.macos}/init.lua	584	survived	string	"Factory-reset recovery did not settle before configuration load: "	""
-{ergoptia.macos}/init.lua	673	survived	boolean	false	true
-{ergoptia.macos}/init.lua	694	survived	statement	Logger.error(LOG, "Exact Karabiner lease initialization query failed: %s", tostring(initialized))	do end
-{ergoptia.macos}/init.lua	705	survived	statement	Logger.error(LOG, "Exact Karabiner lease status query failed: %s", tostring(phase))	do end
-{ergoptia.macos}/init.lua	714	survived	condition	karabiner and type(karabiner.revoke) == "function"	true
-{ergoptia.macos}/init.lua	714	survived	logic	and	or
-{ergoptia.macos}/init.lua	738	survived	statement	Logger.error(LOG, "Controller fallback lease revocation raised: %s", tostring(accepted_or_err))	do end
-{ergoptia.macos}/init.lua	784	survived	condition	type(schedule) ~= "function" or type(cancel) ~= "function"	false
-{ergoptia.macos}/init.lua	784	survived	logic	or	and
-{ergoptia.macos}/init.lua	784	survived	boolean	false	true
-{ergoptia.macos}/init.lua	798	survived	assignment	physical.failed = true	do end
-{ergoptia.macos}/init.lua	798	survived	boolean	true	false
-{ergoptia.macos}/init.lua	800	survived	boolean	true	false
-{ergoptia.macos}/init.lua	801	survived	assignment	physical.probing = true	do end
-{ergoptia.macos}/init.lua	801	survived	boolean	true	false
-{ergoptia.macos}/init.lua	803	survived	assignment	physical.probing = false	do end
-{ergoptia.macos}/init.lua	803	survived	boolean	false	true
-{ergoptia.macos}/init.lua	804	survived	logic	or	and
-{ergoptia.macos}/init.lua	809	survived	assignment	physical.settled = true	do end
-{ergoptia.macos}/init.lua	809	survived	boolean	true	false
-{ergoptia.macos}/init.lua	816	survived	condition	notification_claimed	false
-{ergoptia.macos}/init.lua	816	survived	boolean	false	true
-{ergoptia.macos}/init.lua	817	survived	assignment	notification_claimed = true	do end
-{ergoptia.macos}/init.lua	817	survived	boolean	true	false
-{ergoptia.macos}/init.lua	819	survived	assignment	physical.pending = false	do end
-{ergoptia.macos}/init.lua	819	survived	boolean	false	true
-{ergoptia.macos}/init.lua	820	survived	assignment	physical.settled = permitted	do end
-{ergoptia.macos}/init.lua	823	survived	logic	or	and
-{ergoptia.macos}/init.lua	825	survived	assignment	physical.settled = false	do end
-{ergoptia.macos}/init.lua	825	survived	boolean	false	true
-{ergoptia.macos}/init.lua	826	survived	boolean	false	true
-{ergoptia.macos}/init.lua	837	survived	number	0	1
-{ergoptia.macos}/init.lua	838	survived	condition	notification_claimed	false
-{ergoptia.macos}/init.lua	839	survived	condition	not current() or continuation == nil	false
-{ergoptia.macos}/init.lua	839	survived	logic	or	and
-{ergoptia.macos}/init.lua	839	survived	boolean	false	true
-{ergoptia.macos}/init.lua	841	survived	logic	or	and
-{ergoptia.macos}/init.lua	843	survived	logic	or	and
-{ergoptia.macos}/init.lua	848	survived	logic	or	and
-{ergoptia.macos}/init.lua	849	survived	condition	schedule_ok and type(handle) == "table"	true
-{ergoptia.macos}/init.lua	849	survived	condition	schedule_ok and type(handle) == "table"	false
-{ergoptia.macos}/init.lua	849	survived	logic	and	or
-{ergoptia.macos}/init.lua	849	survived	comparison	==	~=
-{ergoptia.macos}/init.lua	849	survived	string	"table"	""
-{ergoptia.macos}/init.lua	850	survived	statement	pcall(physical.cancel, handle)	do end
-{ergoptia.macos}/init.lua	858	survived	condition	physical.continuation ~= nil	true
-{ergoptia.macos}/init.lua	859	survived	boolean	false	true
-{ergoptia.macos}/init.lua	866	survived	assignment	physical.pending = false	do end
-{ergoptia.macos}/init.lua	866	survived	boolean	false	true
-{ergoptia.macos}/init.lua	888	survived	boolean	true	false
-{ergoptia.macos}/init.lua	891	survived	assignment	record.settled = true	do end
-{ergoptia.macos}/init.lua	891	survived	boolean	true	false
-{ergoptia.macos}/init.lua	912	survived	condition	not callback_ok	true
-{ergoptia.macos}/init.lua	924	survived	condition	callback_claimed	false
-{ergoptia.macos}/init.lua	924	survived	boolean	true	false
-{ergoptia.macos}/init.lua	924	survived	string	"pending"	""
-{ergoptia.macos}/init.lua	981	survived	condition	not LauncherGuard	false
-{ergoptia.macos}/init.lua	981	survived	boolean	true	false
-{ergoptia.macos}/init.lua	989	survived	condition	not karabiner	false
-{ergoptia.macos}/init.lua	989	survived	boolean	true	false
-{ergoptia.macos}/init.lua	999	survived	condition	type(keymap) ~= "table"	false
-{ergoptia.macos}/init.lua	999	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1007	survived	condition	type(gestures) ~= "table"	false
-{ergoptia.macos}/init.lua	1007	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1015	survived	condition	type(shortcuts) ~= "table"	false
-{ergoptia.macos}/init.lua	1015	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1023	survived	condition	type(gestures) ~= "table"	false
-{ergoptia.macos}/init.lua	1023	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1090	survived	condition	module == nil	false
-{ergoptia.macos}/init.lua	1090	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1098	survived	condition	module == nil	false
-{ergoptia.macos}/init.lua	1098	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1116	survived	condition	module == nil	false
-{ergoptia.macos}/init.lua	1116	survived	boolean	true	false
-{ergoptia.macos}/init.lua	1142	survived	number	1	2
-{ergoptia.macos}/init.lua	1145	survived	number	1	2
-{ergoptia.macos}/init.lua	1145	survived	number	0	1
-{ergoptia.macos}/init.lua	1190	survived	statement	Logger.info(LOG, "Hammerspoon is shutting down — requesting exact lease revocation first.")	do end
-{ergoptia.macos}/init.lua	1221	survived	statement	Logger.info(LOG, "Native shutdown handoff complete; local consumers stay live until process exit.")	do end
-{ergoptia.macos}/init.lua	1245	survived	string	"runtime_dependency"	""
-{ergoptia.macos}/init.lua	1300	survived	logic	or	and
-{ergoptia.macos}/init.lua	1311	survived	statement	Logger.error(LOG, "Swift launcher liveness guard initialization threw: %s", tostring(started_or_err))	do end
-{ergoptia.macos}/init.lua	1338	survived	assignment	karabiner = nil	do end
-{ergoptia.macos}/init.lua	1382	survived	statement	reload_guard.mark_reload()	do end
-{ergoptia.macos}/init.lua	1525	survived	condition	not ok	true
-{ergoptia.macos}/init.lua	1541	survived	logic	or	and
-{ergoptia.macos}/init.lua	1553	survived	statement	Boot.mark("First-launch guard (onboarding check)")	do end
-{ergoptia.macos}/init.lua	1553	survived	string	"First-launch guard (onboarding check)"	""
-{ergoptia.macos}/init.lua	1570	survived	string	"accessibility_reset_install_v1"	""
-{ergoptia.macos}/init.lua	1581	survived	string	""	"mutated"
-{ergoptia.macos}/init.lua	1689	survived	return	require("core.timing.engine.deferred_work").after(0, fn, "accessibility_wait.granted")	nil
-{ergoptia.macos}/init.lua	1689	survived	number	0	1
-{ergoptia.macos}/init.lua	1711	survived	return	Storage.get(ACCESSIBILITY_RESET_STORAGE_KEY)	nil
-{ergoptia.macos}/init.lua	1712	survived	return	Storage.set(ACCESSIBILITY_RESET_STORAGE_KEY, identity)	nil
-{ergoptia.macos}/init.lua	1719	survived	statement	Logger.info(LOG, "Accessibility permission is granted; arming input owners.")	do end
-{ergoptia.macos}/init.lua	1725	survived	condition	guided ~= true	true
-{ergoptia.macos}/init.lua	1760	survived	statement	Logger.debug(LOG, "Starting shortcuts module…")	do end
-{ergoptia.macos}/init.lua	1770	survived	statement	Logger.debug(LOG, "Starting script control engine…")	do end
-{ergoptia.macos}/init.lua	1779	survived	statement	Logger.info(LOG, "Main modules initialized successfully.")	do end
-{ergoptia.macos}/init.lua	1780	survived	statement	boot_note(EventTapGate.is_open() and "First eventtap armed: the script-control panic-button tap is enabled." or "The script-control panic-button tap waits for the Accessibility permission.")	do end
-{ergoptia.macos}/init.lua	1780	survived	string	"First eventtap armed: the script-control panic-button tap is enabled."	""
-{ergoptia.macos}/init.lua	1781	survived	logic	or	and
-{ergoptia.macos}/init.lua	1781	survived	string	"The script-control panic-button tap waits for the Accessibility permission."	""
-{ergoptia.macos}/init.lua	1805	survived	string	"ConfigTomlPath"	""
-{ergoptia.macos}/init.lua	1814	survived	assignment	boot_llm_enabled = false	do end
-{ergoptia.macos}/init.lua	1832	survived	assignment	pending_llm_bootstrap = nil	do end
-{ergoptia.macos}/init.lua	1918	survived	condition	not notice_ok	true
-{ergoptia.macos}/init.lua	1981	survived	condition	type(dir) ~= "string" or dir == ""	false
-{ergoptia.macos}/init.lua	1981	survived	logic	or	and
-{ergoptia.macos}/init.lua	1981	survived	string	""	"mutated"
-{ergoptia.macos}/init.lua	1981	survived	boolean	false	true
-{ergoptia.macos}/init.lua	1983	survived	condition	not ok_attr or type(attr) ~= "table" or attr.mode ~= "directory"	false
-{ergoptia.macos}/init.lua	2035	survived	statement	ExtensionPacks.discover()	do end
-{ergoptia.macos}/init.lua	2156	survived	string	"r"	""
-{ergoptia.macos}/init.lua	2158	survived	string	"*a"	""
-{ergoptia.macos}/init.lua	2159	survived	statement	fh:close()	do end
-{ergoptia.macos}/init.lua	2161	survived	condition	ok and type(data) == "table"	true
-{ergoptia.macos}/init.lua	2161	survived	logic	and	or
-{ergoptia.macos}/init.lua	2195	survived	statement	table.sort(private_fnames)	do end
-{ergoptia.macos}/init.lua	2209	survived	condition	toml_set[name]	true
-{ergoptia.macos}/init.lua	2283	survived	statement	Boot.sub("personal hotstrings")	do end
-{ergoptia.macos}/init.lua	2283	survived	string	"personal hotstrings"	""
-{ergoptia.macos}/init.lua	2293	survived	statement	Boot.sub("extension packs")	do end
-{ergoptia.macos}/init.lua	2293	survived	string	"extension packs"	""
-{ergoptia.macos}/init.lua	2297	survived	statement	Logger.debug(LOG, "Starting dynamic hotstrings module…")	do end
-{ergoptia.macos}/init.lua	2321	survived	statement	Boot.sub("dynamic hotstrings")	do end
-{ergoptia.macos}/init.lua	2321	survived	string	"dynamic hotstrings"	""
-{ergoptia.macos}/init.lua	2326	survived	statement	Logger.debug(LOG, "Loading common TOML hotstring files…")	do end
-{ergoptia.macos}/init.lua	2339	survived	number	0	1
-{ergoptia.macos}/init.lua	2339	survived	string	"none"	""
-{ergoptia.macos}/init.lua	2345	survived	statement	Logger.debug(LOG, string.format("Loading TOML file: %s…", name))	do end
-{ergoptia.macos}/init.lua	2350	survived	comparison	>	>=
-{ergoptia.macos}/init.lua	2356	survived	statement	Boot.sub("common hotstring files")	do end
-{ergoptia.macos}/init.lua	2356	survived	string	"common hotstring files"	""
-{ergoptia.macos}/init.lua	2367	survived	assignment	bundled_sources[name] = own	do end
-{ergoptia.macos}/init.lua	2370	survived	statement	Logger.debug(LOG, string.format("Loading language TOML file: %s…", name))	do end
-{ergoptia.macos}/init.lua	2372	survived	assignment	carried_categories[name] = true	do end
-{ergoptia.macos}/init.lua	2372	survived	boolean	true	false
-{ergoptia.macos}/init.lua	2374	survived	assignment	build_sections[name] = receipt.committed and path == own and section_sources == nil and not is_user_hotstrings_copy(own)	do end
-{ergoptia.macos}/init.lua	2374	survived	logic	and	or
-{ergoptia.macos}/init.lua	2374	survived	comparison	==	~=
-{ergoptia.macos}/init.lua	2374	survived	logic	and	or
-{ergoptia.macos}/init.lua	2374	survived	comparison	==	~=
-{ergoptia.macos}/init.lua	2375	survived	logic	and	or
-{ergoptia.macos}/init.lua	2375	survived	negation	not	
-{ergoptia.macos}/init.lua	2382	survived	statement	Boot.sub("language hotstring files")	do end
-{ergoptia.macos}/init.lua	2382	survived	string	"language hotstring files"	""
-{ergoptia.macos}/init.lua	2431	survived	arithmetic	-	+
-{ergoptia.macos}/init.lua	2431	survived	arithmetic	*	/
-{ergoptia.macos}/init.lua	2431	survived	number	1000	1001
-{ergoptia.macos}/init.lua	2437	survived	condition	ok_cache and type(toml_cache) == "table" and type(toml_cache.stats) == "function"	true
-{ergoptia.macos}/init.lua	2437	survived	logic	and	or
-{ergoptia.macos}/init.lua	2437	survived	logic	and	or
-{ergoptia.macos}/init.lua	2443	survived	statement	Boot.sub("choice catalogue and cache stats")	do end
-{ergoptia.macos}/init.lua	2443	survived	string	"choice catalogue and cache stats"	""
-{ergoptia.macos}/init.lua	2455	survived	statement	Logger.info(LOG, string.format("Final mapping sort completed in %.1fms.", (hs.timer.secondsSinceEpoch() - _sort_t0) * 1000))	do end
-{ergoptia.macos}/init.lua	2456	survived	arithmetic	-	+
-{ergoptia.macos}/init.lua	2456	survived	arithmetic	*	/
-{ergoptia.macos}/init.lua	2456	survived	number	1000	1001
-{ergoptia.macos}/init.lua	2490	survived	statement	keymap.set_typography_settings(require("hotstrings.engine.dynamic.typography.typography_settings").of_state(boot_saved_prefs))	do end
-{ergoptia.macos}/init.lua	2507	survived	statement	boot_note("Remap guardian status reported by the launcher: %s.", tostring(os.getenv("ERGOPTI_REMAP_GUARDIAN_STATUS") or "absent"))	do end
-{ergoptia.macos}/init.lua	2507	survived	string	"Remap guardian status reported by the launcher: %s."	""
-{ergoptia.macos}/init.lua	2508	survived	string	"ERGOPTI_REMAP_GUARDIAN_STATUS"	""
-{ergoptia.macos}/init.lua	2508	survived	logic	or	and
-{ergoptia.macos}/init.lua	2508	survived	string	"absent"	""
-{ergoptia.macos}/init.lua	2605	survived	statement	Logger.debug(LOG, "Starting user interface components…")	do end
-{ergoptia.macos}/init.lua	2610	survived	string	""	"mutated"
-{ergoptia.macos}/init.lua	2627	survived	statement	Logger.info(LOG, "User interface initialized successfully.")	do end
-{ergoptia.macos}/init.lua	2696	survived	statement	Logger.error(LOG, "Auto-reload file-watcher startup did not commit.")	do end
-{ergoptia.macos}/init.lua	2827	survived	statement	Logger.info(LOG, "════════════════════════════════════════════════════════════")	do end
-{ergoptia.macos}/init.lua	2829	survived	statement	Logger.info(LOG, "════════════════════════════════════════════════════════════")	do end
-{ergoptia.macos}/init.lua	2877	survived	condition	ok_l and kl and type(kl.flush_pending_ready_notification) == "function"	true
-{ergoptia.macos}/init.lua	2877	survived	logic	and	or
-{ergoptia.macos}/init.lua	2877	survived	logic	and	or
+{ergoptia.windows} entry file	180	survived	assignment	_DriverMutexError := 0	
+{ergoptia.windows} entry file	180	survived	number	0	1
+{ergoptia.windows} entry file	181	survived	assignment	_SecondLaunchReason := ""	
+{ergoptia.windows} entry file	181	survived	string	""	"mutated"
+{ergoptia.windows} entry file	183	survived	number	0xFFFFFFFF	4294967296
+{ergoptia.windows} entry file	184	survived	number	0	1
+{ergoptia.windows} entry file	185	survived	condition	!_DriverMutexHandle	(false)
+{ergoptia.windows} entry file	190	survived	number	0	1
+{ergoptia.windows} entry file	199	survived	condition	(_SecondLaunchReason == "")	(true)
+{ergoptia.windows} entry file	214	survived	condition	DriverMutex_WaitFailed(_DriverMutexWait)	(true)
+{ergoptia.windows} entry file	214	survived	condition	DriverMutex_WaitFailed(_DriverMutexWait)	(false)
+{ergoptia.windows} entry file	215	survived	string	"kernel32\GetLastError"	""
+{ergoptia.windows} entry file	215	survived	string	"UInt"	""
+{ergoptia.windows} entry file	244	survived	comparison	==	!==
+{ergoptia.windows} entry file	245	survived	comparison	&&	||
+{ergoptia.windows} entry file	245	survived	negation	!	
+{ergoptia.windows} entry file	255	survived	statement	Suspend(true)	
+{ergoptia.windows} entry file	25	not judged	condition	_DriverIsDetachedWorker	(true)
+{ergoptia.windows} entry file	41	not judged	assignment	_AppIdentityProcessError := _AppIdentityErr.Message	
+{ergoptia.windows} entry file	43	not judged	statement	SetWorkingDir(A_ScriptDir)	
+{ergoptia.windows} entry file	59	not judged	number	0	1
+{ergoptia.windows} entry file	63	not judged	condition	(_UpdaterRecoveryShapedTarget != "" and !(_UpdaterRecoveryDescriptor is Map))	(false)
+{ergoptia.windows} entry file	64	not judged	negation	!	
+{ergoptia.windows} entry file	65	not judged	statement	ExitApp(0)	
+{ergoptia.windows} entry file	65	not judged	number	0	1
+{ergoptia.windows} entry file	66	not judged	condition	(_UpdaterRecoveryDescriptor is Map)	(true)
+{ergoptia.windows} entry file	66	not judged	condition	(_UpdaterRecoveryDescriptor is Map)	(false)
+{ergoptia.windows} entry file	67	not judged	statement	A_TrayMenu.Delete()	
+{ergoptia.windows} entry file	69	not judged	string	"Target"	""
+{ergoptia.windows} entry file	69	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	71	not judged	string	"Stage"	""
+{ergoptia.windows} entry file	71	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	73	not judged	string	"Claim"	""
+{ergoptia.windows} entry file	73	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	74	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	75	not judged	condition	A_IsCompiled	(true)
+{ergoptia.windows} entry file	75	not judged	condition	A_IsCompiled	(false)
+{ergoptia.windows} entry file	76	not judged	assignment	_UpdaterRecoveryCleanupPath := _Updater_RecoveryCleanupPathForCurrent( A_ScriptFullPath, EnvGet("ERGOPTI_UPDATER_RECOVERY_CLEANUP"))	
+{ergoptia.windows} entry file	77	not judged	string	"ERGOPTI_UPDATER_RECOVERY_CLEANUP"	""
+{ergoptia.windows} entry file	80	not judged	string	"ERGOPTI_UPDATER_RECOVERY_CLEANUP"	""
+{ergoptia.windows} entry file	80	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	82	not judged	number	0	1
+{ergoptia.windows} entry file	83	not judged	number	0	1
+{ergoptia.windows} entry file	84	not judged	boolean	false	true
+{ergoptia.windows} entry file	85	not judged	boolean	false	true
+{ergoptia.windows} entry file	86	not judged	boolean	false	true
+{ergoptia.windows} entry file	87	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	88	not judged	condition	A_IsCompiled	(true)
+{ergoptia.windows} entry file	88	not judged	condition	A_IsCompiled	(false)
+{ergoptia.windows} entry file	89	not judged	assignment	_UpdaterInheritedBootReadyName := _Updater_ValidateBootReadyEventName( EnvGet("ERGOPTI_UPDATER_BOOT_READY"))	
+{ergoptia.windows} entry file	90	not judged	string	"ERGOPTI_UPDATER_BOOT_READY"	""
+{ergoptia.windows} entry file	91	not judged	string	"ERGOPTI_UPDATER_BOOT_READY"	""
+{ergoptia.windows} entry file	91	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	93	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	94	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	95	not judged	condition	A_IsCompiled	(true)
+{ergoptia.windows} entry file	95	not judged	condition	A_IsCompiled	(false)
+{ergoptia.windows} entry file	97	not judged	assignment	_UpdaterInheritedSwapFailurePath := EnvGet( "ERGOPTI_UPDATER_SWAP_TERMINAL")	
+{ergoptia.windows} entry file	98	not judged	string	"ERGOPTI_UPDATER_SWAP_TERMINAL"	""
+{ergoptia.windows} entry file	99	not judged	assignment	_UpdaterInheritedSwapFailure := _Updater_LoadSwapFailureTerminal( _UpdaterInheritedSwapFailurePath)	
+{ergoptia.windows} entry file	101	not judged	condition	(_UpdaterInheritedSwapFailure == "")	(true)
+{ergoptia.windows} entry file	101	not judged	condition	(_UpdaterInheritedSwapFailure == "")	(false)
+{ergoptia.windows} entry file	101	not judged	comparison	==	!==
+{ergoptia.windows} entry file	101	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	102	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	104	not judged	string	"ERGOPTI_UPDATER_SWAP_TERMINAL"	""
+{ergoptia.windows} entry file	104	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	111	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	112	not judged	assignment	_ReloadInheritedLaunchTick := ReloadTimingTakeInherited()	
+{ergoptia.windows} entry file	148	not judged	string	"Local\ErgoptiaDriver"	""
+{ergoptia.windows} entry file	154	not judged	number	3000	3001
+{ergoptia.windows} entry file	160	not judged	arithmetic	+	-
+{ergoptia.windows} entry file	161	not judged	comparison	!=	=
+{ergoptia.windows} entry file	161	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	161	not judged	comparison	||	&&
+{ergoptia.windows} entry file	162	not judged	comparison	!=	=
+{ergoptia.windows} entry file	162	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	167	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	168	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	169	not judged	condition	(A_IsCompiled && !_DriverIsDetachedWorker && _DriverStartupSmokeDir == "")	(true)
+{ergoptia.windows} entry file	169	not judged	condition	(A_IsCompiled && !_DriverIsDetachedWorker && _DriverStartupSmokeDir == "")	(false)
+{ergoptia.windows} entry file	169	not judged	comparison	&&	||
+{ergoptia.windows} entry file	169	not judged	negation	!	
+{ergoptia.windows} entry file	169	not judged	comparison	&&	||
+{ergoptia.windows} entry file	169	not judged	comparison	==	!==
+{ergoptia.windows} entry file	169	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	170	not judged	assignment	_LegacyRenameRetirePath := LegacyRename_TakeInheritedRetire(&_LegacyRenameOutcome)	
+{ergoptia.windows} entry file	171	not judged	condition	!(_DriverIsDetachedWorker || _DriverStartupSmokeDir != "")	(false)
+{ergoptia.windows} entry file	171	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	172	not judged	statement	ReloadTakeOver_Own(_DriverTakeSingleOwnership)	
+{ergoptia.windows} entry file	173	not judged	condition	_ReloadIsPrepared	(false)
+{ergoptia.windows} entry file	176	not judged	string	"boot"	""
+{ergoptia.windows} entry file	269	not judged	boolean	false	true
+{ergoptia.windows} entry file	270	not judged	condition	(_DriverStartupSmokeDir != "" && !_DriverIsDetachedWorker)	(true)
+{ergoptia.windows} entry file	270	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	270	not judged	comparison	&&	||
+{ergoptia.windows} entry file	272	not judged	string	"ERGOPTI_STARTUP_SMOKE_LIVE_INPUT"	""
+{ergoptia.windows} entry file	272	not judged	string	"CI"	""
+{ergoptia.windows} entry file	273	not judged	comparison	||	&&
+{ergoptia.windows} entry file	274	not judged	condition	(_DriverSmokeInputDecision == DRIVER_SMOKE_INPUT_REFUSE)	(false)
+{ergoptia.windows} entry file	275	not judged	number	1	2
+{ergoptia.windows} entry file	275	not judged	string	"startup-smoke: live input refused, a resident driver owns this session."	""
+{ergoptia.windows} entry file	276	not judged	condition	(_DriverSmokeInputDecision == DRIVER_SMOKE_INPUT_QUARANTINE)	(true)
+{ergoptia.windows} entry file	280	not judged	statement	StartupSmokeArmDeadline()	
+{ergoptia.windows} entry file	304	not judged	condition	!_DriverIsDetachedWorker	(false)
+{ergoptia.windows} entry file	305	not judged	statement	ProcessSetPriority(DRIVER_BASELINE_PRIORITY_CLASS)	
+{ergoptia.windows} entry file	322	not judged	string	"keys"	""
+{ergoptia.windows} entry file	328	not judged	boolean	False	true
+{ergoptia.windows} entry file	331	not judged	number	0	1
+{ergoptia.windows} entry file	342	not judged	string	"starting"	""
+{ergoptia.windows} entry file	345	not judged	string	"__Order"	""
+{ergoptia.windows} entry file	368	not judged	condition	_DriverIsDetachedWorker	(true)
+{ergoptia.windows} entry file	368	not judged	condition	_DriverIsDetachedWorker	(false)
+{ergoptia.windows} entry file	371	not judged	statement	OnError(ErgoptiGlobalErrorHandler)	
+{ergoptia.windows} entry file	380	not judged	statement	Bundle_Init()	
+{ergoptia.windows} entry file	401	not judged	condition	A_IsCompiled	(false)
+{ergoptia.windows} entry file	402	not judged	statement	SplitPath(_BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia.shared"], "/", "\"), , &_AppDir)	
+{ergoptia.windows} entry file	402	not judged	string	"\"	""
+{ergoptia.windows} entry file	402	not judged	string	"ergoptia.shared"	""
+{ergoptia.windows} entry file	402	not judged	string	"/"	""
+{ergoptia.windows} entry file	402	not judged	string	"\"	""
+{ergoptia.windows} entry file	403	not judged	assignment	_VendorDir := _BundleDir . "\vendor"	
+{ergoptia.windows} entry file	403	not judged	string	"\vendor"	""
+{ergoptia.windows} entry file	404	not judged	assignment	_ImgDir := _BundleDir . "\" . StrReplace(RepoPaths.Ids["site_img"], "/", "\")	
+{ergoptia.windows} entry file	404	not judged	string	"\"	""
+{ergoptia.windows} entry file	404	not judged	string	"site_img"	""
+{ergoptia.windows} entry file	404	not judged	string	"/"	""
+{ergoptia.windows} entry file	404	not judged	string	"\"	""
+{ergoptia.windows} entry file	405	not judged	statement	SplitPath(_BundleDir . "\" . StrReplace(RepoPaths.Ids["ergoptia"], "/", "\"), , &_StaticDir)	
+{ergoptia.windows} entry file	405	not judged	string	"\"	""
+{ergoptia.windows} entry file	405	not judged	string	"ergoptia"	""
+{ergoptia.windows} entry file	405	not judged	string	"/"	""
+{ergoptia.windows} entry file	405	not judged	string	"\"	""
+{ergoptia.windows} entry file	433	not judged	number	0	1
+{ergoptia.windows} entry file	451	not judged	assignment	A_MaxHotkeysPerInterval := 150 ; Reduce messages saying too many hotkeys pressed in the interval ; AHK silently DROPS new pseudo-threads (hotkey callbacks, tray-menu items, ; OnMessage handlers, SetTimer callbacks) once #MaxThreads concurrent ; threads are already active. The default ceiling of 10 is easy to hit ; with the keystats's ~6 background timers + mouse/keyboard hooks. The ; menu-dispatcher bypass in menu/engine/dispatcher.ahk also relies on a free ; slot for its retry SetTimer, so the headroom matters even more there. ; A directive: AutoHotkey v2 has no variable for it, and « A_MaxThreads := 64 » left ; the ceiling at 10 until 2026-12-26. #MaxThreads 64	
+{ergoptia.windows} entry file	451	not judged	number	150	151
+{ergoptia.windows} entry file	510	not judged	condition	!ReloadTakeOver_IsDone()	(true)
+{ergoptia.windows} entry file	510	not judged	condition	!ReloadTakeOver_IsDone()	(false)
+{ergoptia.windows} entry file	510	not judged	negation	!	
+{ergoptia.windows} entry file	511	not judged	assignment	FSWriteGate.Fn := ReloadTakeOver_BeforeWrite	
+{ergoptia.windows} entry file	512	not judged	statement	ReloadTakeOver_Own(() => FSWriteGate.Fn := 0)	
+{ergoptia.windows} entry file	512	not judged	number	0	1
+{ergoptia.windows} entry file	527	not judged	condition	IsSet(UIA)	(true)
+{ergoptia.windows} entry file	527	not judged	condition	IsSet(UIA)	(false)
+{ergoptia.windows} entry file	565	not judged	statement	SFD_ConfigureUiaWorker( UIASW_RequestPassword, UIASW_Start, UIASW_ContextMatches)	
+{ergoptia.windows} entry file	571	not judged	condition	UIASW_IsWorkerInvocation()	(true)
+{ergoptia.windows} entry file	778	not judged	condition	KLPF_IsWorkerInvocation()	(true)
+{ergoptia.windows} entry file	796	not judged	statement	ReloadTakeOver_Own(KLPF_InitializeCleanup)	
+{ergoptia.windows} entry file	850	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	850	not judged	logic	and	or
+{ergoptia.windows} entry file	850	not judged	string	"ERGOPTI_STARTUP_SMOKE_BOOTSTRAP"	""
+{ergoptia.windows} entry file	851	not judged	string	"personal shortcuts bootstrap was not durable"	""
+{ergoptia.windows} entry file	853	not judged	statement	LoggerError("ErgoptiPlus", "EnsurePersonalShortcutsFile failed: {1}.", _epsErr.Message)	
+{ergoptia.windows} entry file	854	not judged	statement	LoggerAppendBootstrapLine("ERROR", "ErgoptiPlus", "Personal shortcuts bootstrap failed: " . _epsErr.Message)	
+{ergoptia.windows} entry file	855	not judged	statement	ExitApp(1)	
+{ergoptia.windows} entry file	855	not judged	number	1	2
+{ergoptia.windows} entry file	868	not judged	statement	_InstallSafeBootstrapTray()	
+{ergoptia.windows} entry file	870	not judged	comparison	&&	||
+{ergoptia.windows} entry file	873	not judged	comparison	!=	=
+{ergoptia.windows} entry file	873	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	873	not judged	number	0	1
+{ergoptia.windows} entry file	873	not judged	number	0	1
+{ergoptia.windows} entry file	873	not judged	number	0	1
+{ergoptia.windows} entry file	873	not judged	number	0	1
+{ergoptia.windows} entry file	873	not judged	number	0	1
+{ergoptia.windows} entry file	873	not judged	number	0	1
+{ergoptia.windows} entry file	874	not judged	comparison	!=	=
+{ergoptia.windows} entry file	874	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	874	not judged	number	0	1
+{ergoptia.windows} entry file	877	not judged	condition	(_DriverStartupSmokeDir != "" && IsSet(_DriverStartupSmokeInspectBootstrap))	(true)
+{ergoptia.windows} entry file	877	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	877	not judged	comparison	&&	||
+{ergoptia.windows} entry file	890	not judged	condition	!FileExist(ConfigurationFile)	(true)
+{ergoptia.windows} entry file	890	not judged	condition	!FileExist(ConfigurationFile)	(false)
+{ergoptia.windows} entry file	890	not judged	negation	!	
+{ergoptia.windows} entry file	892	not judged	statement	ReloadTakeOver("no configuration yet")	
+{ergoptia.windows} entry file	892	not judged	string	"no configuration yet"	""
+{ergoptia.windows} entry file	893	not judged	statement	_InstallSafeBootstrapTray(TrayBootstrapInertLabel(ONBOARDING_FIRST_RUN_LOCALE))	
+{ergoptia.windows} entry file	894	not judged	statement	TrayRevealNamed(_Onboarding_Translate(ONBOARDING_FIRST_RUN_LOCALE, "accessibility.tray_tip"), _DriverRevealTrayIcon)	
+{ergoptia.windows} entry file	898	not judged	statement	ConfigSchemaPrepareSource(ConfigurationFile)	
+{ergoptia.windows} entry file	900	not judged	condition	(_DriverStartupSmokeDir != "")	(true)
+{ergoptia.windows} entry file	900	not judged	string	""	"mutated"
+{ergoptia.windows} entry file	906	not judged	condition	!TickExpired(_StartupSmokePumpStarted, 650)	(false)
+{ergoptia.windows} entry file	906	not judged	negation	!	
+{ergoptia.windows} entry file	906	not judged	number	650	651
+{ergoptia.windows} entry file	907	not judged	number	20	21
+{ergoptia.windows} entry file	909	not judged	statement	Onboarding_Run()	
