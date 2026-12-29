@@ -286,6 +286,9 @@ function textReads() {
 	const tools = Impact.toolsIndex([...files, ...fixtures]);
 	assert.deepEqual(tools.folders.get(TOOLS + 'test/fixtures'), fixtures);
 	assert.equal(tools.folders.has(TOOLS + 'test/a.cjs'), false);
+	// Every folder above a file holds it, the top one too.
+	for (const folder of [TOOLS + 'test', TOOLS.slice(0, -1)])
+		assert.deepEqual(tools.folders.get(folder), [...files, ...fixtures], folder);
 	const named = (text, from = TOOLS + 'test/from.cjs') => Impact.toolsNamedBy(text, from, tools);
 	for (const file of files) {
 		const bare = file.replace(/(?:\/index)?\.(?:cjs|js|mjs|json)$/, '');

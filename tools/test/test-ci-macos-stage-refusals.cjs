@@ -60,6 +60,7 @@ function anUnknownStageOrHostIsRefused() {
 		() => roles.priorStages('deploy'),
 		() => roles.plan('deploy', context),
 		() => roles.applePlan('deploy', context),
+		() => roles.jobOf('deploy', roles.plan('integration', context)[0], context),
 		() => roles.matrixOutput('deploy', 'launch'),
 		() => roles.matrixOutput('build', 'launch')
 	])
