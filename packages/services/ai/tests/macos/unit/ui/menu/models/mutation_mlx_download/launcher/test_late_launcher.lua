@@ -10,10 +10,12 @@
 
 local helpers = require("tests.helpers")
 local world_support = require("tests.support.ai.models_mutation.downloads.mlx_download_world")
+local events = require("tests.support.ai.models_mutation.downloads.mlx_download_events")
 local run = world_support.run
 local eq = helpers.assert_eq
 local START = "task start launcher | MLX detached download launcher"
 local CONSTRUCT = "task new MLX detached download launcher | "
+local SIGNAL = "signal TERM pid=4242 script='/tmp/hs_mlx_dl_4321.py'"
 local SECOND_SCRIPT = "/tmp/hs_mlx_dl_4322.sh"
 
 --- Returns the journal since the last call as one text.
@@ -187,6 +189,55 @@ helpers.describe("MLX launcher answering out of step, part 2", function()
 			local journal = story(world)
 			world_support.assert_ended(journal, "stale")
 			eq(count(journal, "task terminate launcher"), 1)
+		end)
+	end)
+end)
+
+helpers.describe("MLX launcher naming its process only when it ends", function()
+	for _, stream in ipairs({ "stdout", "stderr" }) do
+		helpers.it("stops the process of a canceled download named on " .. stream, function()
+			run({}, function(world)
+				world.pull()
+				eq(world.window.on_cancel(), true)
+				world.take()
+				local named = "__DLPID__:4242\n"
+				world.task("launcher").finish(0, stream == "stdout" and named or nil,
+					stream == "stderr" and named or nil)
+				helpers.assert_contains(story(world), SIGNAL)
+				world.on[SIGNAL] = world_support.exits(72)
+				world.fire(0.25)
+				eq(world.files[world_support.SESSION], nil, "nothing is left to take back after a reload")
+				eq(world.armed(), "")
+			end)
+		end)
+	end
+
+	helpers.it("stops it before the restart asked for meanwhile", function()
+		run({}, function(world)
+			world.pull()
+			eq(world.window.on_retry(), true)
+			world.task("launcher").finish(0, "__DLPID__:4242\n", "")
+			world.take()
+			world.fire(0.05)
+			world.expect({ "timer arm 0.05" }, "the restart waits for the first process")
+			world.on[SIGNAL] = world_support.exits(72)
+			world.fire(0.25)
+			helpers.assert_contains(story(world), SIGNAL)
+			world.fire(0.05)
+			world.expect({ events.SECOND_LAUNCH })
+		end)
+	end)
+
+	helpers.it("reads nothing more from a launcher restarted while it starts", function()
+		run({}, function(world)
+			local answer
+			world.once(START, function()
+				world.window.on_retry()
+				answer = world.task("launcher").emit("__DLPID__:4242\n", "")
+				return true
+			end)
+			world.pull()
+			eq(answer, false)
 		end)
 	end)
 end)

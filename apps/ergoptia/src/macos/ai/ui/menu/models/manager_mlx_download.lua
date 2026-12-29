@@ -1921,10 +1921,14 @@ function M.install(ctx)
 			local function finish_launcher(code, stdout, stderr)
 				if owner.tasks.launcher ~= launcher_task then return false end
 				owner.tasks.launcher = nil
+				local final_output = tostring(stdout or "") .. tostring(stderr or "")
 				if deps.active_tasks and deps.active_tasks["download"] == launcher_task then
 					deps.active_tasks["download"] = nil
 				end
 				if operation_closed or owner.revoked then
+					-- The process may be named only here, when its launcher ended before it
+					-- was stopped: unread, a canceled download would go on out of reach
+					adopt_launcher_pid(final_output)
 					if owner.partial.pid then schedule_pid_cleanup() end
 					release_download_owner(owner)
 					return false
@@ -1951,7 +1955,6 @@ function M.install(ctx)
 				-- 2026-10-27 21:08 and 2026-10-28 12:05: exit 0, sentinel only in the
 				-- final output): that line is the same evidence, so it is adopted.
 				if code == 0 and not owner.partial.pid then
-					local final_output = tostring(stdout or "") .. tostring(stderr or "")
 					local adopted = adopt_launcher_pid(final_output)
 					if adopted == false then return false end
 					if adopted == true then
@@ -1964,7 +1967,6 @@ function M.install(ctx)
 					-- the final output, after the stream had stopped, so the next report says why.
 					-- The 2026-11-15 run showed "exit=1" alone: the step and the launcher's
 					-- own lines (the interpreter's import error) now follow it.
-					local final_output = tostring(stdout or "") .. tostring(stderr or "")
 					launcher_output.push(stdout, "stdout")
 					launcher_output.push(stderr, "stderr")
 					local output_lines = launcher_output.lines()
