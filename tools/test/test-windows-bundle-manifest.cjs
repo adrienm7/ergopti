@@ -81,6 +81,31 @@ const PATH_TOKEN = new RegExp(
 // Licence notices ship even though they are Markdown.
 const LICENSE_NOTICES = new Set([`${SHARED_REL}/ui/vendor/LICENSES.md`]);
 
+/**
+ * The Lua modules the word engine host loads: the engine's folder (engine.lua requires its parts by name) and every
+ * shared module those files require, in turn.
+ * @returns {Set<string>} Paths inside the bundle.
+ */
+function wordEngineLua() {
+	const folder = `${SHARED_REL}/dictionary/engine/words`;
+	const pending = fs
+		.readdirSync(path.join(ROOT, folder), { recursive: true })
+		.map((name) => `${folder}/${name.split(path.sep).join('/')}`)
+		.filter((arc) => arc.endsWith('.lua'));
+	assert(pending.includes(`${folder}/host.lua`), 'the word engine host has its request module');
+	const found = new Set();
+	while (pending.length) {
+		const arc = pending.pop();
+		if (found.has(arc)) continue;
+		found.add(arc);
+		const source = fs.readFileSync(path.join(ROOT, arc), 'utf8');
+		for (const [, name] of source.matchAll(/\brequire\(?\s*"([a-z0-9_.]*[a-z0-9_])"/g))
+			pending.push(`${SHARED_REL}/${name.replaceAll('.', '/')}.lua`);
+	}
+	return found;
+}
+const WORD_ENGINE_LUA = wordEngineLua();
+
 // Categories no Windows code can need at run time, judged by what the file is,
 // not by what the manifest says. A reference into one of them is itself a failure.
 const NEVER_RUNTIME = [
@@ -109,7 +134,8 @@ const NEVER_RUNTIME = [
 	],
 	// The structure move put the shared Lua modules at the shared root, beside
 	// the data and pages the bundle ships: a Lua source is a .lua file.
-	['Lua sources', (arc) => arc.endsWith('.lua')],
+	// The word engine host runs the shared word engine: it and what it requires are read.
+	['Lua sources', (arc) => arc.endsWith('.lua') && !WORD_ENGINE_LUA.has(arc)],
 	['documentation', (arc) => arc.endsWith('.md') && !LICENSE_NOTICES.has(arc)],
 	['developer scripts', (arc) => /\.(?:py|sh)$/.test(arc)],
 	['test vectors', (arc) => /(?:^|\/)(?:test_vectors|[^/]*_vectors)\.(?:json|toml)$/.test(arc)],
@@ -295,6 +321,23 @@ function builderContract() {
 				'the compiled digest must describe the exact ZIP bytes'
 			);
 		}
+		const rooted = `${DRIVER_REL}/vendor/tool.exe`;
+		write(rooted, '{}');
+		const template = { source: '{ergoptia.windows}/vendor/tool.exe', dest: 'vendor/tool.exe' };
+		const expanded = list(
+			manifestWith({
+				include: [
+					{ source: 'tree', dest: 'static/tree', why: 'fixture' },
+					{ source: '{ergoptia.windows}/vendor', dest: 'vendor', why: 'fixture' }
+				],
+				required: [template]
+			})
+		);
+		assert.equal(expanded.status, 0, expanded.stdout + expanded.stderr);
+		assert(
+			JSON.parse(expanded.stdout).files.some((file) => file.arcname === template.dest),
+			'a source written from a root of manifest/paths.json ships'
+		);
 		for (const [label, manifest, message] of [
 			[
 				'a missing include source',
@@ -314,6 +357,11 @@ function builderContract() {
 				/is not shipped at/
 			],
 			['an unknown manifest key', manifestWith({ extra: true }), /unknown key/],
+			[
+				'a source under a root no path manifest declares',
+				manifestWith({ required: [{ source: '{nowhere}/a.json', dest: 'static/a.json' }] }),
+				/names no path of manifest\/paths\.json: \{nowhere\}/
+			],
 			[
 				'a shipped not_shipped path',
 				manifestWith({ not_shipped: [{ path: 'tree/deep', why: 'fixture' }] }),
@@ -994,6 +1042,7 @@ function audit(shipped, refs) {
 		else need(ref.target, `${ref.from} loads "${ref.ref}"`);
 	}
 	for (const ref of dataReferences(shipped)) need(ref.target, `${ref.from} names it`);
+	for (const arc of WORD_ENGINE_LUA) need(arc, 'the word engine host loads it');
 
 	// Groups that never run on Windows, and machine or compile-time files.
 	for (const arc of shipped) {
