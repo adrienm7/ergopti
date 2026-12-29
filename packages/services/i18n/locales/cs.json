@@ -3530,6 +3530,7 @@
 	"menu.hotstrings.preview_bubbles": "Náhledové bubliny",
 	"menu.hotstrings.repeat_key_toggle": "Klávesa ★ opakuje poslední stisk",
 	"menu.hotstrings.magic_key_space_enabled": "Přidat mezeru po rozbalení klávesou ★",
+	"menu.hotstrings.typed_sums_enabled": "Napsat výsledek výpočtu po =",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace vrátí poslední rozbalení",
 	"menu.hotstrings.backspace_restore_window": "Lhůta pro vrácení klávesou Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "Jiná hodnota…",

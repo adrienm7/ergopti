@@ -1,0 +1,28 @@
+# The conversation of backspace-word-start with its driver
+bs: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nfrench_magickey = true\n[hotstrings]\ntrigger_char = \"★\"\n[hotstrings.french_magickey.abbreviations_everyday]\nenabled = true\n[hotstrings.french_magickey.text_expansion_emojis]\nenabled = true\n"
+bs: start
+bs: run pump ["3000"]
+bs: run edit_open ["edit"]
+bs: run hse_reset
+bs: type [["mode","event"],["level","100"],["gap","120"],["text","ab"],["key","{Backspace}"],["key","{Backspace}"],["text","c★"],["wait","900"]]
+bs: run edit_value
+bs: run hse_buffer
+bs: run edit_close
+bs: run edit_open ["edit"]
+bs: run hse_reset
+bs: type [["mode","event"],["level","100"],["gap","120"],["text","ab"],["wait","5000"],["key","{Backspace}"],["key","{Backspace}"],["text","c★"],["wait","900"]]
+bs: run edit_value
+bs: run hse_buffer
+bs: run edit_close
+bs: run edit_open ["edit"]
+bs: run hse_reset
+bs: type [["mode","event"],["level","100"],["gap","120"],["text","ab"],["key","{Backspace}"],["text","c★"],["wait","900"]]
+bs: run edit_value
+bs: run hse_buffer
+bs: run edit_close
+bs: run edit_open ["rich"]
+bs: run hse_reset
+bs: type [["mode","event"],["level","100"],["gap","120"],["text","ab"],["key","^{Backspace}"],["text","c★"],["wait","900"]]
+bs: run edit_value
+bs: run hse_buffer
+bs: run edit_close

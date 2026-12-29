@@ -4027,7 +4027,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the words that are never offered.\n\nThese are not mounted in the desktop applications."
+						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
 					},
 					{
 						"heading": "Tests",
@@ -4079,7 +4079,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les mots qui ne sont jamais proposés.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
+							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
 						},
 						{
 							"heading": "Tests",
@@ -8106,6 +8106,10 @@
 					"available": true,
 					"reason": null
 				},
+				"android": {
+					"available": true,
+					"reason": null
+				},
 				"web": {
 					"available": true,
 					"reason": null
@@ -8140,7 +8144,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a tap-hold key: add it to `[tap_hold.catalog]` with a `linux` column and to\n  the Linux engine's `KEY_CODES`, then rerun the generator.\n- How to change a rule: change the Windows and Linux engines first, add a vector to\n  `decision_vectors.json` that both Lua and this package replay, then port it:\n  what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in\n  `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in\n  `src/web/one_shot.js`."
+						"markdown": "- How to add a tap-hold key: add it to `[tap_hold.catalog]` with a `linux` column and to\n  the Linux engine's `KEY_CODES`, then rerun the generator.\n- How to change a rule: change the Windows and Linux engines first, add a vector to\n  `decision_vectors.json` that both Lua and this package replay, then port it:\n  what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in\n  `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in\n  `src/web/one_shot.js`. Then port it to the Java of the phones, `src/android/engine/`,\n  whose test replays the same vectors and thousands of random sequences this package\n  answered (`tests/web/unit/engine_cases.js`): it fails until both agree."
 					}
 				],
 				"examples": [
@@ -8192,7 +8196,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Une touche tap-hold : l’ajouter à `[tap_hold.catalog]` avec une colonne `linux` et aux\n  `KEY_CODES` du moteur Linux, puis relancer le générateur.\n- Pour changer une règle : modifier d’abord les moteurs Windows et Linux, ajouter à\n  `decision_vectors.json` un vecteur que rejouent le Lua et ce paquet, puis porter la règle. La\n  compilation d’une association se trouve dans `src/web/bindings.js`, et le choix entre appui bref\n  et appui long, dans `src/web/events.js`. Ce que tape un appui bref est dans `src/web/taps.js`,\n  et la touche Maj rémanente, dans `src/web/one_shot.js`."
+							"markdown": "- Une touche tap-hold : l’ajouter à `[tap_hold.catalog]` avec une colonne `linux` et aux\n  `KEY_CODES` du moteur Linux, puis relancer le générateur.\n- Pour changer une règle : modifier d’abord les moteurs Windows et Linux, ajouter à\n  `decision_vectors.json` un vecteur que rejouent le Lua et ce paquet, puis porter la règle. La\n  compilation d’une association se trouve dans `src/web/bindings.js`, et le choix entre appui bref\n  et appui long, dans `src/web/events.js`. Ce que tape un appui bref est dans `src/web/taps.js`,\n  et la touche Maj rémanente, dans `src/web/one_shot.js`. La porter ensuite dans le Java des\n  téléphones, `src/android/engine/`. Son test rejoue les mêmes vecteurs, puis des milliers de suites\n  aléatoires auxquelles ce paquet a répondu (`tests/web/unit/engine_cases.js`). Il échoue\n  tant que les deux ne sont pas d’accord."
 						}
 					]
 				}
@@ -8476,8 +8480,20 @@
 					"path": "catalog/common/look.json"
 				},
 				{
+					"task": "Add or change a ready-made theme of the phone keyboard",
+					"path": "catalog/common/themes.json"
+				},
+				{
 					"task": "Offer a family of hotstrings on the phones",
 					"path": "catalog/common/hotstrings.json"
+				},
+				{
+					"task": "Name what ends with a dot without ending a sentence",
+					"path": "catalog/common/typing.json"
+				},
+				{
+					"task": "Teach the dictation a sign or an order, in one of its languages",
+					"path": "catalog/common/dictation.json"
 				},
 				{
 					"task": "Add a setting to the phone keyboards or change its default",
@@ -8494,15 +8510,15 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`. The boards of big\nkeys and their codes stay here: only the applications read them."
+						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and\n`hotstrings.json`. The boards of big keys, their codes and the orders of the dictation stay here: only the\napplications read them."
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits.\n- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are\n  derived from an accent and a neutral, and moved until they reach the contrast given here.\n- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`\n  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.\n- `morse.json`, `braille.json` and `chords.json`: these codes, for the boards that write with them\n  ([how](docs/ways.md)).\n- `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.\n- `practice.json`: the words of the training on these boards.\n- `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until\n  the user chooses.\n- `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of\n  each, and the lists one chooses from. What only code can draw has a `slot` there."
+						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries.\n- `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.\n- `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».\n- `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits.\n- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are\n  derived from an accent and a neutral, and moved until they reach the contrast given here.\n- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.\n- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`\n  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.\n- `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them\n  ([how](docs/ways.md)).\n- `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.\n- `practice.json`: the words of the training on these boards.\n- `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until\n  the user chooses.\n- `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their\n  number, and the words that a hyphen joins.\n- `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of\n  each, and the lists one chooses from. What only code can draw has a `slot` there."
 					},
 					{
 						"heading": "Tests",
-						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIt holds the files to each other and to the catalogs they name."
+						"markdown": "Run the module's test from the repository root:\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIt holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a\nsign typed over a selection: the suite of each phone keyboard answers them."
 					},
 					{
 						"heading": "How to add…",
@@ -8542,15 +8558,15 @@
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` et `hotstrings.json`. Les\nclaviers à grandes touches et leurs codes restent ici : seules les applications les lisent."
+							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et\n`hotstrings.json`. Les claviers à grandes touches, leurs codes et les ordres de la dictée restent ici :\nseules les applications les lisent."
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.\n- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs\n  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.\n- `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).\n  `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont\n  dans `board-designs.cjs`.\n- `morse.json`, `braille.json` et `chords.json` : ces codes, pour les claviers qui écrivent avec eux\n  ([comment](docs/ways.md)).\n- `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.\n- `practice.json` : les mots de l’entraînement sur ces claviers.\n- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est\n  activée tant que l’utilisateur n’a rien choisi.\n- `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur\n  de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`."
+							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte.\n- `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.\n- `mail.json` : combien d’adresses e-mail tapées sont gardées, et les domaines proposés après un « @ ».\n- `gestures.json` : ce que peuvent faire des doigts qui bougent ensemble, et une touche qui n’écrit rien avec Majuscule\n  ou AltGr.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.\n- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs\n  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.\n- `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.\n- `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).\n  `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont\n  dans `board-designs.cjs`.\n- `morse.json`, `braille.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux\n  ([comment](docs/ways.md)).\n- `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.\n- `practice.json` : les mots de l’entraînement sur ces claviers.\n- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est\n  activée tant que l’utilisateur n’a rien choisi.\n- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,\n  et les mots qu’un trait d’union joint.\n- `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur\n  de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`."
 						},
 						{
 							"heading": "Tests",
-							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIl tient les fichiers entre eux et avec les catalogues qu’ils nomment."
+							"markdown": "Le test du module se lance depuis la racine du dépôt :\n\n```sh\nnpm run test:touch-keyboard-data\n```\n\nIl tient les fichiers entre eux et avec les catalogues qu’ils nomment.\n`tests/android/unit/wrap_vectors.json` contient les cas d’un signe tapé sur une sélection. Les tests de chaque clavier de\ntéléphone y répondent."
 						},
 						{
 							"heading": "Comment ajouter…",
@@ -8565,6 +8581,7 @@
 					"date": null,
 					"entries": [
 						"Boards of big keys, with their letters placed for one thumb or two, and the Morse and French braille codes.",
+						"A board where loops around a circle write letters, without lifting the finger.",
 						"What reads a letter drawn with a finger, learned from UJI Pen Characters (Version 2), CC BY 4.0.",
 						"First version on npm: `listEmoji`, `searchEmoji`, and the data of the phone keyboards.",
 						"Created."
@@ -12435,7 +12452,7 @@
 					},
 					{
 						"heading": "Data",
-						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to\nwhat size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a\npassword field, is never kept. The computers keep no history, so no driver mounts this file."
+						"markdown": "`catalog/common/clipboard.json` holds the rules of the history of copies the phone keyboards keep: how long, up to\nwhat size, and how a link, an address, a color or a code is recognized. A copy marked as sensitive, or made in a\npassword field, leaves after an hour unless the user chooses otherwise, and is only written encrypted. The computers keep no history, so no driver mounts this file."
 					},
 					{
 						"heading": "Tests",
@@ -12468,7 +12485,7 @@
 						},
 						{
 							"heading": "Données",
-							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il\ndit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie\nsignalée comme sensible, ou faite dans un champ de mot de passe, n’est jamais gardée. Les ordinateurs ne tiennent pas\nd’historique : aucun pilote ne monte ce fichier."
+							"markdown": "`catalog/common/clipboard.json` contient les règles de l’historique des copies, que gardent les claviers de téléphone. Il\ndit combien de temps, jusqu’à quelle taille, et comment reconnaître un lien, une adresse, une couleur ou un code. Une copie\nsignalée comme sensible, ou faite dans un champ de mot de passe, part au bout d’une heure sauf autre choix, et n’est écrite que chiffrée. Les ordinateurs ne tiennent pas\nd’historique : aucun pilote ne monte ce fichier."
 						},
 						{
 							"heading": "Tests",
@@ -12487,7 +12504,8 @@
 					"date": null,
 					"entries": [
 						"Moved out of the application: each driver's clipboard access.",
-						"Holds the rules of the history of copies the phone keyboards keep."
+						"Holds the rules of the history of copies the phone keyboards keep.",
+						"Holds what a longer copy may hold (link, code, date…) and the trackers of links."
 					]
 				}
 			],
@@ -14253,6 +14271,26 @@
 			]
 		},
 		{
+			"name": "describe-a-feature",
+			"source": "docs/howto/describe-a-feature.md",
+			"title": "Describe a feature",
+			"summary": "What the app does is written once, in the `user-features.json` beside the module\nthat does it. The feature pages of the website, the user documentation, the lists\nof the README files and the texts of Google Play and the App Store are generated\nfrom it. A new setting, action heading, hotstring family, phone setting or module\nthat no feature describes fails `npm run test:user-features`, which names it.",
+			"sections": [
+				{
+					"heading": "Steps",
+					"markdown": "1. Open the `user-features.json` of the module, such as\n   `packages/features/hotstrings/user-features.json`. Its format is\n   `manifest/user-features.schema.json`.\n2. If an existing feature already says what the new setting does, add its path to\n   the `covers` of that feature: `settings` for a computer, `phone` for a row of the\n   phones' pages, `ios` for a row the iOS keyboard alone has. A row that repeats one\n   thing for each key, gesture or list is covered by a pattern in `repeats`.\n3. Otherwise add a feature: `id`, `category`, `importance` (1, a store text must name\n   it; 2, if there is room; 3, on the pages only), `since`, and in English and French\n   a name, one plain sentence, more details, an example and keywords. The French\n   addresses nobody. The system is called iOS, never iPhone or iPad: only the details may\n   name one of these devices, in a sentence about it.\n4. Do not write a system the settings already speak for: whether Windows or iOS has\n   it, and why not, is read from them. Write in `systems` only what no data says. A\n   reason is an id of `manifest/user-features.json`, which also holds the categories,\n   the facts of the project and the frame of the store texts.\n5. Give a new phone setting its English in\n   `packages/features/touch-keyboard/catalog/common/settings/en.json`.\n6. Never type a count, a list of languages or a product name: write `{n:shapes}`,\n   `{l:word_languages}` or `{@app}`.\n7. Run `npm run codegen:user-features`, then `npm run test:user-features`."
+				},
+				{
+					"heading": "Use the Internet on a phone",
+					"markdown": "The sentence that tells what the Internet is used for is composed from the source of\nthe Android keyboard: it counts and names the classes that go through `Web` or\n`Downloads`, with the sites the code names. A class that starts to download, a new\nsite, or a use that is gone fails `npm run test:user-features`. Name the class in\n`internet.uses` of `manifest/user-features.json`, with its sites and its words, and\n`since` when it comes with a later version. The iOS keyboard says it never uses the\nInternet: a Swift source that does fails too."
+				},
+				{
+					"heading": "Send the texts to the stores",
+					"markdown": "`apps/ergoptia/store/google-play/` and `apps/ergoptia/store/app-store/` are the\nmetadata folders of fastlane (`supply --metadata_path`, `deliver --metadata_path`).\nThe note of a version is what its features say of `since`."
+				}
+			]
+		},
+		{
 			"name": "publish-on-google-play",
 			"source": "docs/howto/publish-on-google-play.md",
 			"title": "Publish the Android keyboard on Google Play",
@@ -14268,15 +14306,15 @@
 				},
 				{
 					"heading": "Data safety answers",
-					"markdown": "A [privacy policy](https://support.google.com/googleplay/android-developer/answer/10787469)\nwith a public address is required even from an app that collects nothing. We have no such\npage for the keyboard yet: [network connections](../network-connections.md) holds the facts to write it from.\n\n| Question                             | Answer                                                                                                                                                                                                                     |\n| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Does the app collect or share data?  | Yes: the words of a GIF search leave the phone. Google calls that « collect », even if we never receive them.                                                                                                              |\n| Which type?                          | App activity, « In-app search history ». Our reading: Google's page does not name this case.                                                                                                                               |\n| Collected, shared, or both?          | Collected. Not shared: the user starts the search and expects the site to receive it, which Google exempts.                                                                                                                |\n| Processed for the request alone?     | No: we cannot promise it for Klipy or GIPHY.                                                                                                                                                                               |\n| Required or optional?                | Optional: the search is off until the user turns it on.                                                                                                                                                                    |\n| Why?                                 | App functionality.                                                                                                                                                                                                         |\n| Encrypted on the way?                | Yes: the app refuses any address that is not HTTPS.                                                                                                                                                                        |\n| Can users ask for deletion?          | No: we hold nothing. What the phone keeps is erased from the settings.                                                                                                                                                     |\n| Typed text, contacts, photos, sound? | Not collected: they stay on the phone, also what the spell checker of the app reads for other applications. Dictation gives the sound to the engine the user chose, which is another application and may use the Internet. |\n\nRead in the code: a search sends its words, the user's own key for the site, the language\nand the country. Before that, the page proposes the last words written, four at most, and sends\nthem only when the user starts the search. Imgflip receives no word: its list is searched on the phone.\nThe words of a language chosen in the settings are one file downloaded from our release on GitHub, which learns\nthe address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics."
+					"markdown": "A [privacy policy](https://support.google.com/googleplay/android-developer/answer/10787469)\nis asked of every application. Ours is <https://ergopti.fr/legal/privacy>, whose part on the\nkeyboard the maintainer approved on 28 December 2026; [network connections](../network-connections.md)\nholds the facts. A change in what the keyboard keeps, sends or asks for changes that page too.\n\n| Question                             | Answer                                                                                                                                                                                                                     |\n| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| Does the app collect or share data?  | Yes: the words of a GIF search leave the phone. Google calls that « collect », even if we never receive them.                                                                                                              |\n| Which type?                          | App activity, « In-app search history ». Our reading: Google's page does not name this case.                                                                                                                               |\n| Collected, shared, or both?          | Collected. Not shared: the user starts the search and expects the site to receive it, which Google exempts.                                                                                                                |\n| Processed for the request alone?     | No: we cannot promise it for Klipy or GIPHY.                                                                                                                                                                               |\n| Required or optional?                | Optional: the search is off until the user turns it on.                                                                                                                                                                    |\n| Why?                                 | App functionality.                                                                                                                                                                                                         |\n| Encrypted on the way?                | Yes: the app refuses any address that is not HTTPS.                                                                                                                                                                        |\n| Can users ask for deletion?          | No: we hold nothing. What the phone keeps is erased from the settings.                                                                                                                                                     |\n| Typed text, contacts, photos, sound? | Not collected: they stay on the phone, also what the spell checker of the app reads for other applications. Dictation gives the sound to the engine the user chose, which is another application and may use the Internet. |\n\nRead in the code: a search sends its words, the user's own key for the site, the language\nand the country. Before that, the page proposes the last words written, four at most, and sends\nthem only when the user starts the search. Imgflip receives no word: its list is searched on the phone.\nThe words of a language and the font of a style of emojis chosen in the settings are files downloaded from our\nreleases on GitHub, which learns the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics."
 				},
 				{
 					"heading": "Permissions",
-					"markdown": "| Permission                                             | Why                                                                                      | When it is asked                  |\n| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------- |\n| `INTERNET`                                             | GIF search, and the words of the languages chosen                                        | Never: Android grants it          |\n| `ACCESS_NETWORK_STATE`                                 | Waits for a network without a limit of data before it downloads the words                | Never: Android grants it          |\n| `READ_CONTACTS`                                        | The names of the contacts are known words, read on the phone and never written elsewhere | When the user turns the option on |\n| `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |\n| `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |\n| `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones                                                                 | When the user turns the option on |"
+					"markdown": "| Permission                                             | Why                                                                                      | When it is asked                  |\n| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------- |\n| `INTERNET`                                             | GIF search, and the words of the languages chosen                                        | Never: Android grants it          |\n| `ACCESS_NETWORK_STATE`                                 | Waits for a network without a limit of data before it downloads the words                | Never: Android grants it          |\n| `VIBRATE`                                              | The strength and the length the user gives to the vibration of the keys                  | Never: Android grants it          |\n| `READ_CONTACTS`                                        | The names of the contacts are known words, read on the phone and never written elsewhere | When the user turns the option on |\n| `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |\n| `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |\n| `READ_EXTERNAL_STORAGE`, up to Android 12              | The same on older phones                                                                 | When the user turns the option on |"
 				},
 				{
 					"heading": "The store page",
-					"markdown": "The texts are in `apps/ergoptia/src/android/store/`, French and English, in the lengths\nGoogle takes: title 30 signs, short description 80, full description 4,000.\n`node tools/build/android.cjs store` writes them with the name of the app, ready to paste,\nand `npm run test:android-store` checks them. The app is in French only, and the English page says it.\n\nStill to make: an icon of 512 × 512 (PNG), a banner of 1024 × 500 without transparency,\nand 2 to 8 pictures of the phone, each side from 320 to 3,840 pixels and no longer\nthan 2.3 times its width."
+					"markdown": "The texts are in `apps/ergoptia/store/google-play/`, French and English, ready to paste, with\nwhat is new in each version. `npm run codegen:user-features` writes them from the features\n([describe a feature](describe-a-feature.md)), and `npm run test:android-store` holds them to the\nlengths Google takes: title 30 signs, short description 80, full description 4,000.\n\n`node tools/build/android.cjs store` draws, in the folder `out/store` of the Android app, the icon of\n512 × 512, the banner of 1024 × 500 and eight pictures of the phone, light and dark, for each\nlanguage, from the pictures of the website:\n`npm run pictures:android` draws those again when the look changes."
 				},
 				{
 					"heading": "And F-Droid?",
@@ -14762,6 +14800,39 @@
 					"active_by_default": false,
 					"label": "Add a space after a ★ expansion",
 					"label_key": "menu.hotstrings.magic_key_space_enabled",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"macos": [],
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "hotstrings.typed_sums_enabled",
+					"id": "typed_sums_enabled",
+					"family": "setting",
+					"type": "boolean",
+					"default": false,
+					"recommended": false,
+					"active_by_default": false,
+					"label": "Write the result of a sum after =",
+					"label_key": "menu.hotstrings.typed_sums_enabled",
 					"platforms": {
 						"windows": {
 							"available": true,
@@ -52827,11 +52898,11 @@
 			"macos": 299,
 			"linux": 280
 		},
-		"settings": 408,
+		"settings": 409,
 		"settings_per_os": {
-			"windows": 295,
-			"macos": 371,
-			"linux": 351
+			"windows": 296,
+			"macos": 372,
+			"linux": 352
 		},
 		"settings_modules": 42,
 		"layouts": 7,
@@ -52863,10 +52934,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1311,
-			"windows_ahk_files": 3780,
-			"macos_lua_files": 5037,
-			"linux_lua_files": 2948,
+			"js_checks": 1323,
+			"windows_ahk_files": 3798,
+			"macos_lua_files": 5253,
+			"linux_lua_files": 3123,
 			"shared_lua_files": 4
 		}
 	},

@@ -12,11 +12,9 @@
 local helpers = require("tests.helpers")
 local KeymapWorld = require("tests.support.hotstrings.keymap_typing_world")
 
-local KEYCODE_BACKSPACE = 51
 local KEYCODE_LEFT = 123
 local KEYCODE_RIGHT = 124
 local KEYCODE_RETURN = 36
-local CODEPOINT = "[%z\1-\127\194-\244][\128-\191]*"
 
 local MAPPINGS = {
 	{ "fb★", "Facebook", { auto_expand = true } },
@@ -27,10 +25,7 @@ local MAPPINGS = {
 	{ "go★", "go{Left}", { auto_expand = true } },
 }
 
-local function drop_last(text, count)
-	for _ = 1, count do text = text:gsub(CODEPOINT .. "$", "") end
-	return text
-end
+local drop_last = KeymapWorld.drop_last
 
 --- Runs a case in a world where the space is on.
 --- @param options table { off, unread, typography, language, undo_off, app,
@@ -65,47 +60,28 @@ local function with_screen(options, body)
 			replayed = owner.key
 			return commit(owner)
 		end
-		local screen, seen = "", 0
-		local function apply(consumed, typed)
-			if consumed ~= true then screen = typed(screen) end
-			for index = seen + 1, #w.effects.emitted do
-				local edit = w.effects.emitted[index]
-				-- The keymap writes a line break as the Return it types.
-				screen = drop_last(screen, edit.deletes) .. edit.text:gsub("\r", "\n")
-			end
-			seen = #w.effects.emitted
-			return screen
-		end
+		local screen = KeymapWorld.screen(w)
 		local ok, err = xpcall(body, debug.traceback, {
 			keymap = keymap, emitted = w.effects.emitted, wait = w.wait,
-			type = function(text)
-				for char in text:gmatch(CODEPOINT) do
-					apply(w.press(char), function(shown) return shown .. char end)
-				end
-				return screen
-			end,
-			backspace = function()
-				return apply(w.press("\b", KEYCODE_BACKSPACE), function(shown) return drop_last(shown, 1) end)
-			end,
-			text = function() return screen end,
+			type = screen.type, backspace = screen.backspace, text = screen.text,
 			left = function()
 				w.press("", KEYCODE_LEFT)
-				screen = drop_last(screen, 1)
-				return screen
+				screen.set(drop_last(screen.text(), 1))
+				return screen.text()
 			end,
 			right = function(moved)
 				w.press("", KEYCODE_RIGHT)
-				screen = screen .. moved
-				return screen
+				screen.set(screen.text() .. moved)
+				return screen.text()
 			end,
-			space = function() return apply(w.press(" "), function(shown) return shown .. " " end) end,
+			space = function() return screen.apply(w.press(" "), function(shown) return shown .. " " end) end,
 			-- A Return held back is typed again by the replay's own path, which the
 			-- ledger does not name: only then does it reach the application.
 			enter = function()
 				local consumed = w.press("\r", KEYCODE_RETURN)
-				apply(consumed, function(shown) return shown end)
-				if consumed ~= true or replayed == "return" then screen = screen .. "\n" end
-				return screen
+				screen.apply(consumed, function(shown) return shown end)
+				if consumed ~= true or replayed == "return" then screen.set(screen.text() .. "\n") end
+				return screen.text()
 			end,
 		})
 		TextSender.focusedAppIdentity = original

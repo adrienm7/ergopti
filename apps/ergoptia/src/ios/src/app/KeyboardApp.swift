@@ -12,24 +12,25 @@ struct KeyboardApp: App {
 	}
 }
 
-extension Bundle {
-	/// The name of the app, as the phone shows it.
-	static let appName = main.object(forInfoDictionaryKey: "CFBundleDisplayName") as! String
-}
-
 /// The settings as the pages change them: each change is saved at once, and the keyboard reads it when it opens.
 @MainActor
 final class AppModel: ObservableObject {
 	let catalog: SettingsCatalog
-	let layouts: [LayoutItem]
+	@Published private(set) var layouts: [LayoutItem]
 	let scores: LayoutScores
 	let families: [SettingsCatalog.Family]
+	/// What the keyboard learned from the user, and when it said so.
+	private(set) var known: (known: Store.Known, date: Date)?
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
 		}
 	}
 	@Published var problem: String?
+	/// What went well and is worth a word.
+	@Published var notice: String?
+	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
+	@Published var mode: Mode
 
 	init() {
 		do {
@@ -37,11 +38,84 @@ final class AppModel: ObservableObject {
 			layouts = try Store.layouts()
 			scores = try Store.scores()
 			families = try Store.families()
-			settings = try Store.settings(catalog)
+			known = try Store.known()
+			var settings = try Store.settings(catalog)
+			#if DEBUG
+				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings
+				try Store.save(settings)
+				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
+			#endif
+			self.settings = settings
+			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
+			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
 		} catch {
 			fatalError("the app cannot read its data: \(error)")
 		}
 	}
 
+	#if DEBUG
+		/// The settings a test asks for, « -settings » and what a file of settings holds; nil without it.
+		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
+			guard let at = arguments.firstIndex(of: "-settings"), at + 1 < arguments.count else { return nil }
+			return try Settings(catalog, json: Data(arguments[at + 1].utf8))
+		}
+
+		/// A picture behind the keys for the tests, as large as a photo, light at one side and dark at the other.
+		private static func paintPicture() throws {
+			let size = CGSize(width: 3000, height: 2000)
+			let format = UIGraphicsImageRendererFormat()
+			format.scale = 1
+			let photo = UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.9) { context in
+				let colors = [UIColor.white.cgColor, UIColor.orange.cgColor, UIColor.purple.cgColor, UIColor.black.cgColor] as CFArray
+				guard let gradient = CGGradient(colorsSpace: nil, colors: colors, locations: nil) else { return }
+				context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
+			}
+			try Store.save(picture: GroundView.prepared(photo))
+		}
+	#endif
+
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
+
+	// ======= Layouts of the user's own =======
+
+	/// Brings a layout, and types with it.
+	func add(layout file: Data) {
+		do {
+			let (id, json) = try LayoutFile.read(file)
+			try Store.save(layouts: [id: json])
+			layouts = try Store.layouts()
+			settings.layout = id
+		} catch {
+			problem = "Fichier refusé : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
+		}
+	}
+
+	/// Removes a layout that was brought, with the keys changed in it.
+	func remove(layout id: String) {
+		do {
+			if settings.layout == id { settings.layout = Settings.usualLayout }
+			settings.forgetKeys(of: id)
+			try Store.remove(layout: id)
+			layouts = try Store.layouts()
+		} catch { problem = "Disposition non retirée : \(error.localizedDescription)" }
+	}
+
+	// ======= Backup =======
+
+	func backup() throws -> Data { try Backup.write(settings, layouts: Store.importedLayouts()) }
+
+	/// Replaces the settings by those of a file, read whole before anything is changed.
+	func restore(_ file: Data) {
+		do {
+			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
+			try Store.save(layouts: backup.layouts)
+			layouts = try Store.layouts()
+			settings = backup.settings
+			notice = backup.left == 0
+				? "Tous les réglages du fichier sont repris."
+				: "Réglages repris. \(backup.left) n’existent pas sur iOS : ils restent dans la prochaine sauvegarde."
+		} catch {
+			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
+		}
+	}
 }

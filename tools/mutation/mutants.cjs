@@ -120,6 +120,13 @@ function callEnd(tokens, start) {
 	return called ? index : -1;
 }
 
+/** The index after the name at an index and its members (a.b:c). */
+function chainEnd(tokens, start) {
+	let index = start + 1;
+	while (/^[.:]$/.test(tokens[index]?.text) && tokens[index + 1]?.type === 'name') index += 2;
+	return index;
+}
+
 /** Marks the string tokens no mutant changes: log wording and module names. */
 function protectedStrings(tokens) {
 	const kept = new Set();
@@ -127,7 +134,9 @@ function protectedStrings(tokens) {
 		if (token.type !== 'name') return;
 		const logs = LOGGER.test(token.text);
 		if (!logs && token.text !== 'require') return;
-		if (token.text === 'require' && tokens[index + 1]?.type === 'string') kept.add(index + 1);
+		// A call with one string may drop its brackets: `require "a"`, `Logger.info "a"`.
+		const bare = chainEnd(tokens, index);
+		if (tokens[bare]?.type === 'string') kept.add(bare);
 		// pcall(Logger.info, …) hands the same wording to the logger.
 		const guarded = PROTECTED_CALLS.has(tokens[index - 2]?.text) && tokens[index - 1].text === '(';
 		const end = guarded ? closing(tokens, index - 1) : callEnd(tokens, index);
@@ -217,6 +226,8 @@ function operatorMutants({ tokens, rules, language, add }, index) {
 /** Mutants of a number or a string. */
 function literalMutants({ tokens, kept, add }, index) {
 	const { type, text } = tokens[index];
+	// A continuation section outside a string is no value of its own.
+	if (type === 'section') return;
 	if (type === 'number') {
 		const value = Number(text);
 		if (Number.isFinite(value)) add(index, index, String(value + 1), 'number');
@@ -280,7 +291,7 @@ function opensStatement({ tokens, rules, tables }, index) {
 	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
 	if (!before || rules.openers.has(before.text)) return true;
-	return before.line < tokens[index].line && endsValue(before);
+	return before.endLine < tokens[index].line && endsValue(before);
 }
 
 /** A call made for its effect, removed. */
@@ -314,7 +325,7 @@ function leavesValue({ tokens, language }, start, index) {
 	const { type, text, line } = tokens[index];
 	const before = tokens[index - 1];
 	if (text === ';' || text === '}') return true;
-	const below = line > before.line;
+	const below = line > before.endLine;
 	if (type === 'operator')
 		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
 	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
@@ -355,7 +366,7 @@ function recorder(source, tokens, raw, mutants) {
 		const [start, end] = [tokens[first].start, tokens[last].end];
 		const original = source.slice(start, end);
 		if (original === replacement || raw.has(tokens[first].line)) return;
-		const [line, endLine] = [tokens[first].line, tokens[last].line];
+		const [line, endLine] = [tokens[first].line, tokens[last].endLine];
 		mutants.push({ start, end, line, endLine, original, replacement, operator, token: true });
 	};
 }

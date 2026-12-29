@@ -110,6 +110,8 @@ accent_usual = 45
 # A shorter word waits for the next one, and both its neighbors judge it
 # (« ca va », « il va a Paris »).
 accent_before_margin = { quiet = 18, normal = 10, eager = 7 }
+# The same before the next word is known: the words before must tell much more.
+accent_brief_alone_margin = { quiet = 32, normal = 25, eager = 18 }
 # When they are a word of another language, the accented word only has to be as
 # likely in the text; when that language is off, less likely by this at most
 # (« cafe » is « café », « the » is not « thé »).
@@ -267,20 +269,23 @@ chosen_endings = ["é ée", "és ées", "i ie", "is ies", "u ue", "us ues"]
 silent_endings = ["- s x t d e es ent", "er é ée és ées ez ai", "ais ait aient", "is it i ie ies", "us ut u ue ues"]
 # After these verbs only one of those endings is ever written: « vous avez
 # mangé », « tu n’es pas allé », « elle veut manger ». One line of words for each
-# line of endings.
-bound_endings = ["é ée és ées", "er"]
-bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans"]
+# line of endings. Two words joined by « _ » tell more together: « elle est partie ».
+bound_endings = ["é ée és ées", "er", "e", "es"]
+bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans", "elle_est elle_était elle_sera elle_serait elle_soit", "elles_sont elles_étaient elles_seront elles_seraient"]
 # The same for a verb after its subject and a noun after a plural: « tu manges »,
 # « il peut », « ils mangent », « je fais », « des voitures », « ils sont partis ».
-# « les », « nous » and « vous » are left out: « je les mange », « je veux vous parler ».
-agreed_endings = ["s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
-agreed_by = ["tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+# An ending « - » is none: « un chiens » has one too many. « nous » and « vous »
+# are left out: « je veux vous parler ».
+agreed_endings = ["s x z", "-", "s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
+agreed_by = ["les", "un une ce cette chaque le la ma ta sa notre votre", "tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+# These are pronouns after a subject, « ne » or « qui »: « je les mange ».
+articles = ["les", "la", "le"]
 # A question puts these after the verb: « as-tu mangé », « suis-je venu ».
-subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"]
+subjects = ["je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles", "qui"]
 # What may stand between them.
-between = ["pas", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
+between = ["pas", "très", "si", "plus", "jamais", "déjà", "bien", "mal", "tout", "encore", "toujours", "trop", "beaucoup", "vraiment", "enfin", "aussi", "même", "juste", "seulement", "ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en"]
 elisions = ["c", "d", "j", "jusqu", "l", "lorsqu", "m", "n", "puisqu", "qu", "quoiqu", "s", "t"]
-shortened = ["m", "mm", "mme", "mlle", "p. ex", "p.ex", "c.-à-d", "c.à.d", "c-à-d", "av", "bd", "env", "tél", "réf", "janv", "févr", "juil", "sept", "oct", "nov", "déc"]
+shortened = ["m", "mm", "mme", "mlle", "p. ex", "p.ex", "c.-à-d", "c.à.d", "c-à-d", "av", "bd", "env", "tél", "réf", "janv", "févr", "juil", "sept", "oct", "nov", "déc", "incl", "excl", "resp", "chap", "fig", "pp", "par ex"]
 # First names and places the authors of the sentences use everywhere: « Tom » is
 # in one sentence out of ten.
 sounds = ["o au", "o eau", "au eau", "f ph", "s ss", "ss c", "s c", "k qu", "c qu", "c k", "an en", "am em", "in ain", "in ein", "ain ein", "e ai", "ai ei", "g j", "g gu", "z s", "i y", "t th", "sion tion", "x cs", "r rh", "eu oeu", "ill y", "ou ew", "ch sh"]
@@ -291,22 +296,32 @@ glued = { cost_space = 10, min_part_score = 45 }
 pairs = { min_context = 5, min_count = 3 }
 triples = { min_context = 20, min_count = 4 }
 # The dictionary is American; what is written the British way is right too.
+# Where another country writes some words its own way: the first code names the
+# list « written_… », the others follow it. « color colour » changes a word that
+# starts so and ends with one of the endings, « *ß ss » changes it anywhere.
+regions = ["gb ie au nz za in"]
+written_gb = ["color colour", "favor favour", "honor honour", "behavior behaviour", "neighbor neighbour", "labor labour", "harbor harbour", "humor humour", "flavor flavour", "rumor rumour", "odor odour", "vapor vapour", "vigor vigour", "armor armour", "savior saviour", "endeavor endeavour", "splendor splendour", "parlor parlour", "tumor tumour", "clamor clamour", "candor candour", "rigor rigour", "valor valour", "realiz realis", "organiz organis", "recogniz recognis", "apologiz apologis", "emphasiz emphasis", "criticiz criticis", "specializ specialis", "memoriz memoris", "minimiz minimis", "maximiz maximis", "optimiz optimis", "summariz summaris", "prioritiz prioritis", "categoriz categoris", "authoriz authoris", "finaliz finalis", "normaliz normalis", "visualiz visualis", "utiliz utilis", "sympathiz sympathis", "civiliz civilis", "moderniz modernis", "characteriz characteris", "customiz customis", "personaliz personalis", "analyz analys", "paralyz paralys", "centered centred", "centering centring", "center centre", "theater theatre", "liter litre", "fiber fibre", "kilometer kilometre", "centimeter centimetre", "millimeter millimetre", "traveled travelled", "traveling travelling", "traveler traveller", "canceled cancelled", "canceling cancelling", "modeled modelled", "modeling modelling", "labeled labelled", "labeling labelling", "fueled fuelled", "signaled signalled", "leveled levelled", "counselor counsellor", "marvelous marvellous", "jewelry jewellery", "defense defence", "offense offence", "catalog catalogue", "dialog dialogue", "gray grey", "mom mum", "pajamas pyjamas", "aluminum aluminium", "plow plough", "skeptic sceptic", "mold mould", "mustache moustache", "airplane aeroplane", "enrollment enrolment", "skillful skilful", "anesthetic anaesthetic", "pediatric paediatric", "leukemia leukaemia", "estrogen oestrogen", "diarrhea diarrhoea", "cozy cosy"]
+written_endings = ["s", "ed", "ing", "er", "ers", "ite", "ites", "able", "ably", "ful", "fully", "less", "hood", "hoods", "ly", "al", "ally", "ism", "ist", "ists", "e", "es", "ation", "ations", "ational"]
 spellings = ["is iz", "ys yz", "our or", "lled led", "lling ling", "ller ler", "tre ter", "ogue og", "ence ense", "ae e"]
 # A word the dictionary forgot.
 vocabulary = { forgotten = ["a"] }
 chatty = ["i", "i’m", "i’ll", "i’ve", "you", "you’re", "we", "my", "your", "yes", "no", "thanks", "ok", "okay", "hi", "hello"]
 ligature = false
 elisions = []
-shortened = ["ms", "jr", "sr", "inc", "ltd", "dept", "jan", "feb", "aug", "sept", "oct", "nov", "dec", "a.m", "p.m"]
+shortened = ["ms", "jr", "sr", "inc", "ltd", "dept", "jan", "feb", "aug", "sept", "oct", "nov", "dec", "a.m", "p.m", "eg", "ie", "incl", "excl", "fig", "pp"]
 margin_homophone = { quiet = 69, normal = 53, eager = 40 }
 margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
 homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
 silent_endings = ["- s", "- d"]
+agreed_endings = ["s", "-"]
+agreed_by = ["these those many several", "a an every each"]
 sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]
 stock_names = ["boston", "fadil", "jack", "john", "john’s", "layla", "layla’s", "mary", "mary’s", "rima", "sami", "sami’s", "skura", "tom", "tom’s", "yanni", "yanni’s", "ziri", "ziri’s"]
 
 [languages.de]
+regions = ["ch li"]
+written_ch = ["*ß ss"]
 # A compound no list has is a word: letters are parted only when the two words are
 # common, and « anlegte » stays whole.
 glued = { cost_space = 0, min_part_score = 45 }
@@ -353,8 +368,8 @@ margin_mixed = { quiet = 35, normal = 22, eager = 15 }
 homophones = ["a ha", "e he", "ahí ay hay", "echo hecho", "valla vaya", "halla haya", "sino si", "si sí", "tu tú", "el él", "mi mí", "te té", "se sé", "que qué", "como cómo", "esta está", "aun aún"]
 silent_endings = ["- s", "o ó", "e é", "- n"]
 # « los niño » is « los niños », « ellos come » is « ellos comen »: as for French.
-agreed_endings = ["s", "n", "o"]
-agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo"]
+agreed_endings = ["s", "n", "o", "-"]
+agreed_by = ["tú los las unos unas mis tus sus estos estas esos esas muchos muchas nosotros nosotras dos tres cuatro algunos algunas has", "ellos ellas ustedes", "yo", "un una el este esta ese esa aquel aquella mi tu su cada"]
 between = ["no", "me", "te", "se", "le", "les", "nos", "lo", "la", "ya", "también", "siempre", "nunca"]
 sounds = ["b v", "s c", "s z", "c z", "g j", "y ll", "i y", "k c", "k qu", "c qu", "gu g", "x s", "cc c", "hue ue", "m n"]
 stock_names = ["boston", "fadil", "john", "mary", "sami", "tom", "tomás", "tatoeba"]
@@ -367,7 +382,7 @@ vocabulary = { refuse_bare = true }
 chatty = ["io", "mi", "mio", "mia", "tu", "ti", "tuo", "tua", "ci", "noi", "vi", "voi", "sì", "no", "grazie", "ciao", "buongiorno", "scusa", "ok"]
 ligature = false
 elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell", "dev", "dov", "gliel", "l", "m", "mezz", "n", "nell", "nient", "null", "qualcos", "quand", "quell", "quest", "s", "sant", "senz", "sott", "sull", "t", "tutt", "un", "v"]
-shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "pag", "ca"]
+shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "ad es", "pag", "ca"]
 homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
 silent_endings = ["a à", "o ò", "o a", "i e"]
 sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]
@@ -380,14 +395,16 @@ triples = { min_context = 18, min_count = 6 }
 vocabulary = { refuse_bare = true }
 chatty = ["eu", "me", "mim", "meu", "minha", "meus", "minhas", "você", "vocês", "te", "teu", "tua", "nós", "nos", "sim", "não", "obrigado", "obrigada", "oi", "olá", "tchau"]
 ligature = false
+# In Portuguese it made more wrong words than it repaired: never before the next word.
+accent_brief_alone_margin = { quiet = 999, normal = 999, eager = 999 }
 elisions = []
 shortened = ["sr", "sra", "dra", "srta", "p. ex", "p.ex", "av", "núm", "pág", "aprox", "ltda"]
 margin_mixed = { quiet = 22, normal = 14, eager = 10 }
 margin_beyond = { quiet = 16, normal = 12, eager = 8 }
 homophones = ["a à há", "e é", "mas mais", "mal mau", "esta está", "as às", "nos nós", "por pôr", "tem têm", "vem vêm", "sob sobre", "trás traz", "porque porquê", "onde aonde"]
 silent_endings = ["- s", "o ou", "m ão", "- m", "a á"]
-agreed_endings = ["s", "m"]
-agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas"]
+agreed_endings = ["s", "m", "-"]
+agreed_by = ["tu os as uns umas meus minhas teus tuas seus suas estes estas esses essas muitos muitas dois duas três quatro nós", "eles elas", "um uma este esta esse essa meu minha teu tua seu sua cada"]
 between = ["não", "me", "te", "se", "já", "também", "sempre", "nunca"]
 sounds = ["s ss", "s c", "s z", "c ss", "x ch", "g j", "u o", "e i", "am ao", "x s", "c z", "l u", "qu k", "sc s", "x z"]
 stock_names = ["boston", "fadil", "john", "layla", "mary", "sami", "tom", "tatoeba"]

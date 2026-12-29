@@ -15,6 +15,8 @@
  * 2. Case, accents and the kind of apostrophe do not matter, and an asterisk
  *    finds the ★ key, which few keyboards have.
  * 3. An entry whose abbreviation starts with the search comes first.
+ * 4. A row of the page may lead somewhere: its link comes with it to the results. It may
+ *    also hold words to be found by that it does not show (data-find).
  * ==============================================================================
  */
 
@@ -44,7 +46,12 @@ function plain(text) {
 async function cells() {
 	if (!words.source) {
 		const rows = lists.flatMap((list) => [...list.querySelectorAll('tbody tr')]);
-		return rows.map((row) => [...row.cells].map((cell) => cell.textContent));
+		return rows.map((row) =>
+			Object.assign(
+				[...row.cells].map((cell) => cell.textContent),
+				{ href: row.cells[0].firstElementChild?.href, more: row.dataset?.find ?? '' }
+			)
+		);
 	}
 	const answer = await fetch(words.source);
 	if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
@@ -54,7 +61,13 @@ async function cells() {
 /** Every entry with its two compared texts, read once. */
 function entries() {
 	index ??= cells()
-		.then((rows) => rows.map((row) => ({ row, typed: plain(row[0]), written: plain(row[1]) })))
+		.then((rows) =>
+			rows.map((row) => ({
+				row,
+				typed: plain(row[0]),
+				written: plain(`${row[1]} ${row.more ?? ''}`)
+			}))
+		)
 		.catch((error) => {
 			// The next letter asks for the file again.
 			index = undefined;
@@ -74,10 +87,15 @@ function matches(all, query) {
 }
 
 /** A row of the results. */
-function drawn({ row: [typed, written] }) {
+function drawn({ row: entry }) {
+	const [typed, written] = entry;
 	const row = document.createElement('tr');
 	const first = row.insertCell();
-	if (words.plain) first.textContent = typed;
+	if (entry.href) {
+		const link = first.appendChild(document.createElement('a'));
+		link.href = entry.href;
+		link.textContent = typed;
+	} else if (words.plain) first.textContent = typed;
 	else first.appendChild(document.createElement('code')).textContent = typed;
 	row.insertCell().textContent = written;
 	return row;

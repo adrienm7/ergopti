@@ -11,6 +11,8 @@ enum Fixtures {
 	static let out = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
+	/// The cases every system replays (the Android suites and the shared core read them too).
+	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus")
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
@@ -60,6 +62,12 @@ enum Fixtures {
 		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus/hotstrings")
 		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
+
+	/// The file of macOS of a layout of the library.
+	static func keylayout(_ id: String) throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/\(id).keylayout")) }
+
+	/// The stories of learned words and addresses, which every system replays.
+	static func learnedCases() throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/learned_vectors.json")) }
 
 	/// - Parameter drawn: The languages whose words may be drawn.
 	static func words(learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = []) throws -> WordService {

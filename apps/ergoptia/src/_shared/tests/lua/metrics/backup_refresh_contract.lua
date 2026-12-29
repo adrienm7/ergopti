@@ -150,6 +150,25 @@ local function due_cases()
 			helpers.assert_eq(world.told, 1)
 		end)
 
+	kit.it("retries a due refresh alone when nothing makes the day's copy (metrics-backup-purge)", function(root)
+		local world = copier(root)
+		world.first_copy()
+		helpers.assert_eq(world.job.owes_refresh(), false)
+		world.unplug()
+		world.purge()
+		helpers.assert_eq(world.job.owes_refresh(), true)
+		world.plug()
+		world.job.retry_refresh()
+		helpers.assert_eq(world.copied(OWN), BEFORE, "not tried again at once")
+		world.now = world.now + RETRY
+		world.job.retry_refresh()
+		helpers.assert_eq({ world.copied(OWN), world.job.owes_refresh() }, { AFTER, false })
+		local runs = #world.machine.commands
+		world.now = world.now + require("metrics.engine.transfer.backup_job").INTERVAL_SECONDS
+		world.job.retry_refresh()
+		helpers.assert_eq(#world.machine.commands, runs, "the day's copy is not its business")
+	end)
+
 	kit.it("runs a due refresh after a restart (metrics-backup-purge)", function(root)
 		local world = copier(root)
 		world.first_copy()
@@ -161,7 +180,10 @@ local function due_cases()
 		helpers.assert_eq(world.copied(OWN), AFTER)
 		helpers.assert_eq(world.told, 1)
 	end)
+end
 
+--- What must not be taken for a refreshed copy.
+local function refused_cases()
 	kit.it("does not take an empty folder left at the drive's place for the copy (metrics-backup-purge)", function(root)
 		local world = copier(root)
 		world.first_copy()
@@ -204,6 +226,7 @@ function M.register(test_helpers, test_kit)
 	helpers.describe("safety copy refresh after a purge (metrics-backup-purge)", function()
 		reachable_cases()
 		due_cases()
+		refused_cases()
 	end)
 end
 

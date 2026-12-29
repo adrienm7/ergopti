@@ -82,9 +82,43 @@ final class Store {
 		}
 	}
 
-	static SharedPreferences prefs(Context c) {
-		return c.getSharedPreferences("clavier", Context.MODE_PRIVATE);
+	/** The file of the settings. */
+	static final String SETTINGS = "clavier";
+
+	/** Lets go of the shapes of the keyboards, read again for the next one. */
+	static void forget() {
+		boards = null;
 	}
+
+	/**
+	 * The settings. One key reads some thirty of them, and each used to ask Android for their file again, behind a lock
+	 * every thread of the app shares.
+	 */
+	static SharedPreferences prefs(Context c) {
+		// A preview wears settings of its own, which are never those that are kept here.
+		if (c instanceof Worn) return c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE);
+		Context app = c.getApplicationContext();
+		Settings now = settings;
+		if (now == null || app == null || now.app.get() != app) settings = now = new Settings(
+			app,
+			c.getSharedPreferences(SETTINGS, Context.MODE_PRIVATE)
+		);
+		return now.file;
+	}
+
+	private static final class Settings {
+
+		/** The application these are the settings of; another one, in a test, has its own. */
+		final java.lang.ref.WeakReference<Context> app;
+		final SharedPreferences file;
+
+		Settings(Context app, SharedPreferences file) {
+			this.app = new java.lang.ref.WeakReference<Context>(app);
+			this.file = file;
+		}
+	}
+
+	private static volatile Settings settings;
 
 	/** Whether a hotstring family is on: the user's choice, or that of the shared data. */
 	static boolean family(Context c, String id) {
@@ -199,12 +233,21 @@ final class Store {
 		return layout(c, prefs(c).getString("layout", LAYOUT));
 	}
 
+	/** Whether a layout chosen once is still there: a backup may have replaced those the user imported. */
+	static boolean has(Context c, String id) {
+		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
+		try {
+			return Packs.layout(c, id) != null;
+		} catch (IOException e) {
+			return false;
+		}
+	}
+
 	static Layout layout(Context c, String id) {
 		try {
-			Layout l = Layout.parse(
-				id,
-				id.startsWith("own-") ? text(new java.io.File(imported(c), id + ".json")) : asset(c, "layouts/" + id + ".json")
-			);
+			Layout l = id.startsWith("own-")
+				? Layout.parse(id, text(new java.io.File(imported(c), id + ".json")))
+				: Packs.layout(c, id);
 			JSONObject own = own(c, id);
 			for (java.util.Iterator<String> i = own.keys(); i.hasNext(); ) {
 				String k = i.next();
@@ -299,7 +342,10 @@ final class Store {
 		FutureTask<Hotstrings> r = new FutureTask<Hotstrings>(
 			new Callable<Hotstrings>() {
 				public Hotstrings call() {
-					return hotstrings(c);
+					Opening.begins(Opening.HOTSTRINGS);
+					Hotstrings h = hotstrings(c);
+					Opening.ends(Opening.HOTSTRINGS);
+					return h;
 				}
 			}
 		);

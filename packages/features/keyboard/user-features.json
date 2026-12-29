@@ -1,0 +1,324 @@
+{
+	"schema": 1,
+	"features": [
+		{
+			"id": "navigation-layer",
+			"category": "keys",
+			"importance": 1,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"systems": {
+				"android": {
+					"see": "phone-two-role-keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"page": "keys",
+			"clip": "nav-layer",
+			"text": {
+				"en": {
+					"name": "Arrows under the fingers",
+					"summary": "While one key is held, the letters move the cursor, select text and arrange windows.",
+					"details": "Each key of this layer can be changed in a window.",
+					"keywords": ["navigation layer", "arrows", "vim", "layer"]
+				},
+				"fr": {
+					"name": "Des flèches sous les doigts",
+					"summary": "Tant qu’une touche est maintenue, les lettres déplacent le curseur, sélectionnent du texte et rangent les fenêtres.",
+					"details": "Chaque touche de cette couche se change dans une fenêtre.",
+					"keywords": ["couche de navigation", "flèches", "vim"]
+				}
+			}
+		},
+		{
+			"id": "caps-word",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"shortcuts.caps_word.idle_timeout_seconds",
+					"shortcuts.caps_word.terminators",
+					"shortcuts.caps_word.keys.navigation",
+					"shortcuts.caps_word.keys.shortcut",
+					"shortcuts.caps_word.keys.tap_action",
+					"shortcuts.caps_word.keys.other_key",
+					"shortcuts.caps_word.keys.deletion"
+				],
+				"repeats": ["shortcuts.caps_word.pointer.*"]
+			},
+			"systems": {
+				"android": {
+					"see": "phone-caps-word"
+				},
+				"ios": "planned"
+			},
+			"text": {
+				"en": {
+					"name": "One word in capitals",
+					"summary": "One key writes the next word in capitals, then stops by itself.",
+					"details": "What ends it can be chosen: a space, a click, a pause.",
+					"keywords": ["capsword", "capitals", "caps lock"]
+				},
+				"fr": {
+					"name": "Un mot en capitales",
+					"summary": "Une touche écrit le mot suivant en capitales, puis s’arrête d’elle-même.",
+					"details": "Ce qui l’arrête se choisit : une espace, un clic, une pause.",
+					"keywords": ["capsword", "capitales", "verr. maj"]
+				}
+			}
+		},
+		{
+			"id": "key-combinations",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"settings": [
+					"mod_combos.simultaneous_threshold_ms",
+					"mod_combos.symmetric",
+					"category_enabled.key_combinations"
+				],
+				"repeats": ["shortcuts.key_combination_taps.*"]
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Two keys at once",
+					"summary": "Two keys pressed together can run an action of their own.",
+					"details": "The time allowed between the two can be set.",
+					"keywords": ["combo", "chord", "keys"]
+				},
+				"fr": {
+					"name": "Deux touches à la fois",
+					"summary": "Deux touches pressées ensemble peuvent lancer leur propre action.",
+					"details": "Le temps permis entre les deux se règle.",
+					"keywords": ["combinaison", "accord", "touches"]
+				}
+			}
+		},
+		{
+			"id": "number-row-keys",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"covers": {
+				"repeats": ["shortcuts.tap_keys.*"]
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Keys at the ends of the number row",
+					"summary": "The three keys beside the digits can each run an action.",
+					"keywords": ["number row", "keys"]
+				},
+				"fr": {
+					"name": "Les touches au bout de la rangée des chiffres",
+					"summary": "Les trois touches à côté des chiffres peuvent chacune lancer une action.",
+					"keywords": ["rangée des chiffres", "touches"]
+				}
+			}
+		},
+		{
+			"id": "wrap-selection",
+			"category": "writing",
+			"importance": 2,
+			"since": {
+				"computers": "1.0.0"
+			},
+			"switch": ["shortcuts.wrap_text_if_selected", "shortcuts.keys.wrap_text_if_selected"],
+			"covers": {
+				"settings": ["shortcuts.wrap_text_if_selected", "shortcuts.keys.wrap_text_if_selected"]
+			},
+			"systems": {
+				"android": {
+					"see": "change-case"
+				},
+				"ios": "planned"
+			},
+			"clip": "shortcut-wrap",
+			"text": {
+				"en": {
+					"name": "Signs around a selection",
+					"summary": "A parenthesis or a quotation mark typed on selected text goes on both sides of it.",
+					"details": "The pairs of signs can be chosen, and new ones added.",
+					"example": "Select a word and type (: it becomes “(word)”.",
+					"keywords": ["wrap", "brackets", "quotes"]
+				},
+				"fr": {
+					"name": "Des signes autour d’une sélection",
+					"summary": "Une parenthèse ou un guillemet tapé sur du texte sélectionné se place de chaque côté.",
+					"details": "Les paires de signes se choisissent, et d’autres s’ajoutent.",
+					"example": "Un mot sélectionné, puis (, donne « (mot) ».",
+					"keywords": ["entourer", "parenthèses", "guillemets"]
+				}
+			}
+		},
+		{
+			"id": "keyboard-map",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "A drawing of what each key does",
+					"summary": "A window draws the keyboard with every role, layer and shortcut in use.",
+					"details": "Its search answers questions such as which key copies.",
+					"keywords": ["map", "cheat sheet", "help"]
+				},
+				"fr": {
+					"name": "Un dessin de ce que fait chaque touche",
+					"summary": "Une fenêtre dessine le clavier avec tous les rôles, couches et raccourcis en service.",
+					"details": "Sa recherche répond à des questions comme « quelle touche copie ? ».",
+					"keywords": ["plan", "aide-mémoire", "aide"]
+				}
+			}
+		},
+		{
+			"id": "keys-per-keyboard",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Different keys on each keyboard",
+					"summary": "One keyboard can have roles of its own, and the others do not change.",
+					"details": "This suits a laptop that is also used with a second keyboard.",
+					"keywords": ["external keyboard", "per device", "remap"]
+				},
+				"fr": {
+					"name": "Des touches propres à chaque clavier",
+					"summary": "Un clavier peut avoir ses propres rôles, sans changer les autres.",
+					"details": "C’est utile pour un ordinateur portable utilisé aussi avec un second clavier.",
+					"keywords": ["clavier externe", "par clavier", "touches"]
+				}
+			}
+		},
+		{
+			"id": "remap-import",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "2.0.0"
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
+			},
+			"text": {
+				"en": {
+					"name": "Import from another tool",
+					"summary": "The key settings of tools such as Kanata, Karabiner or AutoHotkey can be read.",
+					"details": "A window shows what each rule becomes, and what cannot be kept, before anything changes.",
+					"keywords": ["import", "kanata", "karabiner", "autohotkey", "qmk"]
+				},
+				"fr": {
+					"name": "Importer depuis un autre outil",
+					"summary": "Les réglages de touches d’outils comme Kanata, Karabiner ou AutoHotkey peuvent être lus.",
+					"details": "Une fenêtre montre ce que devient chaque règle, et ce qui ne peut pas être gardé, avant tout changement.",
+					"keywords": ["import", "kanata", "karabiner", "autohotkey", "qmk"]
+				}
+			}
+		},
+		{
+			"id": "game-keys",
+			"category": "keys",
+			"importance": 3,
+			"since": {
+				"computers": "1.0.10"
+			},
+			"covers": {
+				"settings": [
+					"layout.game_keys",
+					"layout.game_keys_apps",
+					"layout.game_chat_default_keys",
+					"layout.game_chat_keys",
+					"layout.game_chat_resync_key",
+					"layout.game_chat_vision",
+					"layout.game_chat_vision_interval_ms"
+				]
+			},
+			"systems": {
+				"android": {
+					"reason": "touch_keys"
+				},
+				"ios": {
+					"reason": "touch_keys"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Keys for games",
+					"summary": "In a game, the keys stay where the game expects them, whatever the layout.",
+					"details": "The letters come back while the chat of the game is open. This can be set for each game.",
+					"keywords": ["games", "wasd", "chat"]
+				},
+				"fr": {
+					"name": "Des touches pour les jeux",
+					"summary": "Dans un jeu, les touches restent là où il les attend, quelle que soit la disposition.",
+					"details": "Les lettres reviennent tant que la discussion du jeu est ouverte. Cela se règle pour chaque jeu.",
+					"keywords": ["jeux", "zqsd", "discussion"]
+				}
+			}
+		}
+	]
+}

@@ -6,6 +6,40 @@ The Ergoptia app: the keyboard drivers for Windows (AutoHotkey), macOS
 (Hammerspoon) and Linux (LuaJIT), and the code, data and WebView windows
 they share.
 
+## What it does
+
+<!-- features:begin (npm run codegen:user-features) -->
+
+| Feature                                                                                                                                                           | Windows         | macOS           | Linux           | Android         | iOS             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | --------------- | --------------- | --------------- |
+| [**Hundreds of layouts**](docs/features.md#phone-layouts)<br>The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.            | In another form | In another form | In another form | Yes             | Yes             |
+| [**A word drawn with one finger**](docs/features.md#swipe-typing)<br>One finger slides from letter to letter without lifting, and the word is written.            | No              | No              | No              | Yes             | Yes             |
+| [**Text expansion**](docs/features.md#text-expansion)<br>A few letters and the ★ key write a whole phrase, in any program.                                        | Yes             | Yes             | Yes             | In another form | In another form |
+| [**Your own abbreviations**](docs/features.md#personal-hotstrings)<br>Select a text, add it, and a few letters write it from then on.                             | Yes             | Yes             | Yes             | In another form | In another form |
+| [**Abbreviations on the phone**](docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
+| [**Suggested words**](docs/features.md#word-suggestions)<br>The bar offers the end of the word, then the next one.                                                | In another form | In another form | In another form | Yes             | Yes             |
+| [**Emojis with their search**](docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | In another form | In another form | In another form | Yes             | Yes             |
+| [**What was copied before**](docs/features.md#clipboard-history)<br>Copied texts and pictures stay at hand, to paste them again.                                  | No              | No              | No              | Yes             | Yes             |
+| [**Typos corrected offline**](docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
+| [**French accents and hyphens**](docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
+| [**Correction as you type**](docs/features.md#phone-correction)<br>Space ends the word and corrects it, and the bar shows the correction first.                   | In another form | In another form | In another form | Yes             | Yes             |
+| [**Arrows under the fingers**](docs/features.md#navigation-layer)<br>While one key is held, the letters move the cursor, select text and arrange windows.         | Yes             | Yes             | Yes             | In another form | No              |
+| [**One key, two jobs**](docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | In another form | No              |
+| [**Move and arrange windows**](docs/features.md#window-actions)<br>A key or a gesture puts a window to one side, in a corner or on the other screen.              | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**Touchpad gestures**](docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
+| [**Shortcuts of your own**](docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**AI that finishes the sentence**](docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Typing statistics**](docs/features.md#typing-statistics)<br>Speed, mistakes and tired fingers are measured, on the computer only.                              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Any layout, without installing it**](docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
+| [**One half for each hand**](docs/features.md#split-keyboard)<br>On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.     | No              | No              | No              | Yes             | Yes             |
+| [**A real keyboard too**](docs/features.md#real-keyboard)<br>A Bluetooth or USB keyboard types with the same layout.                                              | In another form | In another form | In another form | Yes             | Not possible    |
+| [**Themes and colors**](docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
+| [**The app in 21 languages**](docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+
+[All 132 features](docs/features.md), system by system.
+
+<!-- features:end -->
+
 ## Layout
 
 The app moved here from `static/ergopti_plus/` with its inner layout

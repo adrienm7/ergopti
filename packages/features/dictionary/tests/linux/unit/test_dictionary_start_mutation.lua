@@ -17,6 +17,14 @@ local SETTINGS = "dictionary.engine.dictionary_settings"
 local LANGUAGES = "hotstrings.engine.catalogue.language_settings"
 local LOGGER = "core.logger.engine.shim"
 local I18N = "core.i18n.engine.i18n"
+local WORDS = "dictionary.engine.word_owner"
+
+--- The word engine shared with the phones, silent, which records what it was started with.
+local function words_double()
+	local words = require("tests.lua.dictionary.words_double").silent()
+	words.init = function(given) words.started = given; return true end
+	return words
+end
 
 -- What these owners require is loaded now, with the runner's own logger: a
 -- dependency first loaded inside a case would keep that case's logger.
@@ -45,8 +53,9 @@ local function started(language_settings, body)
 	local logger, lines = Recorder.logger()
 	local events, ports = {}, nil
 	local daemon = daemon_double()
+	daemon.words = words_double()
 	Recorder.with_modules({
-		[START] = false, [LOGGER] = logger,
+		[START] = false, [LOGGER] = logger, [WORDS] = daemon.words,
 		[LANGUAGES] = { current = function() return language_settings end },
 		[I18N] = { get = function(key) return "text of " .. key end },
 		[LAYER] = {
@@ -113,7 +122,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 		local logger, lines = Recorder.logger()
 		local daemon = daemon_double()
 		Recorder.with_modules({
-			[START] = false, [LAYER] = false, [LOGGER] = logger,
+			[START] = false, [LAYER] = false, [LOGGER] = logger, [WORDS] = words_double(),
 			[LANGUAGES] = { current = function() return { languages = { "en" }, apps = {} } end },
 			[SETTINGS] = { current = function()
 				return { autocorrect = true, completion = false, languages = { "fr" }, disabled_apps = {} }
@@ -132,12 +141,26 @@ helpers.describe("dictionary layer start (Linux)", function()
 		local logger, lines = Recorder.logger()
 		local daemon = daemon_double()
 		Recorder.with_modules({
-			[START] = false, [LOGGER] = logger,
+			[START] = false, [LOGGER] = logger, [WORDS] = words_double(),
 			[LAYER] = { init = function() error("no dictionary data", 0) end, apply_settings = function() return "off" end },
 		}, function()
 			require(START).start(daemon)
 			daemon.deferred[1]()
 		end)
 		helpers.assert_eq(lines, { "error dictionary.start The dictionary layer was not started: no dictionary data." })
+	end)
+end)
+
+helpers.describe("dictionary layer start (Linux): the word engine shared with the phones", function()
+	helpers.it("dictionary start gives the layer the word engine, started over the daemon's loop and its data", function()
+		started({ languages = {}, apps = {} }, function(ports, daemon)
+			helpers.assert_true(rawequal(ports.words, daemon.words), "words must be the word engine's owner")
+			local given = daemon.words.started
+			helpers.assert_eq(given.shared_dir, ports.data_dir)
+			helpers.assert_true(rawequal(given.defer, daemon.defer), "the words load on the daemon's loop turns")
+			helpers.assert_eq(given.learned_path:match("dictionary/learned_words%.txt$"), "dictionary/learned_words.txt")
+			helpers.assert_eq(type(given.files), "function")
+			helpers.assert_eq(type(given.keyboard), "function")
+		end)
 	end)
 end)

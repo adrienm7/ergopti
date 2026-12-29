@@ -1266,6 +1266,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-word-grammar.cjs"],
 			"repro": "npm run test:word-grammar"
+		},
+		{
+			"id": "word-engine-host",
+			"ordinal": 1316,
+			"name": "what a driver asks the words service is answered as recorded by Lua 5.4, LuaJIT and the Windows words host, which answers the shared word cases too, in its sandbox",
+			"cmd": "node",
+			"args": ["tools/test/test-word-engine-host.cjs"],
+			"repro": "npm run test:word-engine-host"
+		},
+		{
+			"id": "app-layout-vectors",
+			"ordinal": 1317,
+			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
+			"cmd": "node",
+			"args": ["tools/test/test-app-layout-vectors.cjs"],
+			"repro": "npm run test:app-layout-vectors"
 		}
 	]
 }

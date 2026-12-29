@@ -59,6 +59,50 @@ public class SpokenTest extends Bench {
 		throw new AssertionError("no " + name);
 	}
 
+	/** After a space the buttons of the bar are a press away, for a finger that cannot slide and for a screen reader. */
+	@Test
+	@Config(qualifiers = "w840dp-h900dp-xhdpi")
+	public void theButtonsBesideTheWordsAreSaidAndPressed() throws Exception {
+		start(1680);
+		ready();
+		final java.util.List<Object> called = new java.util.ArrayList<Object>();
+		final KeyboardView.Host real = v.host;
+		v.host = (KeyboardView.Host) java.lang.reflect.Proxy.newProxyInstance(
+			getClass().getClassLoader(),
+			new Class<?>[] { KeyboardView.Host.class },
+			(self, m, with) -> {
+				boolean button = m.getName().equals("tool") || m.getName().equals("settings");
+				if (button) called.add(with == null ? m.getName() : with[0]);
+				return button ? null : m.invoke(real, with);
+			}
+		);
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Web.ON, true)
+			.putString(Web.KEY + "giphy", "key")
+			.commit();
+		v.signs = true;
+		after("je veux ");
+		lay();
+		drawn();
+		AccessibilityNodeProvider n = v.getAccessibilityNodeProvider();
+		for (String name : new String[] { "GIF et mèmes" })
+			n.performAction(numbered(name), AccessibilityNodeInfo.ACTION_CLICK, null);
+		android.graphics.RectF gif = (android.graphics.RectF) g("gifBox");
+		ev(0, gif.centerX(), gif.centerY());
+		ev(1, gif.centerX(), gif.centerY());
+		n.performAction(numbered("Boutons de la barre"), AccessibilityNodeInfo.ACTION_CLICK, null);
+		lay();
+		drawn();
+		numbered("Propositions");
+		for (String name : new String[] { "Changer de clavier", "Presse-papiers" })
+			n.performAction(numbered(name), AccessibilityNodeInfo.ACTION_CLICK, null);
+		android.graphics.RectF world = (android.graphics.RectF) g("worldBox");
+		ev(0, world.centerX(), world.centerY());
+		ev(1, world.centerX(), world.centerY());
+		Assert.assertEquals("[9, 9, 11, 4, 11]", called.toString());
+	}
+
 	/** What the screen reader holds stays the same key while the suggestions come and go before it. */
 	@Test
 	public void sameKey() throws Exception {

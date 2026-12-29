@@ -10,21 +10,16 @@ final class Layers {
 	static final String SHIFT = "shift",
 		ALT = "alt";
 	/** The keys that may change, as the last row names them, and what each layer makes of them. */
-	static final String[][] KEYS = {
-		{ "back", "delete", Gestes.NONE },
-		{ "word", "deleteword", Gestes.NONE },
-		{ "delete", Gestes.NONE, Gestes.NONE },
-		{ "deleteword", Gestes.NONE, Gestes.NONE },
-		{ "enter", "newline", Gestes.NONE },
-		{ "tab", "backtab", Gestes.NONE },
-		{ "left", "selectleft", "wordleft" },
-		{ "right", "selectright", "wordright" },
-		{ "up", "selectup", Gestes.NONE },
-		{ "down", "selectdown", Gestes.NONE },
-		{ "undo", "redo", Gestes.NONE },
-		{ "copy", "cut", Gestes.NONE },
-		{ "paste", "clips", Gestes.NONE },
-	};
+	static final String[][] KEYS = new String[Shared.Gestures.LAYERS_ID.length][];
+
+	static {
+		for (int i = 0; i < KEYS.length; i++) KEYS[i] = new String[] {
+			Shared.Gestures.LAYERS_ID[i],
+			Shared.Gestures.LAYERS_SHIFT[i],
+			Shared.Gestures.LAYERS_ALT[i],
+		};
+	}
+
 	/** Whether a locked Shift changes the keys too; off, since a typo in capitals is still removed with Backspace. */
 	static final String LOCKED = "layersLocked";
 	/** What ends a one-shot layer, as a letter does; everything else leaves it open. */

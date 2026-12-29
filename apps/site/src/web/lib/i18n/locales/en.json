@@ -250,8 +250,8 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No iPhone version",
-					"text": "{@app} runs on Windows, macOS, Linux and Android. It has no version for iPhones and iPads."
+					"title": "No iOS version yet",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. The iOS keyboard is being written: there is nothing to download yet."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
@@ -1300,7 +1300,7 @@
 			"phone": "See {@app} for computers",
 			"send": "Email myself the link"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. It has no version for iPhones and iPads.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. The iOS keyboard is being written: there is nothing to download yet.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -2199,11 +2199,11 @@
 				"caption": "“jesuis” is typed: Space writes “je suis”."
 			},
 			"themes": {
-				"alt": "The page of themes in the app: twelve themes, each with a sample of its keys, then the accent colors and the round button that shows the keyboard.",
+				"alt": "The page of themes in the app: twelve themes, each with a sample of its keys. Below, the emoji style, the accent colors and the round button that shows the keyboard.",
 				"caption": "The themes"
 			},
 			"list": {
-				"alt": "The list of layouts over the keyboard: a search field, filters by language and ways to sort.",
+				"alt": "The list of layouts: a search field, a button to filter, another to sort, then each name with its language.",
 				"caption": "The list of layouts"
 			},
 			"start": {
@@ -2225,6 +2225,10 @@
 			"sum": {
 				"alt": "The keyboard after “12,5 × 4 =” is typed. Its bar offers “50”.",
 				"caption": "“12,5 × 4 =” is typed: the bar offers the result."
+			},
+			"floating": {
+				"alt": "The keyboard in its small window. Under it, a handle moves it and a corner changes its size.",
+				"caption": "The floating keyboard"
 			},
 			"physical": {
 				"alt": "A bar of suggestions alone at the bottom of the screen, each word with its number.",
@@ -2263,6 +2267,10 @@
 					"title": "“qu” from one key",
 					"text": "A q alone writes “qu” before a vowel, on every layout: “qe” becomes “que”. It is on from the start, and you can turn it off."
 				},
+				"space": {
+					"title": "The space after ★",
+					"text": "“bjr★” writes “bonjour” and the space after it. A comma or a period typed right after takes its place. You can turn this off."
+				},
 				"sum": {
 					"title": "The result of a sum",
 					"text": "Type “12,5 × 4 =” and the bar offers “50”."
@@ -2293,7 +2301,7 @@
 				},
 				"one": {
 					"title": "One hand, or a small window",
-					"text": "The keyboard can move to one side, or float in a window you place where you like."
+					"text": "The keyboard can move to one side, or float over your app. The handle under it moves it, and its corner changes its size."
 				}
 			}
 		},
@@ -2365,6 +2373,10 @@
 					"title": "Gestures",
 					"text": "One finger that slides from a letter, or two or three fingers together, can copy, paste, undo, or do what you choose."
 				},
+				"emojis": {
+					"title": "The style of the emojis",
+					"text": "In the keyboard: that of the phone, eight more to download, or a font of your own. Six emojis show each style before you choose it."
+				},
 				"colors": {
 					"title": "Colors",
 					"text": "Ready themes, your own colors, or a picture behind the keys."
@@ -2383,7 +2395,7 @@
 				},
 				"bar": {
 					"title": "The top bar",
-					"text": "On recent versions of Android, the buttons that hide the keyboard and change it sit there. The keyboard takes less height, and one setting puts them back below."
+					"text": "The button that hides the keyboard stays in its corner, even while words are offered. On recent versions of Android, the keyboard then takes less height. One setting puts this button back under the keys."
 				},
 				"thumbs": {
 					"title": "Letters near the thumbs",
@@ -2403,13 +2415,14 @@
 			"kicker": "Privacy",
 			"title": "By default, nothing you type leaves your phone.",
 			"lead": "The app has no account, no ads and no telemetry. {internet}",
-			"internet": "The app uses the Internet for two things only. It downloads the words of the languages you choose, and it searches GIFs and memes once you turn that on.",
+			"internet": "The app uses the Internet for two things only. It downloads the words of the languages and the style of emojis you choose. It also searches GIFs and memes, once you turn that on.",
 			"kept": {
 				"title": "What it keeps, on the phone only",
 				"words": "The words you type often, and those that follow them, to suggest them again. Nothing is learned in a password field. You can turn this off and erase it all.",
 				"addresses": "The last email addresses you typed, to suggest them again. You can turn this off.",
 				"emojis": "How often you use each emoji, to show the most used first.",
-				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. What Android marks as a password is not kept.",
+				"copied": "The texts and screenshots you copied, for a month unless you choose otherwise. A password you copied stays for one hour, encrypted, unless you choose otherwise. So does what you copy in a private window.",
+				"images": "The pictures you copied in other apps, for a week and fifty at most, unless you choose otherwise.",
 				"touches": "Where your fingers land on each key: an average, never what you typed. You can turn this off and erase it.",
 				"names": "The names of your contacts, only if you turn this on: in the memory of the keyboard while it is on, written nowhere and sent to nobody."
 			},
@@ -2425,8 +2438,8 @@
 				"shared": "What you share, or the settings you export, goes where you send it."
 			},
 			"lists": {
-				"title": "What the download of words sends",
-				"file": "The app asks GitHub for one file per language you choose. The first time, it takes the languages of your phone and English. Nothing you typed goes with the request.",
+				"title": "What the download of words and emojis sends",
+				"file": "The app asks GitHub for one file per language you choose. The first time, it takes the languages of your phone and English. A style of emojis is one more file, asked for once you choose it. Nothing you typed goes with these requests.",
 				"site": "GitHub sees the address of your connection, as for any download.",
 				"off": "The words of a language you turn off leave the phone."
 			}
@@ -2445,7 +2458,7 @@
 			"items": {
 				"layout": {
 					"title": "Choose your layout",
-					"text": "Search it by name, or press the name at the left of the bar to open the same list.",
+					"text": "Search it by name, or press the name at the left of the bar to open the same list. Hold a layout to see its source and its measures.",
 					"menu": "Disposition"
 				},
 				"shape": {
@@ -2496,7 +2509,7 @@
 				},
 				"passwords": {
 					"question": "What does it do in a password field?",
-					"answer": "It turns off hotstrings and suggestions, learns nothing and keeps nothing."
+					"answer": "It turns off hotstrings and word suggestions, and learns nothing. A password you copied stays in the history for one hour, encrypted on the phone, and is offered there; you can change that time or turn it off. The passwords you type are not kept, unless you turn that option on."
 				},
 				"learned": {
 					"question": "Can it forget the words it learned?",
@@ -2543,8 +2556,8 @@
 					"answer": "Choose it in the keyboard list of Android. It stays installed next to this one."
 				},
 				"iphone": {
-					"question": "Is there a version for iPhone?",
-					"answer": "No, neither for iPhone nor for iPad."
+					"question": "Is there a version for iOS?",
+					"answer": "Not for now. The iOS keyboard is being written: there is nothing to download yet."
 				},
 				"price": {
 					"question": "What does it cost?",
@@ -2552,7 +2565,7 @@
 				},
 				"permissions": {
 					"question": "Which permissions does it ask for?",
-					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants two others without asking you: access to the Internet, and the state of the network, to wait for Wi-Fi when the data saver is on. {internet}"
+					"answer": "The microphone, for dictation, your photos, to offer the last screenshot, and your contacts, to know their names. Each is asked only when you turn on what needs it, and you can refuse. Android grants three others without asking you: access to the Internet, the state of the network, and the vibration of the keys. The state of the network serves to wait for Wi-Fi when the data saver is on. {internet}"
 				},
 				"corrected": {
 					"question": "Which languages does it correct?",
@@ -2808,6 +2821,73 @@
 			"all": "All",
 			"none": "Not available yet",
 			"partly": "{system} partly"
+		}
+	},
+	"features": {
+		"name": "Features",
+		"title": "Everything {@app} does, system by system",
+		"description": "All {count} features of {@app}, compared on Windows, macOS, Linux, Android and iOS: what each one does, where it works, and why it is missing elsewhere.",
+		"heading": "Every feature, on every system.",
+		"lead": "{count} features. Each line comes from the app itself, so this page cannot promise what the app does not do.",
+		"systems": {
+			"kicker": "By system",
+			"title": "One page for each system.",
+			"count": {
+				"one": "{count} feature",
+				"other": "{count} features"
+			},
+			"stage": "{name} ({stage})",
+			"coming": "In preparation"
+		},
+		"find": {
+			"label": "A word, such as “accents” or “arrows”",
+			"results": "Features found",
+			"none": "No feature holds these words.",
+			"one": "1 feature found.",
+			"other": "# features found.",
+			"first": "# features found. The first % are shown.",
+			"failed": "The list could not be read. Reload the page.",
+			"tries": ["clipboard", "accents", "window"]
+		},
+		"columns": {
+			"feature": "Feature",
+			"does": "What it does"
+		},
+		"facts": {
+			"kicker": "Everywhere",
+			"title": "What never changes."
+		},
+		"system": {
+			"title": "What {@app} does on {system}",
+			"description": "The {count} features of {@app} on {system}: what each one does, whether it is on at the start, its settings, and what this system lacks.",
+			"heading": "{@app} on {system}.",
+			"lead": "{count} features. Turn on what is useful, leave the rest.",
+			"compare": "Compare the systems",
+			"download": "Download for {system}",
+			"example": "For example:",
+			"on": "On at the start",
+			"off": "Off until it is turned on",
+			"since": "Since version {version}",
+			"more": "Read more: {page}",
+			"settings": {
+				"one": "{count} setting",
+				"other": "{count} settings"
+			},
+			"repeated": {
+				"one": "And {count} more, one for each key, gesture or list.",
+				"other": "And {count} more, one for each key, gesture or list."
+			},
+			"lacks": {
+				"kicker": "Honestly",
+				"title": "What {system} does not have."
+			},
+			"see": "Done in another way: “{name}”.",
+			"news": {
+				"kicker": "Version by version",
+				"title": "What each version brought.",
+				"version": "Version {version}"
+			},
+			"plus": "{@layout_plus}"
 		}
 	}
 }

@@ -8,7 +8,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** One file of assets/layouts: four levels per physical key, and the dead keys. A value starting with \1 is a dead key. */
+/** One layout of the library (Packs) or of the user: four levels per physical key, and the dead keys. A value starting with \1 is a dead key. */
 final class Layout {
 
 	String id, name;
@@ -19,6 +19,8 @@ final class Layout {
 	boolean altgr;
 	/** The board of big keys this layout is made for; null for the keys of a usual keyboard. */
 	Big big;
+	/** Whether it was made for a keyboard without a key after the left Shift. */
+	boolean ansi;
 
 	/** Whether a small keyboard must find room for this key. */
 	boolean wanted(String code) {
@@ -33,6 +35,7 @@ final class Layout {
 		l.id = id;
 		l.name = o.getString("name");
 		l.lang = o.optString("language");
+		l.ansi = o.optBoolean("ansi");
 		for (Iterator<String> i = r.keys(); i.hasNext(); ) {
 			String k = i.next();
 			JSONArray a = r.getJSONArray(k);
@@ -53,6 +56,69 @@ final class Layout {
 		}
 		if (o.has("board")) l.big = new Big(o.getJSONObject("board"));
 		return l;
+	}
+
+	/** What stands between two values, two lists and two parts of a layout of the library, and for no value. */
+	private static final char VALUE = '\u001f',
+		LIST = '\u001e',
+		PART = '\u001d';
+	private static final String NOTHING = "\u001c";
+	private static final int LEVELS = 4;
+
+	/**
+	 * A layout of the library, as make-assets.mjs writes it: its name, its language, its keys and its dead keys. The keyboard
+	 * opens with one, and JSON makes thirty times its size of objects to read it.
+	 */
+	static Layout carried(String id, String text) {
+		Layout l = new Layout();
+		l.id = id;
+		int a = text.indexOf(PART),
+			b = text.indexOf(PART, a + 1),
+			c = text.indexOf(PART, b + 1),
+			last = text.indexOf(PART, c + 1),
+			stop = last < 0 ? text.length() : last;
+		l.name = text.substring(0, a);
+		l.lang = text.substring(a + 1, b);
+		// Few have a last part: made for a keyboard without a key after the left Shift.
+		l.ansi = last >= 0;
+		for (int at = b + 1; at < c; ) {
+			int end = end(text, at, c),
+				value = text.indexOf(VALUE, at);
+			String code = text.substring(at, value);
+			String[] v = new String[LEVELS];
+			for (int i = 0; i < LEVELS; i++) {
+				int next = text.indexOf(VALUE, value + 1);
+				if (next < 0 || next > end) next = end;
+				String one = text.substring(value + 1, next);
+				v[i] = one.equals(NOTHING) ? null : one;
+				value = next;
+			}
+			if (v[2] != null && !code.equals("Space")) l.altgr = true;
+			l.rows.put(code, v);
+			at = end + 1;
+		}
+		for (int at = c + 1; at < stop; ) {
+			int end = end(text, at, stop),
+				value = text.indexOf(VALUE, at);
+			if (value < 0 || value > end) value = end;
+			Map<String, String> table = new HashMap<String, String>();
+			l.dead.put(text.substring(at, value), table);
+			while (value < end) {
+				int middle = text.indexOf(VALUE, value + 1),
+					next = text.indexOf(VALUE, middle + 1);
+				if (next < 0 || next > end) next = end;
+				table.put(text.substring(value + 1, middle), text.substring(middle + 1, next));
+				value = next;
+			}
+			at = end + 1;
+		}
+		return l;
+	}
+
+	/** Where the list that begins there ends, before this limit. */
+	private static int end(String text, int from, int limit) {
+		int end = text.indexOf(LIST, from);
+		return end < 0 || end > limit ? limit : end;
 	}
 
 	static boolean isDead(String v) {
@@ -137,5 +203,13 @@ final class Layout {
 	String after(String deadKey, String v) {
 		Map<String, String> t = deadKey == null || v == null ? null : dead.get(deadKey);
 		return t == null ? null : t.get(v);
+	}
+
+	/** What a value writes after a dead key: their combination, else what the dead key writes alone, then the value. */
+	String combined(String deadKey, String v) {
+		String r = after(deadKey, v);
+		if (r != null) return r;
+		String alone = after(deadKey, " ");
+		return (alone == null || isDead(alone) ? "" : alone) + (isDead(v) ? "" : v);
 	}
 }

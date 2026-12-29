@@ -45,9 +45,15 @@ async function printed(action) {
 /** A runtime that answers the plan of the tracked selection, one name per match. */
 function plantedRuntime(
 	directory,
-	{ fail = () => false, plan = (rows) => rows, answered, discovery, receipt } = {}
+	{
+		fail = () => false,
+		plan = (rows) => rows,
+		answered,
+		discovery,
+		receipt,
+		tracked = repoPaths.rel('github', 'ci/ahk-replay/windows-fixes.json')
+	} = {}
 ) {
-	const tracked = repoPaths.rel('github', 'ci/ahk-replay/windows-fixes.json');
 	const selection = JSON.parse(fs.readFileSync(path.join(repoPaths.REPO_ROOT, tracked), 'utf8'));
 	const names = selection.filters.flatMap(({ contains, expected_count }) =>
 		Array.from({ length: expected_count }, (_, index) => `${contains} #${index}`)

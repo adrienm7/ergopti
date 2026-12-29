@@ -1869,6 +1869,20 @@
 			"reason": "an empty folder does not exist either, which the second check says"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/journal/purge_receipts.ahk",
+			"source": "return RegExReplace(KLPF_PrefetchPath(\"typing\", metrics_dir), \"_typing\\.json$\", \"_purges_\" . Kind . \".txt\")",
+			"original": "\"_purges_\"",
+			"replacement": "\"\"",
+			"reason": "the name of a private file, written and read by this one function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/purge_receipts.ahk",
+			"source": "return RegExReplace(KLPF_PrefetchPath(\"typing\", metrics_dir), \"_typing\\.json$\", \"_purges_\" . Kind . \".txt\")",
+			"original": "\".txt\"",
+			"replacement": "\"\"",
+			"reason": "the name of a private file, written and read by this one function"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/journal/rollover.ahk",
 			"source": "if !(Receipt is Map) || !(Receipt.Get(\"version\", 0) is Integer) || Receipt.Get(\"version\", 0) != 1",
 			"original": "0",
@@ -5848,6 +5862,43 @@
 			"replacement": "(true)",
 			"reason": "KLWV_QueueWarmWindow refuses a painted page and a whole history itself, without an effect, when the reason is \"committed\".",
 			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "JournalResult := _KL_JournalPendingEntries(0, Scope.Token)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ingest.ahk",
+			"source": "KL_SetAside_TakeBack(Keystats.today_log_path, () => _KL_JournalPendingEntries(0, Scope.Token))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the argument is read only as a table of test doubles, and neither 0 nor 1 is a table"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/ledger_version.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "no call in the block raises an OSError: opening and reading answer an empty text when the system refuses, so this branch is never taken"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/sql_append.ahk",
+			"source": "_KL_SQL_APPEND_RECEIPTS[Key] := !Snapshot.Get(\"ok\", false) ? 0 : Map(",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the snapshot of an open file always holds \"ok\", whatever the system answered, so the value used without it is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/capture/hook.ahk",
+			"source": "KLHook.control_char_echo := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "every reader first asks whether the value is an object, and neither boolean is one"
 		}
 	]
 }

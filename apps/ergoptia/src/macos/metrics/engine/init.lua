@@ -59,6 +59,11 @@ local SyntheticInput = require("platform.input.synthetic_input")
 local TableUtil = require("core.text.engine.table_util")
 local LOG            = "keystats"
 
+-- The transfer reads the ledger's owners: a purge is handed it here, metrics on or off
+require("metrics.engine.journal.purge_copy").attach(function()
+	return require("metrics.adapters.transfer_host").purge_ports()
+end)
+
 
 
 
@@ -1068,14 +1073,9 @@ local function handle_key(event_obj)
 		-- Every current-process key event returned through the provenance guard.
 		-- The remaining path is therefore physical input; logical synthetic text was
 		-- already recorded by notify_synthetic() before its OS echoes were emitted.
-		local is_synthetic = false
-		local synth_type   = "none"
 
-		-- Time-to-first-key after focus: triggered once per app activation,
-		-- only for genuine human keystrokes (synthetic expansion is excluded —
-		-- a hotstring firing 1 ms after focus is not a "user reaction time")
-		if not is_synthetic
-		   and CoreState.focus_pending_at
+		-- Time-to-first-key after focus: triggered once per app activation
+		if CoreState.focus_pending_at
 		   and not MODIFIER_KEYCODES[keycode]
 		then
 			local latency_ms = math.floor(now - CoreState.focus_pending_at)
@@ -1090,7 +1090,7 @@ local function handle_key(event_obj)
 		-- Update rolling WPM buffers (physical typing keystrokes only).
 		-- F-keys and navigation keys are excluded: they are not typing characters
 		-- and would inflate WPM artificially if counted.
-		if not is_synthetic and keycode ~= 51
+		if keycode ~= 51
 		   and not F_KEY_CODES[keycode] and not NAV_KEY_CODES[keycode]
 		then
 			table.insert(CoreState.recent_typing_eff,  now)
@@ -1106,45 +1106,37 @@ local function handle_key(event_obj)
 		-- owns every physical credit instead (HS-274,
 		-- capture/physical_accounting_mode.lua).
 		local meta = RowFormat.compact_meta({
-			s  = is_synthetic,
-			st = synth_type,
 			kc = AccountingMode.legacy_credits() and keycode or nil,
 		})
 
-		local ev_entry = nil
-
 		if keycode == 51 then
 			-- Backspace
-			if not is_synthetic and #CoreState.recent_typing_eff > 0 then
+			if #CoreState.recent_typing_eff > 0 then
 				table.remove(CoreState.recent_typing_eff)
 			end
 			local deleted_char = ""
-			if not is_synthetic and #CoreState.buffer_text > 0 then
+			if #CoreState.buffer_text > 0 then
 				local ok_off, last_pos = pcall(utf8.offset, CoreState.buffer_text, -1)
 				if ok_off and last_pos then
 					deleted_char = string.sub(CoreState.buffer_text, last_pos)
 					CoreState.buffer_text = string.sub(CoreState.buffer_text, 1, last_pos - 1)
 				end
 			end
-			ev_entry = { "[BS]", delay, meta }
-			local correction = not is_synthetic and deleted_char ~= ""
+			local correction = deleted_char ~= ""
 				and { type = "correction", text = deleted_char } or nil
-			append_buffer_event(ev_entry, correction, now)
+			append_buffer_event({ "[BS]", delay, meta }, correction, now)
 
 		elseif keycode == 48 then
 			-- Tab: log as bracket marker and flush (cursor navigation — breaks N-gram context)
-			ev_entry = { "[TAB]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[TAB]", delay, meta }, nil, now)
 
 		elseif keycode == 53 then
 			-- Escape: log then flush (cancel/navigation action, breaks N-gram context)
-			ev_entry = { "[ESC]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[ESC]", delay, meta }, nil, now)
 
 		elseif keycode == 57 then
 			-- Capslock toggle: log the state change (does not flush — no context break)
-			ev_entry = { "[CAPS]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[CAPS]", delay, meta }, nil, now)
 
 		elseif keycode == 36 then
 			-- Enter: use bracket marker for n-gram tracking; keep "\n" only in
@@ -1153,22 +1145,19 @@ local function handle_key(event_obj)
 			-- the event key — "[ENTER]" survives the filter and appears in the
 			-- characters tab.
 			CoreState.buffer_text = CoreState.buffer_text .. "\n"
-			ev_entry = { "[ENTER]", delay, meta }
-			append_buffer_event(ev_entry, {
-				type = is_synthetic and synth_type or "text",
+			append_buffer_event({ "[ENTER]", delay, meta }, {
+				type = "text",
 				text = "\n",
 			}, now)
 
 		elseif F_KEY_CODES[keycode] then
 			-- F1–F12: log as bracket marker and flush (context-breaking navigation)
-			ev_entry = { "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }, nil, now)
 
 		elseif NAV_KEY_CODES[keycode] then
 			-- Arrow keys and extended nav (Delete, Home, End, PageUp, PageDown): log as
 			-- bracket marker and flush — cursor moved, so N-gram context is broken
-			ev_entry = { "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }, nil, now)
 
 		else
 			-- Normal character — a keylayout may map one physical key to a multi-codepoint
@@ -1183,28 +1172,18 @@ local function handle_key(event_obj)
 				for _, code in utf8.codes(chars) do
 					local sub_char = utf8.char(code)
 					local ev_delay = first and delay or 0
-					if not is_synthetic then
-						CoreState.buffer_text = CoreState.buffer_text .. sub_char
-					end
-					local sub_entry = { sub_char, ev_delay, meta }
-					append_buffer_event(sub_entry, {
-						type = is_synthetic and synth_type or "text",
+					CoreState.buffer_text = CoreState.buffer_text .. sub_char
+					append_buffer_event({ sub_char, ev_delay, meta }, {
+						type = "text",
 						text = sub_char,
 					}, now)
-					-- Track only the first sub-char event for keyup matching
-					if first then
-						ev_entry = sub_entry
-						first    = false
-					end
+					first = false
 				end
 			else
 				-- Standard single-codepoint path
-				if not is_synthetic then
-					CoreState.buffer_text = CoreState.buffer_text .. chars
-				end
-				ev_entry = { chars, delay, meta }
-				append_buffer_event(ev_entry, {
-					type = is_synthetic and synth_type or "text",
+				CoreState.buffer_text = CoreState.buffer_text .. chars
+				append_buffer_event({ chars, delay, meta }, {
+					type = "text",
 					text = chars,
 				}, now)
 			end
@@ -1261,6 +1240,13 @@ function M.set_options(opts)
 	local Vault = require("metrics.engine.privacy.vault")
 	require("metrics.adapters.transfer_host").attach({ vault_opened = M.vault_opened,
 		is_enabled = function() return CoreState.is_enabled == true end })
+	-- A store an older version wrote holds typed words, opened or not
+	if not require("metrics.adapters.saved_context").scrub_stores(CoreState.CACHE_DIR) then
+		Logger.error(LOG, "The typed words an older version saved could not be removed.")
+	end
+	-- A killed process leaves a half-written categories file with the apps used
+	require("metrics.adapters.private_copies").remove_interrupted_write(
+		require("settings.engine.paths").get_config_dir() .. require("metrics.engine.apps.category_store").FILE_NAME)
 	if not Vault.keyring() then
 		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher,
 			function(state) if state == "unlocked" then M.vault_opened() end end)
@@ -2492,6 +2478,7 @@ function M.start(script_control)
 					invoke_runtime_callback(runtime_generation, "Maintenance timer", function()
 						Watchers.perform_maintenance()
 						tick_roi()
+						require("metrics.adapters.private_copies").retry_purged()
 						require("metrics.adapters.transfer_host").maintain()
 					end)
 				end, function(candidate) _maintenance_timer = candidate end)
@@ -2536,6 +2523,7 @@ function M.start(script_control)
 			end
 	
 			CoreState.is_enabled = true
+			require("metrics.adapters.private_copies").set_off(false)
 			Logger.success(LOG, "Keystats engine started.")
 		end, debug.traceback)
 		if not acquired then
@@ -2604,11 +2592,17 @@ end
 --- Halts all tracking, stops all timers and watchers, and flushes the buffer.
 --- Idempotent: calling it while not running is a no-op.
 function M.stop()
+	-- Metrics that are off save no copy of the history and keep no half-written one
+	local PrivateCopies = require("metrics.adapters.private_copies")
+	PrivateCopies.set_off(true)
+	PrivateCopies.remove_leftovers()
 	return _physical_lifecycle.run("stop", function()
 		local was_enabled = CoreState.is_enabled
 		if was_enabled then Logger.start(LOG, "Stopping keystats engine…") end
 		local complete = teardown_runtime()
 		if complete then
+			-- A recorded purge still erases this Mac's history file with the metrics off
+			require("metrics.engine.journal.purge_offline").start(CoreState.LOG_DIR, CoreState.CACHE_DIR, LogManager.local_paths)
 			if was_enabled then
 				Logger.success(LOG, "Keystats engine stopped.")
 			else

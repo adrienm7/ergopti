@@ -113,6 +113,7 @@ M.DEFAULT_STATE = {
 	keymap                      = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_ENABLED),
 	repeat_key_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_REPEAT_KEY_ENABLED),
 	magic_key_space_enabled     = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED),
+	typed_sums_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TYPED_SUMS_ENABLED),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
 	cascade_max_arrows          = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),
@@ -853,6 +854,7 @@ M.set_cascade_max_arrows(M.DEFAULT_STATE.cascade_max_arrows)
 M.set_click_resets_word(M.DEFAULT_STATE.click_resets_word)
 MagicKeySpace.install(M, CoreState)
 M.set_magic_key_space_enabled(M.DEFAULT_STATE.magic_key_space_enabled)
+require("hotstrings.engine.matcher.typed_sums").install(M, CoreState, M.DEFAULT_STATE.typed_sums_enabled)
 M.set_backspace_restore_enabled(M.DEFAULT_STATE.backspace_restore_enabled)
 M.set_backspace_restore_window_ms(M.DEFAULT_STATE.backspace_restore_window_ms)
 M.set_arrow_resets_word(M.DEFAULT_STATE.arrow_resets_word)
@@ -1648,8 +1650,8 @@ local function run_trigger_checks()
 		return true
 	end
 
-	-- The space after a magic-key expansion: a sign of the word takes it back.
-	if _tc_after_space and Expander.decide_magic_key_space(chars) then return true end
+	-- The space after a magic-key expansion: a sign of the word takes it back. Then « = » after a sum types its result (typed_sums_enabled), never in a field nobody could read.
+	if (_tc_after_space and Expander.decide_magic_key_space(chars)) or (not _tc_window_mode and Expander.type_sum(chars)) then return true end
 
 	-- hotstrings.reminder_mode: a text typed by hand although a hotstring
 	-- produces it is reminded, or in strict mode erased with the character that

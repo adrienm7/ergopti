@@ -38,6 +38,12 @@
 			"on": false
 		},
 		{
+			"id": "english_magickey",
+			"name": "Abréviations anglaises avec ★",
+			"hint": "asap★ → as soon as possible",
+			"on": false
+		},
+		{
 			"id": "rolls",
 			"name": "Rolls",
 			"hint": "Pensés pour Ergopti",

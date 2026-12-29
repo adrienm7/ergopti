@@ -12,6 +12,28 @@ local Page = require("tests.support.metrics.ui.typing_page")
 
 local BIG = 2 ^ 53
 
+helpers.describe("typing dashboard requests: a purge during a read", function()
+	helpers.it("answers a usage request with a read made after the purge", function()
+		Page.run(function(desk)
+			local reads = 0
+			desk.reader.read_hotstring_usage = function()
+				reads = reads + 1
+				if reads == 1 then
+					require("metrics.engine.save_admission").note_purge()
+					return { rows = { "deleted" } }
+				end
+				return { rows = {} }
+			end
+			desk.post({ action = "hotstring_usage", request_id = 1, start_date = "2026-01-01" })
+			desk.settle()
+			local answers = Page.scripts(desk, "receive_hotstring_usage")
+			helpers.assert_eq(#answers, 1)
+			helpers.assert_eq(reads, 2)
+			helpers.assert_true(answers[1]:find("deleted", 1, true) == nil, answers[1])
+		end)
+	end)
+end)
+
 helpers.describe("typing dashboard requests: ranges and usage", function()
 	for label, request_id in pairs({ ["the first request"] = 1, ["a later request"] = 12 }) do
 		helpers.it("answers " .. label .. " under its own number", function()
@@ -74,6 +96,19 @@ helpers.describe("typing dashboard requests: export and purge", function()
 			end)
 		end)
 	end
+
+	helpers.it("makes the page drop its figures when a purge is recorded, and only then", function()
+		-- After a success the page asks for it by itself; a refusal changed nothing
+		for _, case in ipairs({ { false, "recorded", 1 }, { false, nil, 0 }, { true, "held", 0 }, { true, nil, 0 } }) do
+			Page.run(function(desk)
+				local asked = record(desk, true)
+				desk.post({ action = "metrics_purge", maintenance_id = 1 })
+				asked[1].done(case[1], nil, case[2])
+				helpers.assert_eq(#Page.scripts(desk, "complete_metrics_maintenance"), 1)
+				helpers.assert_eq(#Page.scripts(desk, "request_cache_reset"), case[3], tostring(case[2]))
+			end)
+		end
+	end)
 
 	helpers.it("tells the page at once when the writer refuses", function()
 		Page.run(function(desk)

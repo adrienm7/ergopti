@@ -59,6 +59,8 @@ local OWNERS = {
 	{ key = require("settings.engine.keys").LEAF.CLICK_RESETS_WORD, setter = "set_click_resets_word", getter = "is_click_resets_word_enabled" },
 	{ key = require("settings.engine.keys").LEAF.MAGIC_KEY_SPACE_ENABLED, setter = "set_magic_key_space_enabled",
 		getter = "is_magic_key_space_enabled" },
+	{ key = require("settings.engine.keys").LEAF.TYPED_SUMS_ENABLED, setter = "set_typed_sums_enabled",
+		getter = "is_typed_sums_enabled" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_ENABLED, setter = "set_backspace_restore_enabled",
 		getter = "is_backspace_restore_enabled" },
 	{ key = require("settings.engine.keys").LEAF.BACKSPACE_RESTORE_WINDOW_MS, setter = "set_backspace_restore_window_ms",

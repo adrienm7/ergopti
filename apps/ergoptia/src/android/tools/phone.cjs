@@ -52,6 +52,26 @@ function until(what, ask) {
 	throw new Error(`${what} never came`);
 }
 
+/** Android turns by a command of its own since its version 12, and no longer by the settings. */
+const TURNED_BY_COMMAND_SINCE = 31;
+
+/** Turns the screen. */
+function turnTo(api, { rotation }) {
+	if (api >= TURNED_BY_COMMAND_SINCE) shell('wm', 'user-rotation', 'lock', rotation);
+	else shell('settings', 'put', 'system', 'user_rotation', rotation);
+}
+
+/** Before it, « am start -W » waits for ever when the page is there already, behind the Home screen for instance. */
+const OPENS_AND_SAYS_SINCE = 29;
+const OPENED_MS = 1500;
+
+/** Opens a page of the probe, and waits until it is there. */
+function openPage(page) {
+	const says = Number(shell('getprop', 'ro.build.version.sdk')) >= OPENS_AND_SAYS_SINCE;
+	shell('am', 'start', ...(says ? ['-W'] : []), '-n', `${APP}.probe/probe.${page}`);
+	if (!says) sleep(OPENED_MS);
+}
+
 /** The keyboards Android knows. */
 const keyboards = () => shell('ime', 'list', '-a', '-s').split(/\s+/).filter(Boolean);
 
@@ -83,6 +103,33 @@ function keepWhy(folder, logged) {
 	fs.writeFileSync(path.join(folder, 'logcat.txt'), logged());
 }
 
+/** What to ask an emulated phone, as its owner, about a program that no longer answers. */
+const ABOUT_FROZEN = (id) => [
+	['debuggerd', '-j', id],
+	['debuggerd', '-b', id],
+	['kill', '-3', id],
+	['sleep', '3'],
+	['cat', '/data/anr/traces.txt'],
+	['top', '-H', '-b', '-n', '1', '-m', '20'],
+	['dumpsys', 'activity', 'broadcasts'],
+	['dumpsys', 'activity', 'services', APP]
+];
+
+/** Keeps what a keyboard that no longer answers is doing; what one Android does not know is noted and passed over. */
+function keepStacks(folder) {
+	const said = [];
+	const note = (args, ask) => {
+		try {
+			said.push(`$ ${args.join(' ')}\n${ask()}`);
+		} catch (error) {
+			said.push(`$ ${args.join(' ')}\n${error.message}`);
+		}
+	};
+	note(['root'], () => adb(['root']) + adb(['wait-for-device']));
+	for (const args of ABOUT_FROZEN(shell('pidof', APP).trim())) note(args, () => shell(...args));
+	fs.writeFileSync(path.join(folder, 'stacks.txt'), said.join('\n\n'));
+}
+
 /** The crashes and the freezes of the keyboard in the log of the system. */
 const crashes = (log) => {
 	const lines = log.split('\n');
@@ -96,5 +143,20 @@ const crashes = (log) => {
 
 module.exports = Object.freeze({
 	...{ APP, OUT, SERVICE, WAIT_MS },
-	...{ adb, choose, crashes, install, keepWhy, keyboards, listen, shell, sleep, tap, until }
+	...{
+		adb,
+		choose,
+		crashes,
+		install,
+		keepStacks,
+		keepWhy,
+		keyboards,
+		listen,
+		openPage,
+		shell,
+		sleep,
+		tap,
+		turnTo,
+		until
+	}
 });

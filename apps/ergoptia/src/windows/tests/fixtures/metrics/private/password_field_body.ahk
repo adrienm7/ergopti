@@ -243,7 +243,7 @@ Case_WorkerWords() {
 	Same("0 1 ", Ask("failed", Map("Text", "0`nname")))
 	Same("0 1 ", Ask("ok", "0`nname"))
 	Same("0 1 ", Ask("ok", Map()))
-	for Text in ["0", "0name", "`nname", "2`nname", "00`nname", "0`n", "0`na`nb", "0`na`rb"]
+	for Text in ["0", "0x", "0name", "`nname", "2`nname", "00`nname", "0`n", "0`na`nb", "0`na`rb"]
 		Same("0 1 ", Ask("ok", Map("Text", Text)), "answer " . A_Index)
 	Same("1 1 ", KL_PwVerdict(5)["known"] . " " . KL_PwVerdict(5)["secure"] . " " . KL_PwVerdict(5)["element_id"])
 	Same("0 0 e", KL_PwVerdict(0, "", "e")["known"] . " " . KL_PwVerdict(0, "", "e")["secure"] . " " . KL_PwVerdict(0, "", "e")["element_id"])

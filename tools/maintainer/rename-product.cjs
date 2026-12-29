@@ -253,6 +253,9 @@ function refuseDirty() {
 		encoding: 'utf8',
 		maxBuffer: 1 << 28
 	});
+	// An answer past the cap can end Git and still read as status 0: the cut text
+	// would look like a clean tree.
+	if (out.error) throw new Error(`git status failed: ${out.error.message}`);
 	if (out.status !== 0) throw new Error(`git status failed: ${out.stderr}`);
 	if (out.stdout.trim()) throw new Error(`Commit or discard these changes first:\n${out.stdout}`);
 }
@@ -265,8 +268,14 @@ function step(what, cmd, args) {
 /** Writes the renamed tree and stages it. */
 function apply(next, { texts, moves, rewrite }) {
 	refuseDirty();
-	next.literal_holders.include = next.literal_holders.include.map(rewrite);
 	const at = (rel) => path.join(repoPaths.REPO_ROOT, rel);
+	// Git would stop on a taken name with the texts already rewritten. A case-only
+	// rename finds its own file on macOS and Windows.
+	const taken = [...moves].find(
+		([rel, to]) => rel.toLowerCase() !== to.toLowerCase() && fs.existsSync(at(to))
+	);
+	if (taken) throw new Error(`${taken[1]} already exists.`);
+	next.literal_holders.include = next.literal_holders.include.map(rewrite);
 	fs.writeFileSync(at(products.MANIFEST_REL), `${JSON.stringify(next, null, '\t')}\n`);
 	for (const [rel, text] of texts) fs.writeFileSync(at(rel), text);
 	for (const [rel, to] of moves) {

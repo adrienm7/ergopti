@@ -22,6 +22,8 @@ public class SpeechTest extends Bench {
 		Store.prefs(k)
 			.edit()
 			.putBoolean("caps", false)
+			// One sentence at a time here; DictationTest goes on after a pause.
+			.putBoolean(Dictee.GOES_ON, false)
 			.putBoolean("words_fr", false)
 			.putBoolean("words_en", false)
 			.commit();
@@ -53,6 +55,28 @@ public class SpeechTest extends Bench {
 	void listen() {
 		k.voice();
 		ShadowLooper.idleMainLooper();
+	}
+
+	/** No space after what opens or joins a word: « l’eau », « (bonjour ». */
+	@Test
+	public void heardAfterASign() {
+		open();
+		ShadowSpeechRecognizer.setIsOnDeviceRecognitionAvailable(true);
+		for (String[] s : new String[][] {
+			{ "l’", "eau", "l’eau" },
+			{ "(", "bonjour", "(bonjour" },
+			{ "peut-", "être", "peut-être" },
+			{ "« ", "oui", "« oui" },
+			{ "oui,", "merci", "oui, merci" },
+		}) {
+			k.f.e.clear();
+			k.f.e.append(s[0]);
+			Selection.setSelection(k.f.e, s[0].length());
+			listen();
+			ear().triggerOnResults(said(s[1]));
+			ShadowLooper.idleMainLooper();
+			eq(s[2]);
+		}
 	}
 
 	/** What is heard is written once, however often it changes, and Undo takes the sentence whole. */

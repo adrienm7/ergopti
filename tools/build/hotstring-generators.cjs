@@ -56,6 +56,21 @@ const HOTSTRING_GENERATORS = [
 			'{dictionary.package}/_generated/android/engine/LearnedAddresses.java',
 			'{dictionary.package}/_generated/android/engine/LearnedCore.java'
 		]
+	},
+	// The Unicode classes the word engine of the computers reads a text by.
+	{
+		script: 'codegen/dictionary/codegen-word-unicode.cjs',
+		outputs: ['{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua']
+	},
+	// The size and SHA-256 of the word files every release publishes, which the computers download.
+	{
+		script: 'codegen/dictionary/codegen-word-downloads.cjs',
+		outputs: ['{dictionary.package}/_generated/common/data/word_downloads.json']
+	},
+	// Where each letter of a computer layout sits, for the corrections a key beside explains.
+	{
+		script: 'codegen/dictionary/codegen-word-keyboards.cjs',
+		outputs: ['{dictionary.package}/_generated/common/data/word_keyboards.json']
 	}
 ];
 

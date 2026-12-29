@@ -52,13 +52,14 @@ return function()
 		local export = helpers.load_with_stubs("metrics.engine.reader.export")
 		package.loaded["metrics.engine.reader.export"] = { cleanup = function() return true end,  init = function() end,
 			sync_foreign_data_sql = function() return {} end, _last_complete_batch_offset = export._last_complete_batch_offset }
-		local db, opened, timers, offset = nil, false, {}, nil
+		local db, opened, timers, offset, next_id = nil, false, {}, nil, nil
 		local path = temporary .. "/metrics/by_device/device/data.sql"
 		local db_path = temporary .. "/ergopti_metrics/device/db.sqlite"
 		local writer = { init = function() end, SYNCHRONOUS_PRAGMA = "PRAGMA synchronous = FULL;" }
 		function writer.open_db()
 			local missing = not require("lfs").attributes(db_path)
 			db = open(db_path); opened = true
+			next_id = missing and 1 or 101
 			if missing then
 				for _, name in ipairs({ "schema.sql", "media_schema.sql" }) do
 					local file = assert(io.open(root .. "/apps/ergoptia/src/_shared/metrics/data/db/" .. name, "rb"))
@@ -73,7 +74,8 @@ return function()
 		end
 		function writer.get_db() return db end
 		function writer.close_db() if db then assert(db:close() == 0); db = nil end; return true end
-		writer.get_next_event_id = function() return 101 end
+		-- As the real writer: a created cache numbers its rows from one
+		writer.get_next_event_id = function() return next_id end
 		writer.set_next_event_id = function() end
 		writer.persist_next_event_id = function() return true end
 		package.loaded["metrics.engine.journal.sqlite_writer"] = writer

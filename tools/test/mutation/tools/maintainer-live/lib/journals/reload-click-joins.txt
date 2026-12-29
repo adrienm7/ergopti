@@ -1,0 +1,5 @@
+# The conversation of reload-click-joins with its driver
+join: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+join: start
+join: run click_repeat ["2","60","re:Reload$"] {"followReload":true}
+join: quiesce 100

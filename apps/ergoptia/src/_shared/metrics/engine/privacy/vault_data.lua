@@ -39,6 +39,7 @@ return {
 		salt_mark = "Salted__",
 		password_hex_length = 64,
 		slice_bytes = 1048576,
+		unreadable_folder = "unreadable-folder",
 	},
 	backup = {
 		state_file = "metrics_backup.json",

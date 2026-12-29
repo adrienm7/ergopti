@@ -714,6 +714,24 @@ and a typed language without a dictionary turns autocorrection off in that
 window: do not relax this to "guess", a wrong correction of a real word is the
 failure users notice.
 
+### project-computers-run-the-phone-word-engine
+
+The phones' word engine (Java WordEngine, its Swift port) runs on the computers
+as one Lua port, `packages/features/dictionary/src/common/engine/words/`, held
+to the same shared cases (`npm run test:word-context`, `test:word-engine-host`)
+on Lua 5.4 (macOS), LuaJIT (Linux) and the Windows words host
+(`words_host.c`, built by CI from the pinned Lua; `vendor/words_host.exe`).
+A rule changes in Java first (the corrector session owns it), then here; a
+replay answer that differs fails. The computers download the same packed word
+files a release publishes for the phone (`word_downloads.json`, size and
+SHA-256 checked, `packed.lua`); a build no release published downloads
+nothing, so the shipped dictionaries above keep answering until every
+language written has its words. Mistakes are weighed by the keys of the
+layout in use (`word_keyboards.json`, generated from the layout sources and
+`physical_keys.json`); an unknown layout gives no neighbor at all rather than
+a guessed one. A correction taken back by Backspace keeps the typed word
+(`undo_record.undone`).
+
 ### project-hotstring-reminder-is-memory-only
 
 `hotstrings.reminder_mode` (off, reminder, strict; off by default) names the

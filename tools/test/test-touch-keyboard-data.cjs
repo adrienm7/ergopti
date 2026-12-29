@@ -70,7 +70,16 @@ assert.ok(
 assert.match(data('emoji', 'license.txt'), /UNICODE LICENSE V3/, 'the data keeps its license');
 
 /** The choices of a file must be told apart, and a phone stores their ids. */
-for (const file of ['shapes', 'arrangements', 'look', 'hotstrings'])
+for (const file of [
+	'shapes',
+	'arrangements',
+	'look',
+	'themes',
+	'hotstrings',
+	'emoji',
+	'mail',
+	'gestures'
+])
 	for (const [name, value] of Object.entries(JSON.parse(data(`${file}.json`)))) {
 		if (!Array.isArray(value) || value[0]?.id === undefined) continue;
 		const ids = value.map(({ id }) => id);
@@ -85,6 +94,31 @@ const catalog = JSON.parse(
 for (const { id } of JSON.parse(data('hotstrings.json')).families)
 	assert.ok(catalog.includes(id), `hotstrings.json: the catalog has no family « ${id} »`);
 
+/** A ready-made theme reads at AAA as it is written, on both ends of its background, and shares no id with another theme. */
+const { contrast: least, themes: madeOfHues } = JSON.parse(data('look.json'));
+const light = (color) =>
+	[0.2126, 0.7152, 0.0722].reduce((sum, weight, i) => {
+		const v = Number.parseInt(color.slice(1 + 2 * i, 3 + 2 * i), 16) / 255;
+		return sum + weight * (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+	}, 0);
+const contrastOf = (a, b) => {
+	const [dark, bright] = [light(a), light(b)].sort((x, y) => x - y);
+	return (bright + 0.05) / (dark + 0.05);
+};
+const { groups, ready } = JSON.parse(data('themes.json'));
+assert.equal(Math.round(contrastOf('#000000', '#ffffff')), 21, 'the contrast is that of WCAG');
+for (const theme of ready) {
+	const named = `themes.json: ${theme.id}`;
+	assert.ok(!madeOfHues.some(({ id }) => id === theme.id), `${named} is in look.json`);
+	assert.ok(
+		groups.some(({ id }) => id === theme.group),
+		`${named} has no group « ${theme.group} »`
+	);
+	for (const on of ['key', 'top', 'back'])
+		assert.ok(contrastOf(theme.ink, theme[on]) >= least.text, `${named}, ink on ${on}`);
+	assert.ok(contrastOf(theme.accent, theme.key) >= least.sign, `${named}, accent`);
+}
+
 /** A name iOS skips must be the one of an action, or iOS would offer a key that does nothing. */
 const { actions, androidOnly } = JSON.parse(data('arrangements.json'));
 for (const id of androidOnly)
@@ -94,9 +128,10 @@ for (const id of androidOnly)
 	);
 
 /** What a copy is must be told by its form, and by one form only. */
-const { kinds, days, styles, usualDays } = JSON.parse(
+const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
+const { kinds, days, usualDays } = clipboard;
 const recognized = (text) =>
 	Object.entries(kinds)
 		.filter(([, { pattern }]) => pattern)
@@ -115,6 +150,15 @@ assert.ok(
 	days.some(({ count }) => count === usualDays),
 	'the usual number of days is one of the choices'
 );
+/** Each part of a copy has a kind with a name, and each tracker is written as the code compares it. */
+for (const { kind } of clipboard.parts) assert.ok(kinds[kind]?.name, `no kind « ${kind} »`);
+const { everywhere, sites, redirects } = clipboard.trackers;
+for (const list of [everywhere, ...sites.map(({ names }) => names)]) {
+	assert.equal(new Set(list).size, list.length, 'a tracker is written twice');
+	for (const name of list) assert.match(name, /^[a-z0-9_.-]{2,}\*?$|^r$|^s$|^t$/, name);
+}
+for (const { site } of [...sites, ...redirects])
+	assert.match(site, /^[a-z.]+\.(?:[a-z]+|\*)$/, site);
 
 /** The settings: every setting once, every default among its choices, every condition on a setting that exists. */
 const { pages } = JSON.parse(data('settings', 'pages.json'));
@@ -127,8 +171,23 @@ assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is de
 const lists = {
 	choices,
 	look: JSON.parse(data('look.json')),
-	clipboard: { days, styles }
+	clipboard
 };
+/** The groups of signs that wrap a selection: one switch for each group of the computers, on where theirs is. */
+const wraps = JSON.parse(
+	fs.readFileSync(
+		repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json'),
+		'utf8'
+	)
+).groups.map((group) => [
+	group.i18n.replace('menu.shortcuts.wrap_group_', 'wrap_'),
+	group.default_enabled
+]);
+assert.deepEqual(
+	rows.filter(({ id }) => id?.startsWith('wrap_')).map((row) => [row.id, row.default]),
+	wraps,
+	'pages.json: the signs around a selection follow wrap_symbols.json'
+);
 const TYPES = { switch: 'boolean', slider: 'number' };
 for (const row of rows) {
 	if (row.type === 'slot') continue;
@@ -141,8 +200,19 @@ for (const row of rows) {
 	if (row.type === 'slider')
 		assert.ok(row.min <= row.default && row.default <= row.max, `${row.id}: beyond its ends`);
 }
-for (const { when } of [...rows, ...Object.values(pages).flat()])
-	if (when)
+for (const { id, slot, more } of rows)
+	assert.ok(
+		more === undefined || (more === true && !slot),
+		`${id ?? slot}: more is true, or absent`
+	);
+assert.ok(
+	Object.values(pages).every((sections) =>
+		sections.some((section) => section.rows.some((row) => !row.more))
+	),
+	'a page would open empty'
+);
+for (const it of [...rows, ...Object.values(pages).flat()])
+	for (let { when } = it; when; when = when.and)
 		assert.ok(
 			settings.has(when.id) || when.default !== undefined,
 			`when: no setting « ${when.id} »`

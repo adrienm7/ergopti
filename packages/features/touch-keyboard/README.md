@@ -50,8 +50,9 @@ The files of `catalog/common/`. The build of each application copies them or tur
 downloaded or changed on the phone.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
-`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `arrangements.json` and `hotstrings.json`. The boards of big
-keys and their codes stay here: only the applications read them.
+`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and
+`hotstrings.json`. The boards of big keys, their codes and the orders of the dictation stay here: only the
+applications read them.
 
 ## Data
 
@@ -60,20 +61,26 @@ keys and their codes stay here: only the applications read them.
 - `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then
   the other words that find it, without accents nor capitals.
 - `emoji/license.txt`: the license of both, which each application carries.
+- `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
+- `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
+- `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.
 - `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs
   of the ?123 page, and where a letters-only keyboard puts the keys of its edges.
 - `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows
   and centers, and what fills the row of digits.
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
+- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.
 - `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`
   (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.
-- `morse.json`, `braille.json` and `chords.json`: these codes, for the boards that write with them
+- `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
   ([how](docs/ways.md)).
 - `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
 - `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
+- `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
+  number, and the words that a hyphen joins.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
 
@@ -85,7 +92,8 @@ Run the module's test from the repository root:
 npm run test:touch-keyboard-data
 ```
 
-It holds the files to each other and to the catalogs they name.
+It holds the files to each other and to the catalogs they name. `tests/android/unit/wrap_vectors.json` holds the cases of a
+sign typed over a selection: the suite of each phone keyboard answers them.
 
 ## How to add…
 

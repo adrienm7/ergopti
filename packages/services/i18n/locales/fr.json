@@ -3525,6 +3525,7 @@
 	"menu.hotstrings.preview_bubbles": "Bulles de prévisualisation",
 	"menu.hotstrings.repeat_key_toggle": "La touche ★ répète la dernière frappe",
 	"menu.hotstrings.magic_key_space_enabled": "Ajouter une espace après une expansion par ★",
+	"menu.hotstrings.typed_sums_enabled": "Écrire le résultat d’un calcul après « = »",
 	"menu.hotstrings.backspace_restore_enabled": "Retour arrière annule la dernière expansion",
 	"menu.hotstrings.backspace_restore_window": "Délai d’annulation par Retour arrière",
 	"menu.hotstrings.backspace_restore_window_custom": "Autre valeur…",

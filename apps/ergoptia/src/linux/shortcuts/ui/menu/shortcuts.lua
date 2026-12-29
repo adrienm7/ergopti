@@ -244,15 +244,17 @@ local function wrap_symbol_rows(ctx, sc)
 				end or nil,
 			}, pair.left)
 		end
+		-- An empty key names nothing: no row may cost the user the menu.
+		local name_key = type(group.i18n) == "string" and group.i18n ~= "" and group.i18n or "menu.shortcuts.wrap_symbols_title"
 		rows[#rows + 1] = RowEntries.mark({
 			-- The group's name with the count of its symbols switched on
 			-- (maintainer, 2026-12-21, as every Shortcuts submenu counts), then
 			-- sample symbols generated from its own pairs.
-			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title")
+			label = WrapPair.group_label(i18n_safe(name_key)
 				.. " (" .. on .. ")", group.pairs),
 			items = items,
 			checked = all_on,
-		}, group.i18n or "menu.shortcuts.wrap_symbols_title")
+		}, name_key)
 	end
 
 	-- The custom section is always drawn: a separator then its title (the first

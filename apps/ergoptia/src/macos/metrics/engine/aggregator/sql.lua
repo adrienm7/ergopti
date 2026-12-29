@@ -16,6 +16,7 @@
 local M = {}
 
 local json    = require("hs.json")
+local SavedContext = require("metrics.adapters.saved_context")
 local sqlite3 = require("hs.sqlite3")
 local Logger  = require("core.logger.engine.logger")
 local LOG     = "keystats.aggregator"
@@ -171,7 +172,8 @@ function M.flush(db_override)
 				local s2, e2 = rest:find("\1")
 				app, token = rest:sub(1, s2 - 1), rest:sub(e2 + 1)
 			end
-			local ok = exec(Queries.render("agg.ngram", "native", {
+			-- A word cut by a restart is not counted as another word
+			local ok = SavedContext.is_cut(token) or exec(Queries.render("agg.ngram", "native", {
 				table = tbl_name, device_id = tostring(S.device_id), date = date_str, app = app, token = token,
 				c = i(item.c), td = i(item.td), cd = i(item.cd), e = i(item.e),
 				esrc_json = json_text(item.esrc),

@@ -11,11 +11,250 @@ This file lists features and fixes. The checks only real hardware can answer are
 [TODO-tests-macos.md](TODO-tests-macos.md), [TODO-tests-windows.md](TODO-tests-windows.md) and
 [TODO-tests-linux.md](TODO-tests-linux.md).
 
+## Maintainer's requests in progress (read first; orchestrator, 2026-12-28)
+
+Every request of the maintainer goes here at once and leaves once done, so that work can resume from this list alone. The same list is kept, updated sooner, in `orchestrator-todo.md` on the branch `coordination`.
+
+### Requests of the maintainer, not done yet
+
+- [ ] Feature freeze until the prerelease (decided 28 Dec 09:10): sessions only finish, repair, merge.
+- [ ] Land batch-2 on dev (local b30 `batch2` df79d11ae4; waits for the Lua port of corrector-2's rules on `corrector-computers`, then its push hook ~1 h). Contains: keyboard-more-4-b1 (lambda fix), batch-1 (clips-2, reviews-2, loops, roadmap, corrector-2 model, 7 mutation lots, parity-to-phones, ci-green-21, corrector-computers), speed-2-b1, settings-2-b1, ios-comfort-2-b2, core-clipboard, core-layouts, core-tap-hold, core-hotstrings, parity-to-computers, restructure-final part 1, dev 726a445b87, ci-green-25, ci-green-23-shrink, APK budget 1,065,632.
+- [ ] Then land on dev, merged onto batch-2: keyboard-feel-2 (b1d44ee268 local / 8a3cada2d6), keyboard-hardware-3-b2 (from 267806746c), features-documented-b2 (from ed9348f0e1), site-final (9385d9c54f + privacy commit; cherry-pick a3f3d30b48 6e54acf58e c017b57a7b b68d91cf09 + privacy, skip 9385d9c54f), keyboard-bar-yields (option B), restructure-final parts 2–4 (a665417b59), shared-core-study d14b99e225 (re-init 3 ratchets on the tip), corrector-computers 1224012b4a+ (rebased: duplicates of 456727485c/cf7ea257ad in batch).
+- [ ] dev CI green → prerelease v2.0.0-dev.1. Open blockers: Windows « g » key lost in keymap-gestures (CI session); Mac capacity. Maintainer's yes: one rerun of a Mac job failed only on a GitHub download when it is the last red.
+- [ ] Paste TODO.md's night section (/tmp/w/todo-section.md content, 132+ lines) into TODO.md with the landing.
+- [ ] Then, alone in the repository: `_shared` → `common` rename and the rest of the restructuring (restructure-final session; blockers in docs/plans/restructure-final.md §5), one more green CI → second prerelease.
+- [ ] Keep every restructuring script (rename tool generalized to move any folder, keep rules as data, test on planted trees, documented, never deleted).
+- [ ] No repository path written in code: every path from manifest/paths.json, one reader per language, repo-path-literals ratchet to 0 then a hard gate.
+- [ ] Archive each session once its work is on dev; at the end only main, dev, gh-pages, sparkle-appcasts, coordination branches remain (delete only branches checked as landed).
+- [ ] Keep this list and TODO.md up to date: every request of the maintainer goes in, every done item goes out.
+
+### Decisions of the maintainer (28 Dec 08:50)
+
+Mac rerun on download failure: yes. Geometry floor site-en/de 276 → 272: yes. APK budget « whole file » 1,065,632: yes. Android bar: option B (« Laisser mon texte tranquille » gives way when room is short). Privacy text of the phone keyboard: approved (per the site session).
+
+### Open sessions (8)
+
+CI, restructure-final, corrector-computers, site, keyboard-more (bar B), keyboard-feel, keyboard-hardware, self-doc.
+
+## Left after the night of 27 to 28 December (orchestrator)
+
+### Phone keyboard: Android (clipboard, reviews, 0.50.0, feel, speed, settings, hardware)
+
+- [ ] **Copies, what is left:** choose several pictures together, as texts are (`ClipPage.choose` takes texts only: giving several pictures to a field can stop halfway); dates in words beyond French and English (`parts` of `packages/services/clipboard/catalog/common/clipboard.json`: the other five languages were not written).
+- [ ] **Stickers with any background:** `Sticker.java` removes a plain background only; telling a subject from a landscape takes a model of tens of megabytes, too heavy for the APK. Look again if Android offers one of its own.
+- [ ] **Texts to reread by the maintainer:** what is said of password fields changed in the store (`apps/ergoptia/src/android/store`), on the site (`phone.privacy.kept.copied`, `phone.help.items.passwords`) and in the privacy page of the app; check the data-safety form of Google Play against them.
+- [ ] **Coverage and budgets of the Android keyboard:** raise `tests/coverage.json` and tighten `tests/budgets.json` once every keyboard branch is on dev (`npm run test:android -- --raise`); the APK weighs 908 KiB for a budget of 1,280.
+- [ ] **Clipboard rules in the shared core:** rules in Rust, storage, encryption, pictures and pages in Android; before it replaces the Java, measure the APK and a key, and replay the existing tests unchanged.
+- [ ] **Medium.** Phone features table: rows in `phone_parity.toml` for the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ». Each row needs its evidence. (S)
+- [ ] **Medium.** Describe the settings of the keyboard reviews in `packages/features/touch-keyboard/user-features.json` (`wrap*`, `quiet`, `lettersBack`, `enterSign`, `listCase`, `unitSpace`, `frenchSpace`, `copyDrops`, `trustSlow`, `hotCode`, `glideBack`, `floatSolid`, `heldByUse`, `backGap`, `languageCue`, `appColor`, `wordsMild`, `wordsWhole`, `wordsFix_*`, `wordsEnglish`, `wordsFrench`, `wordsGerman`), with their English texts. (M)
+- [ ] **Low.** Canadian English spelling (« colour » with « realize ») has no list in `context.toml`: `en-CA` writes as the dictionary, American. (engine; S)
+- [ ] **Low.** Reviews of Reddit, XDA and Android Authority are missing from `keyboard-reviews.md`: the sites and their archived pages could not be read from the cloud. (S)
+- [ ] **Low.** The new Android settings were tried in simulated tests only, never on a real phone: app color, TalkBack actions of a key, empty space before Backspace. (S)
+- [ ] Android keyboard: the page made anew by a turn with the THREE-BUTTON bar still hides the keyboard on Android 34 (34-remade red; a touch in the field brings it back; same in 0.49.0).
+- [ ] Android emulator: the comparison tool of the real-applications step ran out of its 12 minutes on Android 34 and 36 and left its page over the others; prove those steps again.
+- [ ] Rust hotstrings: the tested Rust is in tools/prototypes/shared-core/core-hotstrings (branch core-hotstrings 2dbb8cce); move it into packages/core/ergopti-core.
+
+- [ ] **Emulated Android 14:** a page made anew by a turn keeps its keyboard 5 or 6 times of 8 (`tools/compare-keyboards.cjs`; Google's 8 of 8). It was 8 of 8 on `keyboard-more-4` and fell once the branches were joined: look for a question to the page, or slow work, added to the opening (`Clavier.onStartInputView`, `turning`, `turned`).
+- [ ] DONE, remove from TODO.md (Android): Backspace by words and its slide; dictation (spaces, pauses, signs); keys of site and address fields; vibration and volume of the sounds; TalkBack long press.
+- [ ] **High.** Try on real phones what no test can feel: strength and length of the vibration, the five sets of sounds, the size of a palm, TalkBack exploring and its long press, switch access. (Android; S)
+- [ ] **Medium.** Dictation: hear on phones whether the engine beeps at each pause, and use one long session (`EXTRA_SEGMENTED_SESSION`, Android 13) where it does. (Android; M)
+- [ ] **Low.** Correction for a walk: an option, off at first. Turn it on, or follow the sway of the steps, only with touches recorded during real walks. (Android; L)
+- [ ] **Low.** TalkBack: Bluetooth music headphones do not lift the mask of a password, since Android does not tell them from a speaker. (Android; S)
+- [ ] **Medium.** Backspace held by words and its slide, keys of site and address fields, wider aim during a walk. (iOS; M)
+- [ ] **Low.** Draw the pictures of the site again: the small texts of the keys changed shade for AAA (`npm run pictures:android`). (site; S)
+- [ ] Android keyboard: shorten the first opening after an install. On an emulated Android 14 the window takes 51 of 123 ms of the main thread and the languages 14 ms; try to start the network watch of the languages after the first drawing.
+- [ ] Android keyboard: shorten the preparation of the words after an install (0.6 to 0.8 s on an emulator, on another thread).
+- [ ] Android keyboard: measure on a real phone the opening, the frames and the memory given back; the emulator gives back only about 0.1 to 0.6 MiB with the usual settings.
+- [ ] Android keyboard: make the names of the emojis smaller in the APK (175 KiB as packed) and build their page with fewer objects.
+- [ ] Android system tests: find why "remade" fails on Android 14 to 16 in `type-on-systems.cjs`; one untested idea is to wait until the turned keyboard is shown before the first look in `measure()`.
+- [ ] iOS keyboard: ready-made themes, a theme for the dark mode, sharing a theme as text, key shapes and key motion, which Android has. (iOS; M)
+- [ ] **High.** The settings of the Android keyboard, tried on a real phone: a row of the bar dragged by its handle, the same moves with TalkBack, the search, the field to try with the keyboard open, and the sizes of an unfolded screen on a foldable, folded, unfolded and turned. Only Robolectric has seen them. (Android; S)
+- [ ] **Medium.** The first draw after the process starts: one sample gave 117 ms against 67 ms before the settings work, with 0.6 % more bytes. Measure it several times on a phone. (Android; S)
+- [ ] **Low.** The settings pages of the iOS keyboard: search, « Plus de réglages » (`more` in pages.json), profiles, the page of the learned words, long press key by key, sizes of a wide screen on an iPad. (iOS; L)
+- [ ] **Medium.** Android physical keyboard: try it on a real Bluetooth keyboard, a folding case and an Apple ISO one. Everything so far was typed by unit tests and emulated phones. (Android; S)
+- [ ] **Medium.** Android physical keyboard: run the emulator workflow once more and check that the three "home row" lines are green on Android 14 to 16. They came out in capitals because the test left Caps Lock on; the order was changed since. (Android; S)
+- [ ] **Low.** Android physical keyboard: read the defaults of its settings from `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles) once shared-core-study is on dev. (Android; S)
+- [ ] **Low.** Emulator test: the hotstring line of the hardware keyboard needed a second try once on Android 8 (« jrr » for « bonjour »); find out why. (Android; S)
+- [ ] **Low.** Android physical keyboard: bind actions to Ctrl or Alt with a key, and to two modifiers together, as on the computers; the keyboard already hears them. (Android; M)
+- [ ] **Low.** iOS and a physical keyboard: measure on a real iPad whether our keyboard can stay on the screen beside it, and which French layouts Apple offers (`docs/research/ios-keyboard.md`, part 6). (iOS; S)
+- [ ] **Boards of big keys: try them on a real phone.** Slides, chords, letters drawn with a finger and loops around a circle, one hour each; note the missed gestures and whether the lengths suit (`bigSlide` 28 %, `penPause` 600 ms, `loopRest` 30 %). Figures in `packages/features/touch-keyboard/docs/boards.md` and `ways.md` come from a model.
+- [ ] **Morse, braille and one button: have them tried by people who write that way.** `Morse.java`, `Braille.java`, `Scan.java` in `apps/ergoptia/src/android/src/keyboard/`; ask above all about the pauses, the step of the light and TalkBack; the timings are guesses.
+- [ ] **Keys of several letters: order the words with the sentence before.** `Guess.java` takes the order of `KeySearch.java`; try `WordEngine.rank(context, candidates, count)` and keep it only if `MeasureKeys.java` finds more first words (today 93.2 % French and 94.6 % English on nine keys, 95.3 % and 96.9 % on twelve).
+- [ ] **Drawn letters: measure them with the words of the phone.** `Pen.java` weighs the drawing with the letters likely there; only two letters of context were measured (94.2 % in French). `train-pen.cjs` takes the UJI Pen Characters 2 file (CC BY 4.0), not in the repository.
+- [ ] **Braille: contracted French and the English code.** `packages/features/touch-keyboard/catalog/common/braille.json` has the uncontracted French code only; contracted braille needs rules on whole words.
+- [ ] **Boards of big keys on iOS.** The boards are data in `packages/features/touch-keyboard/catalog/common/boards/`; `apps/ergoptia/src/ios` does not read them yet.
+- [ ] **Confirm on data.inpi.fr that the patent FR2966945 (8pen) has lapsed.** Google Patents shows it lapsed on 2023-06-06; the loops around a circle rely on it; the register refuses automated reading.
+
+### Phone keyboard: iOS
+
+- [ ] **iOS keyboard on a real iPhone.** Only the simulators have typed so far. Check typing, glides, vibration, full access with the copied texts, the names of the contacts, and the memory of the extension with two languages. (`apps/ergoptia/src/ios/README.md`; iOS; M)
+- [ ] **TestFlight for the iOS keyboard.** A workflow that signs and sends it, once the maintainer has a paid Apple account. No certificate or key in the repository. (iOS; M)
+- [ ] **Boards of big keys on iOS,** with Morse, braille, letters drawn with a finger and scanning. Their settings name Android alone in `pages.json` and their layouts are left out of the iOS list. (iOS; L)
+- [ ] **Hide the coarse words on iOS** (`wordsMild`). Left: carry `never_suggested.txt` of each language, hold a word back by language as Java's `setCoarse` does (a word usual in another language of the user stays), let a letter held too long pass, and add the row of settings. (iOS; S)
+- [ ] **Hotstrings and words of iOS from the shared core.** No new engine logic in Swift: dates, CapsWord, typography and abbreviations come from the core (branch `core-hotstrings`, C header `ergopti_hotstrings.h`); iOS adds only the settings and the path of a key. (iOS; L)
+- [ ] **What the settings of iOS leave for later:** `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml` is the list (aims, the selected text, the margins of the offers, the button of the tools). (iOS; M)
+- [ ] **One row for « correct the last word before sending ».** Once the shared pages have `correctSend`, keep the id alone in the iOS settings. (Android, iOS; S)
+- [ ] **What the user guide says of iOS:** remove « planned » in `user-features.json` where iOS now has the feature, and name `nameContacts` and `starSpace` in the covers (`npm run test:user-features` lists them). (iOS; S)
+- [ ] iOS keyboard: run `ios-keyboard.yml` on a Mac and look at every picture; nothing written on December 27 in the evening was seen on a simulator.
+- [ ] iOS keyboard: try vibration, reading aloud, copied pictures and private copies on a real iPhone.
+- [ ] iOS keyboard: measure opening time, key to letter and memory in a release build, with a picture behind the keys too.
+- [ ] iOS keyboard: names and order of the saved texts, dates, CapsWord, changes of a selection, learned finger places, boards of big keys, German, Spanish, Italian, Portuguese and Dutch.
+- [ ] iOS keyboard: give the parity table (`phone_parity.toml`) the evidence of its iOS cells.
+- [ ] iOS keyboard: the shared settings of keyboard-more-4 it lacks (list under `[skipped.later]` of its settings.toml). (iOS; M)
+
+### Corrector and words
+
+- [ ] **Train the next-word model for the seven languages** (`packages/features/dictionary`, `tools/build/train-next-word.py`, 14,000 steps, about 80 minutes a language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French was studied (mixed with the counts: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %).
+- [ ] **Read `next_word.bin` in the shared Rust core** and mix it half and half with the counts, with its own download per language, on by default (format in `packages/features/dictionary/docs/next-word-model.md`); waits for the word engine's move to the core.
+- [ ] **Port the engine changes since 9eae6bbc59 to Swift and Lua** (setCoarse, languageOf, agreement in a group, space-bar stray, stray from the letter's own key, accent_brief_alone_margin).
+- [ ] **Agreement in a group of words in German, Italian and Dutch** (`context.toml`, `agreed_*`): their articles mark gender and case, which this list does not hold.
+- [ ] **« les voiture son rouge » in one go** (two mistakes together) is not corrected; each alone is.
+- [ ] Coarse words stay out of the counts of `context.txt` by the maintainer's choice: offered while typed and corrected, never predicted as the next word.
+- [ ] Windows: let words_host.c serve a named pipe (`--pipe <name>`, duplex, first instance, reject remote clients) and read the downloaded words from a second root, `words-xx-<hex>.gz` unpacked by data/inflate.lua. ShellRunner gives a running child no stdin and ignores OnChunk.
+- [ ] Windows: commit vendor/words_host.exe and words_host.json from the CI build of the current words_host.c. List them in tools/build/windows_bundle_manifest.json through manifest/paths.json templates (build_static_bundle.py and its JS readers expand them), so the product-name baseline does not grow.
+- [ ] Windows: write the AutoHotkey client of the words host. Download the word files with a SHA-256 check into the local app data folder. Make the correction at Space asynchronous: apply it only if nothing was typed since. Add completion, learning and Backspace keep, as on Linux and macOS.
+- [ ] Menus on the three computers: add rows with the phone's ids and defaults: correct (auto/offer/off, auto), wordsBold (quiet/normal/eager, normal), learn (on), learnTimes (2), learnNext (on), plus « Corriger le dernier mot avant l'envoi » (on) and « Masquer les gros mots » (off). For now [words] strength in constants.toml stands in for wordsBold.
+- [ ] Computers: correct the last word when Enter or the app's send shortcut sends, and give it back on the Backspace that follows, as on the phone.
+- [ ] Computers: port the phone's rule changes on branch corrector-2 since the port (d6bba17353, 001eed83e8, 0f2f1097af: agreement in a group, space-bar stray from the letter's own key, setCoarse, languageOf, accent_brief_alone_margin), plus the context homophones as their shared cases land. Then rerun test:word-context.
+- [ ] macOS: give word_owner the keys of the active input source. Map the .keylayout to word_keyboards.json; for now no key counts as a neighbor. Linux knows only the layout it emulates; map the system layout too.
+- [ ] Performance: bring the Lua 5.4 two-mistake (Distant) correction under 2 ms at p99. It is about 4–4.7 ms warm today, and LuaJIT is 0.75 ms.
+- [ ] Retire the old desktop dictionary engine (\_shared/dictionary/engine/init.lua and Windows dictionary.ahk) once releases publish the word files and the new engine answers on all three computers.
+- [ ] Docs: write in the dictionary design page that the Lua port is the computers' engine for 2.0, and that the Rust core replaces Lua, Java and Swift later by passing the same shared vectors.
+
+### Parity between phones and computers
+
+- [ ] **Phones: iOS dates (td★, dt★, date★) and CapsWord** from touch-keyboard `dates.json` and `caps_word.json`, through core-hotstrings (no Swift copy); then set the iOS cells in `phone_parity.toml`.
+- [ ] **Phones: typography while typing** (apostrophe, guillemets, no-break spaces, ellipsis, dashes), through core-hotstrings, then the Android and iOS adapters.
+- [ ] **Phones: personal information hotstrings** (@-tags and phone, SSN, IBAN prefixes), through core-hotstrings; the data stays on the device.
+- [ ] **Phones: typing statistics** (words per minute, keys, errors) in private files, and words per minute in the bar.
+- [ ] **Phones: local AI prediction** (llama.cpp on Android; a small model on iOS with full access).
+- [ ] **Android actions with a parameter:** open an app or a link, run a workflow, wrap in parentheses, select a line, Page Up/Down, Ctrl F, paragraph moves.
+- [ ] **Android: read CapsWord's default from `Shared.Defaults.CAPS_WORD`** instead of `getBoolean(CAPS_WORD, true)` once `shared-core-study` is on dev.
+- [ ] **Parity table, phone → computers rows:** clipboard, emoji, GIF, sums, dictation, read aloud… in `phone_features` of `phone_parity.toml`.
+- [ ] Emoji picker on the computers: the shared page \_shared/ui/emoji_picker, its emoji module (touch-keyboard src/common/emoji_catalogue.js) and its data generator were built on 27 December and passed their own checks (Playwright 9/9, geometry, contrast) but were not kept on GitHub (rebuild them); write the Windows, macOS and Linux hosts of bridge emoji_picker_bridge (ready, pick, tone, close; 24 recent emojis and the default tone in the state file) and the action emoji_picker, then ship them together.
+- [ ] Clipboard history on the computers (Windows, macOS, Linux), the phone keyboards' history brought over (maintainer decisions of 2026-12-27): on by default, copied pictures kept, every limit of packages/services/clipboard/catalog/common/clipboard.json configurable with the space used shown, pins, search, the parts of a copy offered alone (link, e-mail, code, telephone, date, amount: ClipParts.java), links pasted without their trackers (ClipLinks.java), several copies pasted together with a join. The rules live in the shared Rust core (core-clipboard); each driver adds only adapters: 1. watch the clipboard (Windows AddClipboardFormatListener, skipping ExcludeClipboardContentFromMonitorProcessing and CanIncludeInClipboardHistory=0; macOS NSPasteboard changeCount from an owned timer; Linux wl-paste --watch on Wayland, XFixes on X11), never recording a copy one of Ergoptia's own clipboard borrowers made; 2. sensitive copies (org.nspasteboard.ConcealedType, x-kde-passwordManagerHint=secret, a private window, a password field) kept 1 h in clear in memory, encrypted at rest (DPAPI, Keychain, secret-tool), never in backups nor logs, removed on time, a « Tout oublier maintenant » button; 3. one shared page \_shared/ui/clipboard_history on the three WebView hosts, keyboard operable, WCAG 2.2 AAA, nothing shown while the session is locked, a pick pastes into the window the user came from and records no new copy; 4. the parts and trackers replayed from PartsTest.java's tables as shared vectors; 5. a shortcut action « Historique du presse-papiers » and the menu rows for each limit.
+- [ ] Other phone → computer gaps, not started: GIF/memes search (network, opt-in, user key: Web.java), suggestions bar / learned-words page (shared learned.lua exists, unwired), dictation, « laisse mon texte tranquille » button (computers have pause/per-app), phone_features rows in phone_parity.toml once parity-to-phones is on dev. One-handed modes: not possible (no touch layout on a computer).
+
+### Shared Rust core
+
+- [ ] Pack the shared Rust core into the Android app: build packages/core/ergopti-core with the NDK (jni feature) in apps/ergoptia/src/android/tools/build-apk.cjs, ship lib/<abi>/ for arm64-v8a, armeabi-v7a and x86_64, measure the APK size with the maintainer, then replace Sum.java with SumCore and run test:android on CI.
+- [ ] Link the shared Rust core into the iOS keyboard as a static library (aarch64-apple-ios and simulator slices) with a Swift wrapper, then replace Sum.swift; needs Xcode on the macOS runner.
+- [ ] Replace the computers' sums port of parity-to-computers with the core's adapters (src/linux LuaJIT FFI, src/macos Lua 5.4 module built universal and signed for Hammerspoon, src/windows DllCall), and keep typed_sum_vectors.json as the one case file, replayed by cargo test and by each adapter.
+- [ ] Wire the site's emulator to the core's WebAssembly adapter (packages/core/ergopti-core/src/web/index.mjs) for the sums.
+- [ ] Before relying on the core on Windows and macOS: try the unsigned DLL on the maintainer's PC (antivirus) and the Lua C module on a real Mac (arm64 and x86_64, hardened runtime), and build the DLL with the MSVC builder, merged into the existing native DLL.
+- [ ] Write the core's conventions into docs/plans/shared-core.md and skill shared-first: pure logic only in the core, glue in adapters; catch panics at every exported function and return an error (the crate builds with panic = "abort" today, which must change before engines ship); a time budget per call on the key path; delete a copy only once the Rust module passes all shared cases on that system; 2.0 ships with today's code.
+- [ ] Make the 30-day clipboard default one source: pages.json clipDays and clipboard.json usualDays both say 30 (test-site-phone-page.cjs holds them equal today).
+- [ ] Give the setting captures one default (Reglages.java reads it as true and as false) and declare captures and last in pages.json.
+- [ ] Move the Android reads that copy a default through a Java key constant (getBoolean(PHYSICAL, true), getBoolean(CAPS_WORD, true) on parity-to-phones, the five reads of keyboard-more-2) to Shared.Defaults: test-phone-setting-defaults.cjs sees only literal keys.
+- [ ] Move the tested Rust prototypes into the core: tools/prototypes/shared-core/core-tap-hold (branch core-tap-hold), …/core-clipboard (core-clipboard), …/layouts (core-layouts) and the hotstrings crate go under packages/core/ergopti-core/src/common/ (`pub mod <name>;` in src/common/lib.rs, tests in tests/common/unit/ as [[test]] entries), each with its shared vectors passing.
+- [ ] **Hotstring engines in one Rust core (after 2.0).** Write the module of `docs/plans/core-hotstrings.md` section 3 into the shared core's crate (casing, matcher, text session, delay, undo and repeat rules, typography, CapsWord policy, C ABI and header), replaying every vector the plan lists. Measured at 0.33 µs per key, against 4.7 µs for the shared Lua engine. The tested Rust is kept in tag `archive/2026-12-27/core-hotstrings-rust` if present.
+- [ ] **Then one adapter per system, each deleting its copy** with its whole suite green: Android (JNI), iOS (static library), the site (WebAssembly), Linux (LuaJIT FFI), macOS (Lua C module), Windows (`DllCall`). The phones' `Dates.java` and `CapsWord.java` go with the core's templates and CapsWord policy.
+- [ ] **Port the output templates to the core** (`template_vectors.json`, 91 parse and 310 render vectors, the dates of td★, dt★ and date★ among them), then `magic_key`, `automatic_space`, `typed_word`, `caret_word`, the preview's candidates, the language conflicts and the sentence language.
+- [ ] **Maintainer decision: the no-break space before « : ; ? ! » after an expansion.** On 27 December the orchestrator chose to type it back, as the web engine does, and to look past it before « ? » and « ! » too. The computers erase it today (HCD-2).
+- [ ] **Maintainer decision: one rolling hotstring buffer for every system**: 256 scalars in the shared Lua engine, 500 on macOS.
+- [ ] **Fix two divergences in the current copies.** A capital « , . ' » in a trigger fires on the computers only as the layout's no-break-space form, and on the web and the phones only as the sign itself: accept both (162 of the phone oracle's 192,000 cases). The no-break-space forms of a trigger with an inner space are registered on macOS and Linux only.
+- [ ] Land the key machines of the Rust core (tools/prototypes/shared-core/core-tap-hold: tap dance, home row, tap-hold, ordered pairs, their C interface and LuaJIT adapters) into packages/core/ergopti-core once the rust-core skeleton is on origin.
+- [ ] After 2.0, replace each copy of the key machines by a thin adapter over the core, one system at a time with its whole suite green, and delete the copy in the same branch: Linux (LuaJIT FFI), Windows (the one DLL, hook path within its budget), the site (WebAssembly), Android (JNI, with the keyboard-hardware session).
+- [ ] macOS: generate the Karabiner tap-hold, home row and tap-dance rules from the core's description where possible, and replay every shared corpus through the Karabiner simulator against the core in CI, red on any difference.
+- [ ] Add a Karabiner simulator replay of the tap-dance corpus: macOS checks its dance rules only one by one today.
+- [ ] Bring into the core what only the Linux tap-hold engine has (sticky modifiers, several keyboards sharing one key, the navigation layer's chords and repeat counts, the Copilot chord), each with shared vectors, a doubtful one off by default.
+- [ ] Measure each binding's crossing per event against the copy it replaces (LuaJIT measured: 1.0 to 1.2 µs against 3.7 to 4.1 µs for the home row), and the Windows hook path under its budget.
+- [ ] Replay tap_hold/key_pairs/owner_vectors.json on Windows (owed in corpus-replay-ledger.json).
+- [ ] Clipboard rules in the Rust core (module `clipboard`): read `clipboard.json` once (kinds, parts patterns, trackers everywhere, by site, in paths, redirects up to three deep); give the kind, the parts (codes first, at most `partsMost`, none past `partsUpTo` or when the copy is one part), the cleaned links, and the list operations of `Clips.java` (add with the locked, private and sensitive refusals; a copy made again keeps its pin, name, group, rank and sensitive mark; `bound` by most and heaviest; the end of each copy as `ClipLimits.end`, gone once `now >= end`; remove, clear, restore; a name or a group pins; ranks; search words as `Emoji.split` of name, group, text or « sensible », kind, application, weekday and month; filter by words, application, group and time; groups; secrets). Replay `history_vectors.json` whole and follow its `decisions`.
+- [ ] Clipboard patterns: lookbehind, a backreference and the named group « it ». A scratch build used `fancy-regex` for the exact match and the `regex` crate for a superset of each pattern (lookarounds dropped, backreferences widened) to find where a match can start: 4.6 µs per text against 16.4 µs for the Java; the date pattern alone took 12 µs without the superset. Convert Java's ASCII `\d` and `\w` first, and skip a kind whose text lacks what it needs (a digit, « @ », « :// » or « www. », « # »).
+- [ ] Emoji search in the core (module `emoji`): the Android ranking of `Emoji.find` (whole words, uses now, usual rank, shortest name, Unicode order), `named`, uses that halve in 14 days with ties in UTF-16 order (at most 100 kept), tones and names with tones; the font's drawable set is an input. Replay `emoji_search_vectors.json`. Scratch build: 340 µs per search against 641 µs for warm Java, once `has(starts)` is tested before `has(wholes)`.
+- [ ] Glide in the core (module `glide`): a line-for-line port of `Glide.java` in f32 (hypot and sqrt through f64 as Java does, a stable sort); replay `glide_vectors.json` within its tolerance. Scratch build: 13.6 µs per trace against 23.3 µs.
+- [ ] C interface of the three engines: UTF-8 bytes with their length in, caller buffers out (a negative count is the room needed), one handle per history, catalog, word tree or key set; one call for a whole list (`Clips.trim` runs over 10,000 copies at each save); no copied text in a log, a panic message or a cache that outlives the call. JNI against the JNI table as in the sums prototype; measure the APK against `tests/budgets.json` (908 KiB) before any `.so` ships, and agree with keyboard-clips.
+- [ ] Adapters, then delete the copies in the same branch, each in one revertible commit with the existing tests unchanged: Android `ClipParts`, `ClipLinks`, `ClipKind`, `ClipLimits` and the rule part of `Clips` and `ClipFilter` (storage, Vault, Sealed, Forget, Typed, pictures and UI stay), the search of `Emoji` and `EmojiUses`, and `Glide`; iOS `Clips.swift`, the search of `Emojis.swift`, `Glide.swift`; the npm `searchEmoji` through WebAssembly (its replay then drops its `differs` marks); the computers' history through LuaJIT FFI, the Lua C module and DllCall (watchers, DPAPI, Keychain, secret-tool and the page stay in the drivers). Hold a save at 3 ms and a search letter at 3 ms with 5,000 copies.
+- [ ] Replay the clipboard vectors on Android once keyboard-clips-2 is on dev: a new test file beside `VectorsTest.java` (not in `ClipsTest`), driving `Clips` through the clipboard listener with the story times moved to the test clock.
+- [ ] Replay the three vector files on iOS, on the macOS runner.
+- [ ] **Layout engines into the Rust core (after 2.0).** Plan: `docs/plans/shared-core-layouts.md` (inventory, vectors, decided differences, order). Port in this order, each with its vectors passing in the core and every adapter, and delete the copies it replaces in the same branch: casing (`upper`, `lower`, `title`, `toggle_*`, `next`), the phones' layout reading (`app_layout_vectors.json`), the canonical .keylayout reader with its resolve helpers and dead-key step, emulation (`decide`, `press`, `release`), then the format writers (keylayout, XKB, Compose, KLC). Measure key path time, startup and library size; nothing slower than the copy it replaces.
+- [ ] **Rust casing and phone-layout modules, prototype** (`tools/prototypes/shared-core/layouts`, from branch core-layouts: run `gen.cjs`, then `cargo test`). Both pass every case of `text_case/vectors.json` and `layouts/app_layout_vectors.json`; packed tables (u32 pairs, long mappings apart) cost about 35 KB over the bare 330 KB library. Generate their tables from `codegen-unicode-case.cjs` (a Rust output beside the Lua and AHK ones), never from the Rust toolchain's own Unicode.
+- [ ] **Replace Android's `Keylayout.java` by the canonical reader.** On the shared `keylayout/edge_cases.json` fixtures it reads no key from the fixture with every feature, and reads 3 of the 9 files the canonical reader refuses (no layout marked first, an undefined keyMapSet, an unknown modifier token). The phones' conversion then runs on the canonical form.
+- [ ] **One casing rule on Android.** `Selected.turned` (the tip strip) capitalizes after an apostrophe, follows the device language and uses the title form; use `Words.recased`, later the core's `next`.
+- [ ] **Phones: Shift on a word with the complete Unicode mappings** (straße → STRASSE, final ς), the cursor placed by the core; then empty `phone_differences` in `text_case/vectors.json`.
+- [ ] **`layout_formats.js` outside the parity gates:** its own KLC and XKB readers, and an NFC dead-key composition (`composeAccent`, `accentedKeysym`) unlike the .keylayout state machine; give them the shared vectors or route them through the shared readers.
+- [ ] **Two finger tables for the same-finger streaks:** `walker.lua` takes the finger from the azerty catalogue, `events.ahk` from a QWERTY virtual-key table (metrics owner).
+
+### Site and user documentation
+
+- [ ] **Phone keyboard, copied pictures on the site:** once the clipboard work is on `dev`, add one line to `phone.privacy.kept` (en and fr): the pictures copied in other applications stay one week, 50 at most, on the phone only, unless the user chooses otherwise; and what is copied in a private window is kept one hour, encrypted. Then `test-site-phone-page.cjs` reads both defaults from `clipboard.json` and `pages.json`.
+- [ ] **Phone keyboard, privacy page for Google Play:** the maintainer approves the text, then it goes into `legal/en/privacy.md` and `legal/fr/privacy.md`. It must tell: what is kept on the phone (words, addresses, emojis, copies, touches), the copies marked as private (one hour, encrypted), the passwords typed (off by default), the uses of the Internet (words of the languages and emoji styles from GitHub; GIF search, off by default), and the permissions. Check each sentence against the source first. The draft sent earlier says the contrary on passwords: do not use it.
+- [ ] **Phone keyboard, pictures of the site:** `npm run pictures:android` again once the bar no longer cuts its words, then look at the scenes `accents` and `physical`.
+- [ ] Phone page of the site: read its feature texts from `packages/features/touch-keyboard/user-features.json` instead of its own copies in `en.json` and `fr.json`, keeping its order, its pictures and every assertion of `test-site-phone-page.cjs`.
+- [ ] Home page of the site: take its feature texts from the `user-features.json` files; it still has its own.
+- [ ] Feature pages: scan the macOS, Linux and iOS pages for accessibility; only the comparison, Windows and Android pages are scanned.
+- [ ] Feature pages: take pictures of the boards of big keys, Morse, braille, drawn letters and one button; these features have none.
+- [ ] iOS keyboard: when a branch adds rows to its `settings.toml`, update the state of those features (`npm run test:user-features` names each one).
+- [ ] French `llms-full.txt` is 1,959,706 of 2,000,000 bytes: make room again before the next long pages.
+
+### Repository layout that can change again (maintainer, 28 December)
+
+- [ ] Keep every restructuring script: the `_shared` → `common` rename tool, its keep rules and its drill stay in the repository after the rename, generalized into one tool that moves or renames any folder (source and target as arguments, keep rules as data), documented in `tools/maintainer/` and a skill, with a test on planted trees in the suite.
+- [ ] No repository path written in code: every path comes from `manifest/paths.json` and its anchors, read by every package and every app through one reader per language (Lua, AutoHotkey, JS, Python, Java, Swift, shell, CI workflows); bring the repo-path-literals ratchet to 0, then make it a hard gate.
+
 ## On the maintainer's computer: read TODO-local.md
 
 A session that runs on the maintainer's own computer reads [TODO-local.md](TODO-local.md) and does everything it lists:
 delete the finished branches, try the app on the real machine and the phone, bring back the mutation lots. That page also
 says who owns what, so that it and the cloud session never touch the same thing. The cloud session alone pushes `dev`.
+
+## Roadmap: 2.0 then 3.0 (maintainer, 2026-12-27)
+
+- **2.0: every feature decided, native code kept.** Each system keeps its own language for its shell: AutoHotkey v2
+  on Windows, Hammerspoon Lua on macOS, LuaJIT on Linux, Java on Android, Swift on iOS. The engines that are ready by
+  then may already run in the shared Rust core (`packages/core/ergopti-core`); 2.0 never waits for that migration.
+- **Starting now, for 2.0 and after: one Rust core for the engines** (maintainer, 2026-12-27 20:44; plan and figures:
+  `docs/plans/shared-core.md` on the branch `shared-core-study`). Order: the « = » sums, the word
+  engine, then hotstrings with typography and CapsWord, tap-hold with home row, tap dance and one-shot keys, the
+  clipboard model with emoji search and swipe typing, the layout formats and key mapping. Rules: pure logic in the core,
+  system glue (hooks, menus, windows, permissions, sending keys, storage and encryption) in adapters; panics caught at
+  the boundary; a time budget per call on the key path; a copy is deleted only once the Rust module passes every
+  shared case file on that system. macOS tap-hold stays executed by Karabiner, its rules generated from the core and
+  replayed against it in CI. Before relying on the core on Windows and macOS: a trial on the maintainer's PC (antivirus
+  on the unsigned DLL) and on a real Mac (signing of the Lua C module, arm64 and x86_64).
+- **Rule since 2026-12-27: nothing duplicated.** Data, defaults, texts and rule tables have one source and are
+  generated into each system; system folders hold adapters only; no new engine logic is written in a system language
+  (skill `shared-first`, gates on `shared-core-study`). Every feature exists on every system, or the shared parity
+  table (`phone_parity.toml`, both directions) says why it cannot.
+- **Shape of the code, 2.0 and 3.0 (maintainer, 2026-12-27 21:30).** 2.0 is clean: everything in packages, one folder per
+  system in each. `src/common` holds what is shared: data, defaults and texts (catalogs), the shared case files, and the
+  engine, in Rust as each engine moves (Lua and JavaScript there only until then). `src/windows` (AutoHotkey),
+  `src/macos` (Hammerspoon Lua and Karabiner rules), `src/linux` (LuaJIT), `src/android` (Java), `src/ios` (Swift) and
+  `src/web` hold the adapters alone. In 3.0 the adapters move to Rust too. The system folders stay, as Rust modules per
+  system: a keyboard hook, a way to send keys and a tray are different calls on each system in any language. Android
+  and iOS keep a small Java and Swift entry, since Android starts a keyboard from a Java service and iOS from a Swift
+  extension; everything behind them is Rust.
+- **3.0: try to move everything to Rust** (maintainer, 2026-12-27 21:25), decided on benefits and risks. The aim: one
+  language instead of four or five (AutoHotkey, Lua, Java, Swift, JavaScript), no versions of AutoHotkey, Hammerspoon
+  or Karabiner to follow and update, behavior that is more predictable, and a bug fixed once for every system.
+  Once the engines live in the core, each shell is thin; then measure and decide, system by system:
+  - **Windows:** replace AutoHotkey by a Rust program (low-level hook, sending keys, tray). Gains: one language, memory
+    safety, no interpreter, a hook path easier to bound, tests on Linux without Wine, maybe fewer antivirus alarms (to
+    measure). Cost: AutoHotkey gives hotstrings, Send, hotkeys, windows and the tray for free; the Windows suite holds
+    more than 3,400 cases to keep green. Kanata shows a remapper in Rust works on the three computers.
+  - **Linux:** the LuaJIT daemon to Rust (evdev and uinput are its natural ground).
+  - **macOS:** Hammerspoon to Rust (event tap, menus through the shared web pages), and, if a real Mac measures it as fast
+    and safe, Karabiner too (a virtual keyboard of our own, as Karabiner does with DriverKit); until then Karabiner stays
+    for its speed.
+  - **Settings windows:** the same web pages on every system (`_shared/ui` already serves part of them), not three
+    native rewrites.
+  - **Android:** Java stays: Kotlin runs at the same speed (same bytecode), and with the logic in the core the Java
+    layer is thin; Kotlin would only matter for Jetpack Compose screens. **iOS:** Swift stays (Apple's own language).
+  - First step, after 2.0: a measured study of Windows and Linux shells in Rust with one small prototype each.
+- **Size of the work, estimated on 2026-12-27:** about 165,000 lines are written two to five times today in nine
+  engines (`tools/audit/shared-core-inventory.cjs`); in Rust the logic should take 30,000 to 50,000 lines. With six
+  sessions in parallel, one to two weeks for the large engines (word engine and layouts the longest); roughly the cost
+  of 500 to 1,500 dollars of API use, tens of millions of tokens, mostly cached context. A rough guess, to correct with
+  the real figures.
+- **Not lost by the migration:** the shared case files (the most valuable part: every port must pass them), the rules
+  already decided (translated, not redesigned) and every system shell. Engine tests in Lua, AutoHotkey, Java and Swift
+  become shared cases or Rust tests.
+- **Mutation testing and the move to Rust:** the lots on code that stays (updater, menus, settings, AI, metrics,
+  diagnostics, gestures, shell glue, tools, web pages) keep their value and go on. The lots on engines that move to the
+  core (hotstrings matcher, tap-hold, word engine, layout conversion) land what is finished but stop chasing their last
+  survivors: their tests become shared case files the Rust module must pass, and the core itself is measured once with
+  `cargo-mutants`, one implementation instead of four.
 
 ## Resume here: state of 2026-12-26
 
@@ -27,17 +266,25 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       words of the metrics in the completion of the computers (`keyboard-metrics-words`, when the metrics lots allow it).
 - [ ] **In progress on their own branches (2026-12-27):** `ios-keyboard` (types on the simulator), `packages-wave-2`,
       `site-phone-2`, `ci-green-3`.
-- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand):
-      the pictures of the store page, light and dark, in French and English (2 to 8 of the phone, an icon of 512 × 512, a
-      banner of 1024 × 500), and a public privacy policy. An emulated phone sometimes freezes while the App Bundle is
-      installed (15 and 16); the cause is not known.
+- [ ] **Phone keyboard on real systems, what is left** (`.github/workflows/android-emulator.yml`, started by hand): an
+      emulated Android 16 sometimes misses the Home gesture or a turn of the screen: Google's keyboard fails there too
+      (`tools/compare-keyboards.cjs` of the application), so no cause in ours is known. On an emulated Android 14 with three
+      buttons, a page made anew by a turn loses its keyboard until its field is touched: Android makes the page anew a second
+      time (`34-remade`; with gestures it comes back 8 times of 8).
+- [ ] **Phone keyboard after 0.50.0, what is left** (`apps/ergoptia/src/android`): a letter touched in place of Enter or ★
+      is not repaired as one touched in place of Backspace or the comma is (which neighbor was meant is not measured); an
+      application's own « Send » button does not tell the keyboard, so only the Enter key corrects the last word; try on a
+      real phone the new bar, the repaired strays and the time of a drag of the floating keyboard: only emulators and
+      tests saw them.
 - [ ] **Corrector, next:** grammar the two neighbors do not show (« j’ai manger », « vous aver »), measured on text kept
       aside; the floors of `context_quality.json` only rise.
 - [ ] **GIF and memes, what is left:** try Klipy and GIPHY with real keys on a phone; decide whether the application brings
-      keys of its own; pictures of the user as memes, found by the words they give them.
+      keys of its own; try a sticker in WhatsApp and Signal; receive a picture shared by the gallery in « Mes images ».
 - [ ] **Clipboard manager of the phone, what is left:** try on a real phone the icons of the applications, sharing, giving
-      a kept screenshot to an application and the swipes; move its texts to the catalog; measure a history of several
-      thousand copies.
+      a kept screenshot or a copied picture to an application and the swipes; move its texts to the catalog; time a
+      history of 5,000 copies there (3 ms for a letter of a search on a computer); check there the Android Keystore, the
+      alarm that forgets the sensitive copies (Android may delay it by some minutes) and what password fields tell of their
+      text; try there a sensitive picture in applications that may refuse to read one through a pipe.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
   - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
@@ -82,9 +329,6 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         [its page](docs/plans/mutation-lots/hotstrings-macos.md)); before `dev`, decide on the damaged line it tolerates in a
         personal file (Linux in `personal_hotstrings.toml` only, macOS in every file of the user) and on the bugs its page lists.
   - [ ] **7. `swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
-  - [ ] **Android build tools** (`web-packages`): the tests of `build-apk.cjs` and `make-assets.mjs`
-        (`tools/test/test-mutation-android-tools-*.cjs`, commit `b0db5d865e`) were written before the words became a
-        download. Give their stand-ins `#products` and `ANDROID_RELEASE_TAG`, then bring them to `dev`.
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.
@@ -96,6 +340,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         `run_installed_sdk_software_controls.py`. The frozen run 38086232014 fixtures are not stale: keep them.
   - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
         (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
+- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer decides): after a cache rebuild,
+      recent rows leave the statistics though the file still holds them. New cases no longer happen. Facts, steps and
+      tests: [metrics-macos.md](docs/plans/mutation-lots/metrics-macos.md).
+- [ ] **Say in the purge question what a purge leaves** (maintainer decides): exported files, and copies left in a
+      former copy folder. The question now reads as if everything were erased.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.
@@ -449,11 +698,10 @@ effort S, M or L).
 
 ### 1. The base
 
-- [ ] **High.** Android physical keyboard: the same choice of layout. Decide between layouts supplied to the system
-      settings and keys translated by the input method, which also serves imported layouts. (Android; L)
+- [ ] **Medium.** Android physical keyboard: try it on a real Bluetooth keyboard, a folding case and an Apple ISO one, and
+      run the emulator workflow, whose Android 12 and later plug a keyboard with a name. (Android; S)
 - [ ] **Medium.** iOS study, then a decision: a keyboard extension runs with little memory and serves the on-screen
-      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. Find what
-      a physical keyboard can get (layout in the keyboard's firmware). (Hamster and azooKey run a full engine there; iOS; M)
+      keyboard only; the system's own replaces it in password and phone number fields. Measure the memory limit. (Hamster and azooKey run a full engine there; iOS; M)
 - [ ] **Low.** AI prediction: suggestions above the keyboard, a local model or a server the user chooses. Measure speed,
       memory and battery use first. (FUTO, a small model on the phone; Android; L)
 - [ ] **Low.** The rest of Ergoptia: typing statistics, tap-hold, actions. (Android; L)
@@ -462,7 +710,8 @@ effort S, M or L).
 
 - [ ] **Medium.** A second set of areas for one thumb, chosen with the one-handed mode: done on Android. (ContextType: 20.6 %
       fewer errors; iOS; M)
-- [ ] **Low.** Ignore a palm or a second touch at the edge, and correct for the movements of a walk. (WalkType; Android; L)
+- [ ] **Low.** Ignore a palm and the hand at the edge: written on Android from the size of the touches, to try on phones.
+      (Android; S)
 
 ### 3. Prediction
 
@@ -484,6 +733,52 @@ its removal, and every correction below except accents between two real words, t
 
 - [ ] **High.** Height, margins, gaps and text size, set apart for portrait and landscape: done on Android. (HeliBoard,
       Unexpected Keyboard; iOS; S)
+
+### 8. What users of the other keyboards say
+
+From about 4,000 reviews and comments: counts, sources, rules and options in
+[keyboard reviews](apps/ergoptia/docs/research/keyboard-reviews.md). Everything useful is to be done, in this order. Read in the code
+of 2026-12-27; each line of faults starts by a test that fails.
+
+Faults others are blamed for, and we deserve too:
+
+- [ ] **High.** A site, a file or the start of an address keeps its letters: done on Android (`Token`). (iOS; check the computers; S)
+- [ ] **High.** The space after a picked word is only lent, and before « ? ! : ; » the language of the sentence decides: done on
+      Android (`Apart`, `Predictor.apartIn`). (iOS; S)
+- [ ] **High.** No capital after « etc. » nor where it was refused, one after « « »: done on Android (`Capitals`). Left: the words
+      offered follow Shift, and have no capital after « : », « ; », « … » and an abbreviation. (engine; Android, iOS; S)
+- [ ] **Medium.** The page of signs gives the letters back in a new field, after Space and an apostrophe: done on Android. (iOS; S)
+- [ ] **Medium.** Backspace gives back the two spaces of a period: done on Android. (iOS; S)
+- [ ] **Medium.** Dictation goes on after a pause; « virgule » as a sign. (Android; M)
+- [ ] **Medium.** The last word of a line is judged before a new line, and learned; Enter that sends changes nothing: done on Android. (iOS; S)
+- [ ] **Low.** Options off at first, done on Android (`Extras`): lists as the line before, no-break spaces for units and French signs, selection dropped after a copy, words spelled slowly left alone. (iOS; S)
+- [ ] **Medium.** Correction by the languages the user writes, whatever the layout, and each on or off: done on Android (`wordsFix_`). (iOS; M)
+- [ ] **Low.** The spelling of the country (« colour », « Strasse », « Oui! » in Quebec): done on Android (`Region`). (iOS; S)
+
+New, by use:
+
+- [ ] **High.** A sign typed over a selection goes on both sides: done on Android. Cases in `wrap_vectors.json`. (HeliBoard; iOS; S)
+- [ ] **High.** Backspace held erases words after a while; a slide on it selects words, back gives them back. (Gboard, SwiftKey; S)
+- [ ] **Medium.** Slide from ?123 to a sign, then the letters. (Gboard, iOS; Android; S)
+- [ ] **Medium.** Enter shows what it does, and a long press gives a new line where it sends: done on Android. (iOS; S)
+- [ ] **Medium.** « / » and « .com » in the field of a site, « @ » in the one of an address. (iOS, Samsung; Android; S)
+- [ ] **Medium.** Force of the vibration, a tick for each step of the cursor, volume of the sounds. (Gboard, SwiftKey; Android; S)
+- [ ] **Medium.** Learned words: see, search, add, remove, export; a long press on a word unknown to all learns it. (SwiftKey,
+      HeliBoard; Android, then the computers; M)
+- [ ] **Medium.** Search in the settings; simple and advanced; profiles (simple, complete, large keys, developer). (Android, iOS; M)
+- [ ] **Medium.** « Leave my text alone », a button in the bar: done on Android. (AnySoftKeyboard; iOS, then the computers; S)
+- [ ] **Low.** The same letter erased twice at the same place is trusted as typed: done on Android. (iOS, computers; M)
+- [ ] **Medium.** b, n or v hit instead of Space, and the reverse, is a missed space. (all phones; engine; M)
+- [ ] **Medium.** TalkBack: what a long press on a key offers is among its actions: done on Android. (iOS; M)
+- [ ] **Low.** Cursor: up and down from Space, faster when the finger is faster, a selection with Shift. (iOS, FUTO; Android; M)
+- [ ] **Low.** Pictures in the history of copies. (HeliBoard, FUTO; Android; M)
+- [ ] **Low.** Drawn words: a refused one comes last the second time, and two that make one are offered as one (off): done on
+      Android. Left: « c’est » in one move; a letter or a
+      word for Backspace. (iOS, Swype; Android; M)
+- [ ] **Low.** The word at the cursor offers its other forms: plural, endings. (Swype; engine; M)
+- [ ] **Low.** « Masquer les gros mots », off: coarse words are words like any other until then. Done on Android. (iOS, computers; S)
+- [ ] **Low.** The signs of a long press by use, the color of a language, that of the application and an empty space
+      before Backspace: done on Android, off. (HeliBoard, Samsung, Chrooma; iOS; M)
 
 ## CI acceptance
 

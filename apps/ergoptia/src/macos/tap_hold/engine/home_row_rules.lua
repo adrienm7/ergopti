@@ -176,7 +176,7 @@ local function waiting(ctx, key, joins)
 	end
 	manipulator.to = { add("count", 1), add("waiting", 1), add("wanted", key.bit),
 		copy_of("rank_" .. key.code, "count"), set("down_" .. key.code, 1),
-		copy_of("alone", "wanted", "nested", "real") }
+		copy_of("alone", "wanted", "nested", "real"), set_instant("lone_until_" .. key.code, ctx.lone_tap_ms) }
 	if joins and not ctx.opposite_hand then
 		table.insert(manipulator.to, when(set("held", PENDING), is("held", 1), is("waiting", 0)))
 		table.insert(manipulator.to, when(set("held", 1), is("held", PENDING), is_not("waiting", 0)))

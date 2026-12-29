@@ -1,0 +1,11 @@
+{
+	"expected_count": 1,
+	"filters": [
+		{
+			"contains": "Gesture watcher length: native-retry-long",
+			"expected_count": 1
+		}
+	],
+	"native_hotstring_e2e": false,
+	"order_culprit_module": "keymap-gestures"
+}

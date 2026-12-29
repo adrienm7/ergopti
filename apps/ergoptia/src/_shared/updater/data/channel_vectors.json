@@ -25,6 +25,12 @@
 		{ "id": "two_part_core", "tag": "v1.2", "channel": "" },
 		{ "id": "double_v", "tag": "vv1.2.3", "channel": "" },
 		{ "id": "word", "tag": "latest", "channel": "" },
+		{
+			"id": "files_of_the_remap_runtime",
+			"tag": "remap-runtime-v16.3.0-patched.11",
+			"channel": ""
+		},
+		{ "id": "files_of_the_emoji_fonts", "tag": "emoji-fonts-1", "channel": "" },
 		{ "id": "local_build", "tag": "local", "channel": "" },
 		{ "id": "empty", "tag": "", "channel": "" }
 	],
@@ -44,6 +50,8 @@
 		{ "id": "dev_lists_stable", "view": "dev", "tag": "v1.2.3", "expect": true },
 		{ "id": "dev_hides_foreign_family", "view": "dev", "tag": "v1.2.3-beta.1", "expect": false },
 		{ "id": "main_hides_garbage", "view": "main", "tag": "nightly", "expect": false },
+		{ "id": "main_hides_the_emoji_fonts", "view": "main", "tag": "emoji-fonts-1", "expect": false },
+		{ "id": "dev_hides_the_emoji_fonts", "view": "dev", "tag": "emoji-fonts-1", "expect": false },
 		{ "id": "unknown_view", "view": "beta", "tag": "v1.2.3", "expect": false }
 	],
 	"offer": [
@@ -242,6 +250,18 @@
 	],
 	"pick": [
 		{
+			"id": "main_passes_over_the_emoji_fonts",
+			"channel": "main",
+			"tags": ["emoji-fonts-1", "v2.0.0-dev.3", "v1.2.0"],
+			"expect": "v1.2.0"
+		},
+		{
+			"id": "dev_passes_over_the_emoji_fonts",
+			"channel": "dev",
+			"tags": ["emoji-fonts-1", "v1.2.0", "v2.0.0-dev.3"],
+			"expect": "v2.0.0-dev.3"
+		},
+		{
 			"id": "dev_major_stable_over_former_series",
 			"channel": "dev",
 			"tags": ["v1.2.1-dev.7", "v2.0.0", "v1.2.0"],
@@ -318,6 +338,16 @@
 		{ "id": "unknown_channel", "channel": "beta", "tags": ["v1.2.0"], "expect": "" }
 	],
 	"newer_elsewhere": [
+		{
+			"id": "emoji_fonts_are_no_newer_version",
+			"selected": "main",
+			"installed": "v1.2.0",
+			"releases": [
+				{ "tag": "emoji-fonts-1", "published_at": "2026-12-28T10:00:00Z" },
+				{ "tag": "v1.2.0", "published_at": "2026-09-01T10:00:00Z" }
+			],
+			"expect": []
+		},
 		{
 			"id": "dev_newer_than_installed_main",
 			"selected": "main",

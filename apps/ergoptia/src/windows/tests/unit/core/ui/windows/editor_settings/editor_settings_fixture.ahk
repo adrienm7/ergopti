@@ -24,7 +24,8 @@ _EDSC_Writer(Path, Updates) {
 
 _EDSC_Globals() => ["HSE_IdleResetSeconds", "HSE_ClickResetsWord", "HSE_CascadeMaxArrows", "HSE_ArrowResetsWord",
 	"HSE_ShortcutResetsWord", "HSE_TapHoldResetsWord", "HSE_BackspaceRestoreEnabled", "HSE_BackspaceRestoreWindowMs",
-	"HSE_ReminderMode", "HSE_RepeatEnabled", "HSE_MagicKeySpaceEnabled"]
+	"HSE_ReminderMode", "HSE_RepeatEnabled", "HSE_MagicKeySpaceEnabled",
+	"HSE_TypedSumsEnabled"]
 
 ; Reads (or writes) an engine global by name.
 _EDSC_Global(Name, Value := unset) {
@@ -52,7 +53,8 @@ _EDSC_With(Desired, Body) {
 		; A wanted setting must exist before it can be changed.
 		for Key in ["trigger_char", "repeat_key_enabled", "idle_reset_seconds", "cascade_max_arrows", "reminder_mode",
 				"backspace_restore_window_ms", "backspace_restore_enabled", "click_resets_word", "arrow_resets_word",
-				"shortcut_resets_word", "tap_hold_resets_word", "magic_key_space_enabled"]
+				"shortcut_resets_word", "tap_hold_resets_word", "magic_key_space_enabled",
+				"typed_sums_enabled"]
 			Features["hotstrings"][Key] := "seed"
 		State["initialized"] := Desired
 		State["features"] := Map("hotstrings", _HSDeepCloneMap(Features["hotstrings"]), "shortcuts", _HSDeepCloneMap(Saved.Shortcuts))

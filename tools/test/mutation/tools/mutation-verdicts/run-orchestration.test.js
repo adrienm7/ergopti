@@ -1,0 +1,264 @@
+// tools/test/mutation/tools/mutation-verdicts/run-orchestration.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: How the Command Drives Its Lanes
+ * DESCRIPTION:
+ * What a lane is opened with, what stands in the sandbox while it judges, which
+ * mutants it is given, and what the command says of each answer.
+ * ==============================================================================
+ */
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+
+import { CONFIG, LUA, openStubShop } from './lib/shop-repository.js';
+
+const EQUALS = '== -> ~=';
+const NUMBER = '1 -> 2';
+const RETURNED = 'a == 1 -> nil';
+const skip = process.platform === 'win32' && 'the sandbox copy needs a POSIX host';
+
+let shop;
+before(() => {
+	if (!skip) shop = openStubShop();
+});
+after(() => shop?.dispose());
+
+const run = (...flags) => shop.run(CONFIG, '--workers=1', '--report=out.report', ...flags);
+const report = () => JSON.parse(shop.read('out.report'));
+const keys = (call) => shop.calls(call).map((entry) => entry.key);
+
+test('every mutant killed passes, in one sandbox the lane is opened on', { skip }, () => {
+	shop.scenario();
+	const { status, said } = run();
+	assert.equal(status, 0, said);
+	assert.match(said, /^Mutation score 100\.00 % over 3 of 3 mutants \{"killed":3\}$/m);
+	assert.deepEqual(keys('judge'), [RETURNED, EQUALS, NUMBER]);
+	const [open] = shop.calls('open');
+	assert.equal(open.name, 'linux');
+	assert.deepEqual(open.mutated, ['a.lua']);
+	assert.deepEqual(open.covered, ['a.lua']);
+	assert.deepEqual(open.tests, ['t.py', 'u.py']);
+	assert.deepEqual([open.budget, open.quick, open.ceiling, open.coverage], [0, null, null, false]);
+	assert.equal(open.files, true);
+	assert.equal(shop.calls('dispose').length, 1);
+	assert.equal(shop.calls('annotate')[0].count, 3);
+	assert.equal(fs.existsSync(path.dirname(open.roots[0])), false, 'the sandboxes are removed');
+	assert.ok(fs.readdirSync(path.join(shop.root, '.mutation-cache')).length > 0);
+});
+
+test('the mutant stands in every twin of its source while it is judged', { skip }, () => {
+	shop.scenario();
+	run();
+	const judged = shop.calls('judge');
+	for (const { seen, wanted } of judged) assert.deepEqual(seen, [wanted, wanted]);
+	assert.notEqual(judged[0].wanted, LUA);
+	const [loads] = shop.calls('loads');
+	assert.equal(loads.count, 3);
+	assert.equal(loads.first, judged[0].wanted);
+});
+
+test('the flags reach the lane', { skip }, () => {
+	const targets = [{ lane: 'node', mutate: ['a.lua'], tests: ['t.py'] }];
+	shop.scenario({}, targets);
+	run('--quick', '--mutant-budget=2', '--check-ceiling=7');
+	const [open] = shop.calls('open');
+	assert.deepEqual([open.budget, open.quick, open.ceiling, open.coverage], [2000, true, 7, true]);
+	assert.deepEqual(open.tests, ['t.py']);
+});
+
+test('a mutant one lane killed is not given to the next', { skip }, () => {
+	const targets = ['linux', 'macos'].map((lane) => ({ lane, mutate: ['a.lua'] }));
+	shop.scenario({ verdicts: { [`linux ${NUMBER}`]: { state: 'survived' } } }, targets);
+	const { status, said } = run();
+	assert.equal(status, 0, said);
+	const macos = shop.calls('judge').filter((entry) => entry.name === 'macos');
+	assert.deepEqual(
+		macos.map((entry) => entry.key),
+		[NUMBER]
+	);
+});
+
+test('a lane that judges on its own is given each mutant as it is', { skip }, () => {
+	shop.scenario({ judgeMutant: true });
+	const { status, said } = run();
+	assert.equal(status, 0, said);
+	assert.equal(shop.calls('judgeMutant').length, 3);
+	assert.equal(shop.calls('judge').length, 0);
+});
+
+test('a lane that measures first hands what it measured to each verdict', { skip }, () => {
+	shop.scenario({ baseline: true });
+	run();
+	assert.deepEqual(
+		shop.calls('expected').map((entry) => entry.expected),
+		Array(3).fill({ worker: 0, tests: ['t.py'] })
+	);
+});
+
+test('each worker takes mutants in turn until none is left', { skip }, () => {
+	shop.scenario({ delayMs: 200 });
+	const { status, said } = shop.run(CONFIG, '--workers=2');
+	assert.equal(status, 0, said);
+	assert.deepEqual(keys('judge').sort(), [EQUALS, NUMBER, RETURNED].sort());
+	assert.deepEqual([...new Set(shop.calls('judge').map((entry) => entry.worker))].sort(), [0, 1]);
+});
+
+test('a survivor is printed on one line and fails the run', { skip }, () => {
+	shop.scenario({
+		verdicts: { [EQUALS]: { state: 'survived' } },
+		unrun: { [EQUALS]: ['slow check', 'other check'] }
+	});
+	const { status, said } = run();
+	assert.equal(status, 1, said);
+	assert.match(said, /^SURVIVED {2}a\.lua:1 comparison: == -> ~= \[2 checks not run\]$/m);
+	assert.match(said, /^1 survivors were judged without these checks:\n {2}slow check\n {2}other/m);
+	assert.match(said, /^ 66\.67 % {2}a\.lua {2}\{"killed":2,"survived":1\}$/m);
+	const [survivor] = report().survivors;
+	assert.deepEqual(survivor.unrun, ['slow check', 'other check']);
+	assert.equal(report().score, (100 * 2) / 3);
+});
+
+test('what was not run by some checks but killed is not listed', { skip }, () => {
+	shop.scenario({ unrun: { [EQUALS]: ['slow check'] } });
+	const { status, said } = run();
+	assert.equal(status, 0, said);
+	assert.doesNotMatch(said, /without these checks|checks not run/);
+});
+
+test('a long mutant is cut, a removed one says so', { skip }, () => {
+	const long = `return ${'abc + '.repeat(20)}a\n`;
+	shop.scenario({
+		verdicts: {
+			[`${long.slice(7, -1)} -> nil`]: { state: 'survived' },
+			'not -> ': { state: 'survived' }
+		}
+	});
+	shop.write('a.lua', `x = not y\n${long}`);
+	const { said } = run();
+	assert.match(said, /negation: not -> \(removed\)$/m);
+	assert.ok(said.includes(`return: ${long.slice(7, 77)} -> nil\n`), said);
+	shop.write('a.lua', 'x = {\n  1,\n}\n');
+	shop.scenario({ verdicts: { 'x = {\n  1,\n} -> do end': { state: 'survived' } } });
+	assert.match(run().said, /assignment: x = \{ 1, \} -> do end$/m);
+	shop.write('a.lua', LUA);
+});
+
+test('a mutant no test reaches is uncovered, one that does not load is invalid', { skip }, () => {
+	shop.scenario({ uncovered: [NUMBER], invalid: ['~='] });
+	const { status, said } = run();
+	assert.equal(status, 1, said);
+	assert.match(said, /\{"killed":1,"invalid":1,"uncovered":1\}/);
+	assert.match(said, /^UNCOVERED a\.lua:1 number: 1 -> 2$/m);
+	assert.match(said, /^Mutation score 50\.00 %/m);
+	assert.deepEqual(keys('judge'), [RETURNED]);
+});
+
+test('a mutant a lane could not judge in time is named apart and fails', { skip }, () => {
+	shop.scenario({
+		verdicts: { [NUMBER]: { state: 'not judged', left: 4, capped: true } }
+	});
+	const { status, said } = run();
+	assert.equal(status, 1, said);
+	assert.match(said, /^NOT JUDGED a\.lua:1 number: 1 -> 2 \[4 tests not run\]$/m);
+	assert.match(said, /mutants \{"killed":2,"not judged":1\}; 1 left out$/m);
+	assert.match(said, /^ {2}1 mutant\(s\), up to 4 tests not run: a\.lua$/m);
+	assert.match(said, /^Mutation score 100\.00 %/m);
+	const written = report();
+	assert.deepEqual(written.survivors, []);
+	assert.equal(written.unjudged[0].left, 4);
+	assert.equal(written.left, 1);
+	// What no lane judged is judged again.
+	run();
+	assert.equal(keys('judge').filter((key) => key === NUMBER).length, 2);
+});
+
+test('a batch settles what it can and the rest runs alone', { skip }, () => {
+	shop.scenario({
+		settle: {
+			[RETURNED]: { state: 'killed', killer: ['k.py', '1'] },
+			[EQUALS]: { state: 'survived' },
+			[NUMBER]: { state: 'not judged', left: 2 }
+		}
+	});
+	const { status, said } = run();
+	assert.equal(status, 1, said);
+	assert.deepEqual(shop.calls('settle'), [{ call: 'settle', count: 3, deadline: false }]);
+	assert.deepEqual(keys('judge'), [EQUALS]);
+	assert.match(said, /\{"killed":2,"not judged":1\}/);
+	assert.match(said, /up to 2 tests not run: a\.lua/);
+	const cache = path.join(shop.root, '.mutation-cache');
+	const rows = fs.readdirSync(cache).map((file) => fs.readFileSync(path.join(cache, file), 'utf8'));
+	assert.match(rows.join(''), /k\.py/);
+});
+
+test('a batch without a killer keeps the tests of the job', { skip }, () => {
+	shop.scenario({ settle: { [NUMBER]: { state: 'killed' } } });
+	run();
+	shop.write('scenario.json', JSON.stringify({ hashes: { 't.py': '2' } }));
+	run();
+	assert.equal(keys('judge').filter((key) => key === NUMBER).length, 1);
+});
+
+test('a killed verdict is kept, a survivor of a quick run is not', { skip }, () => {
+	shop.scenario({ verdicts: { [NUMBER]: { state: 'survived' } } });
+	run('--quick');
+	const again = run('--quick');
+	assert.match(again.said, /^2 verdicts were kept from earlier runs/m);
+	assert.equal(keys('judge').filter((key) => key === NUMBER).length, 2);
+	assert.equal(report().kept, 2);
+	run();
+	assert.match(run().said, /^3 verdicts were kept/m);
+});
+
+test('the tests a verdict names as killers are the ones it depends on', { skip }, () => {
+	shop.scenario({ tests: ['t.py', 'u.py'], verdicts: { [NUMBER]: { killers: [['k.py', '1']] } } });
+	run();
+	shop.write('scenario.json', JSON.stringify({ hashes: { 't.py': '2' } }));
+	run();
+	assert.equal(keys('judge').filter((key) => key === NUMBER).length, 1);
+	assert.equal(keys('judge').filter((key) => key === EQUALS).length, 2);
+});
+
+test('the report names no more than ten tests', { skip }, () => {
+	const tests = Array.from({ length: 12 }, (_, index) => `${index}.py`);
+	shop.scenario({ tests, verdicts: { [NUMBER]: { state: 'survived' } } });
+	run();
+	assert.deepEqual(report().survivors[0].tests, tests.slice(0, 10));
+});
+
+test('a budget stops the judging and never passes', { skip }, () => {
+	shop.scenario({ delayMs: 1500, settle: {} });
+	const { status, said } = run('--budget=1');
+	assert.equal(status, 1, said);
+	assert.match(said, /\{"killed":1,"not run":2\}; 2 left out$/m);
+	assert.equal(shop.calls('settle')[0].deadline, true);
+});
+
+test('a lane that breaks ends the run with its error, sandboxes removed', { skip }, () => {
+	shop.scenario({ throws: true });
+	const { status, said } = run();
+	assert.equal(status, 2, said);
+	assert.match(said, /^mutation: Error: the lane broke\n\s+at /m);
+	assert.equal(shop.calls('dispose').length, 1);
+	assert.equal(fs.existsSync(path.dirname(shop.calls('open')[0].roots[0])), false);
+});
+
+test('an interrupted run removes its sandboxes and says it was', { skip }, () => {
+	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+		shop.scenario({ signal, delayMs: 2000 });
+		const { status, said } = run();
+		assert.equal(status, 130, `${signal}\n${said}`);
+		assert.equal(fs.existsSync(path.dirname(shop.calls('open')[0].roots[0])), false, signal);
+	}
+});
+
+test('a Go module needs no copy of the tree', { skip }, () => {
+	shop.scenario({ judgeMutant: true }, [{ lane: 'go', mutate: ['a.lua'] }]);
+	const { status, said } = run();
+	assert.equal(status, 0, said);
+	assert.deepEqual(shop.calls('open')[0].roots, []);
+});

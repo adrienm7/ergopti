@@ -106,8 +106,8 @@ function insertKey(catalogue, englishKeys, key, value) {
 		out[k] = v;
 		if (k === anchor) out[key] = value;
 	}
-	// A key of a new group goes last.
-	if (anchor === null) out[key] = value;
+	// A key of a new group, or of a catalogue without the sibling, goes last.
+	if (!Object.hasOwn(out, key)) out[key] = value;
 	return out;
 }
 

@@ -62,7 +62,10 @@ public final class Reglages
 		PRIVACY = 16,
 		PAD = 17,
 		GIFS = 18,
-		APPS = 19;
+		APPS = 19,
+		WORDS = 20,
+		HELD = 21,
+		PHYSICAL = 22;
 	static final String[] PAGES = {
 		"Disposition",
 		"Format et rangées",
@@ -84,6 +87,9 @@ public final class Reglages
 		"Pavé numérique",
 		"GIF et mèmes",
 		"Selon l’application",
+		"Mots appris",
+		"Appui long",
+		"Clavier physique",
 	};
 	private static final String[] PAGE_ICONS = {
 		Icons.GLOBE,
@@ -106,6 +112,9 @@ public final class Reglages
 		Icons.DIALS,
 		Icons.GIF,
 		Icons.CARDS,
+		Icons.BOOK,
+		Icons.CORNER,
+		Icons.KEYS,
 	};
 	/** The width of the menu beside a page, and of the readable column, in dp. */
 	private static final int MENU_DP = 300,
@@ -115,8 +124,7 @@ public final class Reglages
 		CONTACTS = 7,
 		MICRO = 3,
 		LAYOUT = 4,
-		SAVE = 5,
-		RESTORE = 6;
+		EMOJIS = 7;
 	private static final String VIDEO = "video";
 	private static final long GROUND_MAX = 60L << 20;
 	private static final int FILE_MAX = 8 << 20;
@@ -142,6 +150,18 @@ public final class Reglages
 	/** Whether the keyboard is drawn under the settings: hidden until the button at the corner asks for it, then remembered. */
 	static final String PREVIEW = "preview";
 	private FrameLayout peek;
+	/** What the last change of the words or of the whole settings can be taken back with. */
+	private UndoBar undo;
+	private TryField tried;
+	private WordsPage words;
+	private SearchBox search;
+	private BackupPage backup;
+	/** Whether every page shows all its lines from the start. */
+	static final String ALL = "allSettings";
+	/** The pages whose other lines were asked for. */
+	private final java.util.Set<Integer> whole = new java.util.HashSet<Integer>();
+	/** The line the search opened, until its page is drawn. */
+	private Finder.Aim aim;
 	/** Under Android 11, what covers more than this at the bottom is a keyboard. */
 	private static final int KEYBOARD_DP = 100;
 	private Fond ground;
@@ -163,7 +183,18 @@ public final class Reglages
 			rest = wide ? all - left : all;
 		menu = column(left);
 		menus = new ScrollView(this);
-		menus.addView(menu);
+		LinearLayout holder = new LinearLayout(this),
+			top = column(left);
+		holder.setOrientation(LinearLayout.VERTICAL);
+		top.setPadding(top.getPaddingLeft(), 0, top.getPaddingRight(), 0);
+		holder.addView(top);
+		holder.addView(menu);
+		menus.addView(holder);
+		ui.begin(top);
+		TextView name = ui.text(label(), 24, ui.ink, true);
+		name.setPadding(ui.px(6), ui.px(18), ui.px(6), ui.px(4));
+		ui.put(name);
+		search = new SearchBox(ui, searched());
 		body = column(rest);
 		scroll = new ScrollView(this);
 		scroll.addView(body);
@@ -206,9 +237,9 @@ public final class Reglages
 		root.setOrientation(LinearLayout.VERTICAL);
 		root.setBackgroundColor(ui.page);
 		root.setFitsSystemWindows(true);
-		// The button floats over the settings, right above the picture when it is shown.
-		FrameLayout over = new FrameLayout(this);
-		over.addView(panes, new FrameLayout.LayoutParams(-1, -1));
+		// The window gives its focus to this, not to the field below, which would open the keyboard over the menu.
+		root.setFocusableInTouchMode(true);
+		root.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
 		peek = new FrameLayout(this);
 		peek.addView(
 			new Ui.Picture(this, Icons.KEYS, ui.onHot, ui.px(26)),
@@ -225,16 +256,24 @@ public final class Reglages
 				}
 			}
 		);
-		FrameLayout.LayoutParams corner = new FrameLayout.LayoutParams(
-			ui.px(PEEK),
-			ui.px(PEEK),
-			Gravity.BOTTOM | Gravity.END
+		undo = new UndoBar(ui);
+		tried = new TryField(ui);
+		words = new WordsPage(
+			ui,
+			undo,
+			new WordsPage.Host() {
+				public void relearn() {
+					Reglages.this.relearn();
+				}
+
+				public byte[] read(Uri u) throws IOException {
+					return Reglages.this.read(u);
+				}
+			}
 		);
-		corner.setMargins(0, 0, ui.px(16), ui.px(16));
-		over.addView(peek, corner);
-		scroll.setPadding(0, 0, 0, ui.px(PEEK + 24));
-		scroll.setClipToPadding(false);
-		root.addView(over, new LinearLayout.LayoutParams(-1, 0, 1));
+		backup = new BackupPage(ui, undo, whole());
+		root.addView(panes, new LinearLayout.LayoutParams(-1, 0, 1));
+		root.addView(foot(all), new LinearLayout.LayoutParams(-1, -2));
 		root.addView(frame, new LinearLayout.LayoutParams(-1, -2));
 		root.setOnApplyWindowInsetsListener(
 			new View.OnApplyWindowInsetsListener() {
@@ -251,6 +290,47 @@ public final class Reglages
 		setContentView(root);
 		show(page);
 		choose(getIntent());
+		backup.tell();
+	}
+
+	/** What the page of the backup asks of this one. */
+	private BackupPage.Host whole() {
+		return new BackupPage.Host() {
+			public void again() {
+				recreate();
+			}
+
+			public byte[] read(Uri u) throws IOException {
+				return Reglages.this.read(u);
+			}
+
+			public KeyboardView.Host picture() {
+				return Reglages.this;
+			}
+
+			public Mode mode() {
+				return Mode.now(prefs, wide);
+			}
+		};
+	}
+
+	/** What stays at the bottom of every page: what can be taken back, the field to try, and the button of the picture. */
+	private View foot(int width) {
+		LinearLayout l = new LinearLayout(this);
+		l.setOrientation(LinearLayout.VERTICAL);
+		int side = Math.max(ui.px(12), (width - ui.px(COLUMN_DP)) / 2);
+		l.setPadding(side, ui.px(6), side, ui.px(6));
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+		p.bottomMargin = ui.px(6);
+		l.addView(undo, p);
+		LinearLayout line = new LinearLayout(this);
+		line.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+		line.addView(tried, new LinearLayout.LayoutParams(0, -2, 1));
+		p = new LinearLayout.LayoutParams(ui.px(PEEK), ui.px(PEEK));
+		p.leftMargin = ui.px(8);
+		line.addView(peek, p);
+		l.addView(line);
+		return l;
 	}
 
 	/** Asks, from the keyboard, for the list of layouts and its search. */
@@ -301,11 +381,20 @@ public final class Reglages
 
 	/** Whether Back stays in the settings, rather than returning to the application before. */
 	private boolean inside() {
-		return (page == APPS && only != null) || (!wide && page != MENU);
+		return looking() || (page == APPS && only != null) || (!wide && page != MENU);
 	}
 
-	/** One level up: from one application to all of them, from a page to the menu. */
+	/** Whether the search stands in the place of the menu now. */
+	private boolean looking() {
+		return (wide || page == MENU) && search.on();
+	}
+
+	/** One level up: from what the search found to the menu, from one application to all of them, from a page to the menu. */
 	private void up() {
+		if (looking()) {
+			search.clear();
+			return;
+		}
 		boolean one = page == APPS && only != null;
 		only = null;
 		show(one ? APPS : MENU);
@@ -365,6 +454,7 @@ public final class Reglages
 		final int at = scroll.getScrollY();
 		boolean both = i == SHAPE || i == ROW || i == CENTER || i == SIZE;
 		if (i != APPS) only = null;
+		if (!same) undo.clear();
 		page = i;
 		takeBack();
 		if (wide || i == MENU) menu();
@@ -376,11 +466,137 @@ public final class Reglages
 		if (!both && mode != Mode.now(prefs, wide)) state(Mode.now(prefs, wide));
 		if (i == MENU) return;
 		body.removeAllViews();
-		Languages.changed = null;
+		Languages.changed = EmojiStyle.changed = null;
 		ui.begin(body);
 		title.setText(PAGES[i]);
 		if (android.os.Build.VERSION.SDK_INT >= 28) right.setAccessibilityPaneTitle(PAGES[i]);
 		if (both) states();
+		settings.whole = prefs.getBoolean(ALL, false) || whole.contains(i);
+		settings.left = 0;
+		ui.lines = aim;
+		content(i);
+		ui.lines = null;
+		final View target = aim == null ? null : aim.found;
+		aim = null;
+		if (settings.left > 0) more(i, settings.left);
+		scroll.post(
+			new Runnable() {
+				public void run() {
+					if (target == null) scroll.scrollTo(0, same ? at : 0);
+					else point(target);
+				}
+			}
+		);
+	}
+
+	/** Opens the lines most people never change. */
+	private void more(final int i, int left) {
+		ui.begin(body);
+		ui.button(
+			"Plus de réglages (" + left + ")",
+			false,
+			new Act() {
+				void run() {
+					whole.add(i);
+					show(i);
+				}
+			}
+		);
+	}
+
+	/** How long a line found stays colored. */
+	private static final int POINTED_MS = 2500;
+
+	/** Brings a line in sight and colors it for a moment, for who comes from the search. */
+	private void point(final View v) {
+		android.graphics.Rect r = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
+		// The page may have been drawn again since.
+		if (!v.isAttachedToWindow()) return;
+		scroll.offsetDescendantRectToMyCoords(v, r);
+		scroll.scrollTo(0, Math.max(0, r.top - scroll.getHeight() / 4));
+		final android.graphics.drawable.Drawable was = v.getBackground();
+		v.setBackground(Ui.shape(ui.soft, ui.px(8)));
+		v.postDelayed(
+			new Runnable() {
+				public void run() {
+					v.setBackground(was);
+				}
+			},
+			POINTED_MS
+		);
+		// A keyboard, a switch and a screen reader go on from this line; a finger never sees that focus.
+		v.requestFocus();
+	}
+
+	/** What the search asks of the pages. */
+	private SearchBox.Host searched() {
+		return new SearchBox.Host() {
+			public boolean read(Finder into, int i) {
+				if (i >= PAGES.length) return false;
+				unseen(i, into.reading(i, PAGES[i]));
+				return true;
+			}
+
+			public String title(int i) {
+				return PAGES[i];
+			}
+
+			public String icon(int i) {
+				return PAGE_ICONS[i];
+			}
+
+			public void open(Finder.Line l) {
+				ime().hideSoftInputFromWindow(menus.getWindowToken(), 0);
+				if (!reached(l)) {
+					// It is one of the lines the page keeps for later.
+					whole.add(l.page);
+					reached(l);
+				}
+			}
+
+			private boolean reached(Finder.Line l) {
+				Finder.Aim to = new Finder.Aim(l);
+				aim = to;
+				show(l.page);
+				return to.found != null;
+			}
+
+			public void searching(boolean on) {
+				menu.setVisibility(on ? View.GONE : View.VISIBLE);
+				takeBack();
+			}
+		};
+	}
+
+	/** Draws a page nobody sees, for the search to read its lines; the one in sight keeps all it holds. */
+	private void unseen(int i, Finder.Listener lines) {
+		LinearLayout seen = body;
+		Runnable changed = Languages.changed,
+			styled = EmojiStyle.changed;
+		String one = only;
+		WordsPage list = words;
+		boolean every = settings.whole;
+		body = column(0);
+		only = null;
+		words = new WordsPage(ui, undo, null);
+		ui.begin(body);
+		ui.lines = lines;
+		settings.whole = true;
+		try {
+			content(i);
+		} finally {
+			ui.lines = null;
+			settings.whole = every;
+			words = list;
+			only = one;
+			Languages.changed = changed;
+			EmojiStyle.changed = styled;
+			body = seen;
+			ui.begin(body);
+		}
+	}
+
+	private void content(int i) {
 		switch (i) {
 			case LAYOUTS:
 				layouts();
@@ -409,6 +625,9 @@ public final class Reglages
 			case TYPING:
 				typing();
 				break;
+			case PHYSICAL:
+				settings.draw(mode, "physical");
+				break;
 			case GESTURES:
 				gestures();
 				break;
@@ -428,10 +647,16 @@ public final class Reglages
 				voices();
 				break;
 			case BACKUP:
-				backup();
+				backup.draw();
 				break;
 			case APPS:
 				apps();
+				break;
+			case WORDS:
+				words.draw();
+				break;
+			case HELD:
+				new HeldPage(ui, again).draw();
 				break;
 			case GIFS:
 				gifs();
@@ -443,19 +668,13 @@ public final class Reglages
 				privacy();
 				break;
 		}
-		scroll.post(
-			new Runnable() {
-				public void run() {
-					scroll.scrollTo(0, same ? at : 0);
-				}
-			}
-		);
 	}
 
 	private void picture() {
 		boolean shown = prefs.getBoolean(PREVIEW, false);
 		frame.setVisibility(shown && !typing ? View.VISIBLE : View.GONE);
 		peek.setVisibility(typing ? View.GONE : View.VISIBLE);
+		tried.setVisibility(prefs.getBoolean(TryField.ON, true) ? View.VISIBLE : View.GONE);
 		peek.setSelected(shown);
 		peek.setContentDescription(shown ? "Masquer l’aperçu du clavier" : "Afficher l’aperçu du clavier");
 	}
@@ -470,7 +689,7 @@ public final class Reglages
 		picture.rebuild();
 		picture.requestLayout();
 		picture.invalidate();
-		ground.refresh(picture.colors.back);
+		ground.refresh(picture.colors);
 	}
 
 	// ----- The menu -----
@@ -486,9 +705,6 @@ public final class Reglages
 	private void menu() {
 		menu.removeAllViews();
 		ui.begin(menu);
-		TextView t = ui.text(label(), 24, ui.ink, true);
-		t.setPadding(ui.px(6), ui.px(18), ui.px(6), 0);
-		ui.put(t);
 		boolean on = false;
 		for (InputMethodInfo i : ime().getEnabledInputMethodList()) on |= i.getPackageName().equals(getPackageName());
 		String now = Settings.Secure.getString(getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
@@ -517,9 +733,8 @@ public final class Reglages
 				}
 			);
 		}
-		if (!wide) tryOut();
 		if (prefs.getBoolean("captures", true) && !Captures.allowed(this)) {
-			ui.menu("À autoriser");
+			ui.card("À autoriser");
 			ui.link(
 				"Proposer les captures d’écran",
 				"Une capture récente s’insère alors d’un appui. Dans la fenêtre d’Android, choisir « Toujours tout autoriser »",
@@ -542,7 +757,7 @@ public final class Reglages
 		entry(CENTER, set == Mode.WHOLE ? "En mode deux mains" : Center.name(set.center(prefs)));
 		entry(BAR, prefs.getBoolean("bar", true) ? "Affichée" : "Masquée");
 		entry(SIZE, "Hauteur, largeur, marges");
-		entry(THEME, Palette.THEME_NAMES[Math.max(0, Arrays.asList(Palette.THEMES).indexOf(Palette.theme(prefs)))]);
+		entry(THEME, Palette.named(Palette.theme(prefs)));
 		entry(
 			STYLE,
 			KeyboardView.LOOK_NAMES[
@@ -554,6 +769,15 @@ public final class Reglages
 		int own = mine().size();
 		ui.menu("Écriture");
 		entry(TYPING, "Majuscule, appui long, corrections");
+		entry(HELD, "Accents et signes, touche par touche");
+		entry(
+			PHYSICAL,
+			!prefs.getBoolean(Clavier.PHYSICAL, true)
+				? "Laissé à Android"
+				: prefs.getBoolean(Roles.ON, false)
+					? "Dispositions, touches à deux rôles"
+					: "Bluetooth, USB, étui"
+		);
 		entry(PAD, prefs.getBoolean(Pad.ON, true) ? "Codes, montants, téléphone, dates" : "Désactivé");
 		entry(GESTURES, Gestes.any(prefs) ? "À deux et trois doigts" : "Aucun");
 		entry(LAYERS, "Avec Majuscule ou AltGr");
@@ -567,11 +791,12 @@ public final class Reglages
 				: apart + (apart > 1 ? " applications à part" : " application à part")
 		);
 		entry(SUGGESTIONS, prefs.getInt("tips", 3) == 0 ? "Désactivées" : "Mots et hotstrings");
+		entry(WORDS, "Voir, chercher, ajouter, corriger");
 		ui.menu("Outils");
 		entry(CLIPS, "Historique, dernière capture");
 		entry(GIFS, Web.on(prefs) ? "Activés, recherche par Internet" : "Désactivés");
 		entry(VOICE, "Écrire en parlant, lire à voix haute");
-		entry(BACKUP, "Exporter, importer, remettre d’origine");
+		entry(BACKUP, "Profils, exporter, importer, revenir en arrière");
 		entry(PRIVACY, "Internet : mots des langues choisies" + (Web.on(prefs) ? " et GIF" : ""));
 		ui.menu("Android");
 		ui.link(
@@ -596,16 +821,29 @@ public final class Reglages
 				}
 			}
 		);
-		if (wide) tryOut();
+		own();
 	}
 
-	/** A field to try the keyboard, without leaving the page. */
-	private void tryOut() {
-		ui.card("Essai");
-		ui.field("Écrire ici : bjr★, etait, mel…", true).setInputType(
-			InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+	/** What the application itself shows, whatever the keyboard does. */
+	private void own() {
+		ui.card("Cette application");
+		ui.toggle(
+			"Champ d’essai en bas des pages",
+			"Écrire dedans montre aussitôt l’effet d’un réglage",
+			TryField.ON,
+			true,
+			new Act() {
+				void run() {
+					picture();
+				}
+			}
 		);
-		ui.column().setPadding(ui.px(10), ui.px(2), ui.px(10), ui.px(6));
+		ui.toggle(
+			"Toujours tous les réglages",
+			"Sinon, chaque page montre les plus utiles, puis « Plus de réglages »",
+			ALL,
+			false
+		);
 	}
 
 	private void entry(int i, String now) {
@@ -693,7 +931,8 @@ public final class Reglages
 
 	@Override
 	public void edit(String code) {
-		ask.key(code);
+		if (page == HELD) new HeldPage(ui, again).ask(code);
+		else ask.key(code);
 	}
 
 	@Override
@@ -740,7 +979,10 @@ public final class Reglages
 			"digits" + e,
 			mode.digits(prefs)
 		);
-		if (compact) follow(
+		boolean every = settings.whole;
+		for (String k : new String[] { "zero", "beyond", "edge", "middle" }) every |= prefs.contains(k + e);
+		if (compact && !every) settings.left += 4;
+		if (compact && every) follow(
 			"À droite du 0",
 			"Chaque chiffre garde alors la largeur d’une touche",
 			"zero",
@@ -760,7 +1002,7 @@ public final class Reglages
 			mode.last(prefs),
 			null
 		);
-		if (compact) {
+		if (compact && every) {
 			follow(
 				"Une colonne de plus à droite",
 				"Après les dernières lettres",
@@ -1194,6 +1436,7 @@ public final class Reglages
 			all.add(tile);
 		}
 		grid(all, 3, ui.px(76));
+		ui.known("Thème", Palette.THEME_NAMES, ui.column());
 	}
 
 	/** The accents to try. */
@@ -1219,6 +1462,7 @@ public final class Reglages
 			all.add(b);
 		}
 		grid(all, 5, ui.px(48));
+		ui.known("Couleur d’accent", Palette.ACCENT_NAMES, ui.column());
 	}
 
 	private void presets() {
@@ -1251,6 +1495,7 @@ public final class Reglages
 							.remove("cFn")
 							.remove("cText")
 							.remove("cEnter")
+							.remove(Palette.TOP)
 							.apply();
 						recreate();
 					}
@@ -1316,6 +1561,7 @@ public final class Reglages
 							.edit()
 							.putString(Web.KEY + s.key, t.getText().toString().trim())
 							.apply();
+						if (s.ready(prefs)) GifKeys.check(Reglages.this, ui, s);
 						show(page);
 					}
 				}
@@ -1363,46 +1609,6 @@ public final class Reglages
 	private void relearn() {
 		prefs.edit().putLong(Clavier.LEARNED, System.currentTimeMillis()).apply();
 		show(page);
-	}
-
-	/** The words sent away by a long press; a tap offers one again. */
-	private void banned(final Learned learned) {
-		final List<String> all = learned.banned();
-		new AlertDialog.Builder(this)
-			.setTitle("Un appui propose de nouveau le mot")
-			.setItems(
-				all.toArray(new String[0]),
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int i) {
-						learned.allow(all.get(i));
-						relearn();
-					}
-				}
-			)
-			.setNegativeButton("Fermer", null)
-			.show();
-	}
-
-	/** The learned words; a tap forgets one. */
-	private void learned(final Learned learned) {
-		final List<String> all = learned.known();
-		if (all.isEmpty()) {
-			ui.say("Aucun mot appris pour l’instant");
-			return;
-		}
-		new AlertDialog.Builder(this)
-			.setTitle("Un appui oublie le mot")
-			.setItems(
-				all.toArray(new String[0]),
-				new DialogInterface.OnClickListener() {
-					public void onClick(DialogInterface d, int i) {
-						learned.forget(all.get(i));
-						relearn();
-					}
-				}
-			)
-			.setNegativeButton("Fermer", null)
-			.show();
 	}
 
 	// ----- For one application -----
@@ -1693,6 +1899,7 @@ public final class Reglages
 		);
 		ui.card("Hotstrings fournies");
 		for (Store.Family f : Store.FAMILIES) ui.toggle(f.name, f.hint, "family_" + f.id, Store.family(this, f.id));
+		ui.toggle(Shared.Dates.NAME, Shared.Dates.HINT, Dates.ON, Shared.Dates.ON);
 		ui.link(
 			"Chercher dans les hotstrings actives",
 			"Par abréviation ou par texte",
@@ -1809,34 +2016,73 @@ public final class Reglages
 		else if (slot.equals("contacts")) contacts();
 		else if (slot.equals("aims")) AimsPicture.learned(ui, AimsPicture.shown(ui, wide, this), again);
 		else if (slot.equals("between")) between("", prefs);
-		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true));
-		else if (slot.equals("resetFlat")) ui.button(
-			"Comme écran debout",
-			false,
-			new Act() {
-				void run() {
-					Lying.forget(prefs, mode);
-					show(page);
-				}
-			}
-		);
+		else if (slot.equals("betweenFlat")) between(Lying.END, Lying.of(prefs, true, false));
+		else if (slot.equals("betweenUnfolded")) between(Lying.OPEN_END, Lying.of(prefs, false, true));
+		else if (slot.equals("resetUnfolded")) apart("Comme les autres écrans", Lying.OPEN_END);
+		else if (slot.equals("resetFlat")) apart("Comme écran debout", Lying.END);
 		else if (slot.equals("resetSize")) resetSize();
 		else if (slot.equals("stand")) stand();
 		else if (slot.equals("themes")) themes();
+		else if (slot.equals("readyThemes")) new ThemePages(ui, dressed).ready();
+		else if (slot.equals("nightTheme")) new ThemePages(ui, dressed).night();
+		else if (slot.equals("shareTheme")) new ThemePages(ui, dressed).share();
 		else if (slot.equals("accents")) accentColors();
 		else if (slot.equals("ownColors")) ownColors();
 		else if (slot.equals("background")) background();
 		else if (slot.equals("gifSites")) gifSites();
+		else if (slot.equals("clipStorage")) new ClipSafe(this, ui, again).storage();
+		else if (slot.equals("clipForget")) new ClipSafe(this, ui, again).sensitive();
+		else if (slot.equals("typedForget")) new ClipSafe(this, ui, again).typed();
+		else if (slot.equals("memes")) new MemesPage(this, ui, again).rows();
+		else if (slot.equals("emojiStyle")) new EmojiStyles(
+			ui,
+			new Act() {
+				void run() {
+					startActivityForResult(document("*/*"), EMOJIS);
+				}
+			},
+			again
+		);
+		else if (slot.equals("feel")) FeelRows.tries(ui, picture.feel);
+		else if (slot.equals("keyboards")) PhysicalPage.keyboards(ui, again);
+		else if (slot.equals("roles")) PhysicalPage.roles(ui, again);
+		else if (slot.equals("navigation")) PhysicalPage.navigation(ui, again);
+		else if (slot.equals("system")) PhysicalPage.system(ui);
 		else throw new IllegalArgumentException("slot " + slot);
 	}
 
 	private void tools() {
-		for (int i = 0; i < KeyboardView.TOOLS.length; i++) ui.toggle(
-			KeyboardView.TOOL_NAMES[i],
-			"",
-			"tool" + i,
-			KeyboardView.TOOLS_ON.contains(i)
+		LinearLayout card = ui.column();
+		Sorted list = new Sorted(
+			ui,
+			new Sorted.Host() {
+				public void moved(int from, int to) {
+					Tools.move(prefs, from, to);
+					show(page);
+				}
+			}
 		);
+		ui.put(list);
+		ui.into(list);
+		for (int i : Tools.order(prefs)) list.handle((LinearLayout) toolRow(i).getParent(), KeyboardView.TOOL_NAMES[i]);
+		ui.into(card);
+		// These two keep the ends of the bar.
+		toolRow(KeyboardView.KEYBOARDS_TOOL);
+		toolRow(KeyboardView.HIDE_TOOL);
+		if (prefs.contains(Tools.ORDER)) ui.button(
+			"Remettre l’ordre d’origine",
+			false,
+			new Act() {
+				void run() {
+					prefs.edit().remove(Tools.ORDER).apply();
+					show(page);
+				}
+			}
+		);
+	}
+
+	private Switch toolRow(int i) {
+		return ui.toggle(KeyboardView.TOOL_NAMES[i], "", "tool" + i, KeyboardView.TOOLS_ON.contains(i), null);
 	}
 
 	private void languages() {
@@ -1844,38 +2090,22 @@ public final class Reglages
 	}
 
 	private void learnedWords() {
-		final Learned learned = new Learned(this);
 		ui.link(
 			"Mots appris",
-			"Voir, oublier",
-			"" + learned.known().size(),
-			new Act() {
-				void run() {
-					learned(learned);
-				}
-			}
-		);
-		if (!learned.banned().isEmpty()) ui.link(
-			"Mots oubliés",
-			"Plus jamais proposés, ni écrits par la correction",
-			"" + learned.banned().size(),
-			new Act() {
-				void run() {
-					banned(learned);
-				}
-			}
+			"Voir, chercher, ajouter, corriger, exporter",
+			"" + new Learned(this).known().size(),
+			go(WORDS)
 		);
 	}
 
 	private void forget() {
 		ui.link(
 			"Tout oublier",
-			"",
+			"Peut être annulé juste après",
 			"",
 			new Act() {
 				void run() {
-					Learned.clear(Reglages.this);
-					relearn();
+					words.forgetAll();
 				}
 			}
 		);
@@ -1982,6 +2212,7 @@ public final class Reglages
 			say[i] = e.get(i)[1];
 		}
 		ui.choice("Moteur", "", "dictation", who, say, Dictee.engine(this), null);
+		Offline.row(this, ui);
 	}
 
 	private void readers() {
@@ -2020,6 +2251,20 @@ public final class Reglages
 		);
 	}
 
+	/** Forgets the sizes that a kind of screen has of its own. */
+	private void apart(String name, final String end) {
+		ui.button(
+			name,
+			false,
+			new Act() {
+				void run() {
+					Lying.forget(prefs, mode, end);
+					show(page);
+				}
+			}
+		);
+	}
+
 	private void resetSize() {
 		reset("height", "width", "hand", "gap", "side", "below", "apart");
 	}
@@ -2034,12 +2279,17 @@ public final class Reglages
 		color("Autre couleur d’accent", "cHot", picture.colors.accent);
 	}
 
+	/** Makes the whole screen again, in other colors. */
+	private final Act dressed = new Act() {
+		void run() {
+			recreate();
+		}
+	};
+
 	private void ownColors() {
 		presets();
-		color("Fond", "cBack", picture.colors.back);
-		color("Touches", "cKey", picture.colors.key);
+		new ThemeEditor(ui, this, mode, again).draw();
 		color("Touches spéciales", "cFn", picture.colors.special);
-		color("Lettres", "cText", picture.colors.ink);
 		color("Entrée", "cEnter", picture.colors.enter);
 	}
 
@@ -2077,6 +2327,7 @@ public final class Reglages
 	private void gifSites() {
 		String last = "";
 		for (final Web.Source s : Web.Source.values()) {
+			if (s == Web.Source.MINE) continue;
 			if (s.key != null && !s.key.equals(last)) {
 				last = s.key;
 				ui.link(
@@ -2104,65 +2355,10 @@ public final class Reglages
 		settings.draw(mode, "voice");
 	}
 
-	private void backup() {
-		ui.card("Sauvegarde");
-		ui.link(
-			"Exporter les réglages",
-			"Réglages, hotstrings et dispositions importées ; ni textes copiés, ni image de fond",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(
-						new Intent(Intent.ACTION_CREATE_DOCUMENT)
-							.addCategory(Intent.CATEGORY_OPENABLE)
-							.setType("application/json")
-							.putExtra(Intent.EXTRA_TITLE, "reglages-clavier.json"),
-						SAVE
-					);
-				}
-			}
-		);
-		ui.link(
-			"Importer des réglages",
-			"Remplace ceux d’aujourd’hui",
-			"",
-			new Act() {
-				void run() {
-					startActivityForResult(document("*/*"), RESTORE);
-				}
-			}
-		);
-		ui.link(
-			"Tout remettre d’origine",
-			"",
-			"",
-			new Act() {
-				void run() {
-					new AlertDialog.Builder(Reglages.this)
-						.setTitle("Tout remettre d’origine ?")
-						.setMessage("Les réglages, les touches changées et les hotstrings personnelles seront effacés.")
-						.setNegativeButton("Annuler", null)
-						.setPositiveButton(
-							"Effacer",
-							new DialogInterface.OnClickListener() {
-								public void onClick(DialogInterface d, int w) {
-									prefs.edit().clear().apply();
-									Aims.forget(Reglages.this);
-									Fond.file(Reglages.this).delete();
-									recreate();
-								}
-							}
-						)
-						.show();
-				}
-			}
-		);
-	}
-
 	private void privacy() {
 		ui.card("Vie privée");
 		ui.note(
-			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail et les textes copiés ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Les champs de mot de passe et l’écran verrouillé n’ajoutent rien et ne montrent rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
+			"Rien de ce qui est tapé ne sort de l’appareil. Il garde, pour lui seul, les mots souvent écrits, les adresses e-mail, les textes copiés, les images copiées et celles ajoutées à « Mes images » ; chacun se vide ou se désactive dans sa page. Choisi comme correcteur d’Android, il lit le texte des autres applications pour y souligner les fautes, sans rien en garder. Les noms des contacts et des applications, si leur option est activée, restent dans sa mémoire vive et ne sont écrits nulle part. Un mot de passe copié, ou un texte qu’Android signale comme sensible, reste une heure dans l’historique, chiffré ; cette durée se change ou se coupe, et le clavier le propose dans les champs de mot de passe. Les mots de passe tapés ne sont gardés que si leur option est activée. L’écran verrouillé n’ajoute rien et ne montre rien. Internet sert à deux choses. L’application télécharge depuis GitHub les fichiers de mots des langues choisies, sans rien envoyer de ce qui est écrit. La recherche de GIF, désactivée à l’origine, envoie au site choisi les mots cherchés, la clé personnelle de ce site, la langue du téléphone et, pour Klipy, son pays ; Imgflip ne reçoit rien de cela. Hotstrings et suggestions sont coupées dans les champs de mot de passe."
 		);
 		ui.note(
 			"La dictée et la lecture passent par le moteur choisi : celui d’Android et ceux des autres applications peuvent utiliser Internet."
@@ -2241,30 +2437,22 @@ public final class Reglages
 	@Override
 	protected void onActivityResult(int q, int r, Intent d) {
 		super.onActivityResult(q, r, d);
+		if (q == MemesPage.ASKED && r == RESULT_OK && d != null) {
+			new MemesPage(this, ui, again).chosen(d);
+			return;
+		}
 		if (r != RESULT_OK || d == null || d.getData() == null) return;
 		try {
 			if (q == LAYOUT) Store.choose(this, Store.importLayout(this, "", read(d.getData())));
 			else if (q == GROUND) ground(d.getData());
-			else if (q == RESTORE) {
-				int left = Backup.read(this, new String(read(d.getData()), "UTF-8"));
-				ui.say(
-					"Réglages importés" +
-						(left == 0
-							? ""
-							: left == 1
-								? ", sauf 1 que cette version ne connaît pas"
-								: ", sauf " + left + " que cette version ne connaît pas")
-				);
-			} else if (q == SAVE) {
-				OutputStream o = getContentResolver().openOutputStream(d.getData());
-				if (o == null) throw new IOException("fichier inaccessible");
+			else if (q == EMOJIS) {
+				InputStream in = open(d.getData());
 				try {
-					o.write(Backup.write(this).getBytes("UTF-8"));
+					EmojiStyle.keep(this, in);
 				} finally {
-					o.close();
+					in.close();
 				}
-				ui.say("Réglages exportés");
-			}
+			} else if (words.chosen(q, d.getData()) || backup.chosen(q, d.getData())) return;
 			show(page);
 		} catch (IOException e) {
 			ui.say("Rien n’a changé : " + e.getMessage());
@@ -2301,15 +2489,21 @@ public final class Reglages
 		}
 	}
 
+	/** Whether the page is still the one onCreate() made. */
+	private boolean fresh = true;
+
 	@Override
 	protected void onResume() {
 		super.onResume();
 		prefs.registerOnSharedPreferenceChangeListener(this);
 		Languages.sync(this);
+		EmojiStyle.sync(this);
 		picture.setLayout(Store.layout(this));
 		redraw();
 		ground.live(true);
-		if (page == MENU || wide) show(page);
+		// The page was just made: making it again would double the opening.
+		if ((page == MENU || wide) && !fresh) show(page);
+		fresh = false;
 	}
 
 	@Override
@@ -2328,7 +2522,9 @@ public final class Reglages
 
 	@Override
 	public void onSharedPreferenceChanged(SharedPreferences p, String key) {
+		search.forget();
 		if (key == null || key.equals("layout") || key.startsWith("own_")) picture.setLayout(Store.layout(this));
+		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}
 

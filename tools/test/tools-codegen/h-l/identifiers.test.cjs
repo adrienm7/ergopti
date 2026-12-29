@@ -51,6 +51,7 @@ const SHARED_GROUPS = [
 const LUA_ONLY = [
 	'bytecode_package',
 	'linux_stage',
+	'linux_archive',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -275,7 +276,7 @@ test('each written file is reported and the values are counted', (t) => {
 	for (const file of Object.values(OUT))
 		assert.ok(repo.result.stdout.includes(`wrote ${file}\n`), file);
 	// 20 groups of one value and app with two.
-	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 21 value\(s\) in 7 group\(s\)\./);
+	assert.match(repo.result.stdout, /\[OK\] identifiers generated: 22 value\(s\) in 7 group\(s\)\./);
 });
 
 // ===========================

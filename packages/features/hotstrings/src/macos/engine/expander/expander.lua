@@ -31,6 +31,7 @@ local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
+local TypedSums = require("hotstrings.engine.matcher.typed_sums")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
 local Cascade = require("hotstrings.engine.matcher.cascade")
@@ -1697,6 +1698,10 @@ function M.try_dictionary_correction(correction, chars, char_len)
 	if not replacement_ok then return false end
 	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
 		buffer_before, boundary_before)
+	-- A correction of the word engine shared with the phones taken back keeps the word typed.
+	if correction.words and _state.undoable then
+		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(word) end
+	end
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
 	return true
 end
@@ -1708,6 +1713,15 @@ end
 function M.decide_magic_key_space(chars)
 	if not require_state("decide_magic_key_space") then return false end
 	return MagicKeySpace.typed(_state, M.perform_text_replacement, chars)
+end
+
+--- Types the result of the sum the held-back « = » ends, after it
+--- (hotstrings/engine/matcher/typed_sums.lua).
+--- @param chars string The character, the end of the buffer.
+--- @return boolean consumed
+function M.type_sum(chars)
+	if not require_state("type_sum") then return false end
+	return TypedSums.typed(_state, { replace = M.perform_text_replacement, remember_undo = remember_undo }, chars)
 end
 
 --- Sends a typographic edit (hotstrings/engine/dynamic/typography/typography_output.lua)

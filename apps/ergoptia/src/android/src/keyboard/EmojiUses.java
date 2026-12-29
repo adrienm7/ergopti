@@ -17,8 +17,7 @@ final class EmojiUses {
 	static final String COUNTS = "emojiUses",
 		TONES = "emojiTones";
 	/** What most people write the most, shown until the user has used enough others. */
-	static final String USUAL =
-		"😂 ❤️ 🤣 👍 😭 🙏 😘 🥰 😍 😊 🎉 😁 💕 🥺 😅 🔥 😉 🤔 👏 😎 😢 💪 🙌 👌 🙂 💯 🤗 😀 😃 ✨ ✅ 👀 🤷 😱 🙈 😇";
+	static final String USUAL = Shared.Emoji.USUAL;
 	private static final int MOST = 100;
 	/** After this many days, one use counts for half. */
 	private static final double HALF = 14;

@@ -1,0 +1,32 @@
+# The conversation of emulation-live with its driver
+emuswitch: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nlayout = true\n[layout]\nergopti_variant = \"ergopti\"\n"
+emuswitch: start
+emuswitch: quiesce 100 {"quietMs":4000}
+emuswitch: run edit_open
+emuswitch: type [["mode","event"],["level","100"],["gap","120"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","900"]]
+emuswitch: run edit_value
+emuswitch: run edit_close
+emuswitch: run click_confirming [".","t:menu.layout.title","re:^Emulate base and Shift"] {"followReload":true}
+emuswitch: quiesce 100
+emuswitch: run edit_open
+emuswitch: type [["mode","event"],["level","100"],["gap","120"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","900"]]
+emuswitch: run edit_value
+emuswitch: run edit_close
+emuswitch: run click_confirming [".","t:menu.layout.title","re:^Emulate base and Shift"] {"followReload":true}
+emuswitch: quiesce 100
+emuswitch: run edit_open
+emuswitch: type [["mode","event"],["level","100"],["gap","120"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","900"]]
+emuswitch: run edit_value
+emuswitch: run edit_close
+emuswitch: run click_confirming [".","t:menu.layout.title","re:^Enable the layout"] {"followReload":true}
+emuswitch: quiesce 100
+emuswitch: run edit_open
+emuswitch: type [["mode","event"],["level","100"],["gap","120"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","900"]]
+emuswitch: run edit_value
+emuswitch: run edit_close
+emuswitch: run click_confirming [".","t:menu.layout.title","re:^Enable the layout"] {"followReload":true}
+emuswitch: quiesce 100
+emuswitch: run edit_open
+emuswitch: type [["mode","event"],["level","100"],["gap","120"],["key","{Blind}{SC010}"],["key","{Blind}{SC011}"],["key","{Blind}{SC012}"],["key","{Blind}{SC013}"],["wait","900"]]
+emuswitch: run edit_value
+emuswitch: run edit_close

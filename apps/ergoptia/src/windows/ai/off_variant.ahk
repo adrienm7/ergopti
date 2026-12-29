@@ -335,7 +335,11 @@ _AiOffVariant_Build(Rows, &Index, Depth, Path, LiveFn) {
 		} else {
 			Action := LiveFn.Call(RowPath)
 			Live := HasMethod(Action, "Call")
-			Target.Add(Row.label, Live ? Action : _AiOffVariant_Inert)
+			; A click during a configuration write waits for its end, as in the full menu.
+			if Live
+				TrayMenuAddCommand(Target, Row.label, Action)
+			else
+				Target.Add(Row.label, _AiOffVariant_Inert)
 		}
 		if Row.state & AI_OFF_MF_CHECKED
 			Target.Check(Position . "&")

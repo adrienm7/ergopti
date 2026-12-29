@@ -6,6 +6,10 @@
 			"name": "En relief"
 		},
 		{
+			"id": "swell",
+			"name": "Bombées, en dégradé"
+		},
+		{
 			"id": "flat",
 			"name": "Plates"
 		},
@@ -16,6 +20,46 @@
 		{
 			"id": "bare",
 			"name": "Lettres sans touche"
+		}
+	],
+	"keyShape": [
+		{
+			"id": "round",
+			"name": "Coins ronds"
+		},
+		{
+			"id": "squircle",
+			"name": "Coins adoucis"
+		},
+		{
+			"id": "arch",
+			"name": "Arche"
+		},
+		{
+			"id": "leaf",
+			"name": "Feuille"
+		},
+		{
+			"id": "cut",
+			"name": "Coins coupés"
+		}
+	],
+	"keyMotion": [
+		{
+			"id": "none",
+			"name": "Aucun"
+		},
+		{
+			"id": "fade",
+			"name": "La couleur s’efface"
+		},
+		{
+			"id": "pop",
+			"name": "La touche rebondit"
+		},
+		{
+			"id": "wave",
+			"name": "Une onde s’étend"
 		}
 	],
 	"edge": [
@@ -326,6 +370,48 @@
 			"name": "Couleur d’accent"
 		}
 	],
+	"wordsEnglish": [
+		{
+			"id": "phone",
+			"name": "Comme le téléphone"
+		},
+		{
+			"id": "us",
+			"name": "États-Unis"
+		},
+		{
+			"id": "gb",
+			"name": "Royaume-Uni"
+		}
+	],
+	"wordsFrench": [
+		{
+			"id": "phone",
+			"name": "Comme le téléphone"
+		},
+		{
+			"id": "fr",
+			"name": "France, Belgique, Suisse"
+		},
+		{
+			"id": "ca",
+			"name": "Québec"
+		}
+	],
+	"wordsGerman": [
+		{
+			"id": "phone",
+			"name": "Comme le téléphone"
+		},
+		{
+			"id": "de",
+			"name": "Allemagne, Autriche"
+		},
+		{
+			"id": "ch",
+			"name": "Suisse"
+		}
+	],
 	"physicalPick": [
 		{
 			"id": "alt",
@@ -342,6 +428,70 @@
 		{
 			"id": "none",
 			"name": "Aucune touche"
+		}
+	],
+	"vibrateKind": [
+		{
+			"id": "android",
+			"name": "Celle du téléphone"
+		},
+		{
+			"id": "own",
+			"name": "Réglée ici"
+		}
+	],
+	"soundSet": [
+		{
+			"id": "android",
+			"name": "Ceux du téléphone"
+		},
+		{
+			"id": "soft",
+			"name": "Feutrés"
+		},
+		{
+			"id": "click",
+			"name": "Clics"
+		},
+		{
+			"id": "wood",
+			"name": "Bois"
+		},
+		{
+			"id": "typewriter",
+			"name": "Machine à écrire"
+		},
+		{
+			"id": "drop",
+			"name": "Gouttes"
+		}
+	],
+	"physicalShortcuts": [
+		{
+			"id": "place",
+			"name": "Touche d’origine"
+		},
+		{
+			"id": "layout",
+			"name": "Selon la disposition"
+		}
+	],
+	"homeOrder": [
+		{
+			"id": "gacs",
+			"name": "Système, Alt, Ctrl, Majuscule"
+		},
+		{
+			"id": "gasc",
+			"name": "Système, Alt, Majuscule, Ctrl"
+		},
+		{
+			"id": "cags",
+			"name": "Ctrl, Alt, Système, Majuscule"
+		},
+		{
+			"id": "sacg",
+			"name": "Majuscule, Alt, Ctrl, Système"
 		}
 	]
 }

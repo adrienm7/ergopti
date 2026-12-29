@@ -88,7 +88,8 @@ local _bootstrapped = false
 -- Source-admitted media policy is separate from native capture admission.
 local _media_policy = nil
 -- A failed terminal observation may follow COMMIT. Retain its exact pipe owner
--- and block replacement rather than replaying caller-owned events ambiguously.
+-- (or true for the persistent child) and block replacement rather than
+-- replaying caller-owned events ambiguously.
 local _media_terminal_debt = nil
 
 -- Pure formatters shared by standalone upserts and the atomic typing batch.
@@ -156,7 +157,7 @@ local function _exec_child(sql, media_owned, strict_terminal)
 	if result.status == "lost" then
 		-- Killed before its acknowledgement: whether COMMIT ran is unknown.
 		if media_owned then
-			_media_terminal_debt = { child = result.detail, close_acknowledged = true }
+			_media_terminal_debt = true
 			_db_path = nil
 			Logger.error(LOG, "Semantic media terminal observation failed; exact owner and pending events remain unresolved.")
 		elseif strict_terminal then
@@ -178,7 +179,7 @@ local function _exec_child(sql, media_owned, strict_terminal)
 	local err_out = result.output .. result.stderr
 	if err_out ~= "" then
 		if media_owned then
-			_media_terminal_debt = { child = "output", close_acknowledged = true }
+			_media_terminal_debt = true
 			_db_path = nil
 		end
 		Logger.error(LOG, "SQLite error: %s", SqliteCommand.sanitise_error(err_out))
@@ -215,7 +216,7 @@ local function _exec(sql, media_owned, strict_terminal)
 		local close_ok, closed = pcall(pipe.close, pipe)
 		if not read_ok or type(body) ~= "string" or not close_ok or closed ~= true then
 			if media_owned then
-				_media_terminal_debt = { pipe = pipe, close_acknowledged = close_ok and closed == true }
+				_media_terminal_debt = pipe
 				_db_path = nil
 				Logger.error(LOG, "Semantic media terminal observation failed; exact owner and pending events remain unresolved.")
 			else
@@ -231,7 +232,7 @@ local function _exec(sql, media_owned, strict_terminal)
 	local accepted, err_out, receipt_error = SqliteCommand.read_exit_receipt(output)
 	if media_owned and ((not accepted and (receipt_error == Errors.SQLITE_EXIT_RECEIPT_MISSING
 		or receipt_error == Errors.SQLITE_EXIT_RECEIPT_INVALID)) or (accepted and err_out ~= "")) then
-		_media_terminal_debt = { pipe = pipe, close_acknowledged = true }
+		_media_terminal_debt = pipe
 		_db_path = nil
 	end
 
@@ -495,13 +496,10 @@ local function _ensure_linux_device_schema(current_sql)
 	-- drops them and _ensure_media_schema, next in the same open, creates them.
 	local purge = _read_media_resource("metrics/data/db/purge_schema.sql")
 	if purge == nil then return false end
-	local owned_triggers, owned_names, drops = {}, {}, {}
+	local owned_names, drops = {}, {}
 	for name in purge:gmatch("CREATE TRIGGER IF NOT EXISTS ([%w_]+)") do
-		if not owned_triggers[name] then
-			owned_triggers[name] = true
-			owned_names[#owned_names + 1] = "'" .. _sql_escape(name) .. "'"
-			drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";"
-		end
+		owned_names[#owned_names + 1] = "'" .. _sql_escape(name) .. "'"
+		drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";"
 	end
 	if #owned_names == 0 then
 		Logger.error(LOG, "The packaged purge schema declares no trigger — the device registry is not upgraded.")
@@ -1014,8 +1012,7 @@ end
 ---
 --- @param device_id  string   Device identifier.
 --- @param events     table    Array of { ts, date, app, text, wpm?, layout? } event tables.
---- @param derived table|nil Optional { ngrams, daily } rows committed with their raw source.
-_raw_sql.typing = function(device_id, events, first_id, derived)
+_raw_sql.typing = function(device_id, events, first_id)
 
 	local statements = {}
 	for i, ev in ipairs(events) do
@@ -1048,41 +1045,16 @@ _raw_sql.typing = function(device_id, events, first_id, derived)
 		})
 	end
 
-	local sql = table.concat(statements, "\n")
-	if derived ~= nil then
-		local composed, statements = pcall(function()
-			assert(type(derived) == "table" and type(derived.ngrams) == "table" and type(derived.daily) == "table")
-			local out = { sql }
-			for _, group in ipairs(derived.ngrams) do
-				out[#out + 1] = assert(_derived_sql.ngrams(device_id, group.date, group.app, group.ngrams, group.table_name))
-			end
-			local families = {
-				chars_class = "chars_class", errors = "errors", hourly = "hourly", hourly_min5 = "hourly_min5",
-				app_buckets = "app_bucket", bursts = "burst", sessions = "session", ergo = "ergo", layouts = "layout",
-			}
-			for family, rows in pairs(derived.daily) do
-				local formatter = assert(_derived_sql[assert(families[family])])
-				assert(type(rows) == "table")
-				for _, row in ipairs(rows) do out[#out + 1] = assert(formatter(device_id, row)) end
-			end
-			return table.concat(out, "\n")
-		end)
-		if not composed then
-			Logger.error(LOG, "Typing batch derived SQL composition refused; pending source remains unacknowledged.")
-			return false
-		end
-		sql = statements
-	end
-	return sql
+	return table.concat(statements, "\n")
 end
 
 --- Commits one canonical raw typing batch and returns its native receipt.
-function M.insert_typing_events(device_id, events, derived)
+function M.insert_typing_events(device_id, events)
 	if not M.is_available() then return end
 	if type(events) ~= "table" or #events == 0 then return end
 	local first_id = _reserve_event_ids(#events)
 	if not first_id then return false end
-	local sql = _compose_raw("typing", device_id, events, first_id, derived)
+	local sql = _compose_raw("typing", device_id, events, first_id)
 	if not sql then return false end
 	return _exec_raw_batch(sql)
 end
@@ -2142,7 +2114,6 @@ function M.start_flush(device_id, payload)
 	payload.raw.window_topo = payload.raw.window_topo or {}
 	payload.raw.av = payload.raw.av or {}
 	payload.raw.roi = payload.raw.roi or {}
-	array(payload.raw.roi)
 	-- Media rows need the admitted policy and the tap threshold their holds are split by.
 	if #payload.raw.media > 0 and (not M.media_available() or type(payload.media_threshold_ms) ~= "number") then
 		return nil

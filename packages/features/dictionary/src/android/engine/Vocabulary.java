@@ -3,9 +3,10 @@ package ergopti.dictionary;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -19,7 +20,6 @@ public final class Vocabulary {
 	private static final int INDEX_BASE = 36;
 	private static final String DICTIONARY_FORMAT = "1";
 	private static final String CONTEXT_FORMAT = "2";
-	private static final String UTF_8 = "UTF-8";
 	/** Slots of the word table for each word: a power of two follows. */
 	private static final int SLOTS_PER_WORD = 2;
 
@@ -62,18 +62,28 @@ public final class Vocabulary {
 			}
 		}
 
-		/** Where the rest of a key's line starts, or -1. */
+		/** The line of a key, or -1. */
 		int find(byte[] key) {
 			int low = 0;
 			int high = starts.length - 1;
 			while (low <= high) {
 				int middle = (low + high) >>> 1;
 				int order = compare(starts[middle], key);
-				if (order == 0) return starts[middle] + key.length + 1;
+				if (order == 0) return middle;
 				if (order < 0) low = middle + 1;
 				else high = middle - 1;
 			}
 			return -1;
+		}
+
+		/** Where the rest of a line starts, after its key. */
+		int rest(int line, byte[] key) {
+			return starts[line] + key.length + 1;
+		}
+
+		/** Where a line ends. The next one tells: a line may hold every word of two first letters, too long to be read through. */
+		int end(int line) {
+			return line + 1 < starts.length ? starts[line + 1] - 1 : lineEnd(text, starts[line]);
 		}
 
 		private int compare(int at, byte[] key) {
@@ -146,6 +156,13 @@ public final class Vocabulary {
 			return is(i, text, 0, text.length);
 		}
 
+		boolean endsWith(int i, byte[] end) {
+			int from = starts[i + 1] - end.length;
+			if (from < starts[i]) return false;
+			for (int k = 0; k < end.length; k++) if (bytes[from + k] != end[k]) return false;
+			return true;
+		}
+
 		boolean startsWith(int i, byte[] prefix, int length) {
 			int from = starts[i];
 			if (starts[i + 1] - from < length) return false;
@@ -164,6 +181,8 @@ public final class Vocabulary {
 	private final Packed folds;
 	/** The words shown otherwise than in lower case. */
 	private final Map<Integer, String> shown = new HashMap<Integer, String>();
+	/** The places in it: nearly every word asked for has none, and says so without an object. */
+	private final BitSet isShown = new BitSet();
 	private byte[] alone = new byte[1 << 12];
 	private int[] slots = new int[1 << 12];
 	private int[] byFold;
@@ -220,6 +239,8 @@ public final class Vocabulary {
 		lexicon = new Lines(kept, new int[] { 0, listed[1] - listed[0] });
 		accents = new Lines(kept, new int[] { restored[0] - listed[0], restored[1] - listed[0] });
 		sortByFold();
+		bareHeads = bareHeads();
+		byStart = byStart();
 	}
 
 	// ======= Prepared file =======
@@ -246,7 +267,7 @@ public final class Vocabulary {
 		slots = in.numbers();
 		byFold = in.numbers();
 		highest = in.bytes();
-		for (int left = in.number(); left > 0; left--) shown.put(in.number(), in.text());
+		for (int left = in.number(); left > 0; left--) show(in.number(), in.text());
 		ByteBuffer followed = in.kept();
 		pairs = new Lines(followed, in.numbers());
 		triples = new Lines(followed, in.numbers());
@@ -256,6 +277,8 @@ public final class Vocabulary {
 		classes = in.bytes();
 		grammar = in.kept();
 		classCount = side(grammar.limit());
+		bareHeads = bareHeads();
+		byStart = byStart();
 	}
 
 	/** Writes the vocabulary as it stands, for the constructor above. */
@@ -289,19 +312,11 @@ public final class Vocabulary {
 	// ======= Bytes =======
 
 	static String text(byte[] bytes, int from, int to) {
-		try {
-			return new String(bytes, from, to - from, UTF_8);
-		} catch (UnsupportedEncodingException impossible) {
-			throw new IllegalStateException(impossible);
-		}
+		return new String(bytes, from, to - from, StandardCharsets.UTF_8);
 	}
 
 	static byte[] bytes(String text) {
-		try {
-			return text.getBytes(UTF_8);
-		} catch (UnsupportedEncodingException impossible) {
-			throw new IllegalStateException(impossible);
-		}
+		return text.getBytes(StandardCharsets.UTF_8);
 	}
 
 	private static int indexOf(byte[] file, byte[] sought, int from, int to) {
@@ -427,7 +442,7 @@ public final class Vocabulary {
 		if ((words.count + 1) * SLOTS_PER_WORD > slots.length) growSlots();
 		if (words.count == alone.length) alone = Arrays.copyOf(alone, 2 * alone.length);
 		alone[words.count] = (byte) score;
-		if (display != null) shown.put(words.count, display);
+		if (display != null) show(words.count, display);
 		words.add(word, from, to);
 		putSlot(word, from, to, words.count);
 	}
@@ -512,10 +527,12 @@ public final class Vocabulary {
 	}
 
 	private static Followers followers(Lines lines, String context) {
-		int from = lines.find(bytes(context));
-		if (from < 0) return null;
+		byte[] key = bytes(context);
+		int line = lines.find(key);
+		if (line < 0) return null;
 		ByteBuffer file = lines.text;
-		int to = lineEnd(file, from);
+		int from = lines.rest(line, key);
+		int to = lines.end(line);
 		int count = 0;
 		for (int i = from; i < to; i++) if (file.get(i) == ' ' || file.get(i) == ':') count++;
 		int[] ids = new int[count];
@@ -633,13 +650,55 @@ public final class Vocabulary {
 	}
 
 	String word(int place) {
-		return words.get(place);
+		Text text = texts[place & TEXTS - 1];
+		if (text == null || text.place != place) texts[place & TEXTS - 1] = text = new Text(place, words.get(place));
+		return text.text;
+	}
+
+	/** A word read lately. It never changes, so threads that meet on its slot only make it twice. */
+	private static final class Text {
+		final int place;
+		final String text;
+
+		Text(int place, String text) {
+			this.place = place;
+			this.text = text;
+		}
+	}
+
+	/** A power of two. Each letter compares some hundred words, nearly all among the first places: the most frequent ones. */
+	private static final int TEXTS = 1 << 9;
+	private final Text[] texts = new Text[TEXTS];
+
+	/** The places, in order, of the words that are only the start of another one most of the time: « qu » is « qu’ ». */
+	private final int[] bareHeads;
+
+	boolean isBareHead(int place) {
+		return Arrays.binarySearch(bareHeads, place) >= 0;
+	}
+
+	private int[] bareHeads() {
+		byte[] mark = bytes(String.valueOf(Letters.APOSTROPHE));
+		int[] found = new int[words.count];
+		int count = 0;
+		for (int place = 0; place < words.count; place++) {
+			if (!words.endsWith(place, mark)) continue;
+			String whole = words.get(place);
+			int head = placeOf(whole.substring(0, whole.length() - 1));
+			if (head >= 0 && alone[place] > alone[head]) found[count++] = head;
+		}
+		Arrays.sort(found, 0, count);
+		return Arrays.copyOf(found, count);
 	}
 
 	/** The word with its own capitals. */
 	String shown(int place) {
-		String display = shown.get(place);
-		return display == null ? words.get(place) : display;
+		return isShown.get(place) ? shown.get(place) : word(place);
+	}
+
+	private void show(int place, String display) {
+		shown.put(place, display);
+		isShown.set(place);
 	}
 
 	/** Its score without context. */
@@ -700,11 +759,13 @@ public final class Vocabulary {
 
 	private boolean isListed(String word) {
 		if (word.isEmpty()) return false;
-		int from = lexicon.find(bytes(word.substring(0, Math.min(2, word.length()))));
-		if (from < 0) return false;
+		byte[] start = bytes(word.substring(0, Math.min(2, word.length())));
+		int line = lexicon.find(start);
+		if (line < 0) return false;
 		// The words of a line are between spaces and in order: they are found by halves too.
 		ByteBuffer file = lexicon.text;
-		int to = lineEnd(file, from);
+		int from = lexicon.rest(line, start);
+		int to = lexicon.end(line);
 		byte[] sought = bytes(word);
 		while (from < to) {
 			int at = (from + to) >>> 1;
@@ -729,9 +790,11 @@ public final class Vocabulary {
 
 	/** The one accented word an unaccented spelling stands for, or null. */
 	String accented(String fold) {
-		int from = accents.find(bytes(fold));
-		if (from < 0) return null;
-		byte[] word = new byte[lineEnd(accents.text, from) - from];
+		byte[] key = bytes(fold);
+		int line = accents.find(key);
+		if (line < 0) return null;
+		int from = accents.rest(line, key);
+		byte[] word = new byte[accents.end(line) - from];
 		for (int i = 0; i < word.length; i++) word[i] = accents.text.get(from + i);
 		return text(word, 0, word.length);
 	}
@@ -742,20 +805,52 @@ public final class Vocabulary {
 	}
 
 	int firstFold(byte[] prefix, int length) {
-		int low = 0;
-		int high = folds.count;
+		int start = length < 2 ? -1 : startOf(prefix[0], prefix[1]);
+		return start < 0 ? firstFold(prefix, length, 0, folds.count, 0) : firstFold(prefix, length, byStart[start], byStart[start + 1], 2);
+	}
+
+	/**
+	 * Where the folded words of each two first letters begin, one more after « z »: a mistake looked for tries hundreds of
+	 * spellings, each of which used to be sought among all the words.
+	 */
+	private final int[] byStart;
+	private static final int LETTERS = 26;
+
+	/** The place of two letters in byStart, or -1 for what is no plain letter. */
+	private static int startOf(byte first, byte second) {
+		int a = first - 'a';
+		int b = second - 'a';
+		return a < 0 || a >= LETTERS || b < 0 || b >= LETTERS ? -1 : a * (LETTERS + 1) + b;
+	}
+
+	private int[] byStart() {
+		int[] found = new int[LETTERS * (LETTERS + 1)];
+		byte[] start = new byte[2];
+		int from = 0;
+		for (int i = 0; i < found.length; i++) {
+			start[0] = (byte) ('a' + i / (LETTERS + 1));
+			start[1] = (byte) ('a' + i % (LETTERS + 1));
+			found[i] = from = firstFold(start, start.length, from, folds.count, 0);
+		}
+		return found;
+	}
+
+	/** @param shared How many first letters every word between the two positions has in common with the prefix. */
+	private int firstFold(byte[] prefix, int length, int from, int to, int shared) {
+		int low = from;
+		int high = to;
 		while (low < high) {
 			int middle = (low + high) >>> 1;
-			if (isBefore(middle, prefix, length)) low = middle + 1;
+			if (isBefore(middle, prefix, length, shared)) low = middle + 1;
 			else high = middle;
 		}
 		return low;
 	}
 
-	private boolean isBefore(int position, byte[] prefix, int length) {
+	private boolean isBefore(int position, byte[] prefix, int length, int shared) {
 		int from = folds.starts[position];
 		int own = folds.starts[position + 1] - from;
-		for (int i = 0; i < length; i++) {
+		for (int i = shared; i < length; i++) {
 			if (i == own) return true;
 			if (folds.bytes[from + i] != prefix[i]) return folds.bytes[from + i] < prefix[i];
 		}

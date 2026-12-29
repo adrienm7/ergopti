@@ -41,12 +41,12 @@ public struct Layout: Sendable {
 
 	public let id: String
 	public let name: String
-	public let rows: [String: [String?]]
+	public private(set) var rows: [String: [String?]]
 	private let dead: [String: [String: String]]
 	/// The dead keys that open a whole layer rather than add one mark, as the « 1dk » of Ergo-L and others does.
 	private let layers: Set<String>
 	/// Whether a key other than Space writes something with AltGr.
-	public let hasAltgr: Bool
+	public private(set) var hasAltgr: Bool
 
 	public init(id: String, json: Data) throws {
 		let file = try JSONDecoder().decode(File.self, from: json)
@@ -56,6 +56,19 @@ public struct Layout: Sendable {
 		dead = file.dead
 		layers = Set(file.dead.filter { name, table in Layout.isLayer(name, table) }.keys)
 		hasAltgr = rows.contains { $0.key != Layout.space && $0.value[Level.altgr.rawValue] != nil }
+	}
+
+	/// The keys the user changed in a layout: what each gives, level by level.
+	public typealias Changes = [String: [String?]]
+
+	/// The layout with some keys changed.
+	public func changed(_ changes: Changes) -> Layout {
+		var layout = self
+		for (code, values) in changes {
+			layout.rows[code] = (0..<Layout.levels).map { $0 < values.count ? values[$0] : nil }
+			if code != Layout.space, layout.rows[code]?[Level.altgr.rawValue] != nil { layout.hasAltgr = true }
+		}
+		return layout
 	}
 
 	private static func isLayer(_ name: String, _ table: [String: String]) -> Bool {
@@ -78,6 +91,9 @@ public struct Layout: Sendable {
 	private static func isLetter(_ value: String?) -> Bool {
 		deadKey(value) != nil || (value?.unicodeScalars.first?.isLetter ?? false)
 	}
+
+	/// Whether a dead key opens a whole layer rather than adds one mark.
+	func opensLayer(_ name: String) -> Bool { layers.contains(name) }
 
 	/// Whether a small keyboard must find room for this key.
 	func isWanted(_ code: String) -> Bool { Layout.isLetter(rows[code]?[0]) }

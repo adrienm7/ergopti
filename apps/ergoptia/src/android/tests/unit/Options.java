@@ -18,8 +18,8 @@ public abstract class Options extends Bench {
 	void open(int width) {
 		start(width);
 		p = Store.prefs(k);
-		// The page of the applications lists those the keyboard was used in.
-		p.edit().putString(PerApp.SEEN, "org.mail\norg.web\n").commit();
+		// Every line is tried, those kept for later too. The page of the applications lists those the keyboard was used in.
+		p.edit().putString(PerApp.SEEN, "org.mail\norg.web\n").putBoolean(Reglages.ALL, true).commit();
 		a = page();
 		settle(a);
 	}
@@ -184,7 +184,12 @@ public abstract class Options extends Bench {
 			if (was != at) Assert.assertNotEquals(where + " is not kept", before, p.getAll());
 			// One further than the slider goes is refused: both say the same range.
 			for (Map.Entry<String, ?> x : p.getAll().entrySet())
-				if (x.getValue() instanceof Integer && !x.getValue().equals(before.get(x.getKey()))) Assert.assertFalse(
+				// A slider of the theme editor stores a color, which has no end.
+				if (
+					x.getValue() instanceof Integer &&
+					!x.getValue().equals(before.get(x.getKey())) &&
+					!Arrays.asList(ThemeEditor.KEYS).contains(x.getKey())
+				) Assert.assertFalse(
 					where + " goes further in Known: " + x,
 					Known.takes(x.getKey(), (Integer) x.getValue() + (at == 0 ? -1 : 1))
 				);
@@ -230,5 +235,31 @@ public abstract class Options extends Bench {
 
 	void pages(int from, int to) throws Exception {
 		for (int i = from; i < to; i++) page(i);
+	}
+
+	void press(int page, String row) throws Exception {
+		a.show(page);
+		settle(a);
+		for (View w : body())
+			if (words(w).startsWith(row)) {
+				w.performClick();
+				settle(a);
+				return;
+			}
+		Assert.fail(Reglages.PAGES[page] + " has no " + row);
+	}
+
+	/** The first view of this kind that says this. */
+	static <T extends View> T find(View w, Class<T> kind, String says) {
+		CharSequence said =
+			w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
+		if (
+			kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription()))
+		) return kind.cast(w);
+		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
+			T f = find(((ViewGroup) w).getChildAt(i), kind, says);
+			if (f != null) return f;
+		}
+		return null;
 	}
 }

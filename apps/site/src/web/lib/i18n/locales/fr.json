@@ -250,8 +250,8 @@
 			"title": "Ce qui n’existe pas.",
 			"items": {
 				"phone": {
-					"title": "Pas de version pour iPhone",
-					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Il n’existe pas de version pour iPhone ni pour iPad."
+					"title": "Pas encore de version pour iOS",
+					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
 				},
 				"cloud": {
 					"title": "Ni compte, ni nuage",
@@ -1300,7 +1300,7 @@
 			"phone": "Voir {@app} pour ordinateur",
 			"send": "M’envoyer le lien par e-mail"
 		},
-		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Il n’existe pas de version pour iPhone ni pour iPad.",
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant.",
 		"systems": {
 			"others": "Les autres systèmes",
 			"layout": "Seulement la disposition {@layout}",
@@ -2199,11 +2199,11 @@
 				"caption": "Après « jesuis », la touche Espace écrit « je suis »."
 			},
 			"themes": {
-				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches, puis les couleurs d’accent et le bouton rond qui montre le clavier.",
+				"alt": "La page des thèmes de l’application : douze thèmes, chacun avec un aperçu de ses touches. Dessous, le style des emojis, les couleurs d’accent et le bouton rond qui montre le clavier.",
 				"caption": "Les thèmes"
 			},
 			"list": {
-				"alt": "La liste des dispositions sur le clavier : un champ de recherche, des filtres par langue et des façons de trier.",
+				"alt": "La liste des dispositions : un champ de recherche, un bouton pour filtrer, un autre pour trier, puis chaque nom avec sa langue.",
 				"caption": "La liste des dispositions"
 			},
 			"start": {
@@ -2225,6 +2225,10 @@
 			"sum": {
 				"alt": "Le clavier après la frappe de « 12,5 × 4 = ». Sa barre propose « 50 ».",
 				"caption": "Après « 12,5 × 4 = », la barre propose le résultat."
+			},
+			"floating": {
+				"alt": "Le clavier dans sa petite fenêtre. Dessous, une poignée le déplace et un coin change sa taille.",
+				"caption": "Le clavier flottant"
 			},
 			"physical": {
 				"alt": "Une barre de suggestions seule en bas de l’écran, chaque mot avec son numéro.",
@@ -2263,6 +2267,10 @@
 					"title": "« qu » en une touche",
 					"text": "Un q seul écrit « qu » devant une voyelle, dans toutes les dispositions : « qe » devient « que ». C’est actif dès le départ, et cela peut être coupé."
 				},
+				"space": {
+					"title": "L’espace après ★",
+					"text": "« bjr★ » écrit « bonjour » et l’espace qui suit. Une virgule ou un point tapé juste après prend sa place. Cela peut être coupé."
+				},
 				"sum": {
 					"title": "Le résultat d’un calcul",
 					"text": "Après « 12,5 × 4 = », la barre propose « 50 »."
@@ -2293,7 +2301,7 @@
 				},
 				"one": {
 					"title": "Une main, ou une petite fenêtre",
-					"text": "Le clavier peut se ranger d’un côté, ou flotter dans une fenêtre placée où l’on veut."
+					"text": "Le clavier peut se ranger d’un côté, ou flotter au-dessus de l’application. La poignée du dessous le déplace, et son coin change sa taille."
 				}
 			}
 		},
@@ -2365,6 +2373,10 @@
 					"title": "Les gestes",
 					"text": "Un doigt qui glisse depuis une lettre, ou deux ou trois doigts ensemble, peuvent copier, coller, annuler, ou faire autre chose au choix."
 				},
+				"emojis": {
+					"title": "Le style des emojis",
+					"text": "Dans le clavier : celui du téléphone, huit autres à télécharger, ou une police personnelle. Six emojis montrent chaque style avant de le choisir."
+				},
 				"colors": {
 					"title": "Les couleurs",
 					"text": "Des thèmes prêts, des couleurs choisies une à une, ou une image derrière les touches."
@@ -2383,7 +2395,7 @@
 				},
 				"bar": {
 					"title": "La barre du haut",
-					"text": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont leur place. Le clavier prend moins de hauteur, et un réglage les remet en dessous."
+					"text": "Le bouton qui masque le clavier reste dans son coin, même quand des mots sont proposés. Sur les versions récentes d’Android, le clavier prend ainsi moins de hauteur. Un réglage remet ce bouton sous les touches."
 				},
 				"thumbs": {
 					"title": "Des lettres à hauteur des pouces",
@@ -2403,13 +2415,14 @@
 			"kicker": "Vie privée",
 			"title": "Par défaut, rien de ce qui est tapé ne sort du téléphone.",
 			"lead": "Aucun compte, aucune publicité, aucune télémétrie. {internet}",
-			"internet": "L’application n’utilise Internet que pour deux choses : télécharger les mots des langues choisies, et chercher des GIF et des mèmes, une recherche désactivée au départ.",
+			"internet": "L’application n’utilise Internet que pour deux choses. Elle télécharge les mots des langues et le style d’emojis choisis. Elle cherche aussi des GIF et des mèmes, une fois cette recherche activée.",
 			"kept": {
 				"title": "Ce qu’elle garde, sur le téléphone seulement",
 				"words": "Les mots tapés souvent, et ceux qui les suivent, pour les proposer de nouveau. Rien n’est appris dans un champ de mot de passe. Cet apprentissage peut être coupé, et tout peut être effacé.",
 				"addresses": "Les dernières adresses e-mail tapées, pour les proposer de nouveau. Cette liste peut être coupée.",
 				"emojis": "Le nombre d’usages de chaque emoji, pour montrer d’abord les plus utilisés.",
-				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Ce qu’Android signale comme un mot de passe n’est pas gardé.",
+				"copied": "Les textes et les captures copiés, pendant un mois sauf autre choix. Un mot de passe copié reste une heure, chiffré, sauf autre choix. Il en va de même dans une fenêtre privée.",
+				"images": "Les images copiées dans les autres applications, pendant une semaine et cinquante au plus, sauf autre choix.",
 				"touches": "L’endroit où les doigts se posent sur chaque touche : une moyenne, jamais le texte tapé. Cette mesure peut être coupée et effacée.",
 				"names": "Les noms des contacts, seulement si ce choix est activé : dans la mémoire du clavier tant qu’il l’est, sans être écrits nulle part ni envoyés à personne."
 			},
@@ -2425,8 +2438,8 @@
 				"shared": "Un texte partagé ou des réglages exportés vont là où ils sont envoyés."
 			},
 			"lists": {
-				"title": "Ce qu’envoie le téléchargement des mots",
-				"file": "L’application demande à GitHub un fichier par langue choisie. La première fois, elle prend les langues du téléphone et l’anglais. Rien de ce qui a été tapé n’accompagne la demande.",
+				"title": "Ce qu’envoie le téléchargement des mots et des emojis",
+				"file": "L’application demande à GitHub un fichier par langue choisie. La première fois, elle prend les langues du téléphone et l’anglais. Un style d’emojis est un autre fichier, demandé une fois choisi. Rien de ce qui a été tapé n’accompagne ces demandes.",
 				"site": "GitHub voit l’adresse de la connexion, comme pour tout téléchargement.",
 				"off": "Les mots d’une langue désactivée quittent le téléphone."
 			}
@@ -2445,7 +2458,7 @@
 			"items": {
 				"layout": {
 					"title": "Choisir la disposition",
-					"text": "Elle se cherche par son nom. Un appui sur le nom affiché à gauche de la barre ouvre la même liste.",
+					"text": "Elle se cherche par son nom. Un appui sur le nom affiché à gauche de la barre ouvre la même liste. Un appui long sur une disposition montre sa source et ses mesures.",
 					"menu": "Disposition"
 				},
 				"shape": {
@@ -2496,7 +2509,7 @@
 				},
 				"passwords": {
 					"question": "Que fait-il dans un champ de mot de passe ?",
-					"answer": "Il coupe les hotstrings et les suggestions, n’apprend rien et ne garde rien."
+					"answer": "Il coupe les hotstrings et les suggestions de mots, et n’apprend rien. Un mot de passe copié reste une heure dans l’historique, chiffré sur le téléphone, et y est proposé ; cette durée se change ou se coupe. Les mots de passe tapés ne sont pas gardés, sauf si cette option est activée."
 				},
 				"learned": {
 					"question": "Peut-il oublier les mots appris ?",
@@ -2543,8 +2556,8 @@
 					"answer": "Il suffit de le choisir dans la liste des claviers d’Android. Il reste installé à côté de celui-ci."
 				},
 				"iphone": {
-					"question": "Existe-t-il une version pour iPhone ?",
-					"answer": "Non, ni pour iPhone ni pour iPad."
+					"question": "Existe-t-il une version pour iOS ?",
+					"answer": "Pas encore. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",
@@ -2552,7 +2565,7 @@
 				},
 				"permissions": {
 					"question": "Quelles permissions demande-t-il ?",
-					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde deux autres de lui-même : l’accès à Internet, et l’état du réseau, pour attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
+					"answer": "Le micro, pour la dictée, les photos, pour proposer la dernière capture, et les contacts, pour connaître leurs noms. Chacun n’est demandé qu’en activant ce qui en a besoin, et peut être refusé. Android en accorde trois autres de lui-même : l’accès à Internet, l’état du réseau et la vibration des touches. L’état du réseau sert à attendre le Wi-Fi quand l’économiseur de données est activé. {internet}"
 				},
 				"corrected": {
 					"question": "Quelles langues corrige-t-il ?",
@@ -2808,6 +2821,73 @@
 			"all": "Tous",
 			"none": "Pas encore disponible",
 			"partly": "{system} en partie"
+		}
+	},
+	"features": {
+		"name": "Fonctions",
+		"title": "Tout ce que fait {@app}, système par système",
+		"description": "Les {count} fonctions d’{@app}, comparées sur Windows, macOS, Linux, Android et iOS : ce que fait chacune, où elle marche, et pourquoi elle manque ailleurs.",
+		"heading": "Toutes les fonctions, sur tous les systèmes.",
+		"lead": "{count} fonctions. Chaque ligne vient de l’application elle-même : cette page ne peut pas promettre ce qu’elle ne fait pas.",
+		"systems": {
+			"kicker": "Par système",
+			"title": "Une page pour chaque système.",
+			"count": {
+				"one": "{count} fonction",
+				"other": "{count} fonctions"
+			},
+			"stage": "{name} ({stage})",
+			"coming": "En préparation"
+		},
+		"find": {
+			"label": "Un mot, comme « accents » ou « flèches »",
+			"results": "Fonctions trouvées",
+			"none": "Aucune fonction ne contient ces mots.",
+			"one": "1 fonction trouvée.",
+			"other": "# fonctions trouvées.",
+			"first": "# fonctions trouvées. Les % premières sont affichées.",
+			"failed": "La liste n’a pas pu être lue. Il faut recharger la page.",
+			"tries": ["presse-papiers", "accents", "fenêtre"]
+		},
+		"columns": {
+			"feature": "Fonction",
+			"does": "Ce qu’elle fait"
+		},
+		"facts": {
+			"kicker": "Partout",
+			"title": "Ce qui ne change jamais."
+		},
+		"system": {
+			"title": "Ce que fait {@app} sur {system}",
+			"description": "Les {count} fonctions d’{@app} sur {system} : ce que fait chacune, si elle est active au départ, ses réglages, et ce qui manque à ce système.",
+			"heading": "{@app} sur {system}.",
+			"lead": "{count} fonctions. Ce qui sert s’active, le reste peut rester éteint.",
+			"compare": "Comparer les systèmes",
+			"download": "Télécharger pour {system}",
+			"example": "Par exemple :",
+			"on": "Active au départ",
+			"off": "Coupée au départ",
+			"since": "Depuis la version {version}",
+			"more": "En savoir plus : {page}",
+			"settings": {
+				"one": "{count} réglage",
+				"other": "{count} réglages"
+			},
+			"repeated": {
+				"one": "Et {count} autre, un par touche, geste ou liste.",
+				"other": "Et {count} autres, un par touche, geste ou liste."
+			},
+			"lacks": {
+				"kicker": "Franchement",
+				"title": "Ce que {system} n’a pas."
+			},
+			"see": "Fait autrement : « {name} ».",
+			"news": {
+				"kicker": "Version par version",
+				"title": "Ce que chaque version a apporté.",
+				"version": "Version {version}"
+			},
+			"plus": "{@layout_plus}"
 		}
 	}
 }

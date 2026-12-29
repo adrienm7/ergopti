@@ -181,6 +181,26 @@ _GShot_SwallowingHook(Keys) {
 	return Hook
 }
 
+; That a « g » reaches a window, as any program's would. Windows can believe the Windows
+; key held when no key state says so: a hook that swallowed it leaves Windows' own count of
+; the modifiers wrong, and « g » is then Win+G, which no window receives.
+_GShot_LetterReachesAWindow() {
+	Window := Gui("+AlwaysOnTop", "Ergopti private letter probe")
+	Field := Window.AddEdit("w120")
+	try {
+		Window.Show()
+		WinActivate("ahk_id " . Window.Hwnd)
+		_GShot_WaitFor(() => WinActive("ahk_id " . Window.Hwnd))
+		Field.Focus()
+		; Any modifier makes Windows count again which ones it believes held.
+		SendEvent("{LShift down}{LShift up}g")
+		Started := A_TickCount
+		while Field.Value == "" && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
+			Sleep(10)
+		return Field.Value
+	} finally Window.Destroy()
+}
+
 ; The default keystroke of a saved region, read back through a keyboard hook. The
 ; keys must stop there: the real selection tool keeps the foreground until someone
 ; closes it, and every later test that needs a window would fail. A hook started
@@ -197,7 +217,11 @@ _GShot_SaveKeystroke(World) {
 	} finally {
 		Hook.Stop()
 		Behind.Stop()
+		; Windows still counts the swallowed Windows key as held, for every program: the
+		; next « g » of any test was Win+G, and no window received it (2026-12-28).
+		SendEvent("{LWin down}{" . A_MenuMaskKey . "}{LWin up}")
 	}
+	AssertEqual("g", _GShot_LetterReachesAWindow(), "the Windows key is given back")
 	AssertTrue(Keys.Has("LWin"), "the Windows key")
 	AssertTrue(Keys.Has("LShift"), "with Shift")
 	AssertEqual(0, Leaked.Count, "no key opens the real tool")

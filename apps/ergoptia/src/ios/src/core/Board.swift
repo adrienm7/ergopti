@@ -55,6 +55,8 @@ public struct Board: Sendable {
 		public var zero = ""
 		/// The keys between the two hands: rows of thumb keys from top to bottom, « / » between them.
 		public var center = ""
+		/// What stays free at both sides of these keys, in key units; `gap` counts it.
+		public var centerMargin: Float = 0
 		/// Whether iOS shows no key of its own to change the keyboard: Apple then requires one.
 		public var needsGlobe = false
 
@@ -92,10 +94,11 @@ public struct Board: Sendable {
 	static let upper = codes("KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight")
 	static let home = codes("KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Backslash")
 	static let lower = codes("IntlBackslash KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash")
+	/// The keys of a layout as a computer keyboard places them, but for those beyond its letters.
+	public static var rows: [[String]] { [digits, upper, home, lower, ["Space"]] }
 	/// Stands for the keys a real keyboard has at the side.
 	static let asKeyboard = "keyboard"
-	/// Before the place of a key in the layout, for « the key that stands there on a computer ».
-	private static let ofLayout = "layout="
+	private static let ofLayout = "\(ThumbRow.ofLayout)="
 	private static let leftKeys: [KeyKind] = [.tab, .caps, .shift]
 	private static let rightKeys: [KeyKind] = [.back, .enter, .delete]
 	static let signRows = [
@@ -429,22 +432,57 @@ public struct Board: Sendable {
 		return board
 	}
 
+	/// What stands beside the digits of a field of numbers: the tools at one side, what erases at the other.
+	public enum PadSides: String, CaseIterable, Sendable {
+		case left, right, none
+	}
+
+	/// How the keys of a field of numbers stand.
+	public struct Pad: Sendable {
+		/// What the field takes besides digits, for instance a decimal comma.
+		public var sign: String?
+		/// Whether 7 8 9 stand at the top.
+		public var isCalculator = false
+		public var sides = PadSides.left
+		public var needsGlobe = false
+
+		public init() {}
+	}
+
+	/// The width of a digit, for one of a key beside it.
+	private static let padDigit: Float = 1.5
+	/// The tools from top to bottom. iOS lets no keyboard select everything, which Android puts there.
+	private static let padTools: [KeyKind] = [.page, .clips, .paste, .undo]
+
 	/// The keys of a field that takes numbers only.
-	/// - Parameters:
-	///   - sign: What the field takes besides digits, for instance a decimal comma.
-	///   - isCalculator: Whether 7 8 9 stand at the top.
-	public static func numberPad(sign: String?, isCalculator: Bool = false) -> Board {
+	public static func numberPad(_ pad: Pad) -> Board {
 		var board = Board()
-		for row in 0..<3 {
-			let first = 3 * (isCalculator ? 2 - row : row) + 1
-			for column in 0..<3 { board.put(.text, Float(column), 1, text: String(first + column)) }
-			board.height += 1
+		let hasTools = pad.sides != .none
+		let isSwapped = pad.sides == .right
+		let from: Float = hasTools ? 1 : 0
+		let end = from + 3 * padDigit
+		if hasTools {
+			for (row, kind) in padTools.enumerated() { board.putPad(kind, isSwapped ? end : 0, Float(row), 1) }
 		}
-		if let sign { board.put(.text, 0, 1, text: sign) } else { board.put(.globe, 0, 1) }
-		board.put(.text, 1, 1, text: "0")
-		board.put(.back, 2, 1)
-		board.height += 1
+		for row in 0..<3 {
+			let first = 3 * (pad.isCalculator ? 2 - row : row) + 1
+			for column in 0..<3 { board.putPad(.text, from + Float(column) * padDigit, Float(row), padDigit, text: String(first + column)) }
+		}
+		board.putPad(.text, from + padDigit, 3, padDigit, text: "0")
+		// The two corners beside 0: the sign and the key that Apple requires, then what helps most.
+		var corners: [KeyKind] = hasTools ? [.left, .right] : [.page, .paste]
+		if pad.needsGlobe { corners[pad.sign == nil ? 0 : 1] = .globe }
+		if let sign = pad.sign { board.putPad(.text, from, 3, padDigit, text: sign) } else { board.putPad(corners[0], from, 3, padDigit) }
+		board.putPad(corners[1], from + 2 * padDigit, 3, padDigit)
+		for (row, kind) in [KeyKind.back, .enter].enumerated() { board.putPad(kind, isSwapped ? 0 : end, Float(2 * row), 1, height: 2) }
+		board.height = 4
 		return board
+	}
+
+	private mutating func putPad(_ kind: KeyKind, _ x: Float, _ y: Float, _ width: Float, height: Float = 1, text: String? = nil) {
+		put(kind, x, width, text: text)
+		keys[keys.count - 1].y = y
+		keys[keys.count - 1].height = height
 	}
 
 	// ======= Between the hands =======
@@ -468,11 +506,14 @@ public struct Board: Sendable {
 
 	private static func centerRows(_ text: String) -> [CenterRow] { text.split(separator: "/").map(CenterRow.init) }
 
+	/// The width of the keys between the hands, in key units; 0 without any.
+	static func centerWidth(_ text: String) -> Float { centerRows(text).map(\.width).max() ?? 0 }
+
 	/// The least width between the hands worth a key.
 	private static let leastCenter: Float = 0.5
 
 	/// Puts the user's keys between the hands, each row in the middle of the space its neighbors leave.
-	private mutating func putCenter(_ text: String) {
+	private mutating func putCenter(_ text: String, margin: Float) {
 		var rows = Board.centerRows(text)
 		// Free rows at the top give way first, so that the others keep their place beside the letters.
 		while let first = rows.first, first.cells.isEmpty, rows.reduce(0, { $0 + $1.height }) > height + 0.01 { rows.removeFirst() }
@@ -482,10 +523,10 @@ public struct Board: Sendable {
 		for row in rows {
 			let high = row.height * scale
 			let free = Board.widestSpace(hands, y, y + high)
-			let room = free.upperBound - free.lowerBound
+			let room = free.upperBound - free.lowerBound - 2 * margin
 			if room >= Board.leastCenter, !row.cells.isEmpty {
 				let unit = min(1, room / row.width)
-				var x = free.lowerBound + (room - unit * row.width) / 2
+				var x = free.lowerBound + margin + (room - unit * row.width) / 2
 				for cell in row.cells {
 					put(cell, x: x, y: y, width: cell.width * unit, height: high)
 					x += cell.width * unit
@@ -572,7 +613,7 @@ public struct Board: Sendable {
 			putPart(Array(parts.joined()), from: 0, width, isEven: row.isEven, isCentered: true)
 		}
 		height += 1
-		if shape.gap > 0 { putCenter(shape.center) }
+		if shape.gap > 0 { putCenter(shape.center, margin: shape.centerMargin) }
 	}
 
 	/// Shares a width between keys, by the width of each or evenly around Space.
@@ -583,9 +624,10 @@ public struct Board: Sendable {
 		var x = from
 		for (cell, width) in zip(cells, widths) {
 			put(cell, x: x, y: height, width: width, height: 1)
-			self.width = max(self.width, x + width)
 			x += width
 		}
+		// Not the end of the last key: the sum of the widths rounds.
+		self.width = max(self.width, from + width)
 	}
 
 	private static func ownWidths(_ cells: [ThumbRow.Cell], _ width: Float) -> [Float] {

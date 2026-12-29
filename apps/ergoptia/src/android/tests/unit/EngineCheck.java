@@ -40,8 +40,13 @@ public class EngineCheck {
 		org.json.JSONObject BOARDS = new org.json.JSONObject(
 			new String(Files.readAllBytes(Paths.get("out/assets/boards.json")), "UTF-8")
 		);
-		for (java.io.File f : new java.io.File("out/assets/layouts").listFiles()) {
-			Layout l = Layout.parse(f.getName().replace(".json", ""), new String(Files.readAllBytes(f.toPath()), "UTF-8"));
+		Packs.Files carried = path -> Files.newInputStream(Paths.get("out/assets", path));
+		org.json.JSONArray index = new org.json.JSONArray(
+			new String(Files.readAllBytes(Paths.get("out/assets/index.json")), "UTF-8")
+		);
+		for (int at = 0; at < index.length(); at++) {
+			String name = index.getJSONArray(at).getString(0);
+			Layout l = Packs.layout(carried, name);
 			lay++;
 			// A layout of big keys comes with its own board, which BigTest and the package's boards.test.js hold.
 			if (l.big != null) continue;
@@ -126,10 +131,7 @@ public class EngineCheck {
 			if (l.id.equals("ergopti")) System.out.println(bs.length + " boards each");
 		}
 		for (String id : new String[] { "ergopti", "ergol", "bepo", "optimot" }) {
-			Layout w = Layout.parse(
-					id,
-					new String(Files.readAllBytes(Paths.get("out/assets/layouts/" + id + ".json")), "UTF-8")
-				),
+			Layout w = Packs.layout(carried, id),
 				g = Layout.parse(
 					id,
 					Keylayout.read(Files.readAllBytes(Paths.get(a[0] + "/" + id + "/" + id + ".keylayout"))).toString()

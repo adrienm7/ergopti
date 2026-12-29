@@ -82,6 +82,7 @@ local function layer_with(overrides)
 			state.ledger = { typed = typed, output = output, erase = erase }
 		end,
 		dry_run = overrides.dry_run == true,
+		words = require("tests.lua.dictionary.words_double").silent(),
 	}
 	layer.init(ports)
 	return layer, state

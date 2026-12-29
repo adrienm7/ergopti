@@ -16,7 +16,7 @@ local fs = require("hs.fs")
 local LOG = "core.fs.adapters.ledger_append"
 local Logger = require("core.logger.engine.logger")
 local busy, lock_debt, publication_debt = false, nil, nil
-local JOURNAL_SUFFIX = ".append-journal.json"
+local JOURNAL_SUFFIX = require("core.fs.adapters.ledger_scrub").JOURNAL_SUFFIX
 
 --- Retries only already-owned native release capabilities.
 --- @return boolean settled
@@ -389,6 +389,19 @@ function M.replace(path, stage, source_size, stage_size)
 			ino = published.ino, offset = stage_size - #last, batch = last, phase = "settled" }, expected)
 	end)
 	return outcome, outcome == nil and reason or nil
+end
+
+--- Removes a settled journal, which keeps the bytes of the last batch. The next
+--- append then admits the ledger by reading it once.
+--- @param path string Canonical local ledger path.
+--- @return boolean retired True also without a journal; false while an append pends.
+function M.retire(path)
+	local journal = path .. JOURNAL_SUFFIX
+	return owned(path, function()
+		local receipt, _, loaded = load_journal(path)
+		if not loaded or (receipt and receipt.phase ~= "settled") then return false end
+		return FileSystem.remove_exact(journal) == true
+	end)
 end
 
 --- Stage names reported by the optional flush mark callback, in order. The

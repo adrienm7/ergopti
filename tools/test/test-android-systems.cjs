@@ -5,7 +5,8 @@
  * MODULE: Android Systems Gate
  * DESCRIPTION:
  * Holds, without a phone, what judges the keyboard on a real Android: which keys
- * lie under the bar of the system, whose crash counts, which systems are tried,
+ * lie under the bar of the system, whose crash counts, when Android's own
+ * keyboard does better, which systems are tried,
  * and where the App Bundle of a release goes.
  *
  * ROOT CAUSES:
@@ -27,7 +28,14 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { covered, emptyBelow, moved, withControls } = require(path.join(TOOLS, 'key-places.cjs'));
 const { APP, crashes } = require(path.join(TOOLS, 'phone.cjs'));
+const Compared = require(path.join(TOOLS, 'compare-keyboards.cjs'));
+const { frameTimes, memoryOf, processorOf, spread } = require(
+	path.join(TOOLS, 'measure-frames.cjs')
+);
+const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
+const { groups, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -148,6 +156,53 @@ function checkCrashes() {
 	assert.equal(crashes(`F DEBUG : pid: 1, name: main >>> ${APP} <<<`).length, 1);
 }
 
+/** A keyboard is there when Android draws its window; one that is hidden or of an application is not. */
+function checkDrawn() {
+	const window = (name, on, visible) =>
+		`  Window #7 Window{69c2adc u0 ${name}}:\n    mIsImWindow=true\n    isOnScreen=${on}\n    isVisible=${visible}\n`;
+	assert.ok(Compared.drawn(window('InputMethod', true, true)));
+	assert.ok(!Compared.drawn(window('InputMethod', true, false)));
+	assert.ok(!Compared.drawn(window('InputMethod', false, true)));
+	assert.ok(!Compared.drawn(window('probe/probe.Field', true, true)));
+	assert.ok(
+		!Compared.drawn(window('InputMethod', false, false) + window('probe/probe.Field', true, true)),
+		'Another window on the screen does not count for the keyboard'
+	);
+}
+
+/** Keys have many colors; the plain page has few, whatever comes before the points. */
+function checkKeyed() {
+	const picture = (color, header = 16) => {
+		const [width, height] = [100, 100];
+		const raw = Buffer.alloc(header + width * height * 4);
+		raw.writeUInt32LE(width, 0);
+		raw.writeUInt32LE(height, 4);
+		for (let y = 0; y < height; y++)
+			for (let x = 0; x < width; x++) raw.writeUInt32LE(color(x, y), header + (y * width + x) * 4);
+		return raw;
+	};
+	for (const header of [12, 16]) {
+		assert.ok(!Compared.keyed(picture(() => 7, header)), 'a plain page');
+		assert.ok(Compared.keyed(picture((x) => x, header)), 'keys');
+	}
+	assert.ok(!Compared.keyed(picture((x, y) => (y < 50 ? x : 7))), 'the top of the page is not it');
+}
+
+/** One failure more than Android's own keyboard may be chance; two, or never being there, are not. */
+function checkWorse() {
+	const did = (good, tried = Compared.TIMES) => ({ deed: { good, tried } });
+	const all = Compared.TIMES;
+	assert.deepEqual(Compared.worse(did(all), did(all)), []);
+	assert.deepEqual(Compared.worse(did(all - 1), did(all)), []);
+	assert.deepEqual(Compared.worse(did(all - 2), did(all)), ['deed']);
+	assert.deepEqual(
+		Compared.worse(did(all - 3), did(all - 3)),
+		[],
+		'A fault of Android is not ours'
+	);
+	assert.deepEqual(Compared.worse(did(0, 0), did(all)), ['deed']);
+}
+
 /** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
 function checkNumbers() {
 	const found = numbers(
@@ -172,8 +227,48 @@ function checkSystems() {
 	const tried = jobs.type.strategy.matrix.api;
 	for (const api of [oldest, newest]) assert.ok(tried.includes(Number(api)), `Android ${api}`);
 	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
-	for (const script of ['type-on-systems.cjs', 'type-from-bundle.cjs', 'type-in-fields.cjs'])
+	for (const script of [
+		'type-on-systems.cjs',
+		'type-with-keyboard.cjs',
+		'compare-keyboards.cjs',
+		'type-from-bundle.cjs',
+		'type-in-fields.cjs',
+		'measure-frames.cjs',
+		'measure-opening.cjs'
+	])
 		assert.ok(commands.includes(script), script);
+}
+
+/** What Android prints of its frames, its memory and its processes is read as it means. */
+function checkMeasures() {
+	const said = [
+		'Total frames rendered: 3',
+		'---PROFILEDATA---',
+		'Flags,HandleInputStart,SyncQueued,FrameCompleted,',
+		'0,1000000,3000000,9000000,',
+		'1,1000000,90000000,99000000,',
+		'0,2000000,7000000,9000000,',
+		'---PROFILEDATA---',
+		'View hierarchy:',
+		'0,1,2,3,'
+	].join('\n');
+	assert.deepEqual(
+		frameTimes(said),
+		[2, 5],
+		'the frame with a flag and the other tables are left out'
+	);
+	assert.deepEqual(spread([3, 1, 2]), { median: 2, high: 2, most: 3 });
+	assert.equal(memoryOf('  TOTAL PSS:    51234   TOTAL RSS: 90000'), 51234);
+	assert.equal(memoryOf('   TOTAL    41234    30000'), 41234, 'as an older Android writes it');
+	assert.throws(() => memoryOf('No process found'), /No process found/);
+	const opening = (ms) =>
+		stepsOf(`created 0 ${ms}000;view ${ms}000 ${ms}500;shown 0 1000;drawn 0 2000;words 1000 9000`);
+	assert.deepEqual(opening(4).view, { took: 0.5, at: 4.5 }, 'microseconds became milliseconds');
+	const rows = table([opening(4), opening(6), opening(20)]);
+	assert.deepEqual(rows.mainThread, { median: 9.5, worst: 23.5 }, 'the words are read beside');
+	assert.deepEqual(rows.wordsReadyAt, { median: 9, worst: 9 });
+	const fields = ['S', ...Array.from({ length: 10 }, () => '0'), '7', '5', '99'];
+	assert.equal(processorOf(`12 (a name) of it) ${fields.join(' ')}`), 120);
 }
 
 /** The bundle stays with the run: a file of assets-android would be offered to every user. */
@@ -186,12 +281,83 @@ function checkBundleUpload() {
 	);
 }
 
+/** A key left down by one line would hold in the next, and Android wants each command of uinput whole. */
+function checkStrokes() {
+	const lines = [34, 35].flatMap((api) => groups(api).flatMap((group) => group.lines));
+	for (const { name, strokes } of lines) {
+		const down = new Set();
+		for (const { key, down: pressed } of strokes.filter((stroke) => stroke.key)) {
+			assert.equal(down.has(key), !pressed, `${name}: ${key}`);
+			if (pressed) down.add(key);
+			else down.delete(key);
+		}
+		assert.equal(down.size, 0, `${name}: ${[...down]} stay down`);
+	}
+	// Android keeps the Caps Lock a line struck: only lines whose settings give that key a role may follow
+	const order = groups(35);
+	const locks = order.findIndex(({ lines: own }) =>
+		own.some(({ strokes }) => strokes.some(({ key }) => key === 'CapsLock'))
+	);
+	const later = order.slice(locks + 1).flatMap(({ settings }) => settings);
+	assert.ok(locks > 0 && !later.includes('turn-off:roles'), 'The roles stay on after Caps Lock');
+	const [plugged, ...rest] = uinput(lines[0].strokes);
+	const first = rest.find(({ command }) => command === 'inject');
+	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
+	assert.equal(plugged.command, 'register');
+	const { data } = plugged.configuration.find(({ type }) => type === 101);
+	assert.ok(data.includes(first.events[1]), 'The keyboard has the keys it strikes');
+	assert.deepEqual(first.events.slice(3), [0, 0, 0], 'Each key ends with its report');
+	// Android 15 gives a new keyboard the French layout, where the place of Q is the letter A
+	const under = (api, set, wanted) => {
+		const { strokes } = set(api).find(({ name }) => name.startsWith(wanted));
+		return strokes.filter(({ key, down }) => down && /^Key[AQ]$/.test(key)).at(-1).key;
+	};
+	for (const [set, wanted] of [
+		[typed, 'shortcut'],
+		[roles, 'Caps Lock tapped']
+	])
+		assert.notEqual(under(34, set, wanted), under(35, set, wanted), wanted);
+}
+
+/** The layouts given to Android: each key once, its letter for the shortcuts, and none that lost its accents. */
+function checkSystemLayouts() {
+	const { layouts } = library();
+	const map = (id) =>
+		keyCharacterMap(
+			layouts.find((one) => one.id === id),
+			(place) => place
+		);
+	const text = map('ergopti');
+	const codes = [...text.matchAll(/^map key \S+ (\S+)$/gm)].map(([, code]) => code);
+	const keys = [...text.matchAll(/^key (\S+) \{$/gm)].map(([, code]) => code);
+	assert.ok(codes.length > 45, `${codes.length} keys`);
+	assert.equal(
+		new Set(codes).size,
+		codes.length,
+		'Two places with one key code would write the same'
+	);
+	assert.deepEqual(keys, codes);
+	assert.match(text, /^map key KeyO C$/m, 'Ctrl and the key that writes c copies');
+	assert.match(
+		text,
+		/key C \{\n\tlabel: 'C'\n\tbase: 'c'\n\tshift, capslock: 'C'\n\tralt: '\\u00e7'/
+	);
+	assert.match(text, /base: '\\u0302'/, 'The circumflex is the dead key of Android');
+	assert.throws(() => map('ergol'), /ergol cannot write/);
+}
+
+checkStrokes();
+checkSystemLayouts();
 checkCovered();
 checkFloating();
 checkMoved();
 checkEmptyBelow();
 checkCrashes();
+checkDrawn();
+checkKeyed();
+checkWorse();
 checkNumbers();
 checkSystems();
+checkMeasures();
 checkBundleUpload();
 console.log('Android systems: the bar, the crashes, the bundle and the systems tried OK');

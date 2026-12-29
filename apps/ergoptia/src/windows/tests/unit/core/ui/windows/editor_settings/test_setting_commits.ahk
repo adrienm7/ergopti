@@ -75,6 +75,11 @@ _EDSC_EachSetting() {
 	_EDSC_Lines(() => AssertTrue(ToggleHotstringsMagicKeySpace(_EDSC_Writer, Notify, Rebuild) == true))
 	AssertEqual("hotstrings.magic_key_space_enabled=bool 1", ArrayJoin(_EDSC_Writes, ","))
 	AssertTrue(HSE_MagicKeySpaceEnabledCurrent() && Features["hotstrings"]["magic_key_space_enabled"] == true)
+	_EDSC_Global("HSE_TypedSumsEnabled", false)
+	_EDSC_Writes := []
+	_EDSC_Lines(() => AssertTrue(ToggleHotstringsTypedSums(_EDSC_Writer, Notify, Rebuild) == true))
+	AssertEqual("hotstrings.typed_sums_enabled=bool 1", ArrayJoin(_EDSC_Writes, ","))
+	AssertTrue(HSE_TypedSumsEnabledCurrent() && Features["hotstrings"]["typed_sums_enabled"] == true)
 	ToggleHotstringsBackspaceRestore(_EDSC_Writer, Notify, Rebuild)
 	ToggleHotstringsClickResetsWord(_EDSC_Writer, Notify, Rebuild)
 	ToggleHotstringsWordResetFlag("arrow_resets_word", _EDSC_Writer, Notify, Rebuild)

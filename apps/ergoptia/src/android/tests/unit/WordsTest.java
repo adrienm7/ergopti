@@ -51,7 +51,7 @@ public class WordsTest extends Bench {
 			lay();
 			shot(fr, "tipkey_space_" + s);
 			Assert.assertTrue(v.tips.get(0).sure);
-			Assert.assertTrue(tipBox(0).right < tipBox(1).left);
+			Assert.assertTrue(tipBox(0).right <= tipBox(1).left);
 		}
 	}
 
@@ -160,8 +160,11 @@ public class WordsTest extends Bench {
 	public void fullBar() throws Exception {
 		start(1170);
 		ready();
+		// A first word brings the emojis.
+		after("chat");
 		for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
-		for (String s : new String[] { "je ", "le chat ", "bon", "je suis tr", "un gâteau" }) {
+		ShadowLooper.idleMainLooper();
+		for (String s : new String[] { "je ", "le chat ", "bon", "je suis tr", "un gr" }) {
 			after(s);
 			lay();
 			shot(fr, "full_" + s.replace(' ', '_'));
@@ -206,7 +209,7 @@ public class WordsTest extends Bench {
 		shot(fr, "tip_hotstring");
 		for (int i = 1; i < v.tips.size(); i++) if (
 			v.tips.get(i).left == null && v.tips.get(i - 1).left != null
-		) Assert.assertTrue(tipBox(i).left - tipBox(i - 1).right > 10 * v.getResources().getDisplayMetrics().density);
+		) Assert.assertEquals("the space between two keys, and no more", tipBox(i - 1).right, tipBox(i).left, 1);
 
 		v.tips = new java.util.ArrayList<Tip>(v.tips.subList(0, 1));
 		v.invalidate();
@@ -406,7 +409,7 @@ public class WordsTest extends Bench {
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void barWhileTyping() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putString(KeyboardView.TIP_PLACE, "left").commit();
+		Store.prefs(k).edit().putString(KeyboardView.TIP_PLACE, "left").putBoolean(KeyboardView.MORE_STAYS, true).commit();
 		chars("bjr");
 		shot(fr, "bar_typing");
 		Assert.assertTrue(((RectF) g("nameBox")).isEmpty());
@@ -533,6 +536,29 @@ public class WordsTest extends Bench {
 		org.robolectric.RuntimeEnvironment.setQualifiers("+de");
 		Assert.assertFalse(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "fr"));
 		Assert.assertTrue(Predictor.usual(org.robolectric.RuntimeEnvironment.getApplication(), "en"));
+	}
+
+	/** Coarse words are words like any other, until the user hides them; typed, they stay. */
+	@Test
+	public void coarseWordsAreHiddenOnRequest() throws Exception {
+		start(1170);
+		ready();
+		Predictor p = (Predictor) f(k, "words");
+		Assert.assertTrue(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertEquals("putain", p.correct("oh putian", "il"));
+		words(k, "es");
+		Store.prefs(k)
+			.edit()
+			.putBoolean(Predictor.LANGUAGE + "es", true)
+			.commit();
+		Store.prefs(k).edit().putBoolean(Predictor.MILD, true).commit();
+		for (int i = 0; i < 400 && p.suggest("oh puta", 8).contains("putain"); i++) {
+			Thread.sleep(50);
+			ShadowLooper.idleMainLooper();
+		}
+		Assert.assertTrue("an everyday word in Spanish", p.suggest("voy co", 8).contains("con"));
+		Assert.assertFalse(p.suggest("oh puta", 8).toString(), p.suggest("oh puta", 8).contains("putain"));
+		Assert.assertNull("typed as it is, it stays", p.correct("oh putain", " "));
 	}
 
 	/** « qu » by itself, on every layout, from the shared hotstrings; its family stays off. */

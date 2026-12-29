@@ -17,7 +17,14 @@ import java.util.List;
 /** Turns speech into text with the engine the user chose among those of the phone. */
 final class Dictee implements RecognitionListener {
 
+	/** Goes on listening after a pause; a sound when it starts. */
+	static final String GOES_ON = "dictationGoesOn",
+		CHIME = "dictationSound";
+	/** Said while an engine listens that may send the voice away. */
+	static final String AWAY = "Parle… (moteur d’Android, qui peut passer par Internet)";
+
 	interface Host {
+		/** At the `end` of what is said between two pauses, `on` tells whether it still listens. */
 		void heard(String text, boolean end);
 		void said(String message);
 		/** The microphone has to be allowed first. */
@@ -36,6 +43,13 @@ final class Dictee implements RecognitionListener {
 	private final Host host;
 	private SpeechRecognizer r;
 	private boolean on;
+	/** Whether the user asked it to end: what was just said still comes, and nothing after it. */
+	private boolean ends;
+	/** The pauses without a word since the last ones heard, or -1 while none was. */
+	private int silences;
+	/** It stops by itself after so many: a microphone left open is a worry, and drains the battery. */
+	private static final int SILENCES = 2;
+	private Intent asked;
 
 	Dictee(Context c, Host host) {
 		this.c = c;
@@ -69,6 +83,7 @@ final class Dictee implements RecognitionListener {
 
 	void toggle() {
 		if (on) {
+			ends = true;
 			r.stopListening();
 			return;
 		}
@@ -99,15 +114,27 @@ final class Dictee implements RecognitionListener {
 				: SpeechRecognizer.createSpeechRecognizer(c, ComponentName.unflattenFromString(e));
 		r.setRecognitionListener(this);
 		on = true;
-		r.startListening(
-			new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-				.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-				.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Store.prefs(c).getString("dictationLanguage", "fr-FR"))
-				.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-				.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
-				.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName())
-		);
-		host.said("Parle…");
+		ends = false;
+		silences = -1;
+		asked = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+			.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+			.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Store.prefs(c).getString("dictationLanguage", "fr-FR"))
+			.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+			.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
+			.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
+		// Before the microphone opens, which would hear it.
+		if (Store.prefs(c).getBoolean(CHIME, false)) Sounds.once("drop", Feel.Touch.SPACE, CHIME_VOLUME);
+		r.startListening(asked);
+		host.said(e.equals(LOCAL) ? "Parle…" : AWAY);
+	}
+
+	private static final float CHIME_VOLUME = .5f;
+
+	/** Listens again after a pause; whether it does. */
+	private boolean again() {
+		if (ends || !Store.prefs(c).getBoolean(GOES_ON, true)) return false;
+		r.startListening(asked);
+		return true;
 	}
 
 	void stop() {
@@ -130,15 +157,27 @@ final class Dictee implements RecognitionListener {
 
 	@Override
 	public void onResults(Bundle b) {
-		if (on) give(b, true);
-		stop();
-		host.said("");
+		if (!on) return;
+		silences = 0;
+		boolean more = again();
+		if (!more) stop();
+		give(b, true);
+		// The words heard may have been the order to stop.
+		if (!on) host.said("");
 	}
 
 	@Override
 	public void onError(int e) {
 		// An engine already stopped may still answer: the keyboard is closed by then, or listens to another one.
 		if (!on) return;
+		boolean silent = e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT;
+		if (silent && silences >= 0) {
+			host.heard("", true);
+			if (++silences < SILENCES && again()) return;
+			stop();
+			host.said("");
+			return;
+		}
 		stop();
 		// The phone's own engine lacks this language, and the user chose none: Android's usual one may know it.
 		if (
@@ -148,7 +187,6 @@ final class Dictee implements RecognitionListener {
 			SpeechRecognizer.isRecognitionAvailable(c)
 		) {
 			start(SYSTEM);
-			if (on) host.said("Parle… (moteur d’Android, qui peut passer par Internet)");
 			return;
 		}
 		host.heard("", true);
@@ -157,7 +195,7 @@ final class Dictee implements RecognitionListener {
 			return;
 		}
 		host.said(
-			e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+			silent
 				? "Rien entendu"
 				: e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT
 					? "Ce moteur demande le réseau"

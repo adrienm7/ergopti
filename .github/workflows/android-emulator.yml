@@ -2,7 +2,7 @@
 
 # Types with the Android keyboard on emulated phones, from the oldest Android the
 # app accepts to the newest: with gestures and with three buttons, upright and on
-# the side, then with the APKs made from the App Bundle, then in the fields of
+# the side, with a hardware keyboard, then with the APKs made from the App Bundle, then in the fields of
 # real applications. The app carries its words, which a release downloads, so that
 # a correction is proven too. Only a person starts it, before a version for instance. It
 # holds no secret: the app is signed with a key made for the run alone.
@@ -19,13 +19,14 @@ concurrency:
   group: android-emulator-${{ github.ref_name }}
   cancel-in-progress: false
 
+env:
+  ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
+
 jobs:
   build:
     name: Build the app and the probe
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      ANDROID_LIBRARIES: ${{ github.workspace }}/.android-libraries
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,6 +36,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      # A server that is busy once kept two runs waiting until they were stopped
+      - name: Keep the libraries between runs
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.ANDROID_LIBRARIES }}
+          key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
 
       - name: Install the build tools and the packages
         run: |
@@ -64,7 +72,7 @@ jobs:
     name: Type on Android ${{ matrix.api }}
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 53
     strategy:
       # Each system answers for itself
       fail-fast: false
@@ -79,6 +87,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: '.node-version'
+
+      # What the build has just downloaded: four phones asking again are refused
+      - name: Take the libraries
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.ANDROID_LIBRARIES }}
+          key: android-libraries-${{ hashFiles('**/android/tools/libraries.json') }}
 
       - name: Take the app and the probe
         uses: actions/download-artifact@v4
@@ -100,6 +115,8 @@ jobs:
           "$tools/sdkmanager" --install platform-tools emulator "$IMAGE" > /dev/null
           mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$tools/avdmanager" create avd --force --name phone --package "$IMAGE" --device pixel_6
+          # Before Android 12 no command plugs a keyboard: the phone has one of its own
+          if [ ${{ matrix.api }} -lt 31 ]; then echo 'hw.keyboard=yes' >> "$ANDROID_AVD_HOME/phone.avd/config.ini"; fi
 
       - name: Start it
         id: phone
@@ -127,6 +144,19 @@ jobs:
           ANDROID_CARRY_WORDS: '1'
         run: node apps/*/src/android/tools/type-on-systems.cjs
 
+      # Android 8 says otherwise which windows it draws
+      - name: Compare with the keyboard of Android
+        timeout-minutes: 12
+        if: always() && steps.phone.outcome == 'success' && matrix.api != 26
+        run: node apps/*/src/android/tools/compare-keyboards.cjs
+
+      - name: Type with a hardware keyboard
+        timeout-minutes: 8
+        if: always() && steps.phone.outcome == 'success'
+        env:
+          ANDROID_CARRY_WORDS: '1'
+        run: node apps/*/src/android/tools/type-with-keyboard.cjs
+
       - name: Install from the App Bundle and type
         timeout-minutes: 5
         if: always() && steps.phone.outcome == 'success'
@@ -134,8 +164,20 @@ jobs:
 
       - name: Type in the fields of real applications
         timeout-minutes: 5
-        if: always() && steps.phone.outcome == 'success' && matrix.api == 34
+        if: always() && steps.phone.outcome == 'success' && matrix.api != 26
         run: node apps/*/src/android/tools/type-in-fields.cjs
+
+      - name: Count its frames, its memory and its work while hidden
+        timeout-minutes: 5
+        if: always() && steps.phone.outcome == 'success' && matrix.api == 34
+        run: node apps/*/src/android/tools/measure-frames.cjs
+
+      - name: Time its first opening, after an install and after a restart
+        timeout-minutes: 8
+        if: always() && steps.phone.outcome == 'success' && (matrix.api == 34 || matrix.api == 26)
+        env:
+          ANDROID_CARRY_WORDS: '1'
+        run: node apps/*/src/android/tools/measure-opening.cjs
 
       - name: Read what Android said
         if: always()
@@ -148,7 +190,11 @@ jobs:
           name: android-emulator-${{ matrix.api }}
           path: |
             apps/*/src/android/out/systems/
+            apps/*/src/android/out/compared/
+            apps/*/src/android/out/keyboard/
             apps/*/src/android/out/e2e/
+            apps/*/src/android/out/frames/
+            apps/*/src/android/out/opening/
             apps/*/src/android/out/from-bundle/
             ${{ runner.temp }}/emulator/
           if-no-files-found: warn

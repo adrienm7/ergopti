@@ -365,6 +365,32 @@ const PEN = {
 	].map((key, i) => (key.tap ? { x: 0.8 * (i - 1), y: 2.3, w: 0.8, h: 0.85, ...key } : key))
 };
 
+/**
+ * A circle where the finger rests, and six sides around it: a loop out and back writes a letter (loops.cjs). It sits
+ * as the wheel does, near where one thumb rests. After the key of the signs the loops write digits and signs.
+ */
+const LOOPS = {
+	columns: 4.5,
+	rows: 4.4,
+	row: 66,
+	most: 80,
+	thumbs: 1,
+	way: 'loops',
+	keys: [
+		{ ...signal('@', 0, 0, 3.5, 3.4), shape: 'disc', other: '%' },
+		doing('back', 3.5, 0, 1, 1.1),
+		doing('alt', 3.5, 1.1, 1, 1.1),
+		doing('shift', 3.5, 2.2, 1, 1.1),
+		doing('star', 0, 3.4),
+		doing('space', 1, 3.4, 2.5),
+		doing('enter', 3.5, 3.3, 1, 1.1)
+	],
+	/** What the loops write besides the characters of every board: with them no loop is empty. */
+	more: [...'ùôîâû'],
+	/** After the key of the signs, the shortest loops first. */
+	numbers: [...'1234567890@-/:()";+=€%&*#_<>[]{}«»…°\\|~^$£']
+};
+
 /** The six dots of a braille cell, three for each hand; the fingers that press together make one letter. */
 const BRAILLE = {
 	columns: 4,
@@ -430,6 +456,7 @@ module.exports = {
 	CHARACTERS,
 	CHORDS,
 	HONEYCOMB,
+	LOOPS,
 	MORSE_ONE,
 	MORSE_TWO,
 	NINE,

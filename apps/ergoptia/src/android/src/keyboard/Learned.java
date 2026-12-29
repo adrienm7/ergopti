@@ -92,7 +92,10 @@ final class Learned {
 		return DISK.submit(
 			new Callable<Learned>() {
 				public Learned call() {
-					return new Learned(c);
+					Opening.begins(Opening.LEARNED);
+					Learned l = new Learned(c);
+					Opening.ends(Opening.LEARNED);
+					return l;
 				}
 			}
 		);
@@ -373,6 +376,140 @@ final class Learned {
 		kept.remove(Hotstrings.lower(word));
 		dirty = true;
 		save();
+	}
+
+	/** How often a word added by hand counts as typed: enough for every choice of the user. */
+	static final int ADDED = Shared.Choices.LEARN_TIMES_ID[Shared.Choices.LEARN_TIMES_ID.length - 1];
+
+	/** Every word kept, those not offered yet too, the most typed first. */
+	synchronized List<LearnedCore.Entry> all() {
+		List<LearnedCore.Entry> r = new ArrayList<LearnedCore.Entry>();
+		for (LearnedCore.Entry e : words()) if (offers(e.word)) r.add(e);
+		return r;
+	}
+
+	/** Why a text can be no learned word, or null when it can. */
+	static String refusal(String word) {
+		if (word.length() < SHORTEST) return "Il faut au moins " + SHORTEST + " lettres";
+		if (word.length() > LONGEST) return "Un mot a " + LONGEST + " lettres au plus";
+		if (isCode(word)) return "Un mot appris ne contient pas de chiffre";
+		if (!last(word).equals(word)) return "Un seul mot, sans espace ni ponctuation";
+		return null;
+	}
+
+	/** Keeps a word the user gave, typed this often: offered at once, and never corrected. */
+	synchronized void add(String word, int times) {
+		LearnedCore.Entry e = core.words.get(word);
+		int most = e == null ? times : Math.max(e.times, times);
+		LearnedCore.restore(core, letters, "", word, most, (int) (System.currentTimeMillis() / DAY));
+		String w = Hotstrings.lower(word);
+		banned.remove(w);
+		kept.add(w);
+		dirty = true;
+	}
+
+	/** Writes a word another way, in the pairs too; the count of both spellings adds up when the new one was known. */
+	synchronized void rename(String from, String to) {
+		LearnedCore.Entry was = core.words.get(from);
+		if (was == null || from.equals(to)) return;
+		String before = Hotstrings.lower(from),
+			after = Hotstrings.lower(to);
+		List<LearnedCore.Entry> moved = new ArrayList<LearnedCore.Entry>();
+		for (LearnedCore.Entry e : LearnedCore.bestPairs(core))
+			if (e.before.equals(before) || Hotstrings.lower(e.word).equals(before)) moved.add(e);
+		LearnedCore.Entry same = core.words.get(to);
+		int times = was.times + (same == null ? 0 : same.times);
+		LearnedCore.forget(core, letters, from);
+		LearnedCore.restore(core, letters, "", to, times, was.day);
+		for (LearnedCore.Entry e : moved)
+			LearnedCore.restore(
+				core,
+				letters,
+				e.before.equals(before) ? after : e.before,
+				Hotstrings.lower(e.word).equals(before) ? to : e.word,
+				e.times,
+				e.day
+			);
+		kept.remove(before);
+		kept.add(after);
+		banned.remove(after);
+		dirty = true;
+	}
+
+	/** Refuses learned words that come from outside when anything in them is none. */
+	static void check(JSONObject o) throws JSONException {
+		for (String part : new String[] { "words", "pairs" }) {
+			JSONObject l = o.getJSONObject(part);
+			if (l.length() > (part.equals("words") ? MOST_WORDS : MOST_PAIRS)) throw new JSONException("trop de mots appris");
+			for (Iterator<String> i = l.keys(); i.hasNext(); ) {
+				String k = i.next();
+				JSONArray a = l.getJSONArray(k);
+				boolean pair = part.equals("pairs");
+				for (String w : k.split(" ", -1))
+					if (w.isEmpty() || w.length() > LONGEST || isCode(w)) throw new JSONException("mot appris");
+				if (k.split(" ", -1).length != (pair ? 2 : 1)) throw new JSONException("mot appris");
+				if (a.getInt(0) < 1 || a.getInt(0) > MOST_TIMES || a.getInt(1) < 0) throw new JSONException("mot appris");
+			}
+		}
+		for (String part : new String[] { "kept", "banned" }) {
+			JSONArray l = o.optJSONArray(part);
+			for (int i = 0; l != null && i < l.length(); i++) l.getString(i);
+		}
+	}
+
+	/** More than anyone types a word: a count beyond it comes from a damaged file. */
+	private static final int MOST_TIMES = 1000000;
+
+	/** Adds the words of a file to those known here; the larger count of both stays. */
+	synchronized void merge(JSONObject o) throws JSONException {
+		for (String part : new String[] { "words", "pairs" }) {
+			JSONObject l = o.getJSONObject(part);
+			for (Iterator<String> i = l.keys(); i.hasNext(); ) {
+				String k = i.next();
+				int space = k.indexOf(' ');
+				String before = space < 0 ? "" : k.substring(0, space),
+					word = k.substring(space + 1);
+				java.util.Map<String, LearnedCore.Entry> known = space < 0 ? core.words : core.pairs.get(before);
+				LearnedCore.Entry e = known == null ? null : known.get(word);
+				int times = l.getJSONArray(k).getInt(0),
+					day = l.getJSONArray(k).getInt(1);
+				LearnedCore.restore(
+					core,
+					letters,
+					before,
+					word,
+					e == null ? times : Math.max(times, e.times),
+					e == null ? day : Math.max(day, e.day)
+				);
+			}
+		}
+		JSONArray k = o.optJSONArray("kept"),
+			b = o.optJSONArray("banned");
+		for (int i = 0; k != null && i < k.length(); i++) kept.add(k.getString(i));
+		for (int i = 0; b != null && i < b.length(); i++) banned.add(b.getString(i));
+		dirty = true;
+	}
+
+	/** All that is kept, as its file holds it, or an empty text. */
+	static String text(Context c) {
+		settle();
+		try {
+			return file(c).exists() ? Store.text(file(c)) : "";
+		} catch (IOException e) {
+			throw new IllegalStateException("learned words", e);
+		}
+	}
+
+	/** Puts back what `text` gave. */
+	static void put(Context c, String text) throws IOException {
+		settle();
+		if (text.isEmpty()) {
+			clear(c);
+			return;
+		}
+		File part = new File(c.getFilesDir(), "mots-appris.part");
+		Store.write(part, text);
+		if (!part.renameTo(file(c))) throw new IOException("copie impossible");
 	}
 
 	static void clear(Context c) {

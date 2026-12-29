@@ -3530,6 +3530,7 @@
 	"menu.hotstrings.preview_bubbles": "미리보기 버블",
 	"menu.hotstrings.repeat_key_toggle": "★ 키로 마지막 키 입력 반복",
 	"menu.hotstrings.magic_key_space_enabled": "★ 키로 확장한 뒤 공백 추가",
+	"menu.hotstrings.typed_sums_enabled": "= 뒤에 계산 결과 입력",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace로 마지막 확장 취소",
 	"menu.hotstrings.backspace_restore_window": "Backspace 취소 가능 시간",
 	"menu.hotstrings.backspace_restore_window_custom": "다른 값…",

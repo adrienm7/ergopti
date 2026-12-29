@@ -101,6 +101,17 @@ local function ports_over(state)
 			end,
 		},
 		dry_run = false,
+		-- The word engine shared with the phones, silent until a case makes it ready (state.words).
+		words = {
+			is_ready = function() return state.words.ready end,
+			follow = function(...) record(state.words.calls, "follow", ...) end,
+			release = function() record(state.words.calls, "release") end,
+			refresh_keys = function() record(state.words.calls, "refresh_keys") end,
+			correct = function(...) record(state.words.calls, "correct", ...); return state.words.corrections[(...)] end,
+			best_ending = function(...) record(state.words.calls, "best_ending", ...); return state.words.endings[(...)] end,
+			learn = function(...) record(state.words.calls, "learn", ...) end,
+			keep = function(...) record(state.words.calls, "keep", ...) end,
+		},
 	}
 	state.ports = ports
 	return ports
@@ -109,7 +120,11 @@ end
 --- The answers of a healthy daemon with both switches on.
 local function new_state()
 	local state = {
-		calls = {}, deferred = {}, available = { "en", "fr" }, constants = { source = "constants" },
+		calls = {}, deferred = {}, available = { "en", "fr" },
+		constants = { source = "constants", words = { strength = "normal" },
+			ledger = { category = "ledger_category", correction_section = "ledger_section",
+				completion_section = "completion_section", accept_label_key = "key.accept" } },
+		words = { ready = false, calls = {}, corrections = {}, endings = {} },
 		settings = { autocorrect = true, completion = true, languages = { "fr" }, disabled_apps = {} },
 		typed = { "en" }, typed_lists = {}, active = { source = "active" }, ai = false, blocked = false,
 		owner = { field = "owned" }, delivery = { ok = true }, refresh_ok = true,

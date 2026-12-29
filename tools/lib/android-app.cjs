@@ -63,11 +63,17 @@ const INPUTS = Object.freeze(
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/platform-stages.cjs',
 		'{tools.lib}/product/products.cjs',
+		// The words of each language it publishes, the same bytes the computers download.
+		'{tools.lib}/published-words.cjs',
 		'{tools.lib}/repo-paths.cjs',
 		// EngineCheck imports the layouts' own files, beside their analyzed form.
 		'{layouts.registry}/',
 		'{ergoptia.shared}/ui/layout_analysis/',
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
+		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
+		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
+		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
@@ -78,7 +84,16 @@ const INPUTS = Object.freeze(
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
 		'{packages}/features/hotstrings/src/web/',
 		'{packages}/features/hotstrings/web/',
-		'{packages}/features/touch-keyboard/catalog/common/'
+		'{packages}/features/touch-keyboard/catalog/common/',
+		'{tap_hold.package}/_generated/',
+		'{tap_hold.package}/src/android/engine/',
+		'{tap_hold.package}/src/web/',
+		'{tap_hold.package}/tests/common/unit/tap_dance/',
+		'{tap_hold.package}/tests/common/unit/tap_hold/',
+		'{ergoptia.shared}/tests/corpus/home_row/vectors.json',
+		'{tap_hold.package}/tests/web/unit/engine_cases.js',
+		'{tap_hold.package}/tests/web/unit/fixture.js',
+		'{packages}/features/touch-keyboard/tests/android/unit/'
 	].map(expand)
 );
 

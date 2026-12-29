@@ -52,6 +52,7 @@ local function layer_with(languages)
 		translate = function(key) return key end,
 		capture_text_owner = unused, blocks_text = unused, inject = unused, record_completion = unused,
 		engine = {}, dry_run = false,
+		words = require("tests.lua.dictionary.words_double").silent(),
 	})
 	layer.apply_settings("start")
 	state.run_turns()

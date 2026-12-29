@@ -477,7 +477,10 @@ local function new_manager(capacity, on_refused, native_ports)
 		local accepted, actual = source.start(owner, source_token, retained_options)
 		starting = false
 		if actual ~= nil and candidate.native_token == nil and not candidate.stopped and not terminal then
-			if not capture_identity(candidate) then refuse("physical_history_managed_start_refused") end
+			if not capture_identity(candidate) then
+				refuse("physical_history_managed_start_refused")
+				return false, reason
+			end
 		end
 		if accepted ~= true and not candidate.stopped and not terminal then refuse("physical_history_managed_start_refused") end
 		if accepted == true then return true end

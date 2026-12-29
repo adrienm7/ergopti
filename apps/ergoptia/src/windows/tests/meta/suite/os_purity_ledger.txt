@@ -41,7 +41,7 @@ calls:core menu/engine/dispatcher.ahk 15
 calls:core menu/engine/manifest.ahk 1
 calls:core layouts/engine/keylayout/registry_download.ahk 6
 calls:core layouts/engine/layout.ahk 1
-calls:core metrics/engine/keystats.ahk 8
+calls:core metrics/engine/keystats.ahk 7
 calls:core metrics/engine/capture/av_state.ahk 5
 calls:core metrics/engine/capture/clipboard.ahk 6
 calls:core metrics/engine/capture/device.ahk 2

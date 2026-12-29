@@ -1,0 +1,205 @@
+--- tests/unit/dictionary/test_dictionary_words_in_context.lua
+
+--- ==============================================================================
+--- MODULE: Dictionary Layer (Linux) — The Word Engine Shared With The Phones
+--- DESCRIPTION:
+--- Once the words of every language written are on this computer, the layer
+--- asks the word engine shared with the phones instead of the shipped
+--- dictionaries: what it hands the daemon for a correction and a completion,
+--- the word it learns, the word Backspace keeps, the languages it follows.
+--- Then the transaction that brings a language's words (word_files.lua), on
+--- recorded effects: checked before it is kept, one download at a time.
+--- ==============================================================================
+
+local helpers = require("tests.helpers")
+local Recorder = require("tests.lua.dictionary.recorder")
+local Fixture = require("tests.support.hotstrings.dictionary_layer_fixture")
+
+local WORD_FILES = "dictionary.engine.word_files"
+local LOGGER = "core.logger.engine.shim"
+
+--- A layer whose word engine answers, the shipped dictionaries never loaded.
+local function words_ready(adjust)
+	local layer, state = Fixture.initialised(function(state, ports)
+		state.words.ready = true
+		if adjust then adjust(state, ports) end
+	end)
+	return layer, state
+end
+
+
+
+
+
+-- ==============================
+-- ==============================
+-- ======= 1/ The layer =========
+-- ==============================
+-- ==============================
+
+helpers.describe("dictionary layer with the word engine shared with the phones", function()
+	helpers.it("corrects from the text before the cursor, as an autocorrection hotstring", function()
+		local layer, state = words_ready(function(s)
+			s.words.corrections["je sius"] = { text = "suis", erase = 4, kind = "edit", word = "sius" }
+		end)
+		helpers.assert_eq(layer.is_ready(), true)
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("je sius "))), { n = 1, {
+			trigger = "sius", typed_trigger = "sius", replacement = "suis", backspace_count = 5, terminator = " ",
+			end_char = true, consume_terminator = false, replay_terminator = " ", final_result = false,
+			group = "ledger_category", section = "ledger_section", is_private = false,
+			dictionary = { kind = "edit", word = "sius" },
+		} })
+		helpers.assert_eq(state.words.calls, { { n = 3, "correct", "je sius", "normal" } })
+		helpers.assert_eq(state.calls, {}, "the shipped dictionaries are not asked")
+	end)
+
+	helpers.it("learns a word it leaves, never one of a protected field", function()
+		local layer, state = words_ready()
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax "))), { n = 2, nil, "no_correction" })
+		helpers.assert_eq(state.words.calls, { { n = 3, "correct", "le zorblax", "normal" }, { n = 2, "learn", "le zorblax" } })
+		Recorder.take(state.words.calls)
+		helpers.assert_eq(Fixture.results(layer.correction(Fixture.finished("le zorblax ", { blocked = true }))),
+			{ n = 2, nil, "protected_field" })
+		helpers.assert_eq(state.words.calls, {}, "nothing typed in a protected field is read")
+	end)
+
+	helpers.it("keeps the word typed when Backspace takes a correction back", function()
+		local layer, state = words_ready()
+		layer.undone({ kind = "edit", word = "sius" })
+		layer.undone({ kind = "accent", language = "fr" })
+		layer.undone(nil)
+		helpers.assert_eq(state.words.calls, { { n = 2, "keep", "sius" } })
+	end)
+
+	helpers.it("offers the best ending of the word typed, and Tab types its missing letters", function()
+		local layer, state = words_ready(function(s) s.words.endings.pe = "peux" end)
+		helpers.assert_eq(Fixture.results(layer.on_key(Fixture.typing("je pe"))), { n = 1, true })
+		helpers.assert_eq(state.words.calls, { { n = 4, "best_ending", "pe", "je pe", "normal" } })
+		helpers.assert_eq(state.shown[1].to_type, "peux")
+		helpers.assert_eq(state.shown[1].chunks, { { type = "equal", text = "pe" }, { type = "insert", text = "ux" } })
+		helpers.assert_eq(state.shown[1].shortcut_label, "<key.accept>")
+		helpers.assert_eq(Fixture.results(layer.handle_shortcut(Fixture.press({}))), { n = 1, true })
+		local injected = Fixture.calls_of(state, "inject")
+		helpers.assert_eq(injected[1][1], 0)
+		helpers.assert_eq(injected[1][2], "ux")
+		helpers.assert_eq(Fixture.calls_of(state, "record_completion"), { { n = 4, "pe", "peux", 0, "ledger_category" } })
+	end)
+
+	helpers.it("follows the languages of the settings, and lets them go when both switches are off", function()
+		local layer, state = words_ready(function(s) s.typed_lists = { { "en" }, { "de", "fr" } } end)
+		layer.apply_settings("test")
+		helpers.assert_eq(state.words.calls, { { n = 3, "follow", { "fr" }, { { "en" }, { "de", "fr" } } } })
+		Recorder.take(state.words.calls)
+		state.settings.autocorrect, state.settings.completion = false, false
+		helpers.assert_eq(layer.apply_settings("test"), "off")
+		helpers.assert_eq(state.words.calls, { { n = 1, "release" } })
+	end)
+end)
+
+
+
+
+
+-- ==============================
+-- ==============================
+-- ======= 2/ The files =========
+-- ==============================
+-- ==============================
+
+local DIR = "/data/dictionary/words"
+-- « 3\nfr\nmots » as gzip packs it: the file a download writes, before it is unpacked.
+local PACKED = ("1f8b080000000000020333e64a2be2cacd2f2906007206d18c09000000"):gsub("%x%x",
+	function(hex) return string.char(tonumber(hex, 16)) end)
+local OFFER = { code = "fr", url = "https://example.org/v1.2.3/words-fr.gz", bytes = 10, sha256 = string.rep("ab", 32),
+	name = "words-fr-abababababababab.txt" }
+
+--- Word files over recorded effects: a folder of names, and answers a case sets.
+local function files_over(names)
+	local state = { names = names, events = {}, arrived = {}, size = 10, digest = OFFER.sha256 }
+	local function event(...) state.events[#state.events + 1] = table.concat({ ... }, " ") end
+	local logger = Recorder.logger()
+	local Files = Recorder.with_modules({ [WORD_FILES] = false, [LOGGER] = logger }, function()
+		return require(WORD_FILES)
+	end)
+	state.files = Files.new({
+		dir = DIR, offers = { OFFER },
+		list = function() return state.names end,
+		ensure_dir = function() return true end,
+		fetch = function(url, path, bytes, done) event("fetch", url, path, bytes); state.fetched = done end,
+		size = function() return state.size end,
+		sha256 = function(path, done) event("sha256", path); done(state.digest) end,
+		read = function(path) event("read", path); return PACKED end,
+		write = function(path, text) event("write", path, text); return true end,
+		defer = function(fn) fn() end,
+		rename = function(from, to)
+			event("rename", from, to)
+			state.names[#state.names + 1] = to:match("[^/]+$")
+			return true
+		end,
+		delete = function(path)
+			event("delete", path)
+			local name = path:match("[^/]+$")
+			for i, other in ipairs(state.names) do
+				if other == name then table.remove(state.names, i) break end
+			end
+			return true
+		end,
+		arrived = function(code) state.arrived[#state.arrived + 1] = code end,
+	})
+	return state
+end
+
+helpers.describe("word files (Linux)", function()
+	helpers.it("downloads the words of a language once, checks them, then puts them in place", function()
+		local state = files_over({ "words-fr-0123456789abcdef.txt" })
+		helpers.assert_eq(state.files:stored("fr"), DIR .. "/words-fr-0123456789abcdef.txt", "an earlier version serves")
+		state.files:sync({ "fr" })
+		state.files:sync({ "fr" })
+		helpers.assert_eq(state.events, { "fetch " .. OFFER.url .. " " .. DIR .. "/" .. OFFER.name .. ".part.gz 10" },
+			"one download, asked twice")
+		state.fetched(true)
+		helpers.assert_eq(state.events, {
+			"fetch " .. OFFER.url .. " " .. DIR .. "/" .. OFFER.name .. ".part.gz 10",
+			"sha256 " .. DIR .. "/" .. OFFER.name .. ".part.gz",
+			"read " .. DIR .. "/" .. OFFER.name .. ".part.gz",
+			"write " .. DIR .. "/" .. OFFER.name .. ".part 3\nfr\nmots",
+			"rename " .. DIR .. "/" .. OFFER.name .. ".part " .. DIR .. "/" .. OFFER.name,
+			"delete " .. DIR .. "/" .. OFFER.name .. ".part.gz",
+			"delete " .. DIR .. "/" .. OFFER.name .. ".part",
+			"delete " .. DIR .. "/words-fr-0123456789abcdef.txt",
+		})
+		helpers.assert_eq(state.arrived, { "fr" })
+		helpers.assert_eq(state.files:stored("fr"), DIR .. "/" .. OFFER.name)
+	end)
+
+	helpers.it("keeps nothing of a file of another size or digest", function()
+		for _, case in ipairs({ { size = 9 }, { digest = string.rep("cd", 32) } }) do
+			local state = files_over({})
+			state.size = case.size or state.size
+			state.digest = case.digest or state.digest
+			state.files:sync({ "fr" })
+			state.fetched(true)
+			helpers.assert_eq(state.arrived, {}, "nothing arrived")
+			helpers.assert_eq(state.files:stored("fr"), nil, "nothing is in place")
+			for _, event in ipairs(state.events) do
+				helpers.assert_eq(event:match("^write") or event:match("^rename"), nil, "nothing unchecked is unpacked")
+			end
+		end
+	end)
+
+	helpers.it("keeps nothing of a file that does not unpack", function()
+		local state = files_over({})
+		state.files.deps.read = function() return PACKED:sub(1, 12) end
+		state.files:sync({ "fr" })
+		state.fetched(true)
+		helpers.assert_eq(state.arrived, {})
+		helpers.assert_eq(state.files:stored("fr"), nil)
+	end)
+
+	helpers.it("deletes the words of a language no longer written", function()
+		local state = files_over({ OFFER.name })
+		state.files:sync({})
+		helpers.assert_eq(state.events, { "delete " .. DIR .. "/" .. OFFER.name })
+		helpers.assert_eq(state.files:stored("fr"), nil)
+	end)
+end)

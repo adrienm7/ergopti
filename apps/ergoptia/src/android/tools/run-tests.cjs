@@ -48,6 +48,12 @@ const REPLAY = path.join(DICTIONARY, 'tests', 'android', 'unit', 'ReplayLearnedC
 const WORDS = `-Dergopti.words=${path.join(OUT, 'languages')}`;
 /** Tells a test where the cases of typing are, which the iPhone replays too. */
 const TYPING = `-Dergopti.typing=${path.join(repoPaths.abs('packages'), 'features', 'hotstrings', 'tests', 'common', 'unit')}`;
+/** The same for a sign typed over a selection. */
+const TOUCH = `-Dergopti.touch=${path.join(repoPaths.abs('packages'), 'features', 'touch-keyboard', 'tests', 'android', 'unit')}`;
+/** Tells a test where the shared packages are, whose vectors every system replays. */
+const PACKAGES = `-Dergopti.packages=${repoPaths.abs('packages')}`;
+/** Tells a test where the shared cases of layouts and casing are, which the iPhone and the shared core replay too. */
+const CORPUS = `-Dergopti.corpus=${path.join(repoPaths.abs('ergoptia.shared'), 'tests', 'corpus')}`;
 const CLASSES = path.join(OUT, 'classes');
 const TESTS = path.join(OUT, 'test-classes');
 /** The pages of the coverage, which hold scripts of JaCoCo: outside the sources our checks read. */
@@ -59,8 +65,8 @@ const PERCENT = 100;
 const KEYS = ['lines', 'branches'];
 /** The lines or branches of one class that may run or not from one run to the next. */
 const VARYING = 2;
-/** The packages of the app: the keyboard, and the word engine of the dictionary module. */
-const OURS = 'keyboard.*:ergopti.dictionary.*';
+/** The packages of the app: the keyboard, and the engines of the dictionary and tap-hold modules. */
+const OURS = 'keyboard.*:ergopti.dictionary.*:ergopti.taphold.*';
 /**
  * The quick compiler alone, with room for what it compiles: alone, Java gives it 48 MB, which the longest worker filled
  * and then failed at random. And the files Android's own classes close through a private field of Java.
@@ -336,7 +342,17 @@ async function runSuites(agent, engine, screens) {
 			beside(`Worker ${i + 1}`, [
 				...[watch(`suites-${i + 1}`), ...QUICK, ...LEAN, '-Drobolectric.offline=true'],
 				...[`-Drobolectric.dependency.dir=${sdk}`, '-cp', screens],
-				...[`-Dergopti.dictionary=${DICTIONARY}`, WORDS, TYPING, 'keyboard.Suites', queue, ...names]
+				...[
+					`-Dergopti.dictionary=${DICTIONARY}`,
+					WORDS,
+					TYPING,
+					TOUCH,
+					PACKAGES,
+					CORPUS,
+					'keyboard.Suites',
+					queue,
+					...names
+				]
 			])
 	);
 	const engineRun = beside('EngineCheck', [
@@ -398,6 +414,7 @@ module.exports = Object.freeze({
 	CLASSES,
 	WORDS,
 	asJar,
+	beside,
 	byClass,
 	classpath,
 	describeApp,

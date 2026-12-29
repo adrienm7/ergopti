@@ -260,6 +260,8 @@ public class GuardTest {
 			.putString(Web.KEY + "klipy", "k")
 			.commit();
 		for (Web.Source s : Web.Source.values()) {
+			// The user's own pictures come from no site (MemesTest).
+			if (s == Web.Source.MINE) continue;
 			Store.prefs(t.k).edit().putString(Web.SOURCE, s.name()).commit();
 			field(TEXT, 0);
 			Gifs g = gifs();
@@ -282,9 +284,11 @@ public class GuardTest {
 		return (Clips) part("clips");
 	}
 
-	/** What is copied from a private window stays out of the history; outside of any field, it is kept again. */
+	/** Once asked, what is copied from a private window stays out of the history; outside of any field, it is kept again. */
 	@Test
 	public void privateCopiesAreNotKept() throws Exception {
+		// Kept as sensitive copies otherwise (SecretsTest).
+		Store.prefs(t.k).edit().putBoolean(Clips.PRIVATE, false).commit();
 		field(TEXT, EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
 		clips().add("discret");
 		Assert.assertTrue(clips().all.isEmpty());
@@ -311,7 +315,7 @@ public class GuardTest {
 		}
 	}
 
-	/** A code serves once: it goes after some minutes, whatever the limit, unless it is pinned. */
+	/** A code serves once: it goes after an hour, whatever the limit, unless it is pinned. */
 	@Test
 	public void codesLeaveSoon() throws Exception {
 		field(TEXT, 0);
@@ -320,7 +324,7 @@ public class GuardTest {
 			clips().all.clear();
 			for (String s : new String[] { "493 021", "1234", "un texte" }) clips().add(s);
 			for (Clips.Clip k : clips().all) {
-				k.at -= 11 * 60 * 1000;
+				k.at -= 61 * 60 * 1000;
 				k.pinned = k.text.equals("1234");
 			}
 			clips().trim();
@@ -700,7 +704,7 @@ public class GuardTest {
 		b.recycle();
 		Store.prefs(t.k).edit().putString("back", "image").putLong("backAt", 5).commit();
 		Fond f = new Fond(t.k);
-		f.refresh(0);
+		f.refresh(Palette.of(f.getContext()));
 		android.graphics.Bitmap shown = (android.graphics.Bitmap) get(f, Fond.class, "still");
 		Assert.assertTrue(shown.getByteCount() + " bytes", shown.getByteCount() <= 4 * 12000000);
 	}

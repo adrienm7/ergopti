@@ -3530,6 +3530,7 @@
 	"menu.hotstrings.preview_bubbles": "预览气泡",
 	"menu.hotstrings.repeat_key_toggle": "★ 键重复上一次按键",
 	"menu.hotstrings.magic_key_space_enabled": "用 ★ 扩展后添加空格",
+	"menu.hotstrings.typed_sums_enabled": "在 = 后写出计算结果",
 	"menu.hotstrings.backspace_restore_enabled": "退格键撤销上一次扩展",
 	"menu.hotstrings.backspace_restore_window": "退格键撤销时限",
 	"menu.hotstrings.backspace_restore_window_custom": "其他值…",

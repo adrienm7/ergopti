@@ -54,6 +54,7 @@ const GROUPS = [
 	'macos_former',
 	'macos_host',
 	'linux_stage',
+	'linux_archive',
 	'hotstring_template',
 	'hotstring_import',
 	'linux_launchers',
@@ -83,6 +84,7 @@ const GROUPS = [
 const LUA_ONLY_GROUPS = new Set([
 	'bytecode_package',
 	'linux_stage',
+	'linux_archive',
 	'hotstring_template',
 	'hotstring_import',
 	'linux_launchers',

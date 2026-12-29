@@ -728,3 +728,80 @@ file	line	state	operator	original	replacement
 {updater.package}/src/macos/engine/config_backup.lua	209	survived	logic	or	and
 {updater.package}/src/macos/engine/config_backup.lua	210	survived	string	"configuration folder unknown"	""
 {updater.package}/src/macos/engine/config_backup.lua	211	survived	string	"Configuration backup refused: the configuration folder is unknown."	""
+{ergoptia.macos}/updater/ui/changelog/init.lua	196	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	199	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	201	equivalent-claimed-unreviewed	-	0	1
+{ergoptia.macos}/updater/ui/changelog/init.lua	217	equivalent-claimed-unreviewed	-	M._deps = nil	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	262	equivalent-claimed-unreviewed	-	or	and
+{ergoptia.macos}/updater/ui/changelog/init.lua	262	equivalent-claimed-unreviewed	-	or	and
+{ergoptia.macos}/updater/ui/changelog/init.lua	306	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	314	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	320	equivalent-claimed-unreviewed	-	failed = true	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	320	equivalent-claimed-unreviewed	-	true	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	327	equivalent-claimed-unreviewed	-	settled = true	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	327	equivalent-claimed-unreviewed	-	true	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	329	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	333	equivalent-claimed-unreviewed	-	not failed and current()	nil
+{ergoptia.macos}/updater/ui/changelog/init.lua	333	equivalent-claimed-unreviewed	-	not	
+{ergoptia.macos}/updater/ui/changelog/init.lua	333	equivalent-claimed-unreviewed	-	and	or
+{ergoptia.macos}/updater/ui/changelog/init.lua	341	equivalent-claimed-unreviewed	-	private_owner ~= nil and not install_owner_retained(private_owner)	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	341	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	344	equivalent-claimed-unreviewed	-	private_owner ~= nil	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	344	equivalent-claimed-unreviewed	-	owner, view, controller = private_owner.owner, private_owner.view, private_owner.controller	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	358	equivalent-claimed-unreviewed	-	+	-
+{ergoptia.macos}/updater/ui/changelog/init.lua	358	equivalent-claimed-unreviewed	-	1	2
+{ergoptia.macos}/updater/ui/changelog/init.lua	390	equivalent-claimed-unreviewed	-	type(data) ~= "table"	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	390	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	391	equivalent-claimed-unreviewed	-	1	2
+{ergoptia.macos}/updater/ui/changelog/init.lua	395	equivalent-claimed-unreviewed	-	or	and
+{ergoptia.macos}/updater/ui/changelog/init.lua	460	equivalent-claimed-unreviewed	-	_last_list = nil	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	548	equivalent-claimed-unreviewed	-	not _last_list	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	548	equivalent-claimed-unreviewed	-	nil, ReleaseInstall.REASON.unknown_release	nil
+{ergoptia.macos}/updater/ui/changelog/init.lua	552	equivalent-claimed-unreviewed	-	nil, ReleaseInstall.REASON.unknown_release	nil
+{ergoptia.macos}/updater/ui/changelog/init.lua	560	equivalent-claimed-unreviewed	-	nil, ReleaseInstall.REASON.unknown_release	nil
+{ergoptia.macos}/updater/ui/changelog/init.lua	617	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	619	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	779	equivalent-claimed-unreviewed	-	not session_is_current(owner, view, controller)	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	806	equivalent-claimed-unreviewed	-	committed	nil
+{ergoptia.macos}/updater/ui/changelog/init.lua	887	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	889	equivalent-claimed-unreviewed	-	_ready  = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	890	equivalent-claimed-unreviewed	-	_queued = {}	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	934	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	957	equivalent-claimed-unreviewed	-	not _ready	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	968	equivalent-claimed-unreviewed	-	closed = true	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	968	equivalent-claimed-unreviewed	-	true	false
+{ergoptia.macos}/updater/ui/changelog/init.lua	970	equivalent-claimed-unreviewed	-	next_fetch_generation()	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	973	equivalent-claimed-unreviewed	-	_wv_committed = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	973	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	974	equivalent-claimed-unreviewed	-	_ready = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	974	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	975	equivalent-claimed-unreviewed	-	_queued = {}	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	976	equivalent-claimed-unreviewed	-	not _opening and not _closing	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	976	equivalent-claimed-unreviewed	-	and	or
+{ergoptia.macos}/updater/ui/changelog/init.lua	982	equivalent-claimed-unreviewed	-	_wv_committed = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	982	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1052	equivalent-claimed-unreviewed	-	_wv	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1053	equivalent-claimed-unreviewed	-	or	and
+{ergoptia.macos}/updater/ui/changelog/init.lua	1061	equivalent-claimed-unreviewed	-	and	or
+{ergoptia.macos}/updater/ui/changelog/init.lua	1061	equivalent-claimed-unreviewed	-	and	or
+{ergoptia.macos}/updater/ui/changelog/init.lua	1061	equivalent-claimed-unreviewed	-	and	or
+{ergoptia.macos}/updater/ui/changelog/init.lua	1081	equivalent-claimed-unreviewed	-	_focus_owner = nil	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1129	equivalent-claimed-unreviewed	-	next_fetch_generation()	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1130	equivalent-claimed-unreviewed	-	_ready = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1130	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1131	equivalent-claimed-unreviewed	-	_queued = {}	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1132	equivalent-claimed-unreviewed	-	_wv_committed = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1132	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1143	equivalent-claimed-unreviewed	-	_wv == owned	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1144	equivalent-claimed-unreviewed	-	next_fetch_generation()	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1146	equivalent-claimed-unreviewed	-	_wv_committed = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1146	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1147	equivalent-claimed-unreviewed	-	_ready = false	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1147	equivalent-claimed-unreviewed	-	false	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1148	equivalent-claimed-unreviewed	-	_queued = {}	do end
+{ergoptia.macos}/updater/ui/changelog/init.lua	1151	equivalent-claimed-unreviewed	-	controller	true
+{ergoptia.macos}/updater/ui/changelog/init.lua	1158	equivalent-claimed-unreviewed	-	_ucc == controller	true
+{ergoptia.linux}/updater/ui/changelog/bridge.lua	137	survived	-	state = type(state) == "table" and state or {}	do end
+{ergoptia.linux}/updater/ui/changelog/bridge.lua	140	survived	-	not sources	true
+{ergoptia.linux}/updater/ui/changelog/bridge.lua	148	survived	-	sources and manager	true
+{ergoptia.linux}/updater/ui/changelog/bridge.lua	148	survived	-	and	or

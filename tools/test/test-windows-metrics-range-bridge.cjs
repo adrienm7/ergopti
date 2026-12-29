@@ -425,6 +425,7 @@ for (const pageName of ['metrics_typing', 'metrics_apps']) {
 				location: { search },
 				receive_range_data: (value) => accepted.push(value),
 				complete_range_request: (id) => accepted.push(id),
+				request_cache_reset: () => accepted.push('reset'),
 				metrics_rebuild: { show_progress: (value) => accepted.push(value) }
 			},
 			URLSearchParams,
@@ -442,7 +443,7 @@ for (const pageName of ['metrics_typing', 'metrics_apps']) {
 		for (const type of [
 			'prefetch',
 			'rebuild_progress',
-			...(pageName === 'metrics_typing' ? ['range_data', 'range_terminal'] : [])
+			...(pageName === 'metrics_typing' ? ['range_data', 'range_terminal', 'history_deleted'] : [])
 		]) {
 			const envelope = {
 				type,

@@ -172,4 +172,6 @@ behavior.
   `decision_vectors.json` that both Lua and this package replay, then port it:
   what a binding compiles to in `src/web/bindings.js`, the tap-or-hold decision in
   `src/web/events.js`, what a tap types in `src/web/taps.js` and the one-shot Shift in
-  `src/web/one_shot.js`.
+  `src/web/one_shot.js`. Then port it to the Java of the phones, `src/android/engine/`,
+  whose test replays the same vectors and thousands of random sequences this package
+  answered (`tests/web/unit/engine_cases.js`): it fails until both agree.

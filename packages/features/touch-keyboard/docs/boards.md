@@ -129,8 +129,17 @@ letters take one or two strokes
 ([US 6847706](https://patents.google.com/patent/US6847706B2/en)) is shown as expired since 2021-06-12; that page
 is no legal advice.
 
-Letters drawn in loops around a circle are left out: 8pen was announced as « patent pending », and what became of
-it could not be found.
+Letters written by loops around a circle ([how](ways.md#loops-around-a-circle)) come from published work of 1998:
+
+- K. Perlin, [US 5764794](https://patents.google.com/patent/US5764794A/en), granted in 1998 and shown as expired: loops
+  from a middle, without lifting, told apart by their direction and their curl; and his Quikwriting (UIST 1998);
+- J. Mankoff and G. Abowd, [Cirrin](https://dx.doi.org/10.1145/288392.288611) (UIST 1998): letters around a circle, a word
+  in one line. Known from its summary only.
+
+8pen, a keyboard of 2010, had a patent on such an area. As Google Patents showed them on 2026-12-27, none is in force:
+[FR 2966945](https://patents.google.com/patent/FR2966945B1/en), granted in 2014, lapsed on 2023-06-06 for its fees, and
+[US 2012/0105319](https://patents.google.com/patent/US20120105319A1/en) was abandoned in 2013. No other country is
+listed. The registers of INPI and of the EPO were not read, and none of this is legal advice.
 
 ## Not known yet
 

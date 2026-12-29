@@ -587,6 +587,24 @@ family = "setting"
 type = "boolean"
 description_key = "menu.hotstrings.magic_key_space_enabled"
 
+# Whether typing « = » after a sum writes its result: « 12 + 30 = » gives
+# « 12 + 30 = 42 », after the same space as stands before « = ». Numbers,
+# + − × ÷, parentheses and percents in their usual order; a date, a version or
+# « f(2) = » give nothing. The rule is one shared function,
+# _shared/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey port and the phone
+# keyboards (Sum.java, Sum.swift) replay from typed_sum_vectors.json. Off on a
+# computer, where text appears unasked; the phones offer the result in their bar,
+# on by default (maintainer request of 2026-12-27: every phone feature on the
+# computers, a doubtful one off).
+[[features.hotstrings]]
+id = "typed_sums_enabled"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typed_sums_enabled"
+
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
 # included: « adn » then Space types « ADN » and a Space, and Backspace leaves

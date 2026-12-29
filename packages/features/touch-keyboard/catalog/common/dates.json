@@ -1,0 +1,26 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The hotstrings that write today's date, those of the computers (hotstrings.dynamic: the date rules of the shared dynamic core of the hotstrings package, which the phone parity test compares with this file). A trigger followed by ★ writes the day in its format: YYYY the year, MM and DD the month and the day on two digits, D the day without a zero, dddd the name of the day, MMMM the name of the month. Off until the user turns it on, as on the computers.",
+	"name": "Dates avec ★",
+	"hint": "td★ → 2026_12_27, dt★ → 27/12/2026, date★ → dimanche 27 décembre 2026",
+	"on": false,
+	"rules": [
+		{ "trigger": "td", "format": "YYYY_MM_DD" },
+		{ "trigger": "dt", "format": "DD/MM/YYYY" },
+		{ "trigger": "date", "format": "dddd D MMMM YYYY" }
+	],
+	"weekdays": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+	"months": [
+		"janvier",
+		"février",
+		"mars",
+		"avril",
+		"mai",
+		"juin",
+		"juillet",
+		"août",
+		"septembre",
+		"octobre",
+		"novembre",
+		"décembre"
+	]
+}

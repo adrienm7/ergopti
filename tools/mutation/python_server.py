@@ -31,6 +31,7 @@ import resource
 import runpy
 import select
 import signal
+import subprocess
 import sys
 import time
 import traceback
@@ -124,13 +125,50 @@ def library_modules() -> list[str]:
     ]
 
 
-def end_session(pid: int) -> None:
-    """Kills a fork and everything it started."""
+def send_signal(send: Callable[[int, int], None], target: int, number: int) -> None:
+    """Signals a process or a group that may have ended already."""
     try:
-        os.killpg(pid, signal.SIGKILL)
+        send(target, number)
     except ProcessLookupError:
-        # It ended by itself and left nothing behind.
         return
+
+
+def descendants(root: int) -> list[int]:
+    """Every running process that descends from one."""
+    listed = subprocess.run(
+        ["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True
+    )
+    children: dict[int, list[int]] = {}
+    for row in listed.stdout.splitlines():
+        pid, parent = (int(field) for field in row.split())
+        children.setdefault(parent, []).append(pid)
+    found = [root]
+    for pid in found:
+        found.extend(children.get(pid, []))
+    return found[1:]
+
+
+def end_group(pid: int) -> None:
+    """Kills what an ended fork left in its group."""
+    send_signal(os.killpg, pid, signal.SIGKILL)
+
+
+def end_session(pid: int) -> None:
+    """Kills a running fork and everything it started, sessions of their own included."""
+    # An orphan has no link left to the fork, so the descendants are found and
+    # frozen while it still runs.
+    frozen: set[int] = set()
+    send_signal(os.killpg, pid, signal.SIGSTOP)
+    fresh = True
+    while fresh:
+        found = [child for child in descendants(pid) if child not in frozen]
+        for child in found:
+            send_signal(os.kill, child, signal.SIGSTOP)
+            frozen.add(child)
+        fresh = bool(found)
+    for child in frozen:
+        send_signal(os.kill, child, signal.SIGKILL)
+    send_signal(os.killpg, pid, signal.SIGKILL)
 
 
 def fork_session(body: Callable[[], None]) -> int:
@@ -192,7 +230,7 @@ class FileSession:
         started = time.monotonic()
         pid = fork_session(lambda: self.unit_main(name, unit))
         _, status = os.waitpid(pid, 0)
-        end_session(pid)
+        end_group(pid)
         self.send(ended=name, green=status == 0, ms=self.elapsed(started))
         return status == 0
 
@@ -230,10 +268,15 @@ class FileSession:
 
     def close(self) -> None:
         """Ends the file's fork and the test it was running."""
-        end_session(self.pid)
+        # Listing the processes costs time: only a fork still running needs it.
+        ended, _ = os.waitpid(self.pid, os.WNOHANG)
+        if ended:
+            end_group(self.pid)
+        else:
+            end_session(self.pid)
+            os.waitpid(self.pid, 0)
         if self.running:
-            end_session(self.running)
-        os.waitpid(self.pid, 0)
+            end_group(self.running)
         os.close(self.input)
 
 

@@ -315,11 +315,13 @@ _EditorWordResetGlobal(Key, Value) {
 	global HSE_IdleResetSeconds, HSE_ClickResetsWord, HSE_CascadeMaxArrows
 	global HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
 	global HSE_BackspaceRestoreEnabled, HSE_BackspaceRestoreWindowMs, HSE_ReminderMode
-	global HSE_MagicKeySpaceEnabled
+	global HSE_MagicKeySpaceEnabled, HSE_TypedSumsEnabled
 	if (Key == ConfigLeaf.IDLE_RESET_SECONDS)
 		HSE_IdleResetSeconds := Value
 	else if (Key == ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
 		HSE_MagicKeySpaceEnabled := Value
+	else if (Key == ConfigLeaf.TYPED_SUMS_ENABLED)
+		HSE_TypedSumsEnabled := Value
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_ENABLED)
 		HSE_BackspaceRestoreEnabled := Value
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_WINDOW_MS)
@@ -476,6 +478,15 @@ PromptHotstringsIdleResetSeconds(PromptFn := 0, WriterFn := 0, NotifyFn := 0, Re
 ToggleHotstringsMagicKeySpace(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
 	return _EditorCommitWordReset(ConfigLeaf.MAGIC_KEY_SPACE_ENABLED, !HSE_MagicKeySpaceEnabledCurrent(),
 		"the magic key space toggle", WriterFn, NotifyFn, RebuildFn)
+}
+
+/**
+ * Toggles the result typed after the « = » of a sum.
+ * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
+ */
+ToggleHotstringsTypedSums(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
+	return _EditorCommitWordReset(ConfigLeaf.TYPED_SUMS_ENABLED, !HSE_TypedSumsEnabledCurrent(),
+		"the typed sums toggle", WriterFn, NotifyFn, RebuildFn)
 }
 
 /**

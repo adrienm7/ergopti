@@ -6,5 +6,11 @@
   <application android:label="Probe">
     <activity android:name="probe.Field" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="stateVisible|adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"/>
     <activity android:name="probe.Remade" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"/>
+    <service android:name="probe.Plain" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
+      <intent-filter>
+        <action android:name="android.view.InputMethod"/>
+      </intent-filter>
+      <meta-data android:name="android.view.im" android:resource="@xml/plain"/>
+    </service>
   </application>
 </manifest>

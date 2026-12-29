@@ -1,0 +1,81 @@
+# The conversation of autocorrection-family-alone with its driver
+family-acronyms_tech: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_tech]\nenabled = true\n[hotstrings.autocorrection.brands_consumer]\nenabled = false\n[hotstrings.autocorrection.brands_dev]\nenabled = false\n[hotstrings.autocorrection.data_science]\nenabled = false\n"
+family-acronyms_tech: start
+family-acronyms_tech: run pump ["3000"]
+family-acronyms_tech: run edit_open
+family-acronyms_tech: type [["mode","event"],["level","100"],["gap","120"],["text","api"],["key","{SC039}"],["wait","900"]]
+family-acronyms_tech: run hse_buffer
+family-acronyms_tech: run edit_close
+family-acronyms_tech: run edit_open
+family-acronyms_tech: type [["mode","event"],["level","100"],["gap","120"],["text","chatgpt"],["key","{SC039}"],["wait","900"]]
+family-acronyms_tech: run hse_buffer
+family-acronyms_tech: run edit_close
+family-acronyms_tech: run edit_open
+family-acronyms_tech: type [["mode","event"],["level","100"],["gap","120"],["text","autohotkey"],["key","{SC039}"],["wait","900"]]
+family-acronyms_tech: run hse_buffer
+family-acronyms_tech: run edit_close
+family-acronyms_tech: run edit_open
+family-acronyms_tech: type [["mode","event"],["level","100"],["gap","120"],["text","adaboost"],["key","{SC039}"],["wait","900"]]
+family-acronyms_tech: run hse_buffer
+family-acronyms_tech: run edit_close
+family-acronyms_tech: stop
+family-brands_consumer: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_tech]\nenabled = false\n[hotstrings.autocorrection.brands_consumer]\nenabled = true\n[hotstrings.autocorrection.brands_dev]\nenabled = false\n[hotstrings.autocorrection.data_science]\nenabled = false\n"
+family-brands_consumer: start
+family-brands_consumer: run pump ["3000"]
+family-brands_consumer: run edit_open
+family-brands_consumer: type [["mode","event"],["level","100"],["gap","120"],["text","api"],["key","{SC039}"],["wait","900"]]
+family-brands_consumer: run hse_buffer
+family-brands_consumer: run edit_close
+family-brands_consumer: run edit_open
+family-brands_consumer: type [["mode","event"],["level","100"],["gap","120"],["text","chatgpt"],["key","{SC039}"],["wait","900"]]
+family-brands_consumer: run hse_buffer
+family-brands_consumer: run edit_close
+family-brands_consumer: run edit_open
+family-brands_consumer: type [["mode","event"],["level","100"],["gap","120"],["text","autohotkey"],["key","{SC039}"],["wait","900"]]
+family-brands_consumer: run hse_buffer
+family-brands_consumer: run edit_close
+family-brands_consumer: run edit_open
+family-brands_consumer: type [["mode","event"],["level","100"],["gap","120"],["text","adaboost"],["key","{SC039}"],["wait","900"]]
+family-brands_consumer: run hse_buffer
+family-brands_consumer: run edit_close
+family-brands_consumer: stop
+family-brands_dev: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_tech]\nenabled = false\n[hotstrings.autocorrection.brands_consumer]\nenabled = false\n[hotstrings.autocorrection.brands_dev]\nenabled = true\n[hotstrings.autocorrection.data_science]\nenabled = false\n"
+family-brands_dev: start
+family-brands_dev: run pump ["3000"]
+family-brands_dev: run edit_open
+family-brands_dev: type [["mode","event"],["level","100"],["gap","120"],["text","api"],["key","{SC039}"],["wait","900"]]
+family-brands_dev: run hse_buffer
+family-brands_dev: run edit_close
+family-brands_dev: run edit_open
+family-brands_dev: type [["mode","event"],["level","100"],["gap","120"],["text","chatgpt"],["key","{SC039}"],["wait","900"]]
+family-brands_dev: run hse_buffer
+family-brands_dev: run edit_close
+family-brands_dev: run edit_open
+family-brands_dev: type [["mode","event"],["level","100"],["gap","120"],["text","autohotkey"],["key","{SC039}"],["wait","900"]]
+family-brands_dev: run hse_buffer
+family-brands_dev: run edit_close
+family-brands_dev: run edit_open
+family-brands_dev: type [["mode","event"],["level","100"],["gap","120"],["text","adaboost"],["key","{SC039}"],["wait","900"]]
+family-brands_dev: run hse_buffer
+family-brands_dev: run edit_close
+family-brands_dev: stop
+family-data_science: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_tech]\nenabled = false\n[hotstrings.autocorrection.brands_consumer]\nenabled = false\n[hotstrings.autocorrection.brands_dev]\nenabled = false\n[hotstrings.autocorrection.data_science]\nenabled = true\n"
+family-data_science: start
+family-data_science: run pump ["3000"]
+family-data_science: run edit_open
+family-data_science: type [["mode","event"],["level","100"],["gap","120"],["text","api"],["key","{SC039}"],["wait","900"]]
+family-data_science: run hse_buffer
+family-data_science: run edit_close
+family-data_science: run edit_open
+family-data_science: type [["mode","event"],["level","100"],["gap","120"],["text","chatgpt"],["key","{SC039}"],["wait","900"]]
+family-data_science: run hse_buffer
+family-data_science: run edit_close
+family-data_science: run edit_open
+family-data_science: type [["mode","event"],["level","100"],["gap","120"],["text","autohotkey"],["key","{SC039}"],["wait","900"]]
+family-data_science: run hse_buffer
+family-data_science: run edit_close
+family-data_science: run edit_open
+family-data_science: type [["mode","event"],["level","100"],["gap","120"],["text","adaboost"],["key","{SC039}"],["wait","900"]]
+family-data_science: run hse_buffer
+family-data_science: run edit_close
+family-data_science: stop

@@ -30,8 +30,20 @@
 			"path": "catalog/common/look.json"
 		},
 		{
+			"task": "Add or change a ready-made theme of the phone keyboard",
+			"path": "catalog/common/themes.json"
+		},
+		{
 			"task": "Offer a family of hotstrings on the phones",
 			"path": "catalog/common/hotstrings.json"
+		},
+		{
+			"task": "Name what ends with a dot without ending a sentence",
+			"path": "catalog/common/typing.json"
+		},
+		{
+			"task": "Teach the dictation a sign or an order, in one of its languages",
+			"path": "catalog/common/dictation.json"
 		},
 		{
 			"task": "Add a setting to the phone keyboards or change its default",

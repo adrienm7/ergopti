@@ -39,6 +39,7 @@ abstract class Way {
 		if (id.equals(Morse.ID)) return new Morse(p, host);
 		if (id.equals(Braille.ID)) return new Braille(p, host);
 		if (id.equals(Chords.ID)) return new Chords(host);
+		if (id.equals(Loops.ID)) return new Loops(p, host);
 		if (id.equals(Pen.ID)) return new Pen(p, c.getAssets(), likely, host);
 		throw new IllegalArgumentException("way " + id);
 	}
@@ -65,6 +66,7 @@ abstract class Way {
 
 	static String show(String v) {
 		if (Pen.draws(v)) return Pen.show(v.substring(1));
+		if (Loops.draws(v)) return "↻";
 		return v.substring(1).equals(PRESSED) ? "·  –" : Morse.show(v.substring(1));
 	}
 
@@ -72,6 +74,7 @@ abstract class Way {
 	static String said(String v) {
 		String s = v.substring(1);
 		if (Pen.draws(v)) return Pen.said(s);
+		if (Loops.draws(v)) return Loops.said(v);
 		return s.equals(PRESSED)
 			? "Point, ou trait si l’appui dure"
 			: Character.isDigit(s.charAt(0))

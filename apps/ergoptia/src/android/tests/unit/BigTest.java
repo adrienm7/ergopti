@@ -229,7 +229,39 @@ public class BigTest extends BigBench {
 		assertEquals("the key S of Ergopti", "i", k.f.e.toString());
 	}
 
+	/** A palm on the first thumb drops it: the second, which waited for it, writes once it has lifted, and not before. */
+	@Test
+	public void aPalmNoLongerHoldsTheLettersThatWaitForIt() throws Exception {
+		board("board-thumbs", OPEN);
+		float[] one = middle(keys().get(0)),
+			two = middle(keys().get(1));
+		String second = layout().at(keys().get(1).code, 0);
+		after("");
+		both(MotionEvent.ACTION_DOWN, one, null);
+		both(MotionEvent.ACTION_POINTER_DOWN | (1 << 8), one, two);
+		both(MotionEvent.ACTION_POINTER_UP | (1 << 8), one, two);
+		assertEquals("the second waits for the first", "", k.f.e.toString());
+		both(MotionEvent.ACTION_MOVE, one, null, 40);
+		assertEquals("the palm writes nothing and holds nothing back", second, k.f.e.toString());
+		both(MotionEvent.ACTION_UP, one, null, 40);
+		assertEquals(second, k.f.e.toString());
+		after("");
+		both(MotionEvent.ACTION_DOWN, one, null);
+		both(MotionEvent.ACTION_POINTER_DOWN | (1 << 8), one, two);
+		both(MotionEvent.ACTION_MOVE, one, two, 40);
+		assertEquals("the second is still down", "", k.f.e.toString());
+		both(MotionEvent.ACTION_POINTER_UP | (1 << 8), one, two, 40);
+		assertEquals("it writes as it lifts", second, k.f.e.toString());
+		both(MotionEvent.ACTION_UP, one, null, 40);
+		assertEquals(second, k.f.e.toString());
+	}
+
 	private void both(int action, float[] a, float[] b) {
+		both(action, a, b, 0);
+	}
+
+	/** The same, the first touch as wide as this many mm: a palm from 26 on. */
+	private void both(int action, float[] a, float[] b, float palm) {
 		int n = b == null ? 1 : 2;
 		MotionEvent.PointerProperties[] who = new MotionEvent.PointerProperties[n];
 		MotionEvent.PointerCoords[] where = new MotionEvent.PointerCoords[n];
@@ -240,6 +272,7 @@ public class BigTest extends BigBench {
 			where[i].x = (i == 0 ? a : b)[0];
 			where[i].y = (i == 0 ? a : b)[1];
 		}
+		where[0].touchMajor = where[0].touchMinor = (palm * k.getResources().getDisplayMetrics().xdpi) / 25.4f;
 		long t = android.os.SystemClock.uptimeMillis();
 		MotionEvent e = MotionEvent.obtain(t, t, action, n, who, where, 0, 0, 1, 1, 0, 0, 0, 0);
 		v.dispatchTouchEvent(e);

@@ -1,0 +1,22 @@
+# tools/prototypes/shared-core/core-hotstrings/Cargo.toml
+#
+# The shared core of Ergopti: each engine written once, in Rust, and called
+# from every system through its C ABI (the shared-core plan). No crate
+# dependency, tests included: CI builds it without a network.
+
+[package]
+name = "ergopti_core"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

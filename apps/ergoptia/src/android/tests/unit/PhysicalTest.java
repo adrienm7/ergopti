@@ -37,7 +37,7 @@ public class PhysicalTest extends Bench {
 	}
 
 	private static String place(int scan) throws Exception {
-		java.lang.reflect.Field f = Clavier.class.getDeclaredField("SCAN");
+		java.lang.reflect.Field f = Places.class.getDeclaredField("NAMES");
 		f.setAccessible(true);
 		return ((String[]) f.get(null))[scan];
 	}
@@ -330,6 +330,7 @@ public class PhysicalTest extends Bench {
 	@Test
 	public void theButtonsHideTheNumbers() throws Exception {
 		open();
+		Store.prefs(k).edit().putBoolean(KeyboardView.MORE_STAYS, true).commit();
 		letters("mer");
 		draws();
 		press(0, (android.graphics.RectF) g("moreBox"));

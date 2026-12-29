@@ -64,7 +64,7 @@ const macosTables = macos.slice(macosStart, macos.indexOf('Default State', macos
 const macosNames = [...macosTables.matchAll(/\]\s*= "([A-Z0-9]+)"/g)].map(
 	(match) => `[${match[1]}]`
 );
-const macosLiterals = [...macos.matchAll(/ev_entry = \{ "(\[[A-Z0-9]+\])"/g)].map(
+const macosLiterals = [...macos.matchAll(/append_buffer_event\(\{ "(\[[A-Z0-9]+\])"/g)].map(
 	(match) => match[1]
 );
 assert.ok(macosNames.length >= 20 && macosLiterals.length >= 4, 'the macOS markers are found');

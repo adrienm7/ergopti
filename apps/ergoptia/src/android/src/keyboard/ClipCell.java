@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.Context;
-import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
@@ -86,6 +85,9 @@ final class ClipCell extends LinearLayout {
 	private final TextView text, about;
 	private final ImageView picture;
 	private Clips.Clip clip;
+	/** Whether the links are shown, and given, without their trackers. */
+	private final boolean clean;
+	private final android.content.SharedPreferences prefs;
 	private float downX, downY;
 	private boolean swiping;
 
@@ -100,6 +102,8 @@ final class ClipCell extends LinearLayout {
 		dp = getResources().getDisplayMetrics().density;
 		soft = Palette.readable(colors.dim, colors.key, Palette.TEXT);
 		round = Page.round(c);
+		prefs = Store.prefs(c);
+		clean = prefs.getBoolean(ClipLinks.ON, false);
 		this.gap = gap;
 		setBackground(colors.edged(colors.key, round, dp));
 		setMinimumHeight(high());
@@ -189,29 +193,64 @@ final class ClipCell extends LinearLayout {
 		setTranslationX(0);
 		setAlpha(1);
 		ClipKind of = k.kind();
-		kind.show(of.icon, of == ClipKind.COLOR ? ClipKind.color(k.text) : 0);
+		kind.show(k.sensitive ? Icons.LOCK : of.icon, !k.sensitive && of == ClipKind.COLOR ? ClipKind.color(k.text) : 0);
 		pin.show(k.pinned ? Icons.PIN : null, 0);
-		boolean seen = of == ClipKind.PICTURE;
+		boolean masked = Clips.masked(prefs, k),
+			seen = !k.picture.isEmpty() && !masked;
 		picture.setVisibility(seen ? VISIBLE : GONE);
-		picture.setImageBitmap(seen ? BitmapFactory.decodeFile(clips.thumbnail(k).getPath()) : null);
+		picture.setImageBitmap(null);
+		if (seen) drawn(k);
 		text.setVisibility(seen && style == CARDS ? GONE : VISIBLE);
-		String s = seen ? of.title : k.text.length() > LONG ? Clips.brief(k.text) : k.text.trim();
+		String s = seen
+			? of.title
+			: k.text.length() > LONG
+				? Clips.brief(k.text)
+				: (clean ? ClipLinks.clean(k.text) : k.text).trim();
+		if (masked) s = Clips.seen(prefs, k);
 		if (s.length() > PREVIEW) s = s.substring(0, PREVIEW);
-		text.setText(style == LINES ? s.replaceAll("\\s+", " ") : s);
+		if (style == LINES) s = s.replaceAll("\\s+", " ");
+		text.setText(k.name.isEmpty() ? s : named(k.name, s));
 
 		String when = style == DAYS && !k.pinned ? ClipTimes.hour(k.at) : ClipTimes.moment(k.at);
-		about.setText(style == LINES || k.label.isEmpty() ? when : when + " · " + k.label);
+		String from = k.group.isEmpty() ? k.label : k.group;
+		about.setText(style == LINES || from.isEmpty() ? when : when + " · " + from);
 		Drawable icon = apps.icon(k.app, (int) (16 * dp));
 		about.setCompoundDrawablesRelative(icon, null, null, null);
 		setContentDescription(
-			(of == ClipKind.TEXT || seen ? "" : of.title + " : ") +
-				s +
+			(k.name.isEmpty() ? "" : k.name + " : ") +
+				(k.sensitive ? "Copie sensible : " : of == ClipKind.TEXT || seen ? "" : of.title + " : ") +
+				(masked ? "masquée" : s) +
 				", " +
 				when +
 				(k.label.isEmpty() ? "" : ", " + k.label) +
+				(k.group.isEmpty() ? "" : ", groupe " + k.group) +
 				(k.pinned ? ", épinglé" : "") +
 				(place > 0 ? ", choisi en position " + place : "")
 		);
+	}
+
+	private void drawn(final Clips.Clip k) {
+		java.io.File f = clips.thumbnail(k);
+		if (!Sealed.is(f)) {
+			picture.setImageBitmap(apps.picture(f));
+			return;
+		}
+		apps.picture(
+			f,
+			new ClipApps.Seen() {
+				public void picture(android.graphics.Bitmap b) {
+					// The cell may show another copy by then.
+					if (clip == k) picture.setImageBitmap(b);
+				}
+			}
+		);
+	}
+
+	/** The name the user gave, stronger, before the text it stands for. */
+	private static CharSequence named(String name, String text) {
+		android.text.SpannableString s = new android.text.SpannableString(name + "  " + text);
+		s.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, name.length(), 0);
+		return s;
 	}
 
 	/** A chosen text wears its place, as its order is that of the paste. */

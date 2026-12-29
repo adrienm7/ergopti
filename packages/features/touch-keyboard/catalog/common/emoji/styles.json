@@ -1,0 +1,86 @@
+{
+	"_comment": "The styles of emojis a phone keyboard offers, each one a font it downloads once chosen. release names the release that holds the files. The rest is written by make-emoji-fonts.mjs, a tool of the Android keyboard: styles.webp shows six emojis of each set, one line for each, in this order.",
+	"release": "emoji-fonts-1",
+	"sets": [
+		{
+			"id": "noto3d",
+			"name": "Noto 3D",
+			"credit": "Google, licence OFL",
+			"license": "SIL Open Font License 1.1",
+			"file": "emojis-noto3d.ttf",
+			"bytes": 17584688,
+			"sha256": "1f0866a47345ed85324fd51b726a68f19d4922f4aee2f46167d3667af7180f83",
+			"share": 99
+		},
+		{
+			"id": "noto",
+			"name": "Noto Color",
+			"credit": "Google, licence OFL",
+			"license": "SIL Open Font License 1.1",
+			"file": "emojis-noto.ttf",
+			"bytes": 10673480,
+			"sha256": "72a635cb3d2f3524c51620cdde406b217204e8a6a06c6a096ff8ed4b5fd6e27b",
+			"share": 99
+		},
+		{
+			"id": "fluent3d",
+			"name": "Fluent 3D",
+			"credit": "Microsoft, licence MIT",
+			"license": "MIT License",
+			"file": "emojis-fluent3d.ttf",
+			"bytes": 12537280,
+			"sha256": "784775dd659e5433b6afc49387138b7924945fb4aa483f2d8539a150dc5233a8",
+			"share": 85
+		},
+		{
+			"id": "fluent",
+			"name": "Fluent Color",
+			"credit": "Microsoft, licence MIT",
+			"license": "MIT License",
+			"file": "emojis-fluent.ttf",
+			"bytes": 9422572,
+			"sha256": "6464897db1f45c034813a8eb262f92821ee4c67187a81531ec8dc05680837aab",
+			"share": 82
+		},
+		{
+			"id": "fluentflat",
+			"name": "Fluent plat",
+			"credit": "Microsoft, licence MIT",
+			"license": "MIT License",
+			"file": "emojis-fluentflat.ttf",
+			"bytes": 4851956,
+			"sha256": "3c01776119636d15d19af7c8018b88a7c765f0bef18da51d0f4889707c219250",
+			"share": 82
+		},
+		{
+			"id": "twemoji",
+			"name": "Twemoji",
+			"credit": "Twitter et jdecked, licence CC BY 4.0",
+			"license": "Creative Commons Attribution 4.0",
+			"file": "emojis-twemoji.ttf",
+			"bytes": 6485868,
+			"sha256": "c1e1d07419a4d0bab34f1bcc7770f9d400c1b416d63656a59308df607bc8f777",
+			"share": 99
+		},
+		{
+			"id": "openmoji",
+			"name": "OpenMoji",
+			"credit": "OpenMoji, licence CC BY-SA 4.0",
+			"license": "Creative Commons Attribution-ShareAlike 4.0",
+			"file": "emojis-openmoji.ttf",
+			"bytes": 11174344,
+			"sha256": "5701a19a1d48c74f0a83f69d474aa24f5347f9bb779264caf01c04ba15f0af27",
+			"share": 99
+		},
+		{
+			"id": "blob",
+			"name": "Blobmoji",
+			"credit": "Google et C1710, licence OFL",
+			"license": "SIL Open Font License 1.1",
+			"file": "emojis-blob.ttf",
+			"bytes": 12877044,
+			"sha256": "dcc3d6675036ba9b35ef574d2221532770b5bd9886cba23c645ef46947eb78f9",
+			"share": 92
+		}
+	]
+}

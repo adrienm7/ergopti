@@ -19,8 +19,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { cutByLeaving } = require('./browser/site-page-failures.cjs');
 const {
-	cutByLeaving,
 	directorySlash,
 	directorySlashTargets
 } = require('./browser/site-structure.playwright.cjs');
@@ -68,5 +68,19 @@ const CUT = [`${ORIGIN}/dev/rolls.toml cancelled`];
 assert.equal(cutByLeaving(REFUSED, ORIGIN, CUT), true, 'a request its page left is no error');
 assert.equal(cutByLeaving(REFUSED, ORIGIN, []), false, 'an answered request is');
 assert.equal(cutByLeaving(`${ORIGIN}/dev/rolls.toml HTTP 404`, ORIGIN, CUT), false, 'so is a 404');
+
+const MODULE =
+	'TypeError: Importing a module script failed. (on http://127.0.0.1:4000/learn/rolls)';
+const CANCELED = `${ORIGIN}/js/motion.js Load request cancelled`;
+const LOST = `${ORIGIN}/js/lab.js The network connection was lost.`;
+assert.equal(cutByLeaving(MODULE, ORIGIN, [CANCELED]), true, 'nor is a module its page left');
+for (const [unanswered, why] of [
+	[[], 'a module that failed with nothing canceled is'],
+	[[LOST], 'so is one the server dropped'],
+	[[CANCELED, LOST], 'even beside a canceled one'],
+	[[`${ORIGIN}/css/site.css Load request cancelled`], 'a canceled style is no module'],
+	[['http://127.0.0.1:4001/js/motion.js Load request cancelled'], 'nor is another origin']
+])
+	assert.equal(cutByLeaving(MODULE, ORIGIN, unanswered), false, why);
 
 console.log('[OK] the site server redirects only to its own directories.');

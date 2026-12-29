@@ -9,7 +9,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The scripts are children, so a copy of gigabytes never holds the keyboard
----    tap. The panels are modal and open from a menu click, as everywhere else.
+---    tap. The panels are modal and open from a menu click, as everywhere else;
+---    what no click asked for is a notification.
 --- 2. Every program is named by its absolute system path.
 --- 3. The recovery code reaches one in-process alert. When its button copies it,
 ---    clipboard managers are asked not to keep it.
@@ -107,6 +108,8 @@ local function engine() return assert(_engine, "the metrics engine attached noth
 --- The dialogs of the vault commands.
 --- @param changed function The menu must be read again.
 local function dialogs(changed)
+	--- A notification: an alert opened by a timer would hold the keyboard tap.
+	local function warn(title, body) require("core.ui.engine.notifications").notify(title, body, "warning") end
 	local Dialog = require("core.ui.engine.dialog_util")
 	local Panel = require("core.ui.adapters.file_panel")
 	local text = require("core.i18n.engine.i18n").get
@@ -114,10 +117,8 @@ local function dialogs(changed)
 		text = text,
 		provision = function(on_done, asked) require("metrics.engine.privacy.vault").provision(on_done, asked) end,
 		opened = function() engine().vault_opened() end,
-		remind = function()
-			require("core.ui.engine.notifications").notify(text("dialog.metrics.vault_title"),
-				text("dialog.metrics.vault_reminder"), "warning")
-		end,
+		remind = function() warn(text("dialog.metrics.vault_title"), text("dialog.metrics.vault_reminder")) end,
+		warn = warn,
 		confirm = function(title, body, on_answer)
 			local ok = text("common.ok")
 			on_answer(Dialog.block_alert(title, body, ok, text("common.cancel")) == ok)
@@ -159,8 +160,10 @@ local function build(changed)
 		dialogs = dialogs(changed),
 		config_dir = Paths.get_config_dir,
 		list = function(folder)
-			if FileSystem.directory_status(folder) ~= "present" then return {} end
-			return Dir.entries(folder)
+			local status = FileSystem.directory_status(folder)
+			if status ~= "present" then return {}, status == "absent" end
+			local names, listed = Dir.try_entries(folder)
+			return names, listed
 		end,
 		size = size,
 		read_state = function() return FileHead.read(state_path()) end,
@@ -183,9 +186,33 @@ local M = Service.owner(build, keyring)
 --- The programs, for the test that checks their paths.
 M.PROGRAMS = PROGRAMS
 
+--- Removes the work folders a killed process left: each may hold a copy of the
+--- ledger and the password file. Only one instance runs, so none is in use when
+--- the engine first attaches. A cache the disk refuses is still asked, so that the
+--- listing logs why those private files may stay.
+local function remove_left_work()
+	local folder = Paths.cache_dir()
+	if FileSystem.directory_status(folder) == "absent" then return end
+	for _, name in ipairs(require("core.fs.engine.dir").entries(folder)) do
+		if name:sub(1, 9) == "transfer-" then remove_work(Paths.cache_dir() .. "/" .. name) end
+	end
+end
+
 --- Names what the metrics engine answers for.
 --- @param engine_ports table { vault_opened = function(), is_enabled = function() -> boolean }
-function M.attach(engine_ports) _engine = engine_ports end
+function M.attach(engine_ports)
+	if not _engine then remove_left_work() end
+	_engine = engine_ports
+end
+
+--- What a purge of data.sql tells the safety copy with (purge_copy.lua), also with
+--- the metrics off, before the engine attached anything.
+--- @return table ports { purged, owes_refresh, retry_refresh, set_closed_cache }
+function M.purge_ports()
+	local backup = M.service().backup
+	return { purged = backup.purged, owes_refresh = backup.owes_refresh, retry_refresh = backup.retry_refresh,
+		set_closed_cache = require("metrics.engine.privacy.text_migration").set_closed_cache }
+end
 
 --- What the maintenance timer asks: the vault everyone with statistics on has, and
 --- the day's copy when it is due.

@@ -191,7 +191,7 @@ final class Captures {
 	}
 
 	/** Opens a photo; the store of photos has several ways to refuse, all told as one. */
-	private static InputStream open(ContentResolver r, Uri u) throws IOException {
+	static InputStream open(ContentResolver r, Uri u) throws IOException {
 		InputStream in;
 		try {
 			in = r.openInputStream(u);

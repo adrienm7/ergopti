@@ -106,8 +106,11 @@ public abstract class Bench {
 			return i;
 		}
 
+		/** Whether the keys are on the screen. */
+		boolean shown = true;
+
 		public boolean isInputViewShown() {
-			return true;
+			return shown;
 		}
 
 		public void sendDownUpKeyEvents(int c) {
@@ -158,25 +161,47 @@ public abstract class Bench {
 	/** A test may end while words are on their way: the next one would believe they still are, and never ask for them. */
 	@org.junit.After
 	public void noRelease() throws Exception {
+		quieted();
 		brought();
-		for (String name : new String[] { "running", "waiting" }) ((java.util.Map<?, ?>) kept(name)).clear();
-		java.lang.reflect.Field tries = Languages.class.getDeclaredField("tries");
-		tries.setAccessible(true);
-		tries.setInt(null, 0);
+		for (Downloads d : new Downloads[] { Languages.FILES, EmojiStyle.FILES }) {
+			d.running.clear();
+			d.waiting.clear();
+			d.tries = 0;
+		}
 		Web.net = usual;
-		Languages.list = null;
+		Languages.list = EmojiStyle.list = null;
 	}
 
-	/** What the languages keep from one keyboard to the next. */
-	private static Object kept(String name) throws Exception {
-		java.lang.reflect.Field f = Languages.class.getDeclaredField(name);
-		f.setAccessible(true);
-		return f.get(null);
+	/** What the keyboard reads aside, by the names of its threads. */
+	private static final java.util.List<String> READERS = java.util.Arrays.asList(
+		"words",
+		"emojis",
+		"names",
+		"drawn words",
+		"hotstrings",
+		"sounds"
+	);
+
+	static java.util.List<Thread> readers() {
+		java.util.List<Thread> l = new java.util.ArrayList<Thread>();
+		for (Thread t : Thread.getAllStackTraces().keySet()) if (READERS.contains(t.getName())) l.add(t);
+		return l;
+	}
+
+	/**
+	 * Waits for the threads of this keyboard. One that outlived its test asked for the settings between two tests, and the
+	 * next one, whose settings are watched, received an object made without the watch: KnownTest failed now and then.
+	 */
+	static void quieted() throws InterruptedException {
+		for (Thread t : readers()) {
+			t.join(60000);
+			Assert.assertFalse(t.getName() + " never ends", t.isAlive());
+		}
 	}
 
 	/** Waits for the thread that brings the words to have nothing left. */
 	private static void brought() throws Exception {
-		((java.util.concurrent.ExecutorService) kept("ONE")).submit(() -> {}).get(1, java.util.concurrent.TimeUnit.MINUTES);
+		Downloads.ONE.submit(() -> {}).get(1, java.util.concurrent.TimeUnit.MINUTES);
 	}
 
 	/** The file a release publishes for a language. */
@@ -316,7 +341,7 @@ public abstract class Bench {
 		do {
 			brought();
 			ShadowLooper.idleMainLooper();
-		} while (!((java.util.Map<?, ?>) kept("running")).isEmpty());
+		} while (!Languages.FILES.running.isEmpty() || !EmojiStyle.FILES.running.isEmpty());
 		for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("words")) t.join();
 		ShadowLooper.idleMainLooper();
 	}

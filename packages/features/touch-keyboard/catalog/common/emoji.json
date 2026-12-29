@@ -1,0 +1,22 @@
+{
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. The page of emojis: what most people write the most, shown until the user has used enough others; how the groups of Unicode are called, in its order; and the skin tones, in the order of their characters.",
+	"usual": "😂 ❤️ 🤣 👍 😭 🙏 😘 🥰 😍 😊 🎉 😁 💕 🥺 😅 🔥 😉 🤔 👏 😎 😢 💪 🙌 👌 🙂 💯 🤗 😀 😃 ✨ ✅ 👀 🤷 😱 🙈 😇",
+	"groups": [
+		{ "id": "Smileys & Emotion", "name": "Smileys et émotions" },
+		{ "id": "People & Body", "name": "Personnes et corps" },
+		{ "id": "Animals & Nature", "name": "Animaux et nature" },
+		{ "id": "Food & Drink", "name": "Nourriture et boissons" },
+		{ "id": "Travel & Places", "name": "Voyages et lieux" },
+		{ "id": "Activities", "name": "Activités" },
+		{ "id": "Objects", "name": "Objets" },
+		{ "id": "Symbols", "name": "Symboles" },
+		{ "id": "Flags", "name": "Drapeaux" }
+	],
+	"tones": [
+		"peau claire",
+		"peau moyennement claire",
+		"peau légèrement mate",
+		"peau mate",
+		"peau foncée"
+	]
+}

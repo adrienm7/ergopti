@@ -1118,6 +1118,12 @@
 			"not_testable": "A field run types no hotstring into an installed driver: a person expands a magic-key trigger in a real text field and reads what a comma, Space, Backspace and Return leave."
 		},
 		{
+			"id": "typed_sums",
+			"title": "Result after « = »: typed after a sum, undone by Backspace, none for a date or a version",
+			"checks": [],
+			"not_testable": "A field run types no text: a person types sums in a real editor, a browser and a chat, and reads the result, the decimal sign and what Backspace leaves."
+		},
+		{
 			"id": "tray_icon_missing",
 			"title": "Missing menu-bar logo: the warning sign, its VoiceOver name and one logged error (TRAY-05)",
 			"checks": [],

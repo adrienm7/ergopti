@@ -1,0 +1,286 @@
+{
+	"description": "Cross-driver corpus of the ordered key pair owner (tap_hold/engine/key_combinations.lua and the shared core): what it answers to each physical press, repeat and release of the catalogue keys. `options` is the owner every case starts from; a case's own `options` replace its fields. Each step is [op, key, at_ms, out, options]: op is down, up, repeat, activity (a click or the wheel), retire or ack (the host acknowledges the retirement). out is `passed`, `taken` or `refused` for a key event, then each effect as kind:pair, in order; for retire, its effects: the release of every held pair, in the catalogue order of their second keys. options may give `source` (the keyboard, `kb` when absent), `blocked_first` (first keys the host blocks for this press) and `owns` (whether the owner owns each key on `kb` after the step).",
+	"version": "1.0.0",
+	"options": {
+		"keys": ["a", "b", "c"],
+		"thresholds": {
+			"a": 100,
+			"b": 100,
+			"c": 100
+		},
+		"tap_min_ms": 10,
+		"taps": {
+			"a_then_b": "copy",
+			"c_then_b": "cut"
+		},
+		"holds": {
+			"a_then_b": "ctrl"
+		},
+		"enabled": true
+	},
+	"cases": [
+		{
+			"id": "takes_the_pair_at_its_second_key_and_gives_both_effects_back_at_its_release",
+			"description": "The first key held, the second key's press takes the pair (its first key and its hold); its release ends the hold and, quick enough, taps; the pair can be taken again.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				[
+					"down",
+					"b",
+					10,
+					"taken take_first:a_then_b take_hold:a_then_b",
+					{
+						"owns": {
+							"b": true,
+							"a": false
+						}
+					}
+				],
+				[
+					"up",
+					"b",
+					60,
+					"taken release_hold:a_then_b tap:a_then_b",
+					{
+						"owns": {
+							"b": false
+						}
+					}
+				],
+				["down", "b", 100, "taken take_first:a_then_b take_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "tap_held_9_ms_types_nothing",
+			"description": "A pair's tap is judged between the shared tap minimum and the second key's threshold, both included.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 1000, "taken take_first:a_then_b take_hold:a_then_b"],
+				["up", "b", 1009, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "tap_held_10_ms_taps",
+			"description": "A pair's tap is judged between the shared tap minimum and the second key's threshold, both included.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 1000, "taken take_first:a_then_b take_hold:a_then_b"],
+				["up", "b", 1010, "taken release_hold:a_then_b tap:a_then_b"]
+			]
+		},
+		{
+			"id": "tap_held_100_ms_taps",
+			"description": "A pair's tap is judged between the shared tap minimum and the second key's threshold, both included.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 1000, "taken take_first:a_then_b take_hold:a_then_b"],
+				["up", "b", 1100, "taken release_hold:a_then_b tap:a_then_b"]
+			]
+		},
+		{
+			"id": "tap_held_101_ms_types_nothing",
+			"description": "A pair's tap is judged between the shared tap minimum and the second key's threshold, both included.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 1000, "taken take_first:a_then_b take_hold:a_then_b"],
+				["up", "b", 1101, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "disturbed_by_another_catalogue_key_down_drops_the_tap",
+			"description": "Another key or a release while the pair is held makes the pair a chord: its release taps nothing.",
+			"options": {
+				"taps": {
+					"a_then_b": "copy"
+				}
+			},
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["down", "c", 20, "passed"],
+				["up", "b", 60, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "disturbed_by_a_key_out_of_the_catalogue_down_drops_the_tap",
+			"description": "Another key or a release while the pair is held makes the pair a chord: its release taps nothing.",
+			"options": {
+				"taps": {
+					"a_then_b": "copy"
+				}
+			},
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["down", "zz", 20, "passed"],
+				["up", "b", 60, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "disturbed_by_the_first_key_released_drops_the_tap",
+			"description": "Another key or a release while the pair is held makes the pair a chord: its release taps nothing.",
+			"options": {
+				"taps": {
+					"a_then_b": "copy"
+				}
+			},
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["up", "a", 20, "passed"],
+				["up", "b", 60, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "disturbed_by_the_first_key_repeating_drops_the_tap",
+			"description": "Another key or a release while the pair is held makes the pair a chord: its release taps nothing.",
+			"options": {
+				"taps": {
+					"a_then_b": "copy"
+				}
+			},
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["repeat", "a", 20, "passed"],
+				["up", "b", 60, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "disturbed_by_the_pointer_drops_the_tap",
+			"description": "A click or the wheel while the pair is held makes it a chord.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["activity", null, 20, ""],
+				["up", "b", 60, "taken release_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "a_pair_with_no_hold_runs_at_its_second_key_and_at_each_repeat",
+			"description": "A pair with a tap and no hold runs at its second key's press and again at each of its repeats; the first key's repeat and the releases pass.",
+			"steps": [
+				["down", "c", 0, "passed"],
+				["down", "b", 10, "taken take_first:c_then_b tap:c_then_b"],
+				["repeat", "b", 40, "taken tap:c_then_b"],
+				["repeat", "c", 45, "passed"],
+				["up", "b", 60, "taken"],
+				["up", "c", 70, "passed"]
+			]
+		},
+		{
+			"id": "a_held_pair_repeats_nothing_and_swallows_a_second_press",
+			"description": "A pair with a hold repeats nothing, a second press of its key down is swallowed, a second press of a first key passes.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "a", 5, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["repeat", "b", 40, "taken"],
+				["down", "b", 45, "taken"],
+				["up", "b", 50, "taken release_hold:a_then_b tap:a_then_b"],
+				["down", "zz", 60, "passed"]
+			]
+		},
+		{
+			"id": "the_first_key_pressed_earliest_wins_on_any_keyboard",
+			"description": "With two first keys held, the one pressed earliest is the pair's, whatever keyboard it is on.",
+			"steps": [
+				[
+					"down",
+					"c",
+					0,
+					"passed",
+					{
+						"source": "other"
+					}
+				],
+				["down", "a", 5, "passed"],
+				["down", "b", 10, "taken take_first:c_then_b tap:c_then_b"]
+			]
+		},
+		{
+			"id": "the_first_key_pressed_earliest_wins_whatever_the_catalogue_order",
+			"description": "The earliest press wins even when a later first key comes first in the catalogue.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "c", 5, "passed"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"]
+			]
+		},
+		{
+			"id": "a_blocked_first_key_takes_no_pair",
+			"description": "A first key the host blocks for this press takes no pair.",
+			"steps": [
+				["down", "a", 0, "passed"],
+				[
+					"down",
+					"b",
+					10,
+					"passed",
+					{
+						"blocked_first": ["a"]
+					}
+				]
+			]
+		},
+		{
+			"id": "switched_off_takes_no_pair",
+			"description": "With the pairs switched off, no pair is taken.",
+			"options": {
+				"enabled": false
+			},
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "b", 10, "passed"]
+			]
+		},
+		{
+			"id": "retirement_lets_go_of_every_held_pair_then_answers_nothing",
+			"description": "Retired while pairs are held, every hold is released in the order of the keys' stamps; once acknowledged, nothing is taken any more.",
+			"options": {
+				"holds": {
+					"a_then_b": "ctrl",
+					"a_then_c": "shift"
+				}
+			},
+			"steps": [
+				["down", "a", 0, "passed"],
+				["down", "c", 5, "taken take_first:a_then_c take_hold:a_then_c"],
+				["down", "b", 10, "taken take_first:a_then_b take_hold:a_then_b"],
+				["retire", null, 15, "release_hold:a_then_b release_hold:a_then_c"],
+				["retire", null, 16, "release_hold:a_then_b release_hold:a_then_c"],
+				["up", "b", 20, "refused"],
+				[
+					"ack",
+					null,
+					25,
+					"",
+					{
+						"owns": {
+							"b": false
+						}
+					}
+				],
+				["down", "a", 30, "passed"],
+				["down", "b", 40, "passed"]
+			]
+		},
+		{
+			"id": "retiring_a_pair_with_no_hold_releases_nothing",
+			"description": "A pair with no hold has nothing to release at its retirement.",
+			"steps": [
+				["down", "c", 0, "passed"],
+				["down", "b", 5, "taken take_first:c_then_b tap:c_then_b"],
+				["retire", null, 6, ""]
+			]
+		},
+		{
+			"id": "a_pair_that_sets_nothing_is_not_taken",
+			"description": "b then a sets nothing: it is not taken.",
+			"steps": [
+				["down", "b", 0, "passed"],
+				["down", "a", 5, "passed"]
+			]
+		}
+	]
+}

@@ -1,0 +1,5 @@
+# The conversation of keycombo-picker with its driver
+combo: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+combo: start
+combo: run pair_menu_pick ["tap 2","escape","tab","Escape + Tab"]
+combo: run pair_menu_pick ["hold 2","escape","tab","Escape + Tab"]

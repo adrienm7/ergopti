@@ -1,5 +1,6 @@
 # tools/build/build_windows_lua_export.ps1
-# Build the Windows driver's Lua export host; the executable and its source identity travel together.
+# Build the Windows driver's Lua hosts, the export host and the words host; each executable and its source identity
+# travel together.
 # The pinned Lua archive (ergopti_lua_export.pin.json) is downloaded unless -SourceArchive names it;
 # -Publish copies the qualified executable, its identity and licence into windows/vendor.
 [CmdletBinding()]
@@ -99,10 +100,18 @@ foreach ($Line in $Notice) {
 $HostSource = Join-Path $NativeSource 'ergopti_lua_export.c'
 $HostSha = (Get-FileHash -LiteralPath $HostSource -Algorithm SHA256).Hash.ToLowerInvariant()
 $Fingerprint = Get-TextSha256 ($Pin.sha256 + "`n" + $HostSha + "`n")
+$WordSource = Join-Path $NativeSource 'words_host.c'
+$WordSha = (Get-FileHash -LiteralPath $WordSource -Algorithm SHA256).Hash.ToLowerInvariant()
+$WordFingerprint = Get-TextSha256 ($Pin.sha256 + "`n" + $WordSha + "`n")
 
 # /Tc names each C source: /TC would also read the .obj inputs of a link step as C.
 $Common = @('/nologo', '/Brepro', '/std:c11', '/O2', '/MT', '/guard:cf', '/D_CRT_SECURE_NO_WARNINGS', ('/I' + $LuaSource))
-$Strict = @('/W4', '/WX', '/wd5105', ('/DERGOPTI_LUA_EXPORT_FINGERPRINT=' + $Fingerprint))
+# The strict warnings of a host's own source, with the define that names its fingerprint.
+function Get-StrictFlags {
+	param([string]$Define, [string]$HostFingerprint)
+	return @('/W4', '/WX', '/wd5105', ('/D' + $Define + '=' + $HostFingerprint))
+}
+$Strict = Get-StrictFlags 'ERGOPTI_LUA_EXPORT_FINGERPRINT' $Fingerprint
 $Link = @('/link', '/Brepro', '/MACHINE:X64', '/DYNAMICBASE', '/HIGHENTROPYVA', '/NXCOMPAT', '/guard:cf')
 $Objects = @()
 Push-Location -LiteralPath $BuildRoot
@@ -119,43 +128,59 @@ try {
 	New-Item -ItemType Directory -Force -Path $Scratch | Out-Null
 	Invoke-LuaExportBuildCommand (Join-Path $BuildRoot 'ergopti_lua_export_test.exe') @($SharedRoot, $Scratch)
 	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $Strict + @(('/Tc' + $HostSource)) + $Objects + @('/Feergopti_lua_export.exe') + $Link)
+	# The words host: the same pinned Lua and objects, the shared word engine, its own fingerprint.
+	$WordStrict = Get-StrictFlags 'WORDS_HOST_FINGERPRINT' $WordFingerprint
+	Invoke-LuaExportBuildCommand 'cl.exe' ($Common + $WordStrict + @(('/Tc' + $WordSource)) + $Objects + @('/Fewords_host.exe') + $Link)
 } finally { Pop-Location }
 
-$Executable = Join-Path $BuildRoot 'ergopti_lua_export.exe'
-$Identity = (& $Executable --identity) | ConvertFrom-Json
-if ($LASTEXITCODE -ne 0 -or ($Identity.schema_version -isnot [int] -and $Identity.schema_version -isnot [long]) -or $Identity.schema_version -ne 1 -or
-	$Identity.host -cne 'ergopti_lua_export' -or
-	$Identity.lua_release -cne $Pin.lua_release -or $Identity.source_fingerprint -cne $Fingerprint) {
-	throw 'Actual compiled Lua export host identity refused.'
+# Qualifies one built host: its identity, its x64 PE mitigations and its single system dependency, then writes
+# the identity JSON committed beside it.
+function Confirm-LuaHost {
+	param([string]$Name, [string]$HostFingerprint)
+	$Executable = Join-Path $BuildRoot ($Name + '.exe')
+	$Identity = (& $Executable --identity) | ConvertFrom-Json
+	if ($LASTEXITCODE -ne 0 -or ($Identity.schema_version -isnot [int] -and $Identity.schema_version -isnot [long]) -or $Identity.schema_version -ne 1 -or
+		$Identity.host -cne $Name -or
+		$Identity.lua_release -cne $Pin.lua_release -or $Identity.source_fingerprint -cne $HostFingerprint) {
+		throw ('Actual compiled ' + $Name + ' identity refused.')
+	}
+	# Inspect the actual built PE and its static-runtime dependency closure before publishing.
+	$Bytes = [IO.File]::ReadAllBytes($Executable)
+	if ($Bytes.Length -lt 64 -or [BitConverter]::ToUInt16($Bytes, 0) -ne 0x5a4d) { throw ($Name + ' DOS header refused.') }
+	$Pe = [BitConverter]::ToInt32($Bytes, 0x3c)
+	if ($Pe -lt 64 -or [long]$Pe + 96 -gt $Bytes.LongLength -or [BitConverter]::ToUInt32($Bytes, $Pe) -ne 0x4550 -or
+		[BitConverter]::ToUInt16($Bytes, $Pe + 4) -ne 0x8664 -or [BitConverter]::ToUInt16($Bytes, $Pe + 24) -ne 0x20b) {
+		throw ($Name + ' x64 PE32+ identity refused.')
+	}
+	$Characteristics = [BitConverter]::ToUInt16($Bytes, $Pe + 22)
+	$Mitigations = [BitConverter]::ToUInt16($Bytes, $Pe + 94)
+	if (($Characteristics -band 0x2002) -ne 2 -or ($Mitigations -band 0x4160) -ne 0x4160) {
+		throw ($Name + ' executable, ASLR, high-entropy ASLR, DEP or CFG contract refused.')
+	}
+	$Dependencies = @(& dumpbin.exe /nologo /dependents $Executable)
+	if ($LASTEXITCODE -ne 0) { throw ($Name + ' dependency inspector failed.') }
+	$Imports = @($Dependencies | ForEach-Object { if ($_ -match '^\s+([A-Za-z0-9_.-]+\.dll)\s*$') { $Matches[1].ToLowerInvariant() } })
+	if ($Imports.Count -ne 1 -or $Imports[0] -cne 'kernel32.dll') {
+		throw ($Name + ' static-runtime system dependency closure refused.')
+	}
+	$Artifact = [ordered]@{ schema_version = 1; lua_release = $Pin.lua_release; lua_archive_sha256 = $Pin.sha256;
+		source_fingerprint = $HostFingerprint; imports = @($Imports); pe_mitigations = $Mitigations;
+		license_sha256 = (Get-FileHash -LiteralPath $License -Algorithm SHA256).Hash.ToLowerInvariant();
+		exe_sha256 = (Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash.ToLowerInvariant() }
+	[IO.File]::WriteAllText((Join-Path $BuildRoot ($Name + '.json')), ($Artifact | ConvertTo-Json -Compress) + "`n",
+		[Text.UTF8Encoding]::new($false))
 }
-# Inspect the actual built PE and its static-runtime dependency closure before publishing.
-$Bytes = [IO.File]::ReadAllBytes($Executable)
-if ($Bytes.Length -lt 64 -or [BitConverter]::ToUInt16($Bytes, 0) -ne 0x5a4d) { throw 'Lua export host DOS header refused.' }
-$Pe = [BitConverter]::ToInt32($Bytes, 0x3c)
-if ($Pe -lt 64 -or [long]$Pe + 96 -gt $Bytes.LongLength -or [BitConverter]::ToUInt32($Bytes, $Pe) -ne 0x4550 -or
-	[BitConverter]::ToUInt16($Bytes, $Pe + 4) -ne 0x8664 -or [BitConverter]::ToUInt16($Bytes, $Pe + 24) -ne 0x20b) {
-	throw 'Lua export host x64 PE32+ identity refused.'
-}
-$Characteristics = [BitConverter]::ToUInt16($Bytes, $Pe + 22)
-$Mitigations = [BitConverter]::ToUInt16($Bytes, $Pe + 94)
-if (($Characteristics -band 0x2002) -ne 2 -or ($Mitigations -band 0x4160) -ne 0x4160) {
-	throw 'Lua export host executable, ASLR, high-entropy ASLR, DEP or CFG contract refused.'
-}
-$Dependencies = @(& dumpbin.exe /nologo /dependents $Executable)
-if ($LASTEXITCODE -ne 0) { throw 'Lua export host dependency inspector failed.' }
-$Imports = @($Dependencies | ForEach-Object { if ($_ -match '^\s+([A-Za-z0-9_.-]+\.dll)\s*$') { $Matches[1].ToLowerInvariant() } })
-if ($Imports.Count -ne 1 -or $Imports[0] -cne 'kernel32.dll') {
-	throw 'Lua export host static-runtime system dependency closure refused.'
-}
-$Artifact = [ordered]@{ schema_version = 1; lua_release = $Pin.lua_release; lua_archive_sha256 = $Pin.sha256;
-	source_fingerprint = $Fingerprint; imports = @($Imports); pe_mitigations = $Mitigations;
-	license_sha256 = (Get-FileHash -LiteralPath $License -Algorithm SHA256).Hash.ToLowerInvariant();
-	exe_sha256 = (Get-FileHash -LiteralPath $Executable -Algorithm SHA256).Hash.ToLowerInvariant() }
-$ArtifactPath = Join-Path $BuildRoot 'ergopti_lua_export.json'
-[IO.File]::WriteAllText($ArtifactPath, ($Artifact | ConvertTo-Json -Compress) + "`n", [Text.UTF8Encoding]::new($false))
+
+Confirm-LuaHost 'ergopti_lua_export' $Fingerprint
+Confirm-LuaHost 'words_host' $WordFingerprint
+# The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded.
+Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
 if ($Publish) {
 	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
-	Copy-Item -LiteralPath $Executable -Destination (Join-Path $Vendor 'ergopti_lua_export.exe')
-	Copy-Item -LiteralPath $ArtifactPath -Destination (Join-Path $Vendor 'ergopti_lua_export.json')
+	foreach ($Name in @('ergopti_lua_export', 'words_host')) {
+		foreach ($Extension in @('.exe', '.json')) {
+			Copy-Item -LiteralPath (Join-Path $BuildRoot ($Name + $Extension)) -Destination (Join-Path $Vendor ($Name + $Extension))
+		}
+	}
 }
-Write-Host ('Lua export host qualified: ' + $Pin.lua_release + ', fingerprint ' + $Fingerprint)
+Write-Host ('Lua hosts qualified: ' + $Pin.lua_release + ', export ' + $Fingerprint + ', words ' + $WordFingerprint)

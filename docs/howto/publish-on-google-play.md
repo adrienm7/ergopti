@@ -43,8 +43,9 @@ Console account also covers the APK of our releases: register the identifier the
 ## Data safety answers
 
 A [privacy policy](https://support.google.com/googleplay/android-developer/answer/10787469)
-with a public address is required even from an app that collects nothing. We have no such
-page for the keyboard yet: [network connections](../network-connections.md) holds the facts to write it from.
+is asked of every application. Ours is <https://ergopti.fr/legal/privacy>, whose part on the
+keyboard the maintainer approved on 28 December 2026; [network connections](../network-connections.md)
+holds the facts. A change in what the keyboard keeps, sends or asks for changes that page too.
 
 | Question                             | Answer                                                                                                                                                                                                                     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -61,8 +62,8 @@ page for the keyboard yet: [network connections](../network-connections.md) hold
 Read in the code: a search sends its words, the user's own key for the site, the language
 and the country. Before that, the page proposes the last words written, four at most, and sends
 them only when the user starts the search. Imgflip receives no word: its list is searched on the phone.
-The words of a language chosen in the settings are one file downloaded from our release on GitHub, which learns
-the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics.
+The words of a language and the font of a style of emojis chosen in the settings are files downloaded from our
+releases on GitHub, which learns the address of the phone as any site does, and nothing of what is typed. There is no advertising and no statistics.
 
 ## Permissions
 
@@ -70,6 +71,7 @@ the address of the phone as any site does, and nothing of what is typed. There i
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------- |
 | `INTERNET`                                             | GIF search, and the words of the languages chosen                                        | Never: Android grants it          |
 | `ACCESS_NETWORK_STATE`                                 | Waits for a network without a limit of data before it downloads the words                | Never: Android grants it          |
+| `VIBRATE`                                              | The strength and the length the user gives to the vibration of the keys                  | Never: Android grants it          |
 | `READ_CONTACTS`                                        | The names of the contacts are known words, read on the phone and never written elsewhere | When the user turns the option on |
 | `RECORD_AUDIO`                                         | Dictation                                                                                | When the user turns dictation on  |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VISUAL_USER_SELECTED` | Offer the last screenshot                                                                | When the user turns the option on |
@@ -77,14 +79,15 @@ the address of the phone as any site does, and nothing of what is typed. There i
 
 ## The store page
 
-The texts are in `apps/ergoptia/src/android/store/`, French and English, in the lengths
-Google takes: title 30 signs, short description 80, full description 4,000.
-`node tools/build/android.cjs store` writes them with the name of the app, ready to paste,
-and `npm run test:android-store` checks them. The app is in French only, and the English page says it.
+The texts are in `apps/ergoptia/store/google-play/`, French and English, ready to paste, with
+what is new in each version. `npm run codegen:user-features` writes them from the features
+([describe a feature](describe-a-feature.md)), and `npm run test:android-store` holds them to the
+lengths Google takes: title 30 signs, short description 80, full description 4,000.
 
-Still to make: an icon of 512 × 512 (PNG), a banner of 1024 × 500 without transparency,
-and 2 to 8 pictures of the phone, each side from 320 to 3,840 pixels and no longer
-than 2.3 times its width.
+`node tools/build/android.cjs store` draws, in the folder `out/store` of the Android app, the icon of
+512 × 512, the banner of 1024 × 500 and eight pictures of the phone, light and dark, for each
+language, from the pictures of the website:
+`npm run pictures:android` draws those again when the look changes.
 
 ## And F-Droid?
 

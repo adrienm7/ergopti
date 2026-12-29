@@ -1,0 +1,7 @@
+# The conversation of reload-over-a-log-flush with its driver
+flush: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+flush: start
+flush: run hold_log_flush
+flush: run click ["re:Reload$"] {"followReload":true}
+flush: quiesce 100
+flush: run dialogs

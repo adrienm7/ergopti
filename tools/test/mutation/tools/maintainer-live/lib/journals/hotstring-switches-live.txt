@@ -1,0 +1,55 @@
+# The conversation of hotstring-switches-live with its driver
+hotswitch: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nautocorrection = true\n[hotstrings.autocorrection.acronyms_general]\nenabled = true\ntime_activation_seconds = 0\n"
+hotswitch: start
+hotswitch: quiesce 100 {"quietMs":4000}
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:^Enable hotstrings"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:^Enable hotstrings"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:Autocorrection \\(","re:^International acronyms"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:Autocorrection \\(","re:^International acronyms"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:Hotstring settings","re:^Expanders","re: : Space$"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["text",","],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:Clear all"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["text",","],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close
+hotswitch: run rows ["^Enable hotstrings"]
+hotswitch: run click_confirming [".","re:Hotstrings \\(","re:Restore recommended"] {"followReload":true}
+hotswitch: quiesce 100
+hotswitch: run edit_open
+hotswitch: type [["mode","event"],["level","100"],["gap","120"],["text","asa"],["key","{Blind}{SC039}"],["wait","900"]]
+hotswitch: run edit_value
+hotswitch: run edit_close

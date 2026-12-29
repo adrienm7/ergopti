@@ -21,6 +21,8 @@ FSRead(Path) => FSReadUtf8Exact(Path)
 FSResolveDirectoryPath(Path) => Path == "C:\" ? Path : RTrim(Path, "\") == "alias" ? "root" : RTrim(Path, "\")
 FSUtf8ExactMatches(Path, Expected) => Child.answers.Get("matches", Files[Path] == Expected)
 SetTimer(Callback, Period) => Called("timer", Callback, Period)
+_KLPF_ReapStaleTemps(Path, MaxAgeMs) => 0
+StaleTempAgeMs() => 0
 
 FSWriteCreateDurable(Path, Content) {
 	Answer := Called("stage " . Spelled(Path))

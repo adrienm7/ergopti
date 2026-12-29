@@ -71,7 +71,7 @@ public class Pictures extends Bench {
 		offers("bonjour");
 		draw("star", look);
 		write("★");
-		eq("bonjour");
+		eq("bonjour ");
 
 		typed("Ma regle");
 		offers("règle");
@@ -105,6 +105,7 @@ public class Pictures extends Bench {
 
 		Store.choose(k, Store.LAYOUT);
 		side(look);
+		floating(look);
 		Store.prefs(k)
 			.edit()
 			.putBoolean(Modifiers.ROW + Mode.NARROW.key, true)
@@ -194,9 +195,31 @@ public class Pictures extends Bench {
 
 	/** The keyboard for the right hand, with the stage that puts it there. */
 	private void side(String look) throws Exception {
+		Stage stage = stands(Stand.RIGHT);
+		android.graphics.Rect keys = within(stage);
+		Assert.assertEquals("the keys stand at the right edge", NARROW, keys.right);
+		Assert.assertTrue("room is left beside them", keys.left > 0);
+		shot(stage, "site-side-" + look);
+		stage.stand().forget();
+		begin(NARROW);
+	}
+
+	/** The keyboard in its own small window, with the bar under it that a finger carries it by. */
+	private void floating(String look) throws Exception {
+		Stage stage = stands(Stand.FLOAT);
+		View panel = (View) fr.getParent();
+		Assert.assertTrue("it is narrower than the screen", panel.getWidth() < NARROW);
+		Assert.assertTrue("a bar stands under the keys", panel.getHeight() > v.getHeight());
+		shot(panel, "site-floating-" + look);
+		stage.stand().forget();
+		begin(NARROW);
+	}
+
+	/** The stage, once the keyboard stands at a place of the screen. */
+	private Stage stands(String where) throws Exception {
 		k.setInputView(fr);
 		Stage stage = (Stage) f(k, "stage");
-		stage.stand().use(Stand.RIGHT);
+		stage.stand().use(where);
 		for (int i = 0; i < 2; i++) {
 			ShadowLooper.idleMainLooper();
 			stage.measure(
@@ -205,13 +228,14 @@ public class Pictures extends Bench {
 			);
 			stage.layout(0, 0, stage.getMeasuredWidth(), stage.getMeasuredHeight());
 		}
+		return stage;
+	}
+
+	/** Where the keys are in the stage. */
+	private android.graphics.Rect within(Stage stage) {
 		android.graphics.Rect keys = new android.graphics.Rect(0, 0, v.getWidth(), v.getHeight());
 		stage.offsetDescendantRectToMyCoords(v, keys);
-		Assert.assertEquals("the keys stand at the right edge", NARROW, keys.right);
-		Assert.assertTrue("room is left beside them", keys.left > 0);
-		shot(stage, "site-side-" + look);
-		stage.stand().forget();
-		begin(NARROW);
+		return keys;
 	}
 
 	private void open(String look) throws Exception {

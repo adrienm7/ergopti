@@ -3530,6 +3530,7 @@
 	"menu.hotstrings.preview_bubbles": "Бульбашки попереднього перегляду",
 	"menu.hotstrings.repeat_key_toggle": "Клавіша ★ повторює останнє натискання",
 	"menu.hotstrings.magic_key_space_enabled": "Додавати пробіл після підстановки клавішею ★",
+	"menu.hotstrings.typed_sums_enabled": "Писати результат обчислення після =",
 	"menu.hotstrings.backspace_restore_enabled": "Backspace скасовує останню підстановку",
 	"menu.hotstrings.backspace_restore_window": "Вікно скасування клавішею Backspace",
 	"menu.hotstrings.backspace_restore_window_custom": "Інше значення…",

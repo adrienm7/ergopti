@@ -14,32 +14,6 @@ import org.robolectric.shadows.*;
 @Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 public class WindowsTest extends Options {
 
-	void press(int page, String row) throws Exception {
-		a.show(page);
-		settle(a);
-		for (View w : body())
-			if (words(w).startsWith(row)) {
-				w.performClick();
-				settle(a);
-				return;
-			}
-		Assert.fail(Reglages.PAGES[page] + " has no " + row);
-	}
-
-	/** The first view of this kind that says this. */
-	static <T extends View> T find(View w, Class<T> kind, String says) {
-		CharSequence said =
-			w instanceof EditText ? ((EditText) w).getHint() : w instanceof TextView ? ((TextView) w).getText() : null;
-		if (
-			kind.isInstance(w) && (says.contentEquals("" + said) || says.contentEquals("" + w.getContentDescription()))
-		) return kind.cast(w);
-		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
-			T f = find(((ViewGroup) w).getChildAt(i), kind, says);
-			if (f != null) return f;
-		}
-		return null;
-	}
-
 	void fill(String hint, String text) {
 		EditText e = find(dialog().getWindow().getDecorView(), EditText.class, hint);
 		Assert.assertNotNull(hint, e);
@@ -270,10 +244,11 @@ public class WindowsTest extends Options {
 		write("moi@exemple.fr ");
 		k.onFinishInputView(true);
 		press(Reglages.SUGGESTIONS, "Mots appris");
-		ListAdapter l = dialog().getListView().getAdapter();
-		Assert.assertEquals(2, l.getCount());
-		String first = "" + l.getItem(0);
-		dialog().getListView().performItemClick(null, 0, 0);
+		View all = a.getWindow().getDecorView();
+		// The two offered, and « zorblax » that began the text, seen once and not offered yet.
+		Assert.assertNotNull("the line leads to their page", says(all, "3 mots"));
+		String first = new Learned(k).known().get(0);
+		named(all, "Oublier « " + first + " »").performClick();
 		settle(a);
 		List<String> left = new Learned(k).known();
 		Assert.assertEquals(1, left.size());
@@ -283,7 +258,7 @@ public class WindowsTest extends Options {
 		press(Reglages.SUGGESTIONS, "Tout oublier");
 		Assert.assertEquals("[]", new Learned(k).known().toString());
 		press(Reglages.SUGGESTIONS, "Mots appris");
-		Assert.assertEquals("Aucun mot appris pour l’instant", ShadowToast.getTextOfLatestToast());
+		Assert.assertNotNull(says(all, "Aucun mot appris pour l’instant."));
 	}
 
 	/** Waits for every dictionary being read. */
@@ -298,7 +273,11 @@ public class WindowsTest extends Options {
 		int closed;
 
 		@Override
-		public void requestHideSelf(int flags) {
+		public void requestHideSelf(int flags) {}
+
+		/** Android may believe it already hidden: what counts is that its own window leaves. */
+		@Override
+		public void hideWindow() {
 			closed++;
 		}
 	}
@@ -521,14 +500,15 @@ public class WindowsTest extends Options {
 		m.setAccessible(true);
 		((Learned) m.invoke(k)).ban("Zorblax");
 		k.onFinishInputView(true);
-		press(Reglages.SUGGESTIONS, "Mots oubliés");
-		Assert.assertEquals("zorblax", dialog().getListView().getAdapter().getItem(0));
-		dialog().getListView().performItemClick(null, 0, 0);
+		View all = a.getWindow().getDecorView();
+		a.show(Reglages.WORDS);
+		Assert.assertNotNull(says(all, "Jamais proposés"));
+		press(Reglages.WORDS, "zorblax");
 		settle(a);
 		Assert.assertTrue(new Learned(k).banned().isEmpty());
-		a.show(Reglages.SUGGESTIONS);
+		a.show(Reglages.WORDS);
 		settle(a);
-		for (View w : body()) Assert.assertFalse(words(w).startsWith("Mots oubliés"));
+		Assert.assertNull(says(all, "Jamais proposés"));
 	}
 
 	/** The key of a site is written in a window that also leads to the site, and stays until it is erased. */

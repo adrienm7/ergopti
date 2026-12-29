@@ -62,9 +62,11 @@ return {
 	"tests.unit.menu.shortcuts.test_selection_rows",
 	"tests.unit.menu.shortcuts.test_shortcuts_submenu_commands",
 	"tests.unit.menu.shortcuts.test_shortcuts_submenu_contents",
+	"tests.unit.menu.shortcuts.test_wrap_symbol_family_names",
 	"tests.unit.menu.shortcuts.test_wrap_symbol_submenu",
 	"tests.unit.shortcuts.caps_word.test_auto_off_declaration",
 	"tests.unit.shortcuts.caps_word.test_auto_off_kinds",
 	"tests.unit.shortcuts.caps_word.test_auto_off_reads",
 	"tests.unit.shortcuts.caps_word.test_auto_off_writes",
+	"tests.unit.shortcuts.text_actions.test_wrap_on_type_reentry",
 }

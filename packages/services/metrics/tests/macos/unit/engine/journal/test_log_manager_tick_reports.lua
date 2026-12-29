@@ -117,16 +117,157 @@ end)
 -- =====================================
 
 local TOMBSTONE = "SELECT 1 FROM events_system WHERE action="
+local ONE = { { mark = "1:4" } }
 
 local function request(manager, kind, replies)
-	return manager.request_metrics_maintenance(kind, function(ok, path) replies[#replies + 1] = { ok, path } end)
+	return manager.request_metrics_maintenance(kind, function(ok, path, state)
+		replies[#replies + 1] = { ok, path, state }
+	end)
 end
+
+--- Counts how often the private copies of the history are removed.
+local function watch_copies(removed)
+	local calls = {}
+	package.loaded["metrics.adapters.private_copies"].forget_purged = function()
+		calls[#calls + 1] = true
+		return removed
+	end
+	return calls
+end
+
+helpers.describe("a purge from the store or from another computer", function()
+	-- How many purge rows the store holds, and the last one inserted
+	local HANDLED = "SELECT value FROM meta WHERE key='metrics_purge_copies_removed'"
+
+	helpers.it("removes this Mac's saved copies for a purge row it did not ask for", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			world.rows["COUNT(*)"] = ONE
+			manager.ingest_once()
+			helpers.assert_eq(#calls, 1)
+		end)
+	end)
+
+	helpers.it("removes them once: a purge already handled is left alone", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			world.rows["COUNT(*)"] = ONE
+			world.rows[HANDLED] = { { value = "1:4" } }
+			manager.ingest_once()
+			helpers.assert_eq(#calls, 0)
+		end)
+	end)
+
+	helpers.it("removes them for another computer's purge dated before the one handled", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			-- Its row arrives second, so the newest instant in the store has not moved
+			world.rows["MAX(json_extract"] = { { utc = "2026-03-04 10:00:00.000" } }
+			world.rows["COUNT(*)"] = { { mark = "2:9" } }
+			world.rows[HANDLED] = { { value = "2026-03-04 10:00:00.000" } }
+			manager.ingest_once()
+			helpers.assert_eq(#calls, 1)
+		end)
+	end)
+
+	helpers.it("says a purge is done while a copy stays", function()
+		World.with(nil, function(manager, world)
+			watch_copies(false)
+			world.rows[TOMBSTONE] = { {} }
+			world.rows["COUNT(*)"] = { { mark = "1:4" } }
+			local replies = {}
+			helpers.assert_eq(request(manager, "purge", replies), true)
+			helpers.assert_eq(replies, { { true, nil, "held" } })
+		end)
+	end)
+
+	helpers.it("says a purge is recorded when the writer stops before it applied", function()
+		World.with(nil, function(manager, world)
+			world.ingest_blocked = true
+			local replies = {}
+			manager.ingest_once = function() end
+			helpers.assert_eq(request(manager, "purge", replies), true)
+			manager.stop()
+			helpers.assert_eq(replies, { { false, nil, "recorded" } })
+		end)
+	end)
+end)
+
+helpers.describe("the saved typing context after a purge made elsewhere", function()
+	helpers.it("empties the saved typing context, which holds the words being typed", function()
+		World.with(nil, function(manager, world)
+			watch_copies(true)
+			world.rows["COUNT(*)"] = ONE
+			world.db.sql = {}
+			manager.ingest_once()
+			local emptied, recorded
+			for index, sql in ipairs(world.db.sql) do
+				if sql == "UPDATE meta SET value='{}' WHERE key='ngram_ctx_json';" then emptied = index end
+				if sql:find("'metrics_purge_copies_removed'", 1, true) and sql:find("INSERT", 1, true) then
+					recorded = index
+				end
+			end
+			helpers.assert_true(emptied ~= nil, "a restart would bring the purged words back")
+			helpers.assert_true(recorded ~= nil and emptied < recorded, "recorded only once it is empty")
+		end)
+	end)
+
+	helpers.it("tries again at the next tick while the saved context cannot be emptied", function()
+		World.with(nil, function(manager, world)
+			local calls = watch_copies(true)
+			world.rows["COUNT(*)"] = ONE
+			world.refuse = "value='{}' WHERE key='ngram_ctx_json'"
+			world.db.sql = {}
+			manager.ingest_once()
+			for _, sql in ipairs(world.db.sql) do
+				helpers.assert_true(sql:find("INSERT OR REPLACE INTO meta", 1, true) == nil, sql)
+			end
+			helpers.assert_eq(#calls, 1)
+		end)
+	end)
+end)
+
+helpers.describe("the new-trigger accounting after a purge", function()
+	local Roi = require("metrics.engine.privacy.trigger_roi")
+	local CONTEXT = { app = "Editor", window = 1, title = "t", timestamp = "2026-03-04 10:00:00.000" }
+	local function unknown() return false end
+	local DAY_MS = 24 * 60 * 60 * 1000
+
+	--- Types a word `times` times, then purges on another computer.
+	local function purged(times, body)
+		World.with(nil, function(manager, world, state)
+			watch_copies(true)
+			state.trigger_roi = Roi.new(0, true)
+			for _ = 1, times do Roi.text(state.trigger_roi, "qzjwkv ", CONTEXT, unknown) end
+			Roi.hotstring(state.trigger_roi, "wkv", "replacement", false, 0, "Editor", CONTEXT.timestamp)
+			world.rows["COUNT(*)"] = ONE
+			manager.ingest_once()
+			body(state.trigger_roi)
+		end)
+	end
+
+	helpers.it("counts no word typed before it toward a suggestion", function()
+		purged(2, function(roi)
+			Roi.text(roi, "qzjwkv ", CONTEXT, unknown)
+			helpers.assert_eq(roi.pending, {})
+			helpers.assert_eq({ roi.saved, roi.fired }, { 0, 0 })
+		end)
+	end)
+
+	helpers.it("never names a trigger used only before it", function()
+		purged(3, function(roi)
+			Roi.tick(roi, 31 * DAY_MS, "Editor", CONTEXT.timestamp)
+			helpers.assert_eq(roi.pending, {})
+		end)
+	end)
+end)
 
 helpers.describe("a dashboard Purge", function()
 	for _, case in ipairs({
 		{ "succeeds once its tombstone is stored", true, true, "success Metrics purge done." },
-		{ "fails when the saved Studio read stays", true, false,
-			"error Metrics purge applied, but the saved" },
+		-- The store is purged whatever stays behind: the page must drop its data
+		{ "answers purged and reports a saved read that stays", true, false,
+			"error A copy of the purged history could not be removed", true },
 		{ "is refused when the ingest settles without it", false, true,
 			"error Metrics purge refused; the store is unchanged." },
 	}) do
@@ -134,9 +275,12 @@ helpers.describe("a dashboard Purge", function()
 			World.with(nil, function(manager, world)
 				package.loaded["metrics.engine.studio_snapshot"].retire = function() return case[3] end
 				world.rows[TOMBSTONE] = case[2] and { {} } or nil
+				world.rows["COUNT(*)"] = case[2] and { { mark = "1:4" } } or nil
 				local replies = {}
 				helpers.assert_eq(request(manager, "purge", replies), true)
-				helpers.assert_eq(replies, { { case[2] and case[3] } })
+				local purged = case[5]
+				if purged == nil then purged = case[2] and case[3] end
+				helpers.assert_eq(replies, { { purged, nil, case[5] == true and "held" or nil } })
 				helpers.assert_eq(world.appended[1].action, "metrics_purge")
 				helpers.assert_true(logged(world, case[4]) ~= nil, case[4])
 			end)

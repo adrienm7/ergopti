@@ -3530,6 +3530,7 @@
 	"menu.hotstrings.preview_bubbles": "Förhandsgranska bubblor",
 	"menu.hotstrings.repeat_key_toggle": "★-tangenten upprepar senaste tangenttryckning",
 	"menu.hotstrings.magic_key_space_enabled": "Lägg till ett mellanslag efter en expansion med ★",
+	"menu.hotstrings.typed_sums_enabled": "Skriv resultatet av en uträkning efter =",
 	"menu.hotstrings.backspace_restore_enabled": "Backsteg ångrar den senaste expansionen",
 	"menu.hotstrings.backspace_restore_window": "Tidsfönster för ångra med Backsteg",
 	"menu.hotstrings.backspace_restore_window_custom": "Annat värde…",

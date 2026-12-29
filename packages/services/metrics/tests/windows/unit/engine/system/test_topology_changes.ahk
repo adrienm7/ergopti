@@ -169,6 +169,7 @@ _KTC_Desktops() {
 	Gap := KLTopoConst.DESKTOP_SWITCH_MIN_GAP_MS
 	AssertFalse(KL_Topo_IsLikelyDesktopSwitch(false, 0, 9000), "the window left was closed")
 	AssertTrue(KL_Topo_IsLikelyDesktopSwitch(true, 0, 9000), "a window never seen before")
+	AssertTrue(KL_Topo_IsLikelyDesktopSwitch(true, 0, 1), "even when the computer has just started")
 	AssertFalse(KL_Topo_IsLikelyDesktopSwitch(true, 9000 - Gap, 9000), "back within the limit: a quick switch")
 	AssertTrue(KL_Topo_IsLikelyDesktopSwitch(true, 9000 - Gap - 1, 9000))
 }

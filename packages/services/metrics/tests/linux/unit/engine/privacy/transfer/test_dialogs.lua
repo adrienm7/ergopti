@@ -37,6 +37,8 @@ helpers.describe("statistics transfer: the vault windows", function()
 			helpers.assert_eq(world.shown.message, { "info", "T", "B" })
 			dialogs.refuse("T", "B")
 			helpers.assert_eq(world.shown.message, { "warning", "T", "B" })
+			dialogs.warn("T2", "B2")
+			helpers.assert_eq(world.shown.message, { "warning", "T2", "B2" })
 			dialogs.remind()
 			helpers.assert_eq(world.shown.notify, { "tr:dialog.metrics.vault_reminder",
 				{ title = "tr:dialog.metrics.vault_title", level = "warning" } })

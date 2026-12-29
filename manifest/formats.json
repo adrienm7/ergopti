@@ -430,6 +430,12 @@
 			"field": "schema_version"
 		},
 		{
+			"id": "hotstrings-typed-sum",
+			"files": ["{hotstrings.catalog}/common/typed_sum.json"],
+			"version": 1,
+			"field": "schema_version"
+		},
+		{
 			"id": "hotstrings-personal-info-defaults",
 			"files": ["{hotstrings.catalog}/common/personal_info/defaults.json"],
 			"version": 1,
@@ -668,6 +674,31 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-caps-word",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/caps_word.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-dates",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/dates.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-dictation",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/dictation.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-emoji",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-gestures",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/gestures.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-hotstrings",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/hotstrings.json"],
 			"version": 1
@@ -675,6 +706,16 @@
 		{
 			"id": "touch-keyboard-look",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/look.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-loops",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/loops.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-mail",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/mail.json"],
 			"version": 1
 		},
 		{
@@ -699,14 +740,30 @@
 			"data_keys": [""]
 		},
 		{
+			"id": "touch-keyboard-settings-english",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/en.json"],
+			"version": 1,
+			"data_keys": ["rows"]
+		},
+		{
 			"id": "touch-keyboard-settings-pages",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/pages.json"],
 			"version": 1,
 			"data_keys": ["pages"]
 		},
 		{
+			"id": "touch-keyboard-themes",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/themes.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-shapes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/shapes.json"],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-typing",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/typing.json"],
 			"version": 1
 		},
 		{
@@ -747,6 +804,11 @@
 			"files": ["{workflows}/catalog/common/steps.json"],
 			"version": 1,
 			"field": "schema_version"
+		},
+		{
+			"id": "touch-keyboard-emoji-styles",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/emoji/styles.json"],
+			"version": 1
 		}
 	],
 	"unversioned": [

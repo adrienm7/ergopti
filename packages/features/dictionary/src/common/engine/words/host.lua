@@ -1,0 +1,161 @@
+--- _shared/dictionary/engine/words/host.lua
+
+--- ==============================================================================
+--- MODULE: Words In Context, The Windows Host's Requests (Shared)
+--- DESCRIPTION:
+--- What the Windows words host (words_host.c, beside the export host of the
+--- layout editor) answers, one line for one line: the host only
+--- carries them, the decisions are those of the words service (service.lua)
+--- that macOS and Linux call in their own Lua. A request is « name TAB
+--- fields »; a text in a field writes its tab, line break and backslash as
+--- \t, \n and \\. An answer is « ok TAB fields », « none », or
+--- « refused TAB why » for a request it cannot answer.
+--- ==============================================================================
+
+local Service = require("dictionary.engine.words.service")
+local Keys = require("dictionary.engine.words.data.keys")
+local Replay = require("dictionary.engine.words.replay")
+
+local M = {}
+
+local UNESCAPED = { t = "\t", n = "\n", ["\\"] = "\\" }
+local ESCAPED = { ["\t"] = "\\t", ["\n"] = "\\n", ["\\"] = "\\\\" }
+
+--- A text of a field, its signs written back.
+function M.unescape(text)
+	return (text:gsub("\\(.)", function(sign)
+		local plain = UNESCAPED[sign]
+		if not plain then error("an unknown escape in a request: \\" .. sign, 0) end
+		return plain
+	end))
+end
+
+--- A text for a field.
+function M.escape(text)
+	return (text:gsub("[\t\n\\]", ESCAPED))
+end
+
+local function fields_of(line)
+	local out = {}
+	for field in (line .. "\t"):gmatch("([^\t]*)\t") do out[#out + 1] = M.unescape(field) end
+	return out
+end
+
+local function list(text)
+	local out = {}
+	for item in text:gmatch("[^,]+") do out[#out + 1] = item end
+	return out
+end
+
+--- « letter,left,top,width,height;… » as the keys of a layout.
+local function keys_of(text)
+	local drawn = {}
+	for key in text:gmatch("[^;]+") do
+		local letter, left, top, width, height = key:match("^(.-),([%d.-]+),([%d.-]+),([%d.-]+),([%d.-]+)$")
+		if not letter then error("a key that is no key: " .. key, 0) end
+		drawn[#drawn + 1] = Keys.key(letter, tonumber(left), tonumber(top), tonumber(width), tonumber(height))
+	end
+	return Keys.new(drawn)
+end
+
+--- « ok », then each value as a field.
+local function answer_list(values)
+	local fields = { "ok" }
+	for _, value in ipairs(values) do fields[#fields + 1] = M.escape(value) end
+	return table.concat(fields, "\t")
+end
+
+local function answer(...)
+	return answer_list({ ... })
+end
+
+--- The requests, by name; each answers the fields after its name.
+local function requests(read_data)
+	local state = {}
+	local function must(name)
+		local text, why = read_data(name)
+		if not text then error(why, 0) end
+		return text
+	end
+	local function service()
+		if not state.service then error("no open request yet", 0) end
+		return state.service
+	end
+	return {
+		-- open, the keys of the layout, the words the user's typing taught: the service, without a language yet.
+		open = function(f)
+			state.service = Service.new({ charset = must("common/charset.txt"), rules = must("languages/context.toml"),
+				keys = keys_of(f[2]), saved = f[3] })
+			return answer()
+		end,
+		load = function(f)
+			service():add_language(f[2], must(f[3]), must(f[4]))
+			return answer()
+		end,
+		-- The file a driver downloaded and unpacked (packed.lua), by its name in the data folder.
+		["load-packed"] = function(f)
+			service():add_packed(f[2], must(f[3]))
+			return answer()
+		end,
+		unload = function(f)
+			service():remove_language(f[2])
+			return answer()
+		end,
+		languages = function(f)
+			service():set_languages(list(f[2]), list(f[3] or ""))
+			return answer()
+		end,
+		keys = function(f)
+			service():set_keys(keys_of(f[2]))
+			return answer()
+		end,
+		correct = function(f)
+			local made = service():correct(f[3], f[2])
+			if not made then return "none" end
+			return answer(made.text, tostring(made.erase), made.kind, made.word)
+		end,
+		suggest = function(f)
+			return answer_list(service():suggest(f[4], f[2], tonumber(f[3])))
+		end,
+		learn = function(f)
+			service():learn(f[2])
+			return answer()
+		end,
+		keep = function(f)
+			service():keep(f[2])
+			return answer()
+		end,
+		forget = function(f)
+			service():forget(f[2])
+			return answer()
+		end,
+		learned = function() return answer_list(service():learned()) end,
+		save = function() return answer(service():save()) end,
+		-- The shared questions of test-word-context.cjs, read from the catalog the host is given as its data.
+		["replay-open"] = function(f)
+			state.replay = Replay.new(function(name) return read_data(name) end, list(f[2]))
+			return answer()
+		end,
+		replay = function(f, line)
+			if not state.replay then error("no replay-open yet", 0) end
+			return state.replay(line:sub(#"replay\t" + 1))
+		end,
+	}
+end
+
+--- The handler of one host: request line in, answer line out.
+--- @param read_data function read_data(name): the text of a file of the data folder, or nil and why.
+--- @return function
+function M.new(read_data)
+	local named = requests(read_data)
+	return function(line)
+		local name = line:match("^[^\t]*")
+		local request = named[name]
+		if not request then return "refused\tunknown request " .. name end
+		local ok, result = pcall(request, name == "replay" and {} or fields_of(line), line)
+		if not ok then return "refused\t" .. M.escape(tostring(result)) end
+		return result
+	end
+end
+
+return M

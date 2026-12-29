@@ -3530,6 +3530,7 @@
 	"menu.hotstrings.preview_bubbles": "فقاعات المعاينة",
 	"menu.hotstrings.repeat_key_toggle": "مفتاح ★ يكرر آخر ضغطة",
 	"menu.hotstrings.magic_key_space_enabled": "إضافة مسافة بعد التوسيع بمفتاح ★",
+	"menu.hotstrings.typed_sums_enabled": "كتابة نتيجة العملية الحسابية بعد =",
 	"menu.hotstrings.backspace_restore_enabled": "مفتاح المسح للخلف يلغي آخر توسيع",
 	"menu.hotstrings.backspace_restore_window": "مهلة الإلغاء بمفتاح المسح للخلف",
 	"menu.hotstrings.backspace_restore_window_custom": "قيمة أخرى…",

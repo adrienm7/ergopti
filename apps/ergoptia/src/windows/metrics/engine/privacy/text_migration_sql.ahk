@@ -167,12 +167,13 @@ _KL_Mig_Unquote(literal) {
 }
 
 ; Reads the row of a statement that inserts into a table this pass converts.
+; @param Convertible Boolean False to read the row of any other table of events too.
 ; @return Object|Integer {table, columns, fields, valuesOpen, valuesClose}, 0 for
 ;   any other statement, or -1 for a row this parser does not understand.
-_KL_Mig_ParseRow(sql) {
+_KL_Mig_ParseRow(sql, Convertible := true) {
 		markerPos := _KL_Mig_StatementStart(sql)
 		if !RegExMatch(SubStr(sql, markerPos, 64), "\A\Q" . KL_MIG_INSERT_PREFIX . "\E(events_\w+) ", &Head)
-				|| !KL_MIG_TABLES.Has(Head[1])
+				|| (Convertible && !KL_MIG_TABLES.Has(Head[1]))
 				return 0
 
 		columnsOpen := InStr(sql, "(", , markerPos)

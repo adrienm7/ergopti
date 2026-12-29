@@ -4,6 +4,9 @@
 		"central": "https://repo1.maven.org/maven2",
 		"google": "https://maven.google.com"
 	},
+	"mirrors": {
+		"central": "https://maven-central.storage-download.googleapis.com/maven2"
+	},
 	"libraries": [
 		{
 			"use": "api",

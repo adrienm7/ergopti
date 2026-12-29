@@ -117,6 +117,8 @@ final class Aims {
 	/** Whether something was learned since the last save, and how many touches the areas were computed from. */
 	private boolean dirty;
 	private int measured = -1;
+	/** How many times the areas were computed. */
+	private int turn;
 	private final List<Touch> pending = new ArrayList<Touch>();
 	private final Map<String, float[]> moved = new HashMap<String, float[]>();
 
@@ -152,6 +154,11 @@ final class Aims {
 		return place.touches;
 	}
 
+	/** Changes whenever the areas may have. */
+	int turn() {
+		return turn;
+	}
+
 	/** Whether the areas have moved. */
 	boolean ready() {
 		return on && place.touches >= LEAST;
@@ -164,6 +171,7 @@ final class Aims {
 	/** Computes how far each area moves. It only changes between two fields, never under the finger. */
 	private void measure() {
 		measured = place.touches;
+		turn++;
 		moved.clear();
 		if (!ready()) return;
 		float n = 0,

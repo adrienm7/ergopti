@@ -71,6 +71,12 @@ final class Known {
 				return true;
 			}
 		},
+		/** A sign and its count on each line. */
+		TAKEN = new Rule() {
+			boolean takes(Object v) {
+				return v instanceof String && ((String) v).matches("([^\\n]+ \\d{1,3}\\n)*");
+			}
+		},
 		/** « emoji its tone;… » */
 		TONED = new Rule() {
 			boolean takes(Object v) {
@@ -82,6 +88,22 @@ final class Known {
 		TURNED = new Rule() {
 			boolean takes(Object v) {
 				return v instanceof String && Turns.reads((String) v);
+			}
+		},
+		/** An object that gives each of its names a text. */
+		NAMED = new Rule() {
+			boolean takes(Object v) {
+				try {
+					JSONObject o = new JSONObject((String) v);
+					for (Iterator<String> i = o.keys(); i.hasNext(); ) {
+						if (!(o.get(i.next()) instanceof String)) return false;
+					}
+					return true;
+				} catch (JSONException e) {
+					return false;
+				} catch (ClassCastException e) {
+					return false;
+				}
 			}
 		},
 		KEYS = new Rule() {
@@ -179,17 +201,26 @@ final class Known {
 			Layers.LOCKED,
 			Lessons.ON,
 			Autofills.ON,
-			Reglages.PREVIEW
+			Reglages.PREVIEW,
+			Dates.ON,
+			TryField.ON,
+			Reglages.ALL,
+			Backup.WORDS
 		);
 		for (int i = 0; i < KeyboardView.TOOLS.length; i++) put(YES, "tool" + i);
-		put(COLOR, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
+		put(COLOR, Palette.TOP, "cBack", "cKey", "cFn", "cText", "cEnter", "cHot");
 		put(MOMENT, "backAt", "captureSeen", Clavier.LEARNED);
-		put(TEXT, "layout", "last", "mine", "voiceEngine", Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
+		put(TEXT, "layout", "last", "mine", "voiceEngine", Tools.ORDER, Mails.KNOWN, Web.SOURCE, PerApp.SEEN);
+		// A style this version does not know is drawn by the phone.
+		put(TEXT, EmojiStyle.STYLE);
 		put(COUNTED, EmojiUses.COUNTS);
+		put(number(0, Memes.MOST), Memes.COUNT);
 		put(TONED, EmojiUses.TONES);
+		put(TAKEN, HeldUses.COUNTS);
 		put(ENGINE, "dictation");
 		put(one("", "image", "gif", "video"), "back");
-		put(one(Palette.THEMES), "theme");
+		put(one(both(Palette.THEMES, Palette.READY)), "theme");
+		put(one(with(both(Palette.THEMES, Palette.READY), "")), Palette.NIGHT);
 		put(one(Dress.STYLES), "style");
 		put(one(KeyboardView.THIRDS), "third");
 		put(one(KeyboardView.WORD_SIGNS), "wordSign");
@@ -207,18 +238,29 @@ final class Known {
 		put(one(with(Store.SHAPES)), "shape*");
 		put(one(with(Board.LAST)), "last*");
 		put(one(with(Board.MIDDLE)), "middle*");
-		put(number(0, 35), "gap*", "gap" + Lying.END + "*");
-		put(number(0, 150), "apart*", "apart" + Lying.END + "*");
+		put(number(0, 35), "gap*", "gap" + Lying.END + "*", "gap" + Lying.OPEN_END + "*");
+		put(number(0, 150), "apart*", "apart" + Lying.END + "*", "apart" + Lying.OPEN_END + "*");
 		ENDS.put(PerApp.LAYOUT, TEXT);
 		ENDS.put(PerApp.CORRECT, one(with(Clavier.CORRECTS, PerApp.SAME)));
 		ENDS.put(PerApp.TIPS, one(PerApp.ONS));
 		ENDS.put(PerApp.HOT, one(PerApp.ONS));
 		BEGINNINGS.put(Turns.KEY, TURNED);
+		BEGINNINGS.put(Held.KEYS, NAMED);
+		put(one(Roles.TAPS), names(false));
+		put(one(Roles.HOLDS), names(true));
+		for (String id : Roles.KEYS)
+			for (int press : Roles.PRESSES) {
+				put(one(Roles.TAPS_AGAIN), Roles.againKey(id, press, false));
+				put(one(Roles.HOLDS_AGAIN), Roles.againKey(id, press, true));
+			}
+		for (String key : Navigation.keys()) put(one(with(Navigation.VALUES, Navigation.ADVISED)), Navigation.KEY + key);
+		BEGINNINGS.put(Keyboards.KEY, TEXT);
 		BEGINNINGS.put("own_", KEYS);
 		BEGINNINGS.put(Practice.DONE, number(0, Shared.Practice.STAGES_ID.length));
 		BEGINNINGS.put(Practice.BEST, number(0, Integer.MAX_VALUE));
 		BEGINNINGS.put("family_", YES);
 		BEGINNINGS.put(Predictor.LANGUAGE, YES);
+		BEGINNINGS.put(Predictor.FIXES, YES);
 		BEGINNINGS.put("gif_", YES);
 		BEGINNINGS.put(Web.KEY, TEXT);
 		BEGINNINGS.put("gesture_", ACTION);
@@ -226,6 +268,19 @@ final class Known {
 	}
 
 	private Known() {}
+
+	private static String[] both(String[] a, String[] b) {
+		String[] r = Arrays.copyOf(a, a.length + b.length);
+		System.arraycopy(b, 0, r, a.length, b.length);
+		return r;
+	}
+
+	/** The settings of the taps, or of the holds, of a physical keyboard. */
+	private static String[] names(boolean holds) {
+		String[] r = new String[Roles.KEYS.length];
+		for (int i = 0; i < r.length; i++) r[i] = holds ? Roles.holdKey(Roles.KEYS[i]) : Roles.tapKey(Roles.KEYS[i]);
+		return r;
+	}
 
 	private static String[] with(String[] values) {
 		return with(values, Mode.AS_NARROW);

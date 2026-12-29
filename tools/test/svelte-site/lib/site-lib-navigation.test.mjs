@@ -72,6 +72,16 @@ function tables(navigation) {
 			android: '/download/android'
 		}
 	);
+	assert.deepEqual(
+		{ ...navigation.FEATURE_PAGES },
+		Object.fromEntries(
+			['windows', 'macos', 'linux', 'android', 'ios'].map((system) => [
+				system,
+				`${ROUTES.features}/${system}`
+			])
+		)
+	);
+	assert.ok(Object.isFrozen(navigation.FEATURE_PAGES));
 	assert.ok(Object.isFrozen(navigation.COMPARISONS) && Object.isFrozen(navigation.DOWNLOAD_PAGES));
 }
 

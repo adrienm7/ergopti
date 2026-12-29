@@ -39,7 +39,8 @@ const PERMISSIONS = Object.freeze([
 	'android.permission.READ_EXTERNAL_STORAGE',
 	'android.permission.READ_MEDIA_IMAGES',
 	'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
-	'android.permission.RECORD_AUDIO'
+	'android.permission.RECORD_AUDIO',
+	'android.permission.VIBRATE'
 ]);
 const LOOKS = ['light', 'dark'];
 
@@ -160,7 +161,7 @@ for (const id of ['barBelow', 'digitsBelow'])
 assert.equal(named(settings, 'signsBelow').default, false, 'the two signs are in the bar at first');
 for (const id of ['sizesApart', 'lowBattery', 'nameApps', 'glideWords'])
 	assert.equal(named(settings, id).default, false, `${id} is off until the user turns it on`);
-for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller'])
+for (const id of ['sums', 'shiftCase', 'physicalBar', 'speller', 'starSpace'])
 	assert.equal(named(settings, id).default, true, `${id} is on at first`);
 assert.match(source('Names'), /getBoolean\(CONTACTS, false\)/, 'no contact is read at first');
 assert.deepEqual(
@@ -189,6 +190,14 @@ const shapes = shared('features', 'touch-keyboard', 'catalog', 'common', 'shapes
 assert.match(source('Clips'), /MONTH = Shared\.Clipboard\.USUAL_DAYS;/);
 const kept = shared('services', 'clipboard', 'catalog', 'common', 'clipboard.json');
 assert.equal(kept.usualDays, 30, 'copies are kept for the month the page says');
+assert.deepEqual(
+	[kept.pictures.usualDays, kept.pictures.usualCount, named(settings, 'clipPictures').default],
+	[7, 50, true],
+	'copied pictures are kept for the week and in the number the page says'
+);
+assert.equal(named(settings, 'clipSensitive').default, 60, 'a copied password stays for one hour');
+assert.equal(named(settings, 'clipPrivate').default, true, 'so does what a private window copies');
+assert.equal(named(settings, 'typedSecrets').default, 0, 'no typed password is kept at first');
 assert.match(source('Clips'), /getInt\("clipDays", MONTH\)/);
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
@@ -215,6 +224,21 @@ if (android('tests', 'unit', 'Bench.java').includes('getProperty("ergopti.words"
 		'the pictures have no words'
 	);
 
+// A new kind of file to download would need its words in the privacy part.
+assert.deepEqual(
+	classes.filter((file) => /new Downloads\(/.test(source(path.basename(file, '.java')))),
+	['EmojiStyle.java', 'Languages.java'],
+	'the app downloads the words of the languages and the emojis, nothing else'
+);
+const emojiStyles = shared(
+	'features',
+	'touch-keyboard',
+	'catalog',
+	'common',
+	'emoji',
+	'styles.json'
+);
+
 const folder = repoPaths.abs('site_img', 'phone');
 const scenes = Object.keys(texts.en.phone.pictures).sort();
 assert.deepEqual(
@@ -225,6 +249,7 @@ assert.deepEqual(
 
 for (const [code, words] of Object.entries(texts)) {
 	const { phone, download } = words;
+	assert.doesNotMatch(JSON.stringify(words), /iPhone|iPad/, `${code}: the system is called iOS`);
 	const privacy = Object.values(phone.privacy.gifs).join(' ').toLowerCase();
 	for (const site of new Set(sites)) assert.ok(privacy.includes(site), `${code}: ${site} is named`);
 	for (const sent of SENT[code]) assert.ok(privacy.includes(sent), `${code}: ${sent} is told`);
@@ -241,6 +266,10 @@ for (const [code, words] of Object.entries(texts)) {
 	if (code === 'fr')
 		for (const name of corrected)
 			assert.ok(phone.help.items.corrected.answer.includes(name.toLowerCase()), name);
+	assert.ok(
+		phone.adjust.items.emojis.text.includes(words.site.numbers[emojiStyles.sets.length]),
+		`${code}: the app has ${emojiStyles.sets.length} styles of emojis`
+	);
 	const said = words.site.numbers[shapes];
 	assert.ok(
 		phone.adjust.items.shapes.title.toLowerCase().startsWith(said),

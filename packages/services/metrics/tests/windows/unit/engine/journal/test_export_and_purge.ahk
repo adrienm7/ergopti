@@ -12,6 +12,7 @@
 
 #Include %A_ScriptDir%/support/metrics/journal_home.ahk
 #Include %A_ScriptDir%/support/metrics/child_cases.ahk
+#Include %A_ScriptDir%/support/metrics/dashboard_home.ahk
 
 ; Runs Body over a metrics folder of one device, whose journal takes the rows.
 _KEP_Run(Body, Home) {
@@ -68,6 +69,47 @@ _KEP_Purge(Home) {
 }
 Test("Export and purge: a purge removes what was typed before it (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Purge)))
+
+; The page that asks for a purge, or for an export, is told how it ended.
+_KEP_Asked(Home) {
+	Told := [], Page := {}
+	Page.DefineProp("PostWebMessageAsString", {Call: (This, Text) => Told.Push(Text)})
+	KLWV.windows["typing"] := Map("epoch", 1, "webview", Page, "metrics_dir", Home.Root)
+	Ask(Kind, Id) => KLWV_OnWebMessage("typing", 1, Page, {TryGetWebMessageAsString: (*) => '{"action":"metrics_' . Kind . '","maintenance_id":' . Id . "}"})
+	Ask("purge", 5), Dashboard_LetTimersRun()
+	AssertEqual(1, JournalHome_Logged(Home, "Metrics purge done."))
+	AssertEqual('{"type":"metrics_maintenance","maintenance_id":5,"ok":true,"state":"","path":""}', Told[Told.Length], "the answer comes last")
+	AssertEqual(1, KLWV_RunMaintenance("typing", 1, "purge", 6, Home.Root), "the page heard it")
+}
+Test("Export and purge: the page that asked is answered (purge-answered)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Asked)))
+
+; Words typed since the last write, and a word begun, reach the journal after the purge
+; itself: they are older than it all the same.
+_KEP_PurgeUnwritten(Home) {
+	global _Stub_AppendLogHook
+	Typed(Timestamp) => Map("type", "typing", "_event_id", Keystats.next_event_id++, "timestamp", Timestamp, "text", "secret",
+		"app", "fixture.exe", "events", [["s", 90, Map()], ["e", 90, Map()]])
+	Before := KL_NowTimestamp(), Push := _Stub_AppendLogHook, At := ""
+	_Stub_AppendLogHook := (Entry) => (Push.Call(Entry), At := Entry["timestamp"], Keystats._pending_entries.Push(Typed(Before), Typed(At)))
+	Kept() {
+		Db := KLR_BuildDatabase(Home.Root)
+		return SQLite_Query(Db, "SELECT COUNT(*) AS n FROM events_typing;")[1]["n"] . " "
+			. SQLite_Query(Db, "SELECT COUNT(*) AS n FROM ngram_bigrams;")[1]["n"]
+	}
+	AssertTrue(KL_RunMetricsMaintenance("purge", Home.Root)["ok"])
+	AssertEqual("0 0", Kept(), "neither the row nor what is counted from it")
+	Keystats._pending_entries := [Typed(Before)]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	KLR_ResetCache()
+	AssertEqual("0 0", Kept(), "nor when it is written later still")
+	Keystats._pending_entries := [Typed("2099-01-01 10:00:00.000")]
+	AssertTrue(KL_IngestOnce(true)["ok"])
+	KLR_ResetCache()
+	AssertEqual("1 1", Kept(), "what is typed after it counts")
+}
+Test("Export and purge: words not written yet do not come back (purge-unwritten)",
+	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_PurgeUnwritten)))
 
 ; The temporary folder holds typed words too: what the dashboards saved, and what a
 ; driver that was killed left.
@@ -209,4 +251,4 @@ Test("Export and purge: an export is a copy that opens (export-and-purge)",
 	JournalHome_Run.Bind(_KEP_Run.Bind(_KEP_Export)))
 
 Test("Export and purge: each step, and what is said when one refuses (export-and-purge)",
-	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 10))
+	ChildCases_Run.Bind("journal\maintenance_steps_body.ahk", 12))

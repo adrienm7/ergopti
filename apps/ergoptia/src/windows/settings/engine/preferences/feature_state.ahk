@@ -286,6 +286,9 @@ ReadScriptConfig(Cache) {
 		; Whether a space follows a hotstring the magic key expanded.
 		global HSE_MagicKeySpaceEnabled
 		HSE_MagicKeySpaceEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
+		; Whether « = » after a sum types its result.
+		global HSE_TypedSumsEnabled
+		HSE_TypedSumsEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.TYPED_SUMS_ENABLED)
 		; The preview-bubble switches: the stored value, or the manifest default.
 		global HSE_PreviewSwitches
 		HSE_PreviewSwitches := Map()

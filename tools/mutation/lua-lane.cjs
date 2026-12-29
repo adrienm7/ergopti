@@ -9,7 +9,12 @@
  * FEATURES & RATIONALE:
  * 1. Each test file runs once under a line hook first; a mutant then runs only
  *    the files that reach its line, the likeliest to kill it first
- *    (kill-order.cjs), in runs that grow: most mutants never meet the others.
+ *    (kill-order.cjs), in short runs that grow: most mutants never meet the
+ *    others. A long run keeps the end of what it printed, so the test that
+ *    ended it is learned all the same.
+ *    An interpreter may build a whole table of constants in one instruction, at
+ *    its opening brace, so a line of a table without coverage of its own is
+ *    reached where its table opens, or else by every file that loads the source.
  * 2. The coverage of a test file is kept while that file and every file that is
  *    not a test stay the same, so writing a test measures that test alone.
  * 3. A test the line hook breaks is measured by the files it loads instead, and
@@ -30,13 +35,16 @@ const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { KillOrder } = require('./kill-order.cjs');
+const { stopTree } = require('./process-tree.cjs');
+const { tokenize } = require('./tokens.cjs');
 
 const DRIVERS = {
 	linux: { interpreter: 'luajit', root: rel('ergoptia.linux') },
 	macos: { interpreter: 'lua', root: rel('ergoptia.macos') }
 };
-// The files of the first runs of a mutant; the last run takes all the others.
-const RUN_FILES = [3, 12];
+// The files of the first runs of a mutant, and of each run after them.
+const RUN_FILES = [1, 2, 4, 8];
+const LATER_RUN_FILES = 10;
 const COVERAGE_TIMEOUT_MS = 600000;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
@@ -47,13 +55,33 @@ const STATEMENT_LINES = 40;
 
 const MOST_OUTPUT = 200000;
 const LOADING = />>> Loading (\S+)/g;
+const LOADING_LINE = />>> Loading \S+\n/g;
 
 // Stands for every line of a file.
 const WHOLE = '*';
 
 const digest = (value) => createHash('sha256').update(value).digest('hex');
 
-/** Runs one command in its own process group and ends the whole group on timeout. */
+/** The end of what a run printed, after the last module it named before that end. */
+function outputTail() {
+	let tail = '';
+	let named = '';
+	return {
+		add(text) {
+			tail += text;
+			const cut = tail.length - MOST_OUTPUT;
+			if (cut <= 0) return;
+			for (const found of tail.matchAll(LOADING_LINE)) {
+				if (found.index >= cut) break;
+				named = found[0];
+			}
+			tail = tail.slice(cut);
+		},
+		text: () => named + tail
+	};
+}
+
+/** Runs one command in its own process group and ends all it started on timeout. */
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
 		const child = spawn(
@@ -61,11 +89,8 @@ function run(command, args, options) {
 			['-c', `ulimit -v ${MEMORY_KB}; exec "$@"`, 'limited', command, ...args],
 			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
 		);
-		let output = '';
-		for (const stream of [child.stdout, child.stderr])
-			stream.on('data', (text) => {
-				if (output.length < MOST_OUTPUT) output += text;
-			});
+		const output = outputTail();
+		for (const stream of [child.stdout, child.stderr]) stream.on('data', output.add);
 		let timedOut = false;
 		const stop = () => {
 			try {
@@ -76,14 +101,18 @@ function run(command, args, options) {
 		};
 		const timer = setTimeout(() => {
 			timedOut = true;
-			stop();
+			stopTree(child.pid);
 		}, options.timeoutMs);
-		child.on('error', reject);
+		// Nothing started: the time limit must not fire on a process that never was.
+		child.on('error', (error) => {
+			clearTimeout(timer);
+			reject(error);
+		});
 		child.on('exit', (status) => {
 			clearTimeout(timer);
 			// A child the test left behind would hold the output pipes open.
 			stop();
-			resolve({ status, timedOut, output });
+			resolve({ status, timedOut, output: output.text() });
 		});
 	});
 }
@@ -147,24 +176,38 @@ function loadable(interpreter, folder, texts) {
 /** Splits the files of a mutant, in their order, into its runs. */
 function runsOf(testFiles) {
 	const runs = [];
-	let from = 0;
-	for (const size of [...RUN_FILES, testFiles.length]) {
+	for (let from = 0; from < testFiles.length; ) {
+		const size = RUN_FILES[runs.length] || LATER_RUN_FILES;
 		runs.push(testFiles.slice(from, from + size));
 		from += size;
 	}
-	return runs.filter((files) => files.length > 0);
+	return runs;
 }
 
 /**
- * The test file a run stopped in, or null when its output was cut before it.
+ * The test file a run stopped in, or null when it named none of them last.
  * @param {string} output What tests/run.lua printed: it names each module it loads.
  * @param {string[]} testFiles The files of the run.
  */
 function stoppedIn(output, testFiles) {
-	if (output.length >= MOST_OUTPUT) return null;
 	const last = [...output.matchAll(LOADING)].pop();
 	const end = last && `/${last[1].replaceAll('.', '/')}.lua`;
 	return testFiles.find((file) => end && runnerPath(file).endsWith(end)) || null;
+}
+
+/**
+ * The lines opening the table constructors around an offset, the innermost first.
+ * @param {{text: string, start: number, line: number}[]} tokens Those of the file.
+ * @param {number} offset Where the mutant starts.
+ */
+function constructorsAround(tokens, offset) {
+	const open = [];
+	for (const { text, start, line } of tokens) {
+		if (start >= offset) break;
+		if (text === '{') open.push(line);
+		else if (text === '}') open.pop();
+	}
+	return open.reverse();
 }
 
 /** One driver's unit suite, in the sandboxes. */
@@ -175,6 +218,7 @@ class LuaLane {
 		this.data = dataDigest(files, repo);
 		this.hashes = new Map();
 		this.coverage = new Map();
+		this.tokens = new Map();
 		this.order = new KillOrder();
 	}
 
@@ -264,12 +308,43 @@ class LuaLane {
 			.map(([file]) => file);
 	}
 
-	/** The test files reaching a mutant. */
-	select(paths, { line, endLine }) {
+	/** The test files executing any line of one of these files, quickest first. */
+	loading(paths) {
+		return [...this.coverage]
+			.filter(([, { sets }]) => paths.some((file) => sets[file]?.size > 0))
+			.sort((left, right) => left[1].ms - right[1].ms)
+			.map(([file]) => file);
+	}
+
+	/** The lines opening the table constructors around a mutant. */
+	constructorsOf({ source, start }) {
+		// A caller that asks about a line alone names no place inside a table.
+		if (source === undefined) return [];
+		if (!this.tokens.has(source)) this.tokens.set(source, tokenize(source, 'lua'));
+		return constructorsAround(this.tokens.get(source), start);
+	}
+
+	/** The test files executing a mutant's line, or what stands for it. */
+	reaching(paths, mutant) {
+		const { line, endLine } = mutant;
 		let found = this.executing(paths, [line, endLine]);
+		if (found.length > 0) return found;
+		const openings = this.constructorsOf(mutant);
+		for (const opening of openings) {
+			found = this.executing(paths, [opening]);
+			if (found.length > 0) return found;
+		}
+		// An earlier line of a function may run for fewer files than the table is built for.
+		if (openings.length > 0) return this.loading(paths);
 		for (let back = 1; back <= STATEMENT_LINES && found.length === 0; back += 1)
 			found = this.executing(paths, [line - back]);
-		return [...found, ...this.executing(paths, [WHOLE])];
+		return found;
+	}
+
+	/** The test files reaching a mutant. */
+	select(paths, mutant) {
+		const whole = this.executing(paths, [WHOLE]);
+		return [...new Set([...this.reaching(paths, mutant), ...whole])];
 	}
 
 	loads(texts) {
@@ -280,9 +355,9 @@ class LuaLane {
 	 * Runs a mutant already written to the worker's sandbox. It survives only
 	 * when every file passed, whatever their order.
 	 */
-	async judge(worker, testFiles, _expected, { file: source }) {
+	async judge(worker, testFiles, _expected, { file: source, line }) {
 		const describe = (file) => ({ file, ms: this.coverage.get(file).ms });
-		for (const chunk of runsOf(this.order.sort(source, testFiles, describe))) {
+		for (const chunk of runsOf(this.order.sort(source, testFiles, describe, line))) {
 			const usual = chunk.reduce((sum, file) => sum + this.coverage.get(file).ms, 0);
 			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
 			const hook = { LUA_INIT: `@${path.join(__dirname, 'failfast.lua')}` };
@@ -290,7 +365,7 @@ class LuaLane {
 			if (result.timedOut) return { state: 'timeout', tests: chunk };
 			if (result.status !== 0) {
 				const killer = stoppedIn(result.output, chunk);
-				if (killer) this.order.record(source, killer);
+				if (killer) this.order.record(source, killer, line);
 				return { state: 'killed', tests: chunk };
 			}
 		}

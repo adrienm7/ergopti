@@ -204,6 +204,24 @@ _KLBR_CopyFails(Home) {
 }
 Test("Backup copy: a failure keeps the former copy and names the file (backup-copy)", VaultHome_Run.Bind(_KLBR_CopyFails))
 
+_KLBR_UnreadableFolder(Home) {
+	_KLBR_Prepare(Home)
+	Hotstrings := Home.Config . "\hotstrings", Devices := Home.Metrics . "\by_device"
+	DirDelete(Hotstrings, true)
+	AssertTrue(KL_Backup_Now(Home.Metrics, Home.Config)["ok"], "a folder that does not exist holds nothing")
+	AssertTrue(KL_Backup_SetFolder(Home.Root . "\cloud"))
+	; What stands at the folder's place is there and cannot be listed
+	VaultHome_Put(Hotstrings, "")
+	_KLBR_AssertFails(Home, "copy-failed:unreadable-folder", 0)
+	DirDelete(Devices, true)
+	AssertEqual("", KL_Transfer_Export(Home.Metrics, Home.Root . "\moved", &Reason := ""))
+	AssertEqual("nothing-to-transfer", Reason)
+	VaultHome_Put(Devices, "")
+	AssertEqual("", KL_Transfer_Export(Home.Metrics, Home.Root . "\moved", &Reason := ""))
+	AssertEqual("unreadable-folder", Reason, "statistics are there")
+}
+Test("Backup copy: a folder that cannot be listed is no empty one (backup-copy)", VaultHome_Run.Bind(_KLBR_UnreadableFolder))
+
 _KLBR_CopyRefused(Home) {
 	_KLBR_Prepare(Home)
 	KLBackup.running := true

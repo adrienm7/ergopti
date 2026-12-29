@@ -35,14 +35,15 @@ const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
+const systemLayouts = require('./make-system-layouts.cjs');
 const wordFiles = require('./word-files.cjs');
 
 const ANDROID = repoPaths.abs('ergoptia.android');
 const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
-/** The word engine, and its part generated from the Lua the computers run. */
-const ENGINE = ['src', '_generated'].map((folder) =>
-	path.join(repoPaths.abs('dictionary.package'), folder, 'android', 'engine')
+/** The engines of the packages: the words and the tap-hold keys, each with its generated part. */
+const ENGINES = ['dictionary.package', 'tap_hold.package'].flatMap((id) =>
+	['src', '_generated'].map((folder) => path.join(repoPaths.abs(id), folder, 'android', 'engine'))
 );
 /** Where Ubuntu puts its Android platform. */
 const UBUNTU_SDK = '/usr/lib/android-sdk';
@@ -86,6 +87,23 @@ function run(name, args, cwd = ANDROID) {
 	if (result.status !== 0) throw new Error(`${name} failed (${result.status ?? result.signal})`);
 }
 
+/**
+ * Stops at a lambda or a method reference: javac makes both with a class of Java that Android has not, and dalvik-exchange
+ * leaves them as they are. The suites run them, since they run on Java; a phone stops the keyboard there.
+ */
+function refuseLambdas(classes) {
+	const wrong = fs
+		.readdirSync(classes, { recursive: true })
+		.filter((file) => file.endsWith('.class'))
+		.filter((file) =>
+			fs.readFileSync(path.join(classes, file)).includes('java/lang/invoke/LambdaMetafactory')
+		);
+	if (wrong.length > 0)
+		throw new Error(
+			`no phone runs a lambda, write an anonymous class instead: ${wrong.sort().join(', ')}`
+		);
+}
+
 /** The manifest and the strings, with the names and the version of the manifests. */
 function resources() {
 	const values = {
@@ -103,6 +121,13 @@ function resources() {
 	fs.writeFileSync(path.join(OUT, 'AndroidManifest.xml'), text);
 	fs.cpSync(path.join(ANDROID, 'res'), path.join(OUT, 'res'), { recursive: true });
 	icon();
+	for (const [file, text] of systemLayouts.files()) resource(file, text);
+}
+
+/** Writes one file of the resources. */
+function resource(file, text) {
+	fs.mkdirSync(path.dirname(path.join(OUT, 'res', file)), { recursive: true });
+	fs.writeFileSync(path.join(OUT, 'res', file), text);
 }
 
 /**
@@ -123,17 +148,13 @@ function icon() {
 	const around = /<g transform="(rotate[^"]+)"/.exec(svg)?.[1];
 	if (segments.length !== 5 || stars.length !== 2 || !around)
 		throw new Error(`${LOGO}: five segments and two stars were expected`);
-	const write = (file, text) => {
-		fs.mkdirSync(path.dirname(path.join(OUT, 'res', file)), { recursive: true });
-		fs.writeFileSync(path.join(OUT, 'res', file), text);
-	};
 	const star = (list) =>
 		vector(ICON.star, groups(around, list.map((p) => groups(p.moves, shape(p))).join('')));
-	write('drawable/icon_back.xml', vector(ICON.segments, segments.map(shape).join('')));
-	write('drawable/icon_star.xml', star(stars));
-	write('drawable/icon_plain.xml', star(stars.slice(-1)));
+	resource('drawable/icon_back.xml', vector(ICON.segments, segments.map(shape).join('')));
+	resource('drawable/icon_star.xml', star(stars));
+	resource('drawable/icon_plain.xml', star(stars.slice(-1)));
 	const layer = (name, drawable) => `<${name} android:drawable="@drawable/${drawable}"/>`;
-	write(
+	resource(
 		'mipmap-anydpi-v26/icon.xml',
 		`<adaptive-icon ${ANDROID_XML}>${layer('background', 'icon_back')}${layer('foreground', 'icon_star')}${layer('monochrome', 'icon_plain')}</adaptive-icon>\n`
 	);
@@ -207,13 +228,14 @@ function main() {
 	const sources = [
 		path.join(ANDROID, SOURCES),
 		path.join(OUT, 'gen', 'keyboard'),
-		...ENGINE
+		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
 	run('javac', [
 		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
 		...sources
 	]);
+	refuseLambdas(path.join(OUT, 'classes'));
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
 	]);
@@ -223,6 +245,8 @@ function main() {
 	const apk = path.join(OUT, option ? TEST_APK : APK);
 	run('apksigner', [
 		...['sign', '--ks', key, '--ks-pass', 'env:ANDROID_KEYSTORE_PASS'],
+		// Only Android 6 and older read the oldest signature, which lists every file twice: 70 KiB for the layouts.
+		...['--min-sdk-version', '26', '--v1-signing-enabled', 'false'],
 		...['--out', apk, 'out/aligned.apk']
 	]);
 	run('apksigner', ['verify', '--min-sdk-version', '26', apk]);

@@ -143,6 +143,24 @@ public class GlideTest extends Bench {
 		eq("temps");
 	}
 
+	/** Erased, then drawn again: the next guess comes first, and the refused one last. */
+	@Test
+	public void aRefusedWordIsNotDrawnAgain() throws Exception {
+		open();
+		v.shift = 0;
+		draw("maison");
+		eq("maison");
+		k.back();
+		eq("");
+		v.shift = 0;
+		draw("maison");
+		Assert.assertNotEquals("maison", k.f.e.toString());
+		k.f.e.clear();
+		v.shift = 0;
+		draw("maison");
+		eq("maison");
+	}
+
 	/** A word sent away is not written by drawing it either. */
 	@Test
 	public void aWordSentAwayIsNotDrawn() throws Exception {
@@ -328,6 +346,37 @@ public class GlideTest extends Bench {
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().toLowerCase().startsWith("maison"));
 		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().endsWith(" demain"));
 		Assert.assertNull(f(k, "others"));
+	}
+
+	/** The next word keeps its distance, whether it stood there before or is typed after. */
+	@Test
+	public void aDrawnWordSticksToNothing() throws Exception {
+		open();
+		k.f.e.insert(0, "le demain");
+		k.f.setSelection(3, 3);
+		k.onUpdateSelection(0, 0, 3, 3, -1, -1);
+		draw("maison");
+		Assert.assertEquals("le maison demain", k.f.e.toString().toLowerCase());
+		k.back();
+		eq("le demain");
+		k.f.e.clear();
+		k.onUpdateSelection(0, 0, 0, 0, -1, -1);
+		draw("maison");
+		type("a");
+		Assert.assertEquals("maison a", k.f.e.toString().toLowerCase());
+		draw("merci");
+		k.value("'");
+		Assert.assertEquals("maison a merci'", k.f.e.toString().toLowerCase().replace('’', '\''));
+	}
+
+	/** Who often draws a word nearly right prefers to mend its end. */
+	@Test
+	public void backspaceMayTakeOneLetterOfADrawnWord() throws Exception {
+		open();
+		Store.prefs(k).edit().putBoolean(Extras.GLIDE, false).commit();
+		draw("maison");
+		k.back();
+		Assert.assertEquals("maiso", k.f.e.toString().toLowerCase());
 	}
 
 	/** The word before the drawn one is learned as any other, unless nothing is learned. */

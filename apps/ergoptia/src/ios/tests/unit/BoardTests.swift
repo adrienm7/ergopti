@@ -133,6 +133,30 @@ final class BoardTests: XCTestCase {
 	}
 
 	func testTheNumberPadHoldsEveryDigit() {
-		XCTAssertEqual(Set(Board.numberPad(sign: ",").keys.compactMap(\.text)), Set((0...9).map(String.init) + [","]))
+		var pad = Board.Pad()
+		pad.sign = ","
+		XCTAssertEqual(Set(Board.numberPad(pad).keys.compactMap(\.text)), Set((0...9).map(String.init) + [","]))
+	}
+
+	/// The digits keep their place whatever stands beside them, and Apple's key to change the keyboard finds one.
+	func testTheToolsStandBesideTheNumbers() {
+		for sides in Board.PadSides.allCases {
+			for sign in [nil, ","] as [String?] {
+				for needsGlobe in [false, true] {
+					var pad = Board.Pad()
+					(pad.sides, pad.sign, pad.needsGlobe) = (sides, sign, needsGlobe)
+					let board = Board.numberPad(pad)
+					let kinds = board.keys.map(\.kind)
+					XCTAssertEqual(kinds.contains(.globe), needsGlobe, "\(sides)")
+					XCTAssertEqual(kinds.contains(.clips), sides != .none)
+					XCTAssertTrue(Set(kinds).isSuperset(of: [.back, .enter]))
+					XCTAssertEqual(board.width, sides == .none ? 5.5 : 6.5)
+					let area = board.keys.reduce(0) { $0 + $1.width * $1.height }
+					XCTAssertEqual(area, board.width * board.height, accuracy: 0.001, "no hole and no key over another")
+					let back = board.keys.first { $0.kind == .back }
+					XCTAssertEqual(back?.x == 0, sides == .right)
+				}
+			}
+		}
 	}
 }

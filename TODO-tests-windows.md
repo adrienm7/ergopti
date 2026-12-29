@@ -426,6 +426,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       Hotstrings > Parameters), in Word, Edge, Notepad and a chat: `fb★` gives `Facebook` and a space; a comma right after
       gives `Facebook,`; Space right after adds none; Backspace removes the space alone, a second one at once gives `fb`
       back; Enter right after sends without the space, once (Notepad keeps it); nothing in Windows Terminal; off, no space.
+- [ ] <!-- field-point: typed_sums --> Result after « = » (hotstrings.typed_sums_enabled, off by default,
+      Hotstrings > Parameters), in Word, Edge, Notepad and a chat: `12 + 30 =` gives `12 + 30 = 42`, `10/4=` gives
+      `10/4=2,5` (typography French) or `2.5` (English); Backspace right after gives `12 + 30 =` back; `1.2.3 + 1 =`
+      and `f(2)+3 =` give nothing more; nothing in a password field; off, nothing.
 - [ ] <!-- field-point: one_shot_modifiers --> One-shot modifiers (2026-11-13): the sticky delay row accepts 0 and shows « no time limit », and the one-shot
       Shift and `sticky_*` captures then wait with no InputHook timeout; `sticky_altgr` types the AltGr level on the
       Ergopti layout, through Kana on a Kana-style layout; a tap-hold key set to tap `sticky_altgr` and hold AltGr

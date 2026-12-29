@@ -28,6 +28,13 @@ KL_LeftFiles_OwnerIsGone(Path, ProcessId, StartedFn := KL_LeftFiles_Started) {
 	return !Started || Started > Written
 }
 
+; Whether the program that names its unfinished writes after its window is gone. A
+; number that no window can have proves nothing.
+; @param Window {Integer} The number the name holds.
+KL_LeftFiles_WriterIsGone(Window) {
+	return Window <= 0xFFFFFFFF && !DllCall("User32\IsWindow", "Ptr", Window, "Int")
+}
+
 ; The last write of a file or folder, 100 ns since 1601 (UTC); 0 when it cannot be read.
 KL_LeftFiles_Written(Path) {
 	Data := Buffer(36, 0)

@@ -1,0 +1,21 @@
+# The conversation of personal-priority-and-left with its driver
+bundled: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nfrench_autocorrection = true\n[hotstrings.french_autocorrection.typos]\nenabled = true\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n"
+bundled: start
+bundled: run pump ["3000"]
+bundled: run edit_open
+bundled: type [["mode","event"],["level","100"],["gap","120"],["text","sru"],["key","{SC039}"],["wait","900"]]
+bundled: run edit_value
+bundled: run edit_close
+bundled: stop
+personal: seed autohotkey/config.toml "[script]\nlocale = 'en'\n[category_enabled]\nhotstrings = true\nfrench_autocorrection = true\n[hotstrings.french_autocorrection.typos]\nenabled = true\n[hotstrings.personal.live]\nenabled = true\ntime_activation_seconds = 0\n"
+personal: seed hotstrings/personal_hotstrings.toml "[[live]]\n\"sru\" = { output = \"SRU\", is_word = true, auto_expand = false, is_case_sensitive = false, final_result = true, priority = 100 }\n\"zqpar\" = { output = \"(){Left}\", is_word = true, auto_expand = true, is_case_sensitive = false, final_result = false }\n"
+personal: start
+personal: run pump ["3000"]
+personal: run edit_open
+personal: type [["mode","event"],["level","100"],["gap","120"],["text","sru"],["key","{SC039}"],["wait","900"]]
+personal: run edit_value
+personal: run edit_close
+personal: run edit_open
+personal: type [["mode","event"],["level","100"],["gap","120"],["text","zqpar"],["wait","600"],["text","X"],["wait","900"]]
+personal: run edit_value
+personal: run edit_close

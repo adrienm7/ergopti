@@ -13,6 +13,8 @@
   <uses-permission android:name="android.permission.INTERNET"/>
   <!-- Without a question too: to wait for Wi-Fi when the data saver is on, and to try again when the network is back. -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <!-- Without a question too: the strength and the length the user gives to the vibration of the keys. -->
+  <uses-permission android:name="android.permission.VIBRATE"/>
   <queries>
     <intent><action android:name="android.speech.RecognitionService"/></intent>
     <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
@@ -33,6 +35,13 @@
       <intent-filter><action android:name="android.service.textservice.SpellCheckerService"/></intent-filter>
       <meta-data android:name="android.view.textservice.scs" android:resource="@xml/speller"/>
     </service>
+    <!-- Android calls it when a sensitive copy has had its time. -->
+    <receiver android:name="keyboard.Forget" android:exported="false"/>
+    <!-- Layouts for Android's own settings of a physical keyboard: only its list is read, by Android. -->
+    <receiver android:name="keyboard.SystemLayouts" android:label="{app_label}" android:exported="true">
+      <intent-filter><action android:name="android.hardware.input.action.QUERY_KEYBOARD_LAYOUTS"/></intent-filter>
+      <meta-data android:name="android.hardware.input.metadata.KEYBOARD_LAYOUTS" android:resource="@xml/keyboard_layouts"/>
+    </receiver>
     <provider android:name="keyboard.Partage" android:authorities="{application_id}.partage" android:exported="false" android:grantUriPermissions="true"/>
   </application>
 </manifest>

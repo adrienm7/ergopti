@@ -7,6 +7,7 @@ import ergopti.dictionary.KeyNeighbours;
 import ergopti.dictionary.KeySearch;
 import ergopti.dictionary.Letters;
 import ergopti.dictionary.Rules;
+import ergopti.dictionary.Stray;
 import ergopti.dictionary.UserWords;
 import ergopti.dictionary.Vocabulary;
 import ergopti.dictionary.WordEngine;
@@ -19,10 +20,15 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Future;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * The words the keyboard expects: which come next, which letter follows, and what a finished word should have been. The
@@ -50,6 +56,17 @@ final class Predictor {
 		return Store.prefs(c).getBoolean(LANGUAGE + code, usual(c, code));
 	}
 
+	/** Whether coarse words are neither offered nor written by a correction; off: they are words like any other. */
+	static final String MILD = "wordsMild",
+		/** Whether two words that make one are offered as one; off. */
+		WHOLE = "wordsWhole",
+		/** Whether a language is corrected, by its code; on. */
+		FIXES = "wordsFix_";
+	/** « a way » says nothing of « away »: from this many letters, the two are worth offering as one. */
+	private static final int WHOLE_LEAST = 7;
+	/** The last two words of a text, with nothing but one space between them. */
+	private static final Pattern PAIR = Pattern.compile("(?:^|\\s)(\\p{L}+) (\\p{L}+)$");
+
 	private static final int LONGEST = 40;
 
 	private final Context c;
@@ -65,10 +82,19 @@ final class Predictor {
 	private Rules rules;
 	private UserWords user;
 	private List<String> elisions = new ArrayList<String>();
+	/** What a dot shortens in the languages the user writes. */
+	private volatile String[] shortened = {};
+	/** How the countries of the user write some of those languages. */
+	private List<Region> regions = new ArrayList<Region>();
+	/** The languages whose mistakes are only shown. */
+	private volatile Set<String> unfixed = Collections.emptySet();
 	private KeyNeighbours keys = new KeyNeighbours(Collections.<KeyNeighbours.Key>emptyList());
+	private List<KeyNeighbours.Key> placed;
 	/** The letters just typed on the keys, and where each finger fell, x then y, in key widths. */
 	private final StringBuilder touched = new StringBuilder();
 	private final List<float[]> touches = new ArrayList<float[]>();
+	/** The touches since the last space that wrote no letter, each after so many of those that did. */
+	private final List<Slip> slips = new ArrayList<Slip>();
 
 	Predictor(Context c) {
 		this.c = c;
@@ -84,7 +110,10 @@ final class Predictor {
 			@Override
 			public void run() {
 				try {
-					read(Store.waited(learned).memory(), turn);
+					String known = Store.waited(learned).memory();
+					Opening.begins(Opening.WORDS);
+					read(known, turn);
+					if (ready() && !loaded.isEmpty()) Opening.ends(Opening.WORDS);
 				} catch (IOException e) {
 					throw new IllegalStateException("words", e);
 				}
@@ -100,13 +129,23 @@ final class Predictor {
 		List<Vocabulary> offered = new ArrayList<Vocabulary>();
 		List<String> cut = new ArrayList<String>(),
 			codes = new ArrayList<String>();
+		Set<String> dots = new LinkedHashSet<String>();
+		List<Region> written = new ArrayList<Region>();
+		Set<String> left = new HashSet<String>();
+		Map<String, List<String>> coarse = new HashMap<String, List<String>>();
 		for (String[] g : Languages.ALL) {
+			if (!uses(c, g[0])) continue;
+			Collections.addAll(dots, r.shortened(g[0]));
 			File words = Languages.stored(c, g[0]);
-			if (words == null || !uses(c, g[0])) continue;
+			if (words == null) continue;
 			try {
 				offered.add(vocabulary(words, l));
 				codes.add(g[0]);
+				if (!Store.prefs(c).getBoolean(FIXES + g[0], true)) left.add(g[0]);
+				Region own = Region.of(c, g[0], r);
+				if (own != null) written.add(own);
 				Collections.addAll(cut, r.elisions(g[0]));
+				if (Store.prefs(c).getBoolean(MILD, false)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
 				Log.w("Clavier", "words of " + g[0], e);
@@ -120,9 +159,14 @@ final class Predictor {
 			rules = r;
 			user = u;
 			elisions = cut;
+			regions = written;
+			unfixed = left;
+			shortened = dots.toArray(new String[0]);
 			read = null;
 			french = uses(c, "fr");
-			engine = new WordEngine(l, r, offered, offered, keys, u);
+			WordEngine made = new WordEngine(l, r, offered, offered, keys, u);
+			made.setCoarse(coarse);
+			engine = made;
 			search = new KeySearch(l, r, offered, u);
 			loaded = codes;
 			notifyAll();
@@ -197,6 +241,9 @@ final class Predictor {
 
 	/** The keys as they stand now, in key widths. */
 	synchronized void keys(List<KeyNeighbours.Key> drawn) {
+		// The view gives the same list while the keys stand where they did.
+		if (drawn == placed) return;
+		placed = drawn;
 		keys = new KeyNeighbours(drawn);
 		if (engine != null) engine.setNeighbours(keys);
 	}
@@ -223,7 +270,57 @@ final class Predictor {
 	}
 
 	private ergopti.dictionary.Context fresh(String before) {
-		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), letters);
+		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), shortened, letters);
+	}
+
+	/** What a dot shortens without ending the sentence, in lower case and without its last dot; none until it is read. */
+	String[] shortened() {
+		return shortened;
+	}
+
+	/**
+	 * The signs that French parts from this text by a space, or nothing: French is written on this phone, and the last words
+	 * are not plainly in another of its languages. Canada parts fewer of them.
+	 */
+	synchronized String apartIn(String before) {
+		if (!uses(c, "fr") || (engine != null && engine.isForeign("fr", context(before)))) return "";
+		return Region.country(c, "fr").equals(Region.CANADA) ? Apart.CANADIAN : Apart.FRENCH;
+	}
+
+	/** The language of this text, among those whose words are read, or null when it does not tell. */
+	String language(String before) {
+		return engine == null || loaded.size() < 2 ? null : engine.languageOf(context(before));
+	}
+
+	/** Whether mistakes are corrected in the language of this text. */
+	boolean fixes(String before) {
+		// Each key asks: the sentence is only read for whoever left a language out.
+		return unfixed.isEmpty() || !unfixed.contains(language(before));
+	}
+
+	/**
+	 * The word that the last two of this text make when they are one, « Haus tür », or two that a hyphen joins, « porte
+	 * monnaie »; or null.
+	 */
+	String whole(String before) {
+		Matcher two = PAIR.matcher(before);
+		if (engine == null || !two.find()) return null;
+		String start = two.group(1),
+			end = Hotstrings.lower(two.group(2)),
+			one = Hotstrings.lower(start) + end;
+		for (String pair : Shared.Typing.HYPHENED)
+			if (pair.equals(Hotstrings.lower(start) + " " + end)) return start + "-" + end;
+		return one.length() >= WHOLE_LEAST && engine.isListed(one)
+			? mark(letters.write(one, letters.shape(start)), before)
+			: null;
+	}
+
+	/** The words of a language that some want hidden. */
+	private List<String> coarse(String code) throws IOException {
+		List<String> words = new ArrayList<String>();
+		for (String line : Store.asset(c, "words/never_" + code + ".txt").split("\n"))
+			if (!line.isEmpty() && line.charAt(0) != '#') words.add(line);
+		return words;
 	}
 
 	private Rules.Strength strength() {
@@ -371,11 +468,14 @@ final class Predictor {
 		String w = word(before);
 		// Nobody types « œ » by mistake.
 		if (ligated(w)) return ligature(w);
-		ergopti.dictionary.Context at = context(before);
-		WordEngine.Correction k = engine.correct(at, next, strength(), fell(at.typed));
+		String typed = context(before).typed;
+		Fell fell = fell(typed);
+		ergopti.dictionary.Context at = context(before.substring(0, before.length() - typed.length()) + fell.meant(typed));
+		WordEngine.Correction k = engine.correct(at, next, null, strength(), fell.places, fell.strays);
 		if (k == null) return null;
-		// A word left before its end is not a longer way to write a shorter one.
-		if (k.text.length() < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
+		// A word left before its end is not a longer way to write a shorter one; the comma given back is no letter of it.
+		int length = k.text.endsWith(",") ? k.text.length() - 1 : k.text.length();
+		if (length < at.typed.length()) for (WordEngine.Suggestion s : engine.suggest(at, strength()))
 			if (Words.fold(s.text).startsWith(Words.fold(at.typed))) return null;
 		return mark(k.text, before);
 	}
@@ -385,15 +485,42 @@ final class Predictor {
 	 *
 	 * @param typed What the keys wrote there, which a correction may have changed since.
 	 * @param next That word, or END or CUT.
+	 * @param beyond The word after that one, or null while it is not known.
 	 */
-	String correctBefore(String before, String typed, String next) {
+	String correctBefore(String before, String typed, String next, String beyond) {
 		boolean sign = END.equals(next) || CUT.equals(next);
 		String lower = sign ? next : letters.toLower(apart(next));
 		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
-		String text = before.substring(0, before.length() - word(before).length()) + typed;
-		ergopti.dictionary.Context at = context(text);
-		WordEngine.Correction k = engine.correct(at, lower, strength(), earlier.get(at.typed));
+		String text = before.substring(0, before.length() - word(before).length()) + typed,
+			last = context(text).typed;
+		Fell fell = earlier.containsKey(last) ? earlier.get(last) : Fell.UNKNOWN;
+		ergopti.dictionary.Context at = context(text.substring(0, text.length() - last.length()) + fell.meant(last));
+		WordEngine.Correction k = engine.correct(
+			at,
+			lower,
+			beyond == null ? null : letters.toLower(apart(beyond)),
+			strength(),
+			fell.places,
+			fell.strays
+		);
 		return k == null ? null : mark(k.text, text);
+	}
+
+	/**
+	 * What letters should have been when a finger missed one of them for the sign or the digit beside it, « ;e » for « Je »;
+	 * or null.
+	 *
+	 * @param before The text up to the last space.
+	 * @param typed What the keys wrote since.
+	 * @param next As correct() is told it, or the word after these.
+	 */
+	String unsigned(String before, String typed, String next) {
+		String lower = next == null || next.equals(END) || next.equals(CUT) ? next : letters.toLower(apart(next));
+		if (engine == null || ligated(typed)) return null;
+		Fell fell = fell(typed);
+		if (fell.places == null && earlier.containsKey(typed)) fell = earlier.get(typed);
+		WordEngine.Correction k = engine.mend(apart(before) + typed, lower, strength(), fell.places);
+		return k == null ? null : mark(k.text, before + typed);
 	}
 
 	/**
@@ -409,9 +536,9 @@ final class Predictor {
 	}
 
 	/** Where the fingers fell for the last words, which the next one may still correct. */
-	private final Map<String, float[]> earlier = new java.util.LinkedHashMap<String, float[]>() {
+	private final Map<String, Fell> earlier = new java.util.LinkedHashMap<String, Fell>() {
 		@Override
-		protected boolean removeEldestEntry(Map.Entry<String, float[]> oldest) {
+		protected boolean removeEldestEntry(Map.Entry<String, Fell> oldest) {
 			return size() > EARLIER;
 		}
 	};
@@ -434,9 +561,19 @@ final class Predictor {
 		String text = french
 			? word.replace("oeu", "œu").replace("Oeu", "Œu").replace("oeil", "œil").replace("Oeil", "Œil")
 			: word;
+		for (Region r : regions) if (isWrittenIn(r.language, word, before)) text = r.write(text, letters);
 		return before.indexOf('\'') >= 0 && before.indexOf(Letters.APOSTROPHE) < 0
 			? text.replace(Letters.APOSTROPHE, '\'')
 			: text;
+	}
+
+	/** Whether a word is written here as one of this language: « color » is Spanish too. */
+	private boolean isWrittenIn(String language, String word, String before) {
+		List<String> known = engine.languagesOf(letters.toLower(word));
+		return (
+			known.equals(Collections.singletonList(language)) ||
+			(known.contains(language) && language.equals(language(before)))
+		);
 	}
 
 	// ----- Where the fingers fell -----
@@ -444,32 +581,96 @@ final class Predictor {
 	/** A letter was typed by a finger that fell there. */
 	void touch(String letter, float x, float y) {
 		if (touches.size() == LONGEST) lift();
+		erasing = false;
 		touched.append(letter);
 		touches.add(new float[] { x, y });
 	}
 
-	/** The last letter was erased. */
-	void erase() {
-		if (touches.isEmpty()) return;
-		touches.remove(touches.size() - 1);
-		touched.setLength(touches.size());
+	/** Whether the key before was Backspace too. */
+	private boolean erasing;
+
+	/** The last letter was erased, by a finger that fell there near the edge of its key; null when it fell well. */
+	void erase(float[] at) {
+		boolean again = erasing;
+		erasing = true;
+		int n = touches.size() - 1;
+		// Erased twice, it was meant; and what stood after the letters that remain is gone.
+		if (again) slips.clear();
+		for (int i = slips.size() - 1; i >= 0; i--) if (slips.get(i).after > n) slips.remove(i);
+		if (n < 0) return;
+		if (at != null && n > 0 && !again) slips.add(new Slip(n, at, touched.substring(n)));
+		touches.remove(n);
+		touched.setLength(n);
+	}
+
+	/** Shift was tapped inside a word, near the edge of its key. */
+	void slip(float[] at) {
+		int n = touches.size();
+		if (n == 0) return;
+		boolean twice = !slips.isEmpty() && slips.get(slips.size() - 1).after == n;
+		// Tapped again at once, it was meant, or taken back.
+		if (twice) slips.remove(slips.size() - 1);
+		else slips.add(new Slip(n, at, ""));
 	}
 
 	/** The next letters begin another word. */
 	void lift() {
 		if (!touches.isEmpty()) earlier.put(touched.toString(), fell(touched.toString()));
 		touches.clear();
+		slips.clear();
+		erasing = false;
 		touched.setLength(0);
 	}
 
-	/** Where the fingers fell for a word, or null when it was not typed letter by letter on the keys. */
-	private float[] fell(String word) {
+	/** Where the fingers fell for a word, as far as it was typed letter by letter on the keys. */
+	private Fell fell(String word) {
 		int n = word.length(),
 			from = touched.length() - n;
-		if (n == 0 || from < 0 || !touched.substring(from).equals(word)) return null;
+		if (n == 0 || from < 0 || !touched.substring(from).equals(word)) return Fell.UNKNOWN;
 		float[] r = new float[2 * n];
 		for (int i = 0; i < n; i++) System.arraycopy(touches.get(from + i), 0, r, 2 * i, 2);
-		return r;
+		List<Slip> in = new ArrayList<Slip>();
+		for (Slip s : slips) if (s.after > from) in.add(new Slip(s.after - from, s.at, s.erased));
+		return new Fell(r, in);
+	}
+
+	/** A touch on Shift or Backspace that may have been for the letter beside. */
+	private static final class Slip {
+
+		final int after;
+		final float[] at;
+		final String erased;
+
+		Slip(int after, float[] at, String erased) {
+			this.after = after;
+			this.at = at;
+			this.erased = erased;
+		}
+	}
+
+	/** Where the fingers fell for a word: x then y for each letter, or null; and those that wrote no letter. */
+	private static final class Fell {
+
+		static final Fell UNKNOWN = new Fell(null, Collections.<Slip>emptyList());
+		final float[] places;
+		final List<Stray> strays = new ArrayList<Stray>();
+		private final List<Slip> slips;
+
+		Fell(float[] places, List<Slip> slips) {
+			this.places = places;
+			this.slips = slips;
+			for (Slip s : slips) strays.add(new Stray(s.after, s.at[0], s.at[1], s.erased));
+		}
+
+		/** The word without the capital that a Shift nobody meant gave inside it: « boJour » lacks its « n ». */
+		String meant(String word) {
+			String r = word;
+			for (Slip s : slips) {
+				if (!s.erased.isEmpty() || s.after >= word.length()) continue;
+				r = r.substring(0, s.after) + Hotstrings.lower(r.substring(s.after, s.after + 1)) + r.substring(s.after + 1);
+			}
+			return r;
+		}
 	}
 
 	// ----- What is learned -----

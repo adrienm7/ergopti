@@ -43,6 +43,10 @@ local function listed_rules(deps)
 			if type(value) == "boolean" then return true end
 			return false, "the magic key space is not a boolean"
 		end,
+		typed_sums_enabled = function(value)
+			if type(value) == "boolean" then return true end
+			return false, "the typed sums setting is not a boolean"
+		end,
 		backspace_restore_enabled = function(value)
 			if type(value) == "boolean" then return true end
 			return false, "the Backspace restore is not a boolean"

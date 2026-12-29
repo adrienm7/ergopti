@@ -1,0 +1,6 @@
+# The conversation of old-config-migration with its driver
+oldconfig: seed autohotkey/config.toml "# from an old build\n[_meta]\nschema_version = 20\n[script]\nlocale = 'en'\n[category_enabled]\nshortcuts = true\n[llm]\ntrigger_shortcut = '^!a'\n[hotstrings]\ncascade_max_arrows = 5\n[hotstrings.dynamic]\nenabled = true\n[hotstrings.order_overrides]\nmagickey = [\"text_expansion\", \"replace\"]\n[shortcuts.keyboard]\nprimary_g = \"open_hotstrings_editor\"\nmeta_e = \"search_web\"\n"
+oldconfig: start
+oldconfig: quiesce 100 {"quietMs":8000}
+oldconfig: run rows [".","Ctrl shortcuts"]
+oldconfig: restart

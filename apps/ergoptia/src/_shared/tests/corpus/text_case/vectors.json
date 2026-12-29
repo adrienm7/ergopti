@@ -2,6 +2,8 @@
 	"description": "Golden vectors for the selection case actions (selection_uppercase, selection_lowercase, selection_titlecase and the uppercase_selection / titlecase_selection toggles). Replayed by the macOS, Linux and Windows suites so the three drivers agree on accented letters, apostrophes and hyphens.",
 	"title_rule": "Title case lowercases the text, then gives the first character of each word its Unicode title-case form. A word starts at the beginning of the text and after whitespace or a dash (Unicode Pd, e.g. the hyphen of jean-pierre). Other punctuation placed before a word (quotes, brackets, guillemets) is kept and does not consume the capital. An apostrophe inside a word does not start a new word, so l'ete stays L'ete and don't stays Don't. A digit or symbol that starts a word is kept and ends the word start, so 3e stays 3e.",
 	"toggle_rule": "toggle_upper returns the uppercase text when the text contains a character with an uppercase mapping, the lowercase text otherwise. toggle_title returns the lowercase text when the text is already in title case, the title-case text otherwise.",
+	"next_rule": "next is the next case of Shift held on a word or a selection on the phones: a text in small letters gets the title case, a text in title case that is not also all capitals gets the capitals, any other text gets the small letters. The title case is the one of title_rule, with the complete Unicode mappings, so straße gives STRASSE and not STRAßE.",
+	"phones_rule": "The Android and iPhone keyboards replay upper, lower and next (they have no title or toggle action of their own). Their casing changes a character only when its mapping keeps the length, so a position before the change stays right after it, and their title step gives the plain capital of a word's first letter after anything that is no letter, digit or apostrophe. phone_differences lists, vector by vector, each field where that gives another result than the shared rule, with what the phones give today; it only shrinks, as the phones move to the shared core. Android also types a selection's next case in the tip strip with Selected.turned, a third rule (an apostrophe starts a word, the device language, the title-case form): it is to be replaced by the shared one.",
 	"drivers_rule": "A vector without a drivers list applies to hs, linux and ahk. The Windows driver uses the operating system's simple case mappings (StrUpper / StrLower), which do not expand ß to SS and do not apply the Greek final sigma, so those vectors are limited to the two Lua drivers, which read the complete generated Unicode table. Title case on Windows takes the generated title forms (windows/_generated/unicode_title.ahk), so the title-case digraph applies to every driver.",
 	"vectors": [
 		{
@@ -11,7 +13,8 @@
 			"lower": "élève à ça",
 			"title": "Élève À Ça",
 			"toggle_upper": "ÉLÈVE À ÇA",
-			"toggle_title": "Élève À Ça"
+			"toggle_title": "Élève À Ça",
+			"next": "Élève À Ça"
 		},
 		{
 			"id": "french_accents_uppercase_input",
@@ -20,7 +23,8 @@
 			"lower": "élève à ça",
 			"title": "Élève À Ça",
 			"toggle_upper": "élève à ça",
-			"toggle_title": "Élève À Ça"
+			"toggle_title": "Élève À Ça",
+			"next": "élève à ça"
 		},
 		{
 			"id": "french_title_toggles_back_to_lowercase",
@@ -29,7 +33,8 @@
 			"lower": "élève à ça",
 			"title": "Élève À Ça",
 			"toggle_upper": "ÉLÈVE À ÇA",
-			"toggle_title": "élève à ça"
+			"toggle_title": "élève à ça",
+			"next": "ÉLÈVE À ÇA"
 		},
 		{
 			"id": "ligatures_and_cedilla",
@@ -38,7 +43,8 @@
 			"lower": "cœur œuvre garçon",
 			"title": "Cœur Œuvre Garçon",
 			"toggle_upper": "CŒUR ŒUVRE GARÇON",
-			"toggle_title": "Cœur Œuvre Garçon"
+			"toggle_title": "Cœur Œuvre Garçon",
+			"next": "Cœur Œuvre Garçon"
 		},
 		{
 			"id": "apostrophe_elision_stays_inside_the_word",
@@ -47,7 +53,8 @@
 			"lower": "l'été d'un ami",
 			"title": "L'été D'un Ami",
 			"toggle_upper": "L'ÉTÉ D'UN AMI",
-			"toggle_title": "L'été D'un Ami"
+			"toggle_title": "L'été D'un Ami",
+			"next": "L'été D'un Ami"
 		},
 		{
 			"id": "typographic_apostrophe",
@@ -56,7 +63,8 @@
 			"lower": "l’hiver qu’il fait",
 			"title": "L’hiver Qu’il Fait",
 			"toggle_upper": "L’HIVER QU’IL FAIT",
-			"toggle_title": "L’hiver Qu’il Fait"
+			"toggle_title": "L’hiver Qu’il Fait",
+			"next": "L’hiver Qu’il Fait"
 		},
 		{
 			"id": "english_contraction",
@@ -65,7 +73,8 @@
 			"lower": "don't stop",
 			"title": "Don't Stop",
 			"toggle_upper": "don't stop",
-			"toggle_title": "Don't Stop"
+			"toggle_title": "Don't Stop",
+			"next": "don't stop"
 		},
 		{
 			"id": "hyphenated_compounds",
@@ -74,7 +83,8 @@
 			"lower": "jean-pierre à saint-étienne",
 			"title": "Jean-Pierre À Saint-Étienne",
 			"toggle_upper": "JEAN-PIERRE À SAINT-ÉTIENNE",
-			"toggle_title": "Jean-Pierre À Saint-Étienne"
+			"toggle_title": "Jean-Pierre À Saint-Étienne",
+			"next": "Jean-Pierre À Saint-Étienne"
 		},
 		{
 			"id": "opening_punctuation_keeps_the_capital",
@@ -83,7 +93,8 @@
 			"lower": "«été» (ça) \"oui\"",
 			"title": "«Été» (Ça) \"Oui\"",
 			"toggle_upper": "«ÉTÉ» (ÇA) \"OUI\"",
-			"toggle_title": "«Été» (Ça) \"Oui\""
+			"toggle_title": "«Été» (Ça) \"Oui\"",
+			"next": "«Été» (Ça) \"Oui\""
 		},
 		{
 			"id": "digit_starts_a_word",
@@ -92,7 +103,8 @@
 			"lower": "le 3e étage",
 			"title": "Le 3e Étage",
 			"toggle_upper": "LE 3E ÉTAGE",
-			"toggle_title": "Le 3e Étage"
+			"toggle_title": "Le 3e Étage",
+			"next": "Le 3e Étage"
 		},
 		{
 			"id": "whitespace_is_preserved",
@@ -101,7 +113,8 @@
 			"lower": "  deux\tmots\n",
 			"title": "  Deux\tMots\n",
 			"toggle_upper": "  DEUX\tMOTS\n",
-			"toggle_title": "  Deux\tMots\n"
+			"toggle_title": "  Deux\tMots\n",
+			"next": "  Deux\tMots\n"
 		},
 		{
 			"id": "cyrillic",
@@ -110,7 +123,8 @@
 			"lower": "привет мир",
 			"title": "Привет Мир",
 			"toggle_upper": "ПРИВЕТ МИР",
-			"toggle_title": "Привет Мир"
+			"toggle_title": "Привет Мир",
+			"next": "Привет Мир"
 		},
 		{
 			"id": "no_cased_character",
@@ -119,7 +133,8 @@
 			"lower": "123 + 456",
 			"title": "123 + 456",
 			"toggle_upper": "123 + 456",
-			"toggle_title": "123 + 456"
+			"toggle_title": "123 + 456",
+			"next": "123 + 456"
 		},
 		{
 			"id": "german_sharp_s_expands",
@@ -129,7 +144,8 @@
 			"lower": "straße",
 			"title": "Straße",
 			"toggle_upper": "STRASSE",
-			"toggle_title": "Straße"
+			"toggle_title": "Straße",
+			"next": "Straße"
 		},
 		{
 			"id": "final_sigma_after_cased_ordinal",
@@ -139,7 +155,8 @@
 			"lower": "ªς",
 			"title": "ªς",
 			"toggle_upper": "ªς",
-			"toggle_title": "ªς"
+			"toggle_title": "ªς",
+			"next": "ªς"
 		},
 		{
 			"id": "final_sigma_after_cased_ordinal_and_ignorable_mark",
@@ -149,7 +166,8 @@
 			"lower": "ª́ς",
 			"title": "ª́ς",
 			"toggle_upper": "ª́ς",
-			"toggle_title": "ª́ς"
+			"toggle_title": "ª́ς",
+			"next": "ª́ς"
 		},
 		{
 			"id": "sigma_followed_by_cased_ordinal",
@@ -159,7 +177,8 @@
 			"lower": "ασª",
 			"title": "Ασª",
 			"toggle_upper": "ασª",
-			"toggle_title": "Ασª"
+			"toggle_title": "Ασª",
+			"next": "ασª"
 		},
 		{
 			"id": "greek_final_sigma",
@@ -169,7 +188,8 @@
 			"lower": "οδος και οσα",
 			"title": "Οδος Και Οσα",
 			"toggle_upper": "οδος και οσα",
-			"toggle_title": "Οδος Και Οσα"
+			"toggle_title": "Οδος Και Οσα",
+			"next": "οδος και οσα"
 		},
 		{
 			"id": "greek_sigma_after_cased_without_mapping",
@@ -179,7 +199,8 @@
 			"lower": "ªς ºς",
 			"title": "ªς ºς",
 			"toggle_upper": "ªς ºς",
-			"toggle_title": "ªς ºς"
+			"toggle_title": "ªς ºς",
+			"next": "ªς ºς"
 		},
 		{
 			"id": "greek_sigma_before_cased_without_mapping",
@@ -189,7 +210,8 @@
 			"lower": "aσª",
 			"title": "Aσª",
 			"toggle_upper": "aσª",
-			"toggle_title": "Aσª"
+			"toggle_title": "Aσª",
+			"next": "aσª"
 		},
 		{
 			"id": "title_case_digraph",
@@ -198,7 +220,60 @@
 			"lower": "ǆungla",
 			"title": "ǅungla",
 			"toggle_upper": "ǄUNGLA",
-			"toggle_title": "ǅungla"
+			"toggle_title": "ǅungla",
+			"next": "ǅungla"
+		}
+	],
+	"phone_differences": [
+		{
+			"id": "german_sharp_s_expands",
+			"field": "upper",
+			"today": "STRAßE"
+		},
+		{
+			"id": "final_sigma_after_cased_ordinal",
+			"field": "lower",
+			"today": "ªσ"
+		},
+		{
+			"id": "final_sigma_after_cased_ordinal",
+			"field": "next",
+			"today": "ªσ"
+		},
+		{
+			"id": "final_sigma_after_cased_ordinal_and_ignorable_mark",
+			"field": "lower",
+			"today": "ª́σ"
+		},
+		{
+			"id": "final_sigma_after_cased_ordinal_and_ignorable_mark",
+			"field": "next",
+			"today": "ª́σ"
+		},
+		{
+			"id": "greek_final_sigma",
+			"field": "lower",
+			"today": "οδοσ και οσα"
+		},
+		{
+			"id": "greek_final_sigma",
+			"field": "next",
+			"today": "οδοσ και οσα"
+		},
+		{
+			"id": "greek_sigma_after_cased_without_mapping",
+			"field": "lower",
+			"today": "ªσ ºσ"
+		},
+		{
+			"id": "greek_sigma_after_cased_without_mapping",
+			"field": "next",
+			"today": "ªσ ºσ"
+		},
+		{
+			"id": "title_case_digraph",
+			"field": "next",
+			"today": "Ǆungla"
 		}
 	]
 }

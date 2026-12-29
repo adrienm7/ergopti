@@ -75,6 +75,8 @@ public class Practice extends Activity implements KeyboardView.Host {
 			new Way.Host() {
 				public void wrote(String text) {
 					keys.dry();
+					// The finger lifted: no word asks for its space.
+					if (text.equals(" ")) return;
 					value(text);
 				}
 
@@ -114,7 +116,7 @@ public class Practice extends Activity implements KeyboardView.Host {
 			View.MeasureSpec.EXACTLY
 		);
 		keys.measure(wide, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-		ground.refresh(keys.colors.back);
+		ground.refresh(keys.colors);
 		stage = Math.min(prefs.getInt(DONE + layout.id, 0), last());
 		begin();
 	}
@@ -160,7 +162,7 @@ public class Practice extends Activity implements KeyboardView.Host {
 		at = letter = written = missed = 0;
 		this.from = 0;
 		head.removeAllViews();
-		title = add(ui.text(Shared.Practice.STAGES_NAME[stage], 22, ui.ink, true), 0);
+		title = add(ui.text(way == null ? Shared.Practice.STAGES_NAME[stage] : layout.name, 22, ui.ink, true), 0);
 		if (android.os.Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
 		add(ui.text(way == null ? Shared.Practice.STAGES_HELP[stage] : way.help(), 15, ui.dim, false), 4);
 		bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -274,6 +276,7 @@ public class Practice extends Activity implements KeyboardView.Host {
 			code = code(small, false);
 		if (way != null) {
 			write(told, before + "« " + next + " » : " + way.how(small));
+			keys.ask(small);
 			bar.setProgress(written);
 			return;
 		}

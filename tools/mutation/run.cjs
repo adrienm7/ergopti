@@ -24,6 +24,9 @@
  * 5. A mutant listed as equivalent is not run again (equivalents.cjs): the summary
  *    counts those, and only a run with --check-equivalents, which judges them all
  *    and names the stale entries, can be the module's final one.
+ * 6. An equivalent entry that names several mutants holds only if all of them
+ *    survive: one kill refuses it and fails the run, naming the « occurrence » to
+ *    write instead, and the summary counts such entries (equivalents.cjs).
  *
  * USAGE:
  *   node run.cjs modules/<name>.mutation.json
@@ -33,6 +36,8 @@
  *       [--mutant-budget=<seconds>] (AutoHotkey lane: a mutant still alive after this
  *       time of tests is not judged further; the summary counts those by file)
  *       [--check-equivalents] (judge the listed equivalents too)
+ *       [--rejudge-unnamed] (AutoHotkey lane: judge again the kept kills that name
+ *       no test and were not replayed by a batch; the other kept verdicts stay)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -49,9 +54,11 @@ const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const {
 	acceptEquivalents,
+	judgeBroadEntry,
 	leaveOutEquivalents,
 	nameEquivalents,
-	NOT_RERUN
+	NOT_RERUN,
+	UNPROVEN
 } = require('./equivalents.cjs');
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
@@ -91,7 +98,7 @@ function parseArguments(argv) {
 			options[name.slice(2)] = Number(value);
 		else if (name === '--shard' && /^[1-9]\d*\/[1-9]\d*$/.test(value))
 			options.shard = value.split('/').map(Number);
-		else if (['--list', '--quick', '--check-equivalents'].includes(argument))
+		else if (['--list', '--quick', '--check-equivalents', '--rejudge-unnamed'].includes(argument))
 			options[argument.slice(2)] = true;
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
@@ -139,7 +146,7 @@ function collect(config, files, options) {
 				text: lines[mutant.line - 1].trim()
 			});
 	}
-	nameEquivalents(mutants, config.equivalents);
+	const broad = nameEquivalents(mutants, config.equivalents);
 	if (!options['check-equivalents']) leaveOutEquivalents(mutants);
 	const total = mutants.length;
 	if (options.shard)
@@ -151,7 +158,7 @@ function collect(config, files, options) {
 			(_, index) => mutants[Math.floor(index * step)]
 		);
 	}
-	return { mutants, total };
+	return { mutants, total, broad };
 }
 
 /** Runs one mutant in a worker's sandbox and restores the source. */
@@ -179,13 +186,15 @@ async function settle(name, lane, todo, { cache, deadline }) {
 	if (!lane.settle) return todo;
 	const settled = new Set();
 	let told = Date.now();
-	const record = (job, state, left, killer) => {
+	const record = (job, state, left, killer, named) => {
 		const { mutant, id, tests } = job;
 		if (state === 'survived') return;
 		settled.add(job);
-		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED });
-		if (state === 'killed')
-			cache.judged(id, state, killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]));
+		Object.assign(mutant, { state, tests, left, capped: state === UNJUDGED, killer: named });
+		if (state === 'killed') {
+			const judges = killer ? [killer] : tests.map((file) => [file, lane.hashOf(file)]);
+			cache.judged(id, state, judges, named);
+		}
 		if (Date.now() - told > PROGRESS_MS) {
 			told = Date.now();
 			console.log(`  ${name}: ${settled.size} of ${todo.length} mutants settled in batches`);
@@ -197,8 +206,9 @@ async function settle(name, lane, todo, { cache, deadline }) {
 
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
 async function runLane(name, lane, mutants, context) {
-	const { cache, roots, each, deadline, quick } = context;
-	const todo = await settle(name, lane, pending(name, lane, mutants, cache), context);
+	const { cache, roots, each, deadline, quick, rejudge } = context;
+	const open = pending(name, lane, mutants, cache, rejudge);
+	const todo = await settle(name, lane, open, context);
 	for (let index = 0; index < todo.length; index += LOAD_BATCH) {
 		const batch = todo.slice(index, index + LOAD_BATCH);
 		const loads = lane.loads(batch.map(({ mutant }) => applyMutant(mutant.source, mutant)));
@@ -211,11 +221,14 @@ async function runLane(name, lane, mutants, context) {
 		if (deadline && Date.now() > deadline) mutant.state = mutant.state || 'not run';
 		else if (!job.loads) mutant.state = 'invalid';
 		else {
-			const { state, tests, left, capped, killers } = await judge(lane, job, worker, roots[worker]);
-			Object.assign(mutant, { state, tests, left, capped });
+			const verdict = await judge(lane, job, worker, roots[worker]);
+			const { state, tests, left, capped, killers, killer } = verdict;
+			Object.assign(mutant, { state, tests, left, capped, killer });
 			// The other tests can still kill what a quick look let live.
-			if (state !== UNJUDGED && (!quick || state !== 'survived'))
-				cache.judged(id, state, killers || tests.map((file) => [file, lane.hashOf(file)]));
+			if (state !== UNJUDGED && (!quick || state !== 'survived')) {
+				const judges = killers || tests.map((file) => [file, lane.hashOf(file)]);
+				cache.judged(id, state, judges, killer);
+			}
 			done += 1;
 		}
 		if (Date.now() - told > PROGRESS_MS) {
@@ -251,6 +264,19 @@ function printSurvivors(alive) {
 		);
 }
 
+/** Names the test of each kill that has one, and counts the AutoHotkey kills without. */
+function printKills(mutants) {
+	const dead = mutants.filter(({ state }) => DEAD.includes(state));
+	for (const { file, line, operator, killer } of dead.filter(({ killer }) => killer))
+		console.log(`KILLED    ${file}:${line} ${operator} by ${killer.file} « ${killer.test} »`);
+	const unnamed = dead.filter(({ lanes, killer }) => lanes.includes('windows') && !killer);
+	if (unnamed.length > 0)
+		console.log(
+			`${unnamed.length} kept AutoHotkey kill(s) name no test: --rejudge-unnamed judges again ` +
+				'those no batch replayed'
+		);
+}
+
 /** Says what the verdicts leave open: those of earlier runs, equivalents not judged again, checks not run. */
 function printDoubts(alive, unchecked, kept) {
 	if (kept > 0)
@@ -268,10 +294,57 @@ function printDoubts(alive, unchecked, kept) {
 	}
 }
 
+/** The mutants of a broad entry, as an entry would name each. */
+const places = (mutants) =>
+	mutants.map(({ occurrence, line }) => `${occurrence} (line ${line})`).join(', ');
+
+/** « occurrence 2 (line 4) is … », agreeing with their number. */
+const placed = (mutants, what) =>
+	`occurrence ${places(mutants)} ${mutants.length > 1 ? 'are' : 'is'} ${what}`;
+
+/**
+ * Says which broad entries the run refuses or could not prove, and how many the
+ * list still holds. An entry none of whose mutants survived unproven is silent:
+ * nothing passed on its word.
+ */
+function printBroad(broad) {
+	for (const { entry, verdict, killed, survived, unjudged } of broad) {
+		const { file, source, original, replacement } = entry;
+		const named = `${file}: ${original} -> ${replacement} in « ${source} »`;
+		if (verdict === 'refused') {
+			const open = survived.length + unjudged.length > 0;
+			const remedy = open
+				? `name by « occurrence »: ${places(survived) || 'none yet'}` +
+					(unjudged.length ? `; ${placed(unjudged, 'not judged')}` : '')
+				: 'remove the entry';
+			console.log(`REFUSED equivalent: ${named}: ${placed(killed, 'killed')}; ${remedy}`);
+		} else if (verdict === 'unproven' && survived.length > 0)
+			console.log(`UNPROVEN equivalent: ${named}: ${placed(unjudged, 'not judged')} in this run`);
+	}
+	if (broad.length > 0)
+		console.log(
+			`${broad.length} equivalent entries name several mutants (no « occurrence »): ` +
+				'each holds only while all of its mutants survive'
+		);
+}
+
+/** A broad entry as the JSON report names it. */
+const refusal = ({ entry, killed, survived, unjudged }) => {
+	const numbers = (mutants) => mutants.map(({ occurrence }) => occurrence);
+	const { file, source, original, replacement } = entry;
+	const places = {
+		killed: numbers(killed),
+		survived: numbers(survived),
+		unjudged: numbers(unjudged)
+	};
+	return { file, source, original, replacement, ...places };
+};
+
 /** Prints the survivors and the score of each file, and writes the JSON report. */
-function report(mutants, total, stale, options) {
+function report({ mutants, total, stale, broad }, options) {
 	const alive = mutants.filter(({ state }) => ALIVE.includes(state));
 	const unjudged = mutants.filter(({ state }) => state === UNJUDGED);
+	printKills(mutants);
 	printSurvivors([...alive, ...unjudged]);
 	const percent = (value) => (value === null ? 'n/a' : `${value.toFixed(2)} %`);
 	const files = {};
@@ -282,8 +355,11 @@ function report(mutants, total, stale, options) {
 		console.log(`${percent(score(counts)).padStart(8)}  ${file}  ${JSON.stringify(counts)}`);
 	for (const entry of stale)
 		console.log(`STALE equivalent: ${entry.file}: ${entry.original} -> ${entry.replacement}`);
+	printBroad(broad);
+	const refused = broad.filter(({ verdict }) => verdict === 'refused');
 	const states = countStates(mutants);
-	const left = total - mutants.length + (states['not run'] || 0) + unjudged.length;
+	const left =
+		total - mutants.length + (states['not run'] || 0) + unjudged.length + (states[UNPROVEN] || 0);
 	const unchecked = states[NOT_RERUN] || 0;
 	const value = score(states);
 	console.log(
@@ -299,12 +375,17 @@ function report(mutants, total, stale, options) {
 			source: text,
 			tests: (tests || []).slice(0, REPORTED_TESTS)
 		});
-		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named) };
-		const content = { score: value, total, left, kept, states, files, ...lists };
+		const killed = mutants
+			.filter(({ killer }) => killer)
+			.map((mutant) => ({ ...named(mutant), killer: mutant.killer }));
+		const lists = { survivors: alive.map(named), unjudged: unjudged.map(named), killed };
+		const entries = { broad: broad.length, refused: refused.map(refusal) };
+		const content = { score: value, total, left, kept, states, files, ...entries, ...lists };
 		fs.writeFileSync(options.report, JSON.stringify(content, null, '\t'));
 	}
 	const whole = left === 0 && unchecked === 0;
-	return alive.length === 0 && whole && stale.length === 0 && value !== null ? 0 : 1;
+	const listed = stale.length === 0 && refused.length === 0;
+	return alive.length === 0 && whole && listed && value !== null ? 0 : 1;
 }
 
 /** What a lane needs to run: its tests, the files it mutates and the sandboxes. */
@@ -333,7 +414,7 @@ async function main() {
 	const options = parseArguments(process.argv.slice(2));
 	const config = readConfig(options.config);
 	const files = treeFiles();
-	const { mutants, total } = collect(config, files, options);
+	const { mutants, total, broad } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
 	// The Go lane compiles through an overlay: it needs no copy of the tree.
@@ -351,6 +432,7 @@ async function main() {
 		each,
 		roots: sandboxes.roots,
 		quick: options.quick,
+		rejudge: options['rejudge-unnamed'],
 		deadline: options.budget ? Date.now() + options.budget * 1000 : null
 	};
 	try {
@@ -370,8 +452,9 @@ async function main() {
 	}
 	const partial =
 		options.file || options.sample || options.shard || options.budget || options.quick;
+	const judged = broad.map(judgeBroadEntry);
 	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]);
-	return report(mutants, total, partial ? [] : stale, options);
+	return report({ mutants, total, stale: partial ? [] : stale, broad: judged }, options);
 }
 
 main().then(

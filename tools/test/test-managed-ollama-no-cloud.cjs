@@ -243,6 +243,11 @@ check('Windows model-only receiving bypasses unrelated component prerequisites',
 		1,
 		'the Windows replay must invoke the model-only route once'
 	);
+	const built = workflow.indexOf('build_windows_script_assemblies.ps1');
+	assert.ok(
+		built > 0 && built < workflow.indexOf('--windows-model-port'),
+		'the assemblies the model workers load are built before them'
+	);
 });
 
 console.log(`# passed: ${checks}/${checks}`);

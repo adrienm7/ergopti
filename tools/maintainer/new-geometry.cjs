@@ -16,13 +16,15 @@
  *    contributor then reshapes the keys and the tests keep it valid.
  * 2. A geometry's name is the board's own name, the same in every language
  *    (a page may override it), so the scaffold writes no locale key.
- * 3. Fail fast: a malformed or existing id, a short name or an unknown source
- *    geometry is refused before any file is written.
+ * 3. Fail fast: a malformed or existing id, an id naming a file already
+ *    there, a short name or an unknown source geometry is refused before any
+ *    file is written.
  * ==============================================================================
  */
 
 'use strict';
 
+const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const lib = require('./scaffold-lib.cjs');
@@ -87,6 +89,7 @@ function plan(texts, { id, name, from }) {
 	const constant = id.toUpperCase();
 	const file = `${id.replace(/_/g, '-')}.js`;
 	const rel = `${DIR}/${file}`;
+	if (Object.hasOwn(texts, rel)) throw new Error(`${rel} already exists`);
 	const testRel = `${KEYVIZ}/tests/common/unit/geometry-${file.replace(/\.js$/, '')}.test.js`;
 	const module = [
 		`// ${rel}`,
@@ -159,11 +162,16 @@ async function main() {
 	if (words.length !== 2 || typeof options.from !== 'string')
 		throw new Error('usage: npm run new:geometry -- <id> "<name>" --from <geometry id>');
 	const root = repoPaths.REPO_ROOT;
-	const files = plan(lib.readTexts(root, inputs()), {
+	const read = inputs();
+	const files = plan(lib.readTexts(root, read), {
 		id: words[0],
 		name: words[1],
 		from: options.from
 	});
+	// An id can name a file the plan never read (build, apple): only the disk knows.
+	for (const rel of Object.keys(files))
+		if (!read.includes(rel) && fs.existsSync(path.join(root, rel)))
+			throw new Error(`${rel} already exists`);
 	await lib.writeFiles(root, files);
 	for (const rel of Object.keys(files)) console.log(`  ${rel}`);
 	console.log('Reshape the keys, then run npm run test:keyviz and npm run gen.');

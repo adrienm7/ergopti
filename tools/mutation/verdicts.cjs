@@ -31,8 +31,21 @@ function holds(known, tests, hashOf, killStateOf = () => undefined) {
 	return known.state !== 'survived' || tests.every((file) => judges.has(file));
 }
 
-/** Reuses the verdicts still valid and returns the mutants left to run. */
-function pending(name, lane, mutants, cache) {
+/**
+ * Whether a kept kill was never confirmed: it names no test, and its judges are not
+ * the one file in its narrow state that the batches, which replay a kill, keep.
+ */
+function unconfirmed({ state, tests, killer }, killStateOf) {
+	if (!DEAD.includes(state) || killer) return false;
+	return tests.length !== 1 || killStateOf(tests[0][0]) !== tests[0][1];
+}
+
+/**
+ * Reuses the verdicts still valid and returns the mutants left to run.
+ * @param {boolean} [rejudgeUnnamed] Whether a kept kill never confirmed is run
+ *   again, in a lane whose kills name their test.
+ */
+function pending(name, lane, mutants, cache, rejudgeUnnamed = false) {
 	const todo = [];
 	for (const mutant of mutants) {
 		const settled = mutant.settled || DEAD.includes(mutant.state);
@@ -40,9 +53,10 @@ function pending(name, lane, mutants, cache) {
 		const tests = lane.select(mutant.paths, mutant);
 		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
 		const known = cache.get(id);
-		const killStateOf = lane.killStateOf && ((file) => lane.killStateOf(file));
-		if (holds(known, tests, (file) => lane.hashOf(file), killStateOf))
-			Object.assign(mutant, { state: known.state, tests, kept: true });
+		const killStateOf = lane.killStateOf ? (file) => lane.killStateOf(file) : () => undefined;
+		const doubted = rejudgeUnnamed && lane.namesKillers && known && unconfirmed(known, killStateOf);
+		if (!doubted && holds(known, tests, (file) => lane.hashOf(file), killStateOf))
+			Object.assign(mutant, { state: known.state, tests, kept: true, killer: known.killer });
 		else if (tests.length > 0) todo.push({ mutant, tests, id });
 		else mutant.state = mutant.state || 'uncovered';
 	}

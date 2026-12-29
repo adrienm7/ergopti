@@ -1,0 +1,5 @@
+# The conversation of quit-over-a-log-flush with its driver
+quitflush: seed autohotkey/config.toml "[script]\nlocale = 'en'\n"
+quitflush: start
+quitflush: run hold_log_flush
+quitflush: run click ["re:Quit$"] t=20000 {"followReload":true}
