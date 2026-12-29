@@ -1679,6 +1679,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_identity.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_lifecycle.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_answers.ahk
+#Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_key_names.ahk
+#Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_states.ahk
 #Include unit/platform/input/test_key_state_probes.ahk
 #Include unit/platform/input/dispatch/test_key_state_refusals.ahk
 #Include unit/platform/input/test_text_sender_output_guards.ahk
