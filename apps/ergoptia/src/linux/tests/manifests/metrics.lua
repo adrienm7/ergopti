@@ -83,6 +83,7 @@ return {
 	"tests.unit.metrics.engine.storage.ledger.test_device_resolve",
 	"tests.unit.metrics.engine.storage.ledger.test_export_contract",
 	"tests.unit.metrics.engine.storage.ledger.test_exporter_purges",
+	"tests.unit.metrics.engine.storage.ledger.test_import_replaced",
 	"tests.unit.metrics.engine.storage.ledger.test_exporter_refusals",
 	"tests.unit.metrics.engine.storage.ledger.test_exporter_start",
 	"tests.unit.metrics.engine.storage.ledger.test_full_disk_identity",

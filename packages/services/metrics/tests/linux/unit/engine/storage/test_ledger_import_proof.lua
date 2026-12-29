@@ -147,7 +147,7 @@ helpers.describe("Proving an imported prefix after the store went back in time",
 		world.disk.files[LEDGER] = World.HEADER .. batch(row(7)) .. batch(row(8)) .. batch(row(9))
 		world.drain()
 		helpers.assert_eq(replays(world), 1)
-		helpers.assert_eq(world.ids(), "1,2,3,7,8,9")
+		helpers.assert_eq(world.ids(), "7,8,9")
 		helpers.assert_eq(world.watermark(), world.expected())
 	end)
 

@@ -23,8 +23,10 @@
 ---    offset already applied, always a batch boundary, and
 ---    imported_data_sql_sha256 the SHA-256 of exactly that prefix. A prefix
 ---    whose digest no longer matches (a replaced generation, a truncation, a
----    legacy row without a digest) is replayed from byte 0; INSERT OR IGNORE
----    makes the replay idempotent.
+---    legacy row without a digest) is replayed from byte 0. The file then stands
+---    for the whole device: its former rows go in the transaction of the first
+---    replayed slice, or a row numbered anew would count twice. A purge is known
+---    by its instant, never by its number, so it is applied once.
 --- 3. Raw and derived land together. The raw slice, its watermark and a pending
 ---    mark commit in one transaction; once the device is caught up, the
 ---    derived rebuild (ledger_rebuild) and the mark's removal commit in a
@@ -48,6 +50,7 @@ local MetricsLedger = require("metrics.engine.ledger")
 local Timings = require("core.timing.engine.timings")
 
 local LOG = "keystats.ledger_import"
+local PURGE = "'" .. require("metrics.engine.maintenance").TOMBSTONE_ACTION .. "'"
 
 
 
@@ -211,6 +214,37 @@ local function read_literal(chunk, pos)
 	return nil
 end
 
+--- Renders an admitted row. A purge this device already asked at that instant is
+--- not inserted again: its trigger would erase the day of the purge on every device.
+--- @param names table Column names.
+--- @param values table Their literals.
+local function render_row(table_name, names, values)
+	local into = string.format("INSERT OR IGNORE INTO %s (%s)", table_name, table.concat(names, ", "))
+	local value_of = {}
+	for index, name in ipairs(names) do value_of[name] = values[index] end
+	-- Of the raw tables, events_system alone has an action
+	if value_of.action ~= PURGE or not value_of.ts then
+		return string.format("%s VALUES (%s);", into, table.concat(values, ", "))
+	end
+	return string.format("%s SELECT %s WHERE NOT EXISTS (SELECT 1 FROM events_system WHERE device_id=%s AND action=%s AND ts=%s);",
+		into, table.concat(values, ", "), values[1], PURGE, value_of.ts)
+end
+
+--- Removes the raw rows of a device whose ledger was written again. Its purges stay,
+--- out of the numbers a file can use: a row under a kept number would be ignored.
+--- @param device_id string
+--- @param columns table M.raw_columns() of the shared schema.
+--- @return string sql
+local function forget_rows(device_id, columns)
+	local owner = "device_id='" .. SqliteCommand.escape_literal(device_id) .. "'"
+	local out = { string.format("UPDATE events_system SET id=-rowid WHERE %s AND action=%s;", owner, PURGE) }
+	for name in pairs(columns) do
+		out[#out + 1] = string.format("DELETE FROM %s WHERE %s%s;", name, owner,
+			name == "events_system" and " AND action<>" .. PURGE or "")
+	end
+	return table.concat(out, "\n")
+end
+
 --- Admits a run of complete ledger batches.
 --- @param chunk string Ledger text ending at a batch boundary.
 --- @param device_id string The folder's device id.
@@ -264,8 +298,7 @@ function M.admit(chunk, device_id, columns)
 				if #values ~= #names then return refuse("column and value counts differ") end
 				if values[1] ~= own then return refuse("a row of another device") end
 				if not values[2]:match("^%d+$") then return refuse("an event id is not an integer") end
-				statements[#statements + 1] = string.format("INSERT OR IGNORE INTO %s (%s) VALUES (%s);",
-					table_name, table.concat(names, ", "), table.concat(values, ", "))
+				statements[#statements + 1] = render_row(table_name, names, values)
 			end
 		end
 	end
@@ -367,8 +400,9 @@ function M.new(opts)
 	end
 
 	--- Registers the device and applies one slice of its ledger.
+	--- @param replayed boolean True for the first slice of a file that replaces the one imported.
 	--- @return string state "idle", "more" or "failed".
-	local function import_slice(device_id, path, stat, offset, descriptor)
+	local function import_slice(device_id, path, stat, offset, descriptor, replayed)
 		local known = verified[device_id]
 		if offset >= stat.size then return "idle" end
 		local length = math.min(M.IMPORT_BYTES_PER_STEP, stat.size - offset)
@@ -401,6 +435,7 @@ function M.new(opts)
 			string.format("INSERT OR IGNORE INTO devices (device_id, name, os, os_version, host_signature, created_at, updated_at) "
 				.. "VALUES ('%s','%s','%s','%s','%s','%s','%s');", q(device_id), q(descriptor.name), q(descriptor.os),
 				q(descriptor.os_version), q(descriptor.host_signature), q(descriptor.created_at), now),
+			replayed and forget_rows(device_id, columns) or "",
 			table.concat(statements, "\n"),
 			Queries.render("devices.import_watermark", "cli_json", {
 				size = applied, digest = digest, updated_at = now_ts, device_id = device_id }),
@@ -499,7 +534,8 @@ function M.new(opts)
 				elseif descriptor then
 					local offset, digest = watermark(device_id)
 					local state = offset ~= nil and prove(device_id, path, stat, offset, digest) or "failed"
-					if state == "replay" then
+					local replayed = state == "replay"
+					if replayed then
 						logger.info(LOG, "Foreign ledger %s: the imported prefix is not proved; replaying from byte 0.", device_id)
 						verified[device_id], verifying[device_id] = nil, nil
 						state = prove(device_id, path, stat, 0, nil)
@@ -508,7 +544,7 @@ function M.new(opts)
 					if state == "more" then
 						status = "more"
 					elseif state == "proved" then
-						local slice = import_slice(device_id, path, stat, offset, descriptor)
+						local slice = import_slice(device_id, path, stat, offset, descriptor, replayed)
 						if slice == "more" then
 							status = "more"
 						elseif slice == "idle" and rebuild(device_id) == "rebuilt" then
