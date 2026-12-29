@@ -707,6 +707,7 @@
 			},
 			"board": {
 				"label": "{layout}, ses rangées de lettres de haut en bas : {rows}",
+				"pressed": "Disposition {layout}, sur un clavier européen.",
 				"iso": "Disposition {layout}, chaque touche frappée seule, sur un clavier européen.",
 				"ansi": "Disposition {layout}, chaque touche frappée seule, sur un clavier américain."
 			}

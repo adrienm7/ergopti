@@ -707,6 +707,7 @@
 			},
 			"board": {
 				"label": "{layout}, its rows of letters from top to bottom: {rows}",
+				"pressed": "The {layout} layout, on a European keyboard.",
 				"iso": "The {layout} layout, each key pressed alone, on a European keyboard.",
 				"ansi": "The {layout} layout, each key pressed alone, on an American keyboard."
 			}

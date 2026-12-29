@@ -182,6 +182,13 @@ async function layout() {
 		}
 	]);
 	assert.deepEqual(given(after.inner, 'LayoutMeasures'), [{ tables: data.tables }]);
+	const pressed = { source: '/boards/iso/name' };
+	const filed = { ...data, board: { ...board, pressed } };
+	const keys = await open('learn/layouts/[slug]', filed, 'en', stubs);
+	const [drawn] = given(keys.out, 'Board');
+	assert.deepEqual(drawn.pressed, pressed);
+	// Its keys change the letters: its words no longer say that each is pressed alone.
+	assert.equal(drawn.caption, t('learn.layouts.board.pressed', { layout: 'Name' }));
 	const bare = await open(
 		'learn/layouts/[slug]',
 		{ ...data, board: null, tables: [] },
