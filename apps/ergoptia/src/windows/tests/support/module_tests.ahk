@@ -1707,6 +1707,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_widget_display.ahk"] := true
 		Names["unit/metrics/ui/test_widget_drawing.ahk"] := true
 		Names["unit/metrics/ui/test_widget_gdip.ahk"] := true
+		Names["unit/metrics/ui/test_widget_hidden_tick.ahk"] := true
 		Names["unit/metrics/ui/test_widget_samples.ahk"] := true
 		Names["unit/metrics/ui/test_widget_steps.ahk"] := true
 		Names["unit/metrics/ui/test_widget_surfaces.ahk"] := true
@@ -3681,6 +3682,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_display.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_drawing.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_gdip.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_hidden_tick.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_samples.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_surfaces.ahk
