@@ -8,7 +8,7 @@
  * a cloud host's shared one replaces a missing Playwright version, and a host
  * with none answers null, which defers the gate instead of failing it.
  *
- * USAGE: node ./tools/test/test-chromium-executable.cjs
+ * USAGE: npm run test:chromium-executable
  * ==============================================================================
  */
 
