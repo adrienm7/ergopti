@@ -360,12 +360,12 @@ Réglages : Proposer l’emoji du mot · Emojis toujours visibles
 
 ### Ce qui a été copié
 
-Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
+Les textes et les images copiés restent à portée, pour être collés de nouveau. Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. Les textes épinglés se rangent dans l’ordre voulu, et un texte qui a un nom est proposé quand ce nom est tapé. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.
 
 Active au départ.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
-- iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller.
+- iOS : Demande l’accès complet, un réglage d’iOS. Une image retourne dans le presse-papiers, prête à coller. Les copies ne s’y modifient pas, ne s’y rangent pas en groupes et ne s’y partagent pas.
 
 Réglages : Garder les textes copiés · Présentation des copies · Coller sans mise en forme · Copier enlève la sélection · Nombre de textes gardés · Durée des codes copiés · Texte le plus long · Longueur totale des textes · Proposer une partie de la copie · Liens sans traceurs · Copies collées ensemble · Garder les images copiées · Nombre d’images gardées · Durée des images gardées · Taille d’une image · Place de toutes les images
 

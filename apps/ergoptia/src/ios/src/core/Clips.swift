@@ -14,12 +14,23 @@ public struct Clips: Sendable {
 		/// Whether its application marked it as private: it has a time of its own, and is only written encrypted.
 		public var isSensitive: Bool?
 		public var picture: Picture?
+		/// What the user calls it: typing its beginning offers the text. Nil for one without a name.
+		public internal(set) var name: String?
+		/// Its place among the pinned ones, or nil until the user orders them: it then stands before the others.
+		var rank: Int?
 
 		/// A part of a longer text, shown as a copy of its own.
 		public init(part: String) { self.init(text: part, at: 0) }
 
 		init(text: String, at: Double, isPinned: Bool = false, isSensitive: Bool? = nil, picture: Picture? = nil) {
 			(self.text, self.at, self.isPinned, self.isSensitive, self.picture) = (text, at, isPinned, isSensitive, picture)
+		}
+
+		/// The same place, name and rank as the copy it takes the place of.
+		fileprivate func kept(as before: Clip?) -> Clip {
+			var clip = self
+			(clip.isPinned, clip.name, clip.rank) = (before?.isPinned ?? false, before?.name, before?.rank)
+			return clip
 		}
 
 		/// What tells it from the others.
@@ -139,15 +150,30 @@ public struct Clips: Sendable {
 		return [Tip(label: Clips.brief(whole), kind: .copied(whole), removed: "")] + parts
 	}
 
+	/// What the bar offers of the texts whose name begins like the word before the cursor. A private one is never offered so.
+	public func named(_ before: String) -> [Tip] {
+		let word = String(before.reversed().prefix { $0.isLetter || $0.isNumber }.reversed())
+		guard word.count >= Clips.leastOfName else { return [] }
+		let start = Emojis.fold(word)
+		return all.lazy.filter { $0.isSensitive != true && $0.picture == nil }.compactMap { clip in
+			guard let name = clip.name, Emojis.fold(name).hasPrefix(start) else { return nil }
+			return Tip(label: "\(name) → \(Clips.brief(clip.text, Clips.shortest))", kind: .saved(clip.text), removed: word)
+		}.prefix(Clips.mostParts).map { $0 }
+	}
+
+	/// The least letters of a name typed before its text is offered.
+	private static let leastOfName = 2
 	private static let mostParts = 3
-	private static let brief = 60
+	private static let longest = 60
+	/// Beside its name, a text is only recalled.
+	private static let shortest = 24
 	/// What hides a private copy: always as long, so that it tells nothing.
 	public static let dots = "••••••••"
 
 	/// A text on one line, no longer than what a button shows.
-	static func brief(_ text: String) -> String {
-		let line = text.prefix(brief * 2).split(whereSeparator: \.isWhitespace).joined(separator: " ")
-		return line.count > brief ? line.prefix(brief) + "…" : line
+	static func brief(_ text: String, _ most: Int = longest) -> String {
+		let line = text.prefix(most * 2).split(whereSeparator: \.isWhitespace).joined(separator: " ")
+		return line.count > most ? line.prefix(most) + "…" : line
 	}
 
 	// ======= Keeping =======
@@ -179,7 +205,7 @@ public struct Clips: Sendable {
 		guard isOn, !isSensitive || limits.keepsSensitive, text.count <= limits.longest, text.contains(where: { !$0.isWhitespace }) else { return }
 		let before = all.first { $0.id == text }
 		let isPrivate = isSensitive || before?.isSensitive == true
-		put(Clip(text: text, at: now, isPinned: before?.isPinned ?? false, isSensitive: isPrivate ? true : nil), now)
+		put(Clip(text: text, at: now, isSensitive: isPrivate ? true : nil).kept(as: before), now)
 	}
 
 	/// Keeps a picture just copied.
@@ -197,6 +223,31 @@ public struct Clips: Sendable {
 
 	public mutating func pin(_ id: String, _ isPinned: Bool) {
 		for i in all.indices where all[i].id == id { all[i].isPinned = isPinned }
+	}
+
+	/// Names a copy, which is then one to keep. An empty name takes it away, and leaves the copy pinned.
+	public mutating func name(_ id: String, _ name: String) {
+		let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+		for i in all.indices where all[i].id == id {
+			all[i].name = name.isEmpty ? nil : name
+			if !name.isEmpty { all[i].isPinned = true }
+		}
+	}
+
+	/// The pinned copies, in the order the user gave them.
+	public var pinned: [Clip] { Clips.ranked(all) }
+
+	/// Moves a pinned copy to a place among the pinned ones.
+	public mutating func move(_ id: String, to place: Int) {
+		var ids = pinned.map(\.id)
+		guard let from = ids.firstIndex(of: id), ids.indices.contains(place) else { preconditionFailure("no pinned copy to move there") }
+		ids.insert(ids.remove(at: from), at: place)
+		for i in all.indices { all[i].rank = ids.firstIndex(of: all[i].id) ?? all[i].rank }
+	}
+
+	/// The pinned ones among some copies, in their order: those of the same rank stay as they are.
+	private static func ranked(_ clips: [Clip]) -> [Clip] {
+		clips.filter(\.isPinned).enumerated().sorted { ($0.element.rank ?? -1, $0.offset) < ($1.element.rank ?? -1, $1.offset) }.map(\.element)
 	}
 
 	public mutating func remove(_ id: String) { all.removeAll { $0.id == id } }
@@ -219,10 +270,10 @@ public struct Clips: Sendable {
 		let asked = Emojis.split(search)
 		let kept = asked.isEmpty ? all : all.filter { clip in
 			let text = clip.isSensitive == true ? Clips.sensitive : clip.text
-			let words = Emojis.split(text + " " + rules.name(kind(clip)))
+			let words = Emojis.split([clip.name ?? "", text, rules.name(kind(clip))].joined(separator: " "))
 			return asked.allSatisfy { start in words.contains { $0.hasPrefix(start) } }
 		}
-		return kept.filter(\.isPinned) + kept.filter { !$0.isPinned }
+		return Clips.ranked(kept) + kept.filter { !$0.isPinned }
 	}
 
 	private static let sensitive = "sensible"

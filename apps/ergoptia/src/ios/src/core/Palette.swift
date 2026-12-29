@@ -306,6 +306,9 @@ public struct Palette: Sendable {
 		pressed = key.mixed(with: ink, 0.3)
 	}
 
+	/// Whether what iOS draws over the keyboard must be light to be seen.
+	public var isDark: Bool { back.luminance <= Palette.lightFrom }
+
 	/// The colors the settings give.
 	public init(_ settings: Settings, isDark: Bool, needsStrongEdge: Bool) {
 		self.init(settings, wearing: settings.theme(isDark: isDark), isDark: isDark, needsStrongEdge: needsStrongEdge)

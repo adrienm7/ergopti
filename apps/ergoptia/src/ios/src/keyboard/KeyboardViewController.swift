@@ -383,7 +383,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		(bar.keysHaveEmojis, bar.isWriting) = (model.keysHaveEmojis, model.typist.isWriting)
 		(bar.layoutName, bar.isWide) = (model.typist.layout.name, model.mode.isWide)
 		switch model.page {
-		case .letters: bar.show(numberTips() + copyTips() + model.typist.tips())
+		case .letters: bar.show(numberTips() + copyTips() + namedTips() + model.typist.tips())
 		case .signs: bar.show(numberTips() + (model.typist.sum().map { [$0] } ?? []))
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
@@ -412,6 +412,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		return clips.offers(
 			ClipStore.now, hasParts: settings.flag("clipParts"), cleans: settings.flag("clipClean"),
 			hasSensitive: settings.flag("clipSensitiveTips"), masks: settings.flag("clipSensitiveMask"))
+	}
+
+	/// The saved texts whose name is being typed.
+	private func namedTips() -> [Tip] {
+		guard hasFullAccess, model.field == .text, read?.isOn == true else { return [] }
+		return clips.named(target.before)
 	}
 
 	/// What the bar says until the next key.

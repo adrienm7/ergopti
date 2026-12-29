@@ -360,12 +360,12 @@ Settings: Emojis of the word · Emojis always visible
 
 ### What was copied before
 
-Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.
+Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The pinned ones can be put in order, and one with a name is offered when that name is typed. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.
 
 On at the start.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
-- iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
+- iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste. Copies cannot be edited, grouped or shared there.
 
 Settings: Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
