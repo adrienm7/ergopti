@@ -305,7 +305,10 @@
 		{
 			"id": "dictionary-constants",
 			"files": ["{dictionary.package}/catalog/common/constants.toml"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "[correction] and [completion] go with the engine that read them, and what the build of the word lists needs of [completion] moves to [build]. Of a file of version 1, completion_min_length is min_prefix_length plus min_extra_letters, completion_min_zipf10 is min_zipf10, and the rest is ignored."
+			}
 		},
 		{
 			"id": "dictionary-context-rules",

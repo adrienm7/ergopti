@@ -92,8 +92,9 @@ npm receives `src/node/index.js` and the word lists, without the engines:
 - `catalog/common/charset.txt`: the letters, their capitals and their base form.
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
 - `catalog/common/dictionaries/`: the word lists with their sources, licenses and
-  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and
-  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.
+  notices, which no computer ships: the word files of a release are built from
+  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;
+  never edit them by hand.
 
 - `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user
   chooses from. `context_sources.json` pins the sentences and states their license.
