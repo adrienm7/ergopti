@@ -159,6 +159,23 @@ function siteIfRead(file, unread) {
 	siteSays(file, true, 'read by a site source', { read: true });
 }
 
+/** The files that build the site before a push, and when their readers are searched. */
+function sitePages() {
+	const page = rel('site', 'src', 'web', 'a.svelte');
+	const driver = expand('{ergoptia.linux}/init.lua');
+	const asked = [];
+	const readPort = (read) => (files) => (asked.push(...files), () => read);
+	const said = (files, read = false) => Impact.pageSources(files, readPort(read));
+	assert.deepEqual(said([page, driver]), [page]);
+	assert.deepEqual(said([rel('tools') + '/a.js', 'package.json', expand('{site}/tests/a.js')]), []);
+	assert.deepEqual(said([SHARED + 'a.toml', 'a.js']), []);
+	assert.deepEqual(said([SHARED + 'ui/a.css']), [SHARED + 'ui/a.css']);
+	assert.deepEqual(asked, [], 'nothing is searched while the place answers');
+	assert.deepEqual(said([driver]), []);
+	assert.deepEqual(said([driver], true), [driver]);
+	assert.deepEqual(asked, [driver, driver]);
+}
+
 function siteChain() {
 	const workflows = rel('github.workflows');
 	siteSays(workflows + '/release.yml', false, 'a workflow no CI lane runs');
@@ -381,6 +398,7 @@ site();
 drivers();
 tools();
 packages();
+sitePages();
 siteChain();
 plans();
 neighbours();

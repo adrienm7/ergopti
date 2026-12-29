@@ -277,6 +277,46 @@ function classifySiteFile(
 	return verdict(true, 'unclassified path');
 }
 
+// The verdicts of classifySiteFile that name a file a page is built from.
+const PAGE_REASONS = ['site source', 'read by a site source', 'site build configuration'];
+
+/**
+ * Whether a changed file is one the site's pages are built from. Narrower than
+ * classifySiteFile: CI runs the site jobs for any file that may reach a page, tools
+ * and data included; the local site gate, which takes minutes, for the pages' own.
+ * @param {string} file Changed file.
+ * @param {(file: string) => boolean} siteRead See classifySiteFile.
+ * @returns {boolean}
+ */
+function isPageSource(file, siteRead) {
+	if (file.split('/').includes('tests')) return false;
+	const { site, reason } = classifySiteFile(file, { siteClosure: new Set(), siteRead });
+	return (
+		site &&
+		(PAGE_REASONS.includes(reason) ||
+			(WEB_ASSET.test(file) && file.includes('/') && !file.startsWith(rel('tools') + '/')))
+	);
+}
+
+/**
+ * The changed files the site's pages are built from. What the pages read is only
+ * searched when no file answers by its place alone, since the search takes seconds.
+ * @param {string[]} files Changed files.
+ * @param {(files: string[]) => (file: string) => boolean} [readPort] Test seam.
+ * @returns {string[]}
+ */
+function pageSources(files, readPort = pageReadPort) {
+	const certain = files.filter((file) => isPageSource(file, () => false));
+	if (certain.length > 0) return certain;
+	const possible = files.filter((file) => isPageSource(file, () => true));
+	if (possible.length === 0) return [];
+	const siteRead = readPort(possible);
+	return possible.filter((file) => isPageSource(file, siteRead));
+}
+
+/** What the site's sources read among some files. */
+const pageReadPort = (files) => siteReadPort(files, treeClosures().siteClosure);
+
 /**
  * The strings a source would use to read a file: the path and each of its
  * parent directories below the top one.
@@ -755,8 +795,16 @@ function idsByPath() {
 	return byPath;
 }
 
+const projections = new Map();
 /** The generated projections of the manifest, which spell every path without reading it. */
 function manifestProjections(roots) {
+	const key = roots.join('\0');
+	if (!projections.has(key)) projections.set(key, searchProjections(roots));
+	return projections.get(key);
+}
+
+/** The search of manifestProjections, which reads the checkout alone. */
+function searchProjections(roots) {
 	try {
 		return git(['grep', '-l', '-F', 'AUTO-GENERATED from manifest/paths.json', '--', ...roots])
 			.split('\n')
@@ -961,6 +1009,21 @@ function siteReadPort(files, siteClosure) {
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
 }
 
+let closures = null;
+/**
+ * The tools files each lane and the site jobs run. They depend on the checkout
+ * alone, not on the changed files, so one process reads it once: a planner
+ * check that plans forty pushes read every tool forty times.
+ * @returns {{closure: Record<string, Set<string>>, siteClosure: Set<string>}}
+ */
+function treeClosures() {
+	if (closures === null) {
+		const closeOver = toolCloser();
+		closures = { closure: laneToolClosure(closeOver), siteClosure: siteToolClosure(closeOver) };
+	}
+	return closures;
+}
+
 /**
  * The repository ports for a set of changed files.
  * @param {string[]} files Changed files.
@@ -982,11 +1045,10 @@ function repositoryPorts(files, base = null) {
 			SHARED_TEST.test(file) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
-	const closeOver = toolCloser();
-	const siteClosure = siteToolClosure(closeOver);
+	const { closure, siteClosure } = treeClosures();
 	return {
 		domains: Features.featureDomains(REPO_ROOT),
-		closure: laneToolClosure(closeOver),
+		closure,
 		named: quotedReadPort(guarded),
 		siteClosure,
 		siteRead: siteReadPort(siteGuarded, siteClosure),
@@ -1303,6 +1365,7 @@ module.exports = {
 	DOCS_PREFIXES,
 	classifyFile,
 	classifySiteFile,
+	pageSources,
 	siteStringReads,
 	siteReadPort,
 	siteToolClosure,
