@@ -1291,6 +1291,12 @@ global _AhkSubDir := ""
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
 #Include unit/platform/clipboard/test_clipboard_native_ledger.ahk
 #Include unit/platform/clipboard/test_clipboard_bounds.ahk
+#Include unit/platform/clipboard/test_clipboard_restore_faults.ahk
+#Include unit/platform/clipboard/test_clipboard_plain_faults.ahk
+#Include unit/platform/clipboard/test_clipboard_plain_debt_faults.ahk
+#Include unit/platform/clipboard/test_clipboard_receipt_faults.ahk
+#Include unit/platform/clipboard/test_clipboard_refused_calls.ahk
+#Include unit/platform/clipboard/test_clipboard_at_rest.ahk
 #Include unit/platform/clipboard/test_native_editor_ports.ahk
 #Include unit/platform/clipboard/test_native_editor_calls.ahk
 #Include unit/platform/clipboard/test_clipboard_debt_lifecycle.ahk
