@@ -139,6 +139,9 @@ class Compose(unittest.TestCase):
                     "Production Core source anchor differs", base={**self.base, RECIPE: body}
                 )
 
+    def test_the_pinned_recipe_is_a_whole_digest(self):
+        self.assertRegex(SDK.CORE_RECIPE_PRE, r"\A[0-9a-f]{64}\Z")
+
     def test_inventory_counts(self):
         base = dict(self.base)
         shared = list(self.current)[0]
