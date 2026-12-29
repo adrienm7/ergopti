@@ -1,0 +1,354 @@
+file	line	state	operator	original	replacement
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	41	survived	string	"LogExport_WindowDates: today must be yyyy-MM-dd."	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	41	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	41	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	43	survived	string	"LogExport_WindowDates: days must be a positive whole number."	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	43	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	43	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	47	survived	string	"LogExport_WindowDates: today is not a calendar date."	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	72	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	72	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	74	survived	string	"LogExport_Select: the Windows port selects for ahk only."	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	74	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	74	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	74	survived	string	"platform"	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	116	survived	string	"LogExport_ArchiveName: the stamp must be YYYYMMDDHH24MISS."	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	116	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	116	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	156	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	163	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	163	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	164	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	208	survived	string	"LogExport_ScrubText: text must be a string."	""
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	208	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	208	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/log_export.ahk	222	survived	assignment	Result := ""	
+{ergoptia.windows}/diagnostics/adapters/log_export_files.ahk	75	survived	string	"Hide"	""
+{ergoptia.windows}/diagnostics/adapters/log_export_files.ahk	83	uncovered	statement	Run(ShellRunner_SystemProgramCommand("explorer.exe", '/select,"' . Path . '"'))	
+{ergoptia.windows}/diagnostics/adapters/log_export_files.ahk	83	uncovered	string	"explorer.exe"	""
+{ergoptia.windows}/diagnostics/adapters/log_export_files.ahk	83	uncovered	string	'/select,"'	""
+{ergoptia.windows}/diagnostics/adapters/log_export_files.ahk	83	uncovered	string	'"'	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	43	survived	condition	!DirExist(Dir)	(false)
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	46	survived	condition	!InStr(A_LoopFileAttrib, "L")	(true)
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	63	survived	string	"Log export path cannot be quoted: "	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	66	survived	string	"Log export has no entry to archive."	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	70	survived	string	"Log export entry cannot be quoted: "	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	85	survived	statement	LoggerWarn("LogExport", "The Downloads folder does not exist; the archive goes to the Desktop.")	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	87	survived	statement	LoggerWarn("LogExport", "The Downloads folder could not be resolved ({1}); the archive goes to the Desktop.",\n\t\t\tErr.Message)	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	90	survived	string	"\/"	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	91	survived	condition	(Desktop == "" || !DirExist(Desktop))	(false)
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	91	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	92	survived	string	"Neither the Downloads folder nor the Desktop exists."	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	148	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	150	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	162	survived	statement	LoggerSuccess("LogExport", "No log to export in '{1}'; the user is told.", LogsDir)	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	165	survived	string	"temp_dir"	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	167	survived	statement	DirCreate(Staging)	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	183	survived	string	"an archive named '"	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	183	survived	string	"' already exists"	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	187	survived	string	"tar.exe exited with code "	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	189	survived	string	"tar.exe wrote no archive"	""
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	193	survived	statement	LoggerError("LogExport", "The logs could not be exported: {1}.", Err.Message)	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	194	survived	condition	(Partial != "" && FileExist(Partial))	(true)
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	194	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	204	survived	condition	(Staging != "" && DirExist(Staging))	(true)
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	204	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	243	uncovered	statement	LogExportFiles_SelectInExplorer(Path)	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	244	uncovered	boolean	true	false
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	246	uncovered	statement	LoggerWarn("LogExport", "Explorer could not be started: {1}.", Err.Message)	
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	247	uncovered	boolean	false	true
+{ergoptia.windows}/diagnostics/engine/reports/issue_report.ahk	107	not judged	string	"issue_report: the snapshot must be a Map."	""
+{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk	52	not judged	condition	!(Policy is Map)	(false)
+{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk	53	not judged	string	"error_policy: the policy must be a Map."	""
+{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk	57	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk	59	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_policy.ahk	62	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk	49	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk	49	not judged	string	"."	""
+{ergoptia.windows}/diagnostics/engine/reports/error_report.ahk	52	not judged	string	"error_report: "	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	88	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	89	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	91	survived	condition	!IsObject(ReleaseSyntheticFn) and SyntheticStateAvailable	(false)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	103	survived	condition	IsSet(LayerEnabled)	(true)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	103	survived	condition	IsSet(LayerEnabled)	(false)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	107	survived	condition	!IsObject(CapsLedSyncFn) and IsSet(_HardwareCapsLockOn)	(false)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	187	survived	statement	_ErgoptiFatalInputCleanup()	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	201	survived	condition	(!IsSet(LOGGER_LOG_PATH) or LOGGER_LOG_PATH == "")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	201	survived	comparison	==	!==
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	201	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	209	survived	string	" n'a pas pu démarrer (phase « "	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	209	survived	string	" ») :`n`n"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	210	survived	string	"`n`nLe driver va se fermer. Le journal des erreurs contient le détail."	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	211	survived	string	"erreur de démarrage"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	235	survived	condition	(KS_AltGrKeyName() != "RAlt")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	235	survived	condition	(KS_AltGrKeyName() != "RAlt")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	235	survived	comparison	!=	=
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	235	survived	string	"RAlt"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	273	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	274	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	274	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	278	survived	number	0xFFFFFFFF	4294967296
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	278	survived	comparison	<=	<
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	305	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	305	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	321	survived	assignment	Site := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	321	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	344	survived	assignment	Line := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	344	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	362	survived	assignment	What := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	362	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	363	survived	assignment	SourcePath := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	363	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	364	survived	assignment	Line := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	364	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	370	survived	string	"{"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	370	survived	string	"}"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	402	survived	assignment	Version := "unknown"	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	402	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	403	survived	assignment	Version := Updater_CurrentVersion()	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	404	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	404	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	408	survived	assignment	ActiveWindowProcess := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	408	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	409	survived	string	"A"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"LControl"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"RControl"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"LShift"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"RShift"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"LAlt"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"RAlt"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	411	survived	string	"LWin"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	414	survived	condition	(KS_AltGrKeyName() != "RAlt")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	414	survived	string	"RAlt"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	419	survived	string	"P"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	423	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	424	survived	assignment	KeystatsInitialized := Keystats.initialized ? "true" : "false"	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	424	survived	string	"true"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	424	survived	string	"false"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	426	survived	assignment	LogTail := ""	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	426	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	433	survived	string	"version"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	434	survived	string	"timestamp"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	441	survived	string	"Stack"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	442	survived	string	"os_version"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	443	survived	string	"os_arch"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	443	survived	string	"64 bits"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	444	survived	string	"hs_version"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	449	survived	string	"dpi"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	451	survived	string	"locale"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	459	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	460	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	461	survived	string	"keystats_initialized"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	462	survived	string	"config_dir"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	471	survived	string	"`n"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	473	survived	statement	LoggerSuccess("CrashReporter", "Crash report saved by worker: {1}.", Match[1])	
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	473	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	474	survived	string	"title"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	474	survived	string	"crash.report.saved_title"	""
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	31	not judged	number	60000	60001
+{ergoptia.windows}/diagnostics/engine/reports/error_net.ahk	34	not judged	number	256	257
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	97	survived	assignment	StackTrace := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	97	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	114	survived	assignment	Version := Updater_CurrentVersion()	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	134	survived	string	"hardware"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	143	survived	number	1000	1001
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	148	survived	assignment	ActiveWindowProcess := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	148	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	149	survived	string	"A"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	152	survived	assignment	StuckMods := []	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	153	survived	assignment	StuckMods := _CrashReport_StuckModifiers()	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	154	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	158	survived	assignment	AdaptersOk     := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	158	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	159	survived	assignment	AdaptersFailed := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	159	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	161	survived	assignment	WarnCount      := "unknown"	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	161	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	162	survived	assignment	ErrCount       := "unknown"	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	162	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	168	survived	string	"developer"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	170	survived	assignment	AdaptersOk     := _CrashReport_JoinArr(Developer.Get("modules_ok", []))	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	170	survived	string	"modules_ok"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	171	survived	assignment	AdaptersFailed := _CrashReport_JoinArr(Developer.Get("modules_failed", []))	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	171	survived	string	"modules_failed"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	172	survived	assignment	WarnCount      := String(Issues.Get("warn_count", "unknown"))	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	172	survived	string	"warn_count"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	178	survived	assignment	ConfigDir     := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	178	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	179	survived	string	"true"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	187	survived	assignment	LogLines := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	187	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	210	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	211	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	212	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	213	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	214	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	215	survived	string	"cpu_name"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	215	survived	string	"cpu_name"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	215	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	216	survived	string	"cpu_cores"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	216	survived	string	"cpu_cores"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	216	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	217	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	218	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	219	survived	string	"screen_res"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	219	survived	string	"screen_res"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	219	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	220	survived	string	"dpi"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	220	survived	string	"dpi"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	220	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	221	survived	string	"dpi_scale"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	221	survived	string	"dpi_scale"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	221	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	222	survived	string	"locale"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	222	survived	string	"locale"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	222	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	224	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	225	survived	string	"commit_source"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	225	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	232	survived	string	"adapters_ok"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	233	survived	string	"adapters_failed"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	243	survived	statement	LoggerDone("CrashReporter", "Crash report built (ts={1}, type={2}).", Ts, ErrorType)	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	259	survived	statement	LoggerStart("CrashReporter", "Saving crash report to disk…")	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	290	survived	statement	LoggerSuccess("CrashReporter", "Crash report saved: {1}.", FName)	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	316	survived	condition	Deleted	(true)
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	326	survived	assignment	Keys := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	354	survived	statement	LoggerStart("CrashReporter", "Saving crash report…")	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	359	survived	statement	LoggerSuccess("CrashReporter", "Crash report saved at '{1}'.", FilePath)	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	361	survived	string	"title"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	361	survived	string	"crash.report.saved_title"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	361	survived	string	"level"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	361	survived	string	"info"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	364	survived	statement	LoggerWarn("CrashReporter", "Crash report could not be saved.")	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	365	survived	string	"title"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	365	survived	string	"crash.report.saved_title"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	390	survived	string	"A crash report timestamp is YYYY-MM-DDTHH:MM:SSZ, got '"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	390	survived	string	"'."	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	419	survived	string	"A processor instance has no logical processor count."	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	425	survived	string	"No processor instance was returned."	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	441	survived	assignment	CpuName  := "unknown"	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	441	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	442	survived	assignment	CpuCores := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	442	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	448	survived	assignment	WMI  := ComObject("WbemScripting.SWbemLocator").ConnectServer()	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	448	survived	string	"WbemScripting.SWbemLocator"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	449	survived	assignment	Qry  := WMI.ExecQuery("SELECT Name, NumberOfLogicalProcessors FROM Win32_Processor")	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	449	survived	string	"SELECT Name, NumberOfLogicalProcessors FROM Win32_Processor"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	450	survived	assignment	Cpu := _CrashReport_ProcessorInfo(Qry)	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	451	survived	assignment	CpuName := Cpu["name"]	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	451	survived	string	"name"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	452	survived	assignment	CpuCores := Cpu["cores"]	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	452	survived	string	"cores"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	458	survived	assignment	RamTotalGb := "?"	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	458	survived	string	"?"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	459	survived	assignment	RamFreeGb  := "?"	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	459	survived	string	"?"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	463	survived	condition	DllCall("GlobalMemoryStatusEx", "Ptr", MemStatus)	(true)
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	465	survived	number	16	17
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	466	survived	number	1073741824	1073741825
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	467	survived	number	1073741824	1073741825
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	474	survived	assignment	Info["dpi"]        := A_ScreenDPI	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	474	survived	string	"dpi"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	478	survived	assignment	Info["locale"]      := A_Language	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	478	survived	string	"locale"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	484	survived	assignment	Info["commit_source"] := Commit["source"]	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	484	survived	string	"commit_source"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	502	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	538	survived	string	"  "	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	548	survived	assignment	Result := ""	
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	560	survived	condition	(KS_AltGrKeyName() != "RAlt")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	560	survived	condition	(KS_AltGrKeyName() != "RAlt")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	560	survived	comparison	!=	=
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	560	survived	string	"RAlt"	""
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	564	survived	condition	GetKeyState(ModKey, "P")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/crash_reporter.ahk	584	survived	assignment	Result := ""	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	51	survived	condition	A_IsCompiled	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	condition	!IsSet(BUNDLE_COMMIT) || !RegExMatch(BUNDLE_COMMIT, "iD)^[0-9a-f]{40}$")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	condition	!IsSet(BUNDLE_COMMIT) || !RegExMatch(BUNDLE_COMMIT, "iD)^[0-9a-f]{40}$")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	negation	!	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	negation	!	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	string	"iD)^[0-9a-f]{40}$"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	53	survived	string	"Installed diagnostic collection requires its complete source build stamp."	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	54	survived	assignment	SourceSha := StrLower(BUNDLE_COMMIT)	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	56	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	57	survived	condition	SourceSha == ""	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	60	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	74	survived	string	"unavailable"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	76	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	76	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	77	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	77	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	78	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	78	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	117	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	117	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	118	survived	boolean	true	false
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	120	survived	string	"process_receipt"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	120	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	121	survived	assignment	Ready := Ready && _LLM_ManagedBootstrap == Flow && Flow.Runtime.Record == Record\n\t\t\t\t\t&& Flow.Ready && !Flow.Cancelled && Flow.Endpoint == LLM_OLLAMA_BASE_URL	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	121	survived	comparison	==	!==
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	121	survived	comparison	==	!==
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	122	survived	negation	!	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	122	survived	comparison	==	!==
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	123	survived	string	"PASS"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	124	survived	string	"native_managed_listener_identity_observed"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	125	survived	string	"duration_ms"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	125	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	130	survived	statement	LoggerWarn("DiagnosticsCollection", "Resident state observation failed; functional qualification remains unavailable.")	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	133	survived	assignment	Rows[2]["values"]["identity_handle_debt"] := _OllamaIdentityPendingHandles.Count	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	133	survived	number	2	3
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	133	survived	string	"identity_handle_debt"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	146	survived	string	"evidence_class"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	146	survived	string	"automatic"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	221	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	235	survived	number	40	41
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	236	survived	string	"\/"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	237	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	239	survived	condition	(Dir == "")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	239	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	248	survived	string	"/"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	258	survived	condition	(GitDir == "")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	258	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	271	survived	string	"\"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	272	survived	condition	(Sha == "")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	274	survived	condition	(Sha == "")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	295	survived	string	"BUNDLE_COMMIT '"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	295	survived	string	"' is not a full commit id"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	317	survived	string	"' is not inside a git checkout"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	343	survived	string	"os"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	343	survived	string	"Windows"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	343	survived	string	"os_version"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	347	survived	assignment	Ubr := ""	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	350	survived	statement	LoggerDebug("Diagnostics", "Windows update build revision unavailable: {1}.", UbrErr.Message)	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	351	survived	assignment	Name := DiagSnapshot_WindowsProductName(Name, Build)	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	352	survived	assignment	Info["os"] := Name	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	352	survived	string	"os"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	survived	assignment	Info["os_version"] := Build . (Ubr != "" ? "." . Ubr : "")	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	survived	string	"os_version"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	survived	comparison	!=	=
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	371	survived	return	"unknown (" . Err.Message . ")"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	371	survived	string	"unknown ("	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	371	survived	string	")"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	425	survived	string	"Unknown native processor architecture: "	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	435	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	442	survived	string	"false"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	443	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	444	survived	number	0	1
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	445	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	449	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	451	survived	string	"USERPROFILE"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	452	survived	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	453	survived	condition	(IsSet(Features) && Features is Map)	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	453	survived	comparison	&&	||
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	471	survived	string	"unknown"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	472	survived	string	"true"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	219	not judged	condition	!(Content is String)	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	220	not judged	statement	LoggerDebug("Diagnostics", "Could not read '{1}'.", Path)	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	291	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	292	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	347	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	348	not judged	assignment	Ubr := RegRead(KEY, "UBR")	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	353	not judged	string	"."	""
