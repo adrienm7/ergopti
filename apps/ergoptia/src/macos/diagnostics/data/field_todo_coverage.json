@@ -20,6 +20,12 @@
 			"not_testable": "Needs a real Sparkle install and relaunch of the installed app; the user driver replies are unit-tested (CatalogUpdateUserDriverTests install-without-reprompt)."
 		},
 		{
+			"id": "remap_runtime_12_restart_and_repair",
+			"title": "Remap runtime .12 after an update, a restart and a repair",
+			"checks": [],
+			"not_testable": "Needs a Mac with the driver approved, two restarts and the administrator prompt answered by hand, which no run drives: follow the steps. The service job and its repair are unit-tested (OwnedRuntimeCoreProvisionOwnerTests, OwnedRuntimeServiceRepairTests)."
+		},
+		{
 			"id": "owned_runtime_reinstall_upgrade",
 			"title": "Owned runtime reinstall over a complete install",
 			"checks": [],
