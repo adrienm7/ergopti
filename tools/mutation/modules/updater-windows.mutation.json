@@ -8,6 +8,7 @@
 				"{ergoptia.windows}/updater/ui/**/*.ahk"
 			],
 			"tests": [
+				"{updater.package}/tests/windows/unit/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/test_updater.ahk",
 				"{ergoptia.windows}/tests/unit/updater/**/*.ahk",
 				"{ergoptia.windows}/tests/unit/core/network/adapters/test_managed_network_windows_actions.ahk",
