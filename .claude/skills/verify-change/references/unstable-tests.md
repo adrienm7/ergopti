@@ -60,6 +60,10 @@ call it listens to, except while that call waits for one (`TestTimersAwait`).
 `TestTimersHeld(() => (<arm>, <check>))`; the timer runs once the last step is done. The
 pause is itself a `Sleep`: a case that counts the driver's own sleeps is red for that alone.
 
+A short real budget (`LLM_REMOTE_TIMEOUT_MS := 250`) is spent by the checks that come before
+the deadline. `TestWholeBudget()` keeps it whole until its `Release()`, called where the
+wait for the deadline begins.
+
 A wait has one of three bounds:
 
 - An event that must come: the suite's settle bound (`TEST_NATIVE_SETTLE_TIMEOUT_MS`,
