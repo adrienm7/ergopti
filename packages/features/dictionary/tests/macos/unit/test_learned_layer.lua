@@ -15,17 +15,17 @@ local Recorder = require("tests.lua.dictionary.recorder")
 
 local CHARSET = helpers.shared("dictionary/data/charset.txt")
 
---- A loaded layer over a fresh memory, in a field that may teach.
+--- A started layer over a fresh memory, in a field that may teach.
 local function loaded(settings, learnable)
 	local owner = Learned.fresh(CHARSET)
-	local layer, world = Fixture.loaded(settings, function(world) world.learnable = learnable ~= false end)
+	local layer, world = Fixture.started(settings, function(world) world.learnable = learnable ~= false end)
 	return layer, owner, world
 end
 
 helpers.describe("dictionary layer (macOS) and the words typed often", function()
 	helpers.it("learns a word nothing corrects, then leaves it alone and offers it first", function()
 		local layer, owner = loaded()
-		helpers.assert_eq(Fixture.results(layer.correction_for("my zorblax", true, " ")), { n = 2, nil, "no_candidate" })
+		helpers.assert_eq(Fixture.results(layer.correction_for("my zorblax", true, " ")), { n = 2, nil, "no_correction" })
 		layer.correction_for("my zorblax", true, " ")
 		helpers.assert_eq(owner.owns("zorblax"), true)
 		owner.keep("tres")
@@ -62,7 +62,7 @@ helpers.describe("dictionary layer (macOS) and the words typed often", function(
 
 	helpers.it("keeps the word whose correction was taken back", function()
 		local layer, owner = loaded()
-		helpers.assert_eq(layer.correction_for("je tres", true, " ").output, "très")
+		helpers.assert_eq(layer.correction_for("il est tres", true, " ").output, "très")
 		helpers.assert_eq(owner.list(), {}, "a word corrected teaches nothing")
 		layer.undone("tres")
 		helpers.assert_eq(#owner.list(), 1)

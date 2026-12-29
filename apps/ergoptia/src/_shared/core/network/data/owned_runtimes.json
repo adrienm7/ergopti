@@ -1511,7 +1511,7 @@
 			"today": "Built by the Windows CI from the pinned Lua archive beside `ergopti_lua_export.exe` and committed in windows/vendor with its identity (test-windows-words-host-identity.cjs)",
 			"current_class": "PIN",
 			"version_needed": "pinned",
-			"if_missing": "The shipped dictionaries answer alone",
+			"if_missing": "Nothing is corrected, completed or learned; the menu says that this version has no words",
 			"pin_possible": "Done",
 			"decision": "PIN",
 			"decision_text": "PIN (done)",

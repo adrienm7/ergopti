@@ -97,7 +97,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 			for name, owner in pairs({
 				dictionary = require("dictionary.engine"), settings = require(SETTINGS),
 				decode_toml = require("core.text.engine.toml_codec.codec").decode,
-				defer = daemon.defer, overlay = daemon.overlay, prediction = daemon.prediction,
+				overlay = daemon.overlay, prediction = daemon.prediction,
 				caret_steps = daemon.injector.caret_steps, engine = daemon.engine,
 			}) do
 				helpers.assert_true(rawequal(ports[name], owner), name .. " must be its owner's")
@@ -119,13 +119,8 @@ helpers.describe("dictionary layer start (Linux)", function()
 		end)
 	end)
 
-	helpers.it("dictionary start reads the languages typed in an application, and those of every one", function()
+	helpers.it("dictionary start reads the languages typed everywhere, then in each application", function()
 		started({ languages = { "en" }, apps = { Gedit = { "de" }, writer = { "es", "it" } } }, function(ports)
-			-- A Linux identity ignores case; one value only, never the override flag beside it.
-			helpers.assert_eq({ n = select("#", ports.typed_languages("gedit")), ports.typed_languages("gedit") },
-				{ n = 1, { "de" } })
-			helpers.assert_eq(ports.typed_languages("other"), { "en" })
-			helpers.assert_eq(ports.typed_languages(nil), { "en" })
 			local lists = ports.typed_language_lists()
 			helpers.assert_eq(lists[1], { "en" }, "the global list comes first")
 			local texts = {}
@@ -149,8 +144,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 			daemon.deferred[1]()
 			local layer = require(LAYER)
 			helpers.assert_eq(layer.is_initialised(), true)
-			helpers.assert_eq(#daemon.deferred, 2, "the load waits for a turn of its own")
-			helpers.assert_eq(lines[#lines], "info dictionary.layer Dictionaries (en,fr) scheduled to load (startup).")
+			helpers.assert_eq(lines[#lines], "info dictionary.layer Dictionary layer on (startup).")
 		end)
 	end)
 

@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer Through the Keymap (macOS)
 --- DESCRIPTION:
---- Drives the real keymap eventtap with the dictionary layer loaded over the
---- shipped dictionaries. Pinned: an end character no hotstring took corrects
+--- Drives the real keymap eventtap with the real dictionary layer over a
+--- scripted word engine. Pinned: an end character no hotstring took corrects
 --- the word before it as a hotstring would (erase, correction, replayed end
 --- character); a hotstring that fires wins; one Backspace brings the typed word
 --- back; a secure field and an excluded application get nothing; a completion
@@ -25,15 +25,17 @@ local HOTSTRING_OUTPUT = "HOTSTRING_WON"
 
 -- ============================================
 -- ============================================
--- ======= 1/ The loaded layer ================
+-- ======= 1/ The started layer ===============
 -- ============================================
 -- ============================================
 
--- The word engine shared with the phones: silent, until a case makes it answer.
-local _words = require("tests.lua.dictionary.words_double").silent()
 local _kept = {}
+-- The keymap's buffer may begin at the last word start: a correction is known by the word that ends it.
+local _words = require("tests.lua.dictionary.words_double").scripted({ learned = {}, kept = _kept,
+	corrections = { tres = { text = "très", kind = "accent" }, sius = { text = "suis", kind = "edit" } },
+	endings = { pourq = "pourquoi" } })
 
--- The engine load is the slow part: one layer, loaded once, serves every case.
+-- One layer, started once, serves every case.
 package.loaded[LAYER] = nil
 local Layer = require(LAYER)
 local _pending = {}
@@ -52,8 +54,6 @@ Layer.init({
 			return {}, true
 		end,
 		cancel = function() return true end,
-		now_ns = function() return 0 end,
-		elapsed_ms = function() return 0 end,
 	},
 	start_words = function() return _words end,
 	learnable = function() return false end,
@@ -68,7 +68,7 @@ Layer.init({
 Layer.configure({ correct = "auto", completion = true, languages = { "fr" }, disabled_apps = {} })
 Layer.mark_ready()
 for _, fn in ipairs(_pending) do fn() end
-assert(Layer.is_loaded(), "the dictionaries must load for this suite")
+assert(Layer.is_started(), "the layer must start for this suite")
 
 
 
@@ -79,7 +79,7 @@ assert(Layer.is_loaded(), "the dictionaries must load for this suite")
 -- ============================================
 -- ============================================
 
---- Builds the keymap with the loaded layer.
+--- Builds the keymap with the started layer.
 --- @param secure boolean|nil The focused field's verdict.
 --- @return table world
 local function world(secure)
@@ -257,24 +257,13 @@ end)
 
 helpers.describe("word engine shared with the phones through the keymap (macOS)", function()
 	helpers.it("keeps the word typed once one Backspace takes its correction back", function()
-		local silent = { is_ready = _words.is_ready, correct = _words.correct, learn = _words.learn, keep = _words.keep }
-		_words.is_ready = function() return true end
-		_words.correct = function(before)
-			-- The keymap's buffer may begin at the last word start.
-			if before:sub(-4) == "sius" then return { text = "suis", erase = 4, kind = "edit", word = "sius" } end
-			return nil
-		end
-		_words.learn = function() end
-		_words.keep = function(word) _kept[#_kept + 1] = word end
-		local ok, err = pcall(with_world, false, function(w)
+		with_world(false, function(w)
 			w.type("je sius")
 			helpers.assert_eq(w.press(" "), true, "the correction goes out")
 			helpers.assert_eq(w.effects.emitted[#w.effects.emitted].text, "suis ")
-			helpers.assert_eq(_kept, {}, "nothing is kept before the undo")
+			while #_kept > 0 do table.remove(_kept) end
 			helpers.assert_eq(w.press("\b", KEYCODE_BACKSPACE), true, "the Backspace is the undo")
 			helpers.assert_eq(_kept, { "sius" })
 		end)
-		for name, fn in pairs(silent) do _words[name] = fn end
-		if not ok then error(err, 0) end
 	end)
 end)

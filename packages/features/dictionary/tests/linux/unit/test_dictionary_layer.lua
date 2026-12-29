@@ -3,43 +3,25 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer (Linux) — Unit Tests
 --- DESCRIPTION:
---- The Linux owner of the dictionary layer over a scripted shared engine: its
---- lifecycle (deferred load, reload, release, duplicate init), the gates of a
---- correction, the result handed to the daemon, and the completion offered in
---- the prediction overlay and accepted with a bare Tab.
+--- The Linux owner of the dictionary layer over a scripted word engine and the
+--- shipped data: when it answers, the gates of a correction, the result handed
+--- to the daemon, and the completion offered in the prediction overlay and
+--- accepted with a bare Tab.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local Dictionary = require("dictionary.engine")
+
+local Words = require("tests.lua.dictionary.words_double")
 
 local LAYER = "dictionary.engine.dictionary_layer"
 local TAB = require("platform.input.evdev_codes").KEY_TAB
-
---- A shared engine double: one accent correction and two completions, with the
---- [ledger] fields the shared engine adds to its answers.
-local function scripted_engine()
-	return {
-		correct = function(_, word)
-			if word == "tres" then return { output = "très", erase = 4, kind = "accent", language = "fr",
-				category = "autocorrection", section = "dictionary" } end
-			return nil, "no_candidate"
-		end,
-		complete = function(_, word)
-			if word == "bonj" then return { output = "bonjour", erase = 4, suffix = "our", language = "fr",
-				category = "autocorrection", section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" } end
-			if word == "evene" then return { output = "événement", erase = 5, language = "fr",
-				category = "autocorrection", section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" } end
-			return nil, "no_candidate"
-		end,
-	}
-end
 
 --- A fresh layer with recording ports.
 --- @param overrides table|nil Settings fields and port replacements.
 --- @return table layer, table state
 local function layer_with(overrides)
 	overrides = overrides or {}
-	local state = { deferred = {}, loads = {}, injected = {}, applied = {}, resets = 0, typed = {},
+	local state = { injected = {}, applied = {}, resets = 0,
 		settings = { correct = "auto", completion = true, learn_times = 2, languages = { "fr" }, disabled_apps = { "Gimp" } } }
 	for key, value in pairs(overrides.settings or {}) do state.settings[key] = value end
 	state.overlay = {
@@ -51,20 +33,10 @@ local function layer_with(overrides)
 	local layer = helpers.load_module(LAYER)
 	local ports = {
 		data_dir = require("core.fs.engine.paths").shared("dictionary/data"),
-		dictionary = {
-			available_languages = function() return { "en", "fr" } end,
-			excluded_app_matcher = function() return function(app) return app == "kitty" end end,
-			active_languages = Dictionary.active_languages,
-			new = function(opts)
-				state.loads[#state.loads + 1] = table.concat(opts.languages, ",")
-				return scripted_engine()
-			end,
-		},
+		dictionary = require("dictionary.engine"),
 		decode_toml = require("core.text.engine.toml_codec.codec").decode,
 		settings = { current = function() return state.settings end, refresh = function() return true end },
-		typed_languages = function() return state.typed end,
-		typed_language_lists = function() return { state.typed } end,
-		defer = function(fn) state.deferred[#state.deferred + 1] = fn end,
+		typed_language_lists = function() return {} end,
 		overlay = state.overlay,
 		prediction = { has_suggestions = function() return state.ai == true end },
 		translate = function(key) return key == "ui_typing.key_tab" and "Tab" or key end,
@@ -83,25 +55,18 @@ local function layer_with(overrides)
 		end,
 		caret_steps = function() error("no Backspace is counted here") end,
 		dry_run = overrides.dry_run == true,
-		words = require("tests.lua.dictionary.words_double").silent(),
+		words = overrides.silent and Words.silent() or Words.scripted({ learned = {}, kept = {},
+			corrections = { tres = { text = "très", kind = "accent" } },
+			endings = { bonj = "bonjour", evene = "événement" } }),
 	}
 	layer.init(ports)
 	return layer, state
 end
 
---- Runs the deferred loop turns.
-local function run_turns(state)
-	local queued = state.deferred
-	state.deferred = {}
-	for _, fn in ipairs(queued) do fn() end
-end
-
---- A ready layer.
+--- A layer that answers.
 local function ready_layer(overrides)
 	local layer, state = layer_with(overrides)
-	layer.apply_settings("test")
-	run_turns(state)
-	helpers.assert_true(layer.is_ready(), "the layer must be ready after its load turn")
+	helpers.assert_eq(layer.apply_settings("test"), "ready")
 	return layer, state
 end
 
@@ -129,41 +94,11 @@ helpers.describe("dictionary layer lifecycle", function()
 		layer._reset_for_tests()
 	end)
 
-	helpers.it("dictionary layer loads only while a switch is on, on a later loop turn", function()
-		local layer, state = layer_with({ settings = { correct = "off", completion = false } })
-		helpers.assert_eq(layer.apply_settings("boot"), "off")
-		helpers.assert_eq(#state.deferred, 0, "nothing is scheduled while both switches are off")
-		state.settings.completion = true
-		helpers.assert_eq(layer.apply_settings("menu"), "pending")
-		helpers.assert_eq(#state.loads, 0, "the dictionaries are never read inside the request")
-		helpers.assert_eq(layer.is_ready(), false)
-		helpers.assert_eq(select(1, layer.correction(correction_ctx("tres "))), nil, "not loaded yet")
-		run_turns(state)
-		helpers.assert_eq(state.loads, { "fr" })
-		helpers.assert_true(layer.is_ready())
-		helpers.assert_eq(layer.apply_settings("again"), "ready", "the same languages are not read twice")
-		layer._reset_for_tests()
-	end)
-
-	helpers.it("dictionary layer loads the typed languages too and releases when both switches go off", function()
-		local layer, state = ready_layer()
-		state.typed = { "en", "de" }
-		helpers.assert_true(layer.on_config_changed("typed languages"))
-		run_turns(state)
-		helpers.assert_eq(state.loads, { "fr", "en,fr" }, "a typed language with a dictionary is a guard to load")
-		state.settings.correct, state.settings.completion = "off", false
-		helpers.assert_eq(layer.apply_settings("menu"), "off")
-		helpers.assert_eq(layer.is_ready(), false, "both switches off release the dictionaries")
-		layer._reset_for_tests()
-	end)
-
-	helpers.it("dictionary layer drops a load a newer request replaced", function()
-		local layer, state = layer_with()
-		layer.apply_settings("first")
-		state.settings.correct, state.settings.completion = "off", false
-		layer.apply_settings("off")
-		run_turns(state)
-		helpers.assert_eq(#state.loads, 0, "a released layer never loads the stale request")
+	helpers.it("dictionary layer corrects nothing until the words are here", function()
+		local layer = layer_with({ silent = true })
+		helpers.assert_eq(layer.apply_settings("menu"), "waiting")
+		helpers.assert_eq(select(2, layer.correction(correction_ctx("tres "))), "not_loaded")
+		helpers.assert_eq(select(2, layer.on_key(key_ctx("bonj"))), "not_loaded")
 		layer._reset_for_tests()
 	end)
 end)
@@ -193,7 +128,7 @@ helpers.describe("dictionary layer correction", function()
 			{ correction_ctx("tres'"), "not_a_word_end" },
 			{ correction_ctx("tres\n"), "not_a_word_end" },
 			{ correction_ctx("tres ", { at_boundary = false }), "word_start_unseen" },
-			{ correction_ctx("x "), "no_candidate" },
+			{ correction_ctx("x "), "no_correction" },
 		}
 		for _, case in ipairs(cases) do
 			local result, reason = layer.correction(case[1])
@@ -254,7 +189,7 @@ helpers.describe("dictionary layer completion", function()
 		for _, case in ipairs({
 			{ key_ctx("bonj", { expanded = true }), "expanded" },
 			{ key_ctx("bonj", { preview_showing = true }), "preview_shown" },
-			{ key_ctx("bonj ", { is_terminator = true }), "word_end" },
+			{ key_ctx("bonj,", { is_terminator = true }), "word_end" },
 			{ key_ctx("bonj", { blocked = true }), "protected_field" },
 			{ key_ctx("bonj", { app_id = "kitty" }), "excluded_app" },
 		}) do

@@ -629,7 +629,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 
 ### Fautes de frappe corrigées hors ligne
 
-Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fin des mots. Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Rien n’est envoyé. Sur macOS et Linux, il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés, jamais un mot de passe, sauf si ce réglage est coupé.
+Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fin des mots. Il est coupé au départ. Tab accepte la fin du mot, et un mot à laisser tel quel va sur une liste personnelle. Les mots de chaque langue écrite sont téléchargés une fois, et rien de ce qui est tapé n’est envoyé. Il tient aussi compte des mots d’avant, sépare deux mots collés, et apprend ceux qui sont tapés, jamais un mot de passe, sauf si ce réglage est coupé.
 
 Par exemple : bonjuor devient « bonjour ».
 

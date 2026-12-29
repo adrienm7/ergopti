@@ -563,9 +563,6 @@
 		"apps/ergoptia/src/_shared/tests/lua/hotstrings/category_glyph_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dictionary_contract.lua": {
-			"long_function": 1
-		},
 		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dynamic_hotstrings_user_scope_contract.lua": {
 			"long_function": 2
 		},
@@ -6618,12 +6615,6 @@
 		},
 		"packages/features/apps/tests/macos/unit/test_picker_request_ownership.lua": {
 			"long_function": 1
-		},
-		"packages/features/dictionary/src/common/engine/init.lua": {
-			"complex_function": 3
-		},
-		"packages/features/dictionary/src/common/engine/store.lua": {
-			"complex_function": 1
 		},
 		"packages/features/dictionary/src/linux/engine/dictionary_layer.lua": {
 			"complex_function": 1

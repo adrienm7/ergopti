@@ -1547,9 +1547,6 @@
 		"packages/features/dictionary/catalog/common/keyboard_neighbours.txt": {
 			"slash": 2
 		},
-		"packages/features/dictionary/src/common/engine/store.lua": {
-			"slash": 1
-		},
 		"packages/features/gestures/src/common/sensitivity.lua": {
 			"slash": 1
 		},

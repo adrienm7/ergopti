@@ -6,7 +6,7 @@
 ; The data of the hotstring_dictionary_languages list row
 ; (dictionary/menu_rows.ahk), the rows macOS and Linux draw from
 ; _shared/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
-; check per shipped dictionary, then « Désactiver dans <application> », each
+; check per language with words, then « Désactiver dans <application> », each
 ; action writing the toggled, sorted list through the write port.
 ; ==============================================================================
 
@@ -20,7 +20,7 @@ TestDictionaryMenu_Rows() {
 	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), HotstringsLanguageName("fr")), Rows[1]["label"],
 		"the summary names the selected languages")
 	Items := Rows[1]["items"]
-	AssertEqual(2, Items.Length, "a check per shipped dictionary")
+	AssertEqual(2, Items.Length, "a check per language with words")
 	AssertFalse(Items[1]["checked"], "English is not selected")
 	AssertTrue(Items[2]["checked"], "French is")
 	Items[1]["action"].Call()

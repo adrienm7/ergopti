@@ -1859,9 +1859,8 @@ description_key = "menu.hotstrings.personal.test"
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
 # always win. The correction and the completion start off (maintainer request of
 # 2026-12-06), and the other rows only refine them. The
-# engine is _shared/dictionary/engine/ (macOS, Linux) and its Windows port
-# windows/dictionary/engine/dictionary.ahk, held together by
-# _shared/tests/corpus/dictionary/dictionary_vectors.json.
+# engine is the phones' (_shared/dictionary/engine/words/), which Windows runs in
+# a program of its own (windows/dictionary/engine/words_host.ahk).
 # What a mistake becomes: « auto » corrects it at the end of the word, « offer »
 # shows the correction while the word is typed (Tab takes it), « off » leaves it.
 # The ids and their meanings are the phone's (touch-keyboard settings `correct`,

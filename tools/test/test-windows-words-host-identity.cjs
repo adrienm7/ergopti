@@ -20,5 +20,5 @@ checkLuaHost({
 	name: 'words_host',
 	source: WORDS_SOURCE,
 	title: 'Windows words host',
-	absent: 'Windows keeps its dictionary layer'
+	absent: 'Windows corrects nothing'
 });

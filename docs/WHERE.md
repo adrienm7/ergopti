@@ -111,21 +111,22 @@ The text corpus the layout analysis counts: texts, word frequency lists and coun
 
 ### dictionary
 
-Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares. (package, `@ergopti/dictionary`)
+Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones. (package, `@ergopti/dictionary`)
 
 - The module: [`packages/features/dictionary`](../packages/features/dictionary)
-- Tune a threshold or an edit cost: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
+- Tune how much is corrected by default, or how a correction is counted in the statistics: [`packages/features/dictionary/catalog/common/constants.toml`](../packages/features/dictionary/catalog/common/constants.toml)
 - Change where the layer stays silent: [`packages/features/dictionary/catalog/common/excluded_apps.json`](../packages/features/dictionary/catalog/common/excluded_apps.json)
 - Read a word list's source and license: [`packages/features/dictionary/catalog/common/dictionaries/sources.json`](../packages/features/dictionary/catalog/common/dictionaries/sources.json)
-- Change how a word is corrected or completed (macOS and Linux): [`packages/features/dictionary/src/common/engine`](../packages/features/dictionary/src/common/engine)
-- Change how a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine`](../packages/features/dictionary/src/windows/engine)
+- Change when a word is corrected or completed (macOS): [`packages/features/dictionary/src/macos/engine/dictionary_layer.lua`](../packages/features/dictionary/src/macos/engine/dictionary_layer.lua)
+- Change when a word is corrected or completed (Linux): [`packages/features/dictionary/src/linux/engine/dictionary_layer.lua`](../packages/features/dictionary/src/linux/engine/dictionary_layer.lua)
+- Change when a word is corrected or completed (Windows): [`packages/features/dictionary/src/windows/engine/layer.ahk`](../packages/features/dictionary/src/windows/engine/layer.ahk)
 - Change how words are corrected in context on the three computers, whose answers must stay those of Android: [`packages/features/dictionary/src/common/engine/words`](../packages/features/dictionary/src/common/engine/words)
 - Tune how words are ranked from the words before them: [`packages/features/dictionary/catalog/languages/context.toml`](../packages/features/dictionary/catalog/languages/context.toml)
 - Keep a word from ever being offered: [`packages/features/dictionary/catalog/languages`](../packages/features/dictionary/catalog/languages)
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
 - Change the same on iOS, whose answers must stay those of Android: [`packages/features/dictionary/src/ios/engine`](../packages/features/dictionary/src/ios/engine)
 - Change what is learned from the user (every system: the Windows and Android files are generated): [`packages/features/dictionary/src/common/engine/learned.lua`](../packages/features/dictionary/src/common/engine/learned.lua)
-- Add a case every driver replays: [`packages/features/dictionary/tests/common/unit/dictionary_vectors.json`](../packages/features/dictionary/tests/common/unit/dictionary_vectors.json)
+- Add a case of learned words every system replays: [`packages/features/dictionary/tests/common/unit/learned_vectors.json`](../packages/features/dictionary/tests/common/unit/learned_vectors.json)
 
 ### editor
 
