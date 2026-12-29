@@ -99,6 +99,34 @@ function M.register(helpers)
 			helpers.assert_eq(refused(function(root) setmetatable(root, {}) end), true)
 		end)
 
+		helpers.it("refuses a declaration that only its next read would find valid", function()
+			for name, case in pairs({
+				["a source that lost its metatable"] = {
+					function(_, source) setmetatable(source, {}) end, function(_, source) setmetatable(source, nil) end },
+				["a source its root did not hold"] = {
+					function(root) root.personal_info_editor_frame = {} end,
+					function(root, source) root.personal_info_editor_frame = source end },
+				["a declaration for another first platform"] = {
+					function(_, _, declaration) declaration.platforms[1] = "ahk" end,
+					function(_, _, declaration) declaration.platforms[1] = "hs" end },
+				["a declaration for another second platform"] = {
+					function(_, _, declaration) declaration.platforms[2] = "ahk" end,
+					function(_, _, declaration) declaration.platforms[2] = "linux" end },
+			}) do
+				with_registered(function(renderer, root, source, declaration)
+					local reads = 0
+					renderer.get_array = function() return source end
+					renderer.get_root = function()
+						reads = reads + 1
+						if reads == 2 then case[2](root, source, declaration) end
+						return root
+					end
+					case[1](root, source, declaration)
+					helpers.assert_nil((PersonalInfoSource.read(renderer)), name)
+				end)
+			end
+		end)
+
 		helpers.it("reports false once the retained declaration or the facade changed", function()
 			local function changed(mutate)
 				local result
