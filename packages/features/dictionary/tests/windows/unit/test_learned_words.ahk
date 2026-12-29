@@ -137,13 +137,13 @@ _LWT_UnreadableStays(*) {
 	}
 }
 _LWT_KeepsUnreadable(Label, Change, Computer) {
-	AssertEqual(LEARNED_WORDS_UNREADABLE, LearnedWords_State(), Label)
+	AssertEqual("unreadable", LearnedWords_State(), Label)
 	_LWT_Twice("wibbly")
 	Computer.Pause()
 	AssertEqual(Change[2], Computer.Disk, Label . ": the file is not written over")
 	AssertEqual("wibbly:2", _LWT_Words(), Label . ": the words of the session last")
 	AssertTrue(LearnedWords_ForgetAll(), Label)
-	AssertEqual(LEARNED_WORDS_KEPT, LearnedWords_State(), Label)
+	AssertEqual("kept", LearnedWords_State(), Label)
 	AssertEqual("absent", Computer.Status, Label)
 }
 Test("learned words: a file that cannot be read stays until every word is forgotten", _LWT_UnreadableStays)
@@ -152,13 +152,13 @@ _LWT_NotWritten(Computer) {
 	Computer.Refused := true
 	_LWT_Twice("zorblax")
 	Computer.Pause()
-	AssertEqual(LEARNED_WORDS_SESSION_ONLY, LearnedWords_State())
+	AssertEqual("session_only", LearnedWords_State())
 	AssertFalse(LearnedWords_ForgetAll(), "a file that stays keeps its words")
 	AssertTrue(LearnedWords_Owns("zorblax"))
 	Computer.Refused := false
 	LearnedWords_Keep("wibbly")
 	Computer.Pause()
-	AssertEqual(LEARNED_WORDS_KEPT, LearnedWords_State())
+	AssertEqual("kept", LearnedWords_State())
 }
 Test("learned words: words that cannot be written last, and the state says so", () => _LWT_With(_LWT_NotWritten))
 

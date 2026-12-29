@@ -20,6 +20,7 @@ local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRI
 --- Opens the page, or brings forward the one already open.
 --- @return boolean opened
 M.open = Page.opener(window, {
+	write = require("core.fs.adapters.file_system").write,
 	settings = function() return require("dictionary.engine.dictionary_layer").settings() end,
 	choose = function(title, name, on_path) on_path(require("core.ui.adapters.file_panel").save_file(title, name)) end,
 })

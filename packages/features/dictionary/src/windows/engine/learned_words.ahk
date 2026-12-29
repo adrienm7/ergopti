@@ -24,14 +24,6 @@
 #Include %A_LineFile%\..\learned_host.ahk
 #Include %A_LineFile%\..\learned.ahk
 
-; What becomes of the words, as the page tells them apart.
-global LEARNED_WORDS_KEPT := "kept"
-global LEARNED_WORDS_SESSION_ONLY := "session_only"
-global LEARNED_WORDS_UNREADABLE := "unreadable"
-
-; The purpose the file is sealed for: DPAPI refuses it to any other.
-global LEARNED_WORDS_ENTROPY := "ergopti learned words"
-
 ; What ends a sentence, so that the next word takes a capital of its own.
 global LEARNED_WORDS_SENTENCE_ENDS := ".!?…`n`r"
 
@@ -65,13 +57,13 @@ LearnedWords_Init(Ports) {
 	Text := Ports.Read.Call(&Status)
 	Memory := Status == "ok" ? Learned_Load(Ports.Letters, Text) : 0
 	Owner := { Ports: Ports, Letters: Ports.Letters, Limits: Limits, SaveAfterMs: Table["save_after_ms"],
-		Memory: IsObject(Memory) ? Memory : Learned_Create(), State: LEARNED_WORDS_KEPT, Unsaved: false }
+		Memory: IsObject(Memory) ? Memory : Learned_Create(), SessionOnly: false, Unreadable: false, Unsaved: false }
 	_LearnedWords := Owner
 	if IsObject(Memory) || Status == "absent" {
 		LoggerSuccess("Dictionary", "Learned words loaded ({1}).", Learned_Known(Owner.Memory, Limits).Length)
 		return
 	}
-	Owner.State := LEARNED_WORDS_UNREADABLE
+	Owner.Unreadable := true
 	LoggerError("Dictionary", "The learned words kept could not be read ({1}): the file stays, nothing is written over it.",
 		Status == "ok" ? "damaged" : Status)
 }
@@ -82,10 +74,10 @@ LearnedWords_IsReady() {
 	return IsObject(_LearnedWords)
 }
 
-/** What becomes of the words: one of the LEARNED_WORDS_ states. */
+/** What becomes of the words, as the page tells it: "kept", "session_only" or "unreadable". */
 LearnedWords_State() {
 	global _LearnedWords
-	return _LearnedWords.State
+	return _LearnedWords.Unreadable ? "unreadable" : _LearnedWords.SessionOnly ? "session_only" : "kept"
 }
 
 /** What a word may be: constants.toml [learned]. */
@@ -98,17 +90,17 @@ LearnedWords_Limits() {
 LearnedWords_Save() {
 	global _LearnedWords
 	Owner := _LearnedWords
-	if !IsObject(Owner) || !Owner.Unsaved || Owner.State == LEARNED_WORDS_UNREADABLE
+	if !IsObject(Owner) || !Owner.Unsaved || Owner.Unreadable
 		return
 	Owner.Unsaved := false
 	Learned_Trim(Owner.Memory, Owner.Limits)
 	if Owner.Ports.Write.Call(Learned_Save(Owner.Memory)) {
-		Owner.State := LEARNED_WORDS_KEPT
+		Owner.SessionOnly := false
 		return
 	}
-	if Owner.State != LEARNED_WORDS_SESSION_ONLY
+	if !Owner.SessionOnly
 		LoggerWarn("Dictionary", "The learned words are not written: they last until the driver stops.")
-	Owner.State := LEARNED_WORDS_SESSION_ONLY
+	Owner.SessionOnly := true
 }
 
 ; Writes the words once nothing changed for a moment: arming the same callback again
@@ -202,7 +194,7 @@ LearnedWords_ForgetAll() {
 		LoggerError("Dictionary", "The file of the learned words could not be deleted: nothing is forgotten.")
 		return false
 	}
-	_LearnedWords.Memory := Learned_Create(), _LearnedWords.Unsaved := false, _LearnedWords.State := LEARNED_WORDS_KEPT
+	_LearnedWords.Memory := Learned_Create(), _LearnedWords.Unsaved := false, _LearnedWords.SessionOnly := _LearnedWords.Unreadable := false
 	LoggerInfo("Dictionary", "Every learned word was forgotten.")
 	return true
 }
@@ -282,20 +274,22 @@ LearnedWords_Shutdown() {
  */
 LearnedWords_Ports(Table, Letters, Folder) {
 	Path := RTrim(Folder, "\/") . "\" . Table["file"]
+	; Sealed for this purpose alone: DPAPI refuses the file to any other.
+	Purpose := Table["file"]
 	return { Letters: Letters, Limits: Table,
 		Day: () => DateDiff(A_Now, "19700101", "Days"),
-		Read: (&Status) => _LearnedWords_ReadFile(Path, &Status),
-		Write: (Text) => _LearnedWords_WriteFile(Path, Text),
+		Read: (&Status) => _LearnedWords_ReadFile(Path, Purpose, &Status),
+		Write: (Text) => _LearnedWords_WriteFile(Path, Purpose, Text),
 		Remove: () => _LearnedWords_RemoveFile(Path),
 		Later: TimerArmOneShotMs }
 }
 
-_LearnedWords_ReadFile(Path, &Status) {
+_LearnedWords_ReadFile(Path, Purpose, &Status) {
 	File := FSReadWithStatus(Path)
 	Status := File["status"]
 	if Status != FS_STATUS_OK
 		return ""
-	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(File["content"], " `t`r`n")), LEARNED_WORDS_ENTROPY)
+	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(File["content"], " `t`r`n")), Purpose)
 	if !(Plain is Buffer) {
 		Status := "Windows refused to open it"
 		return ""
@@ -303,11 +297,11 @@ _LearnedWords_ReadFile(Path, &Status) {
 	return StrGet(Plain, Plain.Size, "UTF-8")
 }
 
-_LearnedWords_WriteFile(Path, Text) {
+_LearnedWords_WriteFile(Path, Purpose, Text) {
 	static Sequence := 0
 	Bytes := Buffer(StrPut(Text, "UTF-8") - 1)
 	StrPut(Text, Bytes, Bytes.Size, "UTF-8")
-	Blob := CryptoDpapiProtect(Bytes, LEARNED_WORDS_ENTROPY)
+	Blob := CryptoDpapiProtect(Bytes, Purpose)
 	if !(Blob is Buffer)
 		return false
 	Sequence += 1

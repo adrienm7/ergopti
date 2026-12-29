@@ -43,7 +43,7 @@ _LWP_Vectors(Computer) {
 		Label := "step " . Index, Message := Step["send"]
 		if Message is Map && !Message.Has("session")
 			Message["session"] := Session.Token
-		Asked.Text := "", Asked.Called := false, Asked.Ending := Step.Get("export", "")
+		Asked.Text := "", Asked.Called := false, Asked.Ending := Map("saved", true, "failed", false).Get(Step.Get("export", ""), "")
 		Answer := Session.Handle(Message)
 		AssertEqual(Step.Get("close", false) ? 1 : 0, Answer["close"] ? 1 : 0, Label)
 		AssertEqual(Step.Has("export") ? 1 : 0, Asked.Called ? 1 : 0, Label)
@@ -95,13 +95,13 @@ _LWP_Export(*) {
 		return Path
 	}
 	try {
-		AssertEqual(LEARNED_WORDS_SAVED, LearnedWords_ExportTo("été`t2`n", Choose))
+		AssertTrue(LearnedWords_ExportTo("été`t2`n", Choose))
 		AssertEqual("été`t2`n", FileRead(Path, "UTF-8"))
 		AssertEqual(".txt", SubStr(Offered.Name, -4))
 	} finally {
 		if FileExist(Path)
 			FileDelete(Path)
 	}
-	AssertEqual(LEARNED_WORDS_CANCELLED, LearnedWords_ExportTo("été`t2`n", (*) => ""))
+	AssertEqual("", LearnedWords_ExportTo("été`t2`n", (*) => ""))
 }
 Test("learned words page: the export writes the file the user chose", () => _LWT_With(_LWP_Export))

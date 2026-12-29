@@ -17,11 +17,6 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\learned_words.ahk
 
-; How an export ended.
-global LEARNED_WORDS_SAVED := "saved"
-global LEARNED_WORDS_CANCELLED := "cancelled"
-global LEARNED_WORDS_FAILED := "failed"
-
 /**
  * The page contract of one window of the learned words.
  */
@@ -31,7 +26,7 @@ class LearnedWordsSession {
 
 	/**
 	 * @param {Map} Ports Limits (constants.toml [learned]); Learning () → Boolean, whether
-	 *   words are being learned; Export (Text) → one of the LEARNED_WORDS_ endings.
+	 *   words are being learned; Export (Text) → whether they were written, or "" when no file was chosen.
 	 */
 	__New(Ports) {
 		for Name in ["Learning", "Export"]
@@ -97,13 +92,13 @@ class LearnedWordsSession {
 		for Entry in LearnedWords_List()
 			Text .= Entry.Word . "`t" . Entry.Times . "`n"
 		Ending := this.Ports["Export"].Call(Text)
-		if this.Closed || Ending == LEARNED_WORDS_CANCELLED
+		if this.Closed || Ending is String
 			return Map("reply", "", "close", false)
-		if Ending == LEARNED_WORDS_SAVED
+		if Ending
 			LoggerInfo("Dictionary", "The learned words were exported.")
 		else
 			LoggerWarn("Dictionary", "The learned words could not be exported.")
-		return this.Reply(Ending == LEARNED_WORDS_SAVED ? "exported" : "export_failed")
+		return this.Reply(Ending ? "exported" : "export_failed")
 	}
 
 	; The state the page draws, as JSON.
@@ -177,6 +172,6 @@ LearnedWords_Deliver(Host, Session, Message) {
 LearnedWords_ExportTo(Text, SelectFn := Ui_FileSelect) {
 	Path := SelectFn.Call("S16", A_MyDocuments . "\" . LearnedWords_Limits()["export_file"], t("learned_words.export"), "(*.txt)")
 	if Path == ""
-		return LEARNED_WORDS_CANCELLED
-	return FSWrite(Path, Text) ? LEARNED_WORDS_SAVED : LEARNED_WORDS_FAILED
+		return ""
+	return FSWrite(Path, Text) ? true : false
 }

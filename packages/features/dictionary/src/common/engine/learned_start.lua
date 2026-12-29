@@ -19,23 +19,25 @@ local MS_PER_SEC = 1000
 local SEC_PER_DAY = 86400
 
 --- The day of the clock on the wall: midnight here, not in Greenwich.
+--- @param clock table The driver's `os` library.
 --- @return integer
-local function today()
-	local now = os.date("*t")
-	return math.floor(os.time({ year = now.year, month = now.month, day = now.day, hour = 12 }) / SEC_PER_DAY)
+local function today(clock)
+	local now = clock.date("*t")
+	return math.floor(clock.time({ year = now.year, month = now.month, day = now.day, hour = 12 }) / SEC_PER_DAY)
 end
 
 --- Reads the words kept, then follows what the user forgets. Once per driver life.
 --- @param folder string The shared data of the dictionary.
 --- @param read function read(path) -> text|nil.
+--- @param clock table The driver's `os` library.
 --- @param on_forgotten function on_forgotten(word|nil), nil for every word.
-function M.start(folder, read, on_forgotten)
+function M.start(folder, read, clock, on_forgotten)
 	local limits = Toml.decode(assert(read(folder .. "/constants.toml"), "constants.toml missing")).learned
 	Owner.init({
 		letters = Charset.load(folder .. "/charset.txt", read),
 		limits = limits,
 		file = require("dictionary.engine.learned_ports").sealed_file(limits),
-		day = today,
+		day = function() return today(clock) end,
 		after = Timers.after,
 		cancel = Timers.cancel,
 		save_after_sec = limits.save_after_ms / MS_PER_SEC,

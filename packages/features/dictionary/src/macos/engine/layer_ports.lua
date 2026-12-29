@@ -44,7 +44,7 @@ end
 --- Starts the words the user types often, whatever the switches of the layer: their page lists them.
 local function start_learned()
 	require("dictionary.engine.learned_start").start(require("core.fs.engine.paths").shared("dictionary/data"),
-		require("core.fs.adapters.file_system").read, require("dictionary.engine.dictionary_layer").forgotten)
+		require("core.fs.adapters.file_system").read, os, require("dictionary.engine.dictionary_layer").forgotten)
 end
 
 --- The driver is ready: the layer may load, and the learned words are read on a timer turn of their own.

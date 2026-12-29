@@ -15,7 +15,7 @@ local Owner = require("dictionary.engine.learned_owner")
 local Session = require("dictionary.engine.learned_session")
 
 --- @param window table core/ui/ui/session_window.
---- @param host table { settings = function() -> { autocorrect, completion },
+--- @param host table { write = function(path, text) -> boolean, settings = function() -> { autocorrect, completion },
 ---   choose = function(title, name, on_path(path|nil)) asks for a file }
 --- @return function open() -> boolean opened, or the open window brought forward
 function M.opener(window, host)
@@ -23,7 +23,7 @@ function M.opener(window, host)
 		local title = require("core.i18n.engine.i18n").get("learned_words.export")
 		host.choose(title, Owner.limits().export_file, function(path)
 			if not path then return done(Session.CANCELLED) end
-			done(require("core.fs.adapters.file_system").write(path, text) == true and Session.SAVED or Session.FAILED)
+			done(host.write(path, text) == true and Session.SAVED or Session.FAILED)
 		end)
 	end
 	-- A word typed is learned while the correction or the completion is on.

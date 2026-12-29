@@ -54,7 +54,7 @@ local function start_layer(daemon)
 	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local guard = daemon.focus_guard
 	local words = start_words(data_dir, daemon.defer)
-	require("dictionary.engine.learned_start").start(data_dir, require("core.fs.adapters.file_system").read,
+	require("dictionary.engine.learned_start").start(data_dir, require("core.fs.adapters.file_system").read, os,
 		function(word) words.forget(word) end)
 	Layer.init({
 		data_dir = data_dir,
