@@ -312,10 +312,12 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 		if FileExist(Stage)
 			FileDelete(Stage)
 		throw Err
+	} finally {
+		; The decrypted text leaves the memory whatever became of the file.
+		if Mode == "decrypt"
+			CryptoWipe(Result)
 	}
 	if FileExist(Stage)
 		FileDelete(Stage)
-	if Mode == "decrypt"
-		CryptoWipe(Result)
 	return Status
 }

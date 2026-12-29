@@ -123,6 +123,35 @@ for _EST_Row in [[80, true], [183, true], [5, false], [112, false]]
 	Test("encryptor stage: a former container's move answered " . _EST_Row[1] . " (bundled-apps)",
 		_EST_With.Bind(TestEncryptorStage_LegacyAnswers.Bind(_EST_Row*)))
 
+; Whether every byte of the decrypted text was erased from memory.
+_EST_Erased(Bytes) {
+	loop Bytes.Size
+		if NumGet(Bytes, A_Index - 1, "UChar")
+			return false
+	return Bytes.Size > 0
+}
+
+; The decrypted text leaves the memory whatever becomes of the file.
+TestEncryptorStage_Erased(Dir) {
+	Envelope := _EST_Format()
+	FileOpen(Dir . "\doc.enc", "w").RawWrite(Encryptor_Seal(Envelope, FileRead(Dir . "\doc", "RAW"), "pw"))
+	DirCreate(Dir . "\taken")
+	Seen := []
+	Keep(Handle, Bytes) => (Seen.Push(Bytes), Handle.RawWrite(Bytes, Bytes.Size))
+	Cut(Handle, Bytes) => (Seen.Push(Bytes), Handle.RawWrite(Bytes, 3))
+	for Row in [[Dir . "\out", Keep, "converted"], [Dir . "\taken", Keep, "Cannot publish"], [Dir . "\cut", Cut, "Only 3 of"]] {
+		Said := ""
+		try Said := Encryptor_ConvertFile(Envelope, "decrypt", Dir . "\doc.enc", Row[1], "pw", Row[2])
+		catch as Err
+			Said := Err.Message
+		AssertContains(Said, Row[3])
+		AssertEqual(10, Seen[A_Index].Size, "the whole text was in memory")
+		AssertTrue(_EST_Erased(Seen[A_Index]), "erased after « " . Said . " »")
+	}
+}
+Test("encryptor stage: the decrypted text is erased from memory, a failed file included (encryptor-wipe)",
+	() => _EST_With(TestEncryptorStage_Erased))
+
 TestEncryptorStage_Failures(Dir) {
 	Envelope := _EST_Format()
 	Convert(Mode, Output, Write := unset) =>
