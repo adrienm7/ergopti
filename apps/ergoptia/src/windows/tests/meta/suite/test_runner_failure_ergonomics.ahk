@@ -1102,7 +1102,7 @@ _TRFE_LeftRunnersAreDeleted() {
 		EnvSet("ERGOPTI_TEST_RUN_OWNER", "wine41-0")
 		Owned := _TestPrivateRunnerName("start_custody", "41_7_8")
 		AssertEqual(".ergopti_start_custody_child_wine41-0_41_7_8.ahk", Owned)
-		Kept := [Used, Owned, ".ergopti_startup_smoke_41.ahk", "run_all.ahk"]
+		Kept := [Used, Owned, ".ergopti_startup_smoke_41.ahk", "ordinary file.txt"]
 		for Name in [Left, Kept*]
 			FileAppend("", Folder . "\" . Name)
 		Deleted := _TestPrivateRunnersSweep(Folder, (Pid) => Pid == 42 ? Pid : 0)
