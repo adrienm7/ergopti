@@ -31,7 +31,9 @@ enum Fixtures {
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
 
 	/// A keyboard with its own settings, a few of them changed.
-	static func model(_ field: Field, _ words: WordService, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
+	static func model(
+		_ field: Field, _ words: WordService?, pause: Pause = NoPause(), _ change: (inout Settings) -> Void = { _ in }
+	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
@@ -39,7 +41,7 @@ enum Fixtures {
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return KeyboardModel(
-			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field)
+			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause)
 	}
 
 	static func families() throws -> [SettingsCatalog.Family] {

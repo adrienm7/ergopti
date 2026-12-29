@@ -3,6 +3,10 @@ Ergoptia est un clavier gratuit et libre, pour qui tient à sa façon d’écrir
 TAPER
 • Des centaines de dispositions : Le clavier écrit en AZERTY, BÉPO, QWERTY, Ergopti ou dans une autre disposition de la bibliothèque.
 • Un mot tracé d’un doigt : Un doigt glisse de lettre en lettre sans se lever, et le mot s’écrit.
+• Des claviers à grandes touches : Peu de touches, deux à trois fois plus larges que d’habitude : un appui écrit une lettre, un glissé en écrit une plus rare.
+• Le morse : Une ou deux touches écrivent en morse, et la barre montre la lettre qui se forme.
+• Le braille à six points : Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.
+• Écrire avec un seul bouton : Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.
 • Un pavé numérique : Il s’ouvre seul là où seuls des chiffres sont attendus.
 • Une aide pour les appuis à côté : Autour d’une lettre probable, un appui un peu à côté compte pour elle.
 • Glisser sur une touche : Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes.
@@ -29,13 +33,9 @@ CORRECTIONS
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
-• Une main, ou une petite fenêtre : Le clavier se range d’un côté, ou flotte dans une fenêtre. Sur iOS, la fenêtre flottante est celle de l’iPad.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
-
-AU QUOTIDIEN
-• Lecteurs d’écran : Chaque touche a un nom qu’un lecteur d’écran prononce.
 
 VIE PRIVÉE
 • Gratuit et libre, sous licence MIT.

@@ -15,7 +15,9 @@ struct KeysView: View {
 		let plain = try? Store.layout(layout)
 		let keys = model.settings.ownKeys(layout)
 		List {
-			if let whole = plain?.changed(keys) {
+			if let board = plain?.big {
+				BigKeysGuide(board: board)
+			} else if let whole = plain?.changed(keys) {
 				ForEach(Array(Board.rows.enumerated()), id: \.offset) { _, codes in
 					Section {
 						ForEach(codes.filter { whole.rows[$0] != nil }, id: \.self) { code in
@@ -43,6 +45,21 @@ struct KeysView: View {
 		.pageFrame()
 		.navigationTitle(model.layoutName)
 		.navigationBarTitleDisplayMode(.inline)
+	}
+}
+
+/// How each text is written on a board of big keys: these have no rows, and nothing to change.
+private struct BigKeysGuide: View {
+	let board: BigBoard
+
+	var body: some View {
+		if board.guide.isEmpty {
+			Text("Les grandes touches de ce clavier montrent toutes leurs lettres et ne se changent pas.").foregroundStyle(Color.beside)
+		} else {
+			ForEach(Array(board.guide.enumerated()), id: \.offset) { _, line in
+				LabeledContent(line.text, value: line.how)
+			}
+		}
 	}
 }
 

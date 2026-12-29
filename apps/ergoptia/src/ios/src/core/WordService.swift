@@ -64,6 +64,8 @@ public final class WordService {
 	private let engine: WordEngine
 	/// The day each learned word was typed last.
 	private var days: [String: Int] = [:]
+	/// The words by the keys of several letters. It takes nothing until a key asks it.
+	let search: KeySearch
 	/// The words that the user asked never to see again, in lower case.
 	private var banned: Set<String> = []
 	/// The words cut in two that the user gave back, in lower case: they stay two.
@@ -115,8 +117,10 @@ public final class WordService {
 		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
 		let every = try images.map(Vocabulary.init)
 		signs = try rules.signs(offered)
+		let languages = every.filter { offered.contains($0.language) }
+		search = try KeySearch(letters: letters, rules: rules, languages: languages, user: user)
 		engine = try WordEngine(
-			letters: letters, rules: rules, languages: every.filter { offered.contains($0.language) }, guards: every,
+			letters: letters, rules: rules, languages: languages, guards: every,
 			neighbours: KeyNeighbours([]), user: user)
 		engine.grammar = grammar
 		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
@@ -203,6 +207,12 @@ public final class WordService {
 	public func suggest(_ before: String, max: Int) -> [String] {
 		guard max > 0 else { return [] }
 		return allowed(engine.suggest(context(before), strength, count: max + spare).map { written($0.text, before) }, max)
+	}
+
+	/// The words that keys of several letters may have meant at the end of a text.
+	func meant(_ before: String, count: Int) -> [KeySearch.Found] {
+		search.words(context(before), count: count + spare).map { $0.written(written($0.text, before)) }.filter { isAllowed($0.text) }
+			.prefix(count).map { $0 }
 	}
 
 	/// The word the user types most among those that go on with the one that ends a text, in its capitals; or nil.

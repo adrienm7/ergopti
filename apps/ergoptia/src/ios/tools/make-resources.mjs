@@ -61,19 +61,21 @@ const LANGUAGES = { fr: 'french', en: 'english' };
 const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
+/** The data of each way to write whose keys are signals, by its name; the scanning has none. */
+const WAYS = ['morse', 'braille', 'chords', 'loops', 'pen'];
+
 /**
- * Leaves out the boards of big keys, which place their own keys: this keyboard draws every
- * layout on its own shapes, and would lose their letters.
+ * Puts what the signals of a board mean in the file of its layout: the keyboard then holds the
+ * code of the board in use, and nothing of the others.
+ * @param {string} text The layout, as JSON.
+ * @returns {string} The same, with « data » beside the way that reads it.
  */
-function leaveBigKeysOut() {
-	const file = (id) => path.join(RESOURCES, 'layouts', `${id}.json`);
-	const index = path.join(RESOURCES, 'index.json');
-	const kept = JSON.parse(fs.readFileSync(index, 'utf8')).filter(([id]) => {
-		if (!JSON.parse(fs.readFileSync(file(id), 'utf8')).board) return true;
-		fs.rmSync(file(id));
-		return false;
-	});
-	fs.writeFileSync(index, JSON.stringify(kept));
+function withSignals(text) {
+	const layout = JSON.parse(text);
+	const { board } = layout;
+	if (!board || !WAYS.includes(board.way)) return text;
+	const { _comment, figures, ...data } = common(board.way);
+	return JSON.stringify({ ...layout, board: { ...board, data } });
 }
 
 /**
@@ -88,7 +90,7 @@ function unpackLayouts() {
 			const tab = line.indexOf('\t');
 			const text = line.slice(tab + 1);
 			// The boards of big keys stay JSON: they hold more than a layout.
-			const json = text.startsWith('{') ? text : JSON.stringify(readLayout(text));
+			const json = text.startsWith('{') ? withSignals(text) : JSON.stringify(readLayout(text));
 			fs.writeFileSync(path.join(folder, `${line.slice(0, tab)}.json`), json);
 		}
 		fs.rmSync(path.join(folder, pack));
@@ -103,7 +105,6 @@ function shared() {
 			recursive: true
 		});
 	unpackLayouts();
-	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
@@ -182,13 +183,21 @@ const EVEN = 'even,';
 /** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
 const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
 
-/** Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems left out. */
+/** The layout in use, which a condition may name although it is chosen on a page of its own. */
+const LAYOUT = 'layout';
+
+/**
+ * Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems
+ * left out. The rows of a card made for some layouts keep its condition, which no page here has.
+ */
 function sharedRows() {
 	const rows = new Map();
-	const visit = (value) => {
+	const visit = (value, when) => {
 		if (!value || typeof value !== 'object' || !isForIos(value)) return;
-		if (value.type) rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, value);
-		else Object.values(value).forEach(visit);
+		const own = value.when?.id === LAYOUT ? { when: value.when } : when;
+		if (value.type)
+			rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, { ...own, ...value });
+		else for (const part of Object.values(value)) visit(part, own);
 	};
 	visit(common('settings/pages').pages);
 	return rows;
@@ -386,7 +395,7 @@ function checkedPages() {
 	checkSkipped(shared, ids, skipped);
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
-		if (row.when && !ids.has(row.when.id)) delete row.when;
+		if (row.when && row.when.id !== LAYOUT && !ids.has(row.when.id)) delete row.when;
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		const isSound = {

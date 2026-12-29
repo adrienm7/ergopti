@@ -185,6 +185,15 @@ rows = [
 	{ id = "point" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
 	{ id = "glideWords" },
+	{ id = "bigSlide" },
+	{ id = "morsePause" },
+	{ id = "morseDash" },
+	{ id = "morseSound" },
+	{ id = "braillePause" },
+	{ id = "penPause", help = "Le temps sans doigt qui termine la lettre. Les lettres sont lues d’après UJI Pen Characters (Version 2), de F. Prat, M. Castro, D. Llorens, A. Marzal et J. Vilar, licence CC BY 4.0" },
+	{ id = "loopSpace" },
+	{ id = "loopRest" },
+	{ id = "scanStep", help = "Un appui n’importe où sur les touches choisit ce qui est allumé" },
 	{ id = "swipe" },
 	{ id = "glide" },
 	{ id = "glideBack" },
@@ -376,8 +385,6 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-# The boards of big keys, with Morse, braille, drawn letters and scanning, are not
-# written yet either: their rows name Android alone, and need no line here.
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 selected = "acting on the selected text"

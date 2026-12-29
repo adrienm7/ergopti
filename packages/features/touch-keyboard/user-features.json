@@ -63,9 +63,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -105,9 +103,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -147,22 +143,20 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
 					"summary": "Six dots, three for each hand, are pressed together and write a letter in braille.",
-					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work: TalkBack has a braille keyboard of its own.",
+					"details": "The code is the French one, letter by letter, without contractions. The dots of a letter can also be pressed one after the other, with a single finger. With TalkBack, this keyboard does not work: TalkBack keeps the fingers for itself. TalkBack and VoiceOver also have a braille keyboard of their own.",
 					"example": "Dot 1 alone writes “a”; dots 1 and 2 together write “b”.",
 					"keywords": ["braille", "six dots", "perkins", "accessibility"]
 				},
 				"fr": {
 					"name": "Le braille à six points",
 					"summary": "Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille.",
-					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.",
+					"details": "Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Avec TalkBack, ce clavier ne fonctionne pas : TalkBack garde les doigts pour lui. TalkBack et VoiceOver ont aussi leur propre clavier braille.",
 					"example": "Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».",
 					"keywords": ["braille", "six points", "perkins", "accessibilité"]
 				}
@@ -189,9 +183,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -231,22 +223,20 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
 					"name": "Writing with one button",
 					"summary": "The rows, then the keys, light up in turn: a single press chooses.",
-					"details": "The button is the whole keyboard on the screen, or a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
+					"details": "The button is all the keys on the screen, or on Android a key of a switch or of a plugged keyboard. The suggestions light up first, since a whole word saves the most presses. The length of each step can be set.",
 					"example": "The row lights up: press. The key lights up: press again, and the letter is written.",
 					"keywords": ["switch", "scanning", "one button", "accessibility"]
 				},
 				"fr": {
 					"name": "Écrire avec un seul bouton",
 					"summary": "Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit.",
-					"details": "Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
+					"details": "Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.",
 					"example": "La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.",
 					"keywords": ["contacteur", "balayage", "un seul bouton", "accessibilité"]
 				}
@@ -270,9 +260,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -310,9 +298,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"reason": "android_only"
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {

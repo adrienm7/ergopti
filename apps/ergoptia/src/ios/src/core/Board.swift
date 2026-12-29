@@ -150,6 +150,17 @@ public struct Board: Sendable {
 		put(.character, x, width, code: code)
 	}
 
+	// ======= Big keys =======
+
+	/// A board of big keys, which places its own.
+	/// - Parameter gap: The columns between the two hands.
+	static func big(_ big: BigBoard, gap: Float, isMirrored: Bool, needsGlobe: Bool) -> Board {
+		var board = Board()
+		board.keys = big.keys(gap: gap, isMirrored: isMirrored, needsGlobe: needsGlobe)
+		(board.width, board.height) = (big.columns + (big.isHalved ? gap : 0), big.rows)
+		return board
+	}
+
 	// ======= Letters only =======
 
 	/// The letters only, each under the finger that types it on a full keyboard.

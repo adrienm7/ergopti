@@ -24,19 +24,19 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | --- | --- | --- | --- | --- | --- |
 | [Des centaines de dispositions](#phone-layouts) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Un mot tracé d’un doigt](#swipe-typing) | Non | Non | Non | Oui | Oui |
-| [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Non |
-| [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Non |
-| [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Non |
-| [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Non |
+| [Des claviers à grandes touches](#big-keys) | Non | Non | Non | Oui | Oui |
+| [Le morse](#morse-keyboard) | Non | Non | Non | Oui | Oui |
+| [Le braille à six points](#braille-keyboard) | Non | Non | Non | Oui | Oui |
+| [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Oui |
 | [Un pavé numérique](#number-pad) | Non | Non | Non | Oui | Oui |
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
 | [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Pas encore |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Non |
-| [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Non |
-| [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Non |
+| [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Oui |
+| [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Oui |
+| [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Oui |
 | [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Oui |
 | [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Oui |
 | [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Oui |
@@ -76,7 +76,6 @@ Peu de touches, deux à trois fois plus larges que d’habitude : un appui écri
 Par exemple : Choisir « Neuf touches » dans les dispositions : un appui par lettre, et le mot est trouvé.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Longueur d’un glissé
 
@@ -89,7 +88,6 @@ Une ou deux touches écrivent en morse, et la barre montre la lettre qui se form
 Par exemple : Un point, un trait, puis un silence : « a » s’écrit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Silence qui termine une lettre · Un appui devient un trait après · Son du point et du trait
 
@@ -97,12 +95,11 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Avec TalkBack, ce clavier ne fonctionne pas : TalkBack garde les doigts pour lui. TalkBack et VoiceOver ont aussi leur propre clavier braille.
 
 Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Attente des autres points
 
@@ -110,12 +107,11 @@ Réglages : Attente des autres points
 
 ### Écrire avec un seul bouton
 
-Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit. Le bouton est le clavier entier à l’écran, ou une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.
+Les rangées, puis les touches, s’allument tour à tour : un seul appui choisit. Le bouton est l’ensemble des touches à l’écran ou, sur Android, une touche d’un contacteur ou d’un clavier branché. Les suggestions s’allument en premier, car un mot entier épargne le plus d’appuis. La durée de chaque étape se règle.
 
 Par exemple : La rangée s’allume : un appui. La touche s’allume : un autre appui, et la lettre s’écrit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Durée de chaque étape
 
@@ -196,7 +192,6 @@ Un doigt dessine une lettre à la fois, en grand, et la lettre s’écrit. Tout 
 Par exemple : Dessiner un « m » dans la zone, lever le doigt : « m » s’écrit.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Fin d’une lettre
 
@@ -207,7 +202,6 @@ Réglages : Fin d’une lettre
 Sur un écran ouvert, un ou plusieurs doigts pressés ensemble écrivent une lettre. Un doigt écrit les huit lettres les plus fréquentes, deux ou trois ensemble écrivent les autres. Un accord est une lettre, jamais un mot entier.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 <a id="finger-loops"></a>
 
@@ -216,7 +210,6 @@ Sur un écran ouvert, un ou plusieurs doigts pressés ensemble écrivent une let
 Le doigt quitte un cercle, tourne autour et revient : une lettre s’écrit. Un mot entier peut s’écrire sans lever le doigt. C’est l’une des dispositions. La taille du cercle se règle, et lever le doigt peut écrire l’espace.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Seulement dans le clavier pour Android pour l’instant.
 
 Réglages : Lever le doigt écrit une espace · Taille du cercle
 

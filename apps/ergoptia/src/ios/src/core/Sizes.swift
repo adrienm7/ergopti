@@ -55,6 +55,8 @@ public struct Sizes: Equatable, Sendable {
 	/// What stays free at both sides of the keys between the hands, beside the space around every key.
 	public let apart: Double
 	private let side, width, padWidth: Double
+	/// How much higher or lower than usual the user made the keys.
+	private let tall: Double
 	private let hand, padHand: Hand
 
 	/// - Parameter screen: The size of the whole screen, as it is held.
@@ -76,6 +78,7 @@ public struct Sizes: Equatable, Sendable {
 		}
 		(keyHeight, barHeight, below) = (number("height"), number("barHeight"), number("below"))
 		hasBar = settings.flag("bar")
+		tall = keyHeight / Double(settings.usual("height" + mode.rawValue))
 		(space, lines, side) = (number("space"), number("lines"), number("side"))
 		(text, width) = (number("text") / 100, number("width") / 100)
 		apart = max(0, number("apart") - space)
@@ -84,6 +87,12 @@ public struct Sizes: Equatable, Sendable {
 		padWidth = mode.isWide ? Double(settings.number("padWidth")) / 100 : 1
 		padHand = ["center": .center, "left": .left, "right": .right][settings.text("padPlace")] ?? .center
 	}
+
+	/// The height of a row of big keys, which follows that of the usual keys.
+	public func rowHeight(of board: BigBoard) -> Double { Double(board.row) * tall }
+
+	/// Whether the keys stand at the left, under the left hand.
+	public var isLeft: Bool { hand == .left }
 
 	/// Where the first key begins in the keyboard and how wide they all are, the space around each of them included.
 	/// - Parameter isPad: Whether these are the keys of a field of numbers, which have a place of their own.

@@ -59,6 +59,8 @@ public struct Tip: Equatable, Sendable {
 		case saved(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
 		case pad
+		/// Not a text either: the signals that wait on the big keys, and what they lead to.
+		case signals
 	}
 
 	public let label: String
@@ -939,7 +941,7 @@ public final class Typist {
 		case .sum: return put(0, tip.label)
 		case .copied(let text): return put(0, text)
 		case .saved(let text): return put(tip.removed.utf16.count, text)
-		case .pad: preconditionFailure("the pad is a page, not a text")
+		case .pad, .signals: preconditionFailure("\(tip.kind) is no text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:
 			put(tip.removed.utf16.count, tip.label)

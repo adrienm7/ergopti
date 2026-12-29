@@ -328,6 +328,12 @@ public struct Settings: Sendable {
 	/// Whether a setting of this name may have this value.
 	func accepts(_ value: SettingsCatalog.Value, for id: String) -> Bool { rows[id]?.accepts(value) ?? false }
 
+	/// A number before the user changes it.
+	func usual(_ id: String) -> Int {
+		guard case .number(let number) = rows[id]?.default else { preconditionFailure("\(id) is no number") }
+		return number
+	}
+
 	/// Whether the user gave this setting a value.
 	public func isChosen(_ id: String) -> Bool { saved.values[id] != nil }
 
@@ -340,7 +346,7 @@ public struct Settings: Sendable {
 	}
 
 	/// Whether a row says something with the other settings as they are.
-	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds(self[$0.id]) } ?? true }
+	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds($0.id == Settings.layoutName ? .text(layout) : self[$0.id]) } ?? true }
 
 	/// Whether a page leaves a row for later: most people never change it. One the user changed stays in sight.
 	public func keepsBack(_ row: SettingsCatalog.Row, _ mode: Mode) -> Bool {

@@ -12,25 +12,28 @@ tells the features and that file the settings.
 
 ## Keys and layers
 
-| Android                                                          | iOS        | How, or why not                                                                                          |
-| ---------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| Layouts of the library, dead keys, layers, `★`                   | has        | the files of the Android build                                                                           |
-| Shapes: compact, ISO, ANSI, column keyboards                     | has        |                                                                                                          |
-| Row of digits, last column, middle key, digits under the letters | has        |                                                                                                          |
-| Side columns, the key of the layout left of 1                    | has        | `before`, « La touche à gauche du 1… »                                                                   |
-| Bottom row and keys between the hands of the user's choice       | has        | the row is arranged by touch; the keys between the hands are chosen among the models                     |
-| Page of signs, number pad, order of its digits, its size         | has        | telephone fields get Apple's pad ([Apple][interface])                                                    |
-| Code just copied, offered in a field of numbers                  | has        | with full access only; also taken out of a longer message                                                |
-| Digits of a secret code in another order each time               | impossible | iOS puts its own keyboard in such a field ([Apple][interface])                                           |
-| Shapes and letters of the number pad                             | has        |                                                                                                          |
-| Tools beside the number pad                                      | missing    |                                                                                                          |
-| Settings of the shape apart for a wide screen                    | missing    | the sizes are apart; the shape is one for all screens, the split aside                                   |
-| Layer kept while its key is held                                 | has        |                                                                                                          |
-| Backspace that deletes forward on Shift                          | has        | and what the other keys that write nothing do on each layer; none selects, which iOS lets no keyboard do |
-| Changing one key of a layout, importing a layout                 | has        | the files of macOS and those of the library; the same names on both phones, for a backup                 |
-| Row of Ctrl, Alt and Escape                                      | impossible | a keyboard inserts text, it sends no key ([Apple][text])                                                 |
-| Keys of a Bluetooth or USB keyboard                              | impossible | they never reach a keyboard extension ([Apple][controller])                                              |
-| Learning where the fingers fall                                  | missing    | the likely letter already widens the areas                                                               |
+| Android                                                          | iOS        | How, or why not                                                                                                       |
+| ---------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| Layouts of the library, dead keys, layers, `★`                   | has        | the files of the Android build                                                                                        |
+| Shapes: compact, ISO, ANSI, column keyboards                     | has        |                                                                                                                       |
+| Boards of big keys, groups of letters found by the words         | has        | the files and the cases of Android ([boards](../../../../packages/features/touch-keyboard/docs/boards.md))            |
+| Morse, braille, drawn letters, loops, chords                     | has        | the same ([ways](../../../../packages/features/touch-keyboard/docs/ways.md)); the training of the gestures is missing |
+| Writing with one button                                          | has        | the button is the keys on the screen; iOS gives a keyboard no key of a switch ([Apple][controller])                   |
+| Row of digits, last column, middle key, digits under the letters | has        |                                                                                                                       |
+| Side columns, the key of the layout left of 1                    | has        | `before`, « La touche à gauche du 1… »                                                                                |
+| Bottom row and keys between the hands of the user's choice       | has        | the row is arranged by touch; the keys between the hands are chosen among the models                                  |
+| Page of signs, number pad, order of its digits, its size         | has        | telephone fields get Apple's pad ([Apple][interface])                                                                 |
+| Code just copied, offered in a field of numbers                  | has        | with full access only; also taken out of a longer message                                                             |
+| Digits of a secret code in another order each time               | impossible | iOS puts its own keyboard in such a field ([Apple][interface])                                                        |
+| Shapes and letters of the number pad                             | has        |                                                                                                                       |
+| Tools beside the number pad                                      | missing    |                                                                                                                       |
+| Settings of the shape apart for a wide screen                    | missing    | the sizes are apart; the shape is one for all screens, the split aside                                                |
+| Layer kept while its key is held                                 | has        |                                                                                                                       |
+| Backspace that deletes forward on Shift                          | has        | and what the other keys that write nothing do on each layer; none selects, which iOS lets no keyboard do              |
+| Changing one key of a layout, importing a layout                 | has        | the files of macOS and those of the library; the same names on both phones, for a backup                              |
+| Row of Ctrl, Alt and Escape                                      | impossible | a keyboard inserts text, it sends no key ([Apple][text])                                                              |
+| Keys of a Bluetooth or USB keyboard                              | impossible | they never reach a keyboard extension ([Apple][controller])                                                           |
+| Learning where the fingers fall                                  | missing    | the likely letter already widens the areas                                                                            |
 
 ## Size and place
 
