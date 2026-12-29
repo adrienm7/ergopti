@@ -342,8 +342,10 @@ Test("script chords: a pause between the press and its action gives the key back
 ; Enter, Backspace, Delete and Escape stay ordinary keys.
 _SCFS_PausedKeysStayOrdinary() {
 	Suspend(true)
-	try _SCFS_CriteriaAskTheSlot(false)
-	finally Suspend(false)
+	try {
+		AssertTrue(A_IsSuspended, "the paused twins are asked while paused")
+		_SCFS_CriteriaAskTheSlot(false)
+	} finally Suspend(false)
 }
 Test("script chords: while paused, a chord key without AltGr stays an ordinary key (altgr-dispatch-suspend-guard)",
 	_SCFS_PausedKeysStayOrdinary)
