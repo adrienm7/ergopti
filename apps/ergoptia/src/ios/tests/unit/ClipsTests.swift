@@ -142,6 +142,17 @@ final class ClipsTests: XCTestCase {
 			("Appeler le 06 12 34 56 78 ou +33 (0)1 23 45 67 89", "PHONE=06 12 34 56 78;PHONE=+33 (0)1 23 45 67 89;"),
 			("Tél : 0612345678.", "PHONE=0612345678;"),
 			("Rendez-vous mardi 3 février 2026 à 10 h", "DATE=mardi 3 février 2026;"),
+			("Termin am Dienstag, den 3. Februar 2026 um 10 Uhr", "DATE=Dienstag, den 3. Februar 2026;"),
+			("Vom 3. August 2026 bis zum 12. März.", "DATE=3. August 2026;DATE=12. März;"),
+			("Cita el martes, 3 de febrero de 2026 a las 10", "DATE=martes, 3 de febrero de 2026;"),
+			("Del 1.º de mayo al 5 de abril del 2027", "DATE=1.º de mayo;DATE=5 de abril del 2027;"),
+			("Appuntamento martedì 3 febbraio 2026 alle 10", "DATE=martedì 3 febbraio 2026;"),
+			("Aperto dal 1º maggio al 30 settembre", "DATE=1º maggio;DATE=30 settembre;"),
+			("Reunião terça-feira, 3 de fevereiro de 2026 às 10h", "DATE=terça-feira, 3 de fevereiro de 2026;"),
+			("De 1º de março a sábado, 5 de dezembro", "DATE=1º de março;DATE=sábado, 5 de dezembro;"),
+			("Afspraak op dinsdag 3 februari 2026 om 10 uur", "DATE=dinsdag 3 februari 2026;"),
+			("Van 3 mei tot vrijdag 4 september 2026", "DATE=3 mei;DATE=vrijdag 4 september 2026;"),
+			("Am 3. Platz, 3 de cada 10, 3 maisons, 5 meisjes, il 3 per mille", ""),
 			("Due by December 24, 2026 or 2026-12-31", "DATE=December 24, 2026;DATE=2026-12-31;"),
 			("Total : 1 234,50 €, dont $12.99 de port", "AMOUNT=1 234,50 €;AMOUNT=$12.99;"),
 			("12 euros et 3 chats", "AMOUNT=12 euros;"),
@@ -159,7 +170,7 @@ final class ClipsTests: XCTestCase {
 		XCTAssertEqual(rules.parts(of: many).count, 6)
 		while many.utf16.count <= 5000 { many += many }
 		XCTAssertTrue(rules.parts(of: many).isEmpty, "a book is not searched")
-		for (text, kind) in [("06 12 34 56 78", ClipRules.Kind.phone), ("12/05/2026", .date), ("12,50 €", .amount), ("Bonjour", .text)] {
+		for (text, kind) in [("06 12 34 56 78", ClipRules.Kind.phone), ("12/05/2026", .date), ("3. Februar 2026", .date), ("12,50 €", .amount), ("Bonjour", .text)] {
 			XCTAssertEqual(rules.kind(text), kind, text)
 		}
 	}

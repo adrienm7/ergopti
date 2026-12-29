@@ -642,6 +642,22 @@ public abstract class Bench {
 		settle();
 	}
 
+	/** The copied texts in sight, in order. */
+	List<ClipCell> clipCells(View w) {
+		List<ClipCell> l = new ArrayList<>();
+		if (w instanceof ClipCell && w.getVisibility() == View.VISIBLE) l.add((ClipCell) w);
+		else if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) l.addAll(
+			clipCells(((ViewGroup) w).getChildAt(i))
+		);
+		return l;
+	}
+
+	ClipPage clipPage() {
+		k.clips();
+		settle();
+		return (ClipPage) fr.getChildAt(2);
+	}
+
 	/** Something copied `days` days ago at this hour, in this application. */
 	void copied(Clips c, String text, int days, int hour, String app, String label) {
 		k.i.packageName = app;

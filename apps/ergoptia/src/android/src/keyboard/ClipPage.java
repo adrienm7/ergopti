@@ -20,6 +20,8 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		void paste(String t);
 		/** Gives a screenshot to the application. */
 		void picture(Clips.Clip k);
+		/** Gives several copies in their order; `join` stands between two texts that follow each other. */
+		void give(List<Clips.Clip> all, String join);
 		void share(Clips.Clip k);
 	}
 
@@ -63,7 +65,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	private View undo;
 	/** What becomes of the text being written over the keys; null while none is. */
 	private Answer answer;
-	/** The texts chosen together, in the order of the touches; and the line that pastes them. */
+	/** The copies chosen together, in the order of the touches; and the line that pastes them. */
 	private final List<Clips.Clip> several = new ArrayList<Clips.Clip>();
 	private View choice;
 
@@ -363,7 +365,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 
 	@Override
 	public void take(Clips.Clip k) {
-		if (!several.isEmpty() && k.picture.isEmpty()) {
+		if (!several.isEmpty()) {
 			choose(k);
 			return;
 		}
@@ -441,7 +443,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 				}
 			}
 		);
-		if (k.picture.isEmpty()) m.add(
+		m.add(
 			Icons.CARDS,
 			"En choisir plusieurs",
 			!several.isEmpty(),
@@ -593,7 +595,7 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		removed(l);
 	}
 
-	/** Adds a text to those to paste together, or takes it out. */
+	/** Adds a copy to those to paste together, or takes it out. */
 	private void choose(Clips.Clip k) {
 		if (!several.remove(k)) several.add(k);
 		chosen();
@@ -640,7 +642,13 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		String name = n > 1 ? "Coller les " + n : "Coller";
 		TextView paste = button(
 			name,
-			n > 1 ? "Coller les " + n + " textes choisis. " + JOIN_NAMES[join()] : "Coller le texte choisi",
+			picturesChosen() > 0
+				? n > 1
+					? "Coller les " + n + " copies choisies"
+					: "Coller l’image choisie"
+				: n > 1
+					? "Coller les " + n + " textes choisis. " + JOIN_NAMES[join()]
+					: "Coller le texte choisi",
 			new OnClickListener() {
 				public void onClick(View v) {
 					pasted();
@@ -654,14 +662,23 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 		choice = l;
 	}
 
+	private int picturesChosen() {
+		int n = 0;
+		for (Clips.Clip k : several) if (!k.picture.isEmpty()) n++;
+		return n;
+	}
+
 	private int join() {
 		return Math.max(0, java.util.Arrays.asList(JOINS).indexOf(Store.prefs(getContext()).getString(JOIN, JOINS[0])));
 	}
 
 	/** What else can be done with the copies chosen: what stands between them, their group, and their end. */
 	private void together(View near) {
-		ClipMenu m = new ClipMenu(getContext(), colors, near).title("Coller ensemble");
-		for (int i = 0; i < JOINS.length; i++) {
+		ClipMenu m = new ClipMenu(getContext(), colors, near);
+		// Nothing stands between pictures.
+		boolean texts = picturesChosen() < several.size();
+		if (texts) m.title("Coller ensemble");
+		for (int i = 0; texts && i < JOINS.length; i++) {
 			final String id = JOINS[i];
 			m.line(
 				JOIN_NAMES[i],
@@ -710,11 +727,10 @@ final class ClipPage extends Page implements ClipCell.Host, ClipChips.Host {
 	}
 
 	private void pasted() {
-		StringBuilder b = new StringBuilder();
-		for (Clips.Clip k : several) b.append(k == several.get(0) ? "" : JOIN_TEXTS[join()]).append(given(k));
+		List<Clips.Clip> l = new ArrayList<Clips.Clip>(several);
 		clips.used();
 		several.clear();
-		host.paste(b.toString());
+		host.give(l, JOIN_TEXTS[join()]);
 	}
 
 	private void removed(final List<Clips.Clip> l) {
