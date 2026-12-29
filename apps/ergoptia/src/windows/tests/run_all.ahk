@@ -2376,6 +2376,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/process/shell_runner/test_capture_lock.ahk
 #Include unit/core/process/shell_runner/test_creator_debt.ahk
 #Include unit/core/process/shell_runner/test_completion_pause.ahk
+#Include unit/core/process/shell_runner/test_task_while_suspended.ahk
 #Include unit/core/process/shell_runner/test_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_tree_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_command_requests.ahk

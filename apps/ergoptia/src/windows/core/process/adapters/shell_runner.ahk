@@ -945,6 +945,9 @@ _SR_CompletionBegin(Claim) {
 	}
 }
 
+; Whether a pause keeps the end of this task or claim until the resume.
+_SR_HeldByPause(Owner) => A_IsSuspended && !Owner.Get("AllowWhileSuspended", false)
+
 ; Takes callback ownership immediately before dispatch. Detach remains able to
 ; clear the shared token while completion performs exit lookup or file I/O, but
 ; loses explicitly once this short Critical transition claims dispatch.
@@ -952,7 +955,7 @@ _SR_CompletionClaimCallback(Claim, &Callback) {
 	Callback := 0
 	local previous_critical := Critical("On")
 	try {
-		if A_IsSuspended || !(Claim is Map) || !Claim["Finished"]
+		if !(Claim is Map) || !Claim["Finished"] || _SR_HeldByPause(Claim)
 			return false
 		local token := Claim["CallbackToken"]
 		if token["Detached"] || token["DispatchClaimed"]
@@ -1527,6 +1530,7 @@ _SR_NewTreeOwnedTask(Executable, Args, OnDone?, OnChunk?, BeforeNativeAdoptFn?,
 		"CaptureDir", "",
 		"CaptureOutput", capture_output,
 		"PrivateDiagnostics", PrivateDiagnostics == true,
+		"AllowWhileSuspended", false,
 		"MaxOutputBytes", Max(0, Integer(MaxOutputBytes)),
 		"BadArgIndex", bad_arg_index,
 		"ValidationError", validation_error,
@@ -1568,6 +1572,9 @@ _SR_NewTreeOwnedTask(Executable, Args, OnDone?, OnChunk?, BeforeNativeAdoptFn?,
 	_SR_TreeOwnedDetach(*) {
 		return _SR_TreeHandleDetach(state)
 	}
+	_SR_TreeOwnedAllowWhileSuspended(*) {
+		return _SR_TreeHandleAllowWhileSuspended(state)
+	}
 	_SR_TreeOwnedOutputTail(Self, MaxBytes) {
 		return _SR_TreeHandleOutputTail(state, MaxBytes)
 	}
@@ -1578,11 +1585,25 @@ _SR_NewTreeOwnedTask(Executable, Args, OnDone?, OnChunk?, BeforeNativeAdoptFn?,
 	handle.detach := _SR_TreeOwnedDetach
 	handle.requestTerminate := _SR_TreeOwnedRequestTerminate
 	handle.outputTail := _SR_TreeOwnedOutputTail
+	handle.allowWhileSuspended := _SR_TreeOwnedAllowWhileSuspended
 	; A tree-owned termination cannot honestly be fire-and-forget: its defining
 	; contract is that no descendant exists on return. Keep the optional method
 	; for handle-shape compatibility, but route it through the same hard fence.
 	handle.terminateAsync := _SR_TreeOwnedTerminate
 	return handle
+}
+
+/**
+ * Lets a task end and tell its result during a pause: the user asked for its work,
+ * which a pause of the typing does not stop. Off by default, chosen before the start.
+ * @param {Map} State The task.
+ * @returns {Boolean} False once the task has started, which keeps what it had.
+ */
+_SR_TreeHandleAllowWhileSuspended(State) {
+	if State["Starting"] || State["Started"]
+		return false
+	State["AllowWhileSuspended"] := true
+	return true
 }
 
 /**
@@ -2457,6 +2478,7 @@ _SR_TreeNewTerminalClaim(State, Callback, AccountingConfirmedZero) {
 	local claim := Map(
 		"OwnerState", State,
 		"PrivateDiagnostics", State.Get("PrivateDiagnostics", false),
+		"AllowWhileSuspended", State.Get("AllowWhileSuspended", false),
 		"NativeExitObserved", State["RootReaped"],
 		"TaskId", task_id,
 		"Executable", State["Executable"],
@@ -2694,9 +2716,8 @@ _SR_TreePoll(ApplyTimer := 0) {
 			&& _SR_TreeCaptureDebts.Count = 0 {
 			_SR_TreeSetPollerRunningLocked(false, ApplyTimer)
 			return
-		} else if A_IsSuspended {
-			return
 		} else {
+			; A pause holds each task below, except one its owner let run through it.
 			snapshot := _SR_TreeOwnedTasks.Clone()
 		}
 	} finally {
@@ -2711,7 +2732,7 @@ _SR_TreePoll(ApplyTimer := 0) {
 		local force_terminate := false
 		previous_critical := Critical("On")
 		try {
-			if A_IsSuspended || state["TerminalClaimed"]
+			if _SR_HeldByPause(state) || state["TerminalClaimed"]
 				continue
 			if state["ThreadHandle"] {
 				local thread_errors := []
