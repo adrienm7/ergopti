@@ -6276,6 +6276,244 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty bound_path then reaches _ConfigSchemaEntrySelected, which refuses it because ConfigurationFile is never empty when it matches, so the answer is the same false; a real configuration path is absolute, so it is never the bare name \"mutated\"."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "First := \"\", FirstScore := \"\", FirstLanguage := \"\", SecondScore := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "SecondScore is read in two places. In the loop, the else branch runs only once FirstScore is set, and the branch that sets FirstScore first copies the old FirstScore into SecondScore. After the loop, it is read only when FirstScore is not \"\". The value written here is always overwritten before a read."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "if FirstScore == \"\" || Score > FirstScore || (Score == FirstScore && StrCompare(Candidate, First, true) < 0) {",
+			"original": "==",
+			"replacement": "!==",
+			"occurrence": 2,
+			"reason": "The candidates come from enumerating a Map, which hands its string keys out in the ascending order of a case-sensitive StrCompare (checked over 1156 keys with accents, capitals and a surrogate pair). First is an earlier key, so StrCompare(Candidate, First, true) < 0 is false for every candidate and the whole parenthesis is false whatever the score comparison says."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
+			"source": "if FirstScore == \"\" || Score > FirstScore || (Score == FirstScore && StrCompare(Candidate, First, true) < 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The candidates come from enumerating a Map, in the ascending order of a case-sensitive StrCompare, and First is an earlier key: the result is always an integer of at least 1, so \"< 1\" is as false as \"< 0\"."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/learned_host.ahk",
+			"source": "Sorted.Push(Entries[Integer(SubStr(A_LoopField, InStr(A_LoopField, \"`t\", , -1) + 1))])",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The negative start searches from the right end. The last field is the index of the entry, at least one digit long, so the last tab is never the last character of a line and both starts find the same tab. This needs each entry to stay on one line: no word or word before holds a line feed, since Learned_Learn and Learned_Keep refuse one (LEARNED_NOT_IN_WORDS) and Learned_Load splits its text on it. Only a direct call that breaks this rule can make a piece end with a tab, and it throws in both versions."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "Typed := LanguageConflicts_LanguagesFor(LanguageConflicts_Settings(), \"windows\", App)[\"languages\"]",
+			"original": "\"windows\"",
+			"replacement": "\"\"",
+			"reason": "LanguageConflicts_LanguagesFor hands the platform to _LanguageConflicts_AppKey and _LanguageConflicts_StoredKey only, and both only ask whether it is \"macos\": the empty text takes the same branches as \"windows\" and nothing logs or stores it."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does: the same returned value and the same A_IsCritical of 16, measured on the AutoHotkey the driver ships. The previous state is restored in the finally of the same function."
+		},
+		{
+			"file": "{i18n.package}/src/windows/product_names.ahk",
+			"source": "if !InStr(Text, \"{@\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle is \"{@\": neither character has a case, so the case option of InStr decides nothing."
+		},
+		{
+			"file": "{i18n.package}/src/windows/product_names.ahk",
+			"source": "if InStr(Filled, \"{@\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle is \"{@\": neither character has a case, so the case option of InStr decides nothing in the check of the filled text either."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "global _I18nActiveCacheIdentity := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The two functions that read this variable, _I18nLoadFile and I18nActiveCacheCanReuse, first ask IsObject of it, which is false for true as for false, and _I18nLoadFile writes it without reading its old value otherwise. No other source file names it."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "if (c == \"\\\" and i < len) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The bound only matters for a backslash that is the last character. Then n is SubStr one past the end, the empty text, which equals none of \"n\", \"t\", \"r\" and \"\\\", so the backslash is added as it is and the scan moves on by one, as when the test is false."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "ExpectedCount := RawCount + 0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "RawCount is a run of decimal digits, checked on the line before: adding and subtracting zero convert it to the same integer."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "Content := \"\"",
+			"original": "Content := \"\"",
+			"replacement": "",
+			"reason": "The .= operator on a local that has no value yet starts from the empty text without an error (measured on AutoHotkey v2), and the line after the loop always appends the end mark, so Content is set before it is read even for an empty catalogue."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "if (StrLen(RawJson) && Ord(SubStr(RawJson, 1, 1)) = 0xFEFF)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord answers for the first character of the text it is given. With two characters instead of one, a text that starts with the byte order mark still answers 0xFEFF, and a surrogate pair answers its code point above 0xFFFF instead of its first half: neither is 0xFEFF."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "AfterHash := R.Ok ? _I18nSourceHash(FilePath) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "AfterHash is only read in the expression below it, behind \"R.Ok &&\". The replaced text is only chosen when R.Ok is false, so it is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if Section == \"\"",
+			"original": "Section == \"\"",
+			"replacement": "(false)",
+			"reason": "TomlConfigSectionParts finds no key in an empty text and answers false, which is no Array: the function then answers false as this line does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if Section == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text still answers false further down, since TomlConfigSectionParts finds no key in it; the section « mutated » is not « ahk », so it answers false on either path."
+		},
+		{
+			"file": "{apps.package}/src/windows/encryptor_core.ahk",
+			"source": "Want := Expected is Buffer ? NumGet(Expected, A_Index - 1, \"UChar\") : Ord(SubStr(Expected, A_Index, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "_Encryptor_Matches compares Want with one byte of the file, 0 to 255. Ord reads the first character of what SubStr answers, so a second unit changes it only when the two form a surrogate pair: Ord then gives the code point, 0x10000 or more, where one unit gives a lone surrogate, 0xD800 or more. No byte equals either, so the function answers false both ways, and for any other text, the envelope_magic of the shared format included, the first character is the same."
+		},
+		{
+			"file": "{apps.package}/src/windows/bundled_app_entry.ahk",
+			"source": "LoggerError(Args*) => \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Of the files the entry includes, only core/crypto/crypto.ahk calls LoggerError, five times, each as a statement of its own, whose value AutoHotkey drops: no code of this process reads what the empty logger answers, and the logger itself neither shows nor writes anything."
+		},
+		{
+			"file": "{apps.package}/src/windows/bundled_app_entry.ahk",
+			"source": "LoggerWarn(Args*) => \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only file the entry includes that logs a warning, the accessibility one, does so in statements of their own, whose value AutoHotkey drops: no code of this process reads what the empty logger answers, and it neither shows nor writes anything."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "if (Receipt is Map) && Receipt.Get(\"state\", \"\") == \"open\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A receipt without a state gives this default, compared with \"open\" alone: \"mutated\" differs from it as \"\" does, so the receipt is not marked retired either way. The line is that of AppPicker_AdvanceOwner."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| Receipt.Get(\"state\", \"\") != \"open\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A receipt without a state gives this default, compared with \"open\" alone in AppPicker_ClaimReceipt: \"mutated\" differs from it as \"\" does, and the claim is refused either way."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "if (Receipt.Get(\"state\", \"\") == \"open\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A receipt without a state gives this default, compared with \"open\" alone in AppPicker_RetireReceipt: \"mutated\" differs from it as \"\" does, and the second half of the condition reads the state again by itself."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| (Receipt.Get(\"durable_mode\", false) && Receipt.Get(\"state\", \"\") == \"claimed\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A durable receipt without a state gives this default, compared with \"claimed\" alone in AppPicker_RetireReceipt: \"mutated\" differs from it as \"\" does."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "Attempt := 0",
+			"original": "Attempt := 0",
+			"replacement": "",
+			"reason": "Attempt is read once, as the argument of _AppPicker_RearmReceipt, and only for a durable save whose first block ended: that block either assigned it an object, returned or threw, and in the last two cases the block that reads it is never entered."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "Attempt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Attempt is read once, as the argument of _AppPicker_RearmReceipt, and only for a durable save whose first block ended: that block replaced the initial number by an object, or returned or threw before the block that reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| _AppPickerActiveReceipts.Get(Owner, 0) != Receipt",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands for an owner with no active window and is only compared with Receipt, which is a Map there because Durable requires it: neither 0 nor 1 is that object, so the save is refused either way."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "&& (Result.Get(\"status\", \"\") == \"not_started\" || Result.Get(\"status\", \"\") == \"refused\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An outcome without a status gives this default, compared with \"not_started\" alone: \"mutated\" differs from it as \"\" does, and the other comparison reads the status by itself."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "&& (Result.Get(\"status\", \"\") == \"not_started\" || Result.Get(\"status\", \"\") == \"refused\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An outcome without a status gives this default, compared with \"refused\" alone: \"mutated\" differs from it as \"\" does."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "on_save := opts.Has(\"on_save\") ? opts[\"on_save\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a missing on_save is only tested with HasMethod(on_save, \"Call\") two lines below, which is false for any string: the picker returns false before anything else reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| _AppPickerActiveReceipts.Get(owner, 0) != receipt",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands for an owner with no active window and is only compared with receipt, the Map just issued: neither 0 nor 1 is that object, so the opening is refused either way."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| receipt.Get(\"state\", \"\") != \"open\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A receipt without a state gives this default, compared with \"open\" alone when the opener answers in AppPicker_Show: \"mutated\" differs from it as \"\" does, and the opening is refused either way."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "focused_disp := \"\"",
+			"original": "focused_disp := \"\"",
+			"replacement": "",
+			"reason": "focused_disp is read only when focused_proc is not empty, and the block that fills focused_proc assigns focused_disp on the line before: whenever it is read, it holds the name just asked for."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "focused_disp := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "focused_disp is read only when focused_proc is not empty, and the block that fills focused_proc assigns focused_disp on the line before: its initial text is never shown."
 		}
 	]
 }
