@@ -5244,3 +5244,13 @@ on every system, or `phone_parity.toml` says why it cannot.
   become shared cases, and the core is measured once.
 
 Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
+
+## The first site's look is gone, and may not come back (2026-12-29)
+
+The maintainer clicked « Lab » and met the old style: « all of that must go: the CSS, the images, the assets ». Every
+keyboard has one look, the site's: keyviz's « classic » look, its blue-gray board and the rainbow heat scale are deleted.
+The windows of the applications draw the same boards, so they follow. A picture only a README shows lives in `docs/media`,
+never in the published site.
+
+Action: add no second look to keyviz; `test-site-unused-files.cjs` refuses a file of the site nothing uses,
+`test-site-design.cjs` a color outside the tokens.
