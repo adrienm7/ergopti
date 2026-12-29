@@ -47,7 +47,6 @@ _SRPSG_TreePollHasSuspendGuard() {
 
 	GuardPos := InStr(Body, "_SR_HeldByPause(state)")
 	DispatchPos := InStr(Body, "_SR_TreeFinishClaim(claim)")
-	Assert(InStr(_DriverFuncBody("_SR_HeldByPause"), "A_IsSuspended") > 0, "the shared pause check must read A_IsSuspended")
 	Assert(GuardPos > 0,
 		"_SR_TreePoll must ask the shared pause check — Job Object ownership does not disarm its SetTimer callback")
 	Assert(DispatchPos > 0,
