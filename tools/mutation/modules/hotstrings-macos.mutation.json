@@ -6412,6 +6412,387 @@
 			"replacement": "false",
 			"occurrence": 2,
 			"reason": "close_webview at line 320 retires the same current owner as its first step (line 79)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _tc_chars        = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The initial value of this per-keystroke variable is never read: its only readers are run_trigger_checks and the delay gates it hands on synchronously, and the key-down handler assigns all six variables right before its single call to run_trigger_checks."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _tc_char_len     = 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The initial value of this per-keystroke variable is never read: its only readers are run_trigger_checks and the delay gates it hands on synchronously, and the key-down handler assigns all six variables right before its single call to run_trigger_checks."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _tc_complex_mult = 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The initial value of this per-keystroke variable is never read: its only readers are run_trigger_checks and the delay gates it hands on synchronously, and the key-down handler assigns all six variables right before its single call to run_trigger_checks."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _tc_window_mode  = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The initial value of this per-keystroke variable is never read: its only readers are run_trigger_checks and the delay gates it hands on synchronously, and the key-down handler assigns all six variables right before its single call to run_trigger_checks."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local _tc_after_space  = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The initial value of this per-keystroke variable is never read: its only readers are run_trigger_checks and the delay gates it hands on synchronously, and the key-down handler assigns all six variables right before its single call to run_trigger_checks."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if action.kind ~= \"autocorrect\" and Expander.try_auto_expand(",
+			"original": "\"autocorrect\"",
+			"replacement": "\"\"",
+			"reason": "The actions skipped here come only from end-character mappings, which are never automatic, and try_auto_expand returns a plain false at once for a mapping that is not automatic, so trying them changes nothing and the loop goes on the same way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult",
+			"original": "*",
+			"replacement": "/",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
+			"original": "(star_allowed == 0 or _tc_dt <= star_allowed)\n\t\tand Expander.try_repeat_feature(chars, false)",
+			"replacement": "false",
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (star_allowed == 0 or _tc_dt <= star_allowed)",
+			"original": "<=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "and Expander.try_repeat_feature(chars, false) then",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "This repeat fallback sits in the branch where the typed characters are not the magic key, and try_repeat_feature answers false for such characters after pure reads only (it requires the magic-key event), so the condition is never true whatever the delay arithmetic or the flag passed says."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then",
+			"original": "#CoreState.buffer > BUFFER_TRIM_BYTE_GATE",
+			"replacement": "true",
+			"reason": "Below or at the 500-byte gate the buffer holds at most 500 codepoints, so utf8.offset of minus 500 answers 1 or nil and nothing is trimmed; it never raises there, because with its default start a negative offset starts after the last byte, which is never a continuation byte."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Below or at the 500-byte gate the buffer holds at most 500 codepoints, so utf8.offset of minus 500 answers 1 or nil and nothing is trimmed; it never raises there, because with its default start a negative offset starts after the last byte, which is never a continuation byte."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if chars_bytes == 1 then",
+			"original": "chars_bytes == 1",
+			"replacement": "false",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif chars_bytes == 2 then",
+			"original": "chars_bytes == 2",
+			"replacement": "false",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "local first, second = chars:byte(1, 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": "first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF",
+			"replacement": "false",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 1,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": "0xC2",
+			"replacement": "195",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 1,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": ">=",
+			"replacement": ">",
+			"occurrence": 2,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": "0x80",
+			"replacement": "129",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if first >= 0xC2 and first <= 0xDF and second >= 0x80 and second <= 0xBF then",
+			"original": "<=",
+			"replacement": "<",
+			"occurrence": 2,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "first < 0x80 and second < 0x80",
+			"replacement": "true",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "first < 0x80 and second < 0x80",
+			"replacement": "false",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "<",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "0x80",
+			"replacement": "129",
+			"occurrence": 1,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "<",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "elseif first < 0x80 and second < 0x80 then",
+			"original": "0x80",
+			"replacement": "129",
+			"occurrence": 2,
+			"reason": "The one-byte and two-byte fast paths are a shortcut of text_utils.utf8_len, and every mutant falls through to that function, which gives the same count: an exhaustive run over every one-byte and two-byte string found no difference (1 for one byte, 1 for a valid two-byte scalar, 2 for every other pair)."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if (keyCode == Keycodes.RETURN or keyCode == Keycodes.ENTER) and not (flags.shift or flags.alt or flags.cmd or flags.ctrl)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "Cmd and Ctrl chords, arrows excepted, return in step 5 before this line, so here flags.cmd and flags.ctrl are both false and 'cmd or ctrl' and 'cmd and ctrl' are both false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_tc_chars = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The reset value of the trigger characters is never read: their only reader, run_trigger_checks, is called once per key right after the handler assigns the typed characters."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_key_down_context.keycode = nil",
+			"original": "_key_down_context.keycode = nil",
+			"replacement": "do end",
+			"reason": "The key-down context is read only inside onKeyDownRaw, whose single caller assigns both fields right before calling it, and no synthetic key re-enters the tap during the call, so the values left after the call are never read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_key_down_context.stale = false",
+			"original": "_key_down_context.stale = false",
+			"replacement": "do end",
+			"reason": "The key-down context is read only inside onKeyDownRaw, whose single caller assigns both fields right before calling it, and no synthetic key re-enters the tap during the call, so the values left after the call are never read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "_key_down_context.stale = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The key-down context is read only inside onKeyDownRaw, whose single caller assigns both fields right before calling it, and no synthetic key re-enters the tap during the call, so the values left after the call are never read."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not timer then return false, false end",
+			"original": "not timer",
+			"replacement": "false",
+			"reason": "With a nil timer the next step reads timer.running inside pcall, which fails and returns false, false, the same answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not timer then return false, false end",
+			"original": "false, false",
+			"replacement": "nil",
+			"reason": "Every caller passes a timer that is not nil, except the start check that reads only the first answer as a truth value, where nil and false are both false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not stop_watchdog() then return false end",
+			"original": "not stop_watchdog()",
+			"replacement": "false",
+			"reason": "start_watchdog's only caller, M.start, returns before it when a watchdog timer is still held, so stop_watchdog meets no timer and answers true; skipping it skips only a generation increment, and the new generation is still above every generation a stopped callback holds, while the committed flag is already false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not stop_watchdog() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start_watchdog's only caller, M.start, returns before it when a watchdog timer is still held, so stop_watchdog meets no timer and answers true; skipping it skips only a generation increment, and the new generation is still above every generation a stopped callback holds, while the committed flag is already false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not t then return false end",
+			"original": "not t",
+			"replacement": "false",
+			"reason": "The four taps are built at module load and never set back to nil, and M.start rolls back when a tap is missing, so the watchdog never runs with a nil tap."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not t then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The four taps are built at module load and never set back to nil, and M.start rolls back when a tap is missing, so the watchdog never runs with a nil tap."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if watch then watch:note_outcome(outcome) end",
+			"original": "watch",
+			"replacement": "true",
+			"reason": "The report callback runs only when a copy check finishes, which needs a check started on the watch; TapCopy.new only stores the checker and starts none, so watch is always assigned when report runs."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/init.lua",
+			"source": "if not _action_listener_registered then",
+			"original": "not _action_listener_registered",
+			"replacement": "true",
+			"reason": "M.start returns before this point when the action listener is still registered, and nothing between that check and this line registers it, so the condition is always true here."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/language_filter.lua",
+			"source": "if _blocked == nil or conflicts == nil then return false end",
+			"original": "_blocked == nil or conflicts == nil",
+			"replacement": "false",
+			"reason": "Conflicts.blocked answers false itself when the tag or the blocked set is nil, so the guard and both mutants give the same answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/language_filter.lua",
+			"source": "if _blocked == nil or conflicts == nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Conflicts.blocked answers false itself when the tag or the blocked set is nil, so the guard and both mutants give the same answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/language_filter.lua",
+			"source": "if m.source_trigger == nil then return end",
+			"original": "m.source_trigger == nil",
+			"replacement": "false",
+			"reason": "Conflicts.fired_entry answers nil for a trigger that is not a non-empty string, so a missing source trigger leaves the last entry unchanged either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/registry_groups.lua",
+			"source": "if not ok or type(data) ~= \"table\" or committed ~= true then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The two conditions differ only when the read succeeded and committed but gave no table: a file that is not shipped goes through the readable source, which commits only a table document, and a shipped file or a source text goes through the real TOML reader, which answers a table or an uncommitted failure."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/expander/selftest_gate.lua",
+			"source": "M._ports = nil",
+			"original": "M._ports = nil",
+			"replacement": "do end",
+			"reason": "M is a fresh table, so its _ports field is nil without the assignment."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/matcher/magic_key_space.lua",
+			"source": "if state.magic_key_space_enabled ~= true then return \"\" end",
+			"original": "state.magic_key_space_enabled ~= true",
+			"replacement": "false",
+			"reason": "M.after repeats the same check and answers an empty space when the setting is off, so the plan's text is unchanged; the only other effect would be reading the magic key, which the keymap state always holds as a validated string."
 		}
 	]
 }
