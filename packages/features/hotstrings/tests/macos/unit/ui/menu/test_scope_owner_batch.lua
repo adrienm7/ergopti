@@ -48,6 +48,27 @@ helpers.describe("hotstrings scope: construction", function()
 end)
 
 helpers.describe("hotstrings scope: the plan", function()
+	helpers.it("asks for the groups in order whatever order the engine lists them in", function()
+		World.run(function(world)
+			inventory(world, { "alpha", "beta", "mid", "zeta" })
+			-- The engine's table is walked by pairs(); a descending walk is one a
+			-- comparison that is not strict cannot sort.
+			local listed = { "zeta", "mid", "beta", "alpha" }
+			setmetatable(world.keymap.inventory, { __pairs = function(entries)
+				local index = 0
+				return function()
+					index = index + 1
+					local name = listed[index]
+					if name then return name, entries[name] end
+				end, entries, nil
+			end })
+			World.prepare(world)
+			local ids = {}
+			for _, group in ipairs(world.request.groups) do ids[#ids + 1] = group.id end
+			helpers.assert_eq(ids, { "alpha", "beta", "mid", "zeta" })
+		end)
+	end)
+
 	helpers.it("asks for every group in order with its inherited delays", function()
 		World.run(function(world)
 			inventory(world, { "zeta", "personal", "alpha", "mid" })
