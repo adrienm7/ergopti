@@ -131,7 +131,9 @@ helpers.describe("versions window consent", function()
 			helpers.assert_eq(ports.acceptance_current(owner), false)
 		end)
 	end)
+end)
 
+helpers.describe("versions window consent, part 2", function()
 	helpers.it("holds through a pause, whatever its probe answers", function()
 		for _, pause in ipairs({ function(world) world.paused = true end, function(world) world.paused = nil end,
 			function(world) world.daemon.is_paused = nil end,
@@ -144,9 +146,7 @@ helpers.describe("versions window consent", function()
 			end)
 		end
 	end)
-end)
 
-helpers.describe("versions window consent, part 2", function()
 	helpers.it("has no owner without a daemon state or a webview manager", function()
 		World.with(function(world)
 			world.bridge.on_message({ action = "restore_backup" }, "none", world.context())
