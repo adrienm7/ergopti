@@ -30,6 +30,14 @@ const WRAPS_DATA = {
 	]
 };
 
+const STEPS = 'workflows/catalog/common/steps.json';
+const STEPS_DATA = {
+	schema_version: 1,
+	limits: { workflows_max: 2, steps_max: 3, name_bytes: 4 }
+};
+const TIMING = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
+const TIMING_DATA = '[workflows]\nwait_max_ms = 5\n';
+
 const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
@@ -78,6 +86,8 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
+	json(STEPS, STEPS_DATA);
+	plant(TIMING, TIMING_DATA);
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',
