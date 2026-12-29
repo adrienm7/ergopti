@@ -14,6 +14,8 @@
  *    said nothing: a host without Swift skipped the whole build. The settings need none.
  * 3. The Swift engine and the Java one are held together by the replay of the words,
  *    which skips Swift where no toolchain is: only the job of this gate always has one.
+ * 4. Android gave some layouts a last part (« ansi »), and the iOS build, which reads what
+ *    Android writes, stopped: only the job with Swift had said so.
  * ==============================================================================
  */
 
@@ -23,6 +25,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
@@ -90,6 +93,28 @@ function checkSettings() {
 	assert.match(said, /^[1-9]\d* settings, checked\.$/m);
 }
 
+/** The iOS build reads each layout the Android build writes, and refuses what it does not know. */
+async function checkLayouts() {
+	const pack = repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs');
+	const { DEAD, readLayout, writeLayout } = await import(pathToFileURL(pack));
+	const layout = {
+		name: 'One',
+		language: 'fr',
+		rows: { KeyQ: ['q', null, `${DEAD}circ`, null], KeyW: ['', null, null, null] },
+		dead: { circ: { a: 'â', [`${DEAD}circ`]: '^' } }
+	};
+	const bare = { name: 'Two', language: '', rows: {}, dead: {} };
+	for (const written of [layout, bare, { ...layout, ansi: true }, { ...bare, ansi: true }])
+		assert.deepEqual(readLayout(writeLayout(written)), written);
+	const [part] = writeLayout(bare).slice(-1);
+	for (const text of [
+		'Two',
+		`${writeLayout(bare)}${part}other`,
+		`${writeLayout({ ...bare, ansi: true })}${part}`
+	])
+		assert.throws(() => readLayout(text), /^Error: Two: these are not the parts of a layout$/);
+}
+
 /** A host without Swift says so, and where to find it. */
 function checkHost() {
 	assert.match(Ios.unavailable(''), /swift not installed/);
@@ -100,4 +125,4 @@ checkPlan();
 checkJob();
 checkSettings();
 checkHost();
-console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`);
+checkLayouts().then(() => console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`));
