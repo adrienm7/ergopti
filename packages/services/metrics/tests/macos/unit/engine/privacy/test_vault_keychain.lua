@@ -105,6 +105,19 @@ helpers.describe("the device key", function()
 		end)
 	end)
 
+	helpers.it("closes the vault once the Keychain, asked again, no longer gives it", function()
+		with_vault(function(world, Vault)
+			world.open()
+			assert(world.provision().ok)
+			assert(Vault.keyring().create())
+			world.keychain.refusal = "denied"
+			local answer
+			Vault.reload(function(...) answer = { ... } end, true)
+			world.keychain.flush()
+			helpers.assert_eq(answer, { "locked", "the Keychain refused the device key (denied)" })
+		end)
+	end)
+
 	helpers.it("is not stored without a random source", function()
 		with_vault(function(world)
 			world.open()

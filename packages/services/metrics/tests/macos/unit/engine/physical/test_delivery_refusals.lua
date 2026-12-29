@@ -260,3 +260,24 @@ helpers.describe("physical delivery hold clock", function()
 		helpers.assert_eq(releases, {})
 	end)
 end)
+
+helpers.describe("the presses that could not be attributed", function()
+	helpers.it("are listed by reason for one key, however many reasons it had", function()
+		for count = 1, 12 do
+			local asked, reasons = 0, {}
+			local receiver = started({ keycode = function()
+				asked = asked + 1
+				-- The order of arrival mixes the reasons
+				return nil, string.format("reason %02d", asked * 5 % 13)
+			end })
+			for index = 1, count do
+				receiver.deliver(batch({ row(2 * index - 1, 53), row(2 * index, 53, 0) }))
+				reasons[index] = string.format("reason %02d", index * 5 % 13)
+			end
+			table.sort(reasons)
+			local listed = {}
+			for index, tally in ipairs(receiver.uncounted()) do listed[index] = tally.reason end
+			helpers.assert_eq(listed, reasons, count .. " reasons")
+		end
+	end)
+end)

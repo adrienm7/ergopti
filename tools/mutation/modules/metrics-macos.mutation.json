@@ -73,28 +73,32 @@
 			"source": "_append_boundary_required = false",
 			"original": "_append_boundary_required = false",
 			"replacement": "do end",
-			"reason": "The closed handle forces a reopen, which assigns the flag again before it is read."
+			"reason": "The closed handle forces a reopen, which assigns the flag again before it is read.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
 			"source": "_append_boundary_required = false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The closed handle forces a reopen, which assigns the flag again before it is read."
+			"reason": "The closed handle forces a reopen, which assigns the flag again before it is read.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
 			"source": "_append_boundary_required = false",
 			"original": "_append_boundary_required = false",
 			"replacement": "do end",
-			"reason": "Every successful open assigns the flag before an append reads it."
+			"reason": "Every successful open assigns the flag before an append reads it.",
+			"occurrence": 3
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/rotation.lua",
 			"source": "_append_boundary_required = false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Every successful open assigns the flag before an append reads it."
+			"reason": "Every successful open assigns the flag before an append reads it.",
+			"occurrence": 3
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
@@ -129,49 +133,72 @@
 			"source": "if _db == db then _db = nil end",
 			"original": "_db == db",
 			"replacement": "true",
-			"reason": "The handle is the startup debt only while no handle is published, so clearing it changes nothing."
+			"reason": "The handle is the startup debt only while no handle is published, so clearing it changes nothing.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if _db == db then _db = nil end",
+			"original": "_db == db",
+			"replacement": "true",
+			"reason": "The handle is the startup debt only while no handle is published, so clearing it changes nothing.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
 			"original": "_startup_db_debt == db",
 			"replacement": "true",
-			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader.",
+			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
 			"original": "_startup_db_debt == db",
 			"replacement": "false",
-			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader.",
+			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader.",
+			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
 			"original": "_startup_db_debt = nil",
 			"replacement": "do end",
-			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader."
+			"reason": "Reached only for a consumed handle, after which the terminal debt hides the startup debt from every reader.",
+			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
 			"original": "_startup_db_debt == db",
 			"replacement": "true",
-			"reason": "The startup debt is this handle or nothing at that point."
+			"reason": "The startup debt is this handle or nothing at that point.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if closed or not retryable then _startup_db_debt = nil end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "They differ only for a consumed handle, which the terminal debt already keeps from every reader."
+			"reason": "They differ only for a consumed handle, which the terminal debt already keeps from every reader.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
+			"source": "if closed or not retryable then _startup_db_debt = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "They differ only for a consumed handle, which the terminal debt already keeps from every reader.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
@@ -546,7 +573,16 @@
 			"source": "pos = e + 1",
 			"original": "+",
 			"replacement": "-",
-			"reason": "The search would restart on the last characters of the marker just read, equals signs or a digit and a comma, where no other marker can begin."
+			"reason": "The search would restart on the last characters of the marker just read, equals signs or a digit and a comma, where no other marker can begin.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
+			"source": "pos = e + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The search would restart on the last characters of the marker just read, equals signs or a digit and a comma, where no other marker can begin.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/ledger_cursor.lua",
@@ -651,14 +687,24 @@
 			"source": "if purge then self.purges[#self.purges + 1] = purge end",
 			"original": "purge",
 			"replacement": "true",
-			"reason": "Assigning nil past the end of a list leaves it as it is."
+			"reason": "Assigning nil past the end of a list leaves it as it is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if purge then self.purges[#self.purges + 1] = purge end",
+			"original": "purge",
+			"replacement": "true",
+			"reason": "Assigning nil past the end of a list leaves it as it is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
 			"source": "job.copy, job.written, job.high = new_copy(), 0, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A copy only starts again after an append, whose text or marker stays, so the new stage is never shorter than one byte."
+			"reason": "A copy only starts again after an append, whose text or marker stays, so the new stage is never shorter than one byte.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
@@ -749,7 +795,16 @@
 			"source": "if not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true) then return end",
 			"original": "\"'\"",
 			"replacement": "\"\"",
-			"reason": "The filter only spares the reading of a row: the statement reader itself tells whether it is a tombstone."
+			"reason": "The filter only spares the reading of a row: the statement reader itself tells whether it is a tombstone.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
+			"source": "if not code:find(\"'\" .. Maintenance.TOMBSTONE_ACTION .. \"'\", 1, true) then return end",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "The filter only spares the reading of a row: the statement reader itself tells whether it is a tombstone.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
@@ -764,20 +819,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text holds no magic character of a Lua pattern."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
-			"source": "if code ~= sqlite3.OK and not holds_nothing(db, code, key) then error(\"the cache refused a change\", 0) end",
-			"original": "\"the cache refused a change\"",
-			"replacement": "\"\"",
-			"reason": "Every caller catches the error, names the refusal in its own words and drops this text."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
-			"source": "if code ~= sqlite3.OK and not holds_nothing(db, code, key) then error(\"the cache refused a change\", 0) end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every caller catches the error, names the refusal in its own words and drops this text."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
@@ -903,28 +944,48 @@
 			"source": "if not q then p = n + 1; break end",
 			"original": "p = n + 1",
 			"replacement": "do end",
-			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place."
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if not q then p = n + 1; break end",
+			"original": "p = n + 1",
+			"replacement": "do end",
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
 			"source": "if q == n and not eof then p = q; break end",
 			"original": "q == n and not eof",
 			"replacement": "false",
-			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair.",
+			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
 			"source": "if q == n and not eof then p = q; break end",
 			"original": "not",
 			"replacement": "",
-			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair.",
+			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
 			"source": "if q == n and not eof then p = q; break end",
 			"original": "p = q",
 			"replacement": "do end",
-			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place."
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if q == n and not eof then p = q; break end",
+			"original": "p = q",
+			"replacement": "do end",
+			"reason": "The scan stops here and the next one starts earlier, over characters that hold no quote, dash or line break, so it stops at the same place.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
@@ -938,14 +999,32 @@
 			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
 			"original": "+",
 			"replacement": "-",
-			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
 			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
 			"original": "1",
 			"replacement": "2",
-			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair."
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
+			"source": "if buf:sub(q + 1, q + 1) == \"'\" then p = q + 2",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Two touching quotes closed and opened again leave the scan inside the same literal, exactly as when they are skipped as one pair.",
+			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
@@ -5430,6 +5509,613 @@
 			"original": "\"Metrics\"",
 			"replacement": "\"\"",
 			"reason": "The shared renderer declares this category argument as unused: it never reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/ledger_seal.lua",
+			"source": "if type(block) ~= \"string\" then error(\"the ledger could not be read\", 0) end",
+			"original": "type(block) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A refused read answers nil, and joining nil to the text on the next line raises inside the same protected call: the reading stops with the same log line."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/ledger_seal.lua",
+			"source": "if type(block) ~= \"string\" then error(\"the ledger could not be read\", 0) end",
+			"original": "error(\"the ledger could not be read\", 0)",
+			"replacement": "do end",
+			"reason": "A refused read answers nil, and joining nil to the text on the next line raises inside the same protected call: the reading stops with the same log line."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/ledger_seal.lua",
+			"source": "if type(block) ~= \"string\" then error(\"the ledger could not be read\", 0) end",
+			"original": "\"the ledger could not be read\"",
+			"replacement": "\"\"",
+			"reason": "The error ends inside the protected call of the slice, whose caller drops its text and logs a sentence of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/ledger_seal.lua",
+			"source": "if type(block) ~= \"string\" then error(\"the ledger could not be read\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The error ends inside the protected call of the slice, whose caller drops its text and the position the level would add."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local watermark, digest, has_device_row = 0, nil, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first value is read only when the device has a row, and the loop that finds the row always replaces it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "elseif not watermark or watermark < 0 or watermark >= math.huge or watermark % 1 ~= 0 then",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "They differ only for an infinite offset, whose remainder by one is no number, so the last condition of the same line refuses it all the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "line_start = i + 1",
+			"original": "line_start = i + 1",
+			"replacement": "do end",
+			"reason": "The character is a line feed on this branch, so the test two lines below sets the same start of line again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "line_start = i + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The character is a line feed on this branch, so the test two lines below sets the same start of line again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "line_start = i + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The character is a line feed on this branch, so the test two lines below sets the same start of line again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if not device_sql then return last_commit end",
+			"original": "not device_sql",
+			"replacement": "false",
+			"reason": "The only caller of this scan is the typing facts, which always name a device, so the branch without one is never taken."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if not device_sql then return last_commit end",
+			"original": "last_commit",
+			"replacement": "nil",
+			"reason": "The only caller of this scan is the typing facts, which always name a device, so the branch without one is never taken."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "unreadable = invalid_at ~= nil and invalid_at <= last_commit,",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last committed byte is the line feed of a COMMIT line, and a refused shape starts on a slash, a parenthesis or a line that holds an INSERT, never on a line feed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "regression = regression ~= nil and regression.at <= last_commit and regression or nil }",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last committed byte is the line feed of a COMMIT line, and an id restart is placed on the opening parenthesis of its row."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if marker.at <= last_commit or trailing then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last committed byte is the line feed of a COMMIT line, and a change of day starts on a line that holds text, never on a line feed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if item.at <= last_commit then facts.ids[item.id] = true end",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The last committed byte is the line feed of a COMMIT line, and an id is placed on the opening parenthesis of its row."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "chunk = chunk or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a committed batch, so the answer without a ledger is 0 with both.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local ending = find(chunk, \"\\n\", at + 2, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed means the same to a plain search and to a pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "close = find(chunk, \"'\", close + 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "An apostrophe means the same to a plain search and to a pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local doubled = sub(chunk, close + 1, close + 1) == \"'\"",
+			"original": "+",
+			"replacement": "-",
+			"reason": "An undetected doubled quote closes the text and opens another at once: the scan is inside a text at the same bytes, and a pair at the very end of the bytes ends the search with the same answer.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local doubled = sub(chunk, close + 1, close + 1) == \"'\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An undetected doubled quote closes the text and opens another at once: the scan is inside a text at the same bytes, and a pair at the very end of the bytes ends the search with the same answer.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local doubled = sub(chunk, close + 1, close + 1) == \"'\"",
+			"original": "+",
+			"replacement": "-",
+			"reason": "An undetected doubled quote closes the text and opens another at once: the scan is inside a text at the same bytes, and a pair at the very end of the bytes ends the search with the same answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local doubled = sub(chunk, close + 1, close + 1) == \"'\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "An undetected doubled quote closes the text and opens another at once: the scan is inside a text at the same bytes, and a pair at the very end of the bytes ends the search with the same answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local doubled = sub(chunk, close + 1, close + 1) == \"'\"",
+			"original": "\"'\"",
+			"replacement": "\"\"",
+			"reason": "An undetected doubled quote closes the text and opens another at once: the scan is inside a text at the same bytes, and a pair at the very end of the bytes ends the search with the same answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if reader then _foreign_readers[path] = reader end",
+			"original": "reader",
+			"replacement": "true",
+			"reason": "Without a reader the assignment empties an entry the only caller has just found or left empty."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if not upper:match(\"^%s*INSERT%s\") then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "The only caller tests the second answer for truth, and an absent one is as false."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if normalized ~= \"EVENTS_TYPING\" and not normalized:match(\"%.EVENTS_TYPING$\") then return nil, false end",
+			"original": "nil, false",
+			"replacement": "nil",
+			"reason": "The only caller tests the second answer for truth, and an absent one is as false."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "chunk = chunk or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a statement, a comment or a commit, so the facts of an absent ledger are the same.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local values_at, depth, tuple_seen = nil, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The three values are set again when a typing row opens, before anything reads them."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local values_at, depth, tuple_seen = nil, 0, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The three values are set again when a typing row opens, before anything reads them."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "in_block, blocked = true, true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The character is the slash that opens the block: no line that starts there is a statement or a change of day, and the rest of the scan ignores a slash.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local ending = chunk:find(\"\\n\", i, true) or (n + 1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed means the same to a plain search and to a pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "local ending = chunk:find(\"\\n\", i, true) or (n + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Cutting a text one byte past its end answers the same text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "if opening then values_at, depth, tuple_seen = i + opening - 1, 0, false end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The byte before the opening parenthesis is a blank or the last letter of VALUES, which the row reading ignores."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/export.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only guarded function goes on to a cache accessor that no start has set and to an empty list of readings, so it gives the same empty answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_count_total       = (a.burst_count_total       or 0) + (r.count_total or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_max_cpm           = math.max(a.burst_max_cpm   or 0,   r.max_cpm   or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_max_chars         = math.max(a.burst_max_chars or 0,   r.max_chars or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_inter_delay_count = (a.burst_inter_delay_count or 0) + (r.inter_count or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_inter_delay_sum   = (a.burst_inter_delay_sum   or 0) + (r.inter_sum   or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_inter_delay_sumsq = (a.burst_inter_delay_sumsq or 0) + (r.inter_sumsq or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local ok, lb = pcall(json.decode, r.length_buckets_json or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "Neither text holds an entry: an empty text gives no table, or an error the protected call keeps, and nothing is added."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if not a.burst_length_buckets then a.burst_length_buckets = {} end",
+			"original": "not a.burst_length_buckets",
+			"replacement": "false",
+			"reason": "The application day is always created with this table, so the condition is never true."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if not a.burst_length_buckets then a.burst_length_buckets = {} end",
+			"original": "a.burst_length_buckets = {}",
+			"replacement": "do end",
+			"reason": "The application day is always created with this table, so the assignment is never reached."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.burst_length_buckets[k] = (a.burst_length_buckets[k] or 0) + (v or 0) * r.source_rows",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A walk over a table never gives an absent value, so the fallback is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.session_count_total      = (a.session_count_total      or 0) + (r.count_total or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if (r.longest_ms or 0)    > (a.session_longest_ms or 0)    then a.session_longest_ms    = r.longest_ms end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if (r.longest_chars or 0) > (a.session_longest_chars or 0) then a.session_longest_chars = r.longest_chars end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "a.session_total_active_ms  = (a.session_total_active_ms or 0) + (r.total_active_ms or 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The application day is always created with this counter at zero and only ever receives numbers, so the fallback is never taken.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local ok, durs = pcall(json.decode, r.durations_json or \"[]\")",
+			"original": "\"[]\"",
+			"replacement": "\"\"",
+			"reason": "Neither text holds an entry: an empty text gives no table, or an error the protected call keeps, and nothing is added."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local ok, buckets = pcall(json.decode, r.e_buckets_json or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "Neither text holds an entry: an empty text gives no table, or an error the protected call keeps, and nothing is added.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "h.e_buckets[k] = (h.e_buckets[k] or 0) + (v or 0) * r.source_rows",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A walk over a table never gives an absent value, so the fallback is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local ok, buckets = pcall(json.decode, r.e_buckets_json or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "Neither text holds an entry: an empty text gives no table, or an error the protected call keeps, and nothing is added.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "h.e_buckets[k] = (h.e_buckets[k] or 0) + (v or 0) * r.source_rows",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A walk over a table never gives an absent value, so the fallback is never taken.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if r.lo and (not lo or r.lo < lo) then lo = r.lo end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "They differ only for a day equal to the bound already kept, and storing it again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if r.hi and (not hi or r.hi > hi) then hi = r.hi end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "They differ only for a day equal to the bound already kept, and storing it again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if start_date and start_date ~= \"\" and (not lo or start_date > lo) then lo = start_date end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty first day is never later than a stored day, so the last condition of the line leaves the bound as it is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if start_date and start_date ~= \"\" and (not lo or start_date > lo) then lo = start_date end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "They differ only for a day equal to the bound already kept, and storing it again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if end_date and end_date ~= \"\" and (not hi or end_date < hi) then hi = end_date end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "They differ only for a day equal to the bound already kept, and storing it again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if not lo or not hi or lo > hi then return windows, complete end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both bounds are known here: the two lines above leave without them and the two next ones only replace a day by a day.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if following > hi then break end",
+			"original": "following > hi",
+			"replacement": "false",
+			"reason": "The walk goes one day at a time from a day before the last one, both checked by the calendar, so it stops on the last day itself and never sees a later one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local app_filter = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text lands right behind the parenthesis that closes the inner SELECT, where SQL reads a lone word as the name of that SELECT, which nothing uses."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "assert(not (right > 0 and left > math.maxinteger - right)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The comparison only differs when nothing is added, and no whole number is beyond the largest or the smallest one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "and not (right < 0 and left < math.mininteger - right), \"n-gram integer overflow\")",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The comparison only differs when nothing is added, and no whole number is beyond the largest or the smallest one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "and not (right < 0 and left < math.mininteger - right), \"n-gram integer overflow\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The comparison only differs when nothing is added, and no whole number is beyond the largest or the smallest one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "return finite_number(left + right, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The sum of two numbers is always a number, so the fallback is never taken."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local raw = r.esrc_json or \"{}\"",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "An empty text is then decoded inside the protected call and gives no table, so the row adds no source, exactly as an empty map does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local ok, src = true, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flag is read together with the decoded map, and a skipped decode leaves no map."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if raw ~= \"{}\" then ok, src = pcall(json.decode, raw) end",
+			"original": "raw ~= \"{}\"",
+			"replacement": "true",
+			"reason": "Decoding the empty map gives an empty table, which adds no source: the test only saves the decode."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if raw ~= \"{}\" then ok, src = pcall(json.decode, raw) end",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "The empty map is then decoded to an empty table and an empty text is skipped: neither adds a source."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "for r in db:nrows(\"SELECT DISTINCT date FROM \" .. tbl .. where .. \" ORDER BY date\") do",
+			"original": "\" ORDER BY date\"",
+			"replacement": "\"\"",
+			"reason": "The days are the keys of one table for every family, and the function sorts them before it answers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if type(r.date) ~= \"string\" or not r.date:match(\"^%d%d%d%d%-%d%d%-%d%d$\")",
+			"original": "\"^%d%d%d%d%-%d%d%-%d%d$\"",
+			"replacement": "\"\"",
+			"reason": "The calendar check at the end of the same condition refuses every text that has not this exact shape, and any refusal raises the same error."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "found[r.date] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of the table are read, when they are sorted."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local app_filter = (selected_apps and #selected_apps > 0) and selected_apps or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty choice then reaches the range filter, which leaves out an empty list itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local includes_today = (not start_date or start_date == \"\" or start_date <= today_str)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty first day also passes the comparison at the end of the line, because no text is smaller than it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if not today_idx[r.app][code] then today_idx[r.app][code] = {} end",
+			"original": "not today_idx[r.app][code]",
+			"replacement": "false",
+			"reason": "The slice of an application is created a few lines above with a table for every family of the loop."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if not today_idx[r.app][code] then today_idx[r.app][code] = {} end",
+			"original": "today_idx[r.app][code] = {}",
+			"replacement": "do end",
+			"reason": "The slice of an application is created a few lines above with a table for every family of the loop."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "local future_requested = (end_date and end_date ~= \"\" and end_date > today_str)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty last day is never later than today, so the comparison that follows gives the same answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "or (start_date and start_date ~= \"\" and start_date > today_str and (not end_date or end_date == \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty first day is never later than today, so the comparison that follows gives the same answer.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "if start_date and start_date > first then first = start_date end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "They differ only for the same day, and storing it again changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
+			"source": "for r in _rows(db, _physical_press_sql(start_date, end_date, selected_apps, false), pacer) do",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The rows then come one per application and key, and the loop adds every row of a key to the same count."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "local open_tail = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a new byte the reading stops at its first line, before it looks at this mark."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if file_size > _file_offset then",
+			"original": "file_size > _file_offset",
+			"replacement": "true",
+			"reason": "Without a new byte the last one is read for nothing: the reading stops at its first line, before it looks at the mark."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if file_size > _file_offset then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Without a new byte the last one is read for nothing: the reading stops at its first line, before it looks at the mark."
 		}
 	]
 }
