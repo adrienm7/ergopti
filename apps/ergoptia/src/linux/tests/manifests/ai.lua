@@ -310,4 +310,5 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_interrupted_endings",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_shared_tooltip",
 	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_reading_leftovers",
+	"tests.unit.ai.engine.settings.entries.test_api_token_store_default_keyring",
 }
