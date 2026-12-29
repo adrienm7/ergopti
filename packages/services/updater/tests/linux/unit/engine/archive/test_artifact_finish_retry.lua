@@ -108,7 +108,7 @@ helpers.describe("Installation finish retries given up or refused", function()
 
 	helpers.it("fails at once when no retry timer can be armed", function()
 		for _, refused in ipairs({ function() return { started = false } end,
-			function() error("no timer") end }) do
+			function() return nil end, function() error("no timer") end }) do
 			conflicting(100, function(world)
 				world.on.deadline = refused
 				local operation = Steps.finish(world, false)
@@ -136,5 +136,47 @@ helpers.describe("Installation finish retries given up or refused", function()
 			expire(world)
 			helpers.assert_eq(world.finished, { { ok = true } })
 		end, true)
+	end)
+end)
+
+helpers.describe("Installation finish retry pace and report", function()
+	helpers.it("waits its first delay when the master had already met the conflict", function()
+		conflicting(100, function(world)
+			world.master.listener()
+			helpers.assert_eq(world.calls.cleanup_with_disposition, 1)
+			Steps.finish(world, false)
+			helpers.assert_eq(world.calls.cleanup_with_disposition, 1)
+			helpers.assert_eq(world.retries[1].limit, world.now + 250)
+		end, true)
+	end)
+
+	helpers.it("waits its first delay when it was asked while the conflict was being met", function()
+		conflicting(100, function(world)
+			local conflict, operation = world.on.cleanup_with_disposition, nil
+			world.on.cleanup_with_disposition = function(...)
+				world.on.cleanup_with_disposition = conflict
+				operation = Steps.finish(world, false)
+				return conflict(...)
+			end
+			world.master.listener()
+			helpers.assert_eq(#world.retries, 0)
+			operation:cancel()
+			helpers.assert_eq(world.calls.cleanup_with_disposition, 1)
+			helpers.assert_eq(world.retries[1].limit, world.now + 250)
+		end, true)
+	end)
+
+	helpers.it("names itself and its retries in the log when it gives up", function()
+		local Logger = require("core.logger.engine.shim")
+		local error_line, said = Logger.error, {}
+		Logger.error = function(tag, message, ...) said[#said + 1] = { tag, string.format(message, ...) } end
+		local ok, problem = pcall(conflicting, 100, function(world)
+			Steps.finish(world, false)
+			for _ = 1, 3 do expire(world) end
+		end)
+		Logger.error = error_line
+		assert(ok, problem)
+		helpers.assert_eq(said, { { "updater.engine.archive_output",
+			"Archive disposal refused after 3 retries: archive cleanup conflict." } })
 	end)
 end)
