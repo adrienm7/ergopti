@@ -532,7 +532,7 @@
 			"source": "if (Modifiers is String) and (Modifiers != \"\") {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "an empty text splits into no word at all, so nothing is added and no word is blind, as when the block is skipped"
+			"reason": "an empty text splits into no word and leaves no word blind, as when the block is skipped, and no caller passes a modifier called « mutated »"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/text_sender.ahk",
@@ -726,20 +726,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "« mutated » matches the identity pattern no more than an empty text"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "NativeSpec := Descriptor.Get(\"native_spec\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; a missing native spec is not the one the other fields give either way"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
-			"source": "LogicalSpec := Descriptor.Get(\"logical_spec\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "only a key named « mutated » could tell the two apart, and no keyboard has one; a missing logical spec is refused by its resolver or its spelling"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hotkey_registrar.ahk",
@@ -2112,7 +2098,7 @@
 			"source": "if (Name != \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does, and a stop forgets them all"
+			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does, and no subscriber is registered under the name « mutated »"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
@@ -2924,7 +2910,7 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
-			"reason": "Windows fills the whole version block or refuses, which ends the reading"
+			"reason": "a version block that is read holds the names asked for, and only addresses inside what Windows wrote are returned; a refused one ends the reading"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/second_launch.ahk",
@@ -2969,13 +2955,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a property that parses fills the sixteen bytes, and one that does not is refused"
-		},
-		{
-			"file": "{ergoptia.windows}/platform/system/vision/region_select.ahk",
-			"source": "if IsObject(RegionSelectOwner.timer)",
-			"original": "IsObject(RegionSelectOwner.timer)",
-			"replacement": "(true)",
-			"reason": "the timer is set with the overlay in one start, and an end without an overlay has already returned"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/vision/screen_vision.ahk",
