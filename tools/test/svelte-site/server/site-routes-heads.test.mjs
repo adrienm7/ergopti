@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { resolve } from 'node:path';
-import products from '../../../../manifest/products.json' with { type: 'json' };
+import products from '@ergopti/manifest/products.json' with { type: 'json' };
 import { test } from 'node:test';
 import { APP_ROUTE, headOf, loadRoute, PAGES } from '../support/site-route-doubles.mjs';
 import { loadSite, ROOT, WEB } from '../support/site-routes-loader.mjs';

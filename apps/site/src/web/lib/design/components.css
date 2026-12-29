@@ -1147,7 +1147,7 @@
 		padding-inline: 0.5rem;
 	}
 
-	.stuck .matrix th:first-child {
+	.stuck .matrix th:where(:first-child) {
 		padding-inline-start: 1rem;
 	}
 
@@ -1209,11 +1209,11 @@
 		}
 
 		/* The target of a name is taller than its words: it gives the room above and below. */
-		.stuck .matrix th[scope='row'] {
+		.stuck .matrix :where([scope='row']) {
 			padding-block: 0.25rem;
 		}
 
-		.stuck .matrix .why th[scope='row'] {
+		.stuck .matrix :where(.why th) {
 			padding-block: 0.75rem;
 		}
 

@@ -87,25 +87,25 @@
 			"key": "autocorrection",
 			"user_features": ["french-corrections", "english-corrections", "phone-correction"],
 			"fact": "Common French and English mistakes are corrected on a computer, and by the keyboard of a phone.",
-			"source": "packages/features/hotstrings/user-features.json"
+			"source": "{packages}/features/hotstrings/user-features.json"
 		},
 		{
 			"key": "typing-statistics",
 			"user_features": ["typing-statistics"],
 			"fact": "Keys, words, speed and mistakes are counted on the computer and stay there.",
-			"source": "packages/services/metrics/user-features.json"
+			"source": "{packages}/services/metrics/user-features.json"
 		},
 		{
 			"key": "clipboard-history",
 			"user_features": ["clipboard-history"],
 			"fact": "The keyboard of a phone keeps what was copied; the apps for computers do not.",
-			"source": "packages/features/touch-keyboard/user-features.json"
+			"source": "{packages}/features/touch-keyboard/user-features.json"
 		},
 		{
 			"key": "touchpad-gestures",
 			"user_features": ["touchpad-gestures"],
 			"fact": "Gestures of the touchpad start actions, and gestures on the keyboard do on a phone.",
-			"source": "packages/features/gestures/user-features.json"
+			"source": "{packages}/features/gestures/user-features.json"
 		}
 	],
 	"ours": {
