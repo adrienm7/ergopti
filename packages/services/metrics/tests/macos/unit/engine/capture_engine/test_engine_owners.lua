@@ -17,6 +17,21 @@ helpers.describe("engine: resume", function()
 		end)
 	end)
 
+	-- Issue 122: a resume with the metrics off logged an ERROR « called before
+	-- M.init() » and a warning, for a context nobody keeps.
+	helpers.it("issue-122: has nothing to read again while the metrics never started", function()
+		World.run(function(w)
+			local asked = 0
+			w.tracker.resync_context = function() asked = asked + 1; return false end
+			helpers.assert_eq(w.engine.resync_context(), true)
+			helpers.assert_eq(asked, 0)
+			w.start()
+			helpers.assert_eq(w.engine.may_persist(), true, "the skipped resume leaves no refresh pending")
+			helpers.assert_eq(w.engine.resync_context(), false, "started metrics report a refused refresh")
+			helpers.assert_eq(asked, 1)
+		end)
+	end)
+
 	helpers.it("persists nothing while the context is being re-read", function()
 		World.run(function(w)
 			w.start()
