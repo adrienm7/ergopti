@@ -741,6 +741,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/files/test_shared_defaults.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_broken_extension_beside.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_broken_extension_start.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/packs/test_extension_owners.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_extension_packs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_extension_switches.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/packs/test_personal_file_guards.ahk"] := true
@@ -751,6 +752,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/scope/test_common_override_readings.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_choices.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_decisions.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/scope/test_scope_edges.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_files.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/scope/test_scope_live.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/sections/test_names_near_meta.ahk"] := true
@@ -758,6 +760,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/sections/test_registration_calls.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_base_delay.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_changed_overrides.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/settings/test_clear_override_write.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_older_delays.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_override_lookups.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/settings/test_reloaded_overrides.ahk"] := true
@@ -786,6 +789,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/catalogue/test_grand_total_publication.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_handler.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_conflicts.ahk"] := true
+		Names["unit/hotstrings/engine/catalogue/test_language_conflicts_manifest.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_language_packs.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_live_rebuild_serialization.ahk"] := true
 		Names["unit/hotstrings/engine/catalogue/test_override_global_transaction.ahk"] := true
@@ -803,6 +807,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/dynamic/test_user_code_run.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_user_code_source.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/test_user_code_worker.ahk"] := true
+		Names["unit/hotstrings/engine/dynamic/typography/test_corrected_text.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_layer_steps.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_same_as_lua.ahk"] := true
 		Names["unit/hotstrings/engine/dynamic/typography/test_settled_signs.ahk"] := true
@@ -886,6 +891,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/expander/test_longer_match_edits.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_longer_match_keys.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_magic_key_space.ahk"] := true
+		Names["unit/hotstrings/engine/expander/test_magic_key_space_edges.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_opportunity_rules.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_pause_switch_policy.ahk"] := true
 		Names["unit/hotstrings/engine/expander/test_probe_worker_half_emoji.ahk"] := true
@@ -918,16 +924,20 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/engine/matching/test_typed_events.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_bare_file_names.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_broken_lines.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_comments_of_rows.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_file_as_read.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_identity_file.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_information_save_edges.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_information_window.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_interruptions.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_live_after_save.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_long_texts.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_quoted_lookalikes.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_reading_edges.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_receipts.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_refusal_of_native_write.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_refused_saves.ahk"] := true
+		Names["unit/hotstrings/engine/personal/saving/test_rows_left_alone.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_save_queue.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_save_queue_edges.ahk"] := true
 		Names["unit/hotstrings/engine/personal/saving/test_saved_text.ahk"] := true
@@ -1078,7 +1088,9 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/ui/test_config_window_values.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_damaged_file.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_drafts.ahk"] := true
+		Names["unit/hotstrings/ui/test_editor_drafts_kept.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_interruptions.ahk"] := true
+		Names["unit/hotstrings/ui/test_editor_last_moments.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_messages.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_openings.ahk"] := true
 		Names["unit/hotstrings/ui/test_editor_shortcut_desktop.ahk"] := true
@@ -1090,6 +1102,7 @@ IsModuleTest(Name) {
 		Names["unit/hotstrings/ui/test_menu_families.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_folder_names.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_personal.ahk"] := true
+		Names["unit/hotstrings/ui/test_menu_refused_rows.ahk"] := true
 		Names["unit/hotstrings/ui/test_menu_rows.ahk"] := true
 		Names["unit/hotstrings/ui/test_palette_state.ahk"] := true
 		Names["unit/hotstrings/ui/test_palette_window.ahk"] := true
@@ -2708,6 +2721,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/files/test_shared_defaults.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_broken_extension_beside.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_broken_extension_start.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_owners.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_packs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_extension_switches.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/packs/test_personal_file_guards.ahk
@@ -2718,6 +2732,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_common_override_readings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_choices.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_decisions.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_files.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/scope/test_scope_live.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/sections/test_names_near_meta.ahk
@@ -2725,6 +2740,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/sections/test_registration_calls.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_base_delay.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_changed_overrides.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_clear_override_write.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_older_delays.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_override_lookups.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/settings/test_reloaded_overrides.ahk
@@ -2753,6 +2769,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_grand_total_publication.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_handler.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_conflicts_manifest.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_language_packs.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_live_rebuild_serialization.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/catalogue/test_override_global_transaction.ahk
@@ -2770,6 +2787,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_run.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_source.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/test_user_code_worker.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_corrected_text.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_layer_steps.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_same_as_lua.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/dynamic/typography/test_settled_signs.ahk
@@ -2853,6 +2871,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_longer_match_edits.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_longer_match_keys.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_magic_key_space.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_magic_key_space_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_opportunity_rules.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_pause_switch_policy.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/expander/test_probe_worker_half_emoji.ahk
@@ -2885,16 +2904,20 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/matching/test_typed_events.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_bare_file_names.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_broken_lines.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_comments_of_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_file_as_read.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_identity_file.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_information_save_edges.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_information_window.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_interruptions.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_live_after_save.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_long_texts.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_quoted_lookalikes.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_reading_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_receipts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_refusal_of_native_write.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_refused_saves.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_rows_left_alone.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_save_queue.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_save_queue_edges.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/engine/personal/saving/test_saved_text.ahk
@@ -3045,7 +3068,9 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_config_window_values.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_damaged_file.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_drafts.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_drafts_kept.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_interruptions.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_last_moments.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_messages.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_openings.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_editor_shortcut_desktop.ahk
@@ -3057,6 +3082,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_families.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_folder_names.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_personal.ahk
+#Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_refused_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_menu_rows.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_palette_state.ahk
 #Include ../../../../../../packages/features/hotstrings/tests/windows/unit/ui/test_palette_window.ahk

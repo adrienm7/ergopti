@@ -205,6 +205,31 @@
 			"name": "malformed quoted key suffix refuses",
 			"source": "a.\"x\"tail=1\n",
 			"valid": false
+		},
+		{
+			"name": "text after a closed literal multiline string refuses",
+			"source": "a='''one''' '''two'''\n",
+			"valid": false
+		},
+		{
+			"name": "text after a closed basic multiline string refuses",
+			"source": "a=\"\"\"one\"\"\" \"\"\"two\"\"\"\n",
+			"valid": false
+		},
+		{
+			"name": "text after a multiline string that ends in an escaped quote refuses",
+			"source": "a=\"\"\"one\\\"\"\"\" \"two\"\"\"\n",
+			"valid": false
+		},
+		{
+			"name": "quotes beside the closing delimiter belong to a multiline string",
+			"source": "a=''''one'''''\nb=\"\"\"\"two\"\"\"\"\"\nc=\"\"\"\\\"\"\"three\"\"\"\n",
+			"valid": true,
+			"expected": {
+				"a": "'one''",
+				"b": "\"two\"\"",
+				"c": "\"\"\"three"
+			}
 		}
 	],
 	"inline": [

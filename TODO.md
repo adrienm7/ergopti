@@ -312,13 +312,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         `git checkout dc04c85e66 -- tools/mutation ':!tools/mutation/modules'`.
   - [ ] **3. Judge again the equivalents that cover several mutants**: 2,070 Lua entries on `dev` cover 8,010 places
         where a real survivor can hide (`ai-macos-models`, `platform-lua`, `ai-macos-api`, `hotstrings-macos`,
-        `diagnostics`, `hotstrings-linux`); 109 in `core-windows`, 111 in `hotstrings-windows`.
+        `diagnostics`, `hotstrings-linux`); 109 in `core-windows`.
   - [ ] **4. Judge again the Windows lots called finished** with `--rejudge-unnamed`: the old tool could count a kill
         that never happened. `keyboard-windows`, `tap-hold-windows` (11 files), `shortcuts-windows`, `gestures-windows`
         (measure stopped at 1,923 of 6,812).
-  - [ ] **5. Finish the lots under way**:
+  - [ ] **5. Finish the lots under way** (`hotstrings-windows` is finished: 99.93 %, its 30 survivors justified on
+        [its page](docs/plans/mutation-lots/hotstrings-windows.md); one Windows check left there):
     - [ ] Windows: `core-windows`, `core-windows-b` (tests written, about 23,600 mutants never judged officially),
-          `hotstrings-windows` (541 open, and 45 files on `hotstrings-windows-b-end`), `menu-windows`,
+          `menu-windows`,
           `metrics-windows` (about 9,000 never judged), `actions-workflows-windows` (22 files), `ai-windows-engine`,
           `ai-windows-ui` (not started), `settings-windows`, `diagnostics-windows`, `layouts-windows`, `updater-windows`.
     - [ ] macOS: `keyboard-macos-engine` (half of `init.lua`), `shortcuts-macos` (15 files to confirm), `metrics-macos`
@@ -668,6 +669,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
+
+- [ ] **An apostrophe after a pause and a Backspace stays straight** (seen 2026-12-27, the three systems). Type `l`, pause,
+      type `a`, Backspace, then `'`: the screen shows `l'`, not `l’`. `Typography_Typed` and `Engine:typed` forget the text kept
+      from before the pause. Maybe a wanted caution: the maintainer decides.
 
 ### Linux
 

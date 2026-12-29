@@ -59,7 +59,7 @@ Most of their mutants are killed; the page lists what is left.
 | [hotstrings-linux](hotstrings-linux.md)       | linux              | the daemon entry; never judged: the windows and the daemon entry                            | `dev`          |
 | [core-shared](core-shared.md)                 | JavaScript and Lua | `fs` and `lifecycle` to run again                                                           | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos    | 1,142 open                                                                                  | `dev`          |
-| [hotstrings-windows](hotstrings-windows.md)   | windows            | 390 open, 1,022 not settled                                                                 | **its branch** |
+| [hotstrings-windows](hotstrings-windows.md)   | windows            | finished: 99.93 %, 30 survivors justified                                                   | **its branch** |
 | [metrics-macos](metrics-macos.md)             | macos              | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
 | [metrics-windows](metrics-windows.md)         | windows            | the « Purge » work to bring in, then the open mutants                                       | **its branch** |
 | [swift](swift.md)                             | swift              | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
