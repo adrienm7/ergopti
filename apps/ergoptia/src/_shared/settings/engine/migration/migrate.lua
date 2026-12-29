@@ -400,7 +400,7 @@ M.same_value = same_value
 --- @param text any
 --- @return boolean
 local function is_section_path(text)
-	if type(text) ~= "string" or text == "" then return false end
+	if type(text) ~= "string" then return false end
 	for segment in (text .. "."):gmatch("([^%.]*)%.") do
 		if not segment:match("^[%w_%-]+$") then return false end
 	end
@@ -1581,7 +1581,7 @@ end
 function M.backup_path(path, version, stamp)
 	local dir = NativePath.directory_prefix(path)
 	local name = dir and path:sub(#dir + 1)
-	if not name or name == "" then dir, name = "", path end
+	if not name then dir, name = "", path end
 	local stem, ext = name:match("^(.+)(%.[^%.]+)$")
 	if not stem then stem, ext = name, "" end
 	return dir .. stem .. ".pre-v" .. version_text(version) .. "-" .. stamp .. ext
@@ -1770,7 +1770,6 @@ function M.run(opts)
 	record.shared_native = record.adapter == nil or record.native_adapter and opts.driver == "linux"
 	if type(record.adapter) == "table" then
 		record.adapter_reader = rawget(record.adapter, "read_with_status")
-		record.adapter_publisher = rawget(record.adapter, "write_if_unchanged_admitted")
 	end
 	local registry = opts.registry and detached(validated_registries[opts.registry]) or nil
 	local supplied_registry = opts.registry ~= nil
