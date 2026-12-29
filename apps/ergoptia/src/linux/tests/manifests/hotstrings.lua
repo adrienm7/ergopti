@@ -122,6 +122,7 @@ return {
 	"tests.unit.hotstrings.ui.hotstring_editor.test_opening_source",
 	"tests.unit.hotstrings.ui.hotstring_editor.test_save_validation",
 	"tests.unit.hotstrings.ui.hotstring_editor.test_save_publication",
+	"tests.unit.hotstrings.ui.hotstring_editor.test_damaged_save",
 	"tests.unit.hotstrings.ui.hotstring_editor.test_dispatch",
 	"tests.unit.hotstrings.ui.hotstring_editor.test_ports",
 	"tests.unit.hotstrings.ui.personal_info_editor.test_admission",

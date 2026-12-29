@@ -388,4 +388,19 @@ function M.opening(content, valid, projection)
 	return readable
 end
 
+--- Why an editor opened on a file refuses to save over it. A damaged file stays
+--- refused until its line is corrected, so the text names that line; only a file
+--- without a fault is said to be held by another program.
+--- @param content string|nil The bytes the editor opened on.
+--- @param translate function translate(key) -> text.
+--- @return string
+function M.save_refusal(content, translate)
+	if type(content) ~= "string" then return translate("editor.hotstrings.err_write") end
+	local _, _, numbers = M.parse(content)
+	if numbers[1] then return (translate("editor.hotstrings.err_file_line"):gsub("{1}", tostring(numbers[1]))) end
+	local valid, document = pcall(function() return require("core.text.engine.toml_codec").decode(content) end)
+	return translate(valid and type(document) ~= "table" and "editor.hotstrings.err_file_invalid"
+		or "editor.hotstrings.err_write")
+end
+
 return M
