@@ -105,8 +105,7 @@ function callEnd(tokens, start) {
 	let index = start + 1;
 	let called = false;
 	while (index < tokens.length) {
-		const { text, type } = tokens[index];
-		if (type !== 'operator') break;
+		const { text } = tokens[index];
 		if ((text === '.' || text === ':') && tokens[index + 1]?.type === 'name') {
 			index += 2;
 			called = false;
@@ -127,21 +126,19 @@ function chainEnd(tokens, start) {
 	return index;
 }
 
-/** Marks the string tokens no mutant changes: log wording and module names. */
+/** Marks the tokens whose strings no mutant changes: log wording and module names. */
 function protectedStrings(tokens) {
 	const kept = new Set();
 	tokens.forEach((token, index) => {
-		if (token.type !== 'name') return;
 		const logs = LOGGER.test(token.text);
 		if (!logs && token.text !== 'require') return;
 		// A call with one string may drop its brackets: `require "a"`, `Logger.info "a"`.
 		const bare = chainEnd(tokens, index);
-		if (tokens[bare]?.type === 'string') kept.add(bare);
+		kept.add(bare);
 		// pcall(Logger.info, …) hands the same wording to the logger.
 		const guarded = PROTECTED_CALLS.has(tokens[index - 2]?.text) && tokens[index - 1].text === '(';
 		const end = guarded ? closing(tokens, index - 1) : callEnd(tokens, index);
-		for (let inner = index; inner < end; inner += 1)
-			if (tokens[inner].type === 'string') kept.add(inner);
+		for (let inner = index; inner < end; inner += 1) kept.add(inner);
 	});
 	return kept;
 }
@@ -157,20 +154,20 @@ function rawLines(source, language) {
 	return raw;
 }
 
-/** The token index of the `then` or `do` ending a Lua condition, or -1. */
+/** The token index of the `then` or `do` ending a Lua condition, or its start when none does. */
 function luaConditionEnd(tokens, start) {
 	for (let index = start; index < tokens.length; index += 1) {
 		const { text, type } = tokens[index];
 		if (type === 'operator' && CLOSING[text]) {
 			index = closing(tokens, index);
-			if (index === -1) return -1;
-		} else if (text === 'function') return -1;
+			if (index === -1) return start;
+		} else if (text === 'function') return start;
 		else if (text === 'then' || text === 'do') return index;
 	}
-	return -1;
+	return start;
 }
 
-/** The token index ending the expression a return opens, staying on its line. */
+/** The token index ending the expression a return opens on its line, or its start when none does. */
 function returnEnd(tokens, start) {
 	const line = tokens[start - 1].line;
 	let index = start;
@@ -180,7 +177,7 @@ function returnEnd(tokens, start) {
 		if (text === ';' || text === '}') break;
 		if (type === 'operator' && CLOSING[text]) {
 			index = closing(tokens, index);
-			if (index === -1) return -1;
+			if (index === -1) return start;
 		}
 		index += 1;
 	}
@@ -265,7 +262,8 @@ function returnMutants({ tokens, rules, language, add }, index, word) {
 	const end =
 		language === 'ahk' ? expressionEnd(tokens, index + 1) + 1 : returnEnd(tokens, index + 1);
 	const plain = end === index + 2 && /^(?:nil|true|false|"")$/i.test(value.text);
-	if (end > index + 1 && !plain) add(index + 1, end - 1, rules.nothing, 'return');
+	if (end <= index + 1 || plain) return;
+	add(index + 1, end - 1, rules.nothing, 'return');
 }
 
 /** The tokens standing directly in a Lua table, where a name is a key and `;` separates. */
@@ -275,11 +273,11 @@ function tableTokens(tokens, language) {
 	if (language !== 'lua') return inside;
 	tokens.forEach(({ type, text }, index) => {
 		if (open.at(-1) === '{') inside.add(index);
-		const word = type === 'name' && !/^[.:]$/.test(tokens[index - 1]?.text);
-		if ((type === 'operator' && CLOSING[text]) || (word && LUA_BLOCKS.has(text))) open.push(text);
+		// The words of a block are reserved: Lua lets no member be named like one.
+		if ((type === 'operator' && CLOSING[text]) || LUA_BLOCKS.has(text)) open.push(text);
 		else if (
 			(type === 'operator' && Object.values(CLOSING).includes(text)) ||
-			(word && LUA_BLOCK_ENDS.has(text))
+			LUA_BLOCK_ENDS.has(text)
 		)
 			open.pop();
 	});
@@ -308,8 +306,7 @@ function statementMutants(context, index, word) {
 function assignmentSign(tokens, start, language) {
 	let index = start + 1;
 	while (index < tokens.length) {
-		const { type, text } = tokens[index];
-		if (type !== 'operator') return -1;
+		const { text } = tokens[index];
 		if (ASSIGNMENTS[language].has(text)) return index;
 		if (text === '(' || text === '[') {
 			index = closing(tokens, index) + 1;
@@ -329,21 +326,21 @@ function leavesValue({ tokens, language }, start, index) {
 	if (type === 'operator')
 		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
 	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
-	if (language === 'lua') return KEYWORDS.has(text) || (index > start && endsValue(before));
-	return below && index > start && endsValue(before);
+	if (language === 'lua') return KEYWORDS.has(text) || endsValue(before);
+	return below && endsValue(before);
 }
 
-/** The index after an assigned value, or -1 when it holds a function: every call of it would fail. */
+/** The index after an assigned value, or its start when it holds a function: every call of it would fail. */
 function valueEnd(context, start) {
 	const { tokens } = context;
 	let index = start;
 	while (index < tokens.length) {
 		const { type, text } = tokens[index];
-		if (text === 'function' || text === '=>') return -1;
+		if (text === 'function' || text === '=>') return start;
 		if (leavesValue(context, start, index)) break;
 		if (type === 'operator' && CLOSING[text]) {
 			index = closing(tokens, index);
-			if (index === -1) return -1;
+			if (index === -1) return start;
 		}
 		index += 1;
 	}
@@ -357,7 +354,8 @@ function assignmentMutants(context, index, word) {
 	const sign = assignmentSign(tokens, index, language);
 	if (sign === -1) return;
 	const end = valueEnd(context, sign + 1);
-	if (end > sign + 1) add(index, end - 1, language === 'lua' ? 'do end' : '', 'assignment');
+	if (end <= sign + 1) return;
+	add(index, end - 1, language === 'lua' ? 'do end' : '', 'assignment');
 }
 
 /** Builds the function that records one replaced run of tokens. */
