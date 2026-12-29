@@ -138,6 +138,7 @@ enum KeySign {
 		case .cut: return "scissors"
 		case .hands: return "rectangle.split.2x1"
 		case .stand: return "keyboard.onehanded.left"
+		case .quiet: return isActive ? "hand.raised.fill" : "hand.raised"
 		case .character, .text, .space, .star, .alt, .page, .word, .deleteWord: return nil
 		}
 	}
@@ -190,6 +191,7 @@ enum KeySign {
 		case .down: return "Curseur en bas"
 		case .hands: return "Deux mains ou fusionné"
 		case .stand: return "À une main"
+		case .quiet: return "Laisser mon texte tranquille"
 		case .caps: return "Verrouiller les majuscules"
 		case .wordLeft: return "Mot précédent"
 		case .wordRight: return "Mot suivant"

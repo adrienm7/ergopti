@@ -103,6 +103,7 @@ rows = [
 	{ id = "tipPlace" },
 	{ id = "tipAsKeys" },
 	{ id = "tipRound" },
+	{ id = "quiet" },
 ]
 
 [[pages]]
@@ -125,6 +126,7 @@ rows = [
 	{ id = "glowTurn" },
 	{ id = "glowForce" },
 	{ id = "enterColor" },
+	{ id = "enterSign", help = "Envoyer, rechercher, champ suivant… Un appui y fait toujours ce que l’application décide" },
 	{ id = "vivid" },
 	{ id = "commands" },
 	{ id = "look" },
@@ -158,9 +160,14 @@ rows = [
 	{ id = "swipe" },
 	{ id = "glide" },
 	{ id = "glideBack" },
-	{ id = "slideBack", type = "switch", default = true, label = "Glisser sur Effacer", help = "Vers la gauche, efface un mot après l’autre ; revenir vers la droite les rend" },
+	{ id = "backSpeed" },
+	{ id = "backWords" },
+	{ id = "backSlide" },
+	{ id = "fieldKeys" },
+	{ id = "lettersBack" },
 	{ id = "hold" },
 	{ id = "reach" },
+	{ id = "walk" },
 	{ id = "sound" },
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
 	{ id = "wrap", help = "« ( » ou « ) » sur un mot sélectionné écrit (mot). iOS ne laisse aucun clavier garder le texte sélectionné" },
@@ -190,7 +197,11 @@ title = "Suggestions et correction"
 symbol = "text.badge.checkmark"
 rows = [
 	{ id = "word_fr", type = "switch", default = true, label = "J’écris en français" },
+	{ id = "wordsFix_fr", type = "switch", default = true, label = "Corriger en français", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_fr", in = [true] } },
+	{ id = "wordsFrench", help = "Le pays. Au Québec, pas d’espace avant ! ? ;" },
 	{ id = "word_en", type = "switch", default = true, label = "J’écris en anglais" },
+	{ id = "wordsFix_en", type = "switch", default = true, label = "Corriger en anglais", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_en", in = [true] } },
+	{ id = "wordsEnglish", help = "Le pays : colour ou color, realise ou realize" },
 	{ id = "tips" },
 	{ id = "emojiTips" },
 	{ id = "emojiStays" },
@@ -202,6 +213,7 @@ rows = [
 	{ id = "correctSend" },
 	{ id = "grammar" },
 	{ id = "wordsBold" },
+	{ id = "wordsMild" },
 	{ id = "nameContacts", type = "switch", default = false, label = "Noms des contacts", help = "Proposés dès leurs premières lettres, jamais corrigés, écrits nulle part" },
 	{ id = "learn", help = "Tout reste dans le clavier, sur cet appareil" },
 	{ id = "learnTimes" },
@@ -346,26 +358,15 @@ barHeight_open = "see openApart"
 # Possible, and not written yet.
 # The boards of big keys, with Morse, braille, drawn letters and scanning, are not
 # written yet either: their rows name Android alone, and need no line here.
-walk = "aiming wider while the user walks"
-fieldKeys = "the keys of a site or of an address"
-backSpeed = "the speed of a held Backspace"
-backWords = "Backspace held that goes on by words"
-backSlide = "a slide from Backspace that removes words and gives them back"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
 barMore = "the button of the tools while typing"
 selected = "acting on the selected text"
-lettersBack = "going back to the letters after a sign"
 listCase = "a capital as the line before of a list"
 heldByUse = "the held signs, the most used first"
-enterSign = "saying what Enter does"
 languageCue = "the language of the sentence on the space bar"
-quiet = "the button that leaves the text alone"
-wordsEnglish = "writing as in one country"
-wordsFrench = "see wordsEnglish"
-wordsGerman = "see wordsEnglish"
+wordsGerman = "the country of German, which has no dictionary here yet"
 wordsWhole = "offering two words at once"
-wordsMild = "hiding the coarse words"
 frenchSpace = "a no-break space before a French sign"
 unitSpace = "a no-break space before a unit"
 hotCode = "hotstrings in the fields without help"

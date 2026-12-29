@@ -1149,7 +1149,8 @@
 						"fr": "Viser plus large en marchant"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -1442,10 +1443,7 @@
 					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": {
-						"en": "On iOS, only the slide does it.",
-						"fr": "Sur iOS, seul le glissé le fait."
-					}
+					"note": null
 				}
 			},
 			"on": {
@@ -1463,7 +1461,8 @@
 						"fr": "Vitesse quand elle reste appuyée"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1473,7 +1472,8 @@
 						"fr": "Mots entiers après un moment"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -1483,16 +1483,7 @@
 						"fr": "Glisser depuis Effacer"
 					},
 					"systems": [
-						"android"
-					]
-				},
-				{
-					"id": "slideBack",
-					"name": {
-						"en": "Slide on Backspace",
-						"fr": "Glisser sur Effacer"
-					},
-					"systems": [
+						"android",
 						"ios"
 					]
 				}
@@ -1978,7 +1969,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -1999,7 +1990,8 @@
 						"fr": "Touches du champ"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2167,10 +2159,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "A long press writes no new line: the application decides what Enter does.",
+						"fr": "L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée."
+					}
 				}
 			},
 			"on": {
@@ -2188,7 +2183,8 @@
 						"fr": "Entrée montre ce qu’elle fait"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2298,7 +2294,8 @@
 						"fr": "Retour aux lettres après un signe"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -6433,6 +6430,26 @@
 					"systems": [
 						"ios"
 					]
+				},
+				{
+					"id": "wordsFix_fr",
+					"name": {
+						"en": "Correct in French",
+						"fr": "Corriger en français"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_en",
+					"name": {
+						"en": "Correct in English",
+						"fr": "Corriger en anglais"
+					},
+					"systems": [
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -6961,7 +6978,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -6982,7 +6999,8 @@
 						"fr": "Bouton « Laisser mon texte tranquille »"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -7717,7 +7735,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -7738,7 +7756,8 @@
 						"fr": "Masquer les gros mots"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -7816,10 +7835,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "English and French only.",
+						"fr": "L’anglais et le français seulement."
+					}
 				}
 			},
 			"on": {
@@ -7837,7 +7859,8 @@
 						"fr": "Anglais"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7847,7 +7870,8 @@
 						"fr": "Français"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{

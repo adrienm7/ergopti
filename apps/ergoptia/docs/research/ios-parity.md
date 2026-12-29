@@ -64,11 +64,17 @@ tells the features and that file the settings.
 | Hotstrings, own ones, Backspace that takes them back     | has        | the cases of the web engine                                                                       |
 | Space after `★` and after a suggestion                   | has        | the shared cases, on at first                                                                     |
 | Two spaces for a period, capital of a sentence           | has        |                                                                                                   |
+| Capitals left out after « etc. », and those refused once | has        | the same rules and titles                                                                         |
+| Names of sites, files and users kept as typed            | has        |                                                                                                   |
+| A letter typed back twice is meant                       | has        |                                                                                                   |
+| « Laisser mon texte tranquille »                         | has        | a button of the bar, until the keyboard closes                                                    |
 | Case of a word with Shift                                | has        |                                                                                                   |
 | A sign around the selection                              | has        | the shared cases; the text cannot stay selected ([Apple][text])                                   |
 | Other changes of a selection, `★` that makes a hotstring | missing    |                                                                                                   |
 | Select a word, a line, everything                        | impossible | a keyboard moves the cursor and cannot select ([guide][guide])                                    |
 | Suggestions, correction, next letter, emojis of a word   | has        | French and English                                                                                |
+| Correcting some languages only, spelling of a country    | has        | English and French                                                                                |
+| Coarse words hidden                                      | has        | the shared lists                                                                                  |
 | German, Spanish, Italian, Portuguese, Dutch              | missing    | the size of the application                                                                       |
 | Result of a sum                                          | has        |                                                                                                   |
 | Words drawn with a finger                                | has        |                                                                                                   |
@@ -98,18 +104,22 @@ tells the features and that file the settings.
 
 ## Touches, voice, access
 
-| Android                                     | iOS     | How, or why not                                                                                     |
-| ------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------- |
-| Slides on a key, long press, slide on Space | has     |                                                                                                     |
-| Slide on Backspace                          | has     | Android has none: it repeats, and « Effacer un mot » is a key                                       |
-| Gestures of several fingers                 | has     | the same moves and actions, but for those that iOS lets no keyboard do and a text of the user's own |
-| Sound of the keys                           | has     | Apple's click, when iOS has it on ([Apple][click])                                                  |
-| Vibration                                   | has     | with full access only, as developers report: to feel on a real iPhone                               |
-| Dictation                                   | Apple's | no microphone for a keyboard ([Apple][open]); the key of iOS stays                                  |
-| Reading aloud                               | has     | the voices of iOS; the text that iOS shows around the cursor when nothing is selected               |
-| Screen reader                               | has     | each key, its layer and its state; the pages say their titles and their actions                     |
-| Doing less while the battery is low         | has     | or in the low power mode of iOS                                                                     |
-| Backup                                      | has     | one file for both phones: what one lacks is kept for the other                                      |
+| Android                                       | iOS     | How, or why not                                                                                                     |
+| --------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Slides on a key, long press, slide on Space   | has     |                                                                                                                     |
+| Backspace held by words, its speed, its slide | has     | the same steps; what an application shows of its text is all that a slide can read                                  |
+| Keys of a site or of an address beside Space  | has     | a long press on « .com » gives other endings                                                                        |
+| Enter that says what it does                  | has     | the sign and the name; Android writes a new line with a long press, and iOS gives a keyboard one character for both |
+| Letters back after a sign                     | has     |                                                                                                                     |
+| Wider aim during a walk                       | has     | off at first; reads the accelerometer while the keyboard is open                                                    |
+| Gestures of several fingers                   | has     | the same moves and actions, but for those that iOS lets no keyboard do and a text of the user's own                 |
+| Sound of the keys                             | has     | Apple's click, when iOS has it on ([Apple][click])                                                                  |
+| Vibration                                     | has     | with full access only, as developers report: to feel on a real iPhone                                               |
+| Dictation                                     | Apple's | no microphone for a keyboard ([Apple][open]); the key of iOS stays                                                  |
+| Reading aloud                                 | has     | the voices of iOS; the text that iOS shows around the cursor when nothing is selected                               |
+| Screen reader                                 | has     | each key, its layer and its state; the pages say their titles and their actions                                     |
+| Doing less while the battery is low           | has     | or in the low power mode of iOS                                                                                     |
+| Backup                                        | has     | one file for both phones: what one lacks is kept for the other                                                      |
 
 ## Full access
 

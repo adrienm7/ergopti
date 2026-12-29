@@ -19,6 +19,39 @@ public final class WordService {
 		case word(String)
 	}
 
+	/// What the user asked of each language, by its code.
+	public struct Manners: Sendable {
+		/// The country each one is written for, in lower case.
+		public var countries: [String: String] = [:]
+		/// Those whose mistakes are only offered to be corrected.
+		public var unfixed = Set<String>()
+		/// The words never to write by itself, one per line as never_suggested.txt has them.
+		public var coarse: [String: String] = [:]
+		/// What a dot shortens before a name, which has its capital although no sentence starts.
+		public var titles: [String] = []
+
+		public init() {}
+
+		/// The choices of the user.
+		/// - Parameters:
+		///   - languages: Those the keyboard has words of.
+		///   - phone: The languages of the phone, as iOS lists them: « en-GB ».
+		///   - text: Reads a file that the keyboard carries.
+		public init(_ settings: Settings, languages: [String], phone: [String], text: (String) throws -> String) throws {
+			countries = Dictionary(uniqueKeysWithValues: languages.map { ($0, Region.country(of: $0, settings, phone: phone)) })
+			unfixed = Set(languages.filter { !settings.flag("wordsFix_\($0)") })
+			if settings.flag("wordsMild") {
+				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
+			}
+			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+		}
+
+		/// What typing.json holds that this keyboard reads.
+		private struct Typing: Decodable {
+			let titles: [String]
+		}
+	}
+
 	/// What stands before two words that the user parted again, in the text of `learned`.
 	private static let partedMark = "parted\t"
 
@@ -38,6 +71,13 @@ public final class WordService {
 	private let strength: Strength
 	/// Whether French is among the languages the user writes.
 	let writesFrench: Bool
+	/// How many languages the user writes.
+	private let count: Int
+	private let unfixed: Set<String>
+	private let regions: [Region]
+	private let spacing: AutomaticSpace.Spacing
+	/// The capitals of a text in these languages.
+	let capitals: Capitals
 	private var fingers = Fingers()
 
 	/// - Parameters:
@@ -49,9 +89,10 @@ public final class WordService {
 	///   - grammar: Whether the words are made to agree: « tu a fait » is « tu as fait ».
 	///   - learnedAfter: How many times a word is typed before it is offered.
 	///   - learned: What `learned` gave the last time.
+	///   - manners: What the user asked of each language.
 	public init(
 		charset: String, rules: String, images: [WordFile], trees: [WordFile] = [], offered: Set<String>, strength: Strength, grammar: Bool,
-		learnedAfter: Int, learned: String
+		learnedAfter: Int, learned: String, manners: Manners = Manners()
 	) throws {
 		letters = try Letters(charset)
 		let rules = try Rules(rules)
@@ -70,7 +111,15 @@ public final class WordService {
 		engine.grammar = grammar
 		drawing = trees.isEmpty ? nil : Drawn(letters, trees: try trees.map(WordTree.init))
 		self.strength = strength
+		engine.setCoarse(manners.coarse.filter { offered.contains($0.key) }.mapValues { text in
+			Set(text.split(separator: "\n").filter { !$0.hasPrefix("#") }.map(WordService.units))
+		})
+		count = offered.count
+		unfixed = manners.unfixed.intersection(offered)
+		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")
+		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
+		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
 	}
 
 	/// What the user's typing taught, to keep for the next time.
@@ -118,6 +167,26 @@ public final class WordService {
 	}
 
 	public func startsSentence(_ before: String) -> Bool { context(before).startsSentence }
+
+	// ======= Languages =======
+
+	/// The language of a text among those the user writes, or nil when it does not tell.
+	func language(of before: String) -> String? { count < 2 ? nil : engine.language(of: context(before)) }
+
+	/// Whether mistakes are corrected in the language of a text, and not only offered to be.
+	func fixes(_ before: String) -> Bool {
+		// Each key asks: the sentence is only read for whoever left a language out.
+		unfixed.isEmpty || !(language(of: before).map(unfixed.contains) ?? false)
+	}
+
+	/// How a text parts its signs from the words: as French does, unless its last words are plainly in another language.
+	func spacing(of before: String) -> AutomaticSpace.Spacing { engine.isForeign("fr", context(before)) ? .none : spacing }
+
+	/// Whether a word is written here as one of this language: « color » is Spanish too.
+	private func isWritten(_ language: String, _ word: String, _ before: String) -> Bool {
+		guard let known = letters.toLower(WordService.units(word)).map(engine.languages(of:)) else { return false }
+		return known == [language] || (known.contains(language) && language == self.language(of: before))
+	}
 
 	/// The likeliest words: the next one after a space, else the ends of the one being typed.
 	public func suggest(_ before: String, max: Int) -> [String] {
@@ -279,7 +348,7 @@ public final class WordService {
 		return letters.fold(a) == letters.fold(b)
 	}
 
-	/// A word as it is written: « cœur » in French, and with the apostrophe the user types.
+	/// A word as it is written: « cœur » in French, as the country of the user has it, and with the apostrophe the user types.
 	private func written(_ word: String, _ before: String) -> String {
 		var text = word
 		if writesFrench {
@@ -287,6 +356,7 @@ public final class WordService {
 				text = text.replacing(apart, with: joined)
 			}
 		}
+		for region in regions where isWritten(region.language, word, before) { text = region.write(text, letters) }
 		return before.contains("'") && !before.contains("’") ? text.replacing("’", with: "'") : text
 	}
 

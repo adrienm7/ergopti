@@ -432,6 +432,25 @@ public struct Board: Sendable {
 		return board
 	}
 
+	/// Puts the keys that a field asks for at both sides of Space, or of the two that a split keyboard has.
+	/// - Parameter first: What the one at the left writes.
+	mutating func putFieldKeys(_ first: String) {
+		let spaces = keys.indices.filter { keys[$0].kind == .space && keys[$0].width >= FieldKeys.least }.sorted { keys[$0].x < keys[$1].x }
+		guard let left = spaces.first, let right = spaces.last else { return }
+		let before = min(FieldKeys.width, keys[left].width * FieldKeys.share)
+		let after = min(FieldKeys.width, keys[right].width * FieldKeys.share)
+		func beside(_ space: Key, _ text: String, x: Float, width: Float) -> Key {
+			var key = Key(kind: .text, code: nil, text: text, x: x, y: space.y, width: width)
+			key.height = space.height
+			return key
+		}
+		let start = beside(keys[left], first, x: keys[left].x, width: before)
+		keys[left].x += before
+		keys[left].width -= before
+		keys[right].width -= after
+		keys += [start, beside(keys[right], FieldKeys.end, x: keys[right].x + keys[right].width, width: after)]
+	}
+
 	/// What stands beside the digits of a field of numbers: the tools at one side, what erases at the other.
 	public enum PadSides: String, CaseIterable, Sendable {
 		case left, right, none

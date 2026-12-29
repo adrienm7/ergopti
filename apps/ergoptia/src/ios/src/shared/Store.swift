@@ -179,7 +179,8 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: learned(settings))
+			learned: learned(settings),
+			manners: WordService.Manners(settings, languages: languages, phone: Locale.preferredLanguages, text: text))
 		for word in unlearned(settings, addresses: false) { words.ban(word) }
 		return words
 	}

@@ -37,9 +37,9 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Les lettres dessinées au doigt](#finger-writing) | Non | Non | Non | Oui | Non |
 | [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Non |
 | [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Non |
-| [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Pas encore |
+| [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Oui |
 | [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Pas encore |
-| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Pas encore |
+| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Oui |
 | [Une couche tant que la touche est maintenue](#layer-while-held) | Non | Non | Non | Oui | Oui |
 | [Vibration et son](#key-feedback) | Non | Non | Non | Oui | Oui |
 
@@ -174,9 +174,8 @@ Réglages : Glisser sur une touche · Glisser sur Espace
 Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas. Revenir vers la droite rend les mots. La vitesse se règle.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Sur iOS, seul le glissé le fait.
 
-Réglages : Vitesse quand elle reste appuyée · Mots entiers après un moment · Glisser depuis Effacer · Glisser sur Effacer
+Réglages : Vitesse quand elle reste appuyée · Mots entiers après un moment · Glisser depuis Effacer
 
 <a id="phone-gestures"></a>
 
@@ -246,6 +245,7 @@ Sur chaque touche, jusqu’à huit signes ou textes courts peuvent remplacer ceu
 La touche Entrée montre si elle envoie, recherche ou passe au champ suivant. Là où elle envoie, un appui long va plutôt à la ligne.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée.
 
 Réglages : Entrée montre ce qu’elle fait
 
@@ -622,7 +622,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Fautes courantes en anglais](#english-corrections) | Oui | Oui | Oui | Oui | Oui |
 | [Typographie](#typography) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [Des mots et des applications laissés tels quels](#hotstring-exceptions) | Oui | Oui | Oui | Oui | Pas encore |
-| [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Pas encore |
+| [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Oui |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
@@ -630,8 +630,8 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [La fin de la phrase](#sentence-end) | Non | Non | Non | Oui | Oui |
 | [Les mots d’avant](#earlier-words) | Non | Non | Non | Oui | Oui |
 | [Les mots qui sonnent pareil](#sound-alike-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Aucun gros mot de lui-même](#coarse-words) | Non | Non | Non | Oui | Pas encore |
-| [L’orthographe d’un pays](#words-of-a-country) | Non | Non | Non | Oui | Pas encore |
+| [Aucun gros mot de lui-même](#coarse-words) | Non | Non | Non | Oui | Oui |
+| [L’orthographe d’un pays](#words-of-a-country) | Non | Non | Non | Oui | Oui |
 
 <a id="offline-dictionary"></a>
 
@@ -666,7 +666,7 @@ Active au départ.
 - Android : En sept langues.
 - iOS : En français et en anglais seulement.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais · Corriger en français · Corriger en anglais
 
 <a id="brand-capitals"></a>
 
@@ -804,6 +804,7 @@ Réglages : Masquer les gros mots
 Les mots écrits par le clavier suivent le pays : « colour » ou « color », « Strasse » ou « Straße ». Elle suit d’abord le téléphone, et se choisit pour l’anglais, le français et l’allemand. Ce qui est tapé reste comme il est.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : L’anglais et le français seulement.
 
 Réglages : Anglais · Français · Allemand
 

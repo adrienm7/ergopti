@@ -36,7 +36,7 @@ public struct Context: Sendable {
 		/// What stands before an apostrophe as a word of its own.
 		let elisions: Set<Units>
 		/// What a dot shortens without ending the sentence, in lower case and without its last dot: « etc », « p. ex ».
-		let shortened: Set<Units>
+		public let shortened: Set<Units>
 
 		/// Whether the dot at a place only shortens what stands before it.
 		func isShortened(_ text: Units, at dot: Int) -> Bool {

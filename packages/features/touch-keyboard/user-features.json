@@ -704,7 +704,7 @@
 					"languageCue",
 					"wordsWhole"
 				],
-				"ios": ["word_fr", "word_en"]
+				"ios": ["word_fr", "word_en", "wordsFix_fr", "wordsFix_en"]
 			},
 			"systems": {
 				"windows": {
@@ -804,7 +804,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -951,7 +951,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -989,7 +989,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "English and French only.",
+						"fr": "L’anglais et le français seulement."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -1641,7 +1647,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2335,8 +2341,7 @@
 				"android": "0.50.0"
 			},
 			"covers": {
-				"phone": ["backSpeed", "backWords", "backSlide"],
-				"ios": ["slideBack"]
+				"phone": ["backSpeed", "backWords", "backSlide"]
 			},
 			"systems": {
 				"windows": {
@@ -2349,13 +2354,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": {
-					"state": "done",
-					"note": {
-						"en": "On iOS, only the slide does it.",
-						"fr": "Sur iOS, seul le glissé le fait."
-					}
-				}
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2428,7 +2427,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "A long press writes no new line: the application decides what Enter does.",
+						"fr": "L’appui long ne va pas à la ligne : l’application décide de ce que fait Entrée."
+					}
+				}
 			},
 			"text": {
 				"en": {
