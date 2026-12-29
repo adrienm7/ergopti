@@ -199,13 +199,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "[ ! -L \"$GNOME_TARGET\" ] || return 0",
-			"original": "return 0",
-			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "grep -Fqs \"\\\"uuid\\\": \\\"${GNOME_FOCUS_UUID}\\\"\" \"$GNOME_TARGET/metadata.json\" || return 0",
 			"original": "return 0",
 			"replacement": "return 1",
@@ -228,13 +221,6 @@
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "if ! \"$first\" && _same_tree \"$source\" \"$KWIN_TARGET\"; then return 0; fi",
-			"original": "return 0",
-			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "[ ! -L \"$KWIN_TARGET\" ] || return 0",
 			"original": "return 0",
 			"replacement": "return 1",
 			"reason": "No caller reads this status and the script ends with exit 0."
