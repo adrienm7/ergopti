@@ -547,7 +547,7 @@ _TomlWarmFileCounts(FilePath) {
 					return Counts
 			}
 
-			Counts := TomlCountSectionEntries(HotstringsFileText(FilePath, Owner))
+			Counts := TomlCountSectionEntries(HotstringsReadableText(FilePath, Owner))
 
 			; Never memoise a count derived from a read that failed. ReadTomlFile
 			; deliberately leaves an unreadable path uncached so the next caller retries;
@@ -888,7 +888,7 @@ LoadHotstringsSection(CategoryName, SectionName, FeatureConfig, ExtraOptions := 
 		TimeActivationSeconds := FeatureConfig.HasOwnProp("TimeActivationSeconds") ? FeatureConfig.TimeActivationSeconds : 0
 		TargetSection := StrLower(SectionName)
 
-		FileContent := HotstringsFileText(FilePath)
+		FileContent := HotstringsReadableText(FilePath)
 		for Entry in HotstringsSectionEntries(FilePath, FileContent, TargetSection) {
 				Line := Entry.Line
 				Match := Entry.Match
@@ -1080,7 +1080,7 @@ LoadExtTomlFile(FilePath, CategoryLabel, SelectedSection := "", PersonalSource :
 		TotalLoaded := 0
 		CurrentSection := ""
 		SplitPath FilePath, , , , &CategoryName
-		FileContent := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : HotstringsFileText(FilePath)
+		FileContent := IsSet(AdoptedOwner) ? AdoptedOwner.parsedContent : HotstringsReadableText(FilePath)
 		if SelectedSection != "" && TOML_UnreadableFile(FilePath)
 				throw Error("The selected extension source could not be read: " . FilePath)
 		SelectedFound := false

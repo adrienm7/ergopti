@@ -306,10 +306,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **`tap-hold`, what is left** (its work is on `dev`): on macOS, older than it, a modifier that stays on once every
         key is up (two paths), a letter typed late, a slow roll taken for a shortcut. The lot page has the table of the
         differences to decide.
-  - [ ] **A damaged personal hotstring file** (maintainer, 2026-12-29): one rule on the three systems, in every file of the
-        user: the readable lines work, a message names the line left out. macOS does it. Left: Linux
-        (`personal_hotstrings.toml` only so far), Windows, and the bugs seen on [the page of `hotstrings-macos`](docs/plans/mutation-lots/hotstrings-macos.md), whose
-        measure is finished (99.89 %).
+  - [ ] **A damaged personal hotstring file, on real machines** (written on the three systems): the notice that names the
+        lines left out, at the start and at a reload, for the personal file and an additional one; the macOS editor on a
+        damaged file; on macOS, a programmable output with two pastes, then the clipboard. Left on Windows: an additional
+        file with a section name such as `[[Équipe d'été]]` is refused whole and only logged.
   - [ ] **The home row, on real machines**: hold a modifier, lock or put to sleep, let go, then type the password. On a
         Mac with either hand allowed, fast overlaps of one hand must leave no modifier. The slow rolls wait for Rust.
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
