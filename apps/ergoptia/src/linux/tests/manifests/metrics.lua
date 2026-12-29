@@ -41,6 +41,7 @@ return {
 	"tests.unit.metrics.engine.pointer.test_pointer_tracker_distance",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_destinations",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_edges",
+	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_interruptions",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_join",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_owners",
 	"tests.unit.metrics.engine.privacy.focus.test_focus_guard_ports",
