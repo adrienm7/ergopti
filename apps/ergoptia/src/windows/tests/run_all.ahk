@@ -2432,6 +2432,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_deadline.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_rules.ahk
 #Include unit/diagnostics/adapters/crash_report/test_crash_worker_ownership_edges.ahk
+#Include unit/diagnostics/adapters/test_log_export_starts.ahk
+#Include unit/diagnostics/engine/test_log_export_refusals.ahk
+#Include unit/diagnostics/ui/test_log_export_outcomes.ahk
 #Include unit/core/ui/tooltip/test_row_band_elision.ahk
 #Include unit/core/ui/tooltip/test_preview_bubble_pixels.ahk
 #Include unit/core/ui/tooltip/test_preview_window_reuse.ahk
