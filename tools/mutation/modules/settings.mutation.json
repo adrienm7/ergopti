@@ -4067,6 +4067,30 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "The line has just found the two words different, and two different texts compare alike with < and <=."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local root = { children = {}, marked = false, below = false }",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The first `false` of the root node is its `marked`: touches() steps to a child before it reads `marked`, and mark() refuses an empty path, so nothing ever reads the mark of the root."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local bom = lines[1] and lines[1].text:sub(1, 3) == BOM",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The first `1`: `bom` only matters with dropped[1]. A record is never addressable on a marked first line, so line 1 was dropped as a header with a record below it: a second line then always exists."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/unused_keys.lua",
+			"source": "local chunks, bom_pending = {}, bom and dropped[1] and not replaced[1]",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The second `1`: with a mark, dropped[1] means a header whose every record went. A record rewritten on line 2 belongs to that header and keeps it, so neither replaced[1] nor replaced[2] is set there."
 		}
 	]
 }
