@@ -91,11 +91,20 @@ DictionaryLayer_Init(DataDir := "") {
 DictionaryLayer_BootStart() {
 	try {
 		DictionaryLayer_Init()
-		LearnedWords_Init(LearnedWords_Ports(_DictionaryLayer.Constants["learned"],
-			Dictionary_LoadCharset(_DictionaryLayer.DataDir . "\charset.txt"), AppFoldersRoot()))
+		_DictionaryLayer_StartLearned()
 		DictionaryLayer_Sync()
 	} catch as Err
 		LoggerError("Dictionary", "The dictionary layer could not start: {1}.", Err.Message)
+}
+
+; Reads the words kept. A failure stays here: the dictionary corrects without them.
+_DictionaryLayer_StartLearned() {
+	global _DictionaryLayer
+	try
+		LearnedWords_Init(LearnedWords_Ports(_DictionaryLayer.Constants["learned"],
+			Dictionary_LoadCharset(_DictionaryLayer.DataDir . "\charset.txt"), AppFoldersRoot()))
+	catch as Err
+		LoggerError("Dictionary", "The learned words could not start: {1}.", Err.Message)
 }
 
 /**

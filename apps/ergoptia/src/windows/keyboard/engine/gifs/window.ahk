@@ -83,11 +83,11 @@ _GifSearch_OpenKey(Reference) {
 
 ; What the file of the choices holds, or 0 when there is none or when it is damaged.
 _GifSearch_ReadChoices(Path) {
-	File := FSReadWithStatus(Path)
-	if File["status"] == FS_STATUS_ABSENT
+	Kept := FSReadWithStatus(Path)
+	if Kept["status"] == FS_STATUS_ABSENT
 		return 0
 	try {
-		Choices := JsonParse(File["content"])
+		Choices := JsonParse(Kept["content"])
 		if Choices is Map
 			return Choices
 	}

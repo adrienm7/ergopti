@@ -146,6 +146,21 @@ helpers.describe("dictionary layer start (Linux)", function()
 		end)
 	end)
 
+	helpers.it("dictionary start gives the layer even when the learned words cannot start", function()
+		local logger, lines = Recorder.logger()
+		local daemon, layered = daemon_double(), false
+		Recorder.with_modules({
+			[START] = false, ["dictionary.engine.learned_start"] = false, [LOGGER] = logger, [WORDS] = words_double(),
+			[LEARNED] = { init = function() error("no key store", 0) end },
+			[LAYER] = { init = function() layered = true end, apply_settings = function() return "off" end },
+		}, function()
+			require(START).start(daemon)
+			daemon.deferred[1]()
+		end)
+		helpers.assert_eq(layered, true)
+		helpers.assert_true(lines[1]:find("error dictionary.learned The learned words were not started: no key store", 1, true) == 1, lines[1])
+	end)
+
 	helpers.it("dictionary start reports a refusal and lets the loop go on", function()
 		local logger, lines = Recorder.logger()
 		local daemon = daemon_double()

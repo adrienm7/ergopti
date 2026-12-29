@@ -285,11 +285,11 @@ LearnedWords_Ports(Table, Letters, Folder) {
 }
 
 _LearnedWords_ReadFile(Path, Purpose, &Status) {
-	File := FSReadWithStatus(Path)
-	Status := File["status"]
+	Kept := FSReadWithStatus(Path)
+	Status := Kept["status"]
 	if Status != FS_STATUS_OK
 		return ""
-	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(File["content"], " `t`r`n")), Purpose)
+	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(Kept["content"], " `t`r`n")), Purpose)
 	if !(Plain is Buffer) {
 		Status := "Windows refused to open it"
 		return ""

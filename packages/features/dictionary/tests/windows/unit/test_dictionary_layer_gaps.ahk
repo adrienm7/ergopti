@@ -204,7 +204,8 @@ TestDictionaryLayerSettings_BootAndUseEngine() {
 			DirCreate(Dir . "\shared\dictionary")
 			_DCL_WriteData(Dir . "\shared\dictionary\data")
 			_SharedDir := Dir . "\shared"
-			DictionaryLayer_BootStart()
+			; These constants hold no [learned] table: the learned words cannot start.
+			AssertContains(_DCL_Log(DictionaryLayer_BootStart), "The learned words could not start: ")
 			AssertEqual("fr", _DictionaryLayer_Join(_DictionaryLayer.Job.Languages), "the boot syncs the settings")
 		} finally _SharedDir := Saved
 		Engine := Dictionary_New(Dir, ["fr", "en"], _DictionaryLayer.Constants)

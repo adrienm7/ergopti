@@ -9,10 +9,6 @@
 
 local M = {}
 
-local Logger = require("core.logger.engine.logger")
-
-local LOG = "dictionary.start"
-
 --- The ports of the running driver.
 --- @return table
 function M.production()
@@ -50,10 +46,7 @@ end
 --- The driver is ready: the layer may load, and the learned words are read on a timer turn of their own.
 function M.mark_ready()
 	require("dictionary.engine.dictionary_layer").mark_ready()
-	require("core.events.timer_scheduler").after(0, function()
-		local started, failure = xpcall(start_learned, debug.traceback)
-		if not started then Logger.error(LOG, "The learned words were not started: %s.", tostring(failure)) end
-	end)
+	require("core.events.timer_scheduler").after(0, start_learned)
 end
 
 return M
