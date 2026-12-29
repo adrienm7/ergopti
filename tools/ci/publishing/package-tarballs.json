@@ -505,6 +505,8 @@
 				"dist": {
 					"HotstringEditor.svelte": true,
 					"HotstringEditor.svelte.d.ts": true,
+					"casing.d.ts": true,
+					"casing.js": true,
 					"editor_model.d.ts": true,
 					"editor_model.js": true,
 					"index.d.ts": true,

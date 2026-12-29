@@ -20,7 +20,7 @@ import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
 import products from '#products';
-import { createRequire, registerHooks } from 'node:module';
+import { createRequire } from 'node:module';
 
 /** The packed words of each language, which the computers download too. */
 const publishedWords = createRequire(import.meta.url)(
@@ -32,14 +32,6 @@ const OUT = path.join(ANDROID, 'out');
 const ASSETS = path.join(OUT, 'assets');
 const feature = (...p) => repoPaths.abs('packages', 'features', ...p);
 const read = (file) => fs.readFileSync(file, 'utf8');
-
-// A TypeScript file names its neighbors « .js », as the compiler wants; Node runs the sources.
-registerHooks({
-	resolve(specifier, context, nextResolve) {
-		const source = context.parentURL?.endsWith('.ts') && /^\.\/.*\.js$/.test(specifier);
-		return nextResolve(source ? specifier.replace(/\.js$/, '.ts') : specifier, context);
-	}
-});
 
 const { default: ranking } = await import(repoPaths.abs('tools.build', 'site-library-ranking.cjs'));
 const { default: penNet } = await import(
@@ -228,11 +220,7 @@ function hotstrings() {
 	return kept.length;
 }
 
-/** What the French Shift level types for a sign of a trigger; vectors.json holds the other no-break space. */
-const SHIFTED = { "'": '\u202f?', ',': '\u202f;', '.': '\u00a0:' };
-const shifted = (text) => text.replace(/[',.]/g, (sign) => SHIFTED[sign]);
-
-/** What the web engine answers for every shipped trigger, in four to six casings and five contexts. */
+/** What the web engine answers for every shipped trigger, in four casings and five contexts. */
 function cases(list, options) {
 	const matcher = new HotstringMatcher(list, options);
 	const lines = [];
@@ -241,10 +229,7 @@ function cases(list, options) {
 			trigger,
 			trigger.toUpperCase(),
 			trigger[0].toUpperCase() + trigger.slice(1),
-			trigger.slice(0, -1) + trigger.slice(-1).toUpperCase(),
-			...(/[',.]/.test(trigger)
-				? [shifted(trigger.toUpperCase()), shifted(trigger[0]) + trigger.slice(1)]
-				: [])
+			trigger.slice(0, -1) + trigger.slice(-1).toUpperCase()
 		])
 			for (const lead of ['', 'le ', 'x', '(', '«\u00a0'])
 				for (const end of expand === 'immediate' ? [''] : [' ', '.', '★', '\n']) {

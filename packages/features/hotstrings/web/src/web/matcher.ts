@@ -41,7 +41,7 @@ import {
 	foldPoint,
 	lowerCase,
 	shiftedForms
-} from './casing.js';
+} from './casing.ts';
 import type { Expansion, Hotstring } from './types.js';
 
 /** The terminators Ergopti enables out of the box (Terminators.spec.js). */
