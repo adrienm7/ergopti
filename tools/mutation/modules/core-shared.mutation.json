@@ -2969,7 +2969,7 @@
 			"source": "elseif _repeat.oldest ~= nil and (now - _repeat.oldest) >= REPEAT_WINDOW_SEC then",
 			"original": "-",
 			"replacement": "+",
-			"reason": "The clock never goes below zero, so the sum reaches the window whenever the difference does; a closing asked too soon judges each streak by its own start."
+			"reason": "The clock is a date in seconds: never below zero, and far too small for the sum to overflow. The sum then reaches the window whenever the difference does, and a closing asked too soon judges each streak by its own start."
 		},
 		{
 			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
@@ -2990,14 +2990,7 @@
 			"source": "if _repeat.oldest == nil or now < _repeat.oldest then _repeat.oldest = now end",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "Two equal starts write the same value."
-		},
-		{
-			"file": "{ergoptia.shared}/core/logger/engine/init.lua",
-			"source": "if _repeat.enabled then expire_repeat_streaks(now, ts) end",
-			"original": "_repeat.enabled",
-			"replacement": "true",
-			"reason": "While disarmed the only streak there can be is that of the line under way when it stopped, which counts no repeat and so gives no summary; arming then clears the rest."
+			"reason": "Two equal readings of a clock that counts in seconds write the same value."
 		},
 		{
 			"file": "{ergoptia.shared}/core/logger/engine/init.lua",

@@ -95,3 +95,18 @@ helpers.describe("logger core: ports that call it back", function()
 		helpers.assert_contains(bodies[#bodies], "stop")
 	end)
 end)
+
+helpers.describe("logger core: collapsing stopped by a message inside a message", function()
+	helpers.it("reports no repeat of the lines under way once it is stopped", function()
+		local core, bodies = fresh(true)
+		local reads = 0
+		core.info("m", setmetatable({}, { __tostring = function()
+			reads = reads + 1
+			if reads == 2 then core.info("m", disarming(core, "a")) end
+			return "a"
+		end }))
+		helpers.assert_eq(core.repeat_collapsing_enabled(), false)
+		core.info("m", "b")
+		helpers.assert_eq(bodies, { "[INFO] [m] a", "[INFO] [m] b" })
+	end)
+end)
