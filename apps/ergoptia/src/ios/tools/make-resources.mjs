@@ -24,6 +24,9 @@ import repoPaths from '#paths';
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'layout-pack.mjs')));
+const { default: makeData } = await import(
+	pathToFileURL(path.join(ANDROID, 'tools', 'make-data.cjs'))
+);
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const TOUCH = path.join(
 	repoPaths.abs('packages'),
@@ -38,6 +41,14 @@ const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', '
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
+/** The speed of the moment, which the computers replay too. */
+const SPEED_CASES = repoPaths.abs(
+	'metrics',
+	'tests',
+	'common',
+	'unit',
+	'live_wpm_produced_text_vectors.json'
+);
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -409,7 +420,7 @@ function checkedPages() {
 				row.default === undefined &&
 				(row.restores
 					? row.restores.every((id) => ids.has(id))
-					: ['words', 'addresses', 'copies'].includes(row.forgets)),
+					: ['words', 'addresses', 'copies', 'statistics'].includes(row.forgets)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
@@ -441,6 +452,7 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
@@ -450,7 +462,8 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	fs.copyFileSync(LEARNED_CASES, path.join(OUT, 'cases', path.basename(LEARNED_CASES)));
+	for (const file of [LEARNED_CASES, SPEED_CASES])
+		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }
 

@@ -113,6 +113,13 @@ public abstract class Bench {
 			return shown;
 		}
 
+		/** The clock of the calendar goes with that of the tests. */
+		long now() {
+			return BORN + SystemClock.uptimeMillis();
+		}
+
+		private static final long BORN = System.currentTimeMillis() - SystemClock.uptimeMillis();
+
 		public void sendDownUpKeyEvents(int c) {
 			// As Android does when the field is gone.
 			if (getCurrentInputConnection() == null) return;

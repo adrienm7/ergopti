@@ -900,6 +900,13 @@
 		"allSettings": {
 			"label": "Always every setting",
 			"help": "Otherwise each page shows the most useful ones, then “More settings”"
+		},
+		"stats": {
+			"label": "Count the keys and the speed"
+		},
+		"statsBar": {
+			"label": "Speed in the bar",
+			"help": "Words per minute of the last seconds"
 		}
 	}
 }

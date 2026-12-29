@@ -30,6 +30,15 @@ const WRAPS_DATA = {
 	]
 };
 
+// The times of the statistics are those of the computers.
+const TIMINGS = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
+const TIMINGS_DATA = `[keystats]
+think_pause_ms = 5
+wpm_window_ms = 6
+wpm_min_duration_ms = 7
+wpm_idle_reset_ms = 8
+`;
+
 const SHARED = {
 	shapes: { key_width: 2 },
 	arrangements: { names: ['azerty'] },
@@ -47,6 +56,7 @@ const SHARED = {
 	dates: { on: true },
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
+	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
 	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
 	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
 };
@@ -79,6 +89,7 @@ function plantSharedData(plant, families = [{ id: 'fam', on: true }]) {
 	json(`${TOUCH}/settings/pages.json`, PAGES);
 	json(CLIPBOARD, CLIPBOARD_DATA);
 	json(WRAPS, WRAPS_DATA);
+	plant(TIMINGS, TIMINGS_DATA);
 	// The packed words come from the one owner the computers share, run on the sandbox's catalog.
 	plant(
 		'tools.lib/published-words.cjs',

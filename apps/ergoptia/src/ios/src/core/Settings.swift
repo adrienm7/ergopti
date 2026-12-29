@@ -45,7 +45,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	/// What the keyboard learned from the user, and the app can only ask it to forget.
 	public enum Kept: String, Decodable, Sendable {
-		case words, addresses, copies
+		case words, addresses, copies, statistics
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -206,6 +206,8 @@ public struct Settings: Sendable {
 		var forgottenAddresses: Date?
 		/// The same for the private copies.
 		var forgottenCopies: Date?
+		/// The same for the typing statistics.
+		var forgottenStatistics: Date?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
@@ -466,11 +468,18 @@ public struct Settings: Sendable {
 		set { saved.forgottenCopies = newValue }
 	}
 
+	/// The same for the typing statistics.
+	public var forgottenStatistics: Date? {
+		get { saved.forgottenStatistics }
+		set { saved.forgottenStatistics = newValue }
+	}
+
 	/// Takes all the choices of other settings. What was forgotten stays so, and nothing chosen over the keys comes back.
 	public mutating func replace(by other: Settings) {
 		let now = saved
 		saved = other.saved
 		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
+		saved.forgottenStatistics = now.forgottenStatistics
 		saved.turns = now.turns
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
@@ -479,7 +488,7 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenStatistics: saved.forgottenStatistics, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

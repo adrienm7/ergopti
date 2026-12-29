@@ -30,6 +30,10 @@ CORRECTIONS
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
 • A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
 
+STATISTICS
+• Typing statistics: The speed and the mistakes are measured, on the device only.
+• Private moments left out: Passwords and private fields are not measured.
+
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
 • Eight shapes: From the keyboard of a computer to letters in columns.

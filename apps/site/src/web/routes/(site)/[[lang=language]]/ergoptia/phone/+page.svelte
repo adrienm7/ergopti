@@ -23,7 +23,7 @@
 		...['shapes', 'keys', 'thumbs', 'bar', 'computer'],
 		...['touch', 'aims', 'drawn', 'gestures', 'emojis', 'colors', 'flat', 'battery', 'bluetooth']
 	];
-	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'images', 'touches', 'names'];
+	const KEPT = ['words', 'addresses', 'emojis', 'copied', 'images', 'touches', 'names', 'stats'];
 	const LISTS = ['file', 'site', 'off'];
 	const GIFS = ['words', 'memes', 'site'];
 	const OUTSIDE = ['voice', 'shared'];

@@ -107,6 +107,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 				layout: try Store.layout(settings.layout, settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
 				words: words, wraps: try Store.wraps(), target: target)
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
+			if settings.flag("stats") {
+				typist.counter = TypingCounter(try Store.statistics(settings), rules: try Store.statisticsRules())
+			}
 			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence())
 			model.thumbs = try Store.thumbs(settings)
 			model.screen = teller
@@ -282,6 +285,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.bigKeysLeave()
 		model.typist.leave()
 		model.leaveAlone(false)
+		saveStatistics()
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
 			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
@@ -309,6 +313,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			let strength = (pull.x * pull.x + pull.y * pull.y + pull.z * pull.z).squareRoot() * Walk.earth
 			MainActor.assumeIsolated { self?.model?.walk?.felt(strength, at: time) }
 		}
+	}
+
+	/// Writes what was counted, unless the user asked to erase it while this keyboard was open.
+	private func saveStatistics() {
+		slowed?.cancel()
+		guard let counter = model.typist.counter, counter.hasChanged else { return }
+		do {
+			let now = try Store.settings(Store.catalog())
+			guard now.forgottenStatistics == model.settings.forgottenStatistics else { return }
+			try Store.save(counter.saved(), isShared: hasFullAccess)
+		} catch { Store.log.error("the statistics are not kept: \(error)") }
 	}
 
 	/// Whether to do less because the battery is low, when the user asked for it.
@@ -414,8 +429,28 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
 		model.typist.options.guesses = !isSparing
+		listen()
 		startField()
 		changed()
+	}
+
+	/// Counts the keys of this field, but for a password, which iOS should never give this keyboard, and for our own searches.
+	private func listen() {
+		model.typist.counter?.listens = target.search == nil && textDocumentProxy.isSecureTextEntry != true
+	}
+
+	/// What puts the speed back to 0 once the user stops.
+	private var slowed: DispatchWorkItem?
+
+	private func showSpeed() {
+		guard let counter = model.typist.counter, model.settings.flag("statsBar") else { return }
+		slowed?.cancel()
+		bar.wordsPerMinute = counter.speed
+		if counter.speed == 0 { return }
+		let work = DispatchWorkItem { [weak self] in self?.showSpeed() }
+		slowed = work
+		// A little after the silence, not at its very end: the speed would still stand.
+		DispatchQueue.main.asyncAfter(deadline: .now() + counter.idleSeconds + 0.1, execute: work)
 	}
 
 	override func textDidChange(_ textInput: UITextInput?) {
@@ -438,6 +473,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		case .numbers: bar.show(numberTips())
 		case .emojis, .clips, .layouts: bar.showPageButtons()
 		}
+		showSpeed()
 		placeWords()
 		keys.refresh()
 		showPage()
@@ -687,6 +723,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func closePage() {
 		target.search = nil
+		listen()
 		pageView?.removeFromSuperview()
 		pageView = nil
 	}
@@ -706,6 +743,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	func pageSearches(_ page: PageView, _ text: SearchText?) {
 		let shown = model.page
 		target.search = text
+		listen()
 		if text != nil { model.start(.search) } else {
 			startField()
 			// Closing the search goes back to the list it was opened from.

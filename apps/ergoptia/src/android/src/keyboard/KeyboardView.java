@@ -131,6 +131,11 @@ final class KeyboardView extends View {
 		void paste(String text);
 		void act(String action);
 
+		/** A suggestion of the bar was taken. */
+		default void takes(Tip t) {
+			t.run();
+		}
+
 		/** Shift was tapped, or held: whether it changed the case of a text, instead of waiting for a letter. */
 		default boolean cased(boolean held) {
 			return false;
@@ -164,7 +169,7 @@ final class KeyboardView extends View {
 		Tip t = pressed;
 		pressed = null;
 		hand.removeCallbacks(longer);
-		if (write && t != null) t.run();
+		if (write && t != null) host.takes(t);
 	}
 
 	private static final class Finger {
@@ -493,7 +498,17 @@ final class KeyboardView extends View {
 		);
 		for (int i = 0; i < tipBoxes.size(); i++) {
 			final Tip t = drawn.get(i);
-			l.add(part(spoken(t) + (chord.isEmpty() || i >= NUMBERS ? "" : ", " + chord + digit(i)), tipBoxes.get(i), t));
+			l.add(
+				part(
+					spoken(t) + (chord.isEmpty() || i >= NUMBERS ? "" : ", " + chord + digit(i)),
+					tipBoxes.get(i),
+					new Runnable() {
+						public void run() {
+							host.takes(t);
+						}
+					}
+				)
+			);
 		}
 		for (int i = 0; i < toolBoxes.size(); i++) {
 			final int t = tools.get(i);
@@ -566,6 +581,7 @@ final class KeyboardView extends View {
 				}
 			)
 		);
+		if (!speedBox.isEmpty()) l.add(part(speed + Shared.Statistics.FIGURES_UNIT[SPEED_FIGURE], speedBox, null));
 		if (!hideBox.isEmpty()) l.add(tool(HIDE_TOOL, hideBox));
 		all.addAll(l);
 		return all;
@@ -1467,6 +1483,20 @@ final class KeyboardView extends View {
 		barDrawn = null;
 	}
 
+	/** The words per minute shown in the bar, or none. */
+	static final int NO_SPEED = -1;
+	private int speed = NO_SPEED;
+	/** Its place at the end of the bar, always as wide: the suggestions never move when it changes. */
+	private final RectF speedBox = new RectF();
+	private static final int SPEED_WIDTH = 40,
+		SPEED_FIGURE = java.util.Arrays.asList(Shared.Statistics.FIGURES_ID).indexOf("speed");
+
+	void speed(int now) {
+		if (speed == now) return;
+		speed = now;
+		invalidate();
+	}
+
 	/** The bar as it was last drawn, and what it showed; its boxes stay those of that drawing. */
 	private Picture barDrawn;
 	private List<Tip> barTips;
@@ -1482,7 +1512,8 @@ final class KeyboardView extends View {
 			(discreet ? 1 << 3 : 0) |
 			(signs ? 1 << 4 : 0) |
 			// The first picture of the user brings its button.
-			(Web.shown(prefs()) ? 1 << 5 : 0)
+			(Web.shown(prefs()) ? 1 << 5 : 0) |
+			((speed - NO_SPEED) << 6)
 		);
 	}
 
@@ -1917,6 +1948,7 @@ final class KeyboardView extends View {
 		worldBox.setEmpty();
 		hideBox.setEmpty();
 		quietBox.setEmpty();
+		speedBox.setEmpty();
 		if (bar == 0) return;
 		float top = barTop + 5 * dp,
 			bottom = barTop + bar - 3 * dp,
@@ -1956,6 +1988,19 @@ final class KeyboardView extends View {
 			over = tipGap(false);
 		// What can be done to a selection takes the whole bar.
 		boolean changes = !tips.isEmpty() && tips.get(0).change;
+		if (speed != NO_SPEED && !changes) {
+			end(speedBox, SPEED_WIDTH * dp, top, bottom, first);
+			text(
+				c,
+				"" + speed,
+				speedBox.centerX(),
+				speedBox.centerY(),
+				TIP_TEXT * dp,
+				speedBox.width(),
+				colors.contrastOnBack(),
+				false
+			);
+		}
 		float three = SHOWN * (TIP_LEAST + 30) * dp;
 		boolean world = all && signs && prefs().getBoolean("tool" + KEYBOARDS_TOOL, true);
 		int ends = (world ? 1 : 0) + (geared ? 1 : 0);
@@ -2422,7 +2467,7 @@ final class KeyboardView extends View {
 
 				public void press(int what) {
 					if (what < TIPS_FROM) KeyboardView.this.press(board.keys.get(what));
-					else if (what - TIPS_FROM < drawn.size()) drawn.get(what - TIPS_FROM).run();
+					else if (what - TIPS_FROM < drawn.size()) host.takes(drawn.get(what - TIPS_FROM));
 				}
 
 				public void lit() {

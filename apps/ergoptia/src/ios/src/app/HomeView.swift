@@ -47,7 +47,7 @@ struct HomeView: View {
 			Text("Activer le clavier").aroundRows()
 		} footer: {
 			Text("""
-				Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
+				Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers et pour voir les statistiques de frappe : \
 				sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
 				""").aroundRows()
 		}

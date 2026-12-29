@@ -30,9 +30,11 @@ CORRECTIONS
 • Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
 • Un bouton qui laisse le texte tranquille : Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.
 
+STATISTIQUES
+• Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
+
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
-• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.

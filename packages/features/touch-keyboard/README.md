@@ -76,6 +76,8 @@ applications read them.
 - `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them
   ([how](docs/ways.md)).
 - `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.
+- `statistics.json`: the periods and the figures of the page of the typing statistics; the times they count by are those
+  of the computers.
 - `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.

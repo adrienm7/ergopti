@@ -6172,6 +6172,22 @@
 				"profiles[].set[]": ["string"]
 			}
 		},
+		"touch-keyboard-statistics": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"figures": ["list"],
+				"figures[]": ["table"],
+				"figures[].how": ["string"],
+				"figures[].id": ["string"],
+				"figures[].name": ["string"],
+				"figures[].unit": ["string"],
+				"periods": ["list"],
+				"periods[]": ["table"],
+				"periods[].days": ["number"],
+				"periods[].name": ["string"]
+			}
+		},
 		"touch-keyboard-themes": {
 			"version": 1,
 			"shape": {

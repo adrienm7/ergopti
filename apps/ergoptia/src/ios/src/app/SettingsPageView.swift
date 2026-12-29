@@ -102,10 +102,11 @@ struct SettingsPageView: View {
 			} else {
 				Button(row.label, role: .destructive) { asksToForget = true }
 					.confirmationDialog("\(row.label) ?", isPresented: $asksToForget, titleVisibility: .visible) {
-						Button("Tout oublier", role: .destructive) {
+						Button(row.forgets == .statistics ? "Tout effacer" : "Tout oublier", role: .destructive) {
 							switch row.forgets {
 							case .addresses: model.settings.forgottenAddresses = Date()
 							case .copies: model.settings.forgottenCopies = Date()
+							case .statistics: model.forgetStatistics()
 							default: model.settings.forgotten = Date()
 							}
 						}
@@ -136,6 +137,7 @@ struct SettingsPageView: View {
 			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
 		case "slot:learned": WordsRow(title: row.label)
 		case "slot:addresses": AddressesRow(title: row.label)
+		case "slot:stats": StatisticsRow(title: row.label)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
 	}
