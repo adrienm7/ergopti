@@ -1148,6 +1148,13 @@ local function _resynchronise(source, snapshot, cohort)
 	for code in pairs(source_keys) do
 		pressed[source_key(source, code)] = { source = source, code = code, held_origin = held_receipt }
 	end
+	-- A press somebody took lasts as long as its finger: what the kernel says is
+	-- up has ended, the rest keeps its owner and the key held in its place.
+	local consumed, holds, releases = _consumed_down, _consumed_hold, _consumed_release
+	local modifiers, lifted = _locks.held_modifier_keys, {}
+	for key, down in pairs(_physical_down) do
+		if (consumed[key] or modifiers[key]) and not pressed[key] then lifted[key] = down end
+	end
 	-- An orphan is owed only while its original physical key remains down.
 	-- Queue loss may have swallowed its UP; a held orphan must not be replayed.
 	for key in pairs(_remap_orphans) do
@@ -1174,7 +1181,6 @@ local function _resynchronise(source, snapshot, cohort)
 		end
 		_remap_owned = {}
 	end
-	local consumed = _consumed_down
 	local reset_ok, reset_err = _reset_capture_state()
 	if not reset_ok then return false, tostring(reset_err) end
 	_reset_modifier_state()
@@ -1195,7 +1201,7 @@ local function _resynchronise(source, snapshot, cohort)
 		local role = _modifier_role(current.code)
 		-- Already-consumed presses remain physical cleanup debt, but the output
 		-- no longer holds them. Replaying their modifiers here would invent text.
-		if not consumed[key] then
+		if not consumed[key] and not modifiers[key] then
 			if not _locks.keys[current.code] and (not role or not captured[current.code]) then
 				captured[current.code] = true
 				local _, _, capture_err = _capture(current.code, InputEvent.VALUE_DOWN)
@@ -1207,7 +1213,10 @@ local function _resynchronise(source, snapshot, cohort)
 			_hold_owners[key] = _on_hold_admission == nil
 				and { token = _legacy_hold_owner, callback = nil } or nil
 		end
-		if consumed[key] then _consumed_down[key] = true end
+		if consumed[key] then
+			_consumed_down[key], _consumed_hold[key], _consumed_release[key] = true, holds[key], releases[key]
+		end
+		_locks.held_modifier_keys[key] = modifiers[key]
 	end
 	local seeded, seed_err = _locks.seed_leds(leds)
 	if not seeded then return false, seed_err end
@@ -1215,9 +1224,13 @@ local function _resynchronise(source, snapshot, cohort)
 	if snapshot then
 		if snapshot.current() ~= true then return false, "pending source query revoked" end
 	elseif held_receipt and not EvdevReader.pressed_keys_current(held_receipt) then return false, "held source query revoked" end
+	local held = {}
+	for _, hold in pairs(_consumed_hold) do
+		if _forwarded_down[hold.key] == hold.entry then held[hold.key] = hold.entry end
+	end
 	if _intercept then
 		for key, forwarded in pairs(_forwarded_down) do
-			if not pressed[key] then
+			if not pressed[key] and not held[key] then
 				local emitted = _forward_raw({ type = EVDEV_TYPE_KEY, code = forwarded.code, value = InputEvent.VALUE_UP,
 					original_source = forwarded.source }, forwarded.owner_source or forwarded.source)
 				if not emitted then
@@ -1226,7 +1239,7 @@ local function _resynchronise(source, snapshot, cohort)
 			end
 		end
 		for key, current in pairs(pressed) do
-			if not _forwarded_down[key] and not consumed[key] then
+			if not _forwarded_down[key] and not consumed[key] and not modifiers[key] then
 				local emitted = _forward_raw({ type = EVDEV_TYPE_KEY, code = current.code, value = InputEvent.VALUE_DOWN }, current.source)
 				if not emitted then
 					return false, "could not restore a key held during queue overflow"
@@ -1239,11 +1252,16 @@ local function _resynchronise(source, snapshot, cohort)
 	_forwarded_down = {}
 	if _intercept then
 		for key, current in pairs(pressed) do
-			if not consumed[key] then
+			if not consumed[key] and not modifiers[key] then
 				_forwarded_down[key] = { code = current.code, source = current.source, owner_source = current.source }
 			end
 		end
+		for key, entry in pairs(held) do _forwarded_down[key] = _forwarded_down[key] or entry end
 	end
+	for key in pairs(lifted) do
+		_consumed_release[key], _locks.held_modifier_keys[key] = releases[key], modifiers[key]
+	end
+	_source_recovery.end_lifted(lifted)
 	return true
 end
 
@@ -1427,6 +1445,16 @@ function _source_recovery.end_press(key, ev, source, identity, char)
 	if release_callback ~= nil then
 		_call_callback("consumed-key release callback", release_callback,
 			consumption_detail(ev, source, identity, char))
+	end
+end
+
+--- Ends the taken presses whose key-up was lost, as their own key-ups would.
+--- @param lifted table Physical key records, by source key.
+function _source_recovery.end_lifted(lifted)
+	for key, down in pairs(lifted) do
+		local key_up = { code = down.code, value = InputEvent.VALUE_UP }
+		if _locks.held_modifier_keys[key] then _locks.take_held_modifier_key(key_up, down.source)
+		else _source_recovery.end_press(key, key_up, down.source) end
 	end
 end
 
@@ -3798,11 +3826,7 @@ function _source_recovery.kept_presses(paths)
 			end
 		end
 	end
-	for key, down in pairs(lifted) do
-		local key_up = { code = down.code, value = InputEvent.VALUE_UP }
-		if _locks.held_modifier_keys[key] then _locks.take_held_modifier_key(key_up, down.source)
-		else _source_recovery.end_press(key, key_up, down.source) end
-	end
+	_source_recovery.end_lifted(lifted)
 	return kept
 end
 
