@@ -82,6 +82,7 @@ tells the features and that file the settings.
 | Result of a sum                                          | has        |                                                                                                                                                        |
 | Words drawn with a finger                                | has        |                                                                                                                                                        |
 | Learned words, the next word, `★` or Space to take one   | has        | the application shows them with full access only, and the keyboard does what is asked there when it opens; a long press on an offer forgets it without |
+| Typing statistics: keys, speed, errors, time             | has        | numbers alone, off at first; the application shows them with full access only                                                                          |
 | Names of the contacts                                    | has        | given by iOS without access to the contacts                                                                                                            |
 | Names of the applications, settings for one application  | impossible | iOS tells a keyboard neither ([Apple][controller])                                                                                                     |
 | Addresses recognized and offered                         | has        | the shared stories; in a text one stands behind the words                                                                                              |
@@ -128,7 +129,8 @@ tells the features and that file the settings.
 
 ## Full access
 
-Nothing that types needs it. It gives the copied texts, Copy, Cut and Paste, and the vibration. Without it iOS lets the
+Nothing that types needs it. It gives the copied texts, Copy, Cut and Paste, the vibration, and the typing statistics
+and the learned words to the application. Without it iOS lets the
 keyboard write only in its own folder: what is chosen over the keys (the layout, the hand, the skin tones) stays there, so
 the application does not show it and a backup does not hold it.
 
