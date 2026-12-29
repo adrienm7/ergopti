@@ -28,7 +28,8 @@
 	--keyviz-text-option: var(--keyviz-light, #093f6b) var(--keyviz-dark, #a9d4ff);
 	--keyviz-dead: var(--keyviz-light, #7a0019) var(--keyviz-dark, #ffb3c0);
 	--keyviz-dead-bg: var(--keyviz-light, #fff0f3) var(--keyviz-dark, #3a1720);
-	--keyviz-stripe: #000000;
+	--keyviz-stripe: var(--keyviz-light, var(--keyviz-focus))
+		var(--keyviz-dark, var(--keyviz-focus-halo));
 	--keyviz-stripe-strength: var(--keyviz-light, 0.09) var(--keyviz-dark, 0.28);
 	--keyviz-active-bg: var(--keyviz-light, #ffe28a) var(--keyviz-dark, #5a4500);
 	--keyviz-active-border: var(--keyviz-light, #6b5200) var(--keyviz-dark, #ffe28a);

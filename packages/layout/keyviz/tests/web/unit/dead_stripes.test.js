@@ -66,11 +66,15 @@ function hsl(hue, saturation, lightness) {
 	});
 }
 
-const STRIPE = rgb(valueOf('stripe'));
+// The stripe names another color in each theme: both are read where they are written.
+const STRIPES = [...valueOf('stripe').matchAll(/var\(--keyviz-(?!light|dark)([\w-]+)\)/g)].map(
+	([, name], side) => rgb(themed(name)[side])
+);
+assert.equal(STRIPES.length, 2, 'a stripe for each theme');
 
 /** A band is seen, soft, and leaves the type its contrast. */
-function expectBand(face, strength, types, what) {
-	const band = over(STRIPE, strength, face);
+function expectBand(face, [stripe, strength], types, what) {
+	const band = over(stripe, strength, face);
 	const step = contrast(face, band);
 	assert.ok(step >= SEEN && step <= SOFT, `${what}: a band ${step.toFixed(2)}:1 from its key`);
 	assert.ok(luminance(band) < luminance(face), `${what}: the band is the darker one`);
@@ -84,7 +88,12 @@ test('the stripes of every finger are its color a little darker, the type at 7:1
 	for (const [side, theme] of ['light', 'dark'].entries()) {
 		const types = TYPES.map((name) => [name, rgb(themed(name)[side])]);
 		for (const face of ['key-bg', ...FINGERS.map((finger) => `finger-${finger}`)])
-			expectBand(rgb(themed(face)[side]), strengths[side], types, `${theme} ${face}`);
+			expectBand(
+				rgb(themed(face)[side]),
+				[STRIPES[side], strengths[side]],
+				types,
+				`${theme} ${face}`
+			);
 	}
 });
 
@@ -99,7 +108,7 @@ test('the stripes of the classic look are its keys a little darker, white type a
 			parseFloat(valueOf(`classic-${name}`, after))
 		);
 		const face = over(hsl(hue, saturation / 100, lightness / 100), opacity, backdrop);
-		expectBand(face, strength, white, after);
+		for (const stripe of STRIPES) expectBand(face, [stripe, strength], white, after);
 	}
 	// A pointed key turns pale, its type dark.
 	const [red, green, blue, share] = valueOf('classic-hover')
@@ -107,7 +116,7 @@ test('the stripes of the classic look are its keys a little darker, white type a
 		.map(Number);
 	expectBand(
 		over([red, green, blue], share, backdrop),
-		Number(valueOf('classic-stripe-hover-strength')),
+		[STRIPES[0], Number(valueOf('classic-stripe-hover-strength'))],
 		[['hover text', rgb(valueOf('classic-hover-text'))]],
 		'a pointed key'
 	);

@@ -529,6 +529,21 @@ var KEYVIZ = (function(exports) {
 		if (layer === "command" || layer === "layer") return [layer];
 		return layer.split("_").filter((part) => COMBINING.includes(part));
 	}
+	// packages/layout/keyviz/src/common/openers.js
+	function openers(model, deadKey, slots) {
+		const starting = Object.entries(deadKey === null ? {} : model.keys).flatMap(([code, cells]) => {
+			const layers = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
+			return layers.length === 0 ? [] : [{
+				code,
+				cells,
+				layers
+			}];
+		});
+		const shown = slots.map(({ layer }) => layer);
+		const seen = starting.filter(({ layers }) => layers.some((layer) => shown.includes(layer)));
+		if (seen.length > 0) return new Map(seen.map(({ code, cells }) => [code, cells]));
+		return new Map(starting.map(({ code, cells, layers }) => [code, { [shown[0]]: cells[layers[0]] }]));
+	}
 	// packages/layout/keyviz/src/common/text.js
 	const DOTTED_CIRCLE = "◌";
 	const SPACING_ACCENTS = Object.freeze({
@@ -700,24 +715,6 @@ var KEYVIZ = (function(exports) {
 		}
 		return out;
 	}
-	function openers(model, deadKey, slots) {
-		const all = new Map();
-		if (deadKey === null) return all;
-		const layers = slots.map(({ layer }) => layer);
-		for (const [code, cells] of Object.entries(model.keys)) {
-			const starting = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
-			if (starting.length === 0) continue;
-			const shown = starting.find((layer) => layers.includes(layer));
-			const layer = shown ?? starting[0];
-			all.set(code, {
-				cell: cells[layer],
-				layer,
-				shown: shown !== void 0
-			});
-		}
-		const seen = [...all].filter(([, { shown }]) => shown);
-		return seen.length > 0 ? new Map(seen) : all;
-	}
 	function buildViewModel(model, geometry, options = {}) {
 		validateGeometry(geometry);
 		const labels = mergeLabels(options.labels);
@@ -764,7 +761,7 @@ var KEYVIZ = (function(exports) {
 				tooltip: custom.tooltip ?? null
 			};
 			const opener = starts.get(source);
-			const row = opener?.shown ? model.keys[source] : opener ? void 0 : cells[source];
+			const row = opener ?? cells[source];
 			if (opener) view.classes.push("keyviz-dead-open");
 			const overlay = options.overlay?.keys?.[source];
 			if (options.overlay && overlay) {
@@ -785,7 +782,6 @@ var KEYVIZ = (function(exports) {
 				name: custom.caption,
 				captionSize: custom.captionSize
 			});
-			else if (opener && !opener.shown && !custom.legend && !custom.tap) view.legends.push(cellLegend(opener.cell, "single", opener.layer));
 			else if (row && !custom.legend && !custom.tap) {
 				if (typeof remap === "object" && remap.layer) {
 					const layer = model.combinations[remap.layer] ?? remap.layer;
