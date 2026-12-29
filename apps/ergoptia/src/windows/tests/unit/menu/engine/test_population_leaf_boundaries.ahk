@@ -31,6 +31,10 @@ _PLB_Refusals(State) {
 	Lines := _DRB_Logged(() => AssertTrue(Owner.Fill(Deep, _PEB_Rows(3), "plb_deep", MR_MAX_LIST_DEPTH + 1) == Deep))
 	AssertEqual(0, _MenuItemCount(Deep))
 	AssertEqual(1, _DRB_Count(Lines, "List 'plb_deep' nests deeper than"), "a list too deep is refused whole")
+	Drawn := []
+	_MWT_Override(_MR_RenderRows, (Self, Target, Rows, *) => (Drawn.Push(Rows.Length), 0),
+		() => Owner.Fill(Deep, _PEB_Rows(3), "plb_deep", MR_MAX_LIST_DEPTH + 1))
+	AssertEqual("3", _TSCS_Join(Drawn), "and not row by row")
 }
 Test("menu leaf: a refused completion says why and stops the background work (menu-leaf-boundaries)",
 	(*) => _PBB_Run(_PLB_Refusals))
