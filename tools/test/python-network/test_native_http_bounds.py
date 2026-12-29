@@ -151,6 +151,18 @@ class FrameTests(BoundsTestCase):
         native.NativeHTTPResponse(whole.URL, (), idle_timeout=30).close()
         self.assertIs(json.loads(self.received()[1])["direct"], False)
 
+    def test_a_time_over_before_the_worker_starts_is_told_when_it_is_written_to(self):
+        time = self.clock()
+        worker = self.resolved.return_value
+
+        def slowly():
+            time.now += 1000
+            return worker
+
+        self.resolved.side_effect = slowly
+        error = self.refused("deadline", self.open)
+        self.diagnostic(error, stage="native_write")
+
     def test_an_invalid_duration_is_refused_although_the_worker_answers(self):
         self.script(terminal())
         for options in ({"timeout": 0}, {"timeout": "1"}, {"idle": 0}):
