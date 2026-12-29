@@ -151,10 +151,40 @@ test('a call made for its effect is removed', () => {
 	assert.deepEqual(gone('x = y\ng()'), ['g() -> do end']);
 });
 
+test('a word only AutoHotkey reserves is a name like another', () => {
+	assert.deepEqual(only('loop.run()\ndefault()\nclass = 1', 'statement'), [
+		'loop.run() -> do end',
+		'default() -> do end'
+	]);
+	assert.deepEqual(only('x = loop\nstatic = case', 'assignment'), [
+		'x = loop -> do end',
+		'static = case -> do end'
+	]);
+	assert.deepEqual(only('x = global - 1', 'arithmetic'), ['- -> +']);
+	assert.deepEqual(only('x = global - 1', 'sign'), []);
+});
+
+test('a label ends the assignment before it and opens the statement after it', () => {
+	assert.deepEqual(only('x = 1\n::next::\nf()', 'assignment'), ['x = 1 -> do end']);
+	assert.deepEqual(only('x = 1\n::next::\nf()', 'statement'), ['f() -> do end']);
+});
+
+test('statements sharing a line are removed one by one', () => {
+	assert.deepEqual(only('x = y f()', 'statement'), ['f() -> do end']);
+	assert.deepEqual(only('f(); g() h()', 'statement'), [
+		'f() -> do end',
+		'g() -> do end',
+		'h() -> do end'
+	]);
+	assert.deepEqual(only('if a then f() return end', 'statement'), ['f() -> do end']);
+	assert.deepEqual(only('local function f(a) x = 1 g() end', 'statement'), ['g() -> do end']);
+	assert.deepEqual(only('local function f(a) x = 1 g() end', 'assignment'), ['x = 1 -> do end']);
+	assert.deepEqual(only('while a do break\nf() end', 'statement'), ['f() -> do end']);
+});
+
 test('a call whose value is used, or one that is no call, is not a statement', () => {
 	for (const source of [
 		'local x = f()',
-		'x = y f()',
 		'a.b',
 		'a[f()]',
 		't = { f() }',
