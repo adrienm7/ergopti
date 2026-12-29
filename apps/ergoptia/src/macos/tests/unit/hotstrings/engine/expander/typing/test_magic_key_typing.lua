@@ -142,6 +142,18 @@ helpers.describe("keymap capital magic key", function()
 		end)
 	end)
 
+	it("fires a literal trigger of a switched-on group that ends in the magic letter", function()
+		World.with(function(w)
+			assert(w.keymap.set_trigger_char("m") == true)
+			w.keymap.set_group_context("towns")
+			add(w, "cdm", "charlie", { auto_expand = true })
+			w.state.groups.towns = { enabled = true }
+			w.type(" cd")
+			helpers.assert_eq(w.down(0, "m"), true)
+			helpers.assert_eq(w.state.buffer, " charlie")
+		end)
+	end)
+
 	it("fires the expansion its visible preview advertises, however late", function()
 		--- Types « CDM » late over a literal trigger ending in the magic letter.
 		local function late(visible, body)

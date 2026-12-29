@@ -51,6 +51,8 @@ local TextUtils = require("core.text.engine.utils_core")
 -- unchanged snapshot already exists on disk.
 local _cache_provider = nil
 local PARSE_ERROR = {}
+-- Set by the line being parsed when it is skipped alone (`malformed`).
+local _line_refused = false
 
 -- A priority goes from 0 to this value (the schema of the hotstring files).
 local HIGHEST_PRIORITY = 100
@@ -122,12 +124,18 @@ end
 
 --- What a malformed key or text answers: it refuses the file, as it always did,
 --- unless it opens with an apostrophe. Such a line was skipped alone before the
---- literal texts were read, and still is, as on Windows.
+--- literal texts were read, and still is, as on Windows. A refused file, a literal
+--- text never closed inside a table included, stays refused here for those who
+--- may write it: a loader registers its other lines (readable_source.lua).
 --- @param s string The input string.
 --- @param i number Index of its first character.
 --- @return table|nil refusal PARSE_ERROR, or nil for the line alone.
 local function malformed(s, i)
-	if s:byte(i) == APOSTROPHE then return nil end
+	if s:byte(i) == APOSTROPHE then
+		-- The line number reaches the caller, so that the user can be told.
+		_line_refused = true
+		return nil
+	end
 	return PARSE_ERROR
 end
 
@@ -262,6 +270,11 @@ local function parse_entry(line, hotstring)
 
 	local result = {}
 	local seen = {}
+	-- A text cut short by a stray quote would otherwise be kept, its flags dropped:
+	-- after a text comes a comma, the closing brace, the end or the next member.
+	local function ends_value(at)
+		return line:find("^%s*[,}]", at) or line:find("^%s*$", at) or line:find("^%s*[%w_]+%s*=", at)
+	end
 	while i <= #line do
 		-- One member per turn: an optional comma, a key, an equals sign. Anything
 		-- else ends the table, its closing brace first.
@@ -278,7 +291,7 @@ local function parse_entry(line, hotstring)
 		local first = line:byte(i)
 		if first == QUOTE or first == APOSTROPHE then
 			local val, ni = parse_string_value(line, i)
-			if val == nil then return malformed(line, i) end
+			if val == nil or not ends_value(ni) then return malformed(line, i) end
 			result[key] = val
 			i = ni
 		elseif first == OPENING_BRACKET then
@@ -524,7 +537,8 @@ end
 
 --- Parses either source through the same semantic state machine.
 --- @param lines function Factory returning a line iterator.
---- @return table document Parsed document or an empty rejected document.
+--- @return table document Parsed document or an empty rejected document. Its
+---   `refused_lines`, when present, numbers the lines skipped alone.
 --- @return boolean committed Whether every source line was accepted.
 local function parse_lines(lines)
 	local result = {
@@ -561,6 +575,7 @@ local function parse_lines(lines)
 	local section_definitions = {}
 	local value_depth, value_quote = 0, nil
 	local value_lines = {}   -- The lines of the open value, without their comments
+	local line_number, record_line = 0, 0
 
 	local function claim_section_definition(section, key)
 		local seen = section_definitions[section]
@@ -575,11 +590,15 @@ local function parse_lines(lines)
 
 	local read_ok = pcall(function()
 		for raw_line in lines() do
+			line_number = line_number + 1
 			if first_line then
 				raw_line = Bom.strip_prefix(raw_line)
 				first_line = false
 			end
 			local line = trim_line(raw_line)
+			-- A value written over several lines is told by its first one.
+			if value_depth <= 0 and value_quote == nil then record_line = line_number end
+			_line_refused = false
 
 			-- A table-looking physical line inside an assignment is value data.
 			-- Share the writer's lexical state instead of interpreting it as a header.
@@ -750,6 +769,8 @@ local function parse_lines(lines)
 
 			elseif mode == "section" then
 				local entry = parse_entry(line, hotstring_sections[current_sec] == true)
+				-- A skipped line claims no trigger.
+				if _line_refused then goto continue end
 				if entry == PARSE_ERROR then
 					semantic_ok = false
 					return
@@ -778,6 +799,10 @@ local function parse_lines(lines)
 			end
 
 			::continue::
+			if _line_refused then
+				result.refused_lines = result.refused_lines or {}
+				result.refused_lines[#result.refused_lines + 1] = record_line
+			end
 		end
 	end)
 
@@ -879,6 +904,9 @@ function M.parse(path)
 		Logger.error(LOG, "TOML file read did not commit (failure content withheld).")
 		return empty_document(), false
 	end
+
+	-- A snapshot would forget the refused lines, and the next boot not tell them.
+	if result.refused_lines then source_identity = nil end
 
 	-- Refresh the on-disk snapshot so the next boot takes the fast path. Wrapped
 	-- so a read-only cache dir can never break a successful parse.

@@ -155,29 +155,43 @@ helpers.describe("what the scope names", function()
 	end)
 end)
 
-helpers.describe("a new collision priority", function()
-	local function reloads(before, after)
-		local seen = {}
-		World.run(function(world)
-			for _, name in ipairs({ "rolls", "autocorrection" }) do world.keymap.add_group(name, {}) end
-			world.keymap.inventory = { rolls = { sections = {}, metadata = {} },
-				autocorrection = { sections = {}, metadata = {} } }
-			world.store.committed.overrides = before
-			world.parsed = after
-			World.prepare(world)
-			world.ports.runtime.apply({}, {})
-			for _, call in ipairs(world.keymap.log) do
-				if call[1] == "disable_group" then seen[#seen + 1] = call[2] end
-			end
-		end)
-		return seen
-	end
+-- The groups an apply reloads when the overrides go from `before` to `after`.
+local function reloads(before, after, listed)
+	local seen = {}
+	World.run(function(world)
+		for _, name in ipairs({ "rolls", "autocorrection" }) do world.keymap.add_group(name, {}) end
+		world.keymap.inventory = { rolls = { sections = {}, metadata = {} },
+			autocorrection = { sections = {}, metadata = {} } }
+		if listed then
+			-- The engine's own walk order, which the reload order must not follow.
+			setmetatable(world.keymap.inventory, { __pairs = function(entries)
+				local index = 0
+				return function()
+					index = index + 1
+					local name = listed[index]
+					if name then return name, entries[name] end
+				end, entries, nil
+			end })
+		end
+		world.store.committed.overrides = before
+		world.parsed = after
+		World.prepare(world)
+		world.ports.runtime.apply({}, {})
+		for _, call in ipairs(world.keymap.log) do
+			if call[1] == "disable_group" then seen[#seen + 1] = call[2] end
+		end
+	end)
+	return seen
+end
 
+helpers.describe("a new collision priority", function()
 	helpers.it("reloads the groups it concerns, in name order", function()
 		helpers.assert_eq(reloads({}, {}), {})
 		helpers.assert_eq(reloads({ rolls = { priority = 1 } }, { rolls = { priority = 2 } }), { "rolls" })
 		helpers.assert_eq(reloads({}, { rolls = { priority = 2 }, autocorrection = { priority = 3 } }),
 			{ "autocorrection", "rolls" })
+		helpers.assert_eq(reloads({}, { rolls = { priority = 2 }, autocorrection = { priority = 3 } },
+			{ "rolls", "autocorrection" }), { "autocorrection", "rolls" })
 		helpers.assert_eq(reloads({ rolls = { sections = { a = { priority = 1 } } } }, {}), { "rolls" })
 		helpers.assert_eq(reloads({}, { rolls = { sections = { a = { priority = 1 } } } }), { "rolls" })
 		helpers.assert_eq(reloads({ rolls = { sections = { a = { priority = 1 } } } },
