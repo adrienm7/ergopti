@@ -17,6 +17,7 @@ local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
+local Subjects = require("dictionary.engine.words.grammar.subjects")
 local Conjugations = require("dictionary.engine.words.grammar.conjugations")
 local Rules = require("dictionary.engine.words.data.rules")
 local Contest = require("dictionary.engine.words.contest")
@@ -89,8 +90,9 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 		for _, name in ipairs(rules:texts(prefix .. ".abbreviations")) do self.names[name] = true end
 	end
 	for _, name in ipairs(rules:list("correction.abbreviations")) do self.names[name] = true end
-	self.homophones = Homophones.new(rules, languages, length)
-	self.conjugations = Conjugations.new(rules, languages, letters)
+	local subjects = Subjects.new(rules, languages, letters)
+	self.homophones = Homophones.new(rules, languages, length, subjects)
+	self.conjugations = Conjugations.new(rules, languages, letters, subjects, self.homophones)
 	self.shorthands = {}
 	for _, vocabulary in ipairs(languages) do
 		local whole = {}
@@ -364,9 +366,7 @@ end
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
 	local agreed = self:agreeing(context, next_word, beyond, strength)
-	-- « s’il vois plaît » is « vous »: a slip that wrote another word tells more than the verb it happens to be.
-	if agreed == nil or (alone ~= nil and agreed.text ~= self.letters:to_lower(alone.text)) then return alone end
-	return agreed
+	return self:is_agreed(context.typed, alone, agreed) and agreed or alone
 end
 
 --- What the words around say of a word, before its verb is made to agree with its subject.
@@ -397,38 +397,6 @@ function Engine:judged_alone(context, next_word, beyond, strength, touches, stra
 	if not self:is_capital(contest.shown, asked.inside) then return nil end
 	return { text = letters:write(contest.shown, shape) .. self:lost_comma(typed, contest.word, next_word),
 		kind = contest.kind }
-end
-
---- What a word already written could have been, best first: its other accents, then the words a mistake away.
---- Unlike a correction, it answers for a right word too: the user asked.
---- @return table The texts.
-function Engine:alternatives(context, count)
-	if count < 1 then error("alternatives wanted: " .. count, 2) end
-	local letters = self.letters
-	local chosen = {}
-	local typed = letters:to_lower(context.typed)
-	local shape = letters:shape(context.typed)
-	if typed == nil or typed == "" or shape == Letters.MIXED then return chosen end
-	local plain = letters:fold(typed)
-	local learned_after = self.user:after(context.second)
-	local accents, mistakes = Contest.listing(), Contest.listing()
-	for _, vocabulary in ipairs(self.languages) do
-		local place = Place.at(self, vocabulary, context, learned_after)
-		self:compare_same_letters(place, plain, accents)
-		self:compare_accents(place, typed, plain, accents)
-		if length(typed) >= self.min_word_length then
-			self:compare_edits(place, typed, shape ~= Letters.LOWER, nil, mistakes)
-			if not self:is_right(typed, shape) then self:compare_splits(place, context, typed, true, mistakes) end
-		end
-	end
-	for _, listing in ipairs({ accents, mistakes }) do
-		for _, entry in ipairs(Contest.ranked(listing.offers)) do
-			local text = letters:write(entry.text, shape)
-			if #chosen == count or (listing == mistakes and entry.score < self.min_score) then break end
-			if text ~= context.typed and not contains(chosen, text) then chosen[#chosen + 1] = text end
-		end
-	end
-	return chosen
 end
 
 --- Whether two words may be one that a space cut in two: lower-case words without apostrophe, long enough.

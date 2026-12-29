@@ -162,6 +162,31 @@ alone (`signs.txt`).
 | Written as it is heard        | 20 → 92     | 20 → 95     | 51 → 94    | 65 → 87     | 56 → 90     | 83 → 95    | 62 → 94     | 55 → 90     |
 | Right words changed, of 1,000 | 3.02 → 1.83 | 2.15 → 2.02 | 0.62 → 0.4 | 0.87 → 0.47 | 0.58 → 0.44 | 0.7 → 0.35 | 1.56 → 1.42 | 0.93 → 0.54 |
 
+Two kinds are asked where a language names its persons and its endings in
+`confused_words.txt`: the verb in the form of another person (« tu mangent »), and an
+ending of the wrong gender or number after a verb that tells it (« elle est parti »).
+Measured on 2026-12-30 on the same sentences, before the rules below and with them, once
+the next word is known:
+
+|                                        | French      | French talk | English   |
+| -------------------------------------- | ----------- | ----------- | --------- |
+| The form of another person             | 64 → 83     | 68 → 80     | 58 → 59   |
+| The gender or the number of the ending | 32 → 49     | 41 → 62     |           |
+| Right words changed, of 1,000          | 1.83 → 1.69 | 2.02 → 1.98 | 0.4 → 0.4 |
+
+- The rules of grammar are lines of a language in `context.toml`: the persons and both
+  moods of the verbs (« il faut que tu fasses »), « nous » and « vous » where a clause
+  opens, a noun read as its pronoun (« la voiture va »), what a subject and its verb tell
+  of a participle (« elle est partie »), and the plural after a noun (« des voitures
+  rouges »). A noun that tells no gender leaves it alone: « les filles sont parti » is
+  « partis ».
+- What the rules find right is left alone, however seldom it is written: « il faut que je
+  voie », « les photos que j’ai prises ».
+- The phones judge the last word again when an earlier one changed: « les voiture son
+  rouge. » is « les voitures sont rouges. ». The computers do not know which sign ended the
+  last word, so they put that one right once another word follows.
+- The word at the cursor offers its accents, then its other forms (`other_endings`, the
+  conjugation), then the words a mistake away.
 - The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.
 - Before the next word is known, two mistakes are repaired for 39 % of the French words
   (20 before) and words that exist are hardly touched.

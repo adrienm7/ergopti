@@ -144,8 +144,8 @@ local function corrected(self, engine, before, context, strength)
 	return nil
 end
 
---- The word before the last one made to agree with its subject, now that the last one is known, and the last one as
---- it becomes: « tu a fait » is « tu as fait ». Nil when that word stays, or when the last one took it in (a join).
+--- The word before the last one made to agree with the words around it, now that the last one is known, and the last
+--- one as it becomes: « tu a fait » is « tu as fait ». Nil when that word stays, or when the last one took it in (a join).
 local function agreed_before(self, engine, before, context, made, strength)
 	if made and made.kind == Engine.JOIN then return nil end
 	local word = made and made.word or context.typed
@@ -159,7 +159,7 @@ local function agreed_before(self, engine, before, context, made, strength)
 	local previous = self:context_of(left)
 	if previous.typed == "" or not engine:could_agree(previous, next_word) then return nil end
 	local agreed = engine:correct(previous, next_word, nil, strength, nil, {})
-	if agreed == nil or agreed.kind ~= Engine.GRAMMAR then return nil end
+	if agreed == nil or not (agreed.kind == Engine.GRAMMAR or agreed.is_alike) then return nil end
 	local both = previous.typed .. " " .. word
 	return { text = agreed.text .. " " .. last, erase = Text.length(both), kind = agreed.kind, word = both }
 end

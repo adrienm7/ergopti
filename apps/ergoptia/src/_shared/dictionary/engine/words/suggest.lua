@@ -284,4 +284,50 @@ end
 
 
 
+
+
+
+-- ===================================
+-- ===================================
+-- ======= 3/ Alternatives ===========
+-- ===================================
+-- ===================================
+
+--- What a word already written could have been, best first: its other accents, then its other forms (« voiture »
+--- and « voitures », « mange » and « mangent »), then the words a mistake away.
+--- Unlike a correction, it answers for a right word too: the user asked.
+--- @return table The texts.
+function M:alternatives(context, count)
+	if count < 1 then error("alternatives wanted: " .. count, 2) end
+	local letters = self.letters
+	local chosen = {}
+	local typed = letters:to_lower(context.typed)
+	local shape = letters:shape(context.typed)
+	if typed == nil or typed == "" or shape == Letters.MIXED then return chosen end
+	local plain = letters:fold(typed)
+	local learned_after = self.user:after(context.second)
+	local accents, forms, mistakes = Contest.listing(), Contest.listing(), Contest.listing()
+	for _, vocabulary in ipairs(self.languages) do
+		local place = Place.at(self, vocabulary, context, learned_after)
+		self:compare_same_letters(place, plain, accents)
+		self:compare_accents(place, typed, plain, accents)
+		if vocabulary:place_of(typed) >= 0 then
+			self:compare_all(place, typed, self.homophones:others_of(vocabulary, typed).list, false, forms)
+			self:compare_all(place, typed, self.conjugations:others_of(vocabulary, typed), false, forms)
+		end
+		if length(typed) >= self.min_word_length then
+			self:compare_edits(place, typed, shape ~= Letters.LOWER, nil, mistakes)
+			if not self:is_right(typed, shape) then self:compare_splits(place, context, typed, true, mistakes) end
+		end
+	end
+	for _, listing in ipairs({ accents, forms, mistakes }) do
+		for _, entry in ipairs(Contest.ranked(listing.offers)) do
+			local text = letters:write(entry.text, shape)
+			if #chosen == count or (listing == mistakes and entry.score < self.min_score) then break end
+			if text ~= context.typed and not U.contains(chosen, text) then chosen[#chosen + 1] = text end
+		end
+	end
+	return chosen
+end
+
 return M

@@ -150,7 +150,7 @@ public class WordDataTest {
 			{ "la mortes", "saison", "mort" },
 			{ "un gouts", "amer", "gout" },
 			{ "ne les aide", "pas", null },
-			{ "elles sont parti", "hier", null },
+			{ "elles sont parti", "hier", "parties" },
 			{ "tu es à", Context.START, null },
 			{ "il a mange", "une", "mangé" },
 		})
@@ -534,12 +534,82 @@ public class WordDataTest {
 		Assert.assertEquals("are", corrected(two, "en", "they is", "happy"));
 	}
 
-	/** A word of one letter has other accents to choose from, and no mistake to look for. */
+	/** What the rules of French alone tell, and what they leave alone: the right words are as many as the wrong ones. */
+	@Test
+	public void grammarOfFrench() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		for (String[] g : new String[][] {
+			{ "elle est fort", "jolie", null },
+			{ "elle est née", "ici", null },
+			{ "un chats", "noir", "chat" },
+			{ "des chat", "noirs", "chats" },
+			{ "des voitures rouge", "sont", "rouges" },
+			{ "parce qu’on a faites", "les", "fait" },
+			{ "les photos que j’ai prises", "hier", null },
+			{ "elle a continue", "à", null },
+			{ "s’il vois", "plaît", "vous" },
+			{ "il faut que je voie", "la", null },
+			{ "que je voie", "la", null },
+			{ "vous manger", "une", "mangez" },
+			{ "vous mangé", "une", "mangez" },
+			{ "ce que nous dit", "la", null },
+			{ "ce que nous xyz", "la", null },
+			{ "je es", "bons", "les" },
+			{ "je ont", "vu", null },
+			{ "on nous ont", "dit", null },
+			{ "la voiture vont", "vite", "va" },
+			{ "une amie est venu", "hier", "venue" },
+			{ "mon amie est venu", "hier", null },
+			{ "les petites voitures est", "là", "sont" },
+			{ "je crois que la voiture vont", "vite", "va" },
+			{ "ce que les gens dise", "là", "disent" },
+			{ "tu ne me le lui", "dis", null },
+			{ "vas-tu mange", "là", null },
+			{ "les enfants a", "la", "à" },
+			{ "avec elle est", "venu", null },
+			{ "il parles", "bien", "parle" },
+			{ "nous a dit", "que", null },
+			{ "mange", "bien", null },
+			{ "elle n’est pas parti", "hier", "partie" },
+			{ "il faut que tu fais", "la", "fasses" },
+			{ "la plupart sont", "là", null },
+			{ "que les enfants fasse", "la", "fassent" },
+			{ "qu’il ai", "raison", "ait" },
+			{ "tu mangeait", "bien", "mangeais" },
+			{ "nous étions", "là", null },
+			{ "que nous mangeons", "bien", null },
+			{ "que nous ont", "dit", null },
+			{ "à la gare est", "là", null },
+			{ "la, voiture vont", "vite", null },
+			{ "le chat des voisins est", "là", null },
+			{ "les gars en joue", "bien", null },
+			{ "les gars se joue", "bien", null },
+		})
+			Assert.assertEquals(g[0] + " " + g[1], g[2], corrected(french, "fr", g[0], g[1]));
+	}
+
+	/** The word at the cursor offers its other forms: what a verb, a noun and an adjective can be. */
+	@Test
+	public void otherForms() throws IOException {
+		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
+		for (String[] g : new String[][] {
+			{ "la voiture", "voitures" },
+			{ "elle mange", "mangent" },
+			{ "tu vas", "va" },
+			{ "il est petit", "petite" },
+			{ "les chevaux", "cheval" },
+		}) {
+			Context at = Context.of(g[0], rules().elisions("fr"), letters());
+			Assert.assertTrue(g[0], french.alternatives(at, 6).contains(g[1]));
+		}
+	}
+
+	/** A word of one letter has other accents and other persons to choose from, and no mistake to look for. */
 	@Test
 	public void otherAccents() throws IOException {
 		WordEngine french = engine("fr", "french", new UserWords(letters(), rules()), rules());
 		Context at = Context.of("il va a", rules().elisions("fr"), letters());
-		Assert.assertEquals(Collections.singletonList("à"), french.alternatives(at, 3));
+		Assert.assertEquals(java.util.Arrays.asList("à", "ai", "as"), french.alternatives(at, 3));
 	}
 
 	/** A word written short is written whole, in the language where it is one, unless the user keeps it. */

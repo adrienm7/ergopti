@@ -68,7 +68,8 @@ function replayLines(vectors) {
 		['correct', 'correct'],
 		['mend', 'mend'],
 		['join', 'join'],
-		['next_letters', 'next-letters']
+		['next_letters', 'next-letters'],
+		['alternatives', 'alternatives']
 	]) {
 		for (const c of vectors[table]) {
 			lines.push({
