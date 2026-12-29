@@ -82,10 +82,10 @@
 			"reason": "Maintainer scripts, source-review declarations and the parity, evidence and requirement tables consumed by code generators, and installer scripts no driver invokes.",
 			"patterns": [
 				"ergoptia/src/_shared/settings/data/features/behaviors.json",
-				"ergoptia/src/_shared/settings/data/features/linux_evidence.json",
-				"ergoptia/src/_shared/settings/data/features/phone_parity.toml",
-				"ergoptia/src/_shared/settings/data/features/platform_parity.toml",
-				"ergoptia/src/_shared/settings/data/features/requirements.toml",
+				"**/_shared/settings/data/features/linux_evidence.json",
+				"**/_shared/settings/data/features/phone_parity.toml",
+				"**/_shared/settings/data/features/platform_parity.toml",
+				"**/_shared/settings/data/features/requirements.toml",
 				"ergoptia/src/macos/ai/data/generate_models.py",
 				"ergoptia/src/_shared/ai/data/validate_*.py",
 				"ergoptia/src/_shared/core/network/native/**"

@@ -93,9 +93,9 @@
 			"name": "behavior-review-metadata",
 			"globs": [
 				"apps/ergoptia/src/_shared/settings/data/features/behaviors.json",
-				"apps/ergoptia/src/_shared/settings/data/features/phone_parity.toml",
-				"apps/ergoptia/src/_shared/settings/data/features/platform_parity.toml",
-				"apps/ergoptia/src/_shared/settings/data/features/requirements.toml"
+				"**/_shared/settings/data/features/phone_parity.toml",
+				"**/_shared/settings/data/features/platform_parity.toml",
+				"**/_shared/settings/data/features/requirements.toml"
 			],
 			"why": "Reviewed source-owner declarations and the parity and requirement tables feed the website and documentation generators only; the driver never reads this contributor metadata."
 		},
