@@ -62,7 +62,8 @@ function checkReceipts(root, receipts, rewrites) {
 /**
  * Every sha256 pin of a file the rename rewrites: a review receipt, a fixed
  * source image of a test. The pin follows the file, which the rename changes
- * only by its folder name.
+ * only by its folder name. A file that holds such a pin changes with it, so the
+ * pins of that file follow too, however long the chain.
  * @param {string} root The checkout.
  * @param {{source: string, file: string}[]} rewrites
  * @param {string[]} files Tracked files outside history.
@@ -70,15 +71,26 @@ function checkReceipts(root, receipts, rewrites) {
  * @returns {{holder: string, pinned: string, file: string}[]}
  */
 function hashPins(root, rewrites, files, target) {
-	const bySha = new Map(
-		rewrites.map((r) => [sha256(fs.readFileSync(path.join(root, r.source))), r.file])
-	);
-	const pins = [];
+	const shaOf = (rel) => sha256(fs.readFileSync(path.join(root, rel)));
+	const held = new Map();
 	for (const rel of files) {
-		const text = readAt(root, rel);
-		if (text === null) continue;
-		for (const [pinned] of text.matchAll(HEX64))
-			if (bySha.has(pinned)) pins.push({ holder: target(rel), pinned, file: bySha.get(pinned) });
+		const digests = new Set((readAt(root, rel) ?? '').match(HEX64));
+		if (digests.size) held.set(rel, digests);
+	}
+	const pins = [];
+	let changed = new Map(rewrites.map((r) => [shaOf(r.source), r.file]));
+	const seen = new Set(changed.values());
+	while (changed.size) {
+		const next = new Map();
+		for (const [rel, digests] of held) {
+			const holder = target(rel);
+			const mine = [...digests].filter((pinned) => changed.has(pinned));
+			pins.push(...mine.map((pinned) => ({ holder, pinned, file: changed.get(pinned) })));
+			if (mine.length === 0 || seen.has(holder)) continue;
+			seen.add(holder);
+			next.set(shaOf(rel), holder);
+		}
+		changed = next;
 	}
 	return pins;
 }
@@ -123,15 +135,23 @@ function restampTranslations(root, folders) {
 }
 
 /**
- * Points every hash pin at its file as the rename and its fixes left it.
+ * Points every hash pin at its file as the rename and its fixes left it, a file
+ * that holds pins of its own only once those are written.
  * @param {string} root The checkout.
  * @param {{holder: string, pinned: string, file: string}[]} pins
  */
 function resealPins(root, pins) {
-	for (const { holder, pinned, file } of pins) {
-		const abs = path.join(root, holder);
-		const now = sha256(fs.readFileSync(path.join(root, file)));
-		fs.writeFileSync(abs, fs.readFileSync(abs, 'utf8').split(pinned).join(now));
+	let left = pins;
+	while (left.length) {
+		const waiting = new Set(left.map((pin) => pin.holder));
+		const ready = left.filter((pin) => !waiting.has(pin.file));
+		if (ready.length === 0) throw new Error(`files pin each other: ${[...waiting].join(', ')}`);
+		for (const { holder, pinned, file } of ready) {
+			const abs = path.join(root, holder);
+			const now = sha256(fs.readFileSync(path.join(root, file)));
+			fs.writeFileSync(abs, fs.readFileSync(abs, 'utf8').split(pinned).join(now));
+		}
+		left = left.filter((pin) => waiting.has(pin.file));
 	}
 }
 

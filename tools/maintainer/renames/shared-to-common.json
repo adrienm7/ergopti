@@ -414,6 +414,11 @@
 			"file": "{tools.test}/test-package-builds-stamp-commit.cjs",
 			"mode": "package-tests",
 			"reason": "Stages or reads a Linux package, whose tree keeps _shared."
+		},
+		{
+			"file": "{tools.test}/mutation/tools/build/render-arch-pkgbuild.test.js",
+			"mode": "package-tests",
+			"reason": "The stamp member of the tarball."
 		}
 	]
 }

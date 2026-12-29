@@ -31,6 +31,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 // The planted checkout is a Git repository: no inherited GIT_DIR may redirect it.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 const { moveContext, rewriteText, plan } = require('../maintainer/rename-folder.cjs');
+const { resealPins } = require('../lib/modules/rename-fixups.cjs');
 
 const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
@@ -45,10 +46,12 @@ const MANIFEST = {
 };
 
 const PINNED = 'local x = "../_shared/core"\n';
+const PINS = `{ "boot": "${sha256(PINNED)}" }\n`;
 const FILES = {
 	'app/src/_shared/core/a.lua': '-- the _shared tree\nlocal _shared = nil\nreturn "_shared/core"\n',
 	'app/src/linux/boot.lua': PINNED,
-	'app/src/linux/pins.json': `{ "boot": "${sha256(PINNED)}" }\n`,
+	'app/src/linux/pins.json': PINS,
+	'app/src/linux/approval.json': `{ "pins": "${sha256(PINS)}" }\n`,
 	'scripts/check.cjs': "const re = /^(linux|_shared)\\//; const p = appPath('_shared', 'x');\n",
 	'scripts/test_shared_bubble.cjs': '// test_shared_bubble keeps its name\n',
 	'build/package.sh': 'cp -r "$ROOT/app/src/_shared/." "$BUILD/_shared/"\n',
@@ -137,10 +140,13 @@ try {
 	);
 	assert.deepEqual(result.unused, [], 'every keep rule matched');
 
-	// A pin of a rewritten file follows it; a history file keeps its words, its link follows.
+	// A pin of a rewritten file follows it, and so does a pin of the file that holds it; a history file keeps its words, its link follows.
 	assert.deepEqual(
 		result.pins.map(({ holder, file }) => [holder, file]),
-		[['app/src/linux/pins.json', 'app/src/linux/boot.lua']]
+		[
+			['app/src/linux/pins.json', 'app/src/linux/boot.lua'],
+			['app/src/linux/approval.json', 'app/src/linux/pins.json']
+		]
 	);
 	assert.equal(
 		text('app/notes/old.md'),
@@ -166,6 +172,19 @@ try {
 		' * @param SharedDir The _shared folder.'
 	);
 	assert.equal(ahk.text, ' * @param SharedDir The common folder.');
+
+	// A chain of pins is written from its start, whatever order it was found in.
+	const onDisk = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+	fs.writeFileSync(path.join(root, 'app/src/linux/boot.lua'), text('app/src/linux/boot.lua'));
+	resealPins(root, [...result.pins].reverse());
+	const pins = `{ "boot": "${sha256(text('app/src/linux/boot.lua'))}" }\n`;
+	assert.equal(onDisk('app/src/linux/pins.json'), pins);
+	assert.equal(onDisk('app/src/linux/approval.json'), `{ "pins": "${sha256(pins)}" }\n`);
+	const [first, second] = result.pins;
+	assert.throws(
+		() => resealPins(root, [first, { ...second, holder: first.file, file: first.holder }]),
+		/files pin each other/
+	);
 } finally {
 	fs.rmSync(root, { recursive: true, force: true });
 }
