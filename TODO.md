@@ -312,6 +312,12 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         measure is finished (99.89 %).
   - [ ] **The home row, on real machines**: hold a modifier, lock or put to sleep, let go, then type the password. On a
         Mac with either hand allowed, fast overlaps of one hand must leave no modifier. The slow rolls wait for Rust.
+  - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
+        a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
+        the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
+        ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
+        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md)).
   - [ ] **An update asked during a pause** (maintainer, 2026-12-29): the menu accepts it, as the window does; only the
         automatic checks stay stopped. Done on Linux and macOS; Windows with the lot `updater-windows`.
   - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
