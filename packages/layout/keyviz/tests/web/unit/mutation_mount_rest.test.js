@@ -76,6 +76,23 @@ test('a name still on its way is not asked for again', async (t) => {
 	assert.equal(new Set(asked).size, asked.length, asked.join(' '));
 });
 
+test('a page that redraws the board while it names a character loses the magnifier only', (t) => {
+	let redrawn = false;
+	const { board, hover, magnifier } = mounted(t, {
+		characterName: () => {
+			if (!redrawn) {
+				redrawn = true;
+				board.update({});
+			}
+			return 'NAME';
+		}
+	});
+	assert.doesNotThrow(() => hover('KeyQ'));
+	assert.equal(redrawn, true);
+	hover('KeyW');
+	assert.equal(magnifier.hidden, false, 'the next key is magnified as before');
+});
+
 test('a destroyed board watches nothing of the page', (t) => {
 	const document = openPage(t);
 	const watching = new Set();
