@@ -260,6 +260,10 @@ A correction runs once per word end. Long French words with two languages
 selected reach 6.7 ms on Windows here; each driver logs a slow call under
 its own hot-path segment.
 
+The engine of the words in context looks for two mistakes in one word in about
+2 ms at the 99th percentile in Lua 5.4, 0.7 ms at the median; its figures are in
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md).
+
 ## Known limits
 
 - Lexique keeps frequent subtitle spellings as words (`ca`): the layer

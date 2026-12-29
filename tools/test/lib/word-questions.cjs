@@ -34,6 +34,41 @@ const MISTAKES = [
 	(text) => text
 ];
 
+/** How many words with two mistakes are asked about in each language, and the least letters they have. */
+const DRAWN_FAR = 1000;
+const FAR_LETTERS = 5;
+/** The two mistakes put in a word: a letter near the one meant, left out, twice, swapped with the next, too many. */
+const SLIPS = [
+	(text, at, near) => text.slice(0, at) + near + text.slice(at + 1),
+	(text, at) => text.slice(0, at) + text.slice(at + 1),
+	(text, at) => text.slice(0, at + 1) + text.slice(at),
+	(text, at) => text.slice(0, at) + (text[at + 1] ?? '') + text[at] + text.slice(at + 2),
+	(text, at, near) => text.slice(0, at) + near + text.slice(at)
+];
+
+/**
+ * Asks about words with two mistakes, which the engines look for each in its own way (Distant.java, distant.lua).
+ * @param {object} what The draw, how to ask, the sentences of the language, its name and the letters near each one.
+ */
+function askFar({ draw, ask, sentences, language, beside }) {
+	const slipped = (text) => {
+		const at = draw(text.length);
+		const near = beside(text[at]);
+		return SLIPS[draw(SLIPS.length)](text, at, near[draw(near.length)]);
+	};
+	for (let i = 0; i < DRAWN_FAR; i++) {
+		const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
+		const words = [...sentence.matchAll(/(?<![\p{L}'’])\p{L}+(?![\p{L}'’])/gu)].filter(
+			([word]) => word.length >= FAR_LETTERS
+		);
+		if (!words.length) continue;
+		const { 0: word, index } = words[draw(words.length)];
+		const next = /^ (\p{L}+)/u.exec(sentence.slice(index + word.length))?.[1].toLowerCase();
+		const typed = sentence.slice(0, index) + slipped(slipped(word));
+		ask('correct', [language], typed, draw(2) ? { next } : {});
+	}
+}
+
 /**
  * Asks about a word where a touch wrote nothing.
  * @param {object} what How to ask, which touches to draw, the languages offered, the word and the next one.
@@ -192,6 +227,19 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			.filter(([, x, y]) => y === top - 1 && x >= left && x < left + width)
 			.map(([letter]) => letter)
 	);
+	/** The letters whose keys touch the one of a letter, or this letter when it has no key. */
+	const beside = (letter) => {
+		const place = places.get(letter.toLowerCase());
+		const near = keys.filter(
+			([other, x, y]) =>
+				place && other !== ' ' && Math.abs(x - place[0]) <= 1 && Math.abs(y - place[1]) <= 1
+		);
+		return near.length ? near.map(([other]) => other) : [letter];
+	};
+	const sentencesOf = (held) =>
+		readHeld(held)
+			.split('\n')
+			.filter((line) => line && !line.startsWith('#'));
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
 	const ask = (kind, languages, before, how = {}) => {
@@ -216,9 +264,7 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			...(source.spoken ? [[source.spoken, [source.language, ...others]]] : [])
 		];
 		for (const [held, languages] of texts) {
-			const sentences = readHeld(held)
-				.split('\n')
-				.filter((line) => line && !line.startsWith('#'));
+			const sentences = sentencesOf(held);
 			for (let i = 0; i < DRAWN; i++) {
 				const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
 				drawQuestions(
@@ -229,7 +275,17 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			}
 		}
 	}
-	return [...out, { line: 'words', where: 'drawn words learned' }];
+	out.push({ line: 'words', where: 'drawn words learned' });
+	for (const source of sources) {
+		askFar({
+			draw,
+			ask,
+			sentences: sentencesOf(source.held_out),
+			language: source.language,
+			beside
+		});
+	}
+	return out;
 }
 
 module.exports = { drawnLines };
