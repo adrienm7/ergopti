@@ -29,7 +29,7 @@ final class PreparedWriter {
 		for (int from = 0; from < values.length;) {
 			int count = Math.min(values.length - from, CHUNK / Integer.BYTES);
 			chunk.clear();
-			for (int i = 0; i < count; i++) chunk.putInt(values[from + i]);
+			chunk.asIntBuffer().put(values, from, count);
 			out.write(chunk.array(), 0, count * Integer.BYTES);
 			from += count;
 		}
@@ -47,6 +47,10 @@ final class PreparedWriter {
 
 	/** The whole of a text that the reader leaves in the file. */
 	void kept(ByteBuffer text) throws IOException {
+		if (text.hasArray() && text.arrayOffset() == 0 && text.limit() == text.array().length) {
+			bytes(text.array());
+			return;
+		}
 		byte[] all = new byte[text.limit()];
 		ByteBuffer whole = text.duplicate();
 		whole.position(0);
