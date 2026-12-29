@@ -12,6 +12,8 @@ local world = require("tests.support.hotstrings.worlds.registry_groups_world")
 
 local BUNDLED, EXTENSION = "/bundled/a.toml", "/ext/a.toml"
 local PERSONAL = "personal-file:6d696e652e746f6d6c"
+--- The two sections category "a" takes from the extension file.
+local SOURCES = { { path = EXTENSION, sections = { "bound", "added" } } }
 
 local function case(name, body, options)
 	helpers.it(name, function() world.with(options, body) end)
@@ -140,8 +142,6 @@ helpers.describe("TOML groups: reload and reroute", function()
 end)
 
 helpers.describe("TOML groups: sections bound to other files", function()
-	local SOURCES = { { path = EXTENSION, sections = { "bound", "added" } } }
-
 	case("bound sections, their metadata and delays come from the other file", function(w)
 		w.file(BUNDLED, { "bound", "own" }, {
 			bound = { entries = { { trigger = "old", output = "OLD" } } },
@@ -194,7 +194,9 @@ helpers.describe("TOML groups: sections bound to other files", function()
 		helpers.assert_eq(w.live().own.repl, "OWN")
 		helpers.assert_eq(w.live().new.repl, "NEW")
 	end)
+end)
 
+helpers.describe("TOML groups: a bound file that cannot serve its sections", function()
 	for label, extension in pairs({ unreadable = "throw", partial = "partial" }) do
 		case("a bound file that is " .. label .. " keeps the category's own section", function(w)
 			rules(w, BUNDLED, "bound", "old")

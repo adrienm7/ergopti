@@ -124,7 +124,9 @@ helpers.describe("typography through the keymap (macOS)", function()
 			helpers.assert_eq(screen.type('un "adn" ici'), "un «\u{00A0}ADN\u{00A0}» ici")
 		end)
 	end)
+end)
 
+helpers.describe("typography through the keymap (macOS): where nothing changes", function()
 	helpers.it("changes nothing in a terminal, a code editor or a remote desktop", function()
 		for _, app in ipairs({ "Terminal", "Code", "Screen Sharing" }) do
 			with_screen({ app = app }, function(screen)

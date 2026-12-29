@@ -84,7 +84,9 @@ helpers.describe("dynamic rules: which keystrokes are looked at", function()
 			helpers.assert_eq(world.reads, 0)
 		end)
 	end)
+end)
 
+helpers.describe("dynamic rules: which groups, sections and languages answer", function()
 	helpers.it("answers nothing while the whole group is off", function()
 		with_rule(function(world)
 			world.group_on = false

@@ -8,63 +8,16 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local World = require("tests.support.hotstrings.extension_packs_world")
 
-local NAME = "hotstrings.engine.catalogue.extension_packs"
+local with_packs, disk, memory = World.with_packs, World.disk, World.memory
+local DIR, FILE, BOUND = World.DIR, World.FILE, World.BOUND
 
-local function with_packs(world, callback)
-	helpers.with_fresh_modules({ NAME, "core.logger.engine.logger", "core.fs.engine.dir",
-		"core.fs.adapters.file_system", "core.text.engine.toml.reader", "core.fs.engine.paths" }, function()
-		local log = { error = {}, warn = {}, success = {}, info = {}, start = {}, debug = {}, sources = {} }
-		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(source, message, ...)
-				log.sources[source] = true
-				if log[level] then log[level][#log[level] + 1] = string.format(message, ...) end
-			end
-		end })
-		package.loaded["core.fs.engine.dir"] = { try_entries = function(path)
-			if world.unlisted == path then return {}, false end
-			return world.dirs[path] or {}, true
-		end }
-		package.loaded["core.fs.adapters.file_system"] = {
-			classify_no_follow = function(path)
-				local found = (world.lstat or {})[path]
-				if found then return found[1], found[2] end
-				return nil, "absent"
-			end,
-			read_with_status = function(path)
-				local found = (world.files or {})[path]
-				if found then return found[1], found[2] end
-				return nil, "absent"
-			end,
-		}
-		package.loaded["core.text.engine.toml.reader"] = { parse = function(path)
-			local data = (world.toml or {})[path]
-			if data == "throw" then error("unreadable") end
-			if data == "uncommitted" then return { sections = { s = {} } }, false end
-			return data, true
-		end }
-		local saved = hs.fs.attributes
-		hs.fs.attributes = function(path)
-			if (world.throws or {})[path] then error("stat failed") end
-			return (world.attrs or {})[path]
-		end
-		local ok, detail = pcall(callback, require(NAME), log)
-		hs.fs.attributes = saved
-		if not ok then error(detail, 0) end
-	end)
-end
-
-local DIR, FILE = { mode = "directory" }, { mode = "file" }
-
---- A disk with one pack "p" under /r, holding two hotstring files.
-local function disk()
-	return {
-		dirs = { ["/r/"] = { "p", "stray.txt", ".", ".." }, ["/r/p/hotstrings"] = { "b.toml", "a.toml", "sub" } },
-		attrs = { ["/r/"] = DIR, ["/r/p"] = DIR, ["/r/stray.txt"] = FILE, ["/r/p/hotstrings"] = DIR,
-			["/r/p/hotstrings/a.toml"] = FILE, ["/r/p/hotstrings/b.toml"] = FILE, ["/r/p/hotstrings/sub"] = DIR,
-			["/r/."] = DIR, ["/r/.."] = DIR },
-		files = { ["/r/p/manifest.toml"] = { '[extension]\nname = "Pack"\n', "ok" } },
-	}
+--- The reason `call(...)` raises; the call must raise.
+local function refusal(call, ...)
+	local ok, failure = pcall(call, ...)
+	helpers.assert_eq(ok, false)
+	return failure
 end
 
 helpers.describe("extension listing", function()
@@ -138,44 +91,6 @@ helpers.describe("extension listing", function()
 		end)
 	end)
 end)
-
---- Scanner collaborators over in-memory packs: id -> { manifest, stems }.
-local function memory(packs)
-	local io_fns = {}
-	io_fns.list_dirs = function(root)
-		local out = {}
-		for _, p in ipairs(packs) do if p.root == root then out[#out + 1] = root .. "/" .. p.id end end
-		return out
-	end
-	io_fns.list_files = function(dir)
-		local out = {}
-		for _, p in ipairs(packs) do
-			if dir == p.root .. "/" .. p.id .. "/hotstrings" then
-				for _, stem in ipairs(p.stems) do out[#out + 1] = dir .. "/" .. stem .. ".toml" end
-			end
-		end
-		return out
-	end
-	io_fns.read_file = function(path)
-		for _, p in ipairs(packs) do
-			if path == p.root .. "/" .. p.id .. "/manifest.toml" then return p.manifest end
-		end
-	end
-	return io_fns
-end
-
-local function binding(stem, category, sections)
-	local text = string.format('[extension.hotstring_bindings.%s]\ncategory = "%s"\n'
-		.. 'feature_section = "hotstrings.%s"\nsource = "common"\n', stem, category, category)
-	if sections then text = text .. 'sections = ["' .. table.concat(sections, '", "') .. '"]\n' end
-	return text
-end
-
-local BOUND = {
-	{ root = "/r", id = "whole", stems = { "rolls", "extra" }, manifest = binding("rolls", "rolls") },
-	{ root = "/r", id = "parts", stems = { "magic" }, manifest = binding("magic", "magickey", { "one", "two" }) },
-	{ root = "/r", id = "other", stems = { "more" }, manifest = binding("more", "magickey", { "three" }) },
-}
 
 helpers.describe("extension generation", function()
 	helpers.it("routes whole and section bindings, and counts what it found", function()
@@ -346,12 +261,6 @@ helpers.describe("extension registration", function()
 end)
 
 helpers.describe("extension discovery, what it says", function()
-	local function refusal(call, ...)
-		local ok, failure = pcall(call, ...)
-		helpers.assert_eq(ok, false)
-		return failure
-	end
-
 	helpers.it("names an inspection that did not commit, for a root and for a child", function()
 		local root = disk()
 		root.throws = { ["/r/"] = true }
@@ -376,12 +285,6 @@ helpers.describe("extension discovery, what it says", function()
 end)
 
 helpers.describe("extension discovery, each refusal by its reason", function()
-	local function refusal(call, ...)
-		local ok, failure = pcall(call, ...)
-		helpers.assert_eq(ok, false)
-		return failure
-	end
-
 	local cases = {
 		{ "a root no lookup can prove absent", "Extension directory inspection did not commit", function(w)
 			w.attrs["/r/"], w.lstat = nil, { ["/r/"] = { nil, "unavailable" } }
@@ -410,16 +313,6 @@ helpers.describe("extension discovery, each refusal by its reason", function()
 		end)
 	end
 
-	helpers.it("orders the packs of one root by folder, whatever the listing order", function()
-		local world = disk()
-		world.dirs["/r/"] = { "q", "p" }
-		world.attrs["/r/q"] = DIR
-		with_packs(world, function(Packs)
-			local found = Packs.scan({ "/r/" })
-			helpers.assert_eq({ found[1].id, found[2].id, found[3] }, { "p", "q" })
-		end)
-	end)
-
 	helpers.it("names an unresolvable shared directory without a position", function()
 		with_packs({ dirs = {} }, function(Packs)
 			package.loaded["core.fs.engine.paths"] = { shared_root = function() return nil end }
@@ -439,6 +332,18 @@ helpers.describe("extension discovery, each refusal by its reason", function()
 				"Extension packs were already discovered for this boot")
 			-- Level 2 blames the caller of commit, here pcall itself, which has no position.
 			helpers.assert_eq(refusal(Packs.commit, false), "An extension generation needs its packs and routes")
+		end)
+	end)
+end)
+
+helpers.describe("extension discovery, the pack order and the log", function()
+	helpers.it("orders the packs of one root by folder, whatever the listing order", function()
+		local world = disk()
+		world.dirs["/r/"] = { "q", "p" }
+		world.attrs["/r/q"] = DIR
+		with_packs(world, function(Packs)
+			local found = Packs.scan({ "/r/" })
+			helpers.assert_eq({ found[1].id, found[2].id, found[3] }, { "p", "q" })
 		end)
 	end)
 

@@ -330,7 +330,9 @@ helpers.describe("personal hotstrings menu: saved preferences", function()
 			end
 		end)
 	end)
+end)
 
+helpers.describe("personal hotstrings menu: a paused script, a refused frame, any file path", function()
 	helpers.it("grays the grayed controls of a paused script without an action", function()
 		World.run(function(w)
 			standard(w)
