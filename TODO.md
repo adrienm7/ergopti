@@ -318,6 +318,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
         On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
         text must be typed. On a Mac, two web searches in a row by gesture.
+        On a Mac, an MLX model download: « Retry » then « Cancel » as soon as the window opens (one process left, then none),
+        and the port changed several times in a row (the last one wins).
+  - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
+        languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
         ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
         and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, the prediction
@@ -358,15 +362,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
       mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
       lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
-      ai-macos-models 383/1,838, platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707,
-      ai-windows-ui 112/572, diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294,
-      settings-windows 48/251, settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166,
-      layouts 53/160, menu-windows 14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125,
-      ai-common-servers 46/118, tools-codegen 49/113, python-drivers 9/85,
-      python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58, tap-hold 13/36,
-      keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
-      ai-common-policy 12/26, keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8,
-      go 2/4, tools-lib-m-z-menu 1/2.
+      platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572,
+      diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251,
+      settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows
+      14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113,
+      python-drivers 9/85, python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58,
+      tap-hold 13/36, keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
+      keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4,
+      tools-lib-m-z-menu 1/2.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

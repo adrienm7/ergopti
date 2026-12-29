@@ -25,7 +25,7 @@ session that writes the tests measures them too.
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node       |   126 |  20,846 |
 
 Finished, their page kept for its notes and its equivalents:
-[ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [core-macos](core-macos.md),
+[ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
 [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),

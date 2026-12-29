@@ -222,6 +222,7 @@ return {
 	"tests.unit.ai.engine.settings.test_scope_restoration_outcomes",
 	"tests.unit.ai.engine.settings.test_scope_source_validation",
 	"tests.unit.ai.engine.test_bridge_request_edges",
+	"tests.unit.ai.engine.test_sent_secrets_contract",
 	"tests.unit.ai.ui.test_agent_rows_edges",
 	"tests.unit.ai.ui.test_agent_rows_missing_parts_outcomes",
 	"tests.unit.ai.ui.test_agent_rows_outcomes",
