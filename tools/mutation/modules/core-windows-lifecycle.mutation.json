@@ -1,0 +1,1436 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/core/lifecycle/**/*.ahk"],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"!{ergoptia.windows}/tests/unit/core/process/**"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/driver_control.ahk",
+			"source": "Hex := \"\"",
+			"original": "Hex := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/driver_control.ahk",
+			"source": "if !(Digits is Integer) || Digits <= 0 || Mod(Digits, 2) != 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One digit is an odd count, which the last condition of the line refuses the same way. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "ExitCode := 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "RunWait sets it, and the function returns before it is read when RunWait raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "ExitCode := 1",
+			"original": "ExitCode := 1",
+			"replacement": "",
+			"reason": "RunWait sets it, and the function returns before it is read when RunWait raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "ParentDir := SubStr(BundleDir, 1, InStr(BundleDir, \"\\\", , -1) - 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The path of the bundle never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"original": "\": reparse point left untouched\"",
+			"replacement": "\"\"",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"original": "Result[\"failed\"].Push(A_LoopFileFullPath . \": reparse point left untouched\")",
+			"replacement": "",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Retired[StrLower(_Bundle_BaseName(Root))] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "Seen[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if !DirExist(ParentDir) {",
+			"original": "!DirExist(ParentDir)",
+			"replacement": "(true)",
+			"reason": "Creating a folder that exists changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if !FileExist(MarkerPath)",
+			"original": "!FileExist(MarkerPath)",
+			"replacement": "(false)",
+			"reason": "Reading a missing marker raises inside the try of the next lines, which leaves the same empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if (Existing != \"\" and Existing == _Bundle_BuildMarker())",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The build marker always holds the line feed between the version and the commit, so neither text equals it and the second condition decides alone."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "if InStr(A_LoopFileAttrib, \"L\") {",
+			"original": "InStr(A_LoopFileAttrib, \"L\")",
+			"replacement": "(false)",
+			"reason": "Killed on Windows by test_bundle_workspace_sweep.ahk, which links a workspace to another folder. Wine, where the campaign runs, never reports the attribute « L »."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "return SubStr(Path, InStr(Path, \"\\\", , -1) + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "try Bytes := FSReadBytesStrict(Dir . \"\\\" . StrReplace(Row[1], \"/\", \"\\\"))",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "Windows opens a path written with « / » as the same file."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "try Content := FileRead(MarkerPath, \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The marker holds a version and a commit, ASCII characters that every encoding of a file reads alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "if IsObject(_BundleAdmission)",
+			"original": "IsObject(_BundleAdmission)",
+			"replacement": "(true)",
+			"reason": "The next line runs in a try, which hides what a missing admission raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "if StrCompare(Times[Key], Latest) > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two equal times are the same text: keeping one or the other is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "Burst[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "Data := JsonParse(FileRead(SharedDir . \"\\core\\text\\data\\identifiers.json\", \"UTF-8\"))",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "The file of the identifiers holds only ASCII characters, which every encoding of a file reads alike."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "EnvValue := IsLocalSource ? EnvGet(DevSource_EnvironmentName(_SharedDir)) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A driver that does not run from its source has no development root, whatever the value says."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "&& Result.Get(\"driver_pid\", \"\") == OwnPid {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The line above has just asked for the member, so the default is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Deadline := Result.Get(\"deadline\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is an integer: a missing deadline is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Diff += Ord(SubStr(First, A_Index, 1)) != Ord(SubStr(Second, A_Index, 1))",
+			"original": "+=",
+			"replacement": "-=",
+			"reason": "The sum is only compared with zero: counting the differences downwards leaves zero for equal texts only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Folder := (Spec[\"folders\"] is Map) ? Spec[\"folders\"].Get(\"windows\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is no folder and only « is Map » is asked of it: neither number is one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Folder := (Spec[\"folders\"] is Map) ? Spec[\"folders\"].Get(\"windows\", 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is no folder and only « is Map » is asked of it: neither number is one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Id := DriverControl_ParseRequest(this.Spec, (Text is String) ? Text : \"\", this.Token, &Reason, &Echoed)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is JSON: a file that could not be read is refused with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Names[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "State := Result.Get(\"state\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is « requested » or « claimed », the only two states the next lines look for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Successor := (Pending is Map) && (Pending.Get(\"successor\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is a Map: a missing successor is refused either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Successor := (Pending is Map) && (Pending.Get(\"successor\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is a Map: a missing successor is refused either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Successor := Result.Get(\"successor_pid\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is null nor an integer, the only two values the next lines look for."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !(Folder is Map) || !(Folder.Get(\"base\", \"\") is String) || Folder.Get(\"base\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if !Members.Has(\"schema\") || StrCompare(Members[\"schema\"][\"text\"], String(Spec[\"schema\"]), true) != 0",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The compared text is a number in digits, which have no case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if Result.Get(\"schema\", \"\") != Spec[\"schema\"] || !DriverControl_IsRequestId(Id)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the schema number nor the state « requested », so a missing member is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if Result.Get(\"schema\", \"\") != Spec[\"schema\"] || Result.Get(\"state\", \"\") !== \"requested\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the schema number nor the state « requested », so a missing member is refused either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "if Result.Get(\"schema\", \"\") != Spec[\"schema\"] || Result.Get(\"state\", \"\") !== \"requested\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is the schema number nor the state « requested », so a missing member is refused either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "return (Successor is Integer) && Successor > 0 ? Successor : 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The number zero gives 0 on either side of the choice."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "this.Handled := 0, this.PendingReport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "this.PendingReport := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "this.Token := \"\", this.Endpoint := 0, this.Started := false, this.Active := false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject of the endpoint: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| !(Folder.Get(\"segments\", 0) is Array) || Folder[\"segments\"].Length == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| !(Result.Get(\"successor_pid\", \"\") is Integer) || Result[\"successor_pid\"] != OwnPid",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text is an integer: a missing successor is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "|| Echoed == \"\" || !(Request.Get(\"token\", 0) is String) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number is a text: a missing token is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
+			"source": "if !(Path is String) || Path == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty path never names the former executable, so it is refused a few lines below as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
+			"source": "if Existing != \"\" && VerCompare(Existing, Own) > 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty version is below every other one for VerCompare, so the second condition refuses it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/legacy_exe_rename.ahk",
+			"source": "if IconFile != \"\" && _StartupShortcutTargetMatches(IconFile, Expected)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty icon path never names the former executable, so the second condition refuses it as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "&& Entry.Get(\"type\", \"\") == \"string\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "Node := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number stands for a missing section and only « is Map » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if (Entry is Map) && Entry.Get(\"type\", \"\") == \"boolean\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if (Entry is Map) && SubStr(Path, 1, 10) == \"shortcuts.\" && Entry.Get(\"family\", \"\") == \"feature\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text stands for a missing member and is compared with another word: neither of the two is that word."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "else if Prefix == \"shortcuts.personal\" && (Value is Integer) && (Value == 0 || Value == 1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The branch writes « false », which is the number 0 the value already is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "if (Root is Map) {",
+			"original": "(Root is Map)",
+			"replacement": "(true)",
+			"reason": "Another kind of root would be kept, but only a kept Map is ever given again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "static LastContent := \"\", LastRoot := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text is only compared once a decoded root is kept beside it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "static LastContent := \"\", LastRoot := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The text is only compared once a decoded root is kept beside it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "First := false",
+			"original": "First := false",
+			"replacement": "",
+			"reason": "The function returns before it reads the value, or writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "First := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The function returns before it reads the value, or writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
+			"source": "if Text == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty offer is no JSON: the parser of the next lines gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
+			"source": "if Text == \"\"",
+			"original": "Text == \"\"",
+			"replacement": "(false)",
+			"reason": "An empty offer is no JSON: the parser of the next lines gives the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/second_launch.ahk",
+			"source": "Asked[Owner[\"pid\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence and the number of the keys are asked for, never the value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
+			"source": "ProcessId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Run writes its output variable itself, or raises before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/successor.ahk",
+			"source": "ProcessId := 0",
+			"original": "ProcessId := 0",
+			"replacement": "",
+			"reason": "Run writes its output variable itself, or raises before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "if HasMethod(CancelFn, \"Call\") {",
+			"original": "HasMethod(CancelFn, \"Call\")",
+			"replacement": "(true)",
+			"reason": "Calling what cannot be called raises, and the catch gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"compensation_ok\", false, \"resume_exit\", 0, \"resume_armed\", false,",
+			"original": "\"compensation_ok\"",
+			"replacement": "\"\"",
+			"reason": "Each of the two is written before the only line that reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"compensation_ok\", false, \"resume_exit\", 0, \"resume_armed\", false,",
+			"original": "\"resume_exit\"",
+			"replacement": "\"\"",
+			"reason": "Each of the two is written before the only line that reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"port\", 0, \"successor\", 0, \"launch_tick\", 0,",
+			"original": "\"port\"",
+			"replacement": "\"\"",
+			"reason": "A record is claimed, stopped or closed only once it is launched, and the launch gives it its port first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "\"retry_started\", 0, \"retry_deferred\", false, \"retry_armed\", false)",
+			"original": "\"retry_started\"",
+			"replacement": "\"\"",
+			"reason": "The time is read once a retry was put off, and that step writes it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 15
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 17
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 18
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 19
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 20
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 21
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 22
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 23
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 24
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 25
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 26
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\".",
+			"occurrence": 27
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "PreviousOwnershipCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"close_acknowledged\"] := false",
+			"original": "\"close_acknowledged\"",
+			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the handle is closed once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"close_acknowledged\"] := false",
+			"original": "Record[\"close_acknowledged\"] := false",
+			"replacement": "",
+			"reason": "The field is false since the record was made, and the handle is closed once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"stop_request_ok\"] := false",
+			"original": "\"stop_request_ok\"",
+			"replacement": "\"\"",
+			"reason": "The field is false since the record was made, and the successor is told to end once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "Record[\"stop_request_ok\"] := false",
+			"original": "Record[\"stop_request_ok\"] := false",
+			"replacement": "",
+			"reason": "The field is false since the record was made, and the successor is told to end once only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "if !(Record is Map)",
+			"original": "!(Record is Map)",
+			"replacement": "(false)",
+			"reason": "ReloadTerminalHandoffRefuse asks the same question first and refuses what is no record with the same answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers when its compensation failed is read by nobody: its only caller in the driver answers true whatever it says. Its first « return false », which a test reads, and every other one of the file are killed.",
+			"occurrence": 52
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers for an abandoned reload is read by nobody: its only caller in the driver answers true whatever it says. Every other « return true » of the file is killed.",
+			"occurrence": 16
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "} else if (State != \"committed\")",
+			"original": "(State != \"committed\")",
+			"replacement": "(false)",
+			"reason": "The next section asks the same question again before it changes anything, and refuses with the same answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "Value := Facts.Get(Name, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A text is no integer: a missing fact is refused with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "if !HasMethod(Ports.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "No number can be called: a missing port is refused with the same error."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut writes every byte of the buffer, its final zero included."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "CommandBuffer := Buffer((StrLen(Command) + 1) * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer longer than what is written and read changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Info := Owner.Get(\"ProcessInfo\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only « is Buffer » is asked of it: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Nonce := \"\"",
+			"original": "Nonce := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable without a value as to an empty text."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Owned := Folder = Root || InStr(Folder . \"\\\", Root . \"\\\") == 1",
+			"original": "\"\\\"",
+			"replacement": "\"\"",
+			"reason": "The folder that equals the root is owned by the first condition; any other one below the root holds « root\\ » with or without the added backslash. The other backslash of the line, spelled the same, is killed.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "Startup := Buffer(A_PtrSize == 8 ? 104 : 68, 0)",
+			"original": "68",
+			"replacement": "69",
+			"reason": "The driver is only built and run in 64 bits, where the size is 104."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if !Ready || Owner.Get(\"Ready\", 0) != Ready",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A handle of Windows is a multiple of four, so a revoked owner differs from it with either number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if Reason != \"Exit\" || Owner.Get(\"Phase\", \"\") != \"Ready\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The phase is only compared with \"Ready\", which neither default is."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if State.Get(\"Owner\", 0) != Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is an object: neither number is that object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if State.Get(\"Owner\", 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if State.Get(\"Owner\", 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "Code := Ord(SubStr(Text, Index, 2))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Ord reads the first character only, whatever length SubStr returns."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/deferral.ahk",
+			"source": "ReloadDeferralQueue(RetryFn, ArmFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ArmFn is only asked HasMethod \"Call\": neither 0 nor 1 has it, so both mean the default timer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "global _BundleUnread := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject first: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle_receipt.ahk",
+			"source": "global _BundleAdmission := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks IsObject first: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffReload(IsSuspended, Path, PrepareFn, ReloadFn, BeforeReloadFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffDiscardPending(Path, ExistsFn, DeleteFn, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/handover.ahk",
+			"source": "static Offer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader before TakeInherited writes it asks \"is Map\": neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "StageRefused(Id, Stage, Path := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The method never reads Path: the default is unused."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_confirmation.ahk",
+			"source": "global _QuitConfirmationEnabled := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Read only once Ready, and the single publisher writes Enabled before it sets Ready."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/take_over.ahk",
+			"source": "return Map(\"stage\", \"preparing\", \"reason\", \"\", \"ask\", 0, \"owners\", [])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ask callback is only asked IsObject: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "MasterGateInitialize(FeaturesTarget, TapHoldTarget, CategoryGateFn, LogDebugFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LogDebugFn is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "if Entry[\"section\"] == \"layout\" && Id == ConfigLeaf.ERGOPTI_VARIANT && (Node is Map) && Node.Get(Id, \"ergopti\") == \"ergopti\"",
+			"original": "\"ergopti\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "A node without the variant has no variant to turn off, whether the default skips it or the Has test does."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "ApplyMasterGatesToFeatures(FeaturesTarget, TapHoldTarget, CategoryGateFn, LogDebugFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LogDebugFn is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/master_gates.ahk",
+			"source": "if (StrLen(Content) && Ord(SubStr(Content, 1, 1)) = 0xFEFF)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first character only: a length of two gives the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "FailureFn := 0, CancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "FailureFn := 0, CancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffConsume(Path, IsSuspended, ExistsFn, MoveFn, DeleteFn, ToggleFn, BeforeToggleFn := 0, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/suspend_handoff.ahk",
+			"source": "SuspendHandoffConsume(Path, IsSuspended, ExistsFn, MoveFn, DeleteFn, ToggleFn, BeforeToggleFn := 0, FailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The optional callback is only asked HasMethod \"Call\": neither 0 nor 1 has it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "_Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Err is only asked is OSError and Ports is Map: neither number is either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "_Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Err is only asked is OSError and Ports is Map: neither number is either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
+			"source": "global _BundleBootSweep := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The deferred pass reads the boot result only when it is a Map: no string is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "if !(Ports.Get(Name, 0) is Integer) || Ports[Name] <= 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "An absent bound is refused by reading Ports[Name] whatever the default; a present one ignores the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "\"reload_pending\", 0, \"writer_active\", 0, \"publication_pending\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "exit_pending answers first: these later facts are only checked to be 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "\"reload_pending\", 0, \"writer_active\", 0, \"publication_pending\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "exit_pending answers first: these later facts are only checked to be 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
+			"source": "\"reload_pending\", 0, \"writer_active\", 0, \"publication_pending\", 0)))",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "exit_pending answers first: these later facts are only checked to be 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "Typed := Float(StrReplace(LTrim(Trimmed, \"+\"), \",\", \".\"))",
+			"original": "\"+\"",
+			"replacement": "\"\"",
+			"reason": "The grammar already admitted at most one sign, and Float reads a leading plus, long digit runs included, as the same number (checked in AutoHotkey)."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "ValueCheckRequire(Key, Value, Schema := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Schema is only asked IsObject: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "ValueCheckEntryFor(Key, Schema := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Schema is only asked IsObject: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "if !InStr(Name, \"*\")",
+			"original": "!InStr(Name, \"*\")",
+			"replacement": "(false)",
+			"reason": "A name without a wildcard matches segment by segment only the key that Settings.Has has already answered."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
+			"source": "ValueCheckSetRefusalPresenter(Presenter := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every string means no new presenter, the default included."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "static Resolved := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The cache is only asked is Map: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "Loop Files DriverDir . \"\\*.ahk\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "Loop Files lists files only when no mode is given: an empty mode is that default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global DEV_SOURCE_CHANGE_FILTER := 0x1 | 0x2 | 0x8 | 0x10",
+			"original": "0x2",
+			"replacement": "3",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global DEV_SOURCE_CHANGE_FILTER := 0x1 | 0x2 | 0x8 | 0x10",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global DEV_SOURCE_CHANGE_FILTER := 0x1 | 0x2 | 0x8 | 0x10",
+			"original": "0x10",
+			"replacement": "17",
+			"reason": "The flags are put together with 0x1, which is what this change adds."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
+			"source": "global _DevSourceWatcher := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every reader asks is Map first: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "global _SuspendPendingSince := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only _SuspendPendingPoll reads it, after ToggleSuspend has written it before it sets _SuspendPending."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "global _LifecycleShutdownReason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only _LifecycleRefuseShutdown reads it, and every path of Ergopti_OnShutdown to it writes the reason first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "global _LifecycleAiShutdownAttempt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Until the first Begin the private state holds attempt 0 and generation 0: the refusal of attempt 1 and the local-server repair (which wants generation 2) both answer false, as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if !IsSet(_PathsFile) or (_PathsFile == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The locator is a full path or empty, and SuspendHandoffMarkerPath already answers \"\" for an empty one; a bare file name mutated, which boot never sets, is no locator to pin."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "ReloadPreservingSuspend(SuccessFn := 0, ExistingBundle := 0, RefusedFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "ReloadPreservingSuspend(SuccessFn := 0, ExistingBundle := 0, RefusedFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "StageFailureFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "try _ReloadPreservingSuspendNonCritical(0, 0, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "try _ReloadPreservingSuspendNonCritical(0, 0, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "try _ReloadPreservingSuspendNonCritical(0, 0, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "ReloadPreservingSuspend takes a default that is not callable and not an object exactly as 0: HasMethod is false and ExistingBundle is no object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "Intent := A_IsSuspended ? _SuspendHandoffNewIntent() : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Intent is used under the same pause test. A pause landing between the two reads leaves Path empty, and both strings then end in a commit that does not publish."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "static Serial := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The serial only tells one intent of this process from another: any start keeps them distinct."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "Serial += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The serial only tells one intent of this process from another: any step keeps them distinct."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "_ScriptShortcutPausedChordsFromReload := false",
+			"original": "_ScriptShortcutPausedChordsFromReload := false",
+			"replacement": "",
+			"reason": "The global is false from its declaration until this function, which the watchdog runs once, sets it: a raising probe leaves it false."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "_SuspendPending := false",
+			"original": "_SuspendPending := false",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "Line 499 is reached only past the two branches that return or are suspended whenever a suspend is pending; only a second toggle landing inside the key probe itself could differ."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns it on as Critical(\"On\"): the state read is uninterrupted and restored (seen with test_lifecycle_moments)."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LifecycleTransitionMarkStarted(Transition)",
+			"original": "LifecycleTransitionMarkStarted(Transition)",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Only LifecycleTransitionNeedsCompensation reads started, and it is asked for \"suspend\" alone."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "_LifecycleRefuseShutdown(Gate, RequireNativeRetirement := false, ReloadRetry := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A retry that is no object is ignored, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if IsSet(_LifecycleAnswerVetoedQuit)",
+			"original": "IsSet(_LifecycleAnswerVetoedQuit)",
+			"replacement": "(true)",
+			"reason": "_LifecycleAnswerVetoedQuit is a function of this file, always set."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 13,
+			"reason": "The only caller is the timer ReloadTerminalHandoffPrepareAbandon arms, which reads no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return _LifecycleRefuseShutdown(\"a key already taken is not served yet\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The claimed record holds an unstopped successor, so NativeStopPending already honors the veto past the ceiling; under it the only addition is KL_CancelShutdown before any keystats lease was taken, which does nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "KeystatsFlushReason := \"\"",
+			"original": "KeystatsFlushReason := \"\"",
+			"replacement": "",
+			"reason": "KL_FlushShutdownReady sets the reference to \"\" on its first statement, before anything can raise."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "KeystatsFlushReason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "KL_FlushShutdownReady sets the reference on its first statement, over whatever it held."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "KeystatsRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A retry that is no object is ignored, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if (TerminalHandoff is Map)",
+			"original": "(TerminalHandoff is Map)",
+			"replacement": "(true)",
+			"reason": "Without a claimed reload ReloadTerminalHandoffDeferClaim answers false for the retry, as for none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LoggerRefusal := 0",
+			"original": "LoggerRefusal := 0",
+			"replacement": "",
+			"reason": "LoggerPrepareShutdown sets the reference to 0 on its first statement."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LoggerRefusal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LoggerPrepareShutdown sets the reference to 0 on its first statement, over whatever it held."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "LoggerRetry := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A retry that is no object is ignored, 1 as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return _LifecycleRefuseNativeRetirement(\"a reload successor still owns native retirement\")",
+			"original": "\"a reload successor still owns native retirement\"",
+			"replacement": "\"\"",
+			"reason": "The gate name is read only when the veto ceiling is reached or for a Reload: this veto passes the ceiling and its reason is never Reload."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "if (SupersededReload is Map)",
+			"original": "(SupersededReload is Map)",
+			"replacement": "(true)",
+			"reason": "ReloadTerminalHandoffAbandon answers false for what is no record it owns, and the call is under try."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": ". (IsSet(Published) ? String(Published) : \"unset\") . \"); the build will be retried\")",
+			"original": "\"unset\"",
+			"replacement": "\"\"",
+			"reason": "initMenu always gives a value to Published (\"\" when it returns none), so the other side of the ternary is never taken."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return (Record is Map) && Record.Get(\"stop_mode\", \"\") == \"abandon\" && HasMethod(Record.Get(\"resume_exit\", 0), \"Call\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every record ReloadTerminalHandoffPrepare makes holds stop_mode."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/lifecycle.ahk",
+			"source": "return (Record is Map) && Record.Get(\"stop_mode\", \"\") == \"abandon\" && HasMethod(Record.Get(\"resume_exit\", 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every record ReloadTerminalHandoffPrepare makes holds resume_exit, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/transition.ahk",
+			"source": "global _LifecycleLatestTransition := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Read only through « is Object », false for 0 and 1."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/transition.ahk",
+			"source": "_LifecycleRestoreKeepAwake(StartFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A start that is not callable is replaced by StartActivitySimulation, 1 as 0."
+		}
+	]
+}
