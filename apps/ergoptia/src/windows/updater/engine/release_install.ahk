@@ -139,14 +139,14 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 
 ; Makes an install the one in force. Looking the release up can let another click
 ; run: the install that click started keeps its place and its page messages.
-; @returns {Map|Integer} The install, or 0 when another one is in force.
+; @returns {Map|String} The install, or nothing when another one is in force.
 _ReleaseInstall_Claim(Tag, Channel, Release, Deps) {
 	global _ReleaseInstallTag, _ReleaseInstallCurrent, _ReleaseInstallTerminal, _ReleaseInstallOperation
 	NativeOwner := Deps.Has("failure_owner") ? Deps["failure_owner"].Call() : 0
 	PreviousCritical := Critical("On")
 	try {
 		if _ReleaseInstallTag != ""
-			return 0
+			return
 		_ReleaseInstallTerminal := 0
 		_ReleaseInstallOperation += 1
 		_ReleaseInstallCurrent := Map("id", _ReleaseInstallOperation, "tag", Tag, "channel", Channel, "deps", Deps,
