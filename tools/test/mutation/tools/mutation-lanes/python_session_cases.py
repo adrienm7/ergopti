@@ -220,7 +220,7 @@ class Verdicts(unittest.TestCase):
 
 
 # A test that leaves a process running, whose number it writes down.
-LEAVES = """import pathlib, subprocess, time, unittest
+LEAVES = """import os, pathlib, subprocess, time, unittest
 
 def leave(own_session=False):
     child = subprocess.Popen(["sleep", "60"], start_new_session=own_session)
@@ -235,8 +235,12 @@ class Cases(unittest.TestCase):
         leave(own_session=True)
         time.sleep(60)
     def test_d(self):
-        # The shell between them ends, and nothing links the process to the test.
-        subprocess.run(["sh", "-c", "sleep 60 & echo $! > " + str(pathlib.Path(__file__).with_name("left"))])
+        # The process between them ends, and nothing links the last to the test.
+        between = os.fork()
+        if not between:
+            leave()
+            os._exit(0)
+        os.waitpid(between, 0)
         time.sleep(60)
 """
 
