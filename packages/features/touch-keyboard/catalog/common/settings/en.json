@@ -841,6 +841,41 @@
 		},
 		"pickOrder": {
 			"label": "Order of the layouts"
+		},
+		"physicalCaps": {
+			"label": "Capital at the start of a sentence"
+		},
+		"physicalShortcuts": {
+			"label": "Ctrl and Alt shortcuts",
+			"help": "Sent to the application with the letter Android gives to the key, or that of our layout."
+		},
+		"roles": {
+			"label": "Two-role keys"
+		},
+		"rolesTime": {
+			"label": "Short press up to"
+		},
+		"rolesOnce": {
+			"label": "Shift for one letter, during"
+		},
+		"home": {
+			"label": "Letters as modifiers"
+		},
+		"homeOnce": {
+			"label": "For a single key, in the navigation layer",
+			"help": "Left hand: a tap counts for the next key"
+		},
+		"homeOrder": {
+			"label": "Order, from the little finger to the index"
+		},
+		"homeHold": {
+			"label": "Held from"
+		},
+		"homeIdle": {
+			"label": "Always a letter while typing fast, during"
+		},
+		"homeOpposite": {
+			"label": "Only for the other hand"
 		}
 	}
 }

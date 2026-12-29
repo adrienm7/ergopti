@@ -189,7 +189,7 @@ public class StoredTest extends Bench {
 		Layout l = (Layout) g("layout");
 		String dead = null;
 		for (String key : l.rows.keySet()) if (dead == null && Layout.isDead(l.at(key, 0))) dead = key;
-		java.lang.reflect.Field scan = Clavier.class.getDeclaredField("SCAN");
+		java.lang.reflect.Field scan = Places.class.getDeclaredField("NAMES");
 		scan.setAccessible(true);
 		int code = Arrays.asList((String[]) scan.get(null)).indexOf(dead);
 		k.onKeyDown(1, new KeyEvent(0, 0, 0, 1, 0, KeyEvent.META_CAPS_LOCK_ON, 1, code));

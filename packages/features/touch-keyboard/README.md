@@ -51,7 +51,8 @@ downloaded or changed on the phone.
 
 npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are
 `@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and
-`hotstrings.json`. The boards of big keys and their codes stay here: only the applications read them.
+`hotstrings.json`. The boards of big keys, their codes and the orders of the dictation stay here: only the
+applications read them.
 
 ## Data
 

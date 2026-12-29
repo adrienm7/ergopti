@@ -2620,7 +2620,15 @@
 			},
 			"switch": ["physical"],
 			"covers": {
-				"phone": ["physical", "physicalBar", "physicalPick"]
+				"phone": [
+					"physical",
+					"physicalBar",
+					"physicalPick",
+					"physicalCaps",
+					"physicalShortcuts",
+					"slot:keyboards",
+					"slot:system"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -2641,14 +2649,94 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": ["bluetooth", "usb", "physical keyboard"]
 				},
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": ["bluetooth", "usb", "clavier physique"]
+				}
+			}
+		},
+		{
+			"id": "phone-home-row",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["home", "homeOnce", "homeOrder", "homeHold", "homeIdle", "homeOpposite"]
+			},
+			"systems": {
+				"windows": {
+					"see": "home-row-modifiers"
+				},
+				"macos": {
+					"see": "home-row-modifiers"
+				},
+				"linux": {
+					"see": "home-row-modifiers"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_real_keyboard"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Letters as Ctrl, Alt or Shift, on a phone too",
+					"summary": "On a real keyboard plugged into the phone, the letters under the fingers act as Ctrl, Alt or Shift when held.",
+					"details": "Tapped, they stay letters. The time of the hold and the order can be set. It is off until it is turned on.",
+					"keywords": ["home row", "modifiers", "bluetooth"]
+				},
+				"fr": {
+					"name": "Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi",
+					"summary": "Sur un vrai clavier relié au téléphone, les lettres sous les doigts servent de Ctrl, Alt ou Maj quand elles restent appuyées.",
+					"details": "D’un appui court, elles restent des lettres. La durée du maintien et l’ordre se règlent. C’est coupé au départ.",
+					"keywords": ["home row", "modificateurs", "bluetooth"]
+				}
+			}
+		},
+		{
+			"id": "phone-two-role-keys",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"covers": {
+				"phone": ["roles", "rolesTime", "rolesOnce", "slot:roles", "slot:navigation"]
+			},
+			"systems": {
+				"windows": {
+					"see": "tap-hold-keys"
+				},
+				"macos": {
+					"see": "tap-hold-keys"
+				},
+				"linux": {
+					"see": "tap-hold-keys"
+				},
+				"android": "done",
+				"ios": {
+					"reason": "ios_real_keyboard"
+				}
+			},
+			"text": {
+				"en": {
+					"name": "Two roles for a key, on a phone too",
+					"summary": "On a real keyboard plugged into the phone, a key does one thing when tapped and another when held.",
+					"details": "One key can open a layer with the arrows, which can be changed. It is off until it is turned on.",
+					"keywords": ["tap-hold", "bluetooth", "navigation", "layer"]
+				},
+				"fr": {
+					"name": "Deux rôles pour une touche, sur téléphone aussi",
+					"summary": "Sur un vrai clavier relié au téléphone, une touche fait une chose par un appui court et une autre gardée appuyée.",
+					"details": "Une touche peut ouvrir une couche avec les flèches, qui se modifie. C’est coupé au départ.",
+					"keywords": ["tap-hold", "bluetooth", "navigation", "couche"]
 				}
 			}
 		},

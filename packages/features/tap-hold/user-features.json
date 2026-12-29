@@ -18,7 +18,7 @@
 			},
 			"systems": {
 				"android": {
-					"reason": "touch_keys"
+					"see": "phone-two-role-keys"
 				},
 				"ios": {
 					"reason": "touch_keys"
@@ -52,7 +52,7 @@
 			},
 			"systems": {
 				"android": {
-					"reason": "touch_keys"
+					"see": "phone-home-row"
 				},
 				"ios": {
 					"reason": "touch_keys"

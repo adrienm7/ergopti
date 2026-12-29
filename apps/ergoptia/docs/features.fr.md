@@ -811,9 +811,9 @@ Réglages : Anglais · Français · Allemand
 
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
-| [Des flèches sous les doigts](#navigation-layer) | Oui | Oui | Oui | Non | Non |
-| [Une touche, deux rôles](#tap-hold-keys) | Oui | Oui | Oui | Non | Non |
-| [Ctrl et Maj sous les lettres](#home-row-modifiers) | Oui | Oui | Oui | Non | Non |
+| [Des flèches sous les doigts](#navigation-layer) | Oui | Oui | Oui | Sous une autre forme | Non |
+| [Une touche, deux rôles](#tap-hold-keys) | Oui | Oui | Oui | Sous une autre forme | Non |
+| [Ctrl et Maj sous les lettres](#home-row-modifiers) | Oui | Oui | Oui | Sous une autre forme | Non |
 | [Un mot en capitales](#caps-word) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Deux touches à la fois](#key-combinations) | Oui | Oui | Oui | Non | Non |
 | [Les touches au bout de la rangée des chiffres](#number-row-keys) | Oui | Oui | Oui | Non | Non |
@@ -828,7 +828,7 @@ Réglages : Anglais · Français · Allemand
 
 Tant qu’une touche est maintenue, les lettres déplacent le curseur, sélectionnent du texte et rangent les fenêtres. Chaque touche de cette couche se change dans une fenêtre.
 
-- Android, iOS : Fait pour les touches d’un clavier d’ordinateur.
+- iOS : Fait pour les touches d’un clavier d’ordinateur.
 
 <a id="tap-hold-keys"></a>
 
@@ -838,7 +838,7 @@ Une touche fait une chose quand elle est tapée, et une autre quand elle est mai
 
 Par exemple : Verr. Maj tapée donne Entrée ; maintenue, elle devient Ctrl.
 
-- Android, iOS : Fait pour les touches d’un clavier d’ordinateur.
+- iOS : Fait pour les touches d’un clavier d’ordinateur.
 
 Réglages : Modificateur tapé seul · Délai du modificateur rémanent
 
@@ -848,7 +848,7 @@ Réglages : Modificateur tapé seul · Délai du modificateur rémanent
 
 Les lettres de la rangée de repos deviennent Ctrl, Maj ou une autre touche quand elles sont maintenues. Une fenêtre règle chaque doigt, avec des règles qui protègent la frappe rapide. C’est coupé au départ.
 
-- Android, iOS : Fait pour les touches d’un clavier d’ordinateur.
+- iOS : Fait pour les touches d’un clavier d’ordinateur.
 
 <a id="caps-word"></a>
 
@@ -1198,6 +1198,8 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Des lettres à hauteur des pouces](#letters-near-thumbs) | Non | Non | Non | Oui | Oui |
 | [Un téléphone couché](#screen-on-its-side) | Non | Non | Non | Oui | Oui |
 | [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Pas encore |
+| [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
+| [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 
 <a id="split-keyboard"></a>
 
@@ -1213,13 +1215,13 @@ Réglages : Couper le clavier en deux sur un écran large · Écart entre les de
 
 ### Un vrai clavier aussi
 
-Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune.
+Un clavier Bluetooth ou USB écrit avec la même disposition. Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.
 
 Active au départ.
 
 - iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
 
-Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec
+Réglages : Même disposition sur ses touches · Barre de suggestions seule · Choisir une suggestion avec · Majuscule en début de phrase · Raccourcis Ctrl et Alt
 
 <a id="keyboard-shapes"></a>
 
@@ -1306,6 +1308,26 @@ L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
 Réglages : Tailles à part, écran déplié · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre
+
+<a id="phone-home-row"></a>
+
+### Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi
+
+Sur un vrai clavier relié au téléphone, les lettres sous les doigts servent de Ctrl, Alt ou Maj quand elles restent appuyées. D’un appui court, elles restent des lettres. La durée du maintien et l’ordre se règlent. C’est coupé au départ.
+
+- iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
+
+Réglages : Activer · Pour une seule touche, dans la couche de navigation · Ordre, de l’auriculaire à l’index · Maintien à partir de · Toujours une lettre en pleine frappe, pendant · Seulement pour l’autre main
+
+<a id="phone-two-role-keys"></a>
+
+### Deux rôles pour une touche, sur téléphone aussi
+
+Sur un vrai clavier relié au téléphone, une touche fait une chose par un appui court et une autre gardée appuyée. Une touche peut ouvrir une couche avec les flèches, qui se modifie. C’est coupé au départ.
+
+- iOS : iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté.
+
+Réglages : Activer · Appui court jusqu’à · Majuscule pour une lettre, pendant
 
 ## Apparence
 
@@ -1539,7 +1561,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

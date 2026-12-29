@@ -23,8 +23,8 @@ they share.
 | [**Typos corrected offline**](docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
 | [**French accents and hyphens**](docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**Correction as you type**](docs/features.md#phone-correction)<br>Space ends the word and corrects it, and the bar shows the correction first.                   | In another form | In another form | In another form | Yes             | Yes             |
-| [**Arrows under the fingers**](docs/features.md#navigation-layer)<br>While one key is held, the letters move the cursor, select text and arrange windows.         | Yes             | Yes             | Yes             | No              | No              |
-| [**One key, two jobs**](docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | No              | No              |
+| [**Arrows under the fingers**](docs/features.md#navigation-layer)<br>While one key is held, the letters move the cursor, select text and arrange windows.         | Yes             | Yes             | Yes             | In another form | No              |
+| [**One key, two jobs**](docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | In another form | No              |
 | [**Move and arrange windows**](docs/features.md#window-actions)<br>A key or a gesture puts a window to one side, in a corner or on the other screen.              | Yes             | Yes             | Yes             | Not possible    | Not possible    |
 | [**Touchpad gestures**](docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
 | [**Shortcuts of your own**](docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
@@ -36,7 +36,7 @@ they share.
 | [**Themes and colors**](docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 130 features](docs/features.md), system by system.
+[All 132 features](docs/features.md), system by system.
 
 <!-- features:end -->
 

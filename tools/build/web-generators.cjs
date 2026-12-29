@@ -38,6 +38,11 @@ const WEB_GENERATORS = [
 		outputs: ['{packages}/features/tap-hold/_generated/web/tap_hold_data.js']
 	},
 	{
+		// The same data for the Java engine of a phone, with the places of the keys and the layer.
+		script: 'build/gen-tap-hold-android-data.cjs',
+		outputs: ['{packages}/features/tap-hold/_generated/android/engine/TapHoldData.java']
+	},
+	{
 		// The shipped hotstring catalogue as lazy per-family JSON for the browser.
 		script: 'build/gen-hotstrings-web-catalogue.cjs',
 		outputs: [

@@ -811,9 +811,9 @@ Settings: English · French · German
 
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
-| [Arrows under the fingers](#navigation-layer) | Yes | Yes | Yes | No | No |
-| [One key, two jobs](#tap-hold-keys) | Yes | Yes | Yes | No | No |
-| [Ctrl and Shift under the letters](#home-row-modifiers) | Yes | Yes | Yes | No | No |
+| [Arrows under the fingers](#navigation-layer) | Yes | Yes | Yes | In another form | No |
+| [One key, two jobs](#tap-hold-keys) | Yes | Yes | Yes | In another form | No |
+| [Ctrl and Shift under the letters](#home-row-modifiers) | Yes | Yes | Yes | In another form | No |
 | [One word in capitals](#caps-word) | Yes | Yes | Yes | In another form | Not yet |
 | [Two keys at once](#key-combinations) | Yes | Yes | Yes | No | No |
 | [Keys at the ends of the number row](#number-row-keys) | Yes | Yes | Yes | No | No |
@@ -828,7 +828,7 @@ Settings: English · French · German
 
 While one key is held, the letters move the cursor, select text and arrange windows. Each key of this layer can be changed in a window.
 
-- Android, iOS: Made for the keys of a computer keyboard.
+- iOS: Made for the keys of a computer keyboard.
 
 <a id="tap-hold-keys"></a>
 
@@ -838,7 +838,7 @@ A key does one thing when tapped, and another when held. Every key around the le
 
 For example: Caps Lock tapped is Enter; held, it is Ctrl.
 
-- Android, iOS: Made for the keys of a computer keyboard.
+- iOS: Made for the keys of a computer keyboard.
 
 Settings: Modifier tapped alone · Sticky modifier delay
 
@@ -848,7 +848,7 @@ Settings: Modifier tapped alone · Sticky modifier delay
 
 The letters of the home row become Ctrl, Shift or another modifier when held. A window sets each finger, with rules that keep fast typing safe. It is off until it is turned on.
 
-- Android, iOS: Made for the keys of a computer keyboard.
+- iOS: Made for the keys of a computer keyboard.
 
 <a id="caps-word"></a>
 
@@ -1198,6 +1198,8 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [Letters near the thumbs](#letters-near-thumbs) | No | No | No | Yes | Yes |
 | [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Yes |
 | [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Not yet |
+| [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row) | In another form | In another form | In another form | Yes | Not possible |
+| [Two roles for a key, on a phone too](#phone-two-role-keys) | In another form | In another form | In another form | Yes | Not possible |
 
 <a id="split-keyboard"></a>
 
@@ -1213,13 +1215,13 @@ Settings: Split the keyboard in two on a wide screen · Gap between the two halv
 
 ### A real keyboard too
 
-A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one.
+A Bluetooth or USB keyboard types with the same layout. Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.
 
 On at the start.
 
 - iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
 
-Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with
+Settings: Same layout on its keys · Only the bar of suggestions · Choose a suggestion with · Capital at the start of a sentence · Ctrl and Alt shortcuts
 
 <a id="keyboard-shapes"></a>
 
@@ -1306,6 +1308,26 @@ The inner screen of a foldable phone can have its own height, width, margins and
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
 Settings: Sizes of their own, open screen · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar
+
+<a id="phone-home-row"></a>
+
+### Letters as Ctrl, Alt or Shift, on a phone too
+
+On a real keyboard plugged into the phone, the letters under the fingers act as Ctrl, Alt or Shift when held. Tapped, they stay letters. The time of the hold and the order can be set. It is off until it is turned on.
+
+- iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
+
+Settings: Letters as modifiers · For a single key, in the navigation layer · Order, from the little finger to the index · Held from · Always a letter while typing fast, during · Only for the other hand
+
+<a id="phone-two-role-keys"></a>
+
+### Two roles for a key, on a phone too
+
+On a real keyboard plugged into the phone, a key does one thing when tapped and another when held. One key can open a layer with the arrows, which can be changed. It is off until it is turned on.
+
+- iOS: iOS never gives the keys of a computer keyboard to an added keyboard.
+
+Settings: Two-role keys · Short press up to · Shift for one letter, during
 
 ## Look
 
@@ -1539,7 +1561,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

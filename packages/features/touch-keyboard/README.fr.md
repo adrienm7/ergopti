@@ -18,14 +18,15 @@ Aucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces appli
 
 ## API publique
 
-<!-- translates: 76b7623ebb62 -->
+<!-- translates: 815035a07c02 -->
 
 Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun
 n’est téléchargé ni modifié sur le téléphone.
 
 npm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont
 `@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et
-`hotstrings.json`. Les claviers à grandes touches et leurs codes restent ici : seules les applications les lisent.
+`hotstrings.json`. Les claviers à grandes touches, leurs codes et les ordres de la dictée restent ici :
+seules les applications les lisent.
 
 ## Données
 

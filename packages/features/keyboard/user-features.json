@@ -10,7 +10,7 @@
 			},
 			"systems": {
 				"android": {
-					"reason": "touch_keys"
+					"see": "phone-two-role-keys"
 				},
 				"ios": {
 					"reason": "touch_keys"

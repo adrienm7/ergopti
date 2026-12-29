@@ -7911,12 +7911,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "absent",
-					"reason": {
-						"en": "Made for the keys of a computer keyboard.",
-						"fr": "Fait pour les touches d’un clavier d’ordinateur."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-two-role-keys",
 					"note": null
 				},
 				"ios": {
@@ -7997,12 +7994,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "absent",
-					"reason": {
-						"en": "Made for the keys of a computer keyboard.",
-						"fr": "Fait pour les touches d’un clavier d’ordinateur."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-two-role-keys",
 					"note": null
 				},
 				"ios": {
@@ -8111,12 +8105,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "absent",
-					"reason": {
-						"en": "Made for the keys of a computer keyboard.",
-						"fr": "Fait pour les touches d’un clavier d’ordinateur."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-home-row",
 					"note": null
 				},
 				"ios": {
@@ -12167,6 +12158,26 @@
 					"systems": [
 						"android"
 					]
+				},
+				{
+					"id": "physicalCaps",
+					"name": {
+						"en": "Capital at the start of a sentence",
+						"fr": "Majuscule en début de phrase"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "physicalShortcuts",
+					"name": {
+						"en": "Ctrl and Alt shortcuts",
+						"fr": "Raccourcis Ctrl et Alt"
+					},
+					"systems": [
+						"android"
+					]
 				}
 			],
 			"repeated": {
@@ -12178,7 +12189,7 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -12188,7 +12199,7 @@
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -13336,6 +13347,264 @@
 						"pliant",
 						"déplié",
 						"taille"
+					]
+				}
+			}
+		},
+		{
+			"id": "phone-home-row",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "home-row-modifiers",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "home-row-modifiers",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "home-row-modifiers",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS never gives the keys of a computer keyboard to an added keyboard.",
+						"fr": "iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "home",
+					"name": {
+						"en": "Letters as modifiers",
+						"fr": "Activer"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "homeOnce",
+					"name": {
+						"en": "For a single key, in the navigation layer",
+						"fr": "Pour une seule touche, dans la couche de navigation"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "homeOrder",
+					"name": {
+						"en": "Order, from the little finger to the index",
+						"fr": "Ordre, de l’auriculaire à l’index"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "homeHold",
+					"name": {
+						"en": "Held from",
+						"fr": "Maintien à partir de"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "homeIdle",
+					"name": {
+						"en": "Always a letter while typing fast, during",
+						"fr": "Toujours une lettre en pleine frappe, pendant"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "homeOpposite",
+					"name": {
+						"en": "Only for the other hand",
+						"fr": "Seulement pour l’autre main"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Letters as Ctrl, Alt or Shift, on a phone too",
+					"summary": "On a real keyboard plugged into the phone, the letters under the fingers act as Ctrl, Alt or Shift when held.",
+					"details": "Tapped, they stay letters. The time of the hold and the order can be set. It is off until it is turned on.",
+					"keywords": [
+						"home row",
+						"modifiers",
+						"bluetooth"
+					]
+				},
+				"fr": {
+					"name": "Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi",
+					"summary": "Sur un vrai clavier relié au téléphone, les lettres sous les doigts servent de Ctrl, Alt ou Maj quand elles restent appuyées.",
+					"details": "D’un appui court, elles restent des lettres. La durée du maintien et l’ordre se règlent. C’est coupé au départ.",
+					"keywords": [
+						"home row",
+						"modificateurs",
+						"bluetooth"
+					]
+				}
+			}
+		},
+		{
+			"id": "phone-two-role-keys",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "tap-hold-keys",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "tap-hold-keys",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "tap-hold-keys",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS never gives the keys of a computer keyboard to an added keyboard.",
+						"fr": "iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "roles",
+					"name": {
+						"en": "Two-role keys",
+						"fr": "Activer"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "rolesTime",
+					"name": {
+						"en": "Short press up to",
+						"fr": "Appui court jusqu’à"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "rolesOnce",
+					"name": {
+						"en": "Shift for one letter, during",
+						"fr": "Majuscule pour une lettre, pendant"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Two roles for a key, on a phone too",
+					"summary": "On a real keyboard plugged into the phone, a key does one thing when tapped and another when held.",
+					"details": "One key can open a layer with the arrows, which can be changed. It is off until it is turned on.",
+					"keywords": [
+						"tap-hold",
+						"bluetooth",
+						"navigation",
+						"layer"
+					]
+				},
+				"fr": {
+					"name": "Deux rôles pour une touche, sur téléphone aussi",
+					"summary": "Sur un vrai clavier relié au téléphone, une touche fait une chose par un appui court et une autre gardée appuyée.",
+					"details": "Une touche peut ouvrir une couche avec les flèches, qui se modifie. C’est coupé au départ.",
+					"keywords": [
+						"tap-hold",
+						"bluetooth",
+						"navigation",
+						"couche"
 					]
 				}
 			}
@@ -15862,6 +16131,8 @@
 						"coarse-words",
 						"words-of-a-country",
 						"unfolded-screen",
+						"phone-home-row",
+						"phone-two-role-keys",
 						"spoken-keys",
 						"phone-settings-search"
 					]

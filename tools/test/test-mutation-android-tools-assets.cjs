@@ -27,6 +27,7 @@ const {
 	APP,
 	CATALOG,
 	LANGUAGES,
+	ONE_SHOT_MS,
 	SHARED_ID,
 	STYLE,
 	BOARD
@@ -243,8 +244,43 @@ assert.deepEqual(JSON.parse(asset('settings.json')), {
 	]
 });
 
+// ======================================
+// ======= 3/ The tap-hold cases =======
+// ======================================
+
+assert.equal(box.read(`${APP}/out/tap-dance.json`), 'vectors of the dances');
+assert.equal(box.read(`${APP}/out/home-row.json`), 'vectors of the home row');
+const cases = box.read(`${APP}/out/tap-hold-cases.jsonl`).trimEnd().split('\n').map(JSON.parse);
+const [plain, other, ...played] = cases;
+const released = [
+	...['layer nav false', 'layer_key nav KeyA up', 'one_shot_shift none', 'one_shot_shift 7'],
+	...['action copy', 'text é']
+];
+assert.deepEqual(plain, {
+	...{ id: 'plain', bindings: { space: { hold: 'shift' } }, lone: 500, timeout: ONE_SHOT_MS },
+	...{ events: [['down', 'space', 0]], strokes: ['+space'] },
+	answers: [['mask', 'down space@0'], released]
+});
+assert.deepEqual(
+	[other.lone, other.strokes, other.answers],
+	[0, ['b'], [['up KeyA@5'], released]],
+	'Android answers as Linux where the systems differ'
+);
+assert.equal(played.length, 4000);
+for (const { id, events } of played) {
+	const down = new Set();
+	let last = 0;
+	for (const [type, key, at] of events) {
+		assert.ok(at >= last, `${id}: time runs forward`);
+		assert.equal(down.has(key), type !== 'down', `${id}: ${type} ${key}`);
+		if (type === 'down') down.add(key);
+		if (type === 'up') down.delete(key);
+		last = at;
+	}
+}
+
 // ===================================
-// ======= 3/ Only out/ written ======
+// ======= 4/ Only out/ written ======
 // ===================================
 
 const after = box.snapshot();
@@ -278,7 +314,7 @@ const french = path.join(languages, 'app-asset_stem-android-words-fr.gz');
 assert.equal(words(french), packedWords(alone, 'french'));
 
 // ===============================
-// ======= 4/ The refusals =======
+// ======= 5/ The refusals =======
 // ===============================
 
 const refused = (message) => {

@@ -34,6 +34,8 @@ const { frameTimes, memoryOf, processorOf, spread } = require(
 );
 const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
+const { groups, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -227,6 +229,7 @@ function checkSystems() {
 	const commands = jobs.type.steps.map(({ run }) => run ?? '').join('\n');
 	for (const script of [
 		'type-on-systems.cjs',
+		'type-with-keyboard.cjs',
 		'compare-keyboards.cjs',
 		'type-from-bundle.cjs',
 		'type-in-fields.cjs',
@@ -278,6 +281,73 @@ function checkBundleUpload() {
 	);
 }
 
+/** A key left down by one line would hold in the next, and Android wants each command of uinput whole. */
+function checkStrokes() {
+	const lines = [34, 35].flatMap((api) => groups(api).flatMap((group) => group.lines));
+	for (const { name, strokes } of lines) {
+		const down = new Set();
+		for (const { key, down: pressed } of strokes.filter((stroke) => stroke.key)) {
+			assert.equal(down.has(key), !pressed, `${name}: ${key}`);
+			if (pressed) down.add(key);
+			else down.delete(key);
+		}
+		assert.equal(down.size, 0, `${name}: ${[...down]} stay down`);
+	}
+	// Android keeps the Caps Lock a line struck: only lines whose settings give that key a role may follow
+	const order = groups(35);
+	const locks = order.findIndex(({ lines: own }) =>
+		own.some(({ strokes }) => strokes.some(({ key }) => key === 'CapsLock'))
+	);
+	const later = order.slice(locks + 1).flatMap(({ settings }) => settings);
+	assert.ok(locks > 0 && !later.includes('turn-off:roles'), 'The roles stay on after Caps Lock');
+	const [plugged, ...rest] = uinput(lines[0].strokes);
+	const first = rest.find(({ command }) => command === 'inject');
+	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
+	assert.equal(plugged.command, 'register');
+	const { data } = plugged.configuration.find(({ type }) => type === 101);
+	assert.ok(data.includes(first.events[1]), 'The keyboard has the keys it strikes');
+	assert.deepEqual(first.events.slice(3), [0, 0, 0], 'Each key ends with its report');
+	// Android 15 gives a new keyboard the French layout, where the place of Q is the letter A
+	const under = (api, set, wanted) => {
+		const { strokes } = set(api).find(({ name }) => name.startsWith(wanted));
+		return strokes.filter(({ key, down }) => down && /^Key[AQ]$/.test(key)).at(-1).key;
+	};
+	for (const [set, wanted] of [
+		[typed, 'shortcut'],
+		[roles, 'Caps Lock tapped']
+	])
+		assert.notEqual(under(34, set, wanted), under(35, set, wanted), wanted);
+}
+
+/** The layouts given to Android: each key once, its letter for the shortcuts, and none that lost its accents. */
+function checkSystemLayouts() {
+	const { layouts } = library();
+	const map = (id) =>
+		keyCharacterMap(
+			layouts.find((one) => one.id === id),
+			(place) => place
+		);
+	const text = map('ergopti');
+	const codes = [...text.matchAll(/^map key \S+ (\S+)$/gm)].map(([, code]) => code);
+	const keys = [...text.matchAll(/^key (\S+) \{$/gm)].map(([, code]) => code);
+	assert.ok(codes.length > 45, `${codes.length} keys`);
+	assert.equal(
+		new Set(codes).size,
+		codes.length,
+		'Two places with one key code would write the same'
+	);
+	assert.deepEqual(keys, codes);
+	assert.match(text, /^map key KeyO C$/m, 'Ctrl and the key that writes c copies');
+	assert.match(
+		text,
+		/key C \{\n\tlabel: 'C'\n\tbase: 'c'\n\tshift, capslock: 'C'\n\tralt: '\\u00e7'/
+	);
+	assert.match(text, /base: '\\u0302'/, 'The circumflex is the dead key of Android');
+	assert.throws(() => map('ergol'), /ergol cannot write/);
+}
+
+checkStrokes();
+checkSystemLayouts();
 checkCovered();
 checkFloating();
 checkMoved();
