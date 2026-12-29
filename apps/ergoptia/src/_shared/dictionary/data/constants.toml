@@ -68,6 +68,27 @@ completion_vocabulary_size = 30000
 # it must not exceed [completion] min_prefix_length.
 completion_bucket_length = 3
 
+[learned]
+# The words the user types often, learned on this computer: owned, and offered
+# first, from `times` times on. Those of Android (Learned.java), whose numbers
+# test-word-engine-host.cjs keeps equal; no address is learned on a computer.
+times = 2
+shortest = 3
+longest = 40
+most_words = 3000
+most_pairs = 6000
+most_addresses = 0
+# They are written once nothing was typed for this long: sealing thousands of
+# words takes longer than a key may wait.
+save_after_ms = 3000
+# The sealed file in the state folder of the app, the entry of its key in the
+# system's key store, and on Linux the file that names that entry.
+file = "learned_words.sealed"
+key_entry = "learned_words"
+key_reference_file = "learned_words.key"
+# The name the export offers.
+export_file = "learned-words.txt"
+
 [words]
 # How much the word engine the computers share with the phones dares, for its
 # corrections and the words it offers: quiet, normal or eager, the choices of

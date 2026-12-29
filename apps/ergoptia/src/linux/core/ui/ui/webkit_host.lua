@@ -61,6 +61,7 @@ M.APP_BRIDGES = {
 	onboarding               = "hsOnboarding",
 	home_row                 = "home_row_bridge",
 	keyboards_editor         = "keyboards_editor_bridge",
+	learned_words            = "learned_words_bridge",
 	layout_manager           = "layout_manager_bridge",
 	layout_editor_window     = "layout_editor_window_bridge",
 	paths_editor             = "hsPaths",

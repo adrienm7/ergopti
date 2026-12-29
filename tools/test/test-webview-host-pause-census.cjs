@@ -40,6 +40,8 @@ const PAUSE_POLICY = Object.freeze({
 	// Picks the emulated layout, a setting chosen while paused as from the tray.
 	'windows/layouts/ui/emulation_picker.ahk': { configuration: true },
 	'windows/hotstrings/ui/hotstring_palette.ahk': { configuration: true },
+	// Lists, adds and forgets the learned words, as a setting is changed while paused.
+	'windows/dictionary/engine/learned_words_window.ahk': { configuration: true },
 	'windows/hotstrings/ui/hotstring_choice.ahk': {
 		configuration: false,
 		reason: 'types the chosen text in place of a trigger, so a pause holds it'

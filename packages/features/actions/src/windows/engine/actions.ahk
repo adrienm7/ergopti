@@ -232,6 +232,9 @@ global GESTURE_ACTIONS := Map(
 		"hotstring_palette", {
 				Fn: (*) => HotstringPalette_Open(),
 		},
+		"learned_words", {
+				Fn: (*) => LearnedWords_OpenWindow(),
+		},
 		"leave_text_alone", {
 				Fn: (*) => QuietTyping_Toggle(),
 		},

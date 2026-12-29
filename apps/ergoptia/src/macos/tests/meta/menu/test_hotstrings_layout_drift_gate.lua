@@ -81,6 +81,8 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	"command:hotstring_palette_open",
 	-- « Leave my text alone », kept in memory (2026-12-29).
 	"check:leave_text_alone",
+	-- The page of the learned words (2026-12-29).
+	"command:learned_words_open",
 	"group:hotstrings_params",
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
 	"list:hotstring_typed_languages",

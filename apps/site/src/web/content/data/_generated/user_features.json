@@ -4153,31 +4153,29 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "planned",
-					"reason": {
-						"en": "Not on Windows yet.",
-						"fr": "Pas encore sur Windows."
-					},
+					"state": "done",
+					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "offline-dictionary",
+					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "offline-dictionary",
+					"see": null,
 					"note": null
 				},
 				"android": {
@@ -4255,7 +4253,7 @@
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": [
 						"learn",
@@ -4266,7 +4264,7 @@
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": [
 						"apprentissage",
@@ -16010,6 +16008,7 @@
 					"features": [
 						"hotstring-search",
 						"phone-sums",
+						"learned-words",
 						"dictation",
 						"hotstring-reminder",
 						"typography",

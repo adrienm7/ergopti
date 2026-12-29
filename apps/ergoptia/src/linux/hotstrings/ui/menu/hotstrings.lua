@@ -2022,6 +2022,9 @@ local function _manifest_hotstring_rows(ctx, config)
 		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = function()
 			return require("hotstrings.ui.hotstring_palette").open()
 		end,
+		[require("settings.engine.keys").COMMAND.LEARNED_WORDS_OPEN]     = function()
+			return require("dictionary.engine.learned_words_window").open()
+		end,
 		-- « Leave my text alone »: the daemon's listener redraws the menu.
 		[require("settings.engine.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
 			require("hotstrings.engine.matcher.quiet_typing").toggle()

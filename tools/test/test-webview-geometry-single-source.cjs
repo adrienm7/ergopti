@@ -250,6 +250,7 @@ const MACOS_MODULES = {
 	hotstring_palette: 'hotstrings/ui/hotstring_palette.lua',
 	home_row: 'tap_hold/ui/home_row.lua',
 	keyboards_editor: 'tap_hold/ui/keyboards_editor.lua',
+	learned_words: 'dictionary/engine/learned_words_window.lua',
 	shortcut_sequences_editor: 'shortcuts/ui/sequences_editor.lua',
 	action_picker: 'shortcuts/ui/action_picker/init.lua',
 	hotstrings_config_window: 'hotstrings/ui/hotstrings_config_window/init.lua',
@@ -411,6 +412,7 @@ const WINDOWS_APPS = {
 	emulation_picker: hosted('layouts/ui/emulation_picker.ahk', '"emulation_picker"'),
 	hotstring_palette: hosted('hotstrings/ui/hotstring_palette.ahk', '"hotstring_palette"'),
 	home_row: hosted('tap_hold/ui/home_row_window.ahk', 'WindowApp.HOME_ROW'),
+	learned_words: hosted('dictionary/engine/learned_words_window.ahk', '"learned_words"'),
 	shortcut_sequences_editor: hosted(
 		'shortcuts/ui/sequences_editor.ahk',
 		'"shortcut_sequences_editor"'

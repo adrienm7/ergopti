@@ -1,0 +1,328 @@
+﻿; dictionary/engine/learned_words.ahk
+
+; ==============================================================================
+; MODULE: Learned Words, Owned By The Windows Driver
+; DESCRIPTION:
+; What Windows holds of the words the user types often (learned.ahk): the dictionary
+; layer teaches it each word left as typed, asks it for the end of a word and leaves the
+; user's own words alone; its page lists, adds and forgets them. The twin of
+; _shared/dictionary/engine/learned_owner.lua, over the same vectors
+; (_shared/tests/corpus/dictionary/learned_typing_vectors.json).
+;
+; FEATURES & RATIONALE:
+; 1. What a person types is never written in clear: the file is sealed by the data
+;    protection of the user's account (DPAPI), as the key of the metrics vault is.
+; 2. A file that cannot be read is kept as it is and the words of the session last until
+;    the driver stops, unless the user forgets them all.
+; 3. Written once the user stops typing: sealing thousands of words takes longer than a
+;    key may wait.
+; 4. A word is never logged. The caller asks nothing in a password field, a private
+;    window or an application left out.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\learned_host.ahk
+#Include %A_LineFile%\..\learned.ahk
+
+; What becomes of the words, as the page tells them apart.
+global LEARNED_WORDS_KEPT := "kept"
+global LEARNED_WORDS_SESSION_ONLY := "session_only"
+global LEARNED_WORDS_UNREADABLE := "unreadable"
+
+; The purpose the file is sealed for: DPAPI refuses it to any other.
+global LEARNED_WORDS_ENTROPY := "ergopti learned words"
+
+; What ends a sentence, so that the next word takes a capital of its own.
+global LEARNED_WORDS_SENTENCE_ENDS := ".!?…`n`r"
+
+; The owner once LearnedWords_Init ran, 0 before.
+global _LearnedWords := 0
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 1/ Lifecycle ==============
+; ===================================
+; ===================================
+
+/**
+ * Reads the words kept. Called once, from the timer the boot arms after ready.
+ * @param {Object} Ports { Letters (Dictionary_LoadCharset), Limits (constants.toml
+ *   [learned]), Day() → Integer, Read(&Status) → String, Write(Text) → Boolean,
+ *   Remove() → Boolean, Later(Callback, DelayMs) }
+ */
+LearnedWords_Init(Ports) {
+	global _LearnedWords
+	if IsObject(_LearnedWords)
+		throw Error("The learned words are already initialized.")
+	Table := Ports.Limits
+	Limits := { Times: Table["times"], Shortest: Table["shortest"], Longest: Table["longest"],
+		MostWords: Table["most_words"], MostPairs: Table["most_pairs"], MostAddresses: Table["most_addresses"] }
+	LoggerStart("Dictionary", "Learned words loading…")
+	Text := Ports.Read.Call(&Status)
+	Memory := Status == "ok" ? Learned_Load(Ports.Letters, Text) : 0
+	Owner := { Ports: Ports, Letters: Ports.Letters, Limits: Limits, SaveAfterMs: Table["save_after_ms"],
+		Memory: IsObject(Memory) ? Memory : Learned_Create(), State: LEARNED_WORDS_KEPT, Unsaved: false }
+	_LearnedWords := Owner
+	if IsObject(Memory) || Status == "absent" {
+		LoggerSuccess("Dictionary", "Learned words loaded ({1}).", Learned_Known(Owner.Memory, Limits).Length)
+		return
+	}
+	Owner.State := LEARNED_WORDS_UNREADABLE
+	LoggerError("Dictionary", "The learned words kept could not be read ({1}): the file stays, nothing is written over it.",
+		Status == "ok" ? "damaged" : Status)
+}
+
+/** Whether LearnedWords_Init ran. */
+LearnedWords_IsReady() {
+	global _LearnedWords
+	return IsObject(_LearnedWords)
+}
+
+/** What becomes of the words: one of the LEARNED_WORDS_ states. */
+LearnedWords_State() {
+	global _LearnedWords
+	return _LearnedWords.State
+}
+
+/** What a word may be: constants.toml [learned]. */
+LearnedWords_Limits() {
+	global _LearnedWords
+	return _LearnedWords.Ports.Limits
+}
+
+/** Writes the words now, when some are not written. */
+LearnedWords_Save() {
+	global _LearnedWords
+	Owner := _LearnedWords
+	if !IsObject(Owner) || !Owner.Unsaved || Owner.State == LEARNED_WORDS_UNREADABLE
+		return
+	Owner.Unsaved := false
+	Learned_Trim(Owner.Memory, Owner.Limits)
+	if Owner.Ports.Write.Call(Learned_Save(Owner.Memory)) {
+		Owner.State := LEARNED_WORDS_KEPT
+		return
+	}
+	if Owner.State != LEARNED_WORDS_SESSION_ONLY
+		LoggerWarn("Dictionary", "The learned words are not written: they last until the driver stops.")
+	Owner.State := LEARNED_WORDS_SESSION_ONLY
+}
+
+; Writes the words once nothing changed for a moment: arming the same callback again
+; starts the wait again.
+_LearnedWords_SaveLater() {
+	global _LearnedWords
+	_LearnedWords.Unsaved := true
+	_LearnedWords.Ports.Later.Call(LearnedWords_Save, _LearnedWords.SaveAfterMs)
+}
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 2/ Words ==================
+; ===================================
+; ===================================
+
+/**
+ * The word before the one typed, and whether that one starts a sentence.
+ * @param {String} Text What comes before the word.
+ * @param {VarRef} StartsSentence
+ * @returns {String} "" when no word is tied to it.
+ */
+LearnedWords_ContextOf(Text, &StartsSentence) {
+	global _LearnedWords
+	Kept := RTrim(Text, " ")
+	StartsSentence := Kept == "" || InStr(LEARNED_WORDS_SENTENCE_ENDS, SubStr(Kept, -1), true)
+	; Only a space joins two words: « (word » and « word, word » are no pair.
+	if StartsSentence || StrLen(Text) - StrLen(Kept) != 1
+		return ""
+	At := StrLen(Kept)
+	while At > 0 && _LearnedWords.Letters.ToLower.Has(SubStr(Kept, At, 1))
+		At -= 1
+	return SubStr(Kept, At + 1)
+}
+
+/**
+ * A word was left as typed: at an end of word, where learning is allowed.
+ * @param {String} Text What comes before the word.
+ * @param {String} Word
+ */
+LearnedWords_Learn(Text, Word) {
+	global _LearnedWords
+	if !IsObject(_LearnedWords)
+		return
+	Before := LearnedWords_ContextOf(Text, &StartsSentence)
+	Learned_Learn(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Before, Word, StartsSentence,
+		_LearnedWords.Ports.Day.Call())
+	_LearnedWords_SaveLater()
+}
+
+/**
+ * Keeps a word the user chose: a correction taken back, or a word added on the page.
+ * @param {String} Word
+ * @returns {Boolean} False for what cannot be a word.
+ */
+LearnedWords_Keep(Word) {
+	global _LearnedWords
+	if !IsObject(_LearnedWords)
+		return false
+	Learned_Keep(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Word, _LearnedWords.Ports.Day.Call())
+	if !LearnedWords_Owns(Word)
+		return false
+	_LearnedWords_SaveLater()
+	return true
+}
+
+/**
+ * Forgets one word.
+ * @param {String} Word
+ */
+LearnedWords_Forget(Word) {
+	global _LearnedWords
+	Learned_Forget(_LearnedWords.Memory, _LearnedWords.Letters, Word)
+	_LearnedWords.Unsaved := true
+	LearnedWords_Save()
+}
+
+/**
+ * Forgets every word and deletes their file, one that could not be read too.
+ * @returns {Boolean} False when the file could not be deleted: nothing is forgotten then.
+ */
+LearnedWords_ForgetAll() {
+	global _LearnedWords
+	if !IsObject(_LearnedWords)
+		return false
+	if !_LearnedWords.Ports.Remove.Call() {
+		LoggerError("Dictionary", "The file of the learned words could not be deleted: nothing is forgotten.")
+		return false
+	}
+	_LearnedWords.Memory := Learned_Create(), _LearnedWords.Unsaved := false, _LearnedWords.State := LEARNED_WORDS_KEPT
+	LoggerInfo("Dictionary", "Every learned word was forgotten.")
+	return true
+}
+
+/** Whether a word is the user's own: it is never corrected. */
+LearnedWords_Owns(Word) {
+	global _LearnedWords
+	return IsObject(_LearnedWords) && Learned_Owns(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Word)
+}
+
+/**
+ * The learned word that finishes the one being typed.
+ * @param {String} Typed
+ * @param {Map} Constants constants.toml: its [completion] and [ledger].
+ * @returns {Object|String} { Output, Suffix, Category, Section } as Dictionary_Complete, or "".
+ */
+LearnedWords_Ending(Typed, Constants) {
+	global _LearnedWords
+	if !IsObject(_LearnedWords)
+		return ""
+	Found := Learned_Starting(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Typed, 1)
+	if !Found.Length
+		return ""
+	Best := Found[1], Rules := Constants["completion"]
+	if StrLen(Typed) < Rules["min_prefix_length"] || StrLen(Best) < StrLen(Typed) + Rules["min_extra_letters"]
+		return ""
+	return { Output: Best, Suffix: SubStr(Best, 1, StrLen(Typed)) == Typed ? SubStr(Best, StrLen(Typed) + 1) : "",
+		Category: Constants["ledger"]["category"], Section: Constants["ledger"]["completion_section"] }
+}
+
+/** Every word learned, the most typed first: objects { Word, Times }. */
+LearnedWords_List() {
+	global _LearnedWords
+	return IsObject(_LearnedWords) ? Learned_Known(_LearnedWords.Memory, _LearnedWords.Limits) : []
+}
+
+
+
+
+
+; ===================================
+; ===================================
+; ======= 3/ This computer ==========
+; ===================================
+; ===================================
+
+/**
+ * Whether the window in front may teach: read for sure, and no private one. The secure
+ * fields and the applications left out are the layer's own gates.
+ * @returns {Boolean}
+ */
+LearnedWords_WindowTeaches() {
+	; The metrics may be off, and their cache with them: it is brought up to date here.
+	MF_RefreshFocus()
+	Front := MF_GetFocusSnapshot()
+	if !Front.valid
+		return false
+	for , Pattern in MF_PRIVATE_TITLE_PATTERNS {
+		if RegExMatch(Front.title, Pattern)
+			return false
+	}
+	return true
+}
+
+/** Forgets every state (tests). */
+LearnedWords_Shutdown() {
+	global _LearnedWords
+	_LearnedWords := 0
+}
+
+/**
+ * The words of this computer: a sealed file in the app's local folder.
+ * @param {Map} Table constants.toml [learned].
+ * @param {Object} Letters Dictionary_LoadCharset's.
+ * @param {String} Folder The folder the file is in.
+ * @returns {Object} LearnedWords_Init's ports.
+ */
+LearnedWords_Ports(Table, Letters, Folder) {
+	Path := RTrim(Folder, "\/") . "\" . Table["file"]
+	return { Letters: Letters, Limits: Table,
+		Day: () => DateDiff(A_Now, "19700101", "Days"),
+		Read: (&Status) => _LearnedWords_ReadFile(Path, &Status),
+		Write: (Text) => _LearnedWords_WriteFile(Path, Text),
+		Remove: () => _LearnedWords_RemoveFile(Path),
+		Later: TimerArmOneShotMs }
+}
+
+_LearnedWords_ReadFile(Path, &Status) {
+	File := FSReadWithStatus(Path)
+	Status := File["status"]
+	if Status != FS_STATUS_OK
+		return ""
+	Plain := CryptoDpapiUnprotect(CryptoBase64Decode(Trim(File["content"], " `t`r`n")), LEARNED_WORDS_ENTROPY)
+	if !(Plain is Buffer) {
+		Status := "Windows refused to open it"
+		return ""
+	}
+	return StrGet(Plain, Plain.Size, "UTF-8")
+}
+
+_LearnedWords_WriteFile(Path, Text) {
+	static Sequence := 0
+	Bytes := Buffer(StrPut(Text, "UTF-8") - 1)
+	StrPut(Text, Bytes, Bytes.Size, "UTF-8")
+	Blob := CryptoDpapiProtect(Bytes, LEARNED_WORDS_ENTROPY)
+	if !(Blob is Buffer)
+		return false
+	Sequence += 1
+	if FSWriteReplaceOwned(Path, CryptoBase64Encode(Blob), "." . A_ScriptHwnd . "-" . Sequence . ".tmp", &Detail)
+		return true
+	LoggerWarn("Dictionary", "The file of the learned words could not be written ({1}).", Detail)
+	return false
+}
+
+_LearnedWords_RemoveFile(Path) {
+	try {
+		FSDeleteStrict(Path)
+		return true
+	} catch as Err {
+		LoggerWarn("Dictionary", "The file of the learned words could not be deleted ({1}).", Err.Message)
+		return false
+	}
+}

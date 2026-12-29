@@ -1471,6 +1471,10 @@ platform = "all"
 # the magic key ends still expand (matcher/quiet_typing.lua).
 platform = "all"
 
+[sg_actions.learned_words]
+# The words the computer learned (_shared/ui/learned_words).
+platform = "all"
+
 [sg_actions.take_note]
 platform = "ahk,linux"
 reason_hs = "platform_reason.action_take_note_uses_notepad"
@@ -2355,6 +2359,7 @@ items = [
     "open_emoji_picker",
     "hotstring_palette",
     "leave_text_alone",
+    "learned_words",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",

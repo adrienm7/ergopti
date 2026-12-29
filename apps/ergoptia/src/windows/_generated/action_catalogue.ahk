@@ -226,6 +226,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "open_emoji_picker" })
 	Items.Push({ Kind: "action", Id: "hotstring_palette" })
 	Items.Push({ Kind: "action", Id: "leave_text_alone" })
+	Items.Push({ Kind: "action", Id: "learned_words" })
 	Items.Push({ Kind: "action", Id: "take_note" })
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
@@ -341,6 +342,7 @@ GestureActionCatalogueData() {
 	Actions["hidden_files_toggle"] := { Family: "sg", LabelKey: "sg_actions.hidden_files_toggle", Parameter: "", Confirm: false }
 	Actions["home"] := { Family: "sg", LabelKey: "sg_actions.home", Parameter: "", Confirm: false }
 	Actions["hotstring_palette"] := { Family: "sg", LabelKey: "sg_actions.hotstring_palette", Parameter: "", Confirm: false }
+	Actions["learned_words"] := { Family: "sg", LabelKey: "sg_actions.learned_words", Parameter: "", Confirm: false }
 	Actions["leave_text_alone"] := { Family: "sg", LabelKey: "sg_actions.leave_text_alone", Parameter: "", Confirm: false }
 	Actions["left_click"] := { Family: "sg", LabelKey: "sg_actions.left_click", Parameter: "", Confirm: false }
 	Actions["left_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.left_click_toggle", Parameter: "", Confirm: false }

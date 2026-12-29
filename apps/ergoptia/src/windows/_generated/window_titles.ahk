@@ -45,6 +45,7 @@ class WindowApp {
 	static KEYBOARDS_EDITOR := "keyboards_editor"
 	static LAYOUT_EDITOR_WINDOW := "layout_editor_window"
 	static LAYOUT_MANAGER := "layout_manager"
+	static LEARNED_WORDS := "learned_words"
 	static METRICS_APPS := "metrics_apps"
 	static METRICS_TYPING := "metrics_typing"
 	static MODEL_BROWSER := "model_browser"

@@ -1,0 +1,38 @@
+{
+	"comment": "The learned words while typing, replayed by macOS and Linux (learned_owner.lua, learned_typing.lua) and by Windows (learned_words.ahk). \"left\" is a word nothing corrected, with the text before the cursor and the end of word typed; \"ending\" asks what finishes a word being typed.",
+	"day": 20000,
+	"contexts": [
+		{ "text": "", "before": "", "starts_sentence": true },
+		{ "text": "hello ", "before": "hello", "starts_sentence": false },
+		{ "text": "Fin. ", "before": "", "starts_sentence": true },
+		{ "text": "what? ", "before": "", "starts_sentence": true },
+		{ "text": "wait… ", "before": "", "starts_sentence": true },
+		{ "text": "hello, ", "before": "", "starts_sentence": false },
+		{ "text": "say (", "before": "", "starts_sentence": false },
+		{ "text": "un été ", "before": "été", "starts_sentence": false },
+		{ "text": "a  ", "before": "", "starts_sentence": false },
+		{ "text": "one\n", "before": "", "starts_sentence": true }
+	],
+	"steps": [
+		{ "do": "left", "text": "the zorblax ", "word": "zorblax", "end": " " },
+		{ "ask": "owns", "value": "zorblax", "want": false },
+		{ "ask": "ending", "value": "zor", "want": null },
+		{ "do": "left", "text": "my zorblax.", "word": "zorblax", "end": "." },
+		{ "ask": "owns", "value": "zorblax", "want": true },
+		{ "ask": "ending", "value": "zor", "want": { "output": "zorblax", "suffix": "blax", "erase": 3 } },
+		{ "ask": "ending", "value": "zo", "want": null },
+		{ "ask": "ending", "value": "zorbla", "want": null },
+		{ "ask": "ending", "value": "zorblax", "want": null },
+		{ "do": "left", "text": "Zorblax ", "word": "Zorblax", "end": " " },
+		{ "ask": "list", "want": [{ "word": "zorblax", "times": 3 }] },
+		{ "do": "keep", "value": "wibbly", "want": true },
+		{ "do": "keep", "value": "ab1c", "want": false },
+		{ "do": "keep", "value": "", "want": false },
+		{ "ask": "list", "want": [{ "word": "zorblax", "times": 3 }, { "word": "wibbly", "times": 2 }] },
+		{ "do": "forget", "value": "zorblax" },
+		{ "ask": "owns", "value": "zorblax", "want": false },
+		{ "ask": "list", "want": [{ "word": "wibbly", "times": 2 }] },
+		{ "do": "forget_all" },
+		{ "ask": "list", "want": [] }
+	]
+}

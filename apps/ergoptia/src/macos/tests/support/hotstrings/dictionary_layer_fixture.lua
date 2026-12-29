@@ -45,7 +45,8 @@ local DEFAULTS = { autocorrect = false, completion = false, languages = { "fr" }
 --- The constants the double of the TOML codec reads: the text, and what the word engine asks of them.
 function M.decoded(text)
 	return { decoded = text, words = { strength = "normal" },
-		ledger = { correction_section = "dictionary", completion_section = "dictionary_completion" } }
+		ledger = { correction_section = "dictionary", completion_section = "dictionary_completion" },
+		completion = { min_prefix_length = 3, min_extra_letters = 2 } }
 end
 
 --- Builds a private copy of the layer, its ports and what they record.
@@ -85,6 +86,7 @@ local function new_layer()
 		now_ns = function() return STARTED_NS end,
 		elapsed_ms = function(started) record(calls, "elapsed_ms", started); return 12.4 end,
 		start_words = function() return require("tests.lua.dictionary.words_double").silent() end,
+		learnable = function() return world.learnable == true end,
 		front = {
 			read = function()
 				if world.front_error then error(world.front_error, 0) end

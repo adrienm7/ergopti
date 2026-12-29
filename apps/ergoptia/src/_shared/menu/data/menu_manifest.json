@@ -3397,6 +3397,11 @@
 			]
 		},
 		{
+			"type": "command",
+			"id": "learned_words_open",
+			"i18n": "menu.hotstrings.learned_words"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_params",
 			"i18n": "menu.hotstrings.params"

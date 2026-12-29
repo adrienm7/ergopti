@@ -27,6 +27,7 @@
 //   hsOnboarding — onboarding
 //   keyboard_map_bridge — keyboard_map
 //   keyboards_editor_bridge — keyboards_editor
+//   learned_words_bridge — learned_words
 //   layout_editor_window_bridge — layout_editor_window
 //   hsPaths — paths_editor
 //   hsWorkflows — user_workflows

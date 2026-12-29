@@ -1922,6 +1922,7 @@ local function main()
 				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
 				terminator = ch, app_id = _cached_app_id, is_terminator = terminators_mod.is_terminator,
 				preview_showing = preview_was_showing, blocked = secure_focus_guard.blocks_text(),
+				learnable = _metrics_admitted,
 			})
 		end
 

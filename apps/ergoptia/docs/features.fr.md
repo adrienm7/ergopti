@@ -287,7 +287,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Des signes autour d’une sélection](#wrap-selection) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
 | [Le résultat d’un calcul](#phone-sums) | Oui | Oui | Oui | Oui | Oui |
 | [Un signe autour du texte sélectionné](#phone-wrap) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des mots appris](#learned-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
+| [Des mots appris](#learned-words) | Oui | Oui | Oui | Oui | Oui |
 | [Les mots de passe copiés, pendant une heure](#sensitive-copies) | Non | Non | Non | Oui | Oui |
 | [Dictée](#dictation) | Oui | Oui | Impossible | Oui | Impossible |
 | [GIF et mèmes](#gif-search) | Non | Non | Non | Oui | Impossible |
@@ -436,13 +436,9 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
-
-Active au départ.
-
-- Windows : Pas encore sur Windows.
 
 Réglages : Apprendre mes mots · Proposer un mot après · Proposer aussi le mot suivant · Accepter la première proposition avec
 
@@ -1550,7 +1546,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Dictée](#dictation), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Dictée](#dictation), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

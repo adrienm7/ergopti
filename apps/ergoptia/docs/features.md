@@ -287,7 +287,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
-| [Words it learns](#learned-words) | Not yet | In another form | In another form | Yes | Yes |
+| [Words it learns](#learned-words) | Yes | Yes | Yes | Yes | Yes |
 | [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Yes |
 | [Dictation](#dictation) | Yes | Yes | Not possible | Yes | Not possible |
 | [GIFs and memes](#gif-search) | No | No | No | Yes | Not possible |
@@ -436,13 +436,9 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
+A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
-
-On at the start.
-
-- Windows: Not on Windows yet.
 
 Settings: Learn my words · Offer a word after · Also offer the next word · Accept the first suggestion with
 
@@ -1550,7 +1546,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Dictation](#dictation), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Dictation](#dictation), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

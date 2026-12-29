@@ -30,9 +30,7 @@ local function start_words(data_dir, defer)
 	local release = Version.SOURCE == Version.SOURCE_BUILD and Version.VERSION or nil
 	Words.init({
 		shared_dir = data_dir,
-		learned_path = require("settings.engine.paths").data("dictionary/learned_words.txt"),
 		read = FileSystem.read,
-		write = FileSystem.write,
 		decode_json = Json.decode,
 		defer = defer,
 		now_ms = require("core.logger.engine.monotonic").now_ms,
@@ -48,6 +46,17 @@ local function start_words(data_dir, defer)
 	return Words
 end
 
+--- Starts the words the user types often, which the word engine follows when one is forgotten.
+local function start_learned(data_dir, words)
+	local read = require("core.fs.adapters.file_system").read
+	local constants = require("core.text.engine.toml_codec.codec").decode(
+		assert(read(data_dir .. "/constants.toml"), "constants.toml missing"))
+	local letters = require("dictionary.engine.charset").load(data_dir .. "/charset.txt", read)
+	local Learned = require("dictionary.engine.learned_owner")
+	Learned.init(require("dictionary.engine.learned_ports").ports(letters, constants.learned))
+	Learned.follow(function(word, kept) if not kept then words.forget(word) end end)
+end
+
 --- Starts the layer over the daemon's ports.
 local function start_layer(daemon)
 	local Layer = require("dictionary.engine.dictionary_layer")
@@ -55,6 +64,8 @@ local function start_layer(daemon)
 	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
 	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local guard = daemon.focus_guard
+	local words = start_words(data_dir, daemon.defer)
+	start_learned(data_dir, words)
 	Layer.init({
 		data_dir = data_dir,
 		dictionary = require("dictionary.engine"),
@@ -72,7 +83,7 @@ local function start_layer(daemon)
 		record_completion = daemon.record_completion,
 		engine = daemon.engine,
 		dry_run = daemon.dry_run,
-		words = start_words(data_dir, daemon.defer),
+		words = words,
 	})
 	Layer.apply_settings("startup")
 end

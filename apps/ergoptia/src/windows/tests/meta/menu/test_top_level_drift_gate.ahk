@@ -440,6 +440,7 @@ _DG_DeclaredBuilderExpected(Id) {
 			'_HotCommands["hotstrings_toggle"] := MenuRenderer_CategoryGateCommand("Hotstrings")',
 			'_HotCommands["hotstring_palette_open"] := (*) => HotstringPalette_Open()',
 			'_HotCommands["leave_text_alone"] := (*) => QuietTyping_Toggle()',
+			'_HotCommands["learned_words_open"] := (*) => LearnedWords_OpenWindow()',
 			'_HotGetters := Map(',
 			'"hotstrings_enabled", () => IsCategoryGated("Hotstrings"),',
 			'"leave_text_alone_on", () => QuietTyping_IsOn(),',

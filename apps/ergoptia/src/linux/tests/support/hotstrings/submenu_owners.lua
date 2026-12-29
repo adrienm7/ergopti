@@ -314,6 +314,9 @@ local function windows(world, modules)
 	modules["hotstrings.ui.hotstring_palette"] = {
 		open = function() record(world, "palette_open"); return "opened" end,
 	}
+	modules["dictionary.engine.learned_words_window"] = {
+		open = function() record(world, "learned_words_open"); return "opened" end,
+	}
 	modules["hotstrings.ui.menu.programmatic_hotstrings"] = {
 		build = function(ctx) record(world, "programmatic_build", ctx); return { { title = "native script" } } end,
 	}

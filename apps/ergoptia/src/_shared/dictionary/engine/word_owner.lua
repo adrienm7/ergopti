@@ -17,9 +17,8 @@
 --- 2. Loading is sliced: each slice is about a millisecond of work, resumed
 ---    on a later loop turn, and a newer choice of languages drops a load that
 ---    is no longer wanted.
---- 3. The words learned stay on this computer, in the private data folder,
----    written after a few new ones, when a correction is taken back and when
----    the layer is turned off.
+--- 3. The words learned last here until the driver stops: those kept on this
+---    computer, sealed, are learned_owner.lua's, which the layer asks first.
 --- 4. Typed text is never logged.
 --- ==============================================================================
 
@@ -31,9 +30,6 @@ local Keys = require("dictionary.engine.words.data.keys")
 
 local LOG = "dictionary.words"
 
---- How many words are learned before what they taught is written down.
-local LEARNED_SAVE_EVERY = 20
-
 local _ports = nil
 local _service = nil
 local _files = nil
@@ -42,7 +38,6 @@ local _loaded = {}
 local _loading = nil
 -- The languages wanted: offered first, then typed besides.
 local _offered, _typed = {}, {}
-local _unsaved = 0
 -- The keys of each layout (word_keyboards.json), and the layout whose keys the engine weighs mistakes by.
 local _keyboards = nil
 local _keyboard = nil
@@ -60,13 +55,13 @@ function M.refresh_keys()
 	Logger.info(LOG, "Keys of the layout %s weighed.", tostring(_keyboard))
 end
 
---- @param ports table { shared_dir = "<_shared>/dictionary/data", learned_path, read(path) -> text|nil,
----   write(path, text) -> boolean, decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
+--- @param ports table { shared_dir = "<_shared>/dictionary/data", read(path) -> text|nil,
+---   decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
 ---   files(arrived) -> word_files object,
 ---   keyboard() -> the id of the layout in use, nil when it is not known }
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
-	for _, name in ipairs({ "read", "write", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
+	for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
 		if type(ports[name]) ~= "function" then error("the words owner needs the " .. name .. " port", 2) end
 	end
 	Logger.start(LOG, "Words in context initializing…")
@@ -74,11 +69,10 @@ function M.init(ports)
 		return assert(ports.read(ports.shared_dir .. "/" .. name), "the dictionary data has no " .. name)
 	end
 	_keyboards = ports.decode_json(must("word_keyboards.json")).layouts
-	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = keys_now(ports),
-		saved = ports.learned_path and ports.read(ports.learned_path) or nil })
+	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = keys_now(ports) })
 	_ports = ports
 	_files = ports.files(function(code) M.arrived(code) end)
-	Logger.success(LOG, "Words in context initialized (%d learned word(s)).", #_service:learned())
+	Logger.success(LOG, "Words in context initialized.")
 	return true
 end
 
@@ -176,7 +170,6 @@ function M.release()
 	if _ports == nil then return end
 	for code in pairs(_loaded) do _service:remove_language(code) end
 	_loaded, _loading = {}, nil
-	M.save()
 end
 
 --- Follows the languages of the settings: those words are offered in, then those typed anywhere besides.
@@ -210,37 +203,26 @@ function M.correct(before, strength)
 	return _service:correct(before, strength)
 end
 
---- Writes down what the user's typing taught.
-function M.save()
-	if _ports == nil or not _ports.learned_path or _unsaved == 0 then return end
-	if _ports.write(_ports.learned_path, _service:save()) then
-		_unsaved = 0
-	else
-		Logger.error(LOG, "The learned words could not be written.")
-	end
-end
-
-local function taught()
-	_unsaved = _unsaved + 1
-	if _unsaved >= LEARNED_SAVE_EVERY then M.save() end
-end
-
---- Learns the word that ends the text: at an end of word, never in a private field.
+--- Learns the word that ends the text: at an end of word, never in a private field. What the
+--- typing taught this engine lasts until the driver stops; the words kept are learned_owner.lua's.
 function M.learn(before)
 	_service:learn(before)
-	taught()
 end
 
 --- The user took back a correction: the word typed is a word from now on.
 function M.keep(word)
 	_service:keep(word)
-	_unsaved = LEARNED_SAVE_EVERY
-	M.save()
+end
+
+--- Forgets one learned word, or every one.
+--- @param word string|nil
+function M.forget(word)
+	_service:forget(word)
 end
 
 --- Forgets every state (test seam).
 function M._reset_for_tests()
-	_ports, _service, _files, _loaded, _loading, _offered, _typed, _unsaved = nil, nil, nil, {}, nil, {}, {}, 0
+	_ports, _service, _files, _loaded, _loading, _offered, _typed = nil, nil, nil, {}, nil, {}, {}
 	_keyboards, _keyboard = nil, nil
 end
 

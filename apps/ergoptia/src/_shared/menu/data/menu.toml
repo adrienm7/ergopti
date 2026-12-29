@@ -3112,6 +3112,13 @@ id = "leave_text_alone"
 i18n = "menu.hotstrings.leave_text_alone"
 checked_when = ["leave_text_alone_on"]
 
+# The words the computer learned (_shared/ui/learned_words): seen, searched, added,
+# forgotten and exported from one window, which the action learned_words opens too.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "learned_words_open"
+i18n = "menu.hotstrings.learned_words"
+
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_params"

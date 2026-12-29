@@ -2,15 +2,54 @@
 
 /**
  * ==============================================================================
- * MODULE: App Windows Fixtures — Palette and Sequence Editor
+ * MODULE: App Windows Fixtures — Palette, Learned Words and Sequence Editor
  * DESCRIPTION:
- * The hotstring palette and the shortcut sequence editor (../app-windows-fixtures.cjs).
+ * The hotstring palette, the page of the learned words and the shortcut sequence
+ * editor (../app-windows-fixtures.cjs).
  * ==============================================================================
  */
 
 'use strict';
 
 module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
+	{
+		id: 'learned_words',
+		bridge: 'learned_words_bridge',
+		host: function (message) {
+			if (message !== 'ready') return;
+			window.receiveLearnedWords({
+				session: 'learned-words-1',
+				state: 'kept',
+				learning: true,
+				shortest: 3,
+				longest: 40,
+				words: [
+					{ word: 'zorblax', times: 12 },
+					{ word: 'été', times: 5 }
+				]
+			});
+		},
+		ready: '#list button',
+		states: [
+			{ name: 'asking', enter: (page) => page.click('#forget-all') },
+			{ name: 'no-match', enter: (page) => page.fill('#search', 'nothing') },
+			{
+				name: 'unreadable',
+				enter: (page) =>
+					page.evaluate(() =>
+						window.receiveLearnedWords({
+							session: 'learned-words-1',
+							state: 'unreadable',
+							learning: false,
+							shortest: 3,
+							longest: 40,
+							words: [],
+							notice: 'forget_failed'
+						})
+					)
+			}
+		]
+	},
 	{
 		id: 'hotstring_palette',
 		bridge: 'hotstring_palette_bridge',

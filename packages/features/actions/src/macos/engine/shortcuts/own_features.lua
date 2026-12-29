@@ -14,6 +14,7 @@ local opens = require("core.ui.engine.window_opener")
 --- The handler of each action, by its catalog id.
 M.HANDLERS = {
 	hotstring_palette = opens("hotstrings.ui.hotstring_palette"),
+	learned_words = opens("dictionary.engine.learned_words_window"),
 	leave_text_alone = function() require("hotstrings.engine.matcher.quiet_typing").toggle() end,
 }
 

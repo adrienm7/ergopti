@@ -33613,6 +33613,28 @@
 			}
 		},
 		{
+			"path": "sg_actions.learned_words",
+			"kind": "single",
+			"label": "📖 Learned words",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -52938,11 +52960,11 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 336,
+		"actions": 337,
 		"actions_per_os": {
-			"windows": 292,
-			"macos": 301,
-			"linux": 281
+			"windows": 293,
+			"macos": 302,
+			"linux": 282
 		},
 		"settings": 409,
 		"settings_per_os": {
@@ -52981,9 +53003,9 @@
 		],
 		"tests": {
 			"js_checks": 1323,
-			"windows_ahk_files": 3789,
-			"macos_lua_files": 5195,
-			"linux_lua_files": 3122,
+			"windows_ahk_files": 3791,
+			"macos_lua_files": 5198,
+			"linux_lua_files": 3125,
 			"shared_lua_files": 4
 		}
 	},

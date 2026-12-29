@@ -74,7 +74,6 @@ function M.ports(data_dir)
 	local identity = Updater.build_identity()
 	local release = type(identity) == "table" and identity.kind == "release" and identity.version or nil
 	local listed = Json.decode(assert(FileSystem.read(data_dir .. "/word_downloads.json"), "word_downloads.json missing"))
-	local learned_dir = (ConfigPaths.get_config_dir():gsub("/+$", "")) .. "/dictionary"
 	local NetworkFailure = require("core.network.engine.failure")
 	local Paths = require("core.fs.engine.paths")
 	local contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end, FileSystem.read)
@@ -115,12 +114,7 @@ function M.ports(data_dir)
 	end
 	return {
 		shared_dir = data_dir,
-		learned_path = learned_dir .. "/learned_words.txt",
 		read = FileSystem.read,
-		write = function(path, text)
-			if not ConfigPaths.ensure_dir(learned_dir .. "/") then return false end
-			return FileSystem.write(path, text) == true
-		end,
 		decode_json = Json.decode,
 		defer = defer,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,

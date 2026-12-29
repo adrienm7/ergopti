@@ -15,6 +15,7 @@ local M = {}
 function M.handlers(open_window)
 	return {
 		hotstring_palette = function() return open_window("hotstring_palette") end,
+		learned_words = function() return open_window("learned_words") end,
 		-- Whether it is now on or off is no success or failure of the action.
 		leave_text_alone = function()
 			require("hotstrings.engine.matcher.quiet_typing").toggle()

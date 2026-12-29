@@ -891,6 +891,10 @@ ios = { status = "could", reason = "A search in the active hotstrings, by abbrev
 android = { status = "have", evidence = "android/Clavier.java#private boolean quiet()" }
 ios = { status = "could", reason = "A button in the bar that stops corrections, capitals and added spaces." }
 
+[rules."sg_actions.learned_words"]
+android = { status = "have", evidence = "android/WordsPage.java#Chercher un mot appris" }
+ios = { status = "have", evidence = "ios/app/LearnedView.swift#LearnedView" }
+
 [rules."sg_actions.open_hotstrings_editor"]
 android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
 ios = { status = "have", evidence = "ios/app/HotstringsView.swift#HotstringsView" }

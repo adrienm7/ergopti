@@ -548,6 +548,7 @@ class MenuCommand {
 	static LAYOUT_PICKER_AUTO := "layout_picker_auto"
 	static LAYOUT_SWITCH_TOGGLE := "layout_switch_toggle"
 	static LAYOUT_TOGGLE := "layout_toggle"
+	static LEARNED_WORDS_OPEN := "learned_words_open"
 	static LEAVE_TEXT_ALONE := "leave_text_alone"
 	static LINUX_TRAY_RESUME := "linux_tray_resume"
 	static LIST_VARS := "list_vars"
