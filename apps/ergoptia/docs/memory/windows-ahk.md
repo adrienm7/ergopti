@@ -797,15 +797,17 @@ AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statem
 the settings each new thread copies are not published yet. A key struck in between makes
 the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
 null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
-the fault and the count stays one too high: the driver boots, serves keys until its boot
-ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
-reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
-its reloads before the deadline: 5 of 6 ». On 2026-12-29, 3 of about 300 boots
-on a loaded host had it, each with its fault in the trace. The count named can be any, 0
-included: the first boot has it too, where no previous driver could help. The host's
+the fault. One such driver served keys until its boot ended, then ran no hotkey and no
+timer, without a line in the log: about one reload in 400 under a typist striking every
+15 ms on a loaded host, seen as « did not complete its reloads before the deadline: 5 of
+6 ». The fault alone does not explain it: provoked again on 2026-12-29, about 170 times in
+a small script and 8 times in the driver, it left the timers running after every boot. The
+second condition is not known. On a real Windows neither is measured.
+The first boot has it too, where no previous driver could
+help: 3 of about 300 boots on a loaded host, each with its fault in the trace. The host's
 slowness is not the cause: beside 14 busy loops on 4 cores, six reloads still took a
 quarter of the deadline.
-On a real Windows it is not measured. Nothing
+Nothing
 the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
 static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
 see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
