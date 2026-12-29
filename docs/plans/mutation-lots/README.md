@@ -15,14 +15,13 @@ noticed.
 Their files had never been measured. A page says which ones still are not: the
 session that writes the tests measures them too.
 
-| Lot                                                       | Tests      | Files | Mutants |
-| --------------------------------------------------------- | ---------- | ----: | ------: |
-| [tap-hold-windows](tap-hold-windows.md)                   | windows    |    12 |   8,958 |
-| [actions-workflows-windows](actions-workflows-windows.md) | windows    |    24 |  10,858 |
-| [gestures-windows](gestures-windows.md)                   | windows    |    16 |   6,812 |
-| [entry-points](entry-points.md)                           | per file   |    35 |  14,308 |
-| [web-layout-editor](web-layout-editor.md)                 | JavaScript |    10 |   7,489 |
-| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node       |   126 |  20,846 |
+| Lot                                                       | Tests    | Files | Mutants |
+| --------------------------------------------------------- | -------- | ----: | ------: |
+| [tap-hold-windows](tap-hold-windows.md)                   | windows  |    12 |   8,958 |
+| [actions-workflows-windows](actions-workflows-windows.md) | windows  |    24 |  10,858 |
+| [gestures-windows](gestures-windows.md)                   | windows  |    16 |   6,812 |
+| [entry-points](entry-points.md)                           | per file |    35 |  14,308 |
+| [tools-maintainer-mutation](tools-maintainer-mutation.md) | node     |   126 |  20,846 |
 
 Finished, their page kept for its notes and its equivalents:
 [ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [ai-macos-models](ai-macos-models.md), [core-macos](core-macos.md),
@@ -34,6 +33,7 @@ Finished, their page kept for its notes and its equivalents:
 [tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
 verdict), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
+[web-layout-editor](web-layout-editor.md),
 [web-packages](web-packages.md). Finished and without a page: `platform-lua`, `gestures-linux`,
 `shortcuts-lua`, `shortcuts-macos`, `tools-dev-bench`.
 

@@ -333,6 +333,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
         that ends with a backslash and spaces. On the Windows PC, `_TOML_ReapStaleTemps("name.toml", 0)` must leave an
         abandoned `\name.toml.4294967295-1.tmp` at the root of the drive.
+  - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
+        preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
+        of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
+        the table », and the text typed and not applied over a redraw.
+  - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
+        version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
+  - [ ] **The web measuring tool cannot judge a lot whose only check takes more than 30 s**: `web-layout-editor` was
+        measured by a runner of its own, to be kept in the repository.
   - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
         languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
