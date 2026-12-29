@@ -42,8 +42,9 @@ branch as `outcome_branch`. The prompt states, in this order:
 - the scope, the files it owns, and what it must not touch;
 - new JS checks take the next ordinals after the branch's maximum (skill
   `verify-change`, "Adding a JS check");
-- before each push `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD`
-  fixed to green, never `--no-verify` or `VERIFY_CHANGE_MAINTAINER_SKIP`;
+- `git fetch origin` before each push, and every red of its hook fixed: the hook
+  measures the branch from the batch it was built on, once that is fetched. Never
+  `--no-verify` or `VERIFY_CHANGE_MAINTAINER_SKIP`;
 - push only its own branch, often; no pull request; never `dev` or `main`;
 - ask nothing interactively; report the branch and the head SHA to the parent
   with `send_message` to `@parent`, leading with the result or the blocker.

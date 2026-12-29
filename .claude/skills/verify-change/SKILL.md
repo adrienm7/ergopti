@@ -15,7 +15,7 @@ node ./tools/test/verify-change.cjs           # run every gate this change needs
 node ./tools/test/verify-change.cjs --plan    # just show which gates, and why
 node ./tools/test/verify-change.cjs --all     # explicit full audit, not a micro-commit prerequisite
 node ./tools/test/verify-change.cjs --all --diagnose  # classify extra historical/environment reds
-node ./tools/test/verify-change.cjs --range=origin/dev..HEAD
+node ./tools/test/verify-change.cjs --range=<base>..HEAD  # every file of a range
 ```
 
 It reads the working tree (or a range), maps each file to the gates that can
@@ -82,8 +82,8 @@ Three selections are added to the file rules:
   with exit 130, and the `pre-push` hook traps INT/TERM/HUP and aborts the push.
   Each gate prints its elapsed time.
 
-Before every push run it over the pushed range
-(`--range=origin/dev..HEAD`); the `.husky/pre-push` hook enforces it.
+The `.husky/pre-push` hook runs it over the range each push adds and enforces it;
+skill `commit-and-push` gives the command that finds this range.
 
 The default change-scoped run is the commit gate. `--all` is an explicit audit;
 it can expose unrelated historical debt. `--all --diagnose` classifies a red as
