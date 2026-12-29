@@ -2249,16 +2249,16 @@ local function finish_capture(flow, spec, outcome)
 		max_tokens = config.read_max_tokens,
 		think = spec.target.format == "ollama" and require("ai.engine.api.api_remote").ollama_think(spec.model),
 	})
-	if _predicting then
-		-- A prediction asked for during the capture gives its tooltip up here; dismiss()
-		-- drops the current reading too, so this one steps aside meanwhile.
-		_vision_flow = nil
+	if _predicting or #_suggestions > 0 then
+		-- A prediction asked for during the capture gives its tooltip up here. Its
+		-- withdrawal can deliver a key, a pause or a newer action: the user then no
+		-- longer wants this screenshot sent.
 		M.dismiss()
-		if _runtime_closed or _scope_owner or _vision_flow or _predicting then
+		if _runtime_closed or _scope_owner or not vision_current(flow) or _predicting or _is_paused() or not _enabled then
+			if _vision_flow == flow then _vision_flow = nil end
 			Logger.info(LOG, "Screen capture ignored: a newer action or an edit superseded it.")
 			return
 		end
-		flow.generation, _vision_flow = _vision_generation, flow
 	end
 	flow.reading = true
 	spec.tooltip_epoch = _request_epoch

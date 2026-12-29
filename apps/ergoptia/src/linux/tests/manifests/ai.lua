@@ -308,4 +308,5 @@ return {
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_agent_command",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_collision_frame",
 	"tests.unit.ai.engine.prediction.engine_output.test_engine_d_interrupted_endings",
+	"tests.unit.ai.engine.prediction.engine_input.test_engine_c_shared_tooltip",
 }
