@@ -1936,6 +1936,13 @@
 			"reason": "the default only stands for an absent value, which the check beside it refuses either way"
 		},
 		{
+			"file": "{ai.package}/src/windows/data/display_policy.ahk",
+			"source": "if !(Feature is Map) || Feature.Get(\"type\", \"\") != \"number\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an indentation feature without a type is not of the number type for either word, and the same error is thrown"
+		},
+		{
 			"file": "{ai.package}/src/windows/data/enable_admission.ahk",
 			"source": "&& (Live.Get(\"generation\", -1) is Integer)",
 			"original": "-",
@@ -2250,6 +2257,27 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "a catalogue file without servers gives a number, which is no Map: the empty catalogue is returned before the loop reads it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "if !(Desc is Map) || !(Desc.Get(\"auth\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a described server that does not state its authentication gives a number, which is no text: the row is left out of the catalogue"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "|| !(Desc.Get(\"base_url\", 0) is String) || !RegExMatch(Desc[\"base_url\"], \"^https?://\\S+$\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a described server without an address gives a number, and only a text is matched against the address form: the row is left out"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_auth.ahk",
+			"source": "return (Server is Map) && (Server.Get(\"auth\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an empty token is refused for a server that does not state its authentication, since no number is the text that allows it"
 		},
 		{
 			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
@@ -2586,6 +2614,55 @@
 			"reason": "a listed model that is no Map has no field to read: the number put instead is no text and matches no rule"
 		},
 		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Servers := (Root is Map) && (Root.Get(\"servers\", 0) is Map) ? Root[\"servers\"] : Map()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a file without servers gives a number, which is no Map, so the empty table is taken"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Repeated.CaseSense := true",
+			"original": "Repeated.CaseSense := true",
+			"replacement": "",
+			"reason": "a new Map already tells capitals from small letters, so this line only writes down what the table does without it"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Theirs := Identities.Has(Other) ? Identities[Other][\"rule\"] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a row without a record has no rule to compare: the next line only compares two Maps, which neither number is"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "&& (First == \"\" || StrCompare(Other, First, true) < 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the comparison is only 0 for the row already kept, and keeping the same name again changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "&& (First == \"\" || StrCompare(Other, First, true) < 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the comparison gives whole numbers, so below 1 only adds the case of the row already kept, which is kept once more"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Repeated[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the rows that repeat a rule are walked by their names to clear it, and what each name holds is not read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
+			"source": "Repeated[First] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the first row of a repeated rule loses its rule because its name is in the table: its value is never asked"
+		},
+		{
 			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
 			"source": "Row[\"checked\"] := _LocalServerMenuActive(Options, Id) && Active.Get(\"model\", \"\") == Model",
 			"original": "\"\"",
@@ -2710,6 +2787,13 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "a port out of range: the readers never take the returned number for a port, they only ask whether it is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
+			"source": "&& (Config.Get(\"dir\", 0) is String) && Config[\"dir\"] != \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a settings file described without its folder gives a number, which is no text: the entry is named malformed either way"
 		},
 		{
 			"file": "{ai.package}/src/windows/data/model_capabilities.ahk",
@@ -3083,6 +3167,13 @@
 			"reason": "a control without an intent is compared with « lowest » here, which neither text is: it stays invalid"
 		},
 		{
+			"file": "{ai.package}/src/windows/data/thinking_off.ahk",
+			"source": "Levels := Root.Get(\"ollama_think_levels\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a table without think levels gives a number, and the next line throws the same message for whatever is no Array"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
 			"source": "LLM_Agent_Backend(Key, &Reason := \"\") {",
 			"original": "\"\"",
@@ -3327,6 +3418,20 @@
 			"replacement": "(true)",
 			"occurrence": 2,
 			"reason": "at a pause or a switch-off the function is always there: no program loads the agent actions without the bridge"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_System1Revision := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the revision only goes up and is only compared for equality with the one a triage captured, so its first value tells nobody anything"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "global _LLM_Agent_PromptFn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the instruction dialog is replaced only by something that can be called: neither number can, so the native dialog opens"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
@@ -3593,6 +3698,21 @@
 			"replacement": "false",
 			"occurrence": 4,
 			"reason": "the known types are only asked whether they have « tool »: the mark beside it is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "System1 := Candidate.Get(\"system1\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a file without a system1 block gives a text here, and the next line refuses whatever is no Map with the same message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "both callers, in the action validator, only reach this check while the reason is still empty: it is emptied at the start and any refusal returns at once"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
@@ -5534,6 +5654,55 @@
 			"reason": "a model listing without a body fails to parse as the word does, and the page is told the same unreadable listing"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteClassifyTerminal(Format, Terminal, Model := \"\", Secrets := []) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the two polls that end a request both pass the model they were sent for, and a model left out would only miss in the price table"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "_LLMRemoteClassifyResponse(Format, Body, Model := \"\", Secrets := []) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the only caller that names no model keeps the text of the answer alone, and the price table holds neither name: the cost is 0 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "\"perplexity_agent\", Map(\"chat\", true, \"images\", false),",
+			"original": "\"images\"",
+			"replacement": "\"\"",
+			"reason": "a capability this format does not name is answered false by the one reader of the table, which is the value written here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "entry.Has(\"model_id_at_dispatch\") ? entry[\"model_id_at_dispatch\"] : \"\", entry.Get(\"sent_secrets\", []))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "every reservation holds the model it was made for, and the name put here instead would only be looked up in the price table, which has neither"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "order := root.Has(\"provider_order\") ? root[\"provider_order\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a catalogue without an order gives a text, and the check below throws the same message for anything that is no Array"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "prices := root.Has(\"model_prices\") ? root[\"model_prices\"] : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a catalogue without prices gives a text, which is no Map: the check below throws that model_prices must be an object"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/remote.ahk",
+			"source": "LocalRequestFields := Map()",
+			"original": "LocalRequestFields := Map()",
+			"replacement": "",
+			"reason": "the fields are only read for a server the local catalogue admitted, and a catalogue that admitted one has just set them"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api/remote_backboard_exchange.ahk",
 			"source": "Entry := Stage.Get(\"child\", 0)",
 			"original": "0",
@@ -5809,6 +5978,92 @@
 			"reason": "a message without content is skipped because its content is no Array, and no text is one"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "if !(Event is Map) || !LLMRequestPlan.CAUSES.Has(Event.Get(\"cause\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an event without a cause is looked up among the four known ones, and neither text is one of them: the same error is thrown"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "_LLM_RequestPlanRequireDelay(Event.Get(\"delay_ms\", \"\"), \"the override delay\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an override without a delay gives a text, and any text is refused as no number by a message that does not quote it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a new plan holds no timer: arming, canceling and firing all ask whether an object is there, which no number is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "after a cancel the next arm must find no timer to cancel, and it asks for an object: 1 is none, like 0"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "after a timer fired, a second firing of its token is stale because no object is pending, and a number is no object"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "a plan started again forgets its timer: the next event only looks for an object there, so either number means none"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "if !(Request is Map) || !(Request.Get(\"key\", \"\") is String) || Request.Get(\"key\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "this reading only asks whether the shortcut key is a text, which both words are; the unchanged reading after it refuses the missing key"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "static CAUSES := Map(\"typing\", true, \"explicit_trigger\", true, \"expiry\", true, \"override\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "typing is a known cause by being a name of the table: only its presence is asked, never the value beside it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "static CAUSES := Map(\"typing\", true, \"explicit_trigger\", true, \"expiry\", true, \"override\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "an explicit trigger is admitted because the table has its name, and nothing reads what the name holds"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "static CAUSES := Map(\"typing\", true, \"explicit_trigger\", true, \"expiry\", true, \"override\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "the end of a hotstring preview is admitted by its name alone: the one reader of the table calls Has"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/request_plan.ahk",
+			"source": "static CAUSES := Map(\"typing\", true, \"explicit_trigger\", true, \"expiry\", true, \"override\", true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "an override is looked up with Has, which answers true for a name whatever its value is"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
 			"source": "? _LLM_Rs256_DerChildren(Der, Items[2][\"at\"], Items[2][\"next\"]) : \"\"",
 			"original": "\"\"",
@@ -5894,6 +6149,13 @@
 			"replacement": ">",
 			"occurrence": 1,
 			"reason": "a qinv equal to p is let through here, but it is 0 for the last check, which wants 1 and refuses the key with the same sentence"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/rs256_signer.ahk",
+			"source": "if (Mod(StrLen(Body), 4) != 0 || !RegExMatch(Body, \"^[A-Za-z0-9+/]+={0,2}$\")) {",
+			"original": "\"^[A-Za-z0-9+/]+={0,2}$\"",
+			"replacement": "\"\"",
+			"reason": "the decoder called next asks for the same letters and at most two padding signs, and gives no byte otherwise, which is refused below with this very message"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/token_crypto.ahk",
@@ -6127,6 +6389,41 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 10,
 			"reason": "a placeholder without a value is named to the caller, which refuses the key on that name before it looks at the form"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "LLM_TokenExchange_Read(Auth, Status, Decoded, Now, &Refusal := \"\", Secrets := []) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the refusal is emptied by the first line of the reader, so what a caller that asks for none started with is never seen"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "LLM_TokenExchange_State(Auth, Cached, Now, &Refresh := false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both ways out of the function write the answer before they return, so the value it starts with is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Scope := Raw.Get(\"scope\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an assertion without a scope gives a number, and the next line refuses whatever is no text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Lifetime := Raw.Get(\"lifetime_seconds\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an assertion without a lifetime is refused as too short: one second is below the shortest lifetime admitted, as none is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "Default := Raw.Get(\"default_expires_seconds\", 0), Margin := Raw.Get(\"refresh_margin_seconds\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a block without a refresh margin gets a negative one, and any negative margin is refused with the same message"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk",
@@ -6392,6 +6689,20 @@
 			"replacement": "\"\"",
 			"occurrence": 15,
 			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the owners of a prefix are found and dropped in one uninterrupted step"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "TimerFn := Resources.Get(\"timer\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "resources without a timer have nothing to stop: the timer is only stopped when it can be called, which no number can"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/init.ahk",
+			"source": "PredecessorError := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object tells that the earlier timer could not be stopped, so both numbers let the new one be armed"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_http.ahk",
@@ -6931,6 +7242,13 @@
 			"reason": "an output cap left out is a text, and only a number is a cap, so both texts give the shared default cap"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_payload.ahk",
+			"source": "if (stop_sequences != \"\" and Type(stop_sequences) == \"Array\" and stop_sequences.Length > 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the type asked next already leaves out every text, and a list of stop texts differs from both words: the same list is sent"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
 			"source": "? LLM_LocalModelResponseFailure(Terminal, entry[\"base_url\"]) : 0",
 			"original": "0",
@@ -7254,6 +7572,55 @@
 			"reason": "every stream retired here was launched with the wrapped callback, or passes it right after wrapping it, so its failure is caught below"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "pid := 0",
+			"original": "pid := 0",
+			"replacement": "",
+			"reason": "the launcher sets the process number to 0 itself before it starts curl, and nothing reads the variable before the launcher returned"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the launcher receives this variable by reference and sets it to 0 first, so the number it held before is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "entry := 0",
+			"original": "entry := 0",
+			"replacement": "",
+			"reason": "the entry is only missing when the request left the registry, and that way out returns on its absence before the variable is read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "Terminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a request without the paths of its receipt has no answer yet: only a Map can be a complete receipt, so the request stays unanswered for both numbers"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "if entry.Get(\"presence_owner\", 0) is Map",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a request that asked for no local model has no such probe to end, and neither number is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "if chunk != \"\"",
+			"original": "chunk != \"\"",
+			"replacement": "(true)",
+			"reason": "nothing new was read: the consumer then finds no whole line, tells no partial text and keeps the unfinished line as it was"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
+			"source": "if chunk != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a live read only gives whole lines, which end with a line break and so never equal the word, and an empty read changes nothing in the consumer"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -7273,6 +7640,14 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "neither text is Ollama's message about a model it cannot load"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_warmup.ahk",
+			"source": "payload := LLM_BuildOllamaPayload(model, \"\", \" \", 0, false, \"\", 1, false)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the warmup names no stop text: only a list replaces the shared ones, and both words are a text, so the same body is posted"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/bridge.ahk",
@@ -7712,6 +8087,13 @@
 			"replacement": "(true)",
 			"occurrence": 2,
 			"reason": "the agent module is part of the driver's load list as the bridge is, so half a character always invalidates its typing too"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/bridge.ahk",
+			"source": "|| ((Now - _LLM_Bridge_AgentFeedErrorTick + 0x100000000) & 0xFFFFFFFF)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "one whole turn of the 32-bit clock is added so that the mask drops it: taking it away leaves the same low 32 bits, hence the same delay"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/defaults.ahk",
@@ -8696,6 +9078,13 @@
 			"reason": "a catalogue without servers gives a number, never a Map, so the owner is not made"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "else Successor := 0",
+			"original": "Successor := 0",
+			"replacement": "",
+			"reason": "a waiting job that is not promoted owns no place in the queue, and a tick of a job without its place returns before it does anything"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",
 			"source": "\"ticket\", Current, \"settle\", Settle, \"request\", 0,",
 			"original": "0",
@@ -9174,6 +9563,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "only something callable is asked: 0 and 1 are not"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/ollama/local_model_offer.ahk",
+			"source": "global _LLM_LocalModelOfferPort := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map replaces the dialog, the notice and the download of the offer, and an offer compares the port with the one it captured"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/managed_bootstrap.ahk",
@@ -10711,6 +11107,604 @@
 			"reason": "the number kept is that of a closed or never opened window: its updates also need a living window, and every later window takes a higher number"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "\"semantic_config_signature\",  \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the engine signs its settings at the end of the same section, before any other code runs, and that signature replaces this starting text unread"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "if (ValueType == \"Float\")",
+			"original": "(ValueType == \"Float\")",
+			"replacement": "(true)",
+			"reason": "objects, texts and whole numbers have already returned, and a plain value of AutoHotkey can then only be a decimal number, so the test always holds here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "return \"T\" . _LLM_Engine_FrameSignaturePart(ValueType)",
+			"original": "\"T\" . _LLM_Engine_FrameSignaturePart(ValueType)\n\t\t. _LLM_Engine_FrameSignaturePart(Value . \"\")",
+			"replacement": "\"\"",
+			"reason": "this answer is for a value that is no object, text, whole or decimal number, and AutoHotkey has no such value, so the line never runs"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "return \"T\" . _LLM_Engine_FrameSignaturePart(ValueType)",
+			"original": "\"T\"",
+			"replacement": "\"\"",
+			"reason": "the letter would mark a value of an unknown plain type, but every plain value is a text, a whole or a decimal number and has returned before it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": ". _LLM_Engine_FrameSignaturePart(Value . \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "this text would close the signature of an unknown plain type, which no value reaches: the three plain types all return on the lines above"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the comparison of the settings and the withdrawal of the old request stay in one piece"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "Previous := _LLM_Engine.Get(\"semantic_config_signature\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a signature of settings always begins with the mark of a Map and its length, so neither text equals the current one, and settings never signed count as changed both ways"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "_LLM_Engine.Get(\"last_semantic_signature\", \"\"), RequestSignature)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the signature of a request always begins with a length and a colon, so an engine that cached nothing never matches it, with either text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/engine.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty argument turns Critical on as \"On\" does (A_IsCritical reads 16 for both): the validated options are still published together with the change of signature they cause"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "_LLM_Engine_RequestAcceptSourceForRender(RequestId := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a render that names no request reaches the id check instead of leaving before it, and no request carries that text as its number, so the answer is the empty text either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Source := _LLM_Engine.Get(\"request_accept_source\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the engine without a recorded source answers a text, and the next line refuses whatever is no Map: which text it is does not matter"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Hwnd := Source.Get(\"hwnd\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "a source without a window asks Windows for the program of window 0 or of window 1: neither handle is ever a window, the lookup raises, and the name stays empty"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "_LLM_Engine_ShouldSuppressForDisabledApps(FocusFn := 0, SourceAppId := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a caller without a probe of its own gives a number, which has no Call method: the focused window is then asked in both cases"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "static _LLM_LastDeferLogTick := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first notice then counts from one millisecond after the start of Windows: the application never starts within the five seconds this could move"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Focused := 0",
+			"original": "Focused := 0",
+			"replacement": "",
+			"reason": "the next line sets the variable, or raises and leaves the function: nobody reads the value given here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Focused := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the probe on the next line replaces this number, and its failure returns before anyone looks at it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (((A_TickCount - _LLM_LastDeferLogTick + 0x100000000) & 0xFFFFFFFF) > 5000) {",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the sum is cut to 32 bits, and adding or taking away exactly 2^32 leaves those bits as they are"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (((A_TickCount - _LLM_LastDeferLogTick + 0x100000000) & 0xFFFFFFFF) > 5000) {",
+			"original": "0x100000000",
+			"replacement": "4294967297",
+			"reason": "one more millisecond in an elapsed time that only spaces a log line by five seconds: the exact millisecond of the real clock, which a test cannot choose"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (((A_TickCount - _LLM_LastDeferLogTick + 0x100000000) & 0xFFFFFFFF) > 5000) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the two differ only when a request is postponed exactly 5000 ms after the last notice, a millisecond of the real clock nobody can choose, and only the moment of a log line depends on it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (((A_TickCount - _LLM_LastDeferLogTick + 0x100000000) & 0xFFFFFFFF) > 5000) {",
+			"original": "5000",
+			"replacement": "5001",
+			"reason": "the notice may be repeated after 5001 ms or 5002 ms: one millisecond of the real clock, in the spacing of a log line"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if IsSet(LLM_OllamaScheduleWarmupRetry)",
+			"original": "IsSet(LLM_OllamaScheduleWarmupRetry)",
+			"replacement": "(true)",
+			"reason": "the warmup file is part of the same include graph as this one, so its function always exists when this line runs"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "\"temperature\",          _LLM_Engine[\"temperature\"] + 0.0,",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or taking away 0.0 only turns the temperature into a decimal number, whose value stays the same for the prompt builder"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (StrLen(buffer_span) > StrLen(ctx))",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the sentence and the context are both ends of the same typed text: with the same length they are the same text, and copying one over the other changes nothing"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "and _LLM_Engine[\"last_results\"].Length > 0",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "without any earlier answer the loop below keeps none, so the request goes on to the model exactly as when this test refuses it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "and StrLen(ctx) > StrLen(_LLM_Engine[\"last_ctx\"])",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "texts of equal length that also start alike are the same text, and the branch above has already answered for the same text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "dispatch_stream_fn := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only the remote backend leaves this value, and its answers are never streamed: the streaming switch is read before this value and is off"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "\"user_temp\",         _LLM_Engine[\"temperature\"] + 0.0,",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the 0.0 is there to make the user temperature a decimal number, and the ladder starts from the same value whether it is added or taken away"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Override := _LLM_Engine.Get(\"request_prompt_override\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an engine that names no prompt of its own gives a text here, and only a Map is taken for an override"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "profile_label := _LLM_Engine_ProfileLabel(prof, (prof is Map) ? prof.Get(\"id\", \"\") : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the profile was found by its id, or is the built-in fallback that has one: the default for a missing id is never used"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "profile_label := _LLM_Engine_ProfileLabel(prof, (prof is Map) ? prof.Get(\"id\", \"\") : \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the lookup of the active profile always answers a record, so the branch for something else never runs"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (ProfileId != \"\" and IsSet(LLM_Menu_GetProfileLabel))",
+			"original": "(ProfileId != \"\" and IsSet(LLM_Menu_GetProfileLabel))",
+			"replacement": "(true)",
+			"reason": "an empty id asks the menu for the label of an unknown prompt, and the menu answers the id itself: the same empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (ProfileId != \"\" and IsSet(LLM_Menu_GetProfileLabel))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the menu function always exists here, so the line asks the menu for an empty id too, which it gives back as the same empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (_LLM_Engine.Get(\"backend\", \"ollama\") = \"api\") {",
+			"original": "\"ollama\"",
+			"replacement": "\"\"",
+			"reason": "an engine without a backend is compared with the remote one, and neither the local name nor an empty text is that one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "\"app_name\", (Source is Map) ? Source.Get(\"app_name\", \"\") : \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the source given to a loading row always holds the name of its program, even an empty one: the default is never used"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "(text, meta := \"\") => _LLM_Engine_OnBatchSuccess(state_ref, text, meta),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a batch answer without token counts passes this value on, and the counter only reads a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "(failure := \"\") => _LLM_Engine_OnBatchFail(state_ref, failure))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a batch failure told without details passes this value on, and the batch end reads details from a Map only: it logs nothing in both cases"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Unknown[Field] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the count that cannot be represented is remembered by the presence of its name in the Map: nobody reads the value beside it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Unknown[Field] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the unknown cost is remembered by its name alone: the test that follows the loop over the token counts only asks whether the name is there"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "_LLM_Engine_OnBatchSuccess(state, text, meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a batch answer told without usage gives this to the counter, which leaves at once for anything that is no Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "_LLM_Engine_OnBatchFail(state, failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the end of a failed batch opens the failure only when it is a Map, so a bare failure logs no reason whatever the text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (raw == \"\")",
+			"original": "(raw == \"\")",
+			"replacement": "(false)",
+			"reason": "an empty answer then goes through the loop, which finds one empty piece and drops it, and the fallback below refuses an empty answer: the list stays empty"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (blocks.Length == 0 and raw != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the empty answer has left the function above, so the text is never empty here, and an answer made of this very word has already given a block"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "active_idx := 1",
+			"original": "active_idx := 1",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "this branch runs only when a real row exists, so the loop below always finds one and sets the number itself"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "active_idx := 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "a real row is known to exist here, and the loop below replaces this start by its position"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "state.Get(\"rewrite_edits\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a request without recorded erasures hands a text to the paint, which reads erasures from a Map only"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "(text, meta := \"\") => _LLM_Engine_OnVariantSuccess(state_ref, text, meta),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a streamed local answer comes without usage, and this value then stops at the counter, which reads nothing but a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "(text, meta := \"\") => _LLM_Engine_OnVariantSuccess(state_ref, text, meta),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the retry of an answer without usage gives this text to the counter, which ignores all that is no Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "(text, meta := \"\") => _LLM_Engine_OnVariantSuccess(state_ref, text, meta),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "a buffered local answer brings no usage: the counter receives this text and leaves without reading it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "stats := \"\", edits := \"\", displays := \"\"",
+			"original": "stats := \"\", edits := \"\", displays := \"\"",
+			"replacement": "",
+			"reason": "the parser fills the three variables it is handed, and the count is never read in this function"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "stats := \"\", edits := \"\", displays := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "this count belongs to the final answer: for a partial nobody reads what the parser leaves in it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "stats := \"\", edits := \"\", displays := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the parser starts by replacing the erasures with a Map of its own, before any way out"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "stats := \"\", edits := \"\", displays := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "the displays of a partial are not kept: the variable only exists because the parser asks for it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "state[\"request_id\"], state[\"semantic_signature\"], state.Get(\"rewrite_edits\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "taking a failed stream off the screen paints the finished rows, and a request without erasures gives a text the paint does not open"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "_LLM_Engine_OnVariantSuccess(state, text, meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer told without usage gives this default to the counter, whose first line leaves unless it is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "active_idx := state[\"slots\"].Length > 0 ? state[\"slots\"].Length : 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "with exactly one finished row its number is 1, which is also what the other branch answers"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "state.Get(\"rewrite_edits\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the request carries its Map of erasures from its dispatch on, so this default is never taken, and the paint would treat any text as no erasure"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical with an empty text protects the reading of the current request as Critical On does: the measured value is 16 for both"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if state.Get(\"request_start\", 0) > 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a request without a start time then enters the branch, where reading the missing start raises inside a try, before anything is reported"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if state.Get(\"backend\", \"\") == \"ollama\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a request that names no backend is compared with the local one, and neither text is its name"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "evt[\"elapsed_ms\"] := (A_TickCount - state[\"request_start\"] + 0x100000000) & 0xFFFFFFFF",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the elapsed time is cut to 32 bits, where adding and taking away 2^32 give the same number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Edits := state.Get(\"rewrite_edits\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a finished request without erasures gives a text here, and the next line keeps the answer for later unless it finds a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "state.Get(\"rewrite_edits\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "the final paint of a request without erasures receives a text, and it only looks for erasures in a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "edits     := Map()",
+			"original": "edits     := Map()",
+			"replacement": "",
+			"reason": "the parser puts a new Map in this variable as its first act, whatever the answer holds"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "displays  := Map()",
+			"original": "displays  := Map()",
+			"replacement": "",
+			"reason": "the parser replaces the variable by its own Map of displays before it reads the answer"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "publishing the displays stays uninterrupted: an empty text turns Critical on with the same value as On"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "SeenIds[id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "an account seen twice is recognized by its id in the Map, and the value kept beside the id is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "LLM_Engine_OnResults(slots, ctx, active := 1, is_final := false, request_id := \"\", semantic_signature := \"\", rewrite_edits := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "a paint told nothing about erasures receives a text, and the next line sees no Map in it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "HasRewrites := (rewrite_edits is Map and rewrite_edits.Count > 0)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "an empty Map of erasures then counts as holding some, but every use asks it for the text of a row, which it does not have"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "SlotEdit := (HasRewrites and s != \"\" and rewrite_edits.Has(s)) ? rewrite_edits[s] : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a row without an erasure gives a number, and the next line asks whether it is a Map: neither number is one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "? RenderAcceptSource.Get(\"app_name\", \"\") : \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "the source of a paint is either refused as a whole or complete with the name of its program: the default is never used"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Perf := _LLM_Engine.Get(\"performance_request\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "without a measured request the path has nothing to note: a number is no object, whichever it is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Perf := _LLM_Engine.Get(\"performance_request\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "without a measured request the render has nothing to time: the next line leaves for any number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "static Store := { Ctx: \"\", ByText: Map() }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the store starts without any row: whatever text it is said to belong to, a reader finds none, and the first record names its own text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if (clean = \"\")",
+			"original": "(clean = \"\")",
+			"replacement": "(false)",
+			"reason": "a label made of blanks then goes through the dash search, which finds none, and comes out as the same empty text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if !(Position is Map) || !IsNumber(Position.Get(\"index\", \"\")) || Position.Get(\"index\", \"\") is String",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a position without an index gives a text that is no number, so it is refused with the same error"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "if !(Position is Map) || !IsNumber(Position.Get(\"index\", \"\")) || Position.Get(\"index\", \"\") is String",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "this second reading only happens when the first has found an index that is a number, so its default is never used"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "|| !IsNumber(Position.Get(\"count\", \"\")) || Position.Get(\"count\", \"\") is String",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a position without a count gives a text that is no number, and the same error refuses it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "|| !IsNumber(Position.Get(\"count\", \"\")) || Position.Get(\"count\", \"\") is String",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "the count has just been read as a number when this part runs: it exists, and the default stays unused"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "OnSuccess := (text, meta := \"\") => _LLM_Engine_OnCandidateSuccess(state, cand, text, meta)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a candidate answered without usage passes this text to the counter, which only opens a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "_LLM_Engine_OnCandidateSuccess(state, cand, text, meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the end of a candidate gives its usage to the counter alone, and the counter leaves unless it is a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/exec.ahk",
+			"source": "Active := (state[\"slots\"].Length > 0 && state[\"slots\"].Length < state[\"requested\"]) ? state[\"slots\"].Length : 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one finished row out of several is row 1, and the other branch answers 1 as well"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/prediction/keystats.ahk",
 			"source": "? Map(\"cause\", \"override\", \"delay_ms\", Max(0, Round(delaySec * 1000)))",
 			"original": "0",
@@ -10891,6 +11885,20 @@
 			"reason": "a receipt without a prompt passes this type test under both texts, and the second reading, unchanged, refuses the empty one"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/prediction/prompt_action.ahk",
+			"source": "LLM_PromptAction_Parse(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a caller that omits the reason, as the validity test does, never sees it, and the first statement of the parser empties it anyway"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/prompt_action.ahk",
+			"source": "if (StrLen(Significant) > 2) {",
+			"original": "2",
+			"replacement": "3",
+			"reason": "a count of three digits without its leading zeros is at least 100, so the test of the bounds just below refuses it with the same reason text"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/prediction/rewrite.ahk",
 			"source": "Length := LLM_Rewrite_CodepointLength((Span is String) ? Span : \"\")",
 			"original": "\"\"",
@@ -10991,6 +11999,380 @@
 			"replacement": "2",
 			"occurrence": 1,
 			"reason": "the target has left the ladder, so it is 0 or one past the end: never 1, the only level the two tests would tell apart"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone.ahk",
+			"source": "return Closing == 1 || RegExMatch(SubStr(Inner, Closing - 1, 1), \"[ \\t\\n\\x0B\\f\\r(\\[]\") > 0",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the second character read is the straight quote found at that place, which is neither a blank nor a bracket, so it can never make the match succeed"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone.ahk",
+			"source": "return Opening > 0 && Opening < Closing",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "this line only runs when the two quotes of the pair are different characters, so the first of each can never stand at the same place"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "global _LLM_Tone_Memory := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the planning of a step uses the memory only when it is a Map, so before the first rewrite any text means that nothing is remembered"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "global _LLM_Tone_Generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the number of a step is only compared with the newest one, both counted from this same start, and it is neither logged nor sent"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "global _LLM_Tone_ReadSelection := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the reader of the selection is used only if it can be called, and no whole number can, so the clipboard capture is chosen both ways"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "global _LLM_Tone_FocusProbe := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the focus probe is asked only if it can be called; a whole number cannot, so the active window itself is read both ways"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "Temperature := _LLM_Engine[\"temperature\"] + 0.0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "adding or removing zero only makes the setting a decimal number of the same value, and it is kept without a sign, so no negative zero can come out"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "Backend := _LLM_Engine.Get(\"backend\", \"ollama\")",
+			"original": "\"ollama\"",
+			"replacement": "\"\"",
+			"reason": "a step only asks whether the backend is \"api\": an engine that names none goes to the local request with either text, and the name is not logged"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "Entry := \"\"",
+			"original": "Entry := \"\"",
+			"replacement": "",
+			"reason": "the entry is read only when the backend is \"api\", and that same case sets it from the active entry just before, so this first value is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "Entry := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a local request never looks at the entry, and a remote one replaces it with the active entry before testing or sending it, whatever the text was"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "_LLM_Tone_OnAnswer(Generation, Plan, Focus, Raw, Meta := \"\", SendFn := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the usage details are accepted because the remote client gives them, but nothing in the handling of the rewrite reads them"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "_LLM_Tone_OnTyped(Generation, Plan, Focus, Text, Ok, ErrorMessage := \"\", SelectFn := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the text sender always calls back with both the outcome and its message, and the message is only read after a refusal, so the default never shows"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/tone_action.ahk",
+			"source": "_LLM_Tone_OnFail(Generation, AuxGeneration, PhysicalGeneration, ProfileId, Failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the reason of a failed step is looked for only in a Map; any text in its place gives the same line without a reason"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Following := Ord(SubStr(Value, Offset + 1, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads the first character: a low half gives the same code, and a high half joined to its low half gives one above 0xFFFF, refused like the high half alone"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Locales := (Names is Map) ? Names.Get(\"locales\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "names without a list of locales give a text here, and the next line answers with no language name for anything that is not a Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Locales := (Names is Map) ? Names.Get(\"locales\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "when the names themselves are no Map this text stands for their list, and any text fails the Map test below, which returns an empty name"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "if At > 2 && SubStr(Block, At - 2, 2) == \"**\" && SubStr(Text, 1, 2) == \"**\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a tag at the second character has one character before it: reading from place 0 gives at most one character, never the two stars asked for"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "static Config := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the kept translation settings are returned only once they are a Map, so any starting text makes the first call read translate.json"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "static Names := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the kept locale names serve only when they are a Map, so the first call reads locale_names.json whatever text stands here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Locales := (Candidate is Map) ? Candidate.Get(\"locales\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a names file without its locales gives a text that is no Map, and the next line refuses the file with the same message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Locales := (Candidate is Map) ? Candidate.Get(\"locales\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "a names file whose root is a list or a text is refused on the next line because this stand-in is no Map, whatever it says"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "if !(Entry is Map) || !(Entry.Get(\"name\", \"\") is String) || Entry.Get(\"name\", \"\") == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "this test only asks whether the name is a text, which both defaults are; the locale without a name is refused by the empty-name test that follows"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "|| !(Entry.Get(\"flag\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default stands for a missing flag and must only fail to be a text: both numbers do, so the locale is refused either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "static Order := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the kept order of the locales is returned only once it is a Map, so the first call reads locale_order.json with any starting text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Codes := (Candidate is Map) ? Candidate.Get(\"order\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "an order file without its list gives a text, which is no Array, and the next line refuses the file with one message"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "Codes := (Candidate is Map) ? Candidate.Get(\"order\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "an order file whose root is no Map is refused because this value is no Array, and the refusal does not quote it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "if !(Candidate.Get(Key, 0) is String) || Candidate[Key] == \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a field the file lacks gives a number here, and either number is refused as no text, with the sentence that names the field"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "if !(Candidate.Get(\"max_language_bytes\", \"\") is Integer) || Candidate[\"max_language_bytes\"] < 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing size limit of the language must only fail to be a whole number, which both texts do, and the refusal names the field and not the value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "if !(Candidate.Get(\"max_tokens\", \"\") is Integer) || Candidate[\"max_tokens\"] <= 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing answer budget is refused because its default is a text and not a whole number, whichever text it is"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate.ahk",
+			"source": "if (Target == \"\")",
+			"original": "(Target == \"\")",
+			"replacement": "(false)",
+			"reason": "an empty language is not the interface choice and has no shipped name, so the last line returns the empty target itself, the same refusal"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate_action.ahk",
+			"source": "global _LLM_Translate_SourceProbe := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the source probe is called only if it is callable, and no number is, so the trigger captures the focused control itself both ways"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate_action.ahk",
+			"source": "_LLM_Translate_OnAnswer(Flow, Raw, Meta := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the usage details have a place because the remote client sends them, but the translation is read from the answer alone and nothing looks at them"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/translate_action.ahk",
+			"source": "_LLM_Translate_OnFail(Flow, Failure := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the logged reason comes from a Map of details only; for any text the reader of reasons answers \"unknown\", so the line and the notice are the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "global LLM_VISION_FORMATS := Map(\"openai\", true, \"anthropic\", true, \"gemini\", true, \"ollama\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the openai format is known by being a name of the set: the request builder only asks whether the name is there, and nothing reads the value beside it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "global LLM_VISION_FORMATS := Map(\"openai\", true, \"anthropic\", true, \"gemini\", true, \"ollama\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the anthropic format is accepted because its name is in the set, the one thing the request builder asks; the value beside it is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "global LLM_VISION_FORMATS := Map(\"openai\", true, \"anthropic\", true, \"gemini\", true, \"ollama\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "the gemini format passes the check of the request builder by its name alone, and the value stored with it has no reader"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "global LLM_VISION_FORMATS := Map(\"openai\", true, \"anthropic\", true, \"gemini\", true, \"ollama\", true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "the ollama format is only looked up by name before its body is written, so the value stored with it changes no request"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "\"perplexity_agent\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the agent format is told from an unknown one by the presence of its name in the set, and the value beside the name is never asked for"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "LLM_Vision_Parse(Value, &Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a caller that gives no variable for the reason cannot read it, and the parser empties the reason before its first test"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "Defaults := (Config is Map) ? Config.Get(\"default_models\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "settings without default models give a text, and the next line answers that the backend has no default model for all that is no Map"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "Defaults := (Config is Map) ? Config.Get(\"default_models\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "settings that are no Map leave this text in place of the default models, and the Map test after it returns an empty model for any text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "Image := Spec.Get(\"image\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the default only serves a request without an image, and every line that reads the image first asks whether the request has one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "Mime := Spec.Get(\"mime\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an image without its type is refused because the default is no text, which holds for both numbers; without an image the type is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "MaxTokens := Spec.Get(\"max_tokens\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a request without a token budget is refused because the default is a text and not a whole number, and the message does not quote it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "if !(Spec.Get(Key, \"\") is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the test only asks whether the field is a text and both defaults are; the value is read again further down, not taken from here"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "Think := Spec.Get(\"think\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an ollama request without its think value is refused, as neither text is false or a level inside double quotes, and the other formats never read it"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "static Config := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the kept screen reading settings are returned only when they are a Map, so the first call reads vision.json with any starting text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "if !(Candidate.Get(\"default_models\", \"\") is Map)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a file without default models is refused because the default is no Map, and the message names the field without quoting the value"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "Answers := Candidate.Get(ListKey, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a file without one of its answer lists is refused because a text is no Array, with a message that names the list only"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "if !(Answer is Map) || !(Answer.Get(\"id\", 0) is String) || !(Answer.Get(\"prompt\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "an answer without an id is refused because the default is a number and not a text, and one number does it as well as the other"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision.ahk",
+			"source": "if !(Answer is Map) || !(Answer.Get(\"id\", 0) is String) || !(Answer.Get(\"prompt\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "an answer without a prompt must fail the text test before its prompt is read directly, and any number in this place fails it"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
@@ -11139,6 +12521,13 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "an entry without an identifier is never the active one, whose own identifier was just found not to be empty and is never this word"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/prediction/vision_action.ahk",
+			"source": "ActiveId := _LLM_Menu.Get(\"api_entry_id\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the state of the AI menu is created with an active entry id and every change starts from a copy of it, so the key is always there and the default is never taken"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/settings/models.ahk",
