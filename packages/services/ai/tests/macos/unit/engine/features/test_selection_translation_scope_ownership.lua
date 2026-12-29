@@ -18,6 +18,7 @@ require("core.lifecycle.engine.dev_source") -- the updater identity reads it; it
 require("ai.engine.api.url_template") -- pure: the remote backend fills per-account addresses with it
 require("ai.engine.api.token_exchange") -- pure: the remote backend reads auth blocks with it
 require("ai.engine.api.access_tokens") -- stateless: each remote backend builds its own token slots with it
+require("ai.engine.api.sent_secrets") -- pure: the remote backend masks the secrets a request sent with it
 require("ai.engine.api.base_url") -- pure: the remote backend normalizes a provider's base URL with it
 require("core.lifecycle.engine.init_guard") -- pure: owners refuse a call made before their init with it
 require("core.process.engine.spawn_args") -- pure: the process runner validates its argument vector with it
@@ -37,6 +38,7 @@ require("shortcuts.engine.actions.pointer_actions") -- pure: the pointer actions
 require("shortcuts.engine.workflows.step_value") -- pure: the workflows check the value of a step's action with it
 require("gestures.engine.incremental") -- pure: the gesture geometry steps an incremental swipe with it
 require("gestures.engine.contact_join") -- pure: the gesture geometry judges a third contact with it
+require("gestures.adapters.search_timers") -- pure: the search_web action owns its timers with it
 require("metrics.engine.view.private_window") -- pure: the hotstrings' window mode refuses a private window with it
 local World = require("tests.support.ai.engine.prediction.selection_translation_fixture")
 local Scope = require("tests.support.ai.engine.prediction.selection_translation_scope")

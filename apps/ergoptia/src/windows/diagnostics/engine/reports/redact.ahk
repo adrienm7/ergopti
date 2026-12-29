@@ -22,9 +22,13 @@
 ; 5. Folder and file names chosen by the user are masked whole, spaces and
 ;    non-ASCII letters included; under the configuration directory only the
 ;    names the product ships stay.
+; 6. A provider may repeat the secret of a request in its refusal: Redact_MaskSent
+;    removes the secrets that request sent, whole or in pieces, and keeps the rest
+;    of the sentence (mask_sent of the Lua port, sent_secret_vectors.json).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include ../../../_generated/sent_secret_limits.ahk
 
 
 
@@ -568,4 +572,142 @@ Redact_PrepareCount(Added := 0) {
 	static Count := 0
 	Count += Added
 	return Count
+}
+
+
+
+
+
+; ===============================
+; ===============================
+; ======= 5/ Sent Secrets =======
+; ===============================
+; ===============================
+
+; The limits and the placeholder are those of redaction.json, which explains them,
+; through SentSecretLimits(): a file that cannot be read must not switch the masking off.
+
+; The values a stored secret is made of: itself, or the secret fields of a JSON
+; key file (Google credentials), which is a secret whole when it has no such
+; field. The others (client_email, token_uri...) name what a refusal is about.
+; @param Secret {String}
+; @returns {Array}
+_Redact_SecretValues(Secret) {
+	Values := []
+	Decoded := 0
+	if RegExMatch(Secret, "^\s*\{") {
+		try Decoded := JsonParse(Secret)
+		catch
+			Decoded := 0 ; Not a key file after all: the secret is masked whole
+	}
+	if (Decoded is Map) {
+		for Name, Value in Decoded {
+			if (Value is String) && Value != "" && !RegExMatch(Name, "_ur[il]$")
+					&& RegExMatch(Name, "i)secret|password|private_key|token")
+				Values.Push(Value)
+		}
+	}
+	return Values.Length ? Values : [Secret]
+}
+
+; The spellings one value can come back in: raw, JSON-escaped, URL-encoded, and for
+; the lines of a PEM key also joined by a space or by nothing. The armor lines of a
+; PEM key are no secret.
+; @param Value {String}
+; @returns {Array}
+_Redact_SecretSpellings(Value) {
+	Lines := RegExReplace(StrReplace(Value, "`r`n", "`n"), "-----[^\n]*?-----")
+	Lines := RegExReplace(Lines, "^\s+|\s+$")
+	Encoded := UriEncode(Lines)
+	Lower := "", Position := 1
+	while Found := RegExMatch(Encoded, "%[0-9A-F]{2}", &Escape, Position) {
+		Lower .= SubStr(Encoded, Position, Found - Position) . StrLower(Escape[0])
+		Position := Found + Escape.Len
+	}
+	return [Lines, RegExReplace(Lines, "\s+", " "), RegExReplace(Lines, "\s+"), JsonStringContents(Lines),
+		Encoded, Lower . SubStr(Encoded, Position)]
+}
+
+; Marks every whole repetition of one spelling: anywhere, or only where it stands
+; alone when it is shorter than a piece.
+_Redact_MarkWhole(Text, Spelling, Marked) {
+	if (StrLen(Spelling) < SentSecretLimits()["min_whole"])
+		return
+	First := InStr(Text, Spelling, true)
+	while First {
+		Last := First + StrLen(Spelling) - 1
+		if (StrLen(Spelling) >= SentSecretLimits()["min_piece"]
+				|| !(_Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")))
+			_Redact_Mark(Marked, First, Last)
+		First := InStr(Text, Spelling, true, First + 1)
+	}
+}
+
+_Redact_Mark(Marked, First, Last) {
+	Loop Last - First + 1
+		Marked[First + A_Index - 1] := true
+}
+
+; Marks the characters of the text that repeat a secret.
+; @param Text {String}
+; @param Secrets {Array}
+; @returns {Map} Character index -> true.
+_Redact_MarkSecrets(Text, Secrets) {
+	Size := SentSecretLimits()["min_piece"], Pieces := Map(), Marked := Map()
+	for Secret in Secrets {
+		for Value in _Redact_SecretValues(Secret) {
+			for Spelling in _Redact_SecretSpellings(Value) {
+				Loop Max(0, StrLen(Spelling) - Size + 1)
+					Pieces[SubStr(Spelling, A_Index, Size)] := true
+				_Redact_MarkWhole(Text, Spelling, Marked)
+			}
+		}
+	}
+	At := 1, Starts := StrLen(Text) - Size + 1
+	while (At <= Starts) {
+		Last := At - 1
+		while (Last < Starts && Pieces.Has(SubStr(Text, Last + 1, Size)))
+			Last += 1
+		if (Last >= At) {
+			Piece := SubStr(Text, At, Last - At + Size)
+			; A key named "synthetic-token" must not blank "synthetic" in a sentence; a
+			; random key hardly ever holds that many small letters in a row
+			if (StrLen(Piece) >= SentSecretLimits()["long_piece"] || !RegExMatch(Piece, "^[A-Za-z][a-z]+$"))
+				_Redact_Mark(Marked, At, Last + Size - 1)
+			At := Last + 1
+		}
+		At += 1
+	}
+	return Marked
+}
+
+; Masks, in a sentence a service answered, every secret the request sent it: each
+; whole or shortened repetition becomes one placeholder, in every spelling of
+; _Redact_SecretSpellings, and the rest of the sentence stays.
+; @param Text {String} The service's own words, before they are shortened.
+; @param Secrets {Array} The strings sent: keys, tokens, assertions, or a JSON key
+;   file. An empty string is ignored.
+; @returns {String} At most the first max_text characters, masked.
+Redact_MaskSent(Text, Secrets) {
+	if !(Text is String)
+		throw TypeError("redact: Text must be a string.", -1)
+	if !(Secrets is Array)
+		throw TypeError("redact: Secrets must be a list.", -1)
+	Text := SubStr(Text, 1, SentSecretLimits()["max_text"])
+	Marked := _Redact_MarkSecrets(Text, Secrets)
+	if !Marked.Count
+		return Text
+	Out := "", Masking := false
+	Loop Parse Text {
+		; A piece can end inside a surrogate pair: its second half goes with it
+		if Marked.Has(A_Index) || (Masking && Ord(A_LoopField) >= 0xDC00 && Ord(A_LoopField) <= 0xDFFF) {
+			if !Masking
+				Out .= SentSecretLimits()["placeholder"]
+			Masking := true
+			continue
+		}
+		Masking := false
+		Out .= A_LoopField
+	}
+	return Out
 }

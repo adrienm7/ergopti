@@ -9,4 +9,4 @@
 
 local helpers = require("tests.helpers")
 
-require("tests.lua.diagnostics.redact_work")(helpers, require("core.text.engine.json"), helpers.shared(""))
+require("tests.lua.diagnostics.redaction.redact_work")(helpers, require("core.text.engine.json"), helpers.shared(""))
