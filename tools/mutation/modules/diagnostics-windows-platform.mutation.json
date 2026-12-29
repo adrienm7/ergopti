@@ -2266,10 +2266,115 @@
 		},
 		{
 			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
-			"source": "if HookDispatcher._hk_ldown is Func {",
-			"original": "HookDispatcher._hk_ldown is Func",
+			"source": "local _prev_crit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "an empty Critical setting means On, so the list of subscribers is changed as uninterrupted as before"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if (Name != \"\")",
+			"original": "(Name != \"\")",
 			"replacement": "(true)",
-			"reason": "Without bound references every Off call is inside try and names a hotkey this class never installed; the references are then reset as before."
+			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if (Name != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty name kept for a subscriber reads as no name, as an absent one does"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "local _prev_crit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an empty Critical setting means On, so the list of subscribers is changed as uninterrupted as before"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "static _sampleTick := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "Sampled := (++_sampleTick & 7) == 0",
+			"original": "++",
+			"replacement": "--",
+			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "Sampled := (++_sampleTick & 7) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "static _keyDownSample := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "Sampled := (++_keyDownSample & 7) == 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one event in eight is timed either way; only which of the eight changes, and none is better"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if LoggerIsDebugEnabled()",
+			"original": "LoggerIsDebugEnabled()",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if LoggerIsDebugEnabled()",
+			"original": "LoggerIsDebugEnabled()",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if LoggerIsDebugEnabled()",
+			"original": "LoggerIsDebugEnabled()",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if LoggerIsDebugEnabled()",
+			"original": "LoggerIsDebugEnabled()",
+			"replacement": "(true)",
+			"occurrence": 4,
+			"reason": "the logger refuses a debug line itself when they are off, and building it changes nothing"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "HookDispatcher._wheel_msg_cb := false",
+			"original": "HookDispatcher._wheel_msg_cb := false",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the reference is published only once both messages are registered, so a refusal finds it still empty"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/input/hook_dispatcher.ahk",
+			"source": "if HookDispatcher._ih is InputHook {",
+			"original": "HookDispatcher._ih is InputHook",
+			"replacement": "(true)",
+			"reason": "without an input hook the stop fails in its own try and the reference is already empty"
 		},
 		{
 			"file": "{ergoptia.windows}/platform/system/raw_input.ahk",
