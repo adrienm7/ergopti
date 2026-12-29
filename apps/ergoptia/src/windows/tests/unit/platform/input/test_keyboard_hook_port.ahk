@@ -101,7 +101,9 @@ Test("keyboard hook port: Escape has a position too, and a start without callbac
 	_KHP_Edges)
 
 _KHP_Retried() {
-	Lines := ["register char #1 KeyboardHook", "no log"]
+	Lines := []
+	_KHP_Subscriptions(Lines, "register", 1)
+	Lines.Push("no log")
 	_KHP_Subscriptions(Lines, "register", 1)
 	_KHP_Subscriptions(Lines, "unregister", 1)
 	PlatformChildExpect("input_hooks.ahk", "retried", Lines*)

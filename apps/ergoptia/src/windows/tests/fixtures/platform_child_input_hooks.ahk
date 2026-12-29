@@ -23,15 +23,15 @@ class HookDispatcherConst {
 }
 class HookDispatcher {
 	static _started := true
-	static Names := Map(), Fails := false
+	static Names := Map(), Fails := ""
 	static Register(Type, Callback, Name) {
 		global Subscribed
 		if !HookDispatcher.Names.Has(ObjPtr(Callback))
 			HookDispatcher.Names[ObjPtr(Callback)] := HookDispatcher.Names.Count + 1
 		Subscribed[Type . "#" . HookDispatcher.Names[ObjPtr(Callback)]] := Callback
 		Out("register " . Type . " #" . HookDispatcher.Names[ObjPtr(Callback)] . " " . Name)
-		if HookDispatcher.Fails {
-			HookDispatcher.Fails := false
+		if HookDispatcher.Fails == Type {
+			HookDispatcher.Fails := ""
 			throw Error("no log")
 		}
 	}
@@ -272,9 +272,9 @@ Edges() {
 	_KH_DispatchKey(true, 0, 0x0D, 28)
 }
 
-; A start that failed after its first subscription is tried again.
+; A start that failed on its last subscription is tried again.
 Retried() {
-	HookDispatcher.Fails := true
+	HookDispatcher.Fails := HookDispatcherConst.EVT_KB_UP
 	try KHStart(Map("onChar", Event, "onKey", Event))
 	catch Error as Err
 		Out(Err.Message)
