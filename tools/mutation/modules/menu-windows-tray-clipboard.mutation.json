@@ -282,13 +282,6 @@
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "\"own\", Pid != 0 && Pid == DllCall(\"Kernel32\\GetCurrentProcessId\", \"UInt\"))",
-			"original": "0",
-			"replacement": "1",
-			"reason": "No window of this process can belong to process id 0 or 1."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
 			"source": "PreviousCritical := 0, InCritical := false",
 			"original": "0",
 			"replacement": "1",
@@ -334,20 +327,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
-			"source": "static LOGFONT_SIZE := 92, CHAR_SET := 23, FACE_NAME := 28, FACE_CHARS := 32, SYMBOL_CHARSET := 2",
-			"original": "92",
-			"replacement": "93",
-			"reason": "One spare byte: GDI reads the 92 of the structure."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
-			"source": "if !DllCall(\"uxtheme\\IsThemeActive\", \"int\")",
-			"original": "!DllCall(\"uxtheme\\IsThemeActive\", \"int\")",
-			"replacement": "(false)",
-			"reason": "OpenThemeData already answers 0 while themes are inactive."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
 			"source": "static MIIM_STATE := 0x1, MIIM_SUBMENU := 0x4, MIIM_DATA := 0x20, MIIM_STRING := 0x40",
 			"original": "0x4",
 			"replacement": "5",
@@ -363,24 +342,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
-			"source": "_NotifyIcon_Ok(DllCall(\"gdiplus\\GdipAddPathString\", \"Ptr\", Path, \"WStr\", Char, \"Int\", -1, \"Ptr\", Family,",
-			"original": "-",
-			"replacement": "",
-			"reason": "The string holds one character, so both lengths read all of it."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
 			"source": "Bound := Buffer(16, 0)",
 			"original": "16",
 			"replacement": "17",
 			"reason": "One spare byte in the buffer."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
-			"source": "if Pair[2]",
-			"original": "Pair[2]",
-			"replacement": "(true)",
-			"reason": "Deleting a null handle does nothing."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/state_tip.ahk",
@@ -696,13 +661,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
-			"source": "SetTimer(TrayMenuStyle_ApplyTheme, -1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A one-shot timer of two milliseconds instead of one: the theme is followed on the next timer turn either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
 			"source": "ClassName := Buffer(64, 0)",
 			"original": "64",
 			"replacement": "65",
@@ -714,13 +672,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "GetClassNameW writes the class name and its terminating zero, and StrGet stops there: the initial fill is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
-			"source": "if !DllCall(\"GetClassNameW\", \"ptr\", Hwnd, \"ptr\", ClassName, \"int\", ClassName.Size // 2, \"int\")",
-			"original": "2",
-			"replacement": "3",
-			"reason": "A 21-character bound still holds #32768 whole, and any longer class name differs from it whether cut at 21 or 31 characters."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
@@ -753,36 +704,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "return DllCall(\"GetMenuState\", \"ptr\", Handle, \"uint\", Position, \"uint\", 0x400, \"uint\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"reason": "GetMenuState reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "Length := DllCall(\"GetMenuStringW\", \"ptr\", Handle, \"uint\", Position, \"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "With a buffer size of zero GetMenuStringW only answers the caption's length and writes nothing, whatever the buffer address."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "Length := DllCall(\"GetMenuStringW\", \"ptr\", Handle, \"uint\", Position, \"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "With no buffer GetMenuStringW only answers the caption's length, whatever size it is told."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "Length := DllCall(\"GetMenuStringW\", \"ptr\", Handle, \"uint\", Position, \"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "Caption := Buffer((Length + 1) * 2)",
 			"original": "1",
 			"replacement": "2",
@@ -797,57 +718,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "DllCall(\"GetMenuStringW\", \"ptr\", Handle, \"uint\", Position, \"ptr\", Caption, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "GetMenuStringW writes the Length characters of the caption and one zero whatever larger bound it is given, within the Length + 1 characters of the buffer."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "DllCall(\"GetMenuStringW\", \"ptr\", Handle, \"uint\", Position, \"ptr\", Caption, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "static MF_BYPOSITION := 0x0400",
-			"original": "0x0400",
-			"replacement": "1025",
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", MF_BYPOSITION, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "With a buffer size of zero GetMenuStringW only answers the caption's length and writes nothing, whatever the buffer address."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", MF_BYPOSITION, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "With no buffer GetMenuStringW only answers the caption's length, whatever size it is told."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if Required <= 0",
-			"original": "Required <= 0",
-			"replacement": "(false)",
-			"reason": "GetMenuStringW answers 0, never a negative length, for a row without text; read into a two-byte buffer it is the same empty caption."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if Required <= 0",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "GetMenuStringW answers 0, never a negative length, for a row without text; read into a two-byte buffer it is the same empty caption."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "TextBuffer := Buffer((Required + 1) * 2, 0)",
 			"original": "1",
 			"replacement": "2",
@@ -859,27 +729,6 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Required + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "GetMenuStringW writes the caption and its terminating zero, which StrGet stops at: the initial fill is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Required + 1, \"uint\", MF_BYPOSITION, \"int\")",
-			"original": "1",
-			"replacement": "2",
-			"reason": "GetMenuStringW writes the Required characters of the caption and one zero whatever larger bound it is given, within the Required + 1 characters of the buffer."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "static MF_BYPOSITION := 0x400, MF_SEPARATOR := 0x800, MF_POPUP := 0x10",
-			"original": "0x400",
-			"replacement": "1025",
-			"reason": "GetMenuState reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
@@ -897,30 +746,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "With a buffer size of zero GetMenuStringW only answers the caption's length and writes nothing, whatever the buffer address."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "With no buffer GetMenuStringW only answers the caption's length, whatever size it is told."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"occurrence": 1,
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
 			"original": "1",
 			"replacement": "2",
@@ -934,30 +759,6 @@
 			"replacement": "3",
 			"occurrence": 1,
 			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "GetMenuStringW writes the caption and its terminating zero, which StrGet stops at: the initial fill is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "GetMenuStringW writes the Length characters of the caption and one zero whatever larger bound it is given, and answers Length either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"occurrence": 1,
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
@@ -980,13 +781,6 @@
 			"replacement": "&&",
 			"occurrence": 1,
 			"reason": "NativeClass is Menu itself, so the conjunction is false, and ObjGetBase(Target) == Menu.Prototype, tested next, already proves that Target is a Menu."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "State := NativeDll.Call(\"GetMenuState\", \"ptr\", Handle, \"uint\", Position, \"uint\", 0x400, \"uint\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"reason": "GetMenuState reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
@@ -1025,30 +819,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "With a buffer size of zero GetMenuStringW only answers the caption's length and writes nothing, whatever the buffer address."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 4,
-			"reason": "With no buffer GetMenuStringW only answers the caption's length, whatever size it is told."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", 0, \"int\", 0, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"occurrence": 2,
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
 			"original": "1",
 			"replacement": "2",
@@ -1062,30 +832,6 @@
 			"replacement": "3",
 			"occurrence": 2,
 			"reason": "A larger buffer: GetMenuStringW still writes the caption and its terminating zero, which StrGet stops at."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "TextBuffer := Buffer((Length + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "GetMenuStringW writes the caption and its terminating zero, which StrGet stops at: the initial fill is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "GetMenuStringW writes the Length characters of the caption and one zero whatever larger bound it is given, and answers Length either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "\"ptr\", TextBuffer, \"int\", Length + 1, \"uint\", 0x400, \"int\")",
-			"original": "0x400",
-			"replacement": "1025",
-			"occurrence": 2,
-			"reason": "GetMenuStringW reads only the MF_BYPOSITION bit of its flags to find the row; bit 0 (MF_GRAYED) is a row state, not a way to find one."
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
@@ -1259,27 +1005,11 @@
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "if !_CB_ReleaseRestoreLock(RestoreLock)",
-			"original": "!_CB_ReleaseRestoreLock(RestoreLock)",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "OpenClipboard just raised, so no lease was taken: the release has nothing to close and cannot fail there."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 8,
 			"reason": "CB_RetryRestoreDebt, after a lock that raised: the release has no lease to close and cannot fail, so this answer is never given."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "if !_CB_ReleaseRestoreLock(RestoreLock)",
-			"original": "!_CB_ReleaseRestoreLock(RestoreLock)",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "OpenClipboard was just refused, so no lease was taken: the release has nothing to close and cannot fail there."
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
@@ -1331,27 +1061,11 @@
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "if !Holder",
-			"original": "!Holder",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "_CB_RefusalMayPass: a null window belongs to no process, so its process id stays 0, which is never this process: the answer is true either way."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
 			"source": "HolderPid := 0",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "_CB_RefusalMayPass only compares it with the id of this process, a multiple of four: neither 0 nor 1 is it."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "while _CB_ForeignReaderHolds() && A_TickCount - Started < CB_PASTE_READER_WAIT_MS",
-			"original": "<",
-			"replacement": "<=",
-			"occurrence": 1,
-			"reason": "They differ only when the clock reads exactly the bound at that instant, and then by one more look 10 ms later, less than the grain of A_TickCount."
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
@@ -1475,14 +1189,6 @@
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "if BitmapHandle {",
-			"original": "BitmapHandle",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "The finally below deletes a handle this branch left, and nothing uses it in between."
-		},
-		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
 			"source": "CB_TryOpenClipboard(Hwnd, &Borrowed := false) {",
 			"original": "false",
 			"replacement": "true",
@@ -1507,11 +1213,11 @@
 		},
 		{
 			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "while At < Units {",
-			"original": "<",
-			"replacement": "<=",
+			"source": "Receipt[\"sequence\"] := 0",
+			"original": "Receipt[\"sequence\"] := 0",
+			"replacement": "",
 			"occurrence": 1,
-			"reason": "At the exact end the extra turn reads zero characters, which hold no needle, and moves past the end."
+			"reason": "The sequence is assigned by the last statement of the try, so whatever raised came before it and left the 0 of the start."
 		}
 	]
 }
