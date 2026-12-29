@@ -1889,6 +1889,7 @@ if (_DriverStartupSmokeDir != "") {
 ; canonical Current.exe and request the guarded OnExit handoff. A canonical
 ; Current.exe similarly retires the old recovery copy only after it is ready.
 _Updater_ArmRecoveryMaintenanceAfterReady()
+_Updater_ReportSwapAttempts()
 _Updater_ArmInheritedSwapFailureNotice()
 ; After the inherited boot-ready signal above: a copy started by a 1.1.x update
 ; as ErgoptiPlus.exe moves to Ergoptia.exe, and the copy it started deletes it.

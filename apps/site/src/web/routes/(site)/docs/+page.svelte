@@ -83,6 +83,14 @@ packages. The search is a plain form to the search page, so it needs no script h
 			grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
 		}
 
+		/* Nor seven or ten: rows of four where four fit, else of two. The product is far beyond
+		   either bound, so a card asks for the first one or the second, never between. */
+		ul:has(> :is(:nth-child(7), :nth-child(10)):last-child) {
+			--four: calc(4 * 15rem + 3 * var(--gap));
+			--least: clamp(15rem, (var(--four) - 100%) * 999, 26rem);
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--least)), 1fr));
+		}
+
 		li {
 			display: grid;
 			gap: 0.625rem;

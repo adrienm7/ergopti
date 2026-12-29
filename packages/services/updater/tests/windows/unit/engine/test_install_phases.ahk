@@ -195,6 +195,9 @@ Test("updater install: a hand-off that fails half way leaves nothing behind", _T
 ; A download whose files Windows still holds is tried again, and no install may
 ; start before.
 _TIPH_CaptureDebt() {
+	global _UpdaterCurlCaptureRetry
+	; What an earlier test leaves while its own second try is still to come.
+	_UpdaterCurlCaptureRetry := _Updater_RetryCurlCaptureDebt
 	UpdaterInstall_With(Check)
 	Check(Install) {
 		global _UpdaterCurlCaptureDebt, UPDATER_SWAP_CLEANUP_RETRY_MS

@@ -12,7 +12,9 @@ import application_logs
 import windows_update_proof as proof
 
 GOOD = {
+    "hurried": False,
     "offered": True,
+    "timely": True,
     "asked": True,
     "replaced": True,
     "ready": True,
@@ -55,9 +57,8 @@ class Clicks(unittest.TestCase):
         with (
             mock.patch.object(proof, "running", return_value={1: Path("a.exe")}),
             mock.patch.object(proof.time, "sleep"),
-            mock.patch.object(proof, "WINDOW_SECONDS", 0),
         ):
-            return proof.accept_update(desktop, Path())
+            return proof.accept_update(desktop, Path(), 0, 0)
 
     def test_the_notification_then_the_first_button_are_clicked(self):
         desktop = FakeDesktop()
@@ -83,9 +84,15 @@ class Verdict(unittest.TestCase):
         self.assertEqual(proof.judge(GOOD), [])
 
     def test_each_missing_part_is_named(self):
-        for name in GOOD.keys() - {"programs"}:
+        for name in GOOD.keys() - {"programs", "hurried"}:
             with self.subTest(name):
                 self.assertEqual(len(proof.judge({**GOOD, name: False})), 1)
+
+    def test_a_click_at_the_other_moment_names_the_proof_that_is_missing(self):
+        settled = proof.judge({**GOOD, "timely": False})
+        self.assertIn("did not finish its start", settled[0])
+        hurried = proof.judge({**GOOD, "hurried": True, "timely": False})
+        self.assertIn("a hurried click is not proven", hurried[0])
 
     def test_a_machine_that_used_the_application_is_refused(self):
         with (

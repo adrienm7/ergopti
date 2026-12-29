@@ -57,6 +57,32 @@ function checkBudgets() {
 	assert.deepEqual(Bench.tightened(rows(1050, 2), budgets).most, { memory: 1000, questions: 2 });
 }
 
+/**
+ * The budgets are held with the Java they were counted with. Each job took Java 17 and the
+ * budgets came from Java 21: the same drawn word made 3.4 KiB for one and 3.0 for the other.
+ */
+function checkJava() {
+	const said = (version) => `Picked up _JAVA_OPTIONS: -Xmx1g\nopenjdk version "${version}" 2026\n`;
+	assert.equal(Bench.javaOf(said('21.0.13.1')), 21);
+	assert.equal(Bench.javaOf(said('17')), 17);
+	assert.throws(() => Bench.javaOf('java: not found'), /no version of Java/);
+	assert.doesNotThrow(() => Bench.refuseOtherJava({ java: 21 }, 21));
+	assert.throws(() => Bench.refuseOtherJava({ java: 21 }, 17), /with Java 21; this one is 17/);
+	const { java } = JSON.parse(fs.readFileSync(Bench.BUDGETS, 'utf8'));
+	const pinned = [
+		['actions', 'build-android', 'action.yml'],
+		['workflows', 'android-emulator.yml']
+	].flatMap((parts) =>
+		[
+			...fs
+				.readFileSync(path.join(repoPaths.abs('github'), ...parts), 'utf8')
+				.matchAll(/java-version: '(\d+)'/g)
+		].map((found) => Number(found[1]))
+	);
+	assert.deepEqual(pinned, [java, java], 'the jobs take the Java of the budgets');
+	assert.ok(Android.unavailable('/none').includes(`openjdk-${java}-`), 'and so does a computer');
+}
+
 /** The app's files run its job and no desktop lane; the data it reads runs its job too. */
 function checkScope() {
 	const ports = {
@@ -302,6 +328,7 @@ function checkEngineCheck() {
 }
 
 checkBudgets();
+checkJava();
 /** The figures of the coverage: an inner class counts with its file, and R is not ours. */
 function checkCoverage() {
 	const csv = [

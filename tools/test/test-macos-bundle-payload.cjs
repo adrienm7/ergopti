@@ -58,6 +58,7 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const payload = require('../build/macos-bundle-payload.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { isContributorTable } = require('./lib/contributor-tables.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_REL = 'tools/build/build_macos_app.sh';
@@ -460,7 +461,7 @@ const FORBIDDEN = [
 		group: 'developer-tooling',
 		test: (target) =>
 			/(^|\/)(generate_models|validate_[^/]*)\.py$/.test(target) ||
-			target === `${SHARED_ROOT}/settings/data/features/behaviors.json` ||
+			isContributorTable(target) ||
 			target.startsWith(`${SHARED_ROOT}/modules/llm/install/`) ||
 			target.startsWith(`${SHARED_ROOT}/core/network/native/`) ||
 			target.startsWith(`${SHARED_ROOT}/core/network/native/go/`)
@@ -1237,7 +1238,7 @@ try {
 
 	// One injection per forbidden group: the audit must refuse it
 	const injections = [
-		`${SHARED_ROOT}/settings/data/features/behaviors.json`,
+		`${SHARED_ROOT}/settings/data/features/phone_parity.toml`,
 		`${DRIVER_ROOT}/tests/run.lua`,
 		`${SHARED_ROOT}/tests/corpus/x.json`,
 		`${SHARED_ROOT}/tests/lua/format.lua`,
