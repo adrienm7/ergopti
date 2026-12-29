@@ -121,6 +121,34 @@ helpers.describe("the timers of a managed history", function()
 		end, recording_cancels)
 	end)
 
+	helpers.it("ask for a retry only when a retry was due", function()
+		world.managed(function(w, manager)
+			w.answers.stop_lease, w.answers.retry_ready = false, { action = "deny" }
+			admit(w, manager)
+			world.fire(w, ROTATION)
+			w.lease_observer(true)
+			helpers.assert_eq(armed(w, 0), 1)
+			world.fire(w, 0)
+			helpers.assert_eq({ manager.status().state, w.refusals }, { "starting", {} })
+		end, sampled)
+	end)
+
+	helpers.it("carry the end of a waiting history whose source announces it during the stop", function()
+		world.managed(function(w, manager)
+			admit(w, manager)
+			wait_for_retry(w)
+			w.answers.source_retired = false
+			local heard = 0
+			manager.stop(function() heard = heard + 1 end)
+			w.answers.source_retired = true
+			world.fire(w, 0)
+			helpers.assert_eq(heard, 1)
+		end, function(w)
+			sampled(w)
+			w.source.shutdown = function(_, _, observer) observer(true); return true end
+		end)
+	end)
+
 	helpers.it("tell the stop observer once a stop the native timer first refused is proven", function()
 		world.managed(function(w, manager)
 			w.answers.stop_lease = false

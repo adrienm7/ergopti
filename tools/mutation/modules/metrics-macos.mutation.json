@@ -1565,6 +1565,877 @@
 			"replacement": "\"\"",
 			"reason": "Nothing runs between this check and the one before it, which gives the same answer and the same words.",
 			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "local retirement_reentered, capture_released = false, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag is lowered at the start of every retirement attempt, before the only two places that read it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if initial_snapshot then return operation(owner, budget, receive, refused, true) end",
+			"original": "initial_snapshot",
+			"replacement": "true",
+			"reason": "Only the three lifecycle sources reach this line, and all three ask for the snapshot: the configuration and the context left above."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "return operation(owner, budget, receive, refused)",
+			"original": "operation(owner, budget, receive, refused)",
+			"replacement": "nil",
+			"reason": "No source reaches this line: the configuration and the context leave above, and the three lifecycle sources ask for the snapshot on the line before."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(active and bound == true and type(scope) == \"table\", \"physical_history_capture_scope_unavailable\")",
+			"original": "\"physical_history_capture_scope_unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The assertion ends inside a protected call whose error text is dropped: the refusal always names the clock."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if cap ~= nil then",
+			"original": "cap ~= nil",
+			"replacement": "true",
+			"reason": "Without a clock scope the ports are missing and the protected call ends there instead of at the assertion below: the clock is refused with the same name and no scope is kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(active and clock_scope, failure or \"physical_history_clock_scope_unavailable\")",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only the text of the assertion changes, and the protected call around it drops that text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(active and clock_scope, failure or \"physical_history_clock_scope_unavailable\")",
+			"original": "\"physical_history_clock_scope_unavailable\"",
+			"replacement": "\"\"",
+			"reason": "The assertion ends inside a protected call whose error text is dropped: the refusal always names the clock."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "context = native_binder(context_bind, true, true),",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The context source is a correlated one, and that case returns before the kind of its answer is looked at.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(active and coordinator.status().state == \"bound\", \"physical_history_source_binding_refused\")",
+			"original": "\"physical_history_source_binding_refused\"",
+			"replacement": "\"\"",
+			"reason": "The assertion ends inside a protected call whose error text is dropped: the refusal always names the clock."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not ok or accepted ~= true then refuse(\"physical_history_clock_ready_refused\") end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A call that raised answers its error text, never true, and a call that ended answers true: both halves say the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "return active and ok and accepted == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A baseline that raised or answered anything but true has just stopped the session, so a session still active here had both.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "return active and ok and accepted == true",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A baseline that raised or answered anything but true has just stopped the session, so a session still active here had both.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "notification_frames = notification_frames + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The owner is notified once: during that one call the counter is one, or two, and both forbid the retirement alike."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "notification_frames = notification_frames - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The owner is notified once, and a counter below zero after it reads as no notification, as zero does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "return ok",
+			"original": "ok",
+			"replacement": "nil",
+			"reason": "The one caller, the stop forwarder, ignores what its notification answers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if record.arming then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A timer is being armed only inside a call of its owner: a stop asked then ignores this answer, and the code that reads it runs once no call is open."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if record.handle == nil then uncertain = true; return false end",
+			"original": "uncertain = true",
+			"replacement": "do end",
+			"reason": "The timer without a handle stays in the records, and a record that is left already keeps the owner from being complete or retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if record.handle == nil then uncertain = true; return false end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The timer without a handle stays in the records, and a record that is left already keeps the owner from being complete or retired."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if record.handle == nil then uncertain = true; return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The failed arming is the first to come here and ignores the answer; every later call finds the owner uncertain, which alone makes its total false."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "records[record] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The records are a set read by their keys: any value but nil keeps the timer in it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(type(value) == \"table\" and getmetatable(value) == nil, \"Missing physical capture options\")",
+			"original": "\"Missing physical capture options\"",
+			"replacement": "\"\"",
+			"reason": "The options are read inside the protected start of the owner, which drops the error text and names a refused policy."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(type(arguments) == \"table\" and getmetatable(arguments) == nil, \"Missing physical capture arguments\")",
+			"original": "\"Missing physical capture arguments\"",
+			"replacement": "\"\"",
+			"reason": "The options are read inside the protected start of the owner, which drops the error text and names a refused policy."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(type(supplied) == \"table\" and getmetatable(supplied) == nil, \"Invalid prepared physical media ports\")",
+			"original": "\"Invalid prepared physical media ports\"",
+			"replacement": "\"\"",
+			"reason": "The media ports are prepared inside a protected call that drops the error text and answers one fixed reason."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "for name in next, supplied do assert(names[name], \"Invalid prepared physical media port\") end",
+			"original": "\"Invalid prepared physical media port\"",
+			"replacement": "\"\"",
+			"reason": "The media ports are prepared inside a protected call that drops the error text and answers one fixed reason."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames == 0 and not pumping then pump() end",
+			"original": "frames == 0 and not pumping",
+			"replacement": "true",
+			"reason": "The pump begins with the same two conditions and returns at once when either fails."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames == 0 and not pumping then pump() end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The pump begins with the same two conditions and returns at once when either fails."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not result[1] then return nil end",
+			"original": "not result[1]",
+			"replacement": "false",
+			"reason": "A call that raised would answer its error text instead of nothing, and every caller of this wrapper only looks for true.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not candidate.stopped or candidate.binding or candidate.stop_failed or not candidate.native_stopped then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A lease that was not stopped still answers that it is active on the next line, and one that is binding has a call open, during which nobody asks this.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "local callback = observer; observer = nil; observer_delivered = true",
+			"original": "observer = nil",
+			"replacement": "do end",
+			"reason": "The delivered flag set beside it already forbids a second notification."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "frames = frames - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The history is finished here: every later call only reads that it is, and a counter below zero reads as no open call, as zero does.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if finished then return end",
+			"original": "finished",
+			"replacement": "false",
+			"reason": "A late signal of a finished history would only mark that a look is due, and the scheduling looks at the same finished flag before it acts on it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if candidate.rotation then events.cancel(candidate.rotation) end",
+			"original": "candidate.rotation",
+			"replacement": "true",
+			"reason": "Canceling a timer that was never armed answers that it is settled and does nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or not rawequal(lease, candidate) or candidate.stopped then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A stop marks the lease stopped as well as the owner, before it calls anything outside, and the lease asked about is always the running one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or not rawequal(lease, candidate) or candidate.stopped then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A stopped lease is refused by its own session right after, and a verdict that comes without a captured token is refused by the comparison of the two tokens."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "candidate.binding = true",
+			"original": "candidate.binding = true",
+			"replacement": "do end",
+			"reason": "The mark is read only by the retirement of the lease, which waits for the call that sets it to end."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "candidate.binding = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The mark is read only by the retirement of the lease, which waits for the call that sets it to end."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if candidate.handlers.baseline_ready() ~= true or terminal or candidate.stopped then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Whatever ends the owner during a baseline also stops its lease, and a lease stopped alone has already answered that its baseline is refused.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or candidate.stopped or not rawequal(lease, candidate) then return { allowed = false } end",
+			"original": "terminal or candidate.stopped or not rawequal(lease, candidate)",
+			"replacement": "false",
+			"reason": "Whatever stops the lease during the query stops its session too, which then answers the same refusal itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or candidate.stopped or not rawequal(lease, candidate) then return { allowed = false } end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Whatever stops the lease during the query stops its session too, which then answers the same refusal itself.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or candidate.stopped or not rawequal(lease, candidate) then return { allowed = false } end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Whatever stops the lease during the query stops its session too, which then answers the same refusal itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or starting then return false, \"physical_history_manager_stopped\" end",
+			"original": "false, \"physical_history_manager_stopped\"",
+			"replacement": "nil",
+			"reason": "The public start has already refused a stopped owner, and the other callers, which start a successor, ignore the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or starting then return false, \"physical_history_manager_stopped\" end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The public start has already refused a stopped owner, and the other callers, which start a successor, ignore the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if terminal or starting then return false, \"physical_history_manager_stopped\" end",
+			"original": "\"physical_history_manager_stopped\"",
+			"replacement": "\"\"",
+			"reason": "The public start has already refused a stopped owner, and the other callers, which start a successor, ignore the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "lease_ports.capture_stop = function() return source.stop_lease(owner, source_token, candidate.native_observer) end",
+			"original": "source.stop_lease(owner, source_token, candidate.native_observer)",
+			"replacement": "nil",
+			"reason": "The session calls it to stop its capture and ignores the answer; the owner asks the source itself for the proof."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if candidate.complete then status.state = \"retired\" elseif candidate.stopped then status.state = \"stopping\" end",
+			"original": "status.state = \"retired\"",
+			"replacement": "do end",
+			"reason": "A lease is complete only once its session is retired, and that session already reports this state."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if candidate.complete then status.state = \"retired\" elseif candidate.stopped then status.state = \"stopping\" end",
+			"original": "candidate.stopped",
+			"replacement": "false",
+			"reason": "A stopped lease has a stopped session, which already reports that it is stopping."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if candidate.complete then status.state = \"retired\" elseif candidate.stopped then status.state = \"stopping\" end",
+			"original": "status.state = \"stopping\"",
+			"replacement": "do end",
+			"reason": "A stopped lease has a stopped session, which already reports that it is stopping."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if message then refuse(message) else terminal = true; if policy then policy.stop(owner) end end",
+			"original": "policy",
+			"replacement": "true",
+			"reason": "A stop without a reason comes only through the owner handed to the caller, which exists once its policy does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if lease then retire(lease) end",
+			"original": "lease",
+			"replacement": "true",
+			"reason": "Retiring no lease returns at once.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Nobody reads the answer of the internal stop: the public one answers for itself.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "local record = events.arm(\"continuation\", 0, lease)",
+			"original": "\"continuation\"",
+			"replacement": "\"\"",
+			"reason": "The kind is only compared with the two others, a rotation and a retry."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames > 0 or pumping or finished or source == nil then return end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The three callers run the pump only when no call is open."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames > 0 or pumping or finished or source == nil then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The three callers run the pump only when no call is open and none is running.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "pumping, frames = true, frames + 1",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The pump also counts itself as an open call, and everything that looks at this mark looks at that count."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if lease then retire(lease) end",
+			"original": "lease",
+			"replacement": "true",
+			"reason": "Retiring no lease returns at once.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if policy_scope then",
+			"original": "policy_scope",
+			"replacement": "true",
+			"reason": "The pump runs only for an owner handed to its caller, which has its policy scope."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if source.retired(owner, source_token) == true then finished, hint_due = true, false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The scheduling looks at the finished flag set beside it before it looks at this one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames > 0 or pumping or policy.status().state ~= \"prepared\" then return false, \"physical_history_manager_not_prepared\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A call is open only once the first start has moved the policy on, or while a stop runs, and both are refused beside this comparison."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames > 0 or pumping or policy.status().state ~= \"prepared\" then return false, \"physical_history_manager_not_prepared\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A call is open only once the first start has moved the policy on, or while a stop runs, and both are refused beside this comparison.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not observer_delivered then observer = callback end",
+			"original": "not observer_delivered",
+			"replacement": "true",
+			"reason": "An observer kept after its notification is never called: the notification looks at the same flag."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "local requested, observing, finished, frames = false, false, false, 0",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The mark only leaves the retirement to the session until a stop is asked. Asking the full check instead gives the same answer, and there is no observer to tell yet.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not finished or callback == nil or delivered or frames > 0 then return end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The one caller has already refused to go on while a call is open."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "frames = frames + 1",
+			"original": "frames = frames + 1",
+			"replacement": "do end",
+			"reason": "During the notification the session and the module both count it too and answer that they are not gone.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "frames = frames + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "During the notification the session and the module both count it too and answer that they are not gone.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "frames = frames - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The end is reached here and stays, and a counter below zero reads as no open call, as zero does.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not requested or frames > 0 then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The one caller that reads the answer has already returned while a call is open, and asks only once a stop was requested."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "local record = events.arm(\"legacy_continuation\", 0)",
+			"original": "\"legacy_continuation\"",
+			"replacement": "\"\"",
+			"reason": "The forwarder has one kind of timer and never reads its name."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if rawequal(deferred, record) then deferred = nil end",
+			"original": "rawequal(deferred, record)",
+			"replacement": "true",
+			"reason": "One timer is armed at a time, so the one that fires is the one kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(observer == nil or type(observer) == \"function\", \"Invalid physical history stop observer\")",
+			"original": "assert(observer == nil or type(observer) == \"function\", \"Invalid physical history stop observer\")",
+			"replacement": "do end",
+			"reason": "The module makes the same check first and hands over only its own function or nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "assert(observer == nil or type(observer) == \"function\", \"Invalid physical history stop observer\")",
+			"original": "\"Invalid physical history stop observer\"",
+			"replacement": "\"\"",
+			"reason": "The module makes the same check first and hands over only its own function or nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if observer and callback_identity and not rawequal(observer, callback_identity) then return false end",
+			"original": "observer and callback_identity and not rawequal(observer, callback_identity)",
+			"replacement": "false",
+			"reason": "The module refuses a second observer first, and always hands over the same function of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if observer and callback_identity and not rawequal(observer, callback_identity) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The module refuses a second observer first, and always hands over the same function of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if not ok or accepted ~= true then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A stop that raised answers its error text, never true, and a stop that ended answers true: both halves say the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames > 0 then return false end",
+			"original": "frames > 0",
+			"replacement": "false",
+			"reason": "A call is open only once a stop was requested, and the check made then looks at the same counter."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if frames > 0 then return false end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A call is open only once a stop was requested, and the check made then looks at the same counter."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "module_frames = module_frames + 1",
+			"original": "module_frames = module_frames + 1",
+			"replacement": "do end",
+			"reason": "The owner behind the module counts its own notification too and answers that it is not gone."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "module_frames = module_frames + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The owner behind the module counts its own notification too and answers that it is not gone."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "module_frames = module_frames - 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The observer is told once, and a counter below zero after it reads as no notification, as zero does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if module_frames > 0 then return false end",
+			"original": "module_frames > 0",
+			"replacement": "false",
+			"reason": "The owner behind the module counts its own notification too and answers that it is not gone."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/capture/physical_history_session.lua",
+			"source": "if module_frames > 0 then return false end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner behind the module counts its own notification too and answers that it is not gone."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "return (tostring(err):gsub(\"^[^\\n]-:%d+: \", \"\", 1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern is anchored at the start of the text, so it can be replaced only once whatever the limit."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "local pending = backup; backup = nil",
+			"original": "backup = nil",
+			"replacement": "do end",
+			"reason": "The closed flag set two lines above already keeps a second call from reaching the copy."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "error(\"source snapshot finish uncertain\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The position that the other level would add is taken off again by the function that names the cause."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "local ddl, replaced = definition:gsub(\"^CREATE TABLE \", \"CREATE TEMP TABLE \", 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The pattern is anchored at the start of the definition, so it can be replaced only once whatever the limit."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "for _, source in ipairs({ { snapshot.db, \"temp.\" }, { snapshot.owner, \"main.\" } }) do",
+			"original": "\"temp.\"",
+			"replacement": "\"\"",
+			"reason": "SQLite looks for a bare table name among the temporary tables first, and the private copy has one for each derived table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "for _, source in ipairs({ { snapshot.db, \"temp.\" }, { snapshot.owner, \"main.\" } }) do",
+			"original": "\"main.\"",
+			"replacement": "\"\"",
+			"reason": "The writer's connection makes no temporary table, so a bare name finds the same table of the cache."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "if found == nil or day < found then found = day end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two differ only when both databases hold the same day, and keeping either gives the same text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": "local begun, step = false, \"start\"",
+			"original": "\"start\"",
+			"replacement": "\"\"",
+			"reason": "The step is named again before the first thing that can be refused."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/reader/rebuild_snapshot.lua",
+			"source": ".. \" AND date=\" .. day_sql .. \";\") do",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "SQLite runs the last statement of a text with or without its semicolon."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/text_migration.lua",
+			"source": "if type(saved) == \"string\" and saved ~= \"\" then",
+			"original": "type(saved) == \"string\" and saved ~= \"\"",
+			"replacement": "true",
+			"reason": "Reading a missing or an empty resume point as JSON fails inside a protected call, and the copy starts at the first byte all the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/text_migration.lua",
+			"source": "if type(saved) == \"string\" and saved ~= \"\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Reading a missing or an empty resume point as JSON fails inside a protected call, and the copy starts at the first byte all the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/text_migration.lua",
+			"source": "if type(saved) == \"string\" and saved ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Reading an empty resume point as JSON fails inside a protected call, and the copy starts at the first byte all the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/vault.lua",
+			"source": "if _device_key == false then return nil end",
+			"original": "_device_key == false",
+			"replacement": "false",
+			"reason": "The reason answered on the next line is emptied whenever the key becomes false, so both lines answer nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/privacy/vault.lua",
+			"source": "if _device_key == false then return nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The reason answered on the next line is emptied whenever the key becomes false, and a key is never true."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if not CacheMeta.replace(db, key, value) then error(\"the cache refused a change\", 0) end",
+			"original": "\"the cache refused a change\"",
+			"replacement": "\"\"",
+			"reason": "The error is caught by the purge, which names the refusal in fixed words of its own and drops this text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if not CacheMeta.replace(db, key, value) then error(\"the cache refused a change\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The level only adds a position to the text, and the purge that catches the error drops that text."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "local _watcher_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with a copy of itself, so where it starts is never seen."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "local _cursor_trusted = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Starting is refused before the initialization, and the initialization writes the flag anew before anything reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if type(kc_name) ~= \"string\" then return nil end",
+			"original": "type(kc_name) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The two callers hand over a name read from a line of the ledger, or one they have just checked to be text."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if type(num) == \"number\" then return num end",
+			"original": "type(num) == \"number\"",
+			"replacement": "true",
+			"reason": "Hammerspoon's table gives a number or nothing for a name, and nothing is what the next line answers."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if type(_may_persist) ~= \"function\" then",
+			"original": "type(_may_persist) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The initialization refuses a gate that is no function, and no line is read before it succeeded."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "Logger.error(LOG, \"Persistence gate is unavailable — physical event discarded.\")",
+			"original": "Logger.error(LOG, \"Persistence gate is unavailable — physical event discarded.\")",
+			"replacement": "do end",
+			"reason": "The initialization refuses a gate that is no function, and no line is read before it succeeded."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The initialization refuses a gate that is no function, and no line is read before it succeeded.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if _watcher == watcher then _watcher = nil end",
+			"original": "_watcher == watcher",
+			"replacement": "true",
+			"reason": "Stopping the native watcher runs nothing of this module, so the watcher held is still the one being stopped."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if _continuation_timer == handle then _continuation_timer = nil end",
+			"original": "_continuation_timer == handle",
+			"replacement": "true",
+			"reason": "Canceling the timer runs nothing of this module, so the timer held is still the one being canceled."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_cursor_trusted = false",
+			"original": "_cursor_trusted = false",
+			"replacement": "do end",
+			"reason": "An already trusted cursor is proven again only while the bridge is stopped, and every start of a stopped bridge proves it anew whatever this flag says."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if not require_state(\"_arm_watchers\") then return false end",
+			"original": "not require_state(\"_arm_watchers\")",
+			"replacement": "false",
+			"reason": "Both callers have the state already: the initialization has just stored it and the start has just checked it."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if not require_state(\"_arm_watchers\") then return false end",
+			"original": "\"_arm_watchers\"",
+			"replacement": "\"\"",
+			"reason": "The name is only written when the state is missing, and both callers have it already."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if not require_state(\"_arm_watchers\") then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The refusal needs a missing state, and both callers have it already."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if _watchers_active then return true end",
+			"original": "_watchers_active",
+			"replacement": "false",
+			"reason": "Both callers come here only while no watcher is active: the start has returned otherwise, and an initialized bridge refuses to be initialized again.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if _watchers_active then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both callers come here only while no watcher is active: the start has returned otherwise, and an initialized bridge refuses to be initialized again.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "if not stop_watchers() then",
+			"original": "not stop_watchers()",
+			"replacement": "false",
+			"reason": "The start has just released both owners itself or was refused, and the first initialization has none.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "Logger.error(LOG, \"Watcher start refused: prior cleanup remains pending.\")",
+			"original": "Logger.error(LOG, \"Watcher start refused: prior cleanup remains pending.\")",
+			"replacement": "do end",
+			"reason": "The start has just released both owners itself or was refused, and the first initialization has none."
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The start has just released both owners itself or was refused, and the first initialization has none.",
+			"occurrence": 9
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_watcher_generation = _watcher_generation + 1",
+			"original": "_watcher_generation = _watcher_generation + 1",
+			"replacement": "do end",
+			"reason": "A stop and a refused start each change the number too, so a new watcher never shares it with a former one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_watcher_generation = _watcher_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_watcher_generation = _watcher_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_watcher_generation = _watcher_generation + 1",
+			"original": "_watcher_generation = _watcher_generation + 1",
+			"replacement": "do end",
+			"reason": "A watcher that did not start is ignored because none is active, and the next one that is armed changes the number itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_watcher_generation = _watcher_generation + 1",
+			"original": "_watcher_generation = _watcher_generation + 1",
+			"replacement": "do end",
+			"reason": "A stopped watcher is ignored because none is active, and the next one that is armed changes the number itself.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
+			"source": "_watcher_generation = _watcher_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 3
 		}
 	]
 }
