@@ -119,7 +119,7 @@
 		},
 		{
 			"file": "{tools.lib}/menu/menu-row-availability.cjs",
-			"source": "const raw = fs.readFileSync(path.join(__dirname, '../test/test-ahk-loop-capture.cjs'), 'utf8');",
+			"source": "const raw = fs.readFileSync(path.join(__dirname, '../../test/test-ahk-loop-capture.cjs'), 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "read without an encoding, the Buffer is sliced and joined into the same text"
@@ -203,7 +203,7 @@
 		},
 		{
 			"file": "{tools.lib}/menu/menu-shared-delegation.cjs",
-			"source": "const raw = fs.readFileSync(path.join(__dirname, '../../test/test-ahk-loop-capture.cjs'), 'utf8');",
+			"source": "'utf8'",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "read without an encoding, the Buffer is sliced and joined into the same text"

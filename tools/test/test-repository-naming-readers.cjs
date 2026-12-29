@@ -64,6 +64,27 @@ const { MANIFEST_REL, REPO_ROOT } = repoPaths;
 }
 assert.equal(path.join(REPO_ROOT, repoPaths.rel('tools.test')), __dirname);
 
+// The application is found by its shared anchor, not by the place of that anchor.
+{
+	const script = require.resolve('../lib/repo-paths.cjs');
+	const { [script]: loaded } = require.cache;
+	const { manifest } = repoPaths;
+	const anchors = { 'zz.first': 'zz', ...manifest.anchors };
+	const real = fs.readFileSync;
+	fs.readFileSync = (file, ...rest) =>
+		file === path.join(REPO_ROOT, MANIFEST_REL)
+			? JSON.stringify({ ...manifest, anchors })
+			: real(file, ...rest);
+	delete require.cache[script];
+	try {
+		assert.equal(require(script).APP_ID, repoPaths.APP_ID);
+		assert.equal(require(script).rel('zz.first'), 'zz', 'the planted manifest was read');
+	} finally {
+		fs.readFileSync = real;
+		require.cache[script] = loaded;
+	}
+}
+
 // ==============================
 // ======= 2/ Path ids =======
 // ==============================

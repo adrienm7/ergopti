@@ -1054,14 +1054,14 @@
 			"source": "const tables = values.filter(isTable).filter((table) => Object.keys(table).length > 0);",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "An empty table then joins the others: it has no key, so it gives no field and never says that the keys are data."
+			"reason": "An empty table then joins the others: it has no key, so it gives no field and never says that the keys of the list `data_keys` are data."
 		},
 		{
 			"file": "{tools.lib}/modules/format-versions.cjs",
 			"source": "if (tables.length === 0) return;",
 			"original": "tables.length === 0",
 			"replacement": "false",
-			"reason": "Without a table the rest of the function groups no key and visits nothing."
+			"reason": "Without a table the rest of the function groups no key and visits nothing, whatever the list `data_keys` holds."
 		},
 		{
 			"file": "{tools.lib}/modules/format-versions.cjs",

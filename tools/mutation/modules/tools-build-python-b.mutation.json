@@ -693,13 +693,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The --data flag can never sit at index 0."
-		},
-		{
-			"file": "{tools}/build/build-macos-managed-ollama.py",
-			"source": "sys.path.insert(1, str(ROOT))",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The repository then follows the script's own folder on the path in place of preceding it, and that folder holds no package named tools."
 		}
 	]
 }
