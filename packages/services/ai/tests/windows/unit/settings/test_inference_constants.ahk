@@ -146,6 +146,18 @@ _LCMN_Sections() {
 }
 Test("inference constants: each section holds its own values", _LCMN_Sections)
 
+; A file cut while it was written would give 1 for 12: it is refused whole.
+_LCMN_Cut() {
+	for Text in ['{"a":{"x":12', '{"b":{"y":34}, "a":{"x":12', '{"a":{"in":{"x":1}']
+		AssertContains(_LNQF_Refusal(_LLM_Common_ParseInferenceJson.Bind(Text)), "inference.json is cut inside its section a", Text)
+	for Row in [['{"a":{"x":["un"]', "section a"], ['{"a":{"x":["un","de"}}', "list a.x"]]
+		_LCMN_WithConstants(_LCMN_CutList.Bind(Row[2]), Map(), Row[1])
+}
+_LCMN_CutList(Place) {
+	AssertContains(_LNQF_Refusal(_LLM_Common_GetStringArray.Bind("a", "x")), "inference.json is cut inside its " . Place)
+}
+Test("inference constants: an unclosed section or list is refused", _LCMN_Cut)
+
 _LCMN_Values() {
 	for Row in [
 		['"x":12', "x=Integer:12", "a number"],
