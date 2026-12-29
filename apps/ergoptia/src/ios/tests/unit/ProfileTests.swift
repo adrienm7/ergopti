@@ -80,10 +80,11 @@ final class ProfileTests: XCTestCase {
 		keyboard.choose(.number(1), for: "pickFilter", in: &over)
 		let before = settings
 		settings.reset()
-		settings.forgotten = Date()
+		(settings.forgotten, settings.forgottenStatistics) = (Date(), Date())
 		settings.replace(by: before)
 		XCTAssertEqual(settings.number("text"), 90)
 		XCTAssertNotNil(settings.forgotten)
+		XCTAssertNotNil(settings.forgottenStatistics)
 		settings.follow(over)
 		XCTAssertEqual(settings.number("pickFilter"), 2, "the app gave its values again since")
 	}

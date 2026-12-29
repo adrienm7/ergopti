@@ -468,8 +468,11 @@ public final class KeyboardModel {
 			}
 			if key.kind == .back {
 				switch bigKeys.back() {
-				case .signal: return nil
+				case .signal:
+					typist.counter?.key(erases: true)
+					return nil
 				case .letter:
+					typist.counter?.key(erases: true)
 					used()
 					return nil
 				case .nothing: thumbs[isLeftHanded].drop()
@@ -776,7 +779,8 @@ public final class KeyboardModel {
 		if !Signal.isOne(value) { big.end() }
 		switch big.takes(value, time: time) {
 		case .signal: return
-		case .letter: break
+		// The word may change with each key: it counts for one letter, as on Android.
+		case .letter: typist.counter?.key()
 		case .nothing: typist.type(value, touch: touch)
 		}
 		used()

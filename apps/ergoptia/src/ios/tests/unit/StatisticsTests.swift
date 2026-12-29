@@ -272,6 +272,45 @@ final class StatisticsTests: XCTestCase {
 		XCTAssertEqual(today(counter).keys, 6)
 	}
 
+	/// A finger that stays on Backspace is one key, and what it takes with a slide comes back whole.
+	func testASlideOnBackspaceIsOneKey() throws {
+		let field = Field()
+		let (model, counter) = try model(field)
+		type("un mot", model)
+		model.landOnBack()
+		_ = model.press(Key(kind: .back), time: 0)
+		model.eraseWords(2)
+		model.endErasing()
+		XCTAssertEqual(field.before, "")
+		model.typist.undo()
+		XCTAssertEqual(field.before, "un mot")
+		XCTAssertEqual([today(counter).keys, today(counter).errors, today(counter).produced], [7, 1, 0])
+	}
+
+	/// What the user copied or saved is no typing.
+	func testATextKeptIsNoTyping() throws {
+		let field = Field()
+		let (model, counter) = try model(field)
+		type("adr", model)
+		model.take(Tip(label: "Adresse", kind: .saved("1 rue des Lilas"), removed: "adr"))
+		model.take(Tip(label: "copie", kind: .copied(" copie"), removed: ""))
+		XCTAssertEqual(field.before, "1 rue des Lilas copie")
+		XCTAssertEqual([today(counter).keys, today(counter).produced, today(counter).replaced], [3, 0, 0])
+	}
+
+	/// The letters that the big keys guess count for one key each, however much of the word they change.
+	func testTheBigKeysCountToo() throws {
+		let field = Field()
+		let (model, counter) = try model(field) { $0.layout = "board-nine" }
+		for letter in ["m", "o", "n"] {
+			let key = try XCTUnwrap(model.board.keys.first { model.certain($0).contains { $0.lowercased() == letter } }, letter)
+			model.press(key, .side(nil), time: clock.now)
+		}
+		XCTAssertEqual([field.before.count, today(counter).keys, today(counter).errors], [3, 3, 0])
+		_ = model.press(Key(kind: .back), time: clock.now)
+		XCTAssertEqual([field.before.count, today(counter).keys, today(counter).errors], [2, 4, 1])
+	}
+
 	// ======= The page =======
 
 	func testThePageSaysEachFigure() throws {
