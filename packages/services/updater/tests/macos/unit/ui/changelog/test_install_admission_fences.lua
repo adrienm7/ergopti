@@ -293,6 +293,17 @@ helpers.describe("changelog publication reports", function()
 		end)
 	end)
 
+	helpers.it("numbers the requests of a window one by one in its reports", function()
+		for requests, number in ipairs({ "2", "3" }) do
+			with_probe(function(env)
+				env.ready()
+				for _ = 1, requests do env.list() end
+				env.state.javascript_callbacks[#env.state.javascript_callbacks](nil, { message = "private" })
+				env.expect("error", "Changelog JavaScript execution failed (generation=" .. number .. ";")
+			end)
+		end
+	end)
+
 	helpers.it("logs nothing for a success that arrives after its window closed", function()
 		with_probe(function(env)
 			local complete = publish(env)
@@ -308,6 +319,19 @@ helpers.describe("changelog publication reports", function()
 			env.changelog.push_subscribed_channel("dev")
 			env.state.javascript_callbacks[1](nil, nil)
 			env.expect("done", "Injected", 0)
+		end)
+	end)
+end)
+
+helpers.describe("changelog pause owner", function()
+	helpers.it("takes no answer from a pause owner that is not the driver's module", function()
+		listed(function(env, events)
+			local foreign = assert(io.tmpfile())
+			foreign:close()
+			debug.setmetatable(foreign, { __index = env.state.script_control })
+			package.loaded["shortcuts.engine.script_control"] = foreign
+			env.install()
+			helpers.assert_eq(events, {})
 		end)
 	end)
 end)
