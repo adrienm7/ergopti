@@ -25,7 +25,7 @@ TAPER
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
 • Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.
 • Dictée : Ce qui est dit à voix haute s’écrit.
-• GIF et mèmes : Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.
+• GIF et mèmes : Une recherche trouve un GIF ou un mème sur le site choisi.
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.

@@ -83,6 +83,8 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	"check:leave_text_alone",
 	-- The page of the learned words (2026-12-29).
 	"command:learned_words_open",
+	-- The search of GIFs and memes (2026-12-29).
+	"command:gif_search_open",
 	"group:hotstrings_params",
 	-- « Je tape aussi en » and « Ne plus jamais corriger » (2026-12-04).
 	"list:hotstring_typed_languages",

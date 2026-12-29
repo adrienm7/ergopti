@@ -350,6 +350,7 @@ local BRIDGE_MODULES = {
 	home_row              = "tap_hold.ui.home_row",
 	keyboards_editor      = "tap_hold.ui.keyboards_editor",
 	learned_words         = "dictionary.engine.learned_words_window",
+	gif_search            = "keyboard.engine.gifs.window",
 	layout_manager        = "layouts.ui.layout_manager.bridge",
 	layout_editor_window  = "layouts.ui.layout_manager.editor_bridge",
 	paths_editor          = "settings.ui.paths_editor.bridge",

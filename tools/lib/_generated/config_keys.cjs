@@ -523,6 +523,7 @@ module.exports = Object.freeze({
 		GESTURE_SYSTEM_OPEN_UNKNOWN_PINCH: "gesture_system_open_unknown_pinch",
 		GESTURE_SYSTEM_OPEN_UNKNOWN_SLOT: "gesture_system_open_unknown_slot",
 		GESTURE_SYSTEM_REFRESH: "gesture_system_refresh",
+		GIF_SEARCH_OPEN: "gif_search_open",
 		HEALTHCHECK: "healthcheck",
 		HOME_ROW_OPEN: "home_row_open",
 		HOOK_PROBE: "hook_probe",

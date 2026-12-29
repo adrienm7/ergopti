@@ -248,6 +248,8 @@ helpers.describe("Hotstrings scope and tool rows (linux)", function()
 			helpers.assert_eq(#Owners.calls(world, "palette_open"), 1)
 			helpers.assert_eq(at(rows, "menu.hotstrings.learned_words").fn(), "opened")
 			helpers.assert_eq(#Owners.calls(world, "learned_words_open"), 1)
+			helpers.assert_eq(at(rows, "menu.hotstrings.gif_search").fn(), "opened")
+			helpers.assert_eq(#Owners.calls(world, "gif_search_open"), 1)
 			world.config.reload = nil
 			at(rows, "menu.global.reload").fn()
 		end)

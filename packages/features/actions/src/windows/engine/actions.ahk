@@ -235,6 +235,9 @@ global GESTURE_ACTIONS := Map(
 		"learned_words", {
 				Fn: (*) => LearnedWords_OpenWindow(),
 		},
+		"gif_search", {
+				Fn: (*) => GifSearch_OpenWindow(),
+		},
 		"leave_text_alone", {
 				Fn: (*) => QuietTyping_Toggle(),
 		},

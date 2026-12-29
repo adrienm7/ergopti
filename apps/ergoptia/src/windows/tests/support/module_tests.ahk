@@ -1231,6 +1231,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_synthetic_user_held.ahk"] := true
 		Names["unit/keyboard/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk"] := true
+		Names["unit/keyboard/engine/test_gif_search.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_live.ahk"] := true
 		Names["unit/keyboard/engine/test_keyboard_map_rows.ahk"] := true
@@ -3203,6 +3204,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_refcount_combo.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_synthetic_user_held.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/tap_hold/test_taphold_unreadable_blocks_rewrite.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_gif_search.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_live.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/test_keyboard_map_rows.ahk

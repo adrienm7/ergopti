@@ -15,6 +15,7 @@ local opens = require("core.ui.engine.window_opener")
 M.HANDLERS = {
 	hotstring_palette = opens("hotstrings.ui.hotstring_palette"),
 	learned_words = opens("dictionary.engine.learned_words_window"),
+	gif_search = opens("keyboard.engine.gifs.window"),
 	leave_text_alone = function() require("hotstrings.engine.matcher.quiet_typing").toggle() end,
 }
 

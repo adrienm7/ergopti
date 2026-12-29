@@ -33635,6 +33635,28 @@
 			}
 		},
 		{
+			"path": "sg_actions.gif_search",
+			"kind": "single",
+			"label": "🎞️ GIFs and memes",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -52960,11 +52982,11 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 337,
+		"actions": 338,
 		"actions_per_os": {
-			"windows": 293,
-			"macos": 302,
-			"linux": 282
+			"windows": 294,
+			"macos": 303,
+			"linux": 283
 		},
 		"settings": 409,
 		"settings_per_os": {
@@ -53003,9 +53025,9 @@
 		],
 		"tests": {
 			"js_checks": 1323,
-			"windows_ahk_files": 3791,
-			"macos_lua_files": 5198,
-			"linux_lua_files": 3125,
+			"windows_ahk_files": 3792,
+			"macos_lua_files": 5200,
+			"linux_lua_files": 3127,
 			"shared_lua_files": 4
 		}
 	},

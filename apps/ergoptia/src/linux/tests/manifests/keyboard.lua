@@ -13,6 +13,7 @@ return {
 	"tests.unit.core.ui.editors.test_action_picker_sessions",
 	"tests.unit.core.ui.editors.test_action_picker_text_messages",
 	"tests.unit.core.ui.editors.test_action_value_prompts",
+	"tests.unit.core.ui.editors.test_gif_search_window",
 	"tests.unit.core.ui.editors.test_my_keyboard_window",
 	"tests.unit.core.ui.editors.test_sequences_editor_refusals",
 	"tests.unit.core.ui.editors.user_workflows.test_user_workflows_page_messages",

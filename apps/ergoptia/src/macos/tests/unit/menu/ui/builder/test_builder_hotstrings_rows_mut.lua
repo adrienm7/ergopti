@@ -246,6 +246,7 @@ helpers.describe("menu builder: the Hotstrings commands", function()
 			local commands = built.ctx.commands
 			helpers.assert_eq(commands.hotstring_palette_open(), "opens hotstrings.ui.hotstring_palette")
 			helpers.assert_eq(commands.learned_words_open(), "opens dictionary.engine.learned_words_window")
+			helpers.assert_eq(commands.gif_search_open(), "opens keyboard.engine.gifs.window")
 			for command, mode in pairs({ scope_restore = "recommended", scope_clear = "clear" }) do
 				f.ctx.apply_preference_scope = nil
 				helpers.assert_eq(commands[command](), false)

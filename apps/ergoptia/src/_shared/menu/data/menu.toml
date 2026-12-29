@@ -3119,6 +3119,13 @@ type = "command"
 id = "learned_words_open"
 i18n = "menu.hotstrings.learned_words"
 
+# The search of GIFs and memes (_shared/ui/gif_search), off until the user turns it on
+# there, which the action gif_search opens too.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "gif_search_open"
+i18n = "menu.hotstrings.gif_search"
+
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_params"

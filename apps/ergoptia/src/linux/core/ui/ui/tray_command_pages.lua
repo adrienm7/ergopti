@@ -29,5 +29,6 @@ return {
 	[COMMAND.KEYBOARDS_EDITOR_OPEN] = "keyboards_editor",
 	[COMMAND.HOTSTRING_PALETTE_OPEN] = "hotstring_palette",
 	[COMMAND.LEARNED_WORDS_OPEN] = "learned_words",
+	[COMMAND.GIF_SEARCH_OPEN] = "gif_search",
 	[COMMAND.SHORTCUT_SEQUENCES_OPEN] = "shortcut_sequences_editor",
 }

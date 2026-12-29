@@ -1,0 +1,59 @@
+{
+	"comment": "The sites the search of GIFs and memes may ask, for the three computers. An address is filled by the session (keyboard/engine/gifs/session.lua and window.ahk): {key} is the user's own, {words} what is searched, {rating} the site's word for « safe » or « open ». The limits and the sites are Android's (Web.java).",
+	"file": "gif_search.json",
+	"defaults": { "on": false, "safe": true },
+	"limits": {
+		"timeout_ms": 8000,
+		"bytes": { "search": 2097152, "picture": 12582912 }
+	},
+	"sites": [
+		{
+			"id": "klipy_gif",
+			"name": "Klipy",
+			"kind": "gif",
+			"key": "klipy",
+			"key_page": "https://partner.klipy.com",
+			"credit": "Powered by KLIPY",
+			"hint": "Search KLIPY",
+			"home": "https://klipy.com",
+			"rating": { "safe": "high", "open": "low" },
+			"liked": "https://api.klipy.com/api/v1/{key}/gifs/trending?per_page=30&content_filter={rating}",
+			"search": "https://api.klipy.com/api/v1/{key}/gifs/search?q={words}&per_page=30&content_filter={rating}"
+		},
+		{
+			"id": "klipy_meme",
+			"name": "Klipy",
+			"kind": "meme",
+			"key": "klipy",
+			"key_page": "https://partner.klipy.com",
+			"credit": "Powered by KLIPY",
+			"hint": "Search KLIPY",
+			"home": "https://klipy.com",
+			"rating": { "safe": "high", "open": "low" },
+			"liked": "https://api.klipy.com/api/v1/{key}/memes/trending?per_page=30&content_filter={rating}",
+			"search": "https://api.klipy.com/api/v1/{key}/memes/search?q={words}&per_page=30&content_filter={rating}"
+		},
+		{
+			"id": "giphy",
+			"name": "GIPHY",
+			"kind": "gif",
+			"key": "giphy",
+			"key_page": "https://developers.giphy.com/dashboard",
+			"credit": "Powered By GIPHY",
+			"home": "https://giphy.com",
+			"rating": { "safe": "g", "open": "pg-13" },
+			"liked": "https://api.giphy.com/v1/gifs/trending?api_key={key}&limit=30&rating={rating}",
+			"search": "https://api.giphy.com/v1/gifs/search?q={words}&lang={language}&api_key={key}&limit=30&rating={rating}"
+		},
+		{
+			"id": "imgflip",
+			"name": "Imgflip",
+			"kind": "meme",
+			"credit": "imgflip.com",
+			"home": "https://imgflip.com",
+			"rating": { "safe": "", "open": "" },
+			"liked": "https://api.imgflip.com/get_memes?type=image,gif",
+			"search": "https://api.imgflip.com/get_memes?type=image,gif"
+		}
+	]
+}

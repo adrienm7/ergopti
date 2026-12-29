@@ -3402,6 +3402,11 @@
 			"i18n": "menu.hotstrings.learned_words"
 		},
 		{
+			"type": "command",
+			"id": "gif_search_open",
+			"i18n": "menu.hotstrings.gif_search"
+		},
+		{
 			"type": "group",
 			"id": "hotstrings_params",
 			"i18n": "menu.hotstrings.params"

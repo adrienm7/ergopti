@@ -457,6 +457,7 @@ InstallHotstringHooks()
 #Include ../shortcuts/engine/workflows/effects.ahk
 #Include ../shortcuts/engine/workflows/editor_host.ahk
 #Include ../clipboard/adapters/clipboard.ahk
+#Include ../clipboard/adapters/picture.ahk
 #Include ../diagnostics/engine/field_run/input_probe.ahk
 #Include ../core/fs/adapters/storage.ahk
 #Include ../core/process/adapters/lifecycle.ahk
@@ -854,6 +855,7 @@ _LLM_Deps_State := "ready"
 #Include ../layouts/ui/typing_trainer_window.ahk
 #Include ../keyboard/engine/keyboard_map.ahk
 #Include ../keyboard/ui/keyboard_map_window.ahk
+#Include ../keyboard/engine/gifs/window.ahk
 #Include ../layouts/ui/layout_manager/composer.ahk
 #Include ../layouts/ui/layout_manager/composer_check.ahk
 #Include ../layouts/ui/layout_manager/source_store.ahk

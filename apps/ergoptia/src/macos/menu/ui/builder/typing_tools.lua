@@ -18,6 +18,7 @@ function M.add(context)
 	-- A search window opens while paused, as the editor does (EDD-1).
 	context.commands[COMMAND.HOTSTRING_PALETTE_OPEN] = opens("hotstrings.ui.hotstring_palette")
 	context.commands[COMMAND.LEARNED_WORDS_OPEN] = opens("dictionary.engine.learned_words_window")
+	context.commands[COMMAND.GIF_SEARCH_OPEN] = opens("keyboard.engine.gifs.window")
 	-- Its listener redraws this menu (menu/ui/init.lua).
 	context.commands[COMMAND.LEAVE_TEXT_ALONE] = function()
 		QuietTyping.toggle()

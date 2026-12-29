@@ -290,7 +290,7 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Words it learns](#learned-words) | Yes | Yes | Yes | Yes | Yes |
 | [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Yes |
 | [Dictation](#dictation) | Yes | Yes | Not possible | Yes | Not possible |
-| [GIFs and memes](#gif-search) | No | No | No | Yes | Not possible |
+| [GIFs and memes](#gif-search) | Yes | Yes | Yes | Yes | Not possible |
 | [A preview before the text](#expansion-preview) | Yes | Yes | Yes | In another form | In another form |
 | [A reminder of a forgotten abbreviation](#hotstring-reminder) | Yes | Yes | Yes | Not yet | Not yet |
 | [★ repeats the last letter](#repeat-key) | Yes | Yes | Yes | Yes | Yes |
@@ -468,11 +468,8 @@ Settings: Language · Go on after a pause · Signs said aloud · Orders said alo
 
 ### GIFs and memes
 
-A search in the bar finds a GIF or a meme on the site you choose. It is off until it is turned on. Only the words searched leave the phone, with the language of the phone and, for Klipy, its country.
+A search finds a GIF or a meme on the site you choose. It is off until it is turned on. Only the words searched leave the device, with its language and, for Klipy on a phone, its country. On a computer, it has its own page: a click copies the picture, ready to paste. GIPHY and Klipy ask for a free key of your own; Imgflip needs none.
 
-Off until it is turned on.
-
-- Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS lets a keyboard insert text only, no picture.
 
 Settings: Turn on the GIFs · Content for everyone
@@ -1546,7 +1543,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Dictation](#dictation), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)

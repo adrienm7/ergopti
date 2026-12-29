@@ -227,6 +227,7 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "hotstring_palette" })
 	Items.Push({ Kind: "action", Id: "leave_text_alone" })
 	Items.Push({ Kind: "action", Id: "learned_words" })
+	Items.Push({ Kind: "action", Id: "gif_search" })
 	Items.Push({ Kind: "action", Id: "take_note" })
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
@@ -339,6 +340,7 @@ GestureActionCatalogueData() {
 	Actions["find"] := { Family: "sg", LabelKey: "sg_actions.find", Parameter: "", Confirm: false }
 	Actions["force_quit_frontmost"] := { Family: "sg", LabelKey: "sg_actions.force_quit_frontmost", Parameter: "", Confirm: true }
 	Actions["fullscreen"] := { Family: "sg", LabelKey: "sg_actions.fullscreen", Parameter: "", Confirm: false }
+	Actions["gif_search"] := { Family: "sg", LabelKey: "sg_actions.gif_search", Parameter: "", Confirm: false }
 	Actions["hidden_files_toggle"] := { Family: "sg", LabelKey: "sg_actions.hidden_files_toggle", Parameter: "", Confirm: false }
 	Actions["home"] := { Family: "sg", LabelKey: "sg_actions.home", Parameter: "", Confirm: false }
 	Actions["hotstring_palette"] := { Family: "sg", LabelKey: "sg_actions.hotstring_palette", Parameter: "", Confirm: false }

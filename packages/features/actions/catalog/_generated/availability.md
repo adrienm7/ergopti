@@ -220,6 +220,7 @@ actions that do the same on that OS. The modifier + key shortcuts
 | `hotstring_palette` | 🔎 Search hotstrings | yes | yes | yes |
 | `leave_text_alone` | 🤫 Leave my text alone | yes | yes | yes |
 | `learned_words` | 📖 Learned words | yes | yes | yes |
+| `gif_search` | 🎞️ GIFs and memes | yes | yes | yes |
 | `take_note` | 📝 Take a note | yes | no, R24 | yes (tool:gtk-launch, tool:xdg-mime) |
 | `activity_simulation` | 🖱 Simulate activity (anti-sleep) | yes | yes | yes (tool:systemd-inhibit) |
 | `display_mirror_toggle` | 🖥 Mirror displays (on/off) | yes | yes | no, R25 |

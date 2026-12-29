@@ -895,6 +895,10 @@ ios = { status = "could", reason = "A button in the bar that stops corrections, 
 android = { status = "have", evidence = "android/WordsPage.java#Chercher un mot appris" }
 ios = { status = "have", evidence = "ios/app/LearnedView.swift#LearnedView" }
 
+[rules."sg_actions.gif_search"]
+android = { status = "have", evidence = "android/Web.java#static boolean on(SharedPreferences p)" }
+ios = { status = "could", reason = "A page of the keyboard that searches GIPHY and Klipy with the user's own key, once « Full Access » is on." }
+
 [rules."sg_actions.open_hotstrings_editor"]
 android = { status = "have", evidence = "android/Reglages.java#Mes hotstrings" }
 ios = { status = "have", evidence = "ios/app/HotstringsView.swift#HotstringsView" }

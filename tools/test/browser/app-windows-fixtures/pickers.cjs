@@ -2,10 +2,10 @@
 
 /**
  * ==============================================================================
- * MODULE: App Windows Fixtures — Palette, Learned Words and Sequence Editor
+ * MODULE: App Windows Fixtures — Palette, Learned Words, GIF Search and Sequence Editor
  * DESCRIPTION:
- * The hotstring palette, the page of the learned words and the shortcut sequence
- * editor (../app-windows-fixtures.cjs).
+ * The hotstring palette, the page of the learned words, the GIF search and the
+ * shortcut sequence editor (../app-windows-fixtures.cjs).
  * ==============================================================================
  */
 
@@ -48,6 +48,34 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals({}, [
 						})
 					)
 			}
+		]
+	},
+	{
+		id: 'gif_search',
+		bridge: 'gif_search_bridge',
+		host: function (message) {
+			const say = (state) => window.receiveGifSearch({ session: 'gif-search-1', ...state });
+			const site = { id: 'giphy', name: 'GIPHY', kind: 'gif', credit: 'Powered By GIPHY' };
+			const state = (more) => ({
+				on: true,
+				safe: true,
+				site: 'giphy',
+				sites: [{ ...site, needs_key: true, rated: true, ready: true, ...more }]
+			});
+			window.sayGifSearch = (more, change) => say({ ...state(more), ...change });
+			if (message === 'ready') say(state());
+			if (message.action !== 'search') return;
+			const picture = (title) => ({
+				title,
+				images: { small: { url: 'https://pictures.invalid/a.gif', width: '220' } }
+			});
+			const body = JSON.stringify({ data: [picture('Cat'), picture('')] });
+			say({ answer: { number: message.number, status: 200, body } });
+		},
+		ready: '#pictures button',
+		states: [
+			{ name: 'without-key', enter: (page) => page.evaluate(() => sayGifSearch({ ready: false })) },
+			{ name: 'off', enter: (page) => page.evaluate(() => sayGifSearch({}, { on: false })) }
 		]
 	},
 	{

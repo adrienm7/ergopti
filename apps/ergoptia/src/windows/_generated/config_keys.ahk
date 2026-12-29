@@ -514,6 +514,7 @@ class MenuCommand {
 	static GESTURE_SYSTEM_OPEN_UNKNOWN_PINCH := "gesture_system_open_unknown_pinch"
 	static GESTURE_SYSTEM_OPEN_UNKNOWN_SLOT := "gesture_system_open_unknown_slot"
 	static GESTURE_SYSTEM_REFRESH := "gesture_system_refresh"
+	static GIF_SEARCH_OPEN := "gif_search_open"
 	static HEALTHCHECK := "healthcheck"
 	static HOME_ROW_OPEN := "home_row_open"
 	static HOOK_PROBE := "hook_probe"

@@ -290,7 +290,7 @@ Réglages : Vibration · Son des touches · Force · Intensité · Durée · Dif
 | [Des mots appris](#learned-words) | Oui | Oui | Oui | Oui | Oui |
 | [Les mots de passe copiés, pendant une heure](#sensitive-copies) | Non | Non | Non | Oui | Oui |
 | [Dictée](#dictation) | Oui | Oui | Impossible | Oui | Impossible |
-| [GIF et mèmes](#gif-search) | Non | Non | Non | Oui | Impossible |
+| [GIF et mèmes](#gif-search) | Oui | Oui | Oui | Oui | Impossible |
 | [Un aperçu avant le texte](#expansion-preview) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Un rappel des abréviations oubliées](#hotstring-reminder) | Oui | Oui | Oui | Pas encore | Pas encore |
 | [★ répète la dernière lettre](#repeat-key) | Oui | Oui | Oui | Oui | Oui |
@@ -468,11 +468,8 @@ Réglages : Langue · Continuer après une pause · Signes dits à voix haute ·
 
 ### GIF et mèmes
 
-Une recherche dans la barre trouve un GIF ou un mème sur le site choisi. Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.
+Une recherche trouve un GIF ou un mème sur le site choisi. Elle est coupée au départ. Seuls les mots cherchés quittent l’appareil, avec sa langue et, pour Klipy sur un téléphone, son pays. Sur ordinateur, elle a sa propre page : un clic copie l’image, prête à coller. GIPHY et Klipy demandent une clé personnelle gratuite ; Imgflip n’en demande pas.
 
-Coupée au départ.
-
-- Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
 - iOS : iOS laisse un clavier insérer du texte seulement, pas d’image.
 
 Réglages : Activer les GIF · Contenu tout public
@@ -1546,7 +1543,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Ordinateurs
 
-- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Dictée](#dictation), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
+- **2.0.0**: [Chercher une abréviation](#hotstring-search), [Le résultat d’un calcul](#phone-sums), [Des mots appris](#learned-words), [Dictée](#dictation), [GIF et mèmes](#gif-search), [Un rappel des abréviations oubliées](#hotstring-reminder), [Typographie](#typography), [Un interrupteur qui laisse le texte tranquille](#leave-my-text), [Ctrl et Maj sous les lettres](#home-row-modifiers), [Un dessin de ce que fait chaque touche](#keyboard-map), [Des touches propres à chaque clavier](#keys-per-keyboard), [Importer depuis un autre outil](#remap-import), [Doubles appuis et suites de touches](#shortcut-sequences), [S’exercer à taper](#typing-trainer)
 - **1.1.5**: [Fautes de frappe corrigées hors ligne](#offline-dictionary), [Des mots et des applications laissés tels quels](#hotstring-exceptions), [Plusieurs langues](#typed-languages)
 - **1.1.0**: [Fautes courantes en anglais](#english-corrections)
 - **1.0.10**: [Retour arrière annule](#expansion-undo), [Des touches pour les jeux](#game-keys), [Suites d’actions](#workflows), [Garder l’ordinateur éveillé](#keep-awake), [Faire sa propre disposition](#layout-lab), [Des fenêtres plus faciles à lire](#readable-windows)

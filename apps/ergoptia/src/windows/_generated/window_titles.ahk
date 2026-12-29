@@ -35,6 +35,7 @@ class WindowApp {
 	static ERGOTYPE := "ergotype"
 	static ERROR_DIALOG := "error_dialog"
 	static FIELD_REPORT := "field_report"
+	static GIF_SEARCH := "gif_search"
 	static HEALTHCHECK := "healthcheck"
 	static HOME_ROW := "home_row"
 	static HOTSTRING_EDITOR := "hotstring_editor"

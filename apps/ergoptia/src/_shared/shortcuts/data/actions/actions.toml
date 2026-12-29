@@ -1475,6 +1475,10 @@ platform = "all"
 # The words the computer learned (_shared/ui/learned_words).
 platform = "all"
 
+[sg_actions.gif_search]
+# The search of GIFs and memes (_shared/ui/gif_search): off until turned on in its page.
+platform = "all"
+
 [sg_actions.take_note]
 platform = "ahk,linux"
 reason_hs = "platform_reason.action_take_note_uses_notepad"
@@ -2360,6 +2364,7 @@ items = [
     "hotstring_palette",
     "leave_text_alone",
     "learned_words",
+    "gif_search",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",
