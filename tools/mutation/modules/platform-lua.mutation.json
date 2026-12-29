@@ -4959,6 +4959,13 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
+			"source": "if out and not passed then _remap_owned[owned_key] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The keys of this table are walked or set to nil: no reader looks at the value under one."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if owner and view.owners[owner] ~= nil then return false end",
 			"original": "false",
 			"replacement": "true",
