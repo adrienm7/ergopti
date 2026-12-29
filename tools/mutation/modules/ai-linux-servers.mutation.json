@@ -57,38 +57,10 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "request.cancelled, request.shutting_down = true, true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "cancel sets the canceled flag again before anyone reads it, and a request it rejects is already stale."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
 			"source": "if _active ~= request or request.terminal then return end",
 			"original": "or",
 			"replacement": "and",
 			"reason": "A current request is terminal exactly when it is no longer the active one, so both halves refuse the same calls."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not current(request, attempt) or _active ~= request or request.terminal then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A current request is terminal exactly when it is no longer the active one, so both halves refuse the same calls."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not current(request, attempt) or _active ~= request or request.terminal then return end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A current request is terminal exactly when it is no longer the active one, so both halves refuse the same calls."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not request.discarding then",
-			"original": "not request.discarding",
-			"replacement": "true",
-			"reason": "While discarding, the pending text is empty and consuming an empty line returns at once."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
@@ -113,10 +85,130 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not session_id then return false end",
+			"original": "not session_id",
+			"replacement": "false",
+			"reason": "A retryable request was dispatched, so it holds a window session; without one there is none to retry or its session differs, and the next guard returns false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.cancelled, request.shutting_down = true, true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The branch is entered only when the request is both _active and _retained, so the M.cancel(request) on the next line accepts it and sets canceled to true before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.cancelled, request.shutting_down = true, true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "While acquiring is set nothing can take the request out of _active, so the M.cancel(request) two statements later accepts it and sets canceled to true before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.cancelled, request.shutting_down = true, true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 5,
+			"reason": "_retained was checked to be this request two lines above and _active can then only be it or nil, so the M.cancel(request) on the next line accepts it and sets canceled to true before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not current(request, attempt) or _active ~= request or request.terminal then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "From the start of dispatch to this line request.acquiring makes start, retry and cancel refuse and results of an older attempt fail current(), so the request is still _active and not terminal and both operands are false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not current(request, attempt) or _active ~= request or request.terminal then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "When the consent holds but the request is no longer _active, consume_chunk is entered and returns at its own _active ~= request check before it reads a byte."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not request.discarding then",
+			"original": "not request.discarding",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "discarding is only set together with an empty pending and nothing is appended while it holds, so the added call hands consume_line an empty line, which returns at once."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The only caller ignores the return value."
+			"occurrence": 1,
+			"reason": "This is the return of redispatch, whose single caller, the transport result callback, ignores it and returns."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if _active == request then _active = nil end",
+			"original": "_active == request",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "request.creating was true until the window call returned, during which start, retry and cancel all refuse, so _active is still this request when the line runs."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if _retained == request then _retained = nil end",
+			"original": "_retained == request",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "request.creating was true until the window call returned, during which no other pull can start or be canceled, so _retained is still this request when the line runs."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Every step that sets _retained to the request also keeps it in _active or _retry_request until it is terminal, and starting another pull replaces the three slots together, so _retained ~= request already implies the other two; line 475 has excluded a terminal request here."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Every step that sets _retained to the request also keeps it in _active or _retry_request until it is terminal, and starting another pull replaces the three slots together, so _retained ~= request already implies the other two; the request was not terminal at line 475 and cannot finish while ui_completing is set and it is canceled."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.terminal = true",
+			"original": "request.terminal = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "canceled is already true, no call runs before the next lines take the request out of the three slots, and every reader of terminal first requires one of the slots or an uncanceled request."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "request.terminal = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "canceled is already true, no call runs before the next lines take the request out of the three slots, and every reader of terminal first requires one of the slots or an uncanceled request."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "return _active == nil and _retained == nil and _retry_request == nil",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 3,
+			"reason": "M.cancel() has just returned true, which it does only when the three slots are nil, so _active == nil and both other operands are true here."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
+			"source": "return _active == nil and _retained == nil and _retry_request == nil",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 4,
+			"reason": "M.cancel() has just returned true, which it does only when the three slots are nil, so _retained == nil and _retry_request == nil are both true here."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_delete.lua",
@@ -162,28 +254,7 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "local closed, cancelling, active_waiters, active_rescans, active_acquisitions, active_http_callbacks, cancel_generation, view_generation, configuration_generation = false, false, 0, 0, 0, 0, 0, 0, 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Generations are only compared for equality, so their starting value is never observed."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
 			"source": "if changed then view_generation = view_generation + 1 end",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The counter still only increases, so no earlier value comes back."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "view_generation = view_generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The counter still only increases, so no earlier value comes back."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "configuration_generation = configuration_generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"reason": "The counter still only increases, so no earlier value comes back."
@@ -246,13 +317,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "if not ok or settled ~= true or requests[id] ~= record or record.operation ~= operation",
-			"original": "or",
-			"replacement": "and",
-			"reason": "record.operation is set only once, and the next line checks requests[id] again."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
 			"source": "if job.current() then job.settle({ ok = false, status = 0, body = \"\", probe_error = true })",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -278,20 +342,6 @@
 			"original": "closed",
 			"replacement": "false",
 			"reason": "The function ends with held == true and not closed."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "if not read or not active() or not same_target(captured, live_target) then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "An error value never matches the target, and an inactive ticket still returns false at the end."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
-			"source": "if owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\" then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A constructing or uncertain owner holds no operation, and calling nil under pcall returns false as well."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
@@ -357,6 +407,86 @@
 			"reason": "Without an operation owner.cancel is nil, and pcall absorbs the call."
 		},
 		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "local closed, cancelling, active_waiters, active_rescans, active_acquisitions, active_http_callbacks, cancel_generation, view_generation, configuration_generation = false, false, 0, 0, 0, 0, 0, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "cancel_generation is only ever compared for equality with a value read from the same counter, so starting it at one changes no comparison."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "local closed, cancelling, active_waiters, active_rescans, active_acquisitions, active_http_callbacks, cancel_generation, view_generation, configuration_generation = false, false, 0, 0, 0, 0, 0, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "view_generation is only ever compared for equality with a value read from the same counter, so starting it at one changes no comparison."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "local closed, cancelling, active_waiters, active_rescans, active_acquisitions, active_http_callbacks, cancel_generation, view_generation, configuration_generation = false, false, 0, 0, 0, 0, 0, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 7,
+			"reason": "configuration_generation is only ever compared for equality with a value read from the same counter, so starting it at one changes no comparison."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "view_generation = view_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "view_generation (raised here when the server order or source changed) is only compared for equality with a value captured earlier and still increases at this step, so a captured value stays unequal after it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "view_generation = view_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "view_generation (raised here by a cancel or a pause) is only compared for equality with a value captured earlier and still increases at this step, so a captured value stays unequal after it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "configuration_generation = configuration_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "configuration_generation (raised here by a pending address or key) is only compared for equality with a value captured earlier and still increases at this step, so a captured value stays unequal after it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "configuration_generation = configuration_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "configuration_generation (raised here by a saved entry) is only compared for equality with a value captured earlier and still increases at this step, so a captured value stays unequal after it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if not ok or settled ~= true or requests[id] ~= record or record.operation ~= operation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "record.operation is assigned once, before any retirement can pass its first line, so it always equals operation, and a replaced requests[id] is refused by the same test at the end of the condition."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "owner.operation is assigned only after constructing is cleared and never for an uncertain owner, so an owner with either flag has no operation table and the third operand refuses it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/local_servers.lua",
+			"source": "if owner.constructing or owner.uncertain or type(owner.operation) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "owner.uncertain is set only in the branch that leaves owner.operation nil, so an uncertain owner also satisfies the type test, and an owner left with neither fails the protected is_settled call with the same false."
+		},
+		{
 			"file": "{ai.package}/src/linux/engine/local_servers/catalogue.lua",
 			"source": "for id in pairs(cloud.providers) do claimed[id] = true end",
 			"original": "true",
@@ -369,76 +499,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The consumer tests occupied[id] == nil, so false still counts as claimed."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if _active == request then _active = nil end",
-			"original": "_active == request",
-			"replacement": "true",
-			"reason": "While the window is being created, start, retry and cancel cannot replace the slot, and a cancellation takes the earlier branch."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if _retained == request then _retained = nil end",
-			"original": "_retained == request",
-			"replacement": "true",
-			"reason": "While the window is being created, start, retry and cancel cannot replace the slot, and a cancellation takes the earlier branch."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
-			"original": "or",
-			"replacement": "and",
-			"reason": "When the session read fails, live holds the error value, so the next operand refuses anyway."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
-			"original": "and",
-			"replacement": "or",
-			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "A request that reaches this block is not terminal, so it is always the active and retained one and never the retry one; the other calls refuse meanwhile."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "request.terminal = true",
-			"original": "request.terminal = true",
-			"replacement": "do end",
-			"reason": "The request leaves every slot on the next lines and nothing reads terminal afterwards."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "request.terminal = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The request leaves every slot on the next lines and nothing reads terminal afterwards."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "frame.unknown_debt, frame.revoked = true, true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Both callers set frame.revoked when attach returns false."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
@@ -463,20 +523,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "if not ok or accepted ~= true then frame.revoked = true; return false end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Either attach or its caller still revokes the frame."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "or not physically_settled(frame) or active ~= frame or frame.revoked",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A frame is only revoked later through cancel_frame, which clears the intent, so the intent check still refuses it."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
 			"source": "or frame.after_mutation ~= intent then",
 			"original": "or",
 			"replacement": "and",
@@ -495,34 +541,6 @@
 			"original": "active = nil",
 			"replacement": "do end",
 			"reason": "request assigns active immediately afterwards."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "frame.after_mutation = nil",
-			"original": "frame.after_mutation = nil",
-			"replacement": "do end",
-			"reason": "cancel_frame has already cleared the intent whenever a revoked frame reaches finish."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "frame.finishing = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "active is cleared on the next line, so finishing is never read again."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "frame.finishing = false",
-			"original": "frame.finishing = false",
-			"replacement": "do end",
-			"reason": "active is cleared on the next line, so finishing is never read again."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
-			"source": "if not authorized(frame) then cancel_frame(frame); return end",
-			"original": "not authorized(frame)",
-			"replacement": "false",
-			"reason": "The check after ollama_endpoint, which has no side effect, cancels in the same way."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
@@ -553,6 +571,54 @@
 			"reason": "cold is only read when explicit is false."
 		},
 		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.unknown_debt, frame.revoked = true, true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "attach returns false on the next line and both callers, request and dispatch, set frame.revoked to true on that answer before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "if not ok or accepted ~= true then frame.revoked = true; return false end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "attach returns false in the same statement and both callers, request and dispatch, set frame.revoked to true on that answer before anything reads it."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "or not physically_settled(frame) or active ~= frame or frame.revoked",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "Once finish runs, only cancel_frame can clear active or revoke the frame, and it first clears frame.after_mutation, so the next operand (after_mutation ~= intent) refuses the same frames."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.after_mutation = nil",
+			"original": "frame.after_mutation = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "after_mutation is read only by follow_mutation, which finish reaches only for a frame that is not revoked, and revoked is never reset to false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.finishing = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The next line takes the frame out of active, no frame is ever made active again, and finish returns on active ~= frame before it reads finishing."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
+			"source": "frame.finishing = false",
+			"original": "frame.finishing = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The next line takes the frame out of active, no frame is ever made active again, and finish returns on active ~= frame before it reads finishing."
+		},
+		{
 			"file": "{ai.package}/src/linux/engine/ollama/install_error_messages.lua",
 			"source": "return M.for_result({ ok = false, error = result.error, install_failure = evidence })",
 			"original": "false",
@@ -572,13 +638,6 @@
 			"original": "native = nil",
 			"replacement": "do end",
 			"reason": "Without luv the value left is an error string, which offers none of the native calls, so the same refusal follows."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
-			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true) then return false end",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The first character was just checked to be a slash, so a NUL cannot stand there."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
@@ -610,13 +669,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
-			"source": "or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then return false end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
 			"source": "descriptors[descriptor] = true",
 			"original": "true",
 			"replacement": "false",
@@ -624,10 +676,35 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "if type(path) ~= \"string\" or path:sub(1, 1) ~= \"/\" or path:find(\"\\0\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The previous operand has established that the first character is a slash, so the first NUL, if any, stands at position two or later."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "LuaJIT finds no pattern special in \"/\", so string.find searches it literally whether or not the plain flag is set."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
+			"source": "or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then return false end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "LuaJIT finds no pattern special in \"\\0\", so string.find searches it literally whether or not the plain flag is set."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_files.lua",
 			"source": "if type(asset.sha256) ~= \"string\" or #asset.sha256 ~= 64 or #tostring(digest) ~= 64",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Once the two digests are equal both lengths are equal, and unequal digests are refused by the next operand."
+			"occurrence": 2,
+			"reason": "The sha256 is a string here; if only one of the two lengths differs from 64 the texts differ and digest ~= asset.sha256 refuses them with the same answer."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
@@ -663,6 +740,34 @@
 			"original": "nil, \"ollama_release_unreadable\"",
 			"replacement": "nil",
 			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if type(decoded) ~= \"table\" or Json.is_array(decoded) then return nil, \"ollama_release_unreadable\" end",
+			"original": "nil, \"ollama_release_unreadable\"",
+			"replacement": "nil",
+			"reason": "An unread release without a reason falls back to this same reason in the caller."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "if not loaded then return nil, \"application_directory_unreadable\" end",
+			"original": "not loaded",
+			"replacement": "false",
+			"reason": "The error value left as the folder names is refused by posix_plan with this same reason."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "prepared, preparing = true, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "prepared is already true, and the next call refuses on either flag alike."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
+			"source": "prepared, preparing = true, false",
+			"original": "prepared, preparing = true, false",
+			"replacement": "do end",
+			"reason": "preparing stays true, so the next call refuses on it with the same reason."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
@@ -712,6 +817,13 @@
 			"original": "not _ports",
 			"replacement": "false",
 			"reason": "Without ports there is no timer and no request, so the function answers true either way."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
+			"source": "if _timer then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only schedule() reads what arm() returns, and it arms after stop() succeeded, with no timer left; the other callers drop the value."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/ports.lua",
@@ -799,13 +911,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The operation is not exposed during acquisition, so retire cannot run then."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
 			"source": "state='open';op.cleanup_error='native_timer_close_pending'",
 			"original": "'open'",
 			"replacement": "\"\"",
@@ -824,6 +929,14 @@
 			"original": "handle",
 			"replacement": "true",
 			"reason": "With no handle, both canceled and early are false."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The operation is returned only after acquiring is cleared, and a callback fired before that is only noted, so retire always sees acquiring false and a state other than 'acquiring'."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
@@ -933,23 +1046,17 @@
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
 			"source": "if record.retired then record.writing=false;return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "record.retired is already true and never reset, and every reader of writing also rejects retired records."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
-			"source": "if record.retired then record.writing=false;return false end",
 			"original": "record.writing=false",
 			"replacement": "do end",
 			"reason": "record.retired is already true and never reset, and every reader of writing also rejects retired records."
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
-			"source": "if not read or type(body) ~= \"string\" or not closed or acknowledged ~= true then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The only new path passes a value that is no string to the decoder, which returns nil."
+			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
+			"source": "if record.retired then record.writing=false;return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "record.retired is true here and is never reset, and the two readers of record.writing, current and app_capture, refuse a retired record whatever writing holds."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_profile.lua",
@@ -1006,34 +1113,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched text has no pattern characters, so both searches find the same place."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
-			"source": "if type(decoded) ~= \"table\" or Json.is_array(decoded) then return nil, \"ollama_release_unreadable\" end",
-			"original": "nil, \"ollama_release_unreadable\"",
-			"replacement": "nil",
-			"reason": "An unread release without a reason falls back to this same reason in the caller."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
-			"source": "if not loaded then return nil, \"application_directory_unreadable\" end",
-			"original": "not loaded",
-			"replacement": "false",
-			"reason": "The error value left as the folder names is refused by posix_plan with this same reason."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
-			"source": "prepared, preparing = true, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "prepared is already true, and the next call refuses on either flag alike."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/install_resolver.lua",
-			"source": "prepared, preparing = true, false",
-			"original": "prepared, preparing = true, false",
-			"replacement": "do end",
-			"reason": "preparing stays true, so the next call refuses on it with the same reason."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/install_state.lua",
@@ -1093,13 +1172,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
-			"source": "if type(name) ~= \"string\" or name == \".\" or name == \"..\" or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The searched text has no pattern characters, so the plain and pattern searches find the same place."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
 			"source": "if released then return true end",
 			"original": "released",
 			"replacement": "false",
@@ -1120,6 +1192,22 @@
 			"reason": "The inventory checks the same directory again and refuses with this same reason before listing anything."
 		},
 		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if type(name) ~= \"string\" or name == \".\" or name == \"..\" or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "LuaJIT finds no pattern special in \"/\", so string.find searches it literally whether or not the plain flag is set."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/installed_runtime.lua",
+			"source": "if type(name) ~= \"string\" or name == \".\" or name == \"..\" or name:find(\"/\", 1, true) or name:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "LuaJIT finds no pattern special in \"\\0\", so string.find searches it literally whether or not the plain flag is set."
+		},
+		{
 			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
 			"source": "if not available then native = nil end",
 			"original": "not available",
@@ -1132,6 +1220,13 @@
 			"original": "native = nil",
 			"replacement": "do end",
 			"reason": "a failed require leaves an error string, which write() cannot call into and its pcall refuses exactly like nil"
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
+			"source": "if not native then return false end",
+			"original": "not native",
+			"replacement": "false",
+			"reason": "M.write calls this port under pcall, so indexing the missing binding is refused the same way."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/listener_owner.lua",
@@ -1197,13 +1292,6 @@
 			"reason": "a failed require leaves an error string, which stale() refuses by its type test exactly like nil"
 		},
 		{
-			"file": "{ai.package}/src/linux/engine/ollama/runtime_seal.lua",
-			"source": "if not native then return false end",
-			"original": "not native",
-			"replacement": "false",
-			"reason": "M.write calls this port under pcall, so indexing the missing binding is refused the same way."
-		},
-		{
 			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
 			"source": "local inner, step, watched = nil, 0, nil",
 			"original": "0",
@@ -1233,20 +1321,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
-			"source": "step = step + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The counter stays unique and increasing, which is all the comparison needs."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
-			"source": "if step == mine then inner = child end",
-			"original": "step == mine",
-			"replacement": "true",
-			"reason": "Nothing the probe or its callback can do starts another step, so the condition always holds there."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
 			"source": "choices = { { mode = \"direct\" } }",
 			"original": "\"direct\"",
 			"replacement": "\"\"",
@@ -1258,6 +1332,30 @@
 			"original": "not operation.finished",
 			"replacement": "true",
 			"reason": "finish already returns early once the operation is finished."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "step = step + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The step counter is local to one operation and only compared for equality with the value read on the next line; adding two still gives the sign-in probe a number no earlier step had."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "step = step + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The step counter is local to one operation and only compared for equality with the value read on the next line; adding two still gives the TCP probe a number no earlier step had."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/ollama/managed_ollama_proxy.lua",
+			"source": "step = step + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The step counter is local to one operation and only compared for equality with the value read on the next line; adding two still gives the lookup a number no earlier step had."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
@@ -1279,27 +1377,6 @@
 			"original": "type(capture) ~= \"function\" or type(current) ~= \"function\"",
 			"replacement": "false",
 			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "return _active == nil and _retained == nil and _retry_request == nil",
-			"original": "and",
-			"replacement": "or",
-			"reason": "M.cancel() returns true only once all three slots are empty, so every operand is true when this line is reached."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/warmup.lua",
-			"source": "if _timer then return true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "Only schedule() reads what arm() returns, and it arms after stop() succeeded, with no timer left; the other callers drop the value."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not session_id then return false end",
-			"original": "not session_id",
-			"replacement": "false",
-			"reason": "A retryable request was dispatched, so it holds a window session; without one there is none to retry or its session differs, and the next guard returns false."
 		}
 	]
 }
