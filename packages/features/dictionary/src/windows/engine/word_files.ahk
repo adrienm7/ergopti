@@ -146,8 +146,8 @@ class WordFiles {
 			LoggerSuccess("Dictionary", "Words of {1} in place ({2} bytes downloaded).", Offer.Code, Offer.Bytes)
 		} else {
 			; Without a network there is nothing to fix: the next start of the driver asks again.
-			Log := Offline ? LoggerInfo : LoggerError
-			Log("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
+			Report := Offline ? LoggerInfo : LoggerError
+			Report("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
 		}
 		this.Running := 0
 		if Why == ""
