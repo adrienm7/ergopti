@@ -7,18 +7,21 @@
  * What the universal module template (restructure plan section 9.9) asks of a
  * module's content, as pure checks; its folders are checked by
  * module-structure.cjs. Each rule returns the places that break it, as stable
- * keys, so a ledger can hold the ones the restructure has not reached yet.
+ * keys.
  *
  * RULES:
  * 1. purity: the common code makes no OS or browser call. The platform side hands
  *    in its file reader, clock and page, so one common file runs everywhere.
+ *    A script module.json lists under `programs` is a process of its own, which
+ *    has no caller to hand it anything: rules 1 and 3 leave it out.
  * 2. parity: a platform that module.json excuses with a reason has no folder
  *    of code, and a supported one has code or data to run.
  * 3. entry: each code folder has an index file, the one
- *    file another module may name. A folder a module mount serves needs none
+ *    file another module may name, or the entry module.json gives. A folder a module mount serves needs none
  *    yet: its readers name each file at the old path until the mount goes.
  * 4. generated: every generated file sits in a _generated/ folder, which
- *    holds nothing a generator does not write.
+ *    holds nothing a generator does not write. A public file of the site is the
+ *    exception: its folder is its URL.
  * ==============================================================================
  */
 
@@ -105,15 +108,45 @@ function impureCalls(file, text) {
 }
 
 /**
+ * Whether a file belongs to a program the module declares.
+ * @param {{dir: string, programs?: string[]}} module The module.
+ * @param {string} file Its repository-relative path.
+ * @returns {boolean} True for a declared script, or one below a declared folder.
+ */
+function isProgram({ dir, programs = [] }, file) {
+	return programs.some((at) => file === `${dir}/${at}` || file.startsWith(`${dir}/${at}/`));
+}
+
+/**
+ * The declared programs the rules would accept without the declaration.
+ * @param {{dir: string, programs?: string[]}} module The module.
+ * @param {string[]} files Its own files.
+ * @param {(file: string) => string} read Reads one file.
+ * @param {Set<string>} mounted Every file a module mount copies.
+ * @returns {{key: string, detail: string}[]} The declarations to remove.
+ */
+function programs(module, files, read, mounted) {
+	const bare = { ...module, programs: [] };
+	const places = [...purity(bare, files, read), ...entry(bare, files, mounted)];
+	const needed = ({ key }, at) =>
+		key === at || key.startsWith(`${at}/`) || at.startsWith(`${key}/`);
+	return (module.programs || [])
+		.map((at) => `${module.dir}/${at}`)
+		.filter((at) => !places.some((place) => needed(place, at)))
+		.map((key) => ({ key, detail: 'no rule needs it declared as a program' }));
+}
+
+/**
  * Common files that make an OS or browser call.
- * @param {{dir: string}} module The module.
+ * @param {{dir: string, programs?: string[]}} module The module.
  * @param {string[]} files Its own files, repository-relative.
  * @param {(file: string) => string} read Reads one file.
  * @returns {{key: string, detail: string}[]} The breaches.
  */
-function purity({ dir }, files, read) {
+function purity(module, files, read) {
 	return files
-		.filter((file) => file.startsWith(`${dir}/${SRC}/${COMMON}/`))
+		.filter((file) => file.startsWith(`${module.dir}/${SRC}/${COMMON}/`))
+		.filter((file) => !isProgram(module, file))
 		.map((file) => ({ key: file, detail: impureCalls(file, read(file)).join(', ') }))
 		.filter(({ detail }) => detail);
 }
@@ -143,19 +176,24 @@ function parity({ dir, platforms }, files) {
 /**
  * Source folders that hold code no mount serves, and no index file. The entry of Swift code is
  * the module's Package.swift, which names its targets: a Swift target has no file to import.
- * @param {{dir: string}} module The module.
+ * @param {{dir: string, entry?: string, programs?: string[]}} module The module.
  * @param {string[]} files Its own files.
  * @param {Set<string>} mounted Every file a module mount copies.
  * @returns {{key: string, detail: string}[]} The breaches.
  */
-function entry({ dir }, files, mounted) {
+function entry(module, files, mounted) {
+	const { dir } = module;
 	const isPackaged = files.includes(`${dir}/${SWIFT_PACKAGE}`);
 	const read = (file) =>
-		CODE_FILE.test(file) && !mounted.has(file) && !(isPackaged && file.endsWith('.swift'));
+		CODE_FILE.test(file) &&
+		!mounted.has(file) &&
+		!isProgram(module, file) &&
+		!(isPackaged && file.endsWith('.swift'));
 	return [COMMON, ...PLATFORMS]
 		.map((side) => `${dir}/${SRC}/${side}`)
 		.filter((folder) => files.some((f) => f.startsWith(`${folder}/`) && read(f)))
 		.filter((folder) => !files.some((f) => f.startsWith(`${folder}/index.`)))
+		.filter((folder) => !`${dir}/${module.entry}`.startsWith(`${folder}/`))
 		.map((folder) => ({ key: folder, detail: 'no index file' }));
 }
 
@@ -163,50 +201,17 @@ function entry({ dir }, files, mounted) {
  * Generated files outside _generated/, and other files inside it.
  * @param {string[]} files The module's own files.
  * @param {Set<string>} outputs Every declared generator output.
+ * @param {(file: string) => boolean} isPublic True for a file whose folder is its URL.
  * @returns {{key: string, detail: string}[]} The breaches.
  */
-function generated(files, outputs) {
+function generated(files, outputs, isPublic) {
 	return files
 		.map((file) => ({ file, inside: file.includes(`/${GENERATED_DIR}/`) }))
-		.filter(({ file, inside }) => outputs.has(file) !== inside)
+		.filter(({ file, inside }) => outputs.has(file) !== inside && !(isPublic(file) && !inside))
 		.map(({ file, inside }) => ({
 			key: file,
 			detail: inside ? 'no generator writes it' : `generated outside ${GENERATED_DIR}/`
 		}));
 }
 
-/**
- * A breach's place as the ledger names it: the module, then the path inside it
- * without the code folder every module has, so a moved module keeps its entries.
- * @param {{name: string, dir: string}} module The module.
- * @param {string} key The repository-relative place.
- * @returns {string} For example `ai:common/engine/api/parser_core.lua`.
- */
-function ledgerKey({ name, dir }, key) {
-	const inside = key.slice(dir.length + 1);
-	return `${name}:${inside.startsWith(`${SRC}/`) ? inside.slice(SRC.length + 1) : inside}`;
-}
-
-/**
- * Compares the breaches of a rule with its ledger.
- * @param {string} rule The rule's name.
- * @param {{key: string, detail: string}[]} found The breaches of the tree.
- * @param {Record<string, string>} known The ledger: key to written reason.
- * @returns {string[]} New breaches, reasons missing and entries to remove.
- */
-function judge(rule, found, known) {
-	const keys = new Set(found.map(({ key }) => key));
-	return [
-		...found
-			.filter(({ key }) => !Object.hasOwn(known, key))
-			.map(({ key, detail }) => `${rule}: ${key}: ${detail}`),
-		...Object.keys(known)
-			.filter((key) => !keys.has(key))
-			.map((key) => `${rule}: ${key}: no longer breaks the rule; remove it from the ledger`),
-		...Object.entries(known)
-			.filter(([, reason]) => typeof reason !== 'string' || reason.trim().length < 20)
-			.map(([key]) => `${rule}: ${key}: the ledger gives no written reason`)
-	];
-}
-
-module.exports = { impureCalls, purity, parity, entry, generated, ledgerKey, judge };
+module.exports = { impureCalls, purity, parity, entry, generated, programs };

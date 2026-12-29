@@ -12,6 +12,7 @@
 		"linux": "The film renders on Linux, but the real screen capture drives the Windows app through Win32 input and has no Linux counterpart.",
 		"web": "The film is rendered offline to MP4 and GIF files; nothing of it runs in a browser for visitors."
 	},
+	"programs": ["src/windows"],
 	"where": [
 		{ "task": "Change a scene of the promotional video", "path": "src/common/scenes" },
 		{

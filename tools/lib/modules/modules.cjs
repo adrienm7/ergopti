@@ -291,6 +291,9 @@ function validateModules(sources, io) {
 				)
 			)
 				problems.push(`${label}: where path « ${recipe.path} » does not exist`);
+		for (const program of manifest.programs || [])
+			if (![...files].some((f) => f === `${dir}/${program}` || f.startsWith(`${dir}/${program}/`)))
+				problems.push(`${label}: program « ${program} » does not exist`);
 		modules.push({
 			name: manifest.name,
 			dir,
@@ -302,6 +305,7 @@ function validateModules(sources, io) {
 			entry: manifest.entry,
 			test: manifest.test,
 			platforms: manifest.platforms,
+			programs: manifest.programs || [],
 			where: manifest.where || []
 		});
 	}

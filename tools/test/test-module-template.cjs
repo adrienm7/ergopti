@@ -7,10 +7,10 @@
  * Holds every module to what the universal template (restructure plan section
  * 9.9) asks of its content: pure common code, a written and true OS parity, an
  * index file per code folder, and generated files in _generated/ only. The
- * rules are in the module-template.cjs library; the breaches the restructure has not
- * reached yet are in module-template-ledger.json, each with its reason, and
- * that list only shrinks. Each rule first refuses a counterexample and accepts
- * the sound form beside it, so none of them can pass by finding nothing.
+ * rules are in the module-template.cjs library. No breach is tolerated: a script
+ * that runs as a process of its own is declared in its module.json, and a
+ * declaration no rule needs is refused. Each rule first refuses a counterexample
+ * and accepts the sound form beside it, so none of them can pass by finding nothing.
  * ==============================================================================
  */
 
@@ -21,16 +21,14 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { loadModules, repositoryFiles } = require('../lib/modules/modules.cjs');
-const products = require('../lib/product/products.cjs');
 const { mountFiles } = require('../build/build-module-mounts.cjs');
 const { allOutputs } = require('../build/generators.cjs');
 const template = require('../lib/modules/module-template.cjs');
 
-const LEDGER = require('./module-template-ledger.json');
-
-/** The product's slug, a route folder of the site, and how the ledger writes it. */
-const SLUG = products.name('app', 'slug');
-const SLUG_TEMPLATE = '{app.slug}';
+/** A module's code folder. */
+const SRC = 'src';
+/** The folder the site serves as it is: the place of a file there is its URL. */
+const PUBLIC = `${repoPaths.rel('site.assets')}/`;
 
 /**
  * The breaches of every rule in the repository.
@@ -42,24 +40,19 @@ function breaches() {
 	const mounted = new Set(mountFiles().map(({ source }) => source));
 	const read = (file) => fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8');
 	const modules = loadModules();
-	const found = { purity: [], parity: [], entry: [], generated: [] };
+	const isPublic = (file) => file.startsWith(PUBLIC);
+	const found = { purity: [], parity: [], entry: [], generated: [], programs: [] };
 	for (const module of modules) {
 		const nested = modules.filter((other) => other.dir.startsWith(`${module.dir}/`));
 		const own = files.filter(
 			(file) =>
 				file.startsWith(`${module.dir}/`) && !nested.some((m) => file.startsWith(`${m.dir}/`))
 		);
-		const add = (rule, places) =>
-			found[rule].push(
-				...places.map(({ key, detail }) => ({
-					key: template.ledgerKey(module, key).replaceAll(SLUG, SLUG_TEMPLATE),
-					detail
-				}))
-			);
-		add('purity', template.purity(module, own, read));
-		add('parity', template.parity(module, own));
-		add('entry', template.entry(module, own, mounted));
-		add('generated', template.generated(own, outputs));
+		found.purity.push(...template.purity(module, own, read));
+		found.parity.push(...template.parity(module, own));
+		found.entry.push(...template.entry(module, own, mounted));
+		found.generated.push(...template.generated(own, outputs, isPublic));
+		found.programs.push(...template.programs(module, own, read, mounted));
 	}
 	return found;
 }
@@ -141,30 +134,46 @@ function selfTest() {
 		[],
 		'declared by the Swift package'
 	);
+	const never = () => false;
 	const outputs = new Set(['m/_generated/t.lua', 'm/src/web/_generated/u.js', 'm/src/web/v.js']);
-	assert.deepEqual(keys(template.generated([...sound, 'm/src/web/_generated/u.js'], outputs)), []);
 	assert.deepEqual(
-		keys(template.generated(['m/src/web/v.js', 'm/_generated/by_hand.lua'], outputs)),
+		keys(template.generated([...sound, 'm/src/web/_generated/u.js'], outputs, never)),
+		[]
+	);
+	assert.deepEqual(
+		keys(template.generated(['m/src/web/v.js', 'm/_generated/by_hand.lua'], outputs, never)),
 		['m/src/web/v.js', 'm/_generated/by_hand.lua']
 	);
 
-	const { judge, ledgerKey } = template;
-	const named = { name: 'zz', dir: 'm/zz' };
-	assert.equal(ledgerKey(named, 'm/zz/src/common/a.lua'), 'zz:common/a.lua');
-	assert.equal(ledgerKey(named, 'm/zz/_generated/a.lua'), 'zz:_generated/a.lua');
-	const reason = 'Moves with the next batch of the driver.';
-	const found = [{ key: 'm/a', detail: 'no index file' }];
-	assert.deepEqual(judge('entry', found, { 'm/a': reason }), []);
-	assert.match(judge('entry', found, {}).join(), /m\/a: no index file/);
-	assert.match(judge('entry', [], { 'm/a': reason }).join(), /remove it from the ledger/);
-	assert.match(judge('entry', found, { 'm/a': 'later' }).join(), /no written reason/);
+	const always = () => true;
+	assert.deepEqual(
+		keys(template.generated(['m/src/web/v.js', 'm/_generated/by_hand.lua'], outputs, always)),
+		['m/_generated/by_hand.lua'],
+		'a public file keeps its URL, and nothing else is forgiven'
+	);
+
+	// A program: declared, it calls the system and has no index; declared for nothing, refused.
+	const tools = ['m/src/common/tool/bad.lua', 'm/src/linux/run/go.lua'];
+	const declared = { ...module, programs: [`${SRC}/common/tool`, `${SRC}/linux/run/go.lua`] };
+	assert.deepEqual(keys(template.purity(module, tools, read)), ['m/src/common/tool/bad.lua']);
+	assert.deepEqual(template.purity(declared, tools, read), []);
+	assert.deepEqual(keys(template.entry(module, tools, new Set())), ['m/src/common', 'm/src/linux']);
+	assert.deepEqual(template.entry(declared, tools, new Set()), []);
+	assert.deepEqual(template.programs(declared, tools, read, new Set()), []);
+	const idle = { ...module, programs: [`${SRC}/macos/quiet`] };
+	assert.deepEqual(
+		keys(template.programs(idle, [...sound, 'm/src/macos/quiet/a.lua'], read, new Set())),
+		['m/src/macos/quiet']
+	);
+	const named = { ...module, entry: `${SRC}/linux/engine/core.lua` };
+	assert.deepEqual(template.entry(named, engine.slice(1), new Set()), [], 'the entry it names');
 }
 
 /** Runs the self-tests, then judges the repository. */
 function main() {
 	selfTest();
 	const problems = Object.entries(breaches()).flatMap(([rule, found]) =>
-		template.judge(rule, found, LEDGER[rule])
+		found.map(({ key, detail }) => `${rule}: ${key}: ${detail}`)
 	);
 	if (!problems.length) return console.log('module-template: OK');
 	console.error('module template (restructure plan section 9.9):');

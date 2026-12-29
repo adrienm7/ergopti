@@ -205,6 +205,7 @@ assert.deepEqual(
 			entry: 'e.js',
 			test: 't',
 			platforms: { web: true },
+			programs: [],
 			where
 		},
 		...['mm', 'zz'].map((name) => ({
@@ -218,6 +219,7 @@ assert.deepEqual(
 			entry: 'e.js',
 			test: 't',
 			platforms: { web: true },
+			programs: [],
 			where: []
 		}))
 	]
@@ -426,37 +428,39 @@ for (const extension of [
 assert.deepEqual(
 	template.generated(
 		['m/_generated/a', 'm/_generated/b', 'm/c', 'm/d', 'm/_generated.js'],
-		new Set(['m/_generated/a', 'm/c'])
+		new Set(['m/_generated/a', 'm/c']),
+		() => false
 	),
 	[breach('_generated/b', 'no generator writes it'), breach('c', 'generated outside _generated/')]
 );
-assert.equal(template.ledgerKey({ name: 'n', dir: 'm' }, 'm/src/web/a'), 'n:web/a');
-assert.equal(template.ledgerKey({ name: 'n', dir: 'm' }, 'm/srcs/a'), 'n:srcs/a');
-const REASON = 'x'.repeat(20);
 assert.deepEqual(
-	template.judge(
-		'rule',
-		[
-			{ key: 'a', detail: 'd' },
-			{ key: 'b', detail: 'e' },
-			{ key: 'toString', detail: 'f' }
-		],
-		{
-			b: REASON,
-			c: REASON,
-			b2: `${'x'.repeat(19)}    `,
-			b3: 3
-		}
+	template.generated(['m/public/c', 'm/d'], new Set(['m/public/c', 'm/d']), (file) =>
+		file.startsWith('m/public/')
 	),
-	[
-		'rule: a: d',
-		'rule: toString: f',
-		'rule: c: no longer breaks the rule; remove it from the ledger',
-		'rule: b2: no longer breaks the rule; remove it from the ledger',
-		'rule: b3: no longer breaks the rule; remove it from the ledger',
-		'rule: b2: the ledger gives no written reason',
-		'rule: b3: the ledger gives no written reason'
-	]
+	[breach('d', 'generated outside _generated/')]
+);
+
+const runs = (programs) => ({ dir: 'm', programs });
+const impure = () => 'import os';
+const python = ['m/src/common/a.py', 'm/src/common/a.pyx/b.py', 'm/src/linux/b.py'];
+assert.deepEqual(
+	template.purity(runs([`${SRC}/common/a.py`]), python, impure).map(({ key }) => key),
+	[python[1]]
+);
+assert.deepEqual(template.entry(runs([`${SRC}/linux`, `${SRC}/common`]), python, new Set()), []);
+assert.deepEqual(
+	template.programs(
+		runs([`${SRC}/linux/b.py`, `${SRC}/common`, `${SRC}/macos`]),
+		python,
+		impure,
+		new Set()
+	),
+	[breach(`${SRC}/macos`, 'no rule needs it declared as a program')]
+);
+assert.deepEqual(template.programs({ dir: 'm' }, python, impure, new Set()), []);
+assert.deepEqual(
+	template.entry({ dir: 'm', entry: `${SRC}/web/app.html` }, ['m/src/web/a.js'], new Set()),
+	[]
 );
 
 console.log('module registry rules: ok');
