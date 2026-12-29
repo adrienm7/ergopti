@@ -364,6 +364,18 @@ H.describe("application dashboard around a database write", function()
 end)
 
 H.describe("application dashboard around a database write, continued", function()
+	H.it("what waited for a page is dropped when its window closes (apps-window-closed)", function()
+		apps(nil, function(W, bridge)
+			W.writing = true
+			W.ask("ready")
+			bridge.on_window_closed(1)
+			W.settle()
+			H.assert_eq(#W.scripts, 0)
+			W.epoch = 2
+			H.assert_eq(W.ask("ready")._prefetch_data.historical.n, 1, "the next page is served")
+		end)
+	end)
+
 	H.it("a test reset frees the edit a dialog left open (apps-reset)", function()
 		local flows = 0
 		World.with({ ["core.ui.ui.text_prompt"] = { run = function() flows = flows + 1 end } }, {}, function()
