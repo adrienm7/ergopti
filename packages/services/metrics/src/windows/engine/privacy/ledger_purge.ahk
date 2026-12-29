@@ -356,14 +356,17 @@ _KL_LedgerPurge_Look(Path) {
 			Part := SubStr(Text, 1, Cut), Text := SubStr(Text, Cut + 1)
 			At := 1
 			while At := InStr(Part, ACTION, true, At) {
-				if Start := InStr(Part, INSERT, true, At, -1) {
-					Row := SubStr(Part, Start)
-					Instant := _KL_LedgerPurge_OfRow(_KL_Mig_ParseRow(SubStr(Row, 1, _KL_Mig_StatementEnd(Row)), false))
+				Next := At + StrLen(ACTION), Start := InStr(Part, INSERT, true, At, -1)
+				Row := Start ? SubStr(Part, Start) : "", End := Start + _KL_Mig_StatementEnd(Row)
+				; The same words typed in a later row are not of this one, and a row counts once
+				if End > At {
+					Next := End
+					Instant := _KL_LedgerPurge_OfRow(_KL_Mig_ParseRow(Row, false))
 					Order := Instant == "" ? -1 : StrCompare(KL_LedgerPurge_Utc(Instant), KL_LedgerPurge_Utc(Seen.Instant), true)
 					if Order >= 0
 						Seen.Rows := Order ? 1 : Seen.Rows + 1, Seen.Instant := Instant
 				}
-				At += StrLen(ACTION)
+				At := Next
 			}
 			if Chunk == ""
 				return Seen
