@@ -33,9 +33,9 @@ RECIPE = (
 )
 PINS = {
     RECIPE: "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a",
-    RECEIVER: "e398701fb2867f20773ad7183f11dd991b845e4a8d9fc9ed44da06695f90d1ab",
+    RECEIVER: "5f18217e34e29887f502ea69f7f4d860420f7a4b37227ef45f4b3388b56e811c",
     POSITIVE: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    f"{DIAGNOSTICS}/tis_evidence_transport.cjs": "f62344840267ab207370df974cc344fce83cbe3b758f2a25c986837a41d04269",
+    f"{DIAGNOSTICS}/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
     f"{DIAGNOSTICS}/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
     f"{DIAGNOSTICS}/fixtures/number-row-native-causal/fixture-manifest.json.raw": "c72fb9aa444e1aa9b21a0868e573a53ca0b40afaf3c554d1ecfaeed0d0a55edf",
 }
