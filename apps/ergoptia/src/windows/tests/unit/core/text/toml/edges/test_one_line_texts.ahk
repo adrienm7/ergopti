@@ -60,7 +60,9 @@ Test("hotstring texts: a list on several lines becomes one, blank lines after it
 
 _TOLT_Refused() {
 	_TOLT_Rows([["a = 'b¶c = 'd'¶", "a = 'b¶c = " . '"d"¶'], ['a = "b ' . "'c'¶c = 'd'¶", 'a = "b ' . "'c'¶c = " . '"d"¶'], ["a = ‹b¶c = 'd'¶", "a = ‹b¶c = " . '"d"¶'],
-		["‹k‹ = 'b'¶", "‹k‹ = 'b'¶"], ["›k› = 'b'¶", "›k› = 'b'¶"], ["a = ‹\u0000‹ 'b'¶", "a = ‹\u0000‹ 'b'¶"], ["a = ‹\u0000‹¶c = 'd'¶", "a = ‹\u0000‹¶c = " . '"d"¶']])
+		["‹k‹ = 'b'¶", "‹k‹ = 'b'¶"], ["›k› = 'b'¶", "›k› = 'b'¶"], ["a = ‹\u0000‹ 'b'¶", "a = ‹\u0000‹ 'b'¶"], ["a = ‹\u0000‹¶c = 'd'¶", "a = ‹\u0000‹¶c = " . '"d"¶'],
+		; A text on two lines that TOML refuses takes no blank line after it.
+		["a = ‹\u0000¶c‹¶d = 'e'¶", "a = ‹\u0000¶c‹¶d = " . '"e"¶']])
 }
 Test("hotstring texts: a line that never closes stays as written (one-line-texts)", _TOLT_Refused)
 
