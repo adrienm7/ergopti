@@ -20,20 +20,6 @@
 	"equivalents": [
 		{
 			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
-			"source": "global _CLW_RequestEpoch       := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the counter only has to change at each step, whatever it starts from"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
-			"source": "global _CLW_ActiveRequestEpoch := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the counter only has to change at each step, whatever it starts from"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
 			"source": "_CLW_Ready   := false",
 			"original": "_CLW_Ready   := false",
 			"replacement": "",
@@ -52,6 +38,14 @@
 			"original": "g.Destroy()",
 			"replacement": "",
 			"reason": "the window was never shown and nothing else holds it: it goes with its last reference as the function returns, tried with a window that has a control and an event"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: an empty argument means On, measured as A_IsCritical 16 for both"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
@@ -148,13 +142,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
-		},
-		{
-			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
-			"source": "_CLW_FindRelease(Tag, Channel := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "no release belongs to an unknown channel either: tried by asking the feed without a channel"
 		},
 		{
 			"file": "{ergoptia.windows}/updater/ui/changelog/init.ahk",
