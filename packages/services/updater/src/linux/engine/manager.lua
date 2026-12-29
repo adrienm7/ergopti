@@ -1843,7 +1843,7 @@ local function install_appimage(path, tag, callback, admission)
 	local staged = _appimage_staged
 	if not staged or path ~= staged.path or tag ~= staged.tag or type(callback) ~= "function"
 		or type(admission) ~= "function" or native_channel_intent or native_transfer or native_install
-		or _appimage_running then return false end
+		or _appimage_running or appimage_swap_queued() then return false end
 	local checked, current = pcall(admission)
 	if not checked or current ~= true then return false end
 	local resolved, context = pcall(M._resolve_installation)
