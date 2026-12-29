@@ -404,7 +404,7 @@ helpers.describe("Backend dispatch and boot notice", function()
 		with_router(function(Offer, world)
 			for _, case in ipairs({
 				{ function() return false, "denied" end, "denied" }, { function() return false end, "false" },
-				{ function() error("no centre", 0) end, "no centre" }, { function() error(true, 0) end, "true" },
+				{ function() error("no center", 0) end, "no center" }, { function() error(true, 0) end, "true" },
 			}) do
 				world.on_notify = case[1]
 				helpers.assert_eq(Offer.notify_if_missing("mlx"), false)

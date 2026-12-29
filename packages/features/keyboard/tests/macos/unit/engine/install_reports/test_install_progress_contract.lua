@@ -209,7 +209,7 @@ helpers.describe("install progress: notes and ends", function()
 		for outcome, case in pairs({
 			done = { "success", "Remap engine install (install) finished." },
 			released = { "success", "Remap engine install (install) finished its part at step activate." },
-			cancelled = { "warn", ("Remap engine install (install) %s by the user at step activate."):format("cancelled") },
+			cancelled = { "warn", "Remap engine install (install) canceled by the user at step activate." },
 			failed = { "warn", "Remap engine install (install) failed at step activate (why): what" },
 		}) do
 			with_progress(function(Progress, events, lines)

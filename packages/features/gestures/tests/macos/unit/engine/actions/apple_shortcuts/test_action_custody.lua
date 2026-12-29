@@ -24,7 +24,7 @@ helpers.describe("the pause of a shortcut run (macOS)", function()
 			helpers.assert_eq({ world.invalidations, world.Action.busy(), log.at("info", TAG) }, { 0, true, {} })
 			world.pause(PARENT)
 			helpers.assert_eq({ world.invalidations, world.Action.busy(), world.outcomes }, { 1, false, CANCELLED })
-			log.assert_one("info", TAG, "cancelled")
+			log.assert_one("info", TAG, "by the pause of its parent")
 		end)
 	end)
 

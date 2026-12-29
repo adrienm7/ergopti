@@ -90,7 +90,7 @@ helpers.describe("copy check ports", function()
 			seen.warn_user()
 			helpers.assert_eq(names, { "keymap.tap_copy" })
 			helpers.assert_eq(seen.notices[1][3], "warning")
-			for _, failure in ipairs({ function() return false end, function() error("no centre") end }) do
+			for _, failure in ipairs({ function() return false end, function() error("no center") end }) do
 				seen.notify, names = failure, {}
 				seen.warn_user()
 				helpers.assert_eq(names, { "keymap.tap_copy Copy failure notice was not delivered: %s." })

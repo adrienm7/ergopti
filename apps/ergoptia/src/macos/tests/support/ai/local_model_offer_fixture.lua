@@ -61,7 +61,7 @@ function Fixture.run(scenario)
 		package.loaded["core.ui.engine.notifications"] = { notify = function(title, body, level, on_click)
 			world.notices[#world.notices + 1] = { title = title, body = body, level = level, on_click = on_click }
 			if world.on_notify then world.on_notify(on_click) end
-			if world.notify_raises then error("notification centre refused") end
+			if world.notify_raises then error("notification center refused") end
 			return not world.notify_refuses
 		end }
 		package.loaded["core.ui.ui.tooltip"] = { show = function(...)

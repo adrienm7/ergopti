@@ -72,12 +72,12 @@ helpers.describe("config folder locality through its production ports", function
 	end)
 
 	helpers.it("logs why a notice was not dispatched", function()
-		with_ports({ volumes = SHARE, sent = false, refusal = "centre refused" }, function(checker, lines, notices)
+		with_ports({ volumes = SHARE, sent = false, refusal = "center refused" }, function(checker, lines, notices)
 			helpers.assert_eq(checker.check("/Volumes/nas/cfg/"), "network")
 			helpers.assert_eq(#notices, 1)
 			helpers.assert_eq(#lines, 2)
 			helpers.assert_eq(lines[2],
-				"warn folder_locality The network configuration folder notice was not dispatched: centre refused.")
+				"warn folder_locality The network configuration folder notice was not dispatched: center refused.")
 		end)
 	end)
 

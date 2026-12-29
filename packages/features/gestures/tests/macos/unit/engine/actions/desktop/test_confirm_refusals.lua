@@ -61,7 +61,7 @@ helpers.describe("the question of a destructive action (macOS)", function()
 			log.clear()
 			Confirm.ask("Restart", function() end)
 			world.alerts[2][3]("button.cancel")
-			log.assert_one("info", TAG, "Restart", "cancelled")
+			log.assert_one("info", TAG, "Restart", "at its confirmation")
 		end)
 	end)
 

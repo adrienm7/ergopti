@@ -285,7 +285,7 @@ local ENTRIES = {
 	{ type = "command", id = "read", i18n = "Read", readable_when_off = true },
 	{ type = "---" },
 	{ type = "list", id = "files" },
-	{ type = "command", id = "grey", i18n = "Grey", disabled_when = { "never" } },
+	{ type = "command", id = "faded", i18n = "Faded", disabled_when = { "never" } },
 	{ type = "section_header", i18n = "Head" },
 	{ type = "command", id = "free", i18n = "Free", independent_of_category = true },
 }
@@ -294,7 +294,7 @@ local function cases_a_finished_submenu_as_a()
 	h.it("leaves the rows of a category that is on as built", function()
 		h.assert_eq(category(ENTRIES, true), {
 			{ title = "Master", fn = noop, checked = true }, { title = "Plain", fn = noop }, { title = "Read", fn = noop }, SEPARATOR,
-			{ title = "F1", fn = noop }, { title = "F2", fn = noop }, { title = "Grey", fn = noop, disabled = true },
+			{ title = "F1", fn = noop }, { title = "F2", fn = noop }, { title = "Faded", fn = noop, disabled = true },
 			{ title = "[Head]", disabled = true }, { title = "Free", fn = noop },
 		})
 	end)
@@ -305,7 +305,7 @@ local function cases_a_finished_submenu_as_a()
 		end
 		h.assert_eq(category(ENTRIES, false), {
 			{ title = "Master", fn = noop, checked = false }, greyed("Plain"), { title = "Read", fn = noop }, SEPARATOR,
-			greyed("F1"), greyed("F2"), greyed("Grey"), { title = "[Head]", disabled = true }, { title = "Free", fn = noop },
+			greyed("F1"), greyed("F2"), greyed("Faded"), { title = "[Head]", disabled = true }, { title = "Free", fn = noop },
 		})
 	end)
 
@@ -340,11 +340,11 @@ local function cases_a_finished_submenu_as_a()
 		local ok, failure = pcall(function()
 			local grey = { disabled = true, tooltip = "No runtime: install it" }
 			h.assert_eq(category(entries, false, options), { with(grey, { title = "Master — No runtime" }),
-				with(grey, { title = "Plain — No runtime" }), with(grey, { title = "Grey — No runtime" }), { title = "Fix", fn = noop } })
+				with(grey, { title = "Plain — No runtime" }), with(grey, { title = "Faded — No runtime" }), { title = "Fix", fn = noop } })
 			h.assert_eq(asked, { "runtime" })
 			answer = true
 			h.assert_eq(category(entries, true, options), { { title = "Master", fn = noop, checked = true },
-				{ title = "Plain", fn = noop }, { title = "Grey", fn = noop, disabled = true }, { title = "Fix", fn = noop } })
+				{ title = "Plain", fn = noop }, { title = "Faded", fn = noop, disabled = true }, { title = "Fix", fn = noop } })
 		end)
 		Capabilities.read = read
 		if not ok then error(failure, 0) end

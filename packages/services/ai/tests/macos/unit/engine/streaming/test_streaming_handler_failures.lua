@@ -176,7 +176,7 @@ helpers.describe("streaming handler: repeated failures", function()
 	helpers.it("dismisses even when the notification raises", function()
 		Fixture.with_handler(nil, function(f)
 			f.backend = "mlx"
-			f.hooks.notify = function() error("notification centre refused") end
+			f.hooks.notify = function() error("notification center refused") end
 			fail_times(f, 4)
 			eq(#f.hides, 4)
 			eq(f.terminals, 4)

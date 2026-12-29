@@ -230,7 +230,7 @@ function M.finish(origin, outcome, reason, detail)
 		Logger.success(LOG, "Remap engine install (%s) finished its part at step %s.", origin, _session.step)
 		close(M.EVENT.RELEASED)
 	elseif outcome == M.EVENT.CANCELLED then
-		Logger.warn(LOG, "Remap engine install (%s) cancelled by the user at step %s.", origin, _session.step)
+		Logger.warn(LOG, "Remap engine install (%s) canceled by the user at step %s.", origin, _session.step)
 		close(M.EVENT.CANCELLED)
 	elseif outcome == M.EVENT.FAILED then
 		-- The part that failed logs its own failure at its own level (the owned

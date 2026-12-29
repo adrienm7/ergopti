@@ -85,7 +85,7 @@ local function reading_cases()
 
 	helpers.it("names each key as the catalogue or the layout does, with its own fields", function()
 		local result, said = read(user_of({
-			CapsLock = { tap_action = "copy", hold_action = "cmd", colour = 1, tap_action_9 = "x" },
+			CapsLock = { tap_action = "copy", hold_action = "cmd", shade = 1, tap_action_9 = "x" },
 			KeyA = { tap_action = "paste" }, ControlLeft = { hold_modifier = "shift" },
 			F13 = { tap_action = "cut" }, usage_0007_0068 = { tap_action = "undo" },
 			KeyM = {}, KeyB = {}, usage_0007_0001 = {} }))
@@ -100,9 +100,9 @@ local function reading_cases()
 		helpers.assert_eq(said.validated.caps_lock.path, { "keyboards", "built_in", "keys", "CapsLock" })
 		helpers.assert_eq({ said.validated.caps_lock.picker, said.validated.caps_lock.seconds }, { "picker", 0.2 })
 		helpers.assert_eq(said.validated.caps_lock.owner, { "u.toml", true })
-		helpers.assert_eq(said.reports, { "u.toml keyboards.built_in.keys.CapsLock.colour: no tap-hold key has this field" })
+		helpers.assert_eq(said.reports, { "u.toml keyboards.built_in.keys.CapsLock.shade: no tap-hold key has this field" })
 		table.sort(said.refused)
-		helpers.assert_eq(said.refused, { "CapsLock colour", "CapsLock tap_action_9" })
+		helpers.assert_eq(said.refused, { "CapsLock shade", "CapsLock tap_action_9" })
 		helpers.assert_eq(said.info, {
 			"Key 'KeyB' set apart on 'built_in' is unknown to this build: it stays the keyboard's.",
 			"Key 'KeyM' set apart on 'built_in' is unknown to this build: it stays the keyboard's.",

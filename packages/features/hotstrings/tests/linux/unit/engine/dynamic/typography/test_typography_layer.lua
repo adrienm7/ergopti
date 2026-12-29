@@ -218,7 +218,7 @@ helpers.describe("typography layer: the journal", function()
 			typed("'", "motsecret l", "gedit")
 		end)
 		helpers.assert_eq(#lines, 4)
-		for index, expected in ipairs({ { "debug", "initialised" }, { "debug", "is off" },
+		for index, expected in ipairs({ { "debug", "Typography layer initialised" }, { "debug", "is off" },
 			{ "info", "is on (fr rules)" }, { "debug", "Edit (apostrophe)" } }) do
 			helpers.assert_contains(lines[index], expected[1] .. " hotstrings.typography ")
 			helpers.assert_contains(lines[index], expected[2])

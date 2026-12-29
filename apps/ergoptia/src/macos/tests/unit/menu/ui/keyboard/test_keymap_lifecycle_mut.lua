@@ -97,9 +97,9 @@ helpers.describe("menu keymap lifecycle gate contract", function()
 
 	helpers.it("logs a notification that raises instead of propagating it", function()
 		reset()
-		notifications.notify = function() error("no centre", 0) end
+		notifications.notify = function() error("no center", 0) end
 		helpers.assert_eq(Lifecycle.ensure_started(nil, "toggle"), false)
-		helpers.assert_eq(logs[2], PREFIX .. "Keymap start failure notification failed: no centre.")
+		helpers.assert_eq(logs[2], PREFIX .. "Keymap start failure notification failed: no center.")
 		reset()
 		presenter.present = function() error("no presenter", 0) end
 		helpers.assert_eq(Lifecycle.ensure_stopped(nil, "toggle"), false)

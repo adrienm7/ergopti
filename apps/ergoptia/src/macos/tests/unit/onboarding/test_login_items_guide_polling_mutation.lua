@@ -171,7 +171,7 @@ local function login_items_steps_open_settings_cases()
 	for _, case in ipairs({
 		{ "is refused", function() return false end, "false" },
 		{ "answers no boolean", function() return "later" end, "later" },
-		{ "raises", function() error("no centre", 0) end, "no centre" },
+		{ "raises", function() error("no center", 0) end, "no center" },
 	}) do
 		helpers.it("logs a failure notice that " .. case[1], function()
 			with_guide(function(guide, ctx)
