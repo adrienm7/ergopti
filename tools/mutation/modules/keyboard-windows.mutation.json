@@ -748,6 +748,13 @@
 			"reason": "with no batch no key is taken, and _KeyCombinationChordDecide refuses the owner 0 before anything is done, with the same empty answer"
 		},
 		{
+			"file": "{keyboard.package}/src/windows/engine/keys/combinations.ahk",
+			"source": "Chosen := IsObject(Policy) ? Policy.Choose(First, KeyId, TickElapsed(_KeyCombinationChordWaitAt, Now)) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the value stands for no policy left: neither true nor false is a Map, so no chord is taken, and the caller reads Chosen only when the answer is \"chord\""
+		},
+		{
 			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
 			"source": "if !TapHoldSyntheticKeyDown(\"LCtrl\", Companion)",
 			"original": "!",
@@ -1586,6 +1593,21 @@
 			"replacement": "\"\"",
 			"reason": "Critical(\"\") and Critical(\"On\") are the same call, measured on 2.0.26: A_IsCritical is 16 after both",
 			"occurrence": 9
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Seen[Name] := true",
+			"original": "Seen[Name] := true",
+			"replacement": "",
+			"reason": "the last loop of TapHoldReleaseSyntheticKeys goes over the names of a map, so each comes up once, and nothing asks Seen after that loop",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keys/constants.ahk",
+			"source": "Transition := { AttemptedKey: \"\", DeferRollback: true }",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TapHoldRestoreLiftedKey sends one key alone: when TextPressKey refuses it, no key was sent before it, so the rollback this flag puts off has nothing to release"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keys/copilot/copilot_chord.ahk",
