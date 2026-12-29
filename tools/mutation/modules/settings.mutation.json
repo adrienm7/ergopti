@@ -3951,6 +3951,14 @@
 			"replacement": "do end",
 			"occurrence": 2,
 			"reason": "The first line of this callback has just refused every bridge other than uc: the assignment writes the value already there."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/migrate.lua",
+			"source": "local published = rawget(package.loaded, \"core.text.engine.toml_codec.writer\")",
+			"original": "\"core.text.engine.toml_codec.writer\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Nothing is ever published under an empty name, so the line after asks require() for the writer; while one is published, require() answers that same table."
 		}
 	]
 }
