@@ -269,10 +269,11 @@ TrayMenuCancelNavigation() {
 
 ; Resets the tray icon and menu to AHK defaults.
 ; Calling this before ExitApp prevents orphaned tray icons.
+; TraySetIcon() without a file changes nothing: "*" is what restores the default icon.
 TrayMenuDestroy() {
 	try {
 		A_TrayMenu.Delete()
-		TraySetIcon()
+		TraySetIcon("*")
 		A_IconTip := ""
 	}
 }
