@@ -163,6 +163,21 @@ test('a swap of two keys is named in the change, moved or not', async () => {
 	assert.equal(chip(page).change, `=${same}`);
 });
 
+test('a swap made for one system is named by the keys of that system', async () => {
+	const page = await mounted();
+	await page.selectKey('KeyA');
+	page.choose('#le-scope', 'macos');
+	page.type('#le-text', 'é');
+	page.click('#le-apply');
+	page.run("__panel.onSwap(['KeyA', 'KeyS'])");
+	result(page, { score: 30, rank: 1, count: 2, change: 0 });
+	const edit = `é ↔ ${page.run('__editor.current().layers[0].keys.KeyS.text')}`;
+	assert.equal(
+		chip(page).change,
+		`=${page.t('layout_editor.score_chip.unchanged_named', { edit })}`
+	);
+});
+
 test('the chip asks the panel to show itself', async () => {
 	const page = await mounted();
 	page.click('#le-score-open');

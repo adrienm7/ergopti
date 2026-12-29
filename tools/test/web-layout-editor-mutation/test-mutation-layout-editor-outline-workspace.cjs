@@ -172,3 +172,16 @@ test('a layer reached by AltGr is the AltGr level, whatever its name', async () 
 		['alt_right', 'shift+alt_right']
 	);
 });
+
+test('a layer named as a usual level is that level, whatever holds it', async () => {
+	const page = await openSource(
+		layer('base', [], 'KeyA = { text = "a" }') +
+			layer('shift', ['shift_left'], 'KeyA = { text = "A" }')
+	);
+	const tab = page.get('#le-layerbar [data-layer="shift"]');
+	assert.deepEqual([tab.getAttribute('data-level'), tab.textContent], ['shift', 'Shift']);
+	assert.deepEqual(
+		page.$$('#le-layerbar .missing').map((entry) => entry.getAttribute('data-level')),
+		['altgr', 'shift_altgr']
+	);
+});

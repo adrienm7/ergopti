@@ -119,6 +119,17 @@ test('each kind of key has its own looks, name, tooltip and legend', async () =>
 	]);
 });
 
+test('a named key given a text shows the text, not its name', async () => {
+	const page = await openSource(layer('base', [], 'CapsLock = { text = "é" }'));
+	const [looks, name, , legend] = drawn(page, 'CapsLock');
+	assert.equal(looks, 'le-mapped');
+	assert.match(name, /^é Caps Lock: /);
+	assert.equal(
+		legend,
+		'text class=keyviz-legend keyviz-slot-single keyviz-kind-text keyviz-size-single "é"'
+	);
+});
+
 test('the shortcut view draws what each key acts as, and no mapping, move or heat', async () => {
 	const page = await openSource(SOURCE);
 	assert.equal(page.get('#le-board .keyviz-root').getAttribute('data-movable'), 'true');

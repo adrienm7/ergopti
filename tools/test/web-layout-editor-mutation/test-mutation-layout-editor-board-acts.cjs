@@ -123,6 +123,15 @@ test('each key takes the color of its share of the costliest one', async () => {
 	assert.equal(await styles(0, 0), none);
 });
 
+test('the shortcut view shows no color of the analysis', async () => {
+	const page = await boot();
+	page.run(CAPTURE);
+	page.run("__paint({ values: { KeyA: 1 }, max: 1, titles: { KeyA: 'costly' } })");
+	assert.match(button(page, 'KeyA').getAttribute('aria-label'), /costly/);
+	page.click('#le-shortcut-view');
+	assert.doesNotMatch(button(page, 'KeyA').getAttribute('aria-label'), /costly/);
+});
+
 test('the key focused keeps the board’s Tab stop when the colors arrive', async () => {
 	const page = await painted();
 	page.fire(button(page, 'KeyS'), 'focusin');

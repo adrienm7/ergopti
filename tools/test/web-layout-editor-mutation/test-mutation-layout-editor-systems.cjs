@@ -92,10 +92,11 @@ test('a modifier on a key no driver sees holds nothing in the preview either', a
 
 test('a key acting as a letter shows it in capitals, or its place when it has none', async () => {
 	const page = await openSource(
-		BASE + '[keys.KeyD]\nshortcut_key = "KeyB"\n[keys.KeyE]\nshortcut_key = "KeyC"\n'
+		layer('base', [], 'KeyB = { text = "j" }') +
+			'[keys.KeyD]\nshortcut_key = "KeyB"\n[keys.KeyE]\nshortcut_key = "KeyC"\n'
 	);
 	page.click('#le-shortcut-view');
-	assert.equal(page.keyText('KeyD').endsWith('B'), true);
+	assert.equal(page.keyText('KeyD').endsWith('J'), true);
 	assert.equal(page.keyText('KeyE').endsWith('C'), true);
 	assert.equal(page.keyText('KeyE').includes('KeyC'), false);
 });

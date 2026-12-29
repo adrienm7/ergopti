@@ -91,6 +91,7 @@ test('« + » lists the layouts to start from, though none was read before', asy
 	assert.ok(page.$('#le-start'));
 	await page.settle();
 	assert.ok(page.get('#le-start-layout').options.length > 10);
+	assert.equal(page.text('[data-start="ergopti"]'), 'Ergopti');
 });
 
 // ====================================
@@ -99,7 +100,11 @@ test('« + » lists the layouts to start from, though none was read before', asy
 
 test('a layout another tool sends opens in its own tab and changes no other', async () => {
 	const page = await openSource(BASE);
+	await page.openTool('export');
 	await typeOnKey(page, 'KeyA', 'é');
+	await page.editor.openLayout(sent(page, { name: 'First' }));
+	page.click('[data-close-tab="1"]');
+	page.answer(true);
 	await typingName(page, 'Typed');
 	await page.editor.openLayout(sent(page, { name: 'Sent' }));
 	await page.settle();

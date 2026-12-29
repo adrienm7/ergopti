@@ -80,6 +80,21 @@ test('a layout the host opened keeps its name when the language arrives', async 
 	}
 });
 
+test('an edit made before the language arrives is kept, undone or not', async () => {
+	const words = 'layout_editor.default_name';
+	for (const undone of [false, true]) {
+		const page = await boot({ host: { startFrom: undefined, workspace: undefined } });
+		delete page.window._i18n_strings[words];
+		page.click('#le-tab-add');
+		await page.settle();
+		await typeOnKey(page, 'KeyA', 'é');
+		if (undone) page.click('#le-undo');
+		await language(page, { [words]: 'My layout' });
+		if (undone) page.click('#le-redo');
+		assert.deepEqual(page.doc().layers[0].keys.KeyA, { text: 'é' });
+	}
+});
+
 test('the score chip and a refused workspace speak the language that arrives', async () => {
 	const page = await boot({ workspace: 'x' });
 	await language(page, {
@@ -172,6 +187,13 @@ test('a restored tab that cannot be compared with its start says why', async () 
 	assert.deepEqual(names(page), ['Mine']);
 });
 
+test('a store that cannot be read is said on a page with nothing to start from', async () => {
+	const workspace = store(() => Promise.reject({ code: 'workspace_store_failed', path: 'x' }));
+	const page = await boot({ host: { workspace, startFrom: undefined } });
+	assert.equal(page.message().kind, 'error');
+	assert.match(page.message().text, /\(x\)$/);
+});
+
 test('a first text the host gives that does not read is an error', async () => {
 	const page = await boot({ host: { initial: 'not a layout' } });
 	assert.equal(page.message().kind, 'error');
@@ -251,12 +273,18 @@ async function mountedAgain(page, change) {
 
 test('a page without the analysis or a resize observer draws and publishes nothing', async () => {
 	const page = await boot();
+	// The first editor sends its tabs before it is replaced.
+	await page.advance(1000);
 	await mountedAgain(
 		page,
 		'window.LAYOUT_ANALYSIS_PANEL = undefined; window.ResizeObserver = undefined;'
 	);
 	assert.ok(page.$('#le-board'));
 	assert.equal(page.$('#le-score-chip'), null);
+	assert.deepEqual(
+		page.env.console.filter(({ text }) => /is not analy.ed/.test(text)),
+		[]
+	);
 });
 
 test('« Compare » hands over the listed tab silently, or its copy without a Comparer', async () => {
@@ -266,6 +294,7 @@ test('« Compare » hands over the listed tab silently, or its copy without a Co
 	assert.deepEqual(got, ['editor_ergopti_custom']);
 	const copies = () => page.env.console.filter(({ text }) => /compared as a copy/.test(text));
 	assert.equal(copies().length, 0);
+	await typeOnKey(page, 'KeyA', 'é');
 	page.run('window.LAYOUT_ANALYSIS_FILES = undefined;');
 	page.fire('#la-panel-compare', 'click');
 	assert.equal(got.length, 2);
@@ -288,4 +317,31 @@ test('an n-gram shown by the analysis marks its keys on the board', async () => 
 	assert.deepEqual(marked.sort(), ['KeyA', 'KeyS']);
 	page.run('__mark(null)');
 	assert.equal(page.$$('#le-board .la-ngram-key').length, 0);
+});
+
+test('a change of width cancels only the frame it asked for itself', async () => {
+	const page = await boot();
+	await page.advance(1000);
+	await mountedAgain(
+		page,
+		`window.__cancelled = [];
+		window.requestAnimationFrame = () => 7;
+		window.cancelAnimationFrame = (id) => window.__cancelled.push(id);`
+	);
+	const root = page.get('#layout-editor');
+	const [observer] = page.env.observers.filter((entry) => entry.targets.has(root)).slice(-1);
+	for (const width of [800, 640]) observer.callback([{ contentRect: { width } }]);
+	assert.equal(page.window.__cancelled.join(), '0,7');
+});
+
+test('the score chip has its words before the first analysis ends', async () => {
+	const page = await boot({ analysis: true });
+	// Mounted once the language is there: nothing else draws the chip yet.
+	page.run(`
+		const root = document.getElementById('layout-editor');
+		root.replaceChildren();
+		LayoutEditorPage.mount(root, {});
+	`);
+	assert.equal(page.text('.le-score-value'), '—');
+	assert.equal(page.text('.le-score-label'), 'Score');
 });
