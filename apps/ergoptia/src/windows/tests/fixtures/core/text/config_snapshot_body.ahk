@@ -26,7 +26,8 @@ class Manifest {
 		return Rows
 	}
 }
-ManifestSections() => ["ui", "llm.navigation"]
+; « extra » is a table whose settings the manifest does not list.
+ManifestSections() => ["ui", "llm.navigation", "extra"]
 ManifestFeatures() => Manifest.Rows
 ManifestFindEntryByPath(Path) {
 	for Row in Manifest.Rows
@@ -67,7 +68,8 @@ Rows(List) {
 	return Text
 }
 Decoded(Source) => (Snapshot := ConfigTomlDecodeSnapshot(StrReplace(Source, "¶", "`n")), Show(Snapshot.Cache) . " rows" . Rows(Snapshot.Rows) . " arrays" . Rows(Snapshot.ArrayRows) . " skipped " . Snapshot.SkippedRecords)
-for Source in ["", "a = 1", '[ui]¶theme = "dark" # c¶size = 4', "ui.size = 4", "ui = {size = 4, more = {x = 1}}", "ui = {size = {x = 1}}", "[ui]¶size = {x = 1}", "[llm]¶navigation = {on = false}", "llm = {navigation = {on = false, n = 1}}", "[llm.navigation]¶on = false", "[llm]¶other = {a = {b = true}}", "[hotstrings]¶terminators = {a = 1}", "hotstrings = {terminators = {a = 1}}", "[hotstrings]¶personal = {mine = {a = true}}", "[hotstrings.personal]¶mine = {a = true}", "[hotstrings.personal.mine]¶a = {b = 1}", "[hotstrings.other]¶mine = {a = true}",
+Story.One("a new process", () => _ConfigTomlSnapshotReads . " " . _ConfigTomlBootReadMemo)
+for Source in ["", "a = 1", "extra = {x = 1}", '[ui]¶theme = "dark" # c¶size = 4', "ui.size = 4", "ui = {size = 4, more = {x = 1}}", "ui = {size = {x = 1}}", "[ui]¶size = {x = 1}", "[llm]¶navigation = {on = false}", "llm = {navigation = {on = false, n = 1}}", "[llm.navigation]¶on = false", "[llm]¶other = {a = {b = true}}", "[hotstrings]¶terminators = {a = 1}", "hotstrings = {terminators = {a = 1}}", "[hotstrings]¶personal = {mine = {a = true}}", "[hotstrings.personal]¶mine = {a = true}", "[hotstrings.personal.mine]¶a = {b = 1}", "[hotstrings.other]¶mine = {a = true}",
 		"[[ui]]¶size = 1¶[[ui]]¶size = 2", "[[ui.l]]¶a = 1¶[ui.l.b]¶c = 1¶[[ui.l]]¶a = 2", "[[l]]¶[[l.m]]¶a = 1", " [[l]]¶a = [1, {b = true}]", "[[l]]", '["a.b"]¶c = 1', '["a.b"]¶c = {d = 1}', '[ui]¶"" = {x = 1}', "[ui]¶list = [1, true, {a = 1}]", "ui.a = 1¶[ui.b]¶c = 1", '["ui"]¶"size" = 4', "[UI]¶size = 1¶[ui]¶size = 2", '[ui]¶"a b" = 1', "ui = {}", "[ui]", "[ui]¶theme = {}", "deep = {er = {x = 1}}", '"llm.navigation" = {n = 1}', "'ui' = {n = 1}", "a = 1¶a = 2", "a", 'llm = {navigation = {on = "x"}, "a.b" = 2}']
 	Story.One("decode " . Source, Decoded.Bind(Source), , "^$")
 
@@ -103,6 +105,19 @@ for Name, Work in Map("read", ConfigTomlReadSnapshot, "parse", ParseConfigTomlFi
 }
 AfterFailure(Work, File) => (_TomlReadFailures[File] := true, _TomlUnreadableFiles[File] := true, Work(File))
 Tell("parse, writes refused already", (File) => (TOML_RefuseWrites(File, "before"), ParseConfigTomlFile(File), TOML_WriteRefusal(File)), Map("admit1", 0)), Tell("parse, writes refused", (File) => (ParseConfigTomlFile(File), TOML_WriteRefusal(File)), Map("admit1", 0)), Tell("parse, unreadable", (File) => (ParseConfigTomlFile(File), TOML_WriteRefusal(File)), Map("read1", Error("disk")))
+; What was being read of the file when its new cache is published is out of date.
+Overtaken(File) {
+	Owners := _TOML_ParseCacheOwners(), Owners[_TOML_WriteRefusalKey(File)] := {}
+	ParseConfigTomlFile(File)
+	return Owners.Count
+}
+; A process that never reads a hotstring file has no cache of their texts.
+Textless(File) {
+	global _TomlFileCache := unset
+	try return ParseConfigTomlFile(File)
+	finally _TomlFileCache := Map()
+}
+Tell("parse during another read", Overtaken), Tell("parse without a cache of texts", Textless)
 Again(Change, File) {
 	ParseConfigTomlFile(File), First := _ConfigTomlSnapshots[File], Story.Trace := ""
 	switch Change {
