@@ -151,6 +151,19 @@ test('a call made for its effect is removed', () => {
 	assert.deepEqual(gone('x = y\ng()'), ['g() -> do end']);
 });
 
+test('a word only AutoHotkey reserves is a name like another', () => {
+	assert.deepEqual(only('loop.run()\ndefault()\nclass = 1', 'statement'), [
+		'loop.run() -> do end',
+		'default() -> do end'
+	]);
+	assert.deepEqual(only('x = loop\nstatic = case', 'assignment'), [
+		'x = loop -> do end',
+		'static = case -> do end'
+	]);
+	assert.deepEqual(only('x = global - 1', 'arithmetic'), ['- -> +']);
+	assert.deepEqual(only('x = global - 1', 'sign'), []);
+});
+
 test('statements sharing a line are removed one by one', () => {
 	assert.deepEqual(only('x = y f()', 'statement'), ['f() -> do end']);
 	assert.deepEqual(only('f(); g() h()', 'statement'), [

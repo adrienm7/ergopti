@@ -31,12 +31,18 @@ const COMPARISONS = {
 	'>=': ['>', '<']
 };
 const ARITHMETIC = { '+': '-', '-': '+', '*': '/', '/': '*', '%': '*', '//': '*' };
+const words = (text) => new Set(text.split(' '));
 const LANGUAGES = {
 	lua: {
 		swaps: { ...COMPARISONS, '==': ['~='], '~=': ['=='] },
 		words: { true: 'false', false: 'true', and: 'or', or: 'and' },
 		negation: new Set(['not']),
 		nothing: 'nil',
+		// A statement starts with a name and never with one of these.
+		keywords: words(
+			'if then else elseif end for while do repeat until return local function break goto in ' +
+				'and or not nil true false'
+		),
 		openers: new Set(['then', 'do', 'else', 'repeat', 'end', ';']),
 		// What stands before the name of a member; a colon only does in Lua.
 		member: /^[.:]$/,
@@ -61,11 +67,13 @@ const LANGUAGES = {
 		words: { true: 'false', false: 'true', and: 'or', or: 'and' },
 		negation: new Set(['not', '!']),
 		nothing: '""',
+		keywords: words(
+			'if else for while until return local break goto in and or not true false class static ' +
+				'global loop switch case default try catch finally throw continue is as contains'
+		),
 		openers: new Set(['{', '}', 'else', 'try']),
 		member: /^\.$/,
-		enders: new Set(
-			'return break continue throw finally catch loop global static ++ --'.split(' ')
-		),
+		enders: words('return break continue throw finally catch loop global static ++ --'),
 		caseless: true
 	}
 };
@@ -78,13 +86,6 @@ const ASSIGNMENTS = { lua: new Set(['=']), ahk: new Set([':=', '.=']) };
 // Two of these side by side would be read as one token, or as a comment.
 const JOINING = [/\w/, /[-+*/<>=~!&|:.%^]/];
 const CLOSING = { '(': ')', '[': ']', '{': '}' };
-// A statement starts with a name and never with one of these.
-const KEYWORDS = new Set(
-	(
-		'if then else elseif end for while do repeat until return local function break goto in and or not ' +
-		'nil true false class static global loop switch case default try catch finally throw continue is as contains'
-	).split(' ')
-);
 const CONSTANTS = /^(?:nil|true|false)$/i;
 const VALUE_WORDS = /^(?:and|or|not)$/i;
 const AHK_STATEMENT_SIGNS = new Set(['++', '--', '!', '{']);
@@ -193,10 +194,10 @@ function returnEnd(tokens, start) {
 }
 
 /** Whether a token ends a value, so that a sign after it is binary. */
-function endsValue(token) {
+function endsValue({ keywords }, token) {
 	if (!token) return false;
 	if (token.type === 'operator') return [')', ']', '}'].includes(token.text);
-	return !(token.type === 'name' && KEYWORDS.has(token.text) && !CONSTANTS.test(token.text));
+	return !(token.type === 'name' && keywords.has(token.text) && !CONSTANTS.test(token.text));
 }
 
 /** Whether an angle bracket belongs to a Lua attribute, as in `local v <const>`. */
@@ -220,7 +221,7 @@ function operatorMutants({ tokens, rules, language, add }, index) {
 	const { text } = tokens[index];
 	if (language === 'lua' && inAttribute(tokens, index)) return;
 	for (const swap of rule(rules.swaps, text) || []) add(index, index, swap, 'comparison');
-	const binary = endsValue(tokens[index - 1]);
+	const binary = endsValue(rules, tokens[index - 1]);
 	const opposite =
 		language === 'ahk' && !isAhkArithmetic(tokens, index) ? null : rule(ARITHMETIC, text);
 	if (opposite && binary) add(index, index, opposite, 'arithmetic');
@@ -311,8 +312,8 @@ function labelColon(tokens, start) {
 }
 
 /** Whether another statement can follow a token. */
-function endsStatement({ enders }, token) {
-	return endsValue(token) || enders.has(token.text.toLowerCase());
+function endsStatement(rules, token) {
+	return endsValue(rules, token) || rules.enders.has(token.text.toLowerCase());
 }
 
 /** Whether a statement can start at a token. */
@@ -329,7 +330,7 @@ function opensStatement({ tokens, rules, tables, labels, language }, index) {
 /** A call made for its effect, removed. */
 function statementMutants(context, index, word) {
 	const { tokens, language, add } = context;
-	if (KEYWORDS.has(word) || !opensStatement(context, index)) return;
+	if (context.rules.keywords.has(word) || !opensStatement(context, index)) return;
 	const end = callEnd(tokens, index);
 	if (end === -1) return;
 	const next = tokens[end];
@@ -362,7 +363,7 @@ function leavesValue({ tokens, rules, language }, start, index) {
 	if (type === 'operator')
 		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
 	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
-	if (language === 'lua') return KEYWORDS.has(text) || endsValue(before);
+	if (language === 'lua') return rules.keywords.has(text) || endsValue(rules, before);
 	return below && endsStatement(rules, before);
 }
 
@@ -386,7 +387,7 @@ function valueEnd(context, start) {
 /** An assignment, removed: a declaration stays, since its name must exist. */
 function assignmentMutants(context, index, word) {
 	const { tokens, language, add } = context;
-	if (KEYWORDS.has(word) || !opensStatement(context, index)) return;
+	if (context.rules.keywords.has(word) || !opensStatement(context, index)) return;
 	const sign = assignmentSign(tokens, index, language);
 	if (sign === -1) return;
 	const end = valueEnd(context, sign + 1);
