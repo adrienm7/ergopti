@@ -105,7 +105,7 @@ _LLM_Common_ParseInferenceJson(raw) {
 			i += 1
 		}
 		if (depth > 0)
-			throw Error("ergopti_plus: inference.json is cut inside its section " . section_name)
+			throw Error("inference.json is cut inside its section " . section_name)
 		section_body := SubStr(raw, section_start, i - section_start - 1)
 		if (SubStr(section_name, 1, 1) != "_") {
 			out[section_name] := _LLM_Common_ParseSectionBody(section_body)
@@ -203,7 +203,7 @@ _LLM_Common_GetStringArray(section, key) {
 		i += 1
 	}
 	if (depth > 0)
-		throw Error("ergopti_plus: inference.json is cut inside its section " . section)
+		throw Error("inference.json is cut inside its section " . section)
 	sec_body := SubStr(raw, sec_start, i - sec_start - 1)
 	; Locate the array value within the section: "key": [ ... ]
 	if !RegExMatch(sec_body, '"' . key . '"\s*:\s*\[', &key_match)
@@ -220,7 +220,7 @@ _LLM_Common_GetStringArray(section, key) {
 		i += 1
 	}
 	if (depth > 0)
-		throw Error("ergopti_plus: inference.json is cut inside its list " . section . "." . key)
+		throw Error("inference.json is cut inside its list " . section . "." . key)
 	arr_body := SubStr(sec_body, arr_start, i - arr_start - 1)
 	; Extract and unescape each quoted string element.
 	result := []

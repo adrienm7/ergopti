@@ -22,10 +22,15 @@ _BBCA_Log(State, Line) {
 		State["sink_error"] := Failure
 }
 
+; The answer Backboard gives once the assistant exists.
+_BBCA_AssistantReply() {
+	return '{"assistant_id":"asst_private","name":"Ergopti+"}'
+}
+
 _BBCA_Post(State, Resolved, Url, Payload, OnSuccess, OnFail, TimeoutMs := 0, Kind := "") {
 	Id := _BBCR_Post(State, Resolved, Url, Payload, OnSuccess, OnFail, TimeoutMs, Kind)
 	if State["mode"] == "old-stage-throws" && State["records"].Length == 1 {
-		_BBCR_Complete(State["records"][1], '{"assistant_id":"asst_private","name":"Ergopti+"}')
+		_BBCR_Complete(State["records"][1], _BBCA_AssistantReply())
 		throw Error("Controlled old transport return after its synchronous success.")
 	}
 	return Id
@@ -37,7 +42,7 @@ _BBCA_Exercise(State) {
 	AssertTrue(Id is Integer && Id > 0)
 	First := State["records"][1]
 	if State["mode"] != "old-stage-throws"
-		_BBCR_Complete(First, '{"assistant_id":"asst_private","name":"Ergopti+"}')
+		_BBCR_Complete(First, _BBCA_AssistantReply())
 	if IsObject(State["sink_error"])
 		throw State["sink_error"]
 	if State["mode"] == "cancelall-gap" {
@@ -60,7 +65,7 @@ _BBCA_Exercise(State) {
 			AssertFalse(_LLM_Remote_BackboardExchanges.Has(Id), "a retained stale callback cannot revive a logical owner")
 			AssertEqual(0, State["successes"], "late delivery must remain silent after real public cancellation")
 		} else if State["mode"] == "repeated-reply" {
-			First["entry"]["on_success"].Call('{"assistant_id":"asst_private","name":"Ergopti+"}', "")
+			First["entry"]["on_success"].Call(_BBCA_AssistantReply(), "")
 			AssertEqual(2, State["records"].Length, "an assistant announced twice gets one message")
 			Repeat := Current["entry"]["on_success"]
 			_BBCR_Complete(Current, '{"content":"golden successor","status":"COMPLETED"}')
