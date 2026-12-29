@@ -16,18 +16,7 @@ const test = require('node:test');
 const { boot } = require('../lib/mutation-layout-editor-page.cjs');
 const keys = require('../lib/mutation-layout-editor-keys.cjs');
 
-const { onKey, mapping, undoStep, choices } = keys;
-
-/** Drags one board key onto another with the pointer, as keyviz reads it. */
-function drag(page, from, to, held = {}) {
-	const key = (code) => page.get(`#le-board [data-code="${code}"]`);
-	page.document.elementFromPoint = () => key(to);
-	const start = { button: 0, clientX: 0, clientY: 0 };
-	const end = { clientX: 100, clientY: 100 };
-	page.fire(key(from).querySelector('.keyviz-button'), 'pointerdown', start);
-	page.fire(key(to), 'pointermove', end);
-	page.fire(key(to), 'pointerup', { ...end, ...held });
-}
+const { onKey, mapping, undoStep, choices, drag } = keys;
 
 const pair = (page, layer = 'base') => [mapping(page, 'KeyB', layer), mapping(page, 'KeyC', layer)];
 

@@ -100,12 +100,13 @@ test('the preview is a titled bar, and says the dead key it waits on', async () 
 test('the export is a report by target, its notes, then one download form', async () => {
 	const page = await openSource(SOURCE);
 	await page.openTool('export');
+	const say = (key) => page.t(`layout_editor.${key}`);
 	assert.deepEqual(shown(page, '#le-export', ['select', 'table']), [
 		'section class=le-export id=le-export',
 		'  h2 "Export"',
 		'  table class=le-report id=le-report',
-		'  p class=le-note "Unzip the macOS bundle into ~/Library/Keyboard Layouts, then add the layout in the system settings; Ergoptia installs it directly."',
-		'  p class=le-note id=le-dll-note "Windows: the .klc and the keyboard DLLs (x86, x64, ARM64 and the 32-bit copy a 64-bit Windows keeps) download here, built in the page. The installer (.exe) comes from the repository tool (node tools/kbd-dll.cjs build)."',
+		`  p class=le-note ${JSON.stringify(say('export.bundle_note'))}`,
+		`  p class=le-note id=le-dll-note ${JSON.stringify(say('export.windows_dll_note'))}`,
 		'  p class=le-note id=le-kbe-note "KbdEdit .kbe: not offered, because KbdEdit encrypts that format. KbdEdit imports the .keylayout and the Windows .klc downloaded here."',
 		'  p class=le-buttons le-export-download',
 		'    label class=le-inline "Format:"',
@@ -125,9 +126,9 @@ test('the export is a report by target, its notes, then one download form', asyn
 			['macos', 'macOS layout'],
 			['linux', 'Linux XKB'],
 			['windows', 'Windows KLC'],
-			['driver_macos', 'Ergoptia on macOS'],
-			['driver_linux', 'Ergoptia on Linux'],
-			['driver_windows', 'Ergoptia on Windows'],
+			['driver_macos', say('target.driver_macos')],
+			['driver_linux', say('target.driver_linux')],
+			['driver_windows', say('target.driver_windows')],
 			['web', 'Website emulation']
 		]
 	);
@@ -152,6 +153,7 @@ test('an application offers its two installs under the downloads, each with its 
 	const host = { platform: 'macos', install: done, emulate: done, exportAssets: undefined };
 	const page = await openSource(SOURCE, { host });
 	await page.openTool('export');
+	const say = (key) => page.t(`layout_editor.${key}`);
 	const lines = shown(page, '#le-export', ['select', 'table', 'tr']);
 	const from = lines.findIndex((line) => line.includes('id=le-export-download'));
 	assert.deepEqual(lines.slice(from), [
@@ -159,8 +161,8 @@ test('an application offers its two installs under the downloads, each with its 
 		'  p class=le-buttons',
 		'    button type=button id=le-install class=primary "Install on the system"',
 		'    button type=button id=le-emulate "Emulate without installing"',
-		'  p class=le-note id=le-install-hint "Install: the system gets the layout itself; it types everywhere, even without Ergoptia. What the system cannot hold natively is listed per target in the export table."',
-		'  p class=le-note id=le-emulate-hint "Emulate: Ergoptia types the layout over the system one while it runs; nothing is installed and no admin rights are needed."'
+		`  p class=le-note id=le-install-hint ${JSON.stringify(say('install_hint'))}`,
+		`  p class=le-note id=le-emulate-hint ${JSON.stringify(say('emulate_hint'))}`
 	]);
 	assert.ok(lines.some((line) => line.includes(page.t('layout_editor.export.targets_note'))));
 });

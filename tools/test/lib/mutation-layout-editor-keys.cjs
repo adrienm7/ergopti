@@ -53,4 +53,15 @@ const texts = (page, selector) => page.$$(selector).map((node) => node.textConte
 const choices = (page, selector) =>
 	page.get(selector).options.map((option) => [option.value, option.textContent]);
 
-module.exports = { onKey, mapping, applyMapping, undoStep, texts, choices };
+/** Drags one board key onto another with the pointer, as keyviz reads it. */
+function drag(page, from, to, held = {}) {
+	const key = (code) => page.get(`#le-board [data-code="${code}"]`);
+	page.document.elementFromPoint = () => key(to);
+	const start = { button: 0, clientX: 0, clientY: 0 };
+	const end = { clientX: 100, clientY: 100 };
+	page.fire(key(from).querySelector('.keyviz-button'), 'pointerdown', start);
+	page.fire(key(to), 'pointermove', end);
+	page.fire(key(to), 'pointerup', { ...end, ...held });
+}
+
+module.exports = { onKey, mapping, applyMapping, undoStep, texts, choices, drag };

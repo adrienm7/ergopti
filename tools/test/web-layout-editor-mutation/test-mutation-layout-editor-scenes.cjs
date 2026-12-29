@@ -21,7 +21,8 @@ const {
 	onKey,
 	applyMapping,
 	mapping,
-	undoStep
+	undoStep,
+	drag
 } = require('../lib/mutation-layout-editor-keys.cjs');
 
 const BASE = layer('base', [], 'KeyA = { text = "a" }, KeyB = { text = "b" }');
@@ -40,17 +41,6 @@ async function importTwo(page) {
 		content: source.replace(/name = "[^"]*"/, `name = "${name}"`)
 	});
 	await page.chooseFiles('#le-tabs-import-file', [file('One'), file('Two')]);
-}
-
-/** Drags one board key onto another with the pointer, as keyviz reads it. */
-function drag(page, from, to) {
-	const key = (code) => page.get(`#le-board [data-code="${code}"]`);
-	page.document.elementFromPoint = () => key(to);
-	const start = { button: 0, clientX: 0, clientY: 0 };
-	const end = { clientX: 100, clientY: 100 };
-	page.fire(key(from).querySelector('.keyviz-button'), 'pointerdown', start);
-	page.fire(key(to), 'pointermove', end);
-	page.fire(key(to), 'pointerup', end);
 }
 
 /** The cells of each row of the board's table, once unfolded. */
