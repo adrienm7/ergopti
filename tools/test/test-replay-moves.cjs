@@ -41,7 +41,10 @@ const context = () => ({
 	ids: { kit: 'kit', 'kit.box': 'kit/box' },
 	exists: (file) => known.has(file),
 	importsSiblings: () => false,
-	helpers: [{ files: /^checks\//, call: 'load', folder: 'kit/box' }]
+	helpers: [
+		{ files: /^checks\//, call: 'load', folder: 'kit/box' },
+		{ files: /^lists\//, folder: 'kit/box' }
+	]
 });
 const follow = (text, file) => followNames(text, file, places.get(file) ?? file, context());
 
@@ -72,6 +75,11 @@ assert.equal(
 	"const BOX = repo('kit.box');\npath.join(BOX, 'one/tool.cjs');\n"
 );
 assert.equal(follow("load('tool.cjs');\n", 'checks/a.cjs'), "load('one/tool.cjs');\n");
+assert.equal(
+	follow("['kit', 'tool.cjs', 'the tool.cjs', 'stay.py']\n", 'lists/a.cjs'),
+	"['kit', 'one/tool.cjs', 'the tool.cjs', 'stay.py']\n",
+	'a list names its tools alone'
+);
 for (const silent of ["load('tool.cjs');\n", "say('tool.cjs');\nOTHER / 'note.txt'\n"])
 	assert.equal(follow(silent, 'main.cjs'), silent, 'no folder said, nothing guessed');
 

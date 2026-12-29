@@ -22,13 +22,14 @@ Several `--group` run in the order of the list, which is the order they land in.
 
 Everything is data in `tools/maintainer/moves/`:
 
-| File                 | Holds                                                                                                                  |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `groups.json`        | The groups: their kind, their files below, the commit message                                                          |
-| `<group>.tsv`        | One move per line, as [split-folder](split-folder.md) reads it. The `*` rows place the files another branch adds later |
-| `<group>.edits.json` | The replacements no rule derives, each with enough text around it to occur once                                        |
-| `helpers.json`       | The test helpers that take a tool by its bare name, and the folder they look in                                        |
-| `projections.json`   | The pins of an earlier text a test rebuilds from a live file, and how to rebuild it                                    |
+| File                         | Holds                                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `groups.json`                | The groups: their kind, their files below, the commit message                                                                             |
+| `<group>.tsv`                | One move per line, as [split-folder](split-folder.md) reads it. The `*` rows place the files another branch adds later                    |
+| `<group>.edits.json`         | The replacements no rule derives, each with enough text around it to occur once, or `files` and `pattern` for the same line in many files |
+| `helpers.json`               | The test helpers that take a tool by its bare name (`call`), or files that list such tools, and the folder they look in                   |
+| `packages/<group>/move.json` | What a group of kind `package` moves, and the mounts that serve the old folders, as `move-to-package.cjs` reads it                        |
+| `projections.json`           | The pins of an earlier text a test rebuilds from a live file, and how to rebuild it                                                       |
 
 ## What the command does
 

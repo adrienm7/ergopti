@@ -1,1 +1,22 @@
-[]
+[
+	{
+		"file": "{ergoptia.shared}/tests/lua/core/runner_poisoned_path.lua",
+		"old": "\"/absolute-command-paths-allowlist.json\"",
+		"new": "\"/ledgers/absolute-command-paths-allowlist.json\""
+	},
+	{
+		"file": "{tools}/mutation/modules/linux-install.mutation.json",
+		"old": "{tools.test}/test-linux-*.cjs",
+		"new": "{tools.test}/linux/**/test-linux-*.cjs"
+	},
+	{
+		"file": "{tools}/mutation/modules/linux-install.mutation.json",
+		"old": "{tools.test}/test-linux-*.py",
+		"new": "{tools.test}/linux/**/test-linux-*.py"
+	},
+	{
+		"file": "{tools}/mutation/modules/tools-lib-a-l.mutation.json",
+		"old": "{tools.test}/test-lib-*.cjs",
+		"new": "{tools.test}/**/test-lib-*.cjs"
+	}
+]

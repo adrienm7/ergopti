@@ -21,6 +21,7 @@
  *              several folders it stays and is listed.
  *   --helpers  a JSON list of the test helpers that take a tool of a split folder by its
  *              bare name: { files: a glob, call: their names as a pattern, folder }.
+ *              Without `call`, the files list such tools, each a whole text in quotes.
  *   --touched  writes the rewritten paths, one per line, for an exact `git add`.
  *
  * FEATURES & RATIONALE:
@@ -121,7 +122,7 @@ function readRange(range, tracked) {
 /**
  * The test helpers that take a tool by its bare name.
  * @param {string|null} file The --helpers file.
- * @returns {{files: RegExp, call: string, folder: string}[]}
+ * @returns {{files: RegExp, call?: string, folder: string}[]}
  */
 function readHelpers(file) {
 	if (!file) return [];
