@@ -70,7 +70,7 @@ global TAPHOLD_ROLL_MODIFIER_BITS := [[0x10000, "Ctrl", "^"], [0x20000, "Alt", "
 ; hold was pressed, until the key's owner reads it. Owned here and reached
 ; through this accessor only, so it exists whatever the include order.
 _TapHoldRollState() {
-	static State := Map("key", "", "sc", 0, "name", "", "down_at", 0, "threshold_ms", 0,
+	static State := Map("key", "", "sc", 0, "down_at", 0, "threshold_ms", 0,
 		"tap_fn", 0, "press_fn", 0, "queue", [], "waiting", false, "generation", 0,
 		"tapping", "", "tap_down_at", 0, "late", [], "outcomes", Map(), "owner", 0)
 	return State
@@ -240,7 +240,6 @@ TapHoldOwnRoll(KeyId, KeyName, TapThresholdSec, TapFn, PressHoldFn, OwnHoldFn, P
 		State["owner"] := Owner
 		State["key"] := KeyId
 		State["sc"] := _TapHoldScanCodeOf(KeyId)
-		State["name"] := KeyName
 		State["down_at"] := StartedAt
 		State["threshold_ms"] := TapThresholdSec * 1000
 		State["tap_fn"] := TapFn

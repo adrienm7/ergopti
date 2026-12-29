@@ -42,7 +42,7 @@ class NativeProcesses:
             raise RuntimeError("native process enumeration failed")
         buffer = (ctypes.c_int * (size // ctypes.sizeof(ctypes.c_int) + 1024))()
         used = self.lib.proc_listpids(1, 0, buffer, ctypes.sizeof(buffer))
-        if used <= 0 or used >= ctypes.sizeof(buffer):
+        if used < ctypes.sizeof(ctypes.c_int) or used >= ctypes.sizeof(buffer):
             raise RuntimeError("native process enumeration failed or overflowed")
         return [
             pid
@@ -94,8 +94,6 @@ def cleanup(native, executable, launcher):
             if time.monotonic() >= deadline:
                 break
             time.sleep(0.1)
-        if not native.matching(executable):
-            break
     if native.matching(executable):
         raise RuntimeError("exact Hammerspoon owner did not exit")
     try:

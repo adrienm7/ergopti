@@ -124,6 +124,8 @@ async function checkOnce() {
 		suite: 's',
 		roots: ['copy'],
 		...keeper(),
+		sources: new Map([['fit.ahk', { functions: [], ids: [] }]]),
+		coverage: { once: new Map() },
 		each: async (list, work) => {
 			for (const item of list) await work(item, 0);
 		}
@@ -187,6 +189,8 @@ async function checkBudget() {
 		suite: 's',
 		roots: ['copy'],
 		...keeper(),
+		sources: new Map([['fit.ahk', { functions: [], ids: [] }]]),
+		coverage: { once: new Map() },
 		each: async (list, work) => {
 			for (const item of list) await work(item, 0);
 		}

@@ -246,7 +246,7 @@ function nextEntry() {
 	edEntry = { si: edEntry.si, ei: null };
 	document.getElementById('entry-modal-title').textContent = (
 		_t('editor.hotstrings.add_entry_title') || 'Create a hotstring — Section « %s »'
-	).replace('%s', section.description || section.name);
+	).replace('%s', () => section.description || section.name);
 	resetEntryForm();
 	focusUnlessMoved(() => document.getElementById('e-trig').focus(), EDIT_FOCUS_DELAY_MS);
 }
@@ -261,10 +261,9 @@ function askAboutTaken(trigger, taken, save) {
 	const question =
 		_t('editor.hotstrings.err_trigger_dup_msg') ||
 		'The trigger <strong>%s</strong> already exists in <em>%s</em>.<br><br>Do you really want to redefine it?';
+	const names = [toShown(trigger), taken.section.description || taken.section.name];
 	showConfirm(
-		question
-			.replace('%s', () => escapeHtml(toShown(trigger)))
-			.replace('%s', () => escapeHtml(taken.section.description || taken.section.name)),
+		question.replace(/%s/g, () => escapeHtml(names.shift())),
 		save,
 		{
 			okLabel: _t('editor.hotstrings.btn_redefine') || 'Redefine',
@@ -301,4 +300,15 @@ function saveEntry(andNew) {
 	const bothOn = entry.enabled !== false && taken && taken.entry.enabled !== false;
 	if (bothOn) askAboutTaken(entry.trigger, taken, save);
 	else save();
+}
+
+/** Says how the entry expands, naming the magic key when it expands at once. */
+function updateAutoDesc() {
+	document.getElementById('desc-auto').innerHTML = document.getElementById('cb-auto').checked
+		? (
+				_t('editor.hotstrings.desc_auto_on') ||
+				'Expands immediately (ideal for triggers ending with %s).'
+			).replace('%s', escapeHtml(magicKeyDisplay(TRIGGER_CHAR)))
+		: _t('editor.hotstrings.desc_auto_off') ||
+			'Requires Space or Enter to expand (recommended for autocorrect).';
 }

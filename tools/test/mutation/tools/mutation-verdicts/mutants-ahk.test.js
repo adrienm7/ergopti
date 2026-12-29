@@ -82,6 +82,65 @@ test('a call starts a statement after a brace, else or try, and is removed whole
 	assert.deepEqual(gone('x := y\nG()'), ['G() -> ']);
 });
 
+test('a statement after a line that ends by itself is removed too', () => {
+	for (const word of ['return', 'break', 'continue', 'throw', 'finally', 'catch', 'loop'])
+		for (const line of [word, word.toUpperCase(), 'global', 'static', 'i++', 'i--']) {
+			const source = `${line}\nb := 1\ng(b)`;
+			assert.deepEqual(only(source, 'assignment'), ['b := 1 -> '], source);
+			assert.deepEqual(only(source, 'statement'), ['g(b) -> '], source);
+			assert.deepEqual(only(`${line}\ng(b)`, 'statement'), ['g(b) -> '], source);
+		}
+	assert.deepEqual(only('return g(b)', 'statement'), [], 'a returned value is no statement');
+});
+
+test('a keyword before brackets is no call', () => {
+	for (const word of ['if', 'while', 'for', 'loop', 'switch', 'catch', 'return', 'throw'])
+		assert.deepEqual(only(`${word} (a)\n\tg()`, 'statement'), ['g() -> '], word);
+});
+
+test('a switch label opens statements, on its line and below', () => {
+	for (const label of [
+		'case 1:',
+		'case "a", b[1]:',
+		'case (a ? b : c):',
+		'case a ? b : c:',
+		'Default:'
+	]) {
+		assert.deepEqual(only(`${label} g()`, 'statement'), ['g() -> '], label);
+		assert.deepEqual(only(`${label}\n\tx := 1\n\tg()`, 'assignment'), ['x := 1 -> '], label);
+		assert.deepEqual(only(`${label} return x`, 'return'), ['x -> ""'], label);
+		assert.deepEqual(
+			only(`${label}\n\tif x\n\t\tg()`, 'condition'),
+			['x -> (true)', 'x -> (false)'],
+			label
+		);
+	}
+});
+
+test('no other colon opens a statement', () => {
+	for (const source of [
+		'x := a ? b : g()',
+		'x := a ? b\n: g()',
+		'case 1: x := a ? b : g()',
+		'case f(1\n: g())',
+		'case [1: g()',
+		'x := { a: g() }',
+		'case 1\ng(a: h())'
+	])
+		assert.ok(!only(source, 'statement').some((mutant) => mutant.startsWith('g() ')), source);
+});
+
+test('a boolean after a colon is a value', () => {
+	assert.deepEqual(only('x := a ? b : true', 'boolean'), ['true -> false']);
+	assert.deepEqual(only('x := { a: false }', 'boolean'), ['false -> true']);
+	assert.deepEqual(only('x := a.true', 'boolean'), [], 'a member is a name');
+});
+
+test('a value ending in a step leaves the next line alone', () => {
+	assert.deepEqual(only('x := i++\ng()', 'assignment'), ['x := i++ -> ']);
+	assert.deepEqual(only('x := i--\ng()', 'assignment'), ['x := i-- -> ']);
+});
+
 test('an assignment with := or .= is removed, not a comparison or a fat arrow', () => {
 	const gone = (source) => only(source, 'assignment');
 	assert.deepEqual(gone('x := 1'), ['x := 1 -> ']);

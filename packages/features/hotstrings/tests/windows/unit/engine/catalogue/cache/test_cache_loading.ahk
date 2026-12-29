@@ -68,6 +68,9 @@ _CLD_Matches() {
 			Rows.DeleteProp(Name), AssertEqual(0, Same()), Rows.%Name% := Kept
 		}
 		AssertEqual(0, _HotstringsCacheInventoryMatches({ SourceIndex: Index, SourceInventory: Rows.SourceInventory }, false))
+		Rows.SourceIndex := { hash: Index.hash }
+		AssertEqual(0, Same(), "a receipt without its path proves nothing")
+		Rows.SourceIndex := Index
 		AssertEqual(1, Same())
 		FileAppend("`n", Root . "rolls.toml", "UTF-8-RAW"), AssertEqual(0, Same(), "a shipped file changed")
 		Rolls.hash := CryptoSha256(FileRead(Root . "rolls.toml", "UTF-8")), AssertEqual(1, Same())
@@ -158,6 +161,32 @@ _CLD_Loads() {
 	_CLD_With(Empty, Fakes*)
 }
 Test("kept hotstrings: the shipped files are read again only when needed (kept-hotstrings)", _CLD_Loads)
+
+; A kept file that matches is loaded as it is: the shipped files are not read.
+_CLD_KeptIsUsed() {
+	Body(Root) {
+		global _HS_CACHE_LOADED, _HS_CACHE_ROWS
+		HotstringsCacheEnsure()
+		_HS_CACHE_LOADED := false
+		Builds := []
+		_HUI_With([[_HotstringsCacheBuildRows, _HUI_Note(Builds, "build")]], HotstringsCacheEnsure)
+		AssertExact("0 1 1", Builds.Length . " " . _HS_CACHE_LOADED . " " . _HS_CACHE_ROWS.SourceReceiptComplete)
+	}
+	_CLD_With(Body, [LoggerDone, (*) => 0])
+}
+Test("kept hotstrings: a kept file that matches is not made again (kept-hotstrings)", _CLD_KeptIsUsed)
+
+; Without a shared folder there is nothing to load yet, and no error.
+_CLD_NoSharedFolder() {
+	Body(Root) {
+		global _SharedDir, _HS_CACHE_LOADED
+		_SharedDir := unset
+		AssertExact("", _EXP_Answer(HotstringsCacheEnsure))
+		AssertEqual(0, _HS_CACHE_LOADED)
+	}
+	_CLD_With(Body)
+}
+Test("kept hotstrings: nothing is loaded before the shared folder is known (kept-hotstrings)", _CLD_NoSharedFolder)
 
 ; The rows of an earlier loading: they note whether a key could interrupt their
 ; replacement.
@@ -263,6 +292,10 @@ _CLD_Registers() {
 		Run("0  e f Category=bare FinalResult=0 IsRepeat=0 Priority=0 Section= SourceTrigger=e TimeActivationSeconds=0", "bare", {}, "", 0)
 		Run("0  g h Category=seven FinalResult=0 IsRepeat=0 Priority=9 Section= SourceTrigger=g TimeActivationSeconds=0", "seven", {}, 0)
 		Run("", "none", {}, 0)
+		Seen.Length := 0
+		_HUI_With(Fakes, () => _HsCacheRegisterRows("bare", [Short], {}, 0))
+		AssertExact("0  e f Category=bare FinalResult=0 IsRepeat=0 Priority=" . HSE_PRIORITY_COMMON . " Section= SourceTrigger=e TimeActivationSeconds=0",
+			_HUI_Join(Seen, "; "), "rows given no priority take the common one")
 	} finally ScriptInformation := SavedInfo, _HS_CACHE_ROWS := SavedRows
 }
 Test("kept hotstrings: each one is registered with its section's options (kept-hotstrings)", _CLD_Registers)

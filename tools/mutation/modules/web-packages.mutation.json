@@ -1,0 +1,56 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{ergoptia.android}/tools/build-apk.cjs",
+				"{ergoptia.android}/tools/make-assets.mjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.android}/tools/build-apk.cjs",
+			"source": "const VERSION = JSON.parse(fs.readFileSync(path.join(ANDROID, 'data', 'release.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text"
+		},
+		{
+			"file": "{ergoptia.android}/tools/build-apk.cjs",
+			"source": "write('drawable/icon_plain.xml', star(stars.slice(-1)));",
+			"original": "-",
+			"replacement": "",
+			"reason": "the logo is refused unless it has exactly two stars, so slice(-1) and slice(1) both keep the second"
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-assets.mjs",
+			"source": "const read = (file) => fs.readFileSync(file, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes: the template and JSON.parse decode them as UTF-8, and the dictionary is cut at ASCII marks before its two byte slices are joined as UTF-8 text"
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-assets.mjs",
+			"source": "if (from < 0 || to < 0) throw new Error('dictionary: its completions were not found');",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the second test, to < 0: to is searched from the completions mark, so it is -1 or after it and never 0"
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-assets.mjs",
+			"source": "if (from < 0 || to < 0) throw new Error('dictionary: its completions were not found');",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the second test, to < 0: to is -1 or the place of an end mark after the completions mark, which is never 0"
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-assets.mjs",
+			"source": "fs.mkdirSync(folder, { recursive: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "out/ always exists here: the folders of out/assets were just made with recursive, so the languages folder is made either way"
+		}
+	]
+}
