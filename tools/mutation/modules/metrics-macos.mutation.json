@@ -2436,6 +2436,358 @@
 			"replacement": "2",
 			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
 			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "local _audio_rearm_version = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with a copy of itself, so where it starts is never seen."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "local _context_refresh_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only compared for equality with a copy of itself, so where it starts is never seen."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "return InitGuard.ready(Logger, LOG, _state and _is_paused, func_name, \"M.init()\", \"dependencies not initialized\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The initialization stores the state and the pause question together, so either both are there or neither is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if dist > 0 then _state.mouse_distance_px = _state.mouse_distance_px + dist end",
+			"original": "dist > 0",
+			"replacement": "true",
+			"reason": "A distance of zero, the only one the condition holds back, adds nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if dist > 0 then _state.mouse_distance_px = _state.mouse_distance_px + dist end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A distance of zero, the only one the two differ on, adds nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_active_tasks[load_task] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table keeps the task alive through its key, whatever the value."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if (RowFormat.is_idle(idle_ms) or idle_ms > SESSION_TIMEOUT_MS) and #_state.buffer_events > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A silence as long as the session limit is far beyond the cut of a typed row, which the first half of the condition already tells.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_context_refresh_generation = _context_refresh_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_context_refresh_generation = _context_refresh_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number is only compared for equality, and a step down makes it as new as a step up unless another place steps up in between, which the start and the stop do only after canceling this timer.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The two events that ask for a refresh ignore its answer.",
+			"occurrence": 6
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if handle then _context_refresh_timers[handle] = nil end",
+			"original": "handle",
+			"replacement": "true",
+			"reason": "A timer whose arming was committed has its handle, and one that was not has already returned above."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "or _hardware_watchers_enabled ~= true",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The watchers are switched off only by a stop or a failed start, and both change the generation compared just before."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "or _state == nil",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The state is stored once and never taken away, so its absence is never the reason."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if not ok_tracker or type(tracker) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A module that cannot be loaded leaves the text of its error, which is no table either."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if type(handle) == \"table\" then _context_refresh_timers[handle] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The timers are read by their keys, whatever the value."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The two events that ask for a refresh ignore its answer.",
+			"occurrence": 7
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The two events that ask for a refresh ignore its answer.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if owner.callback_installed then",
+			"original": "owner.callback_installed",
+			"replacement": "true",
+			"reason": "A followed output has its callback from the start until the moment it is let go, a few lines below."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "owner.callback_installed = false",
+			"original": "owner.callback_installed = false",
+			"replacement": "do end",
+			"reason": "The output is let go on the next lines, so nothing reads the mark again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "owner.callback_installed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The output is let go on the next lines, so nothing reads the mark again."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if _audio_device == owner then _audio_device = nil end",
+			"original": "_audio_device == owner",
+			"replacement": "true",
+			"reason": "Another output is taken only by a change that is refused while one is in progress, so the one held is still the one being let go."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if _audio_callback_installed then",
+			"original": "_audio_callback_installed",
+			"replacement": "true",
+			"reason": "The callback is installed before the watcher starts and removed after it stops, so past the first line it is always there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if _audio_device_busy then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A change inside a change comes from the notification and from the idle check, which both ignore the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if not device then return false end",
+			"original": "not device",
+			"replacement": "false",
+			"reason": "Without an output the next line raises inside the same protected call, which counts as the same failure."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_needed = true",
+			"original": "_audio_rearm_needed = true",
+			"replacement": "do end",
+			"reason": "The notification and the idle check come with the mark already set, and a start that fails here is undone as a whole.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if _state.passive_kind ~= \"sleep\" or _state.passive_started_at == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The kind and the first instant are always set and cleared together, so a sleep always has its instant."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_state.passive_kind or \"sleep\",",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wake under a lock has returned above, so the kind here is always a sleep."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_state.passive_started_at = nil",
+			"original": "_state.passive_started_at = nil",
+			"replacement": "do end",
+			"reason": "The kind is still a sleep on the next condition, which alone makes the instant start again.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if _state.passive_kind ~= \"lock\" or _state.passive_started_at == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A sleep that was open has just lost its instant, nothing open has none, and a lock always has one: both halves agree."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_hardware_generation = _hardware_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_context_refresh_generation = _context_refresh_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_version = _audio_rearm_version + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number is only compared for equality with a copy of itself, and a step down makes it as new as a step up."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_version = _audio_rearm_version + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality with a copy of itself, and a step of two makes it as new as a step of one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_needed = true",
+			"original": "_audio_rearm_needed = true",
+			"replacement": "do end",
+			"reason": "The change asked on the next line sets the mark itself when it fails, and one that is in progress compares the number of the line above when it ends.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_needed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The change asked on the next line sets the mark itself when it fails, and one that is in progress compares the number of the line above when it ends.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_hardware_generation = _hardware_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_hardware_watchers_enabled = false",
+			"original": "_hardware_watchers_enabled = false",
+			"replacement": "do end",
+			"reason": "A start goes this far only while the watchers are off, and they are switched on after this point.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_hardware_generation = _hardware_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_context_refresh_generation = _context_refresh_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared for equality, and a step of two makes it as new as a step of one.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_needed = false",
+			"original": "_audio_rearm_needed = false",
+			"replacement": "do end",
+			"reason": "The mark is read only while the watchers run, and the start writes it anew, whether it finds an output or none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "_audio_rearm_needed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The mark is read only while the watchers run, and the start writes it anew, whether it finds an output or none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if type(pause_port) ~= \"function\" then return {} end",
+			"original": "type(pause_port) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Asking a missing question raises inside the protected call of the observer, which then knows nothing, as here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if type(pause_port) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer reads anything but a table as knowing nothing, as an empty table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if not stable() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer reads anything but a table as knowing nothing, as an empty table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if not stable() or paused ~= paused_after then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer reads anything but a table as knowing nothing, as an empty table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if generation ~= _hardware_generation or refresh_generation ~= _context_refresh_generation then return {} end",
+			"original": "generation ~= _hardware_generation or refresh_generation ~= _context_refresh_generation",
+			"replacement": "false",
+			"reason": "Only an observed start, stop or event moves the numbers, and one that comes during the pause question retires the observer before this point is given."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if generation ~= _hardware_generation or refresh_generation ~= _context_refresh_generation then return {} end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Only an observed start, stop or event moves the numbers, and one that comes during the pause question retires the observer before this point is given."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/system/watchers.lua",
+			"source": "if generation ~= _hardware_generation or refresh_generation ~= _context_refresh_generation then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer reads anything but a table as knowing nothing, as an empty table."
 		}
 	]
 }

@@ -136,7 +136,7 @@ local function child()
   retry = retry, retry_count = retry_count, retry_revision = retry_revision, foreign_count = foreign_count, source_rev = source_rev,
   unread = unread, retry_unread = retry_unread }))
 end
-if arg and arg[0] and arg[0]:match('test_rebuild_encrypted_typing%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_rebuild_encrypted_typing%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

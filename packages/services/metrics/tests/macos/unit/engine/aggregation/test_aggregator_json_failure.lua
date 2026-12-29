@@ -54,7 +54,7 @@ local function child()
  print(json.encode({ kind = 'done', refused = not ok or accepted == false, retained = retained,
   after_failure = after_failure, retry_ok = retry_ok and retry_accepted == true, stored = stored, closed = closed }))
 end
-if arg and arg[0] and arg[0]:match('test_aggregator_json_failure%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_aggregator_json_failure%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')
