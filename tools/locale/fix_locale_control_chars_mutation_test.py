@@ -101,8 +101,7 @@ class Entrypoint(unittest.TestCase):
             status = owner.main()
         self.assertEqual(len(patterns), 1)
         pattern = Path(patterns[0])
-        names = (pattern.parent.parent.name, pattern.parent.name, pattern.name)
-        self.assertEqual(names, ("static", "locales", "*.json"))
+        self.assertEqual(pattern.parts[-4:], ("i18n", "data", "locales", "*.json"))
         return status, out.getvalue(), err.getvalue(), writes
 
     def test_valid_broken_and_bom_files_are_reported_in_name_order(self):

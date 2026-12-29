@@ -235,7 +235,7 @@ Test("TOML: native inline reader replays independent dotted identities (toml-dot
 _TIT_DocumentCorpus() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\toml\dotted_keys.json", "UTF-8"))
-	AssertEqual(23, Corpus["documents"].Length, "every independent semantic document vector runs")
+	AssertEqual(27, Corpus["documents"].Length, "every independent semantic document vector runs")
 	for Row in Corpus["documents"] {
 		if !Row["valid"] {
 			AssertThrows(TOML_ParseDocument.Bind(Row["source"]), Row["name"])

@@ -319,7 +319,9 @@ var EDITOR_STORE = (function () {
 				remove.setAttribute('aria-label', _t('common.delete') + ' ' + open.textContent);
 				remove.addEventListener('click', () =>
 					showConfirm(
-						_t('editor.hotstrings.confirm_del_entry').replace('%s', escapeHtml(open.textContent)),
+						_t('editor.hotstrings.confirm_del_entry').replace('%s', () =>
+							escapeHtml(open.textContent)
+						),
 						() => dropDraft(draft)
 					)
 				);

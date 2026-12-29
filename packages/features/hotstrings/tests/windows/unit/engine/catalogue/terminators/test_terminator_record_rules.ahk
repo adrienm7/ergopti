@@ -195,3 +195,50 @@ _HTRR_RowInAnotherSource() {
 	}
 }
 Test("delimiter rules: an edit of a displayed row needs that row in the file (terminator-record-rules)", _HTRR_RowInAnotherSource)
+
+; An owner that holds no text source is refused as uninitialized, before any of
+; its fields is read.
+_HTRR_CaptureNeedsATextSource() {
+	_HTR_WithRuntime(Body)
+	Body() {
+		global _HotstringsTerminatorRecords
+		for Owner in [{ Records: [] }, { Records: [], Source: 5 }] {
+			_HotstringsTerminatorRecords := Owner
+			_HTRR_Refuses("ValueError", "initialized source owner", HotstringsTerminatorRecordCapture.Bind({}),
+				"an owner without a text source, case " . A_Index)
+		}
+	}
+}
+Test("delimiter rules: a row is only captured from an owner with a text source (terminator-record-rules)",
+	_HTRR_CaptureNeedsATextSource)
+
+; A row's source must be a text: a number that reads as the owner's source is
+; still not the source the row was drawn from.
+_HTRR_RowSourceIsAText() {
+	_HTR_WithRuntime(Body)
+	Body() {
+		global _HotstringsTerminatorRecords
+		Document := TOML_ParseDocument("hotstrings.terminators = [" . _HTRR_Row() . "]`n")
+		AssertTrue(HotstringsTerminatorRecordsInitBoot({ Source: "1", Document: Document }) == true)
+		Shown := HotstringsTerminatorRecordCapture(_HotstringsTerminatorRecords.Records[1])
+		AssertTrue(HotstringsTerminatorRecordCurrent(Shown) == true, "control: the row as displayed")
+		Shown.Source := 1
+		AssertTrue(HotstringsTerminatorRecordCurrent(Shown) == false, "a number is no source")
+	}
+}
+Test("delimiter rules: the source of a displayed row is a text (terminator-record-rules)", _HTRR_RowSourceIsAText)
+
+; N occupied keys leave a free one among N + 1 candidates: the search goes that
+; far, even when no shipped delimiter adds to the count.
+_HTRR_FreshKeyGoesFarEnough() {
+	global HSE_Terminators
+	Saved := HSE_Terminators
+	try {
+		HSE_Terminators := { all: (*) => [] }
+		AssertExact("mine", _HotstringsTerminatorFreshKey([], Map(), "mine"), "the preferred key when free")
+		Stored := [Map("key", "mine"), Map("key", "mine_1")]
+		AssertExact("mine_2", _HotstringsTerminatorFreshKey(Stored, Map(), "mine"), "past every taken one")
+		AssertExact("mine_3", _HotstringsTerminatorFreshKey(Stored, Map("mine_2", true), "mine"), "a state holds its key too")
+	} finally HSE_Terminators := Saved
+}
+Test("delimiter rules: a fresh key is found past every taken one (terminator-record-rules)", _HTRR_FreshKeyGoesFarEnough)

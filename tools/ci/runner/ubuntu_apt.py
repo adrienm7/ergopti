@@ -227,7 +227,7 @@ def admitted_mirrors(raw):
     """Preserve the runner's exact signed-Ubuntu mirror order and priority bytes."""
     if type(raw) is not bytes or not 0 < len(raw) <= ORIGIN_MAX_BYTES:
         raise ValueError("Ubuntu mirror source size refused")
-    count = 0
+    listed = False
     for line in raw.decode("utf-8", errors="strict").splitlines():
         if not line.strip() or line.startswith("#"):
             continue
@@ -238,8 +238,8 @@ def admitted_mirrors(raw):
             or (len(parts) == 2 and re.fullmatch(r"priority:[1-9][0-9]*", parts[1]) is None)
         ):
             raise ValueError("Foreign Ubuntu mirror authority refused")
-        count += 1
-    if count == 0:
+        listed = True
+    if not listed:
         raise ValueError("Ubuntu mirror source is empty")
     return raw
 
@@ -304,7 +304,7 @@ def admitted_source(raw, mirrors=None):
 
 def package_arguments(arguments):
     """Keep package selection while prohibiting an override of archive policy."""
-    packages = 0
+    packages = False
     for argument in arguments:
         if not argument or "\x00" in argument:
             raise ValueError("APT package argument refused")
@@ -312,7 +312,7 @@ def package_arguments(arguments):
             if argument not in ("-y", "--no-install-recommends"):
                 raise ValueError("APT policy override refused")
         else:
-            packages += 1
+            packages = True
     if not packages:
         raise ValueError("APT package selection is empty")
     return list(arguments)
@@ -376,7 +376,7 @@ def private_sources(raw, directory):
             before = line.split(":", 1)[1].strip()
             if before != KEYRING_NAME:
                 raise ValueError("Ubuntu private signer relocation refused")
-            line = line.replace(before, str(directory / "ubuntu-archive-keyring.gpg"), 1)
+            line = line.replace(before, str(directory / "ubuntu-archive-keyring.gpg"))
         elif line.startswith("URIs:"):
             line = line.replace(MIRROR_URI, "mirror+file:" + str(directory / "apt-mirrors.txt"))
         lines.append(line)
@@ -436,7 +436,7 @@ def index_digests(stanzas, plan):
             for line in stanza.splitlines()
             if INDEX_FIELD.fullmatch(line)
         )
-        name = fields.get("Filename", "").rsplit("/", 1)[-1]
+        name = fields.get("Filename", "").rpartition("/")[-1]
         if name in sizes and fields.get("Size") == str(sizes[name]) and "SHA256" in fields:
             digests[name] = fields["SHA256"]
     return digests
