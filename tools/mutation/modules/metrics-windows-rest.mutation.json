@@ -6522,6 +6522,62 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 5,
 			"reason": "the frame of a refused update: a frame is a number, a fill and an alpha between bars, which neither text is, so it is painted again either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/maintenance.ahk",
+			"source": "static purge_generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the generation is only compared with an earlier reading of itself, so where it starts is not seen"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/maintenance.ahk",
+			"source": "static copies_looked := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "_KL_ForgetPurgedCopies, the only step before the one place that reads it, sets it to false on its first line"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
+			"source": "if !Lines.Length",
+			"original": "!Lines.Length",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "without a line the loop does nothing, and none left out of none returns a few lines below"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
+			"source": "Ts := Entry is Map ? Entry.Get(\"timestamp\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither is a time: a row without one is dated by the row before it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
+			"source": "Ts := Entry is Map ? Entry.Get(\"timestamp\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "neither is a time: a line that is no row is dated by the row before it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
+			"source": "Later := StrCompare(Ts, Limit, true) > 0",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "two times hold digits, marks and at most a T, which sorts after each of them in either case"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/set_aside.ahk",
+			"source": "static settled := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "neither is the path of a journal, so no journal was offered back yet"
 		}
 	]
 }
