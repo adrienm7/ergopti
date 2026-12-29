@@ -322,6 +322,58 @@ public class WindowsTest extends Options {
 		};
 	}
 
+	/** A field that tells how wide it is: `wide` the first time it is asked, `then` afterwards. */
+	private Fake sized(int wide, int then) {
+		return bounded(new android.graphics.RectF(0, 0, wide, 100), new android.graphics.RectF(0, 0, then, 100));
+	}
+
+	/** A field that tells its bounds, or that it has none: `first` the first time it is asked, `then` afterwards. */
+	private Fake bounded(final android.graphics.RectF first, final android.graphics.RectF then) {
+		return new Fake(new View(k)) {
+			private int times;
+
+			@Override
+			public boolean requestCursorUpdates(int mode, int filter) {
+				android.graphics.RectF at = times++ == 0 ? first : then;
+				k.onUpdateCursorAnchorInfo(
+					new android.view.inputmethod.CursorAnchorInfo.Builder()
+						.setMatrix(new android.graphics.Matrix())
+						.setEditorBoundsInfo(
+							new android.view.inputmethod.EditorBoundsInfo.Builder()
+								.setEditorBounds(at)
+								.setHandwritingBounds(at)
+								.build()
+						)
+						.build()
+				);
+				return true;
+			}
+		};
+	}
+
+	/** Android 16 lets a page that has left tell its cursor, and the keyboard stayed over the home screen. */
+	@Test
+	public void aPageOfTheFormerScreenHasLeft() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		Fake alive = new Fake(new View(k));
+		k.f = alive;
+		k.onStartInput(k.i, false);
+		android.graphics.Rect screen = k.getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
+		int fits = screen.width(),
+			former = 2 * screen.width();
+		turned(alive, sized(former, former));
+		// It had a second time to answer.
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("it kept the size of the former screen", 1, ((Closing) k).closed);
+		Assert.assertEquals("a page on the screen", 0, turned(alive, sized(fits, fits)));
+		Assert.assertEquals("a page slow to take the new size", 0, turned(alive, sized(former, fits)));
+		Assert.assertEquals("a page that knows no bounds", 0, turned(alive, bounded(null, null)));
+		android.graphics.RectF low = new android.graphics.RectF(0, 0, 100, 2 * screen.height());
+		turned(alive, bounded(low, low));
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("a page left for a screen on its side", 1, ((Closing) k).closed);
+	}
+
 	/** The screen turns: the page made anew keeps its keyboard, the home screen that no field waits on has none. */
 	@Test
 	public void theKeysStayForAFieldAlone() throws Exception {

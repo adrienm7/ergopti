@@ -3758,25 +3758,46 @@ public class Clavier
 	/**
 	 * Closes what nobody waits for. When the screen turns, Android opens the keyboard again by itself: the page that is
 	 * made anew then finds its keys, and asks for none. But the Home key turns the screen upright too, before Android tells
-	 * us to close, and the keyboard stayed over the home screen. The page left behind may still answer what its text is; only
-	 * one that is on the screen draws its cursor, and tells where.
+	 * us to close, and the keyboard stayed over the home screen. The page left behind may still answer what its text is, and
+	 * even where its cursor is: Android 16 lets it. But only a page on the screen takes the new size.
 	 */
 	private final Runnable unwanted = new Runnable() {
 		public void run() {
-			InputConnection c = field();
-			answered = awaited();
-			hand.postDelayed(unseen, SEEN_MS);
-			// A field that cannot say it is believed.
-			if (
-				answered && (c == null || !c.requestCursorUpdates(InputConnection.CURSOR_UPDATE_IMMEDIATE))
-			) hand.removeCallbacks(unseen);
+			twice = false;
+			locate();
 		}
 	};
-	private boolean answered;
+	/** Whether the field has answered, whether it keeps the size of the former screen, and whether it was asked twice. */
+	private boolean answered, outside, twice;
+
+	/** Gives the field some time to say where it is. One that cannot say it is believed. */
+	private void locate() {
+		InputConnection c = field();
+		outside = false;
+		answered = awaited();
+		hand.postDelayed(unseen, SEEN_MS);
+		if (answered && !tells(c)) hand.removeCallbacks(unseen);
+	}
+
+	/** Asks the field where it is; false when it cannot say it. */
+	private static boolean tells(InputConnection c) {
+		int now = InputConnection.CURSOR_UPDATE_IMMEDIATE;
+		return (
+			(Build.VERSION.SDK_INT >= 33 &&
+				c.requestCursorUpdates(now, InputConnection.CURSOR_UPDATE_FILTER_EDITOR_BOUNDS)) ||
+			c.requestCursorUpdates(now)
+		);
+	}
+
 	private final Runnable unseen = new Runnable() {
 		public void run() {
-			// A slow application has a second time to answer.
-			if (!answered && awaited()) return;
+			// A slow application has a second time to answer, or to take the new size.
+			if (!twice && (outside || !answered)) {
+				twice = true;
+				locate();
+				if (answered) return;
+				hand.removeCallbacks(this);
+			}
 			android.util.Log.i("Clavier", "closed: no field waits for the keys once the screen has turned");
 			requestHideSelf(0);
 			// Android 16 believes the keyboard already hidden, and does nothing: its window has to leave by itself.
@@ -3787,7 +3808,19 @@ public class Clavier
 	@Override
 	public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo i) {
 		super.onUpdateCursorAnchorInfo(i);
-		hand.removeCallbacks(unseen);
+		outside = outside(i);
+		if (!outside) hand.removeCallbacks(unseen);
+	}
+
+	/** Whether the field reaches out of the screen, as that of a page made for the screen before it turned. */
+	private boolean outside(android.view.inputmethod.CursorAnchorInfo i) {
+		if (Build.VERSION.SDK_INT < 33 || i.getEditorBoundsInfo() == null) return false;
+		android.graphics.RectF editor = i.getEditorBoundsInfo().getEditorBounds();
+		if (editor == null) return false;
+		android.graphics.RectF at = new android.graphics.RectF(editor);
+		i.getMatrix().mapRect(at);
+		android.graphics.Rect screen = getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
+		return at.right > screen.width() || at.bottom > screen.height();
 	}
 
 	/** Whether a field waits for the keys. */
