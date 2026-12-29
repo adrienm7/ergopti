@@ -1321,17 +1321,17 @@ linux = { status = "have", evidence = "linux/shortcuts/engine/actions/own_featur
 title = "Correction chosen for each language"
 android = { status = "have", evidence = "android/Predictor.java#Whether mistakes are corrected in the language of this text" }
 ios = { status = "could", reason = "The languages read and those corrected could be chosen apart." }
-windows = { status = "partial", evidence = "packages/features/dictionary/src/common/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
-macos = { status = "partial", evidence = "packages/features/dictionary/src/common/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
-linux = { status = "partial", evidence = "packages/features/dictionary/src/common/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
+windows = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
+macos = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
+linux = { status = "partial", evidence = "computers/dictionary/engine/menu_rows.lua#languages", reason = "Every language chosen is corrected: none can be read without being corrected." }
 
 [phone_features."words.country"]
 title = "The spelling of a country"
 android = { status = "have", evidence = "android/Region.java#How one country writes a language" }
 ios = { status = "could", reason = "The suggestions and corrections could take the spelling of the country chosen." }
 windows = { status = "could", reason = "The words in context, which know both spellings, are not on Windows yet." }
-macos = { status = "partial", evidence = "packages/features/dictionary/src/common/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
-linux = { status = "partial", evidence = "packages/features/dictionary/src/common/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
+macos = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
+linux = { status = "partial", evidence = "computers/dictionary/engine/words/engine.lua#as another country writes it", reason = "Both spellings are right for the engine; what it writes itself does not follow a country." }
 
 [phone_features."words.meant_letter"]
 title = "A letter erased and typed again is meant"
