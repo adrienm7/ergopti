@@ -20,6 +20,7 @@
 local M = {}
 
 local Codec = require("metrics.engine.privacy.vault_codec")
+local Envelope = require("metrics.engine.privacy.vault_data").envelope
 local Logger = require("core.logger.engine.shim")
 
 local LOG = "dictionary.learned_file"
@@ -28,8 +29,6 @@ local LOG = "dictionary.learned_file"
 M.ABSENT = "absent"
 M.READ = "read"
 M.UNREADABLE = "unreadable"
-
-local IV_BYTES = 16
 
 local File = {}
 File.__index = File
@@ -81,7 +80,7 @@ end
 --- @return boolean written, string|nil reason
 function File:write(text)
 	local ports, key = self.ports, self.key
-	local iv = ports.random(IV_BYTES)
+	local iv = ports.random(Envelope.iv_bytes)
 	if not iv then return false, "no random source" end
 	local iv_hex = Codec.to_hex(iv)
 	local payload = ports.encrypt(Codec.to_hex(key), iv_hex, text)

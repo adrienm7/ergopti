@@ -15,7 +15,6 @@ local Owner = require("dictionary.engine.learned_owner")
 local Timers = require("core.events.timer_scheduler")
 local Toml = require("core.text.engine.toml_codec.codec")
 
-local MS_PER_SEC = 1000
 local SEC_PER_DAY = 86400
 
 --- The day of the clock on the wall: midnight here, not in Greenwich.
@@ -40,7 +39,7 @@ function M.start(folder, read, clock, on_forgotten)
 		day = function() return today(clock) end,
 		after = Timers.after,
 		cancel = Timers.cancel,
-		save_after_sec = limits.save_after_ms / MS_PER_SEC,
+		save_after_sec = limits.save_after_ms / 1000,
 	})
 	Owner.follow(function(word, kept) if not kept then on_forgotten(word) end end)
 end

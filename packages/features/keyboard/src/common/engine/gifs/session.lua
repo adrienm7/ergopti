@@ -271,7 +271,7 @@ local ACTIONS = {
 		return self:keep()
 	end,
 	key = function(self, message, site)
-		if site and site.key and type(message.key) == "string" then self:give_key(site, message.key:match("^%s*(.-)%s*$")) end
+		if site and site.key and type(message.key) == "string" then self:give_key(site, Utils.trim(message.key)) end
 	end,
 	search = function(self, message, site)
 		if self.choices.on and site and self:is_ready(site) and type(message.words) == "string" then

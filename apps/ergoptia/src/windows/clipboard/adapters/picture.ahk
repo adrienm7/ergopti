@@ -14,10 +14,6 @@
 global CB_PICTURE_FORMAT_FILES := 15
 ; GlobalAlloc's movable memory, filled with zeros, as the clipboard asks.
 global CB_PICTURE_MOVEABLE := 0x42
-; DROPFILES: the offset of the names, a point, two flags. The last says the names are UTF-16.
-global CB_PICTURE_HEADER_BYTES := 20
-global CB_PICTURE_WIDE_FLAG_AT := 16
-global CB_PICTURE_BYTES_PER_UNIT := 2
 
 /**
  * What a picture is, by its first bytes: a site may answer with a page instead.
@@ -76,18 +72,20 @@ CB_WriteFile(Path) {
 
 ; The memory of a list of one file: the header, its name, and the zero that ends the list.
 _CB_FileList(Path) {
-	Units := StrPut(Path, "UTF-16") // CB_PICTURE_BYTES_PER_UNIT + 1
+	; DROPFILES starts with the offset of the names, which follow it; its last flag says they are UTF-16.
+	static NAMES_AT := 20, WIDE_FLAG_AT := 16
+	NameSize := StrPut(Path, "UTF-16") + StrPut("", "UTF-16")
 	Handle := DllCall("Kernel32\GlobalAlloc", "UInt", CB_PICTURE_MOVEABLE,
-		"UPtr", CB_PICTURE_HEADER_BYTES + Units * CB_PICTURE_BYTES_PER_UNIT, "Ptr")
+		"UPtr", NAMES_AT + NameSize, "Ptr")
 	Memory := Handle ? DllCall("Kernel32\GlobalLock", "Ptr", Handle, "Ptr") : 0
 	if !Memory {
 		if Handle
 			DllCall("Kernel32\GlobalFree", "Ptr", Handle, "Ptr")
 		return 0
 	}
-	NumPut("UInt", CB_PICTURE_HEADER_BYTES, Memory)
-	NumPut("Int", 1, Memory, CB_PICTURE_WIDE_FLAG_AT)
-	StrPut(Path, Memory + CB_PICTURE_HEADER_BYTES, "UTF-16")
+	NumPut("UInt", NAMES_AT, Memory)
+	NumPut("Int", 1, Memory, WIDE_FLAG_AT)
+	StrPut(Path, Memory + NAMES_AT, "UTF-16")
 	DllCall("Kernel32\GlobalUnlock", "Ptr", Handle)
 	return Handle
 }
