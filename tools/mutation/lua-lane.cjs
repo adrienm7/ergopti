@@ -166,6 +166,8 @@ function loadable(interpreter, folder, texts) {
 		maxBuffer: 64 * 1024 * 1024
 	});
 	fs.rmSync(base, { recursive: true, force: true });
+	// A child that exits as Node cuts its answers still reads as status 0.
+	if (result.error) throw new Error(`the load check failed: ${result.error.message}`);
 	if (result.status !== 0) throw new Error(`the load check failed: ${result.stderr}`);
 	return result.stdout
 		.trim()
