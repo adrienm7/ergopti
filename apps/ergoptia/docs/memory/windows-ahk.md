@@ -774,20 +774,25 @@ Windows held the send; not named, look outside the key's path.
 
 ### project-ahk-key-before-the-first-statement
 
-AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
-the settings each new thread copies are not published yet. A key struck in between makes
-the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
-null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
-the fault. One such driver served keys until its boot ended, then ran no hotkey and no
-timer, without a line in the log: about one reload in 400 under a typist striking every
-15 ms on a loaded host, seen as « did not complete its reloads before the deadline: 5 of
-6 ». The fault alone does not explain it: provoked again on 2026-12-29, about 170 times in
-a small script and 8 times in the driver, it left the timers running after every boot. The
-second condition is not known. On a real Windows neither is measured. Nothing
-the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
-static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
-see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
-« ignoring exception ».
+AutoHotkey 2.0.26 arms the hotkeys written in the script before it allocates the
+settings of its threads. A key struck in between makes the hook ask for a `#HotIf`
+answer, and the main thread reads a null pointer (0xc0000005 at 0x14005F01E). What it had
+begun stays: the thread count one too high, the flag that defers messages up, and every
+default setting at zero. Wine ignores the fault: the driver boots, then its idle loop
+returns at once and the process ends with exit code 0 and no line in the log. That is
+« did not complete its reloads before the deadline », the first process « ended with 0 ».
+Measured 2026-12-29 under constant typing: a small script with 750 written hotkeys died
+at 14 starts of 154, every faulted one; the same hotkeys created by `Hotkey()` under
+`Suspend`, 0 of 156, for 15 ms. Windows is expected to end the process instead, as
+0xC000041D (an exception inside a callback). Two such ends had no known cause: a
+statistics worker on 2026-12-14 and a compiled driver on 2026-12-24. A worker runs the
+same entry, so it arms the same hotkeys. That both are this fault is not proven. Nothing
+the script runs comes early enough, `BootHotkeyWindowOpen` included, and a relaunch from
+the first statement cannot help a process Windows has ended. Action: create these
+hotkeys from the script (about 740 today). A harness that reads only the exit code
+counts a dead start as a good one: have the script write that it still runs. To see it
+again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for « ignoring
+exception ».
 
 ### project-ahk-thread-ceiling-drops-com-references
 
