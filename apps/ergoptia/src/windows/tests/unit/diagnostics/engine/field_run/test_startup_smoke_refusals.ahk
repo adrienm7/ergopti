@@ -10,7 +10,7 @@
 #Requires AutoHotkey v2.0
 
 #Include %A_LineFile%\..\..\..\..\..\support\platform_child.ahk
-#Include %A_LineFile%\..\..\..\..\..\support\compiled_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\support\core\compiled_child.ahk
 
 _SSM_Identity() {
 	PlatformChildExpect("startup_identity.ahk", "identity", "compiled=0 own=1 script=0")

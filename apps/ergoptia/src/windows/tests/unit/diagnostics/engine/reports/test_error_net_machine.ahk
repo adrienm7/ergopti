@@ -21,11 +21,11 @@ global _ENM_FIXTURE := "error_net.ahk"
 ; ==================================
 ; ==================================
 
-_ENM_Fatal(Scenario, Receipt, Lines*) {
-	global _ENM_FIXTURE
+; The lines of a fatal startup whose cleanup says Receipt.
+_ENM_Fatal(Receipt, Lines*) {
 	Message := "msgbox " . Identifiers.ProductNames.ByName["app"] . " n'a pas pu démarrer (phase « config ») :||m||"
 		. "Le driver va se fermer. Le journal des erreurs contient le détail. <erreur de démarrage>"
-	Expected := ["error ErgoptiPlus Fatal startup error during phase 'config': m at mod.ahk:7 | stack"]
+	Expected := ["error <driver> Fatal startup error during phase 'config': m at mod.ahk:7 | stack"]
 	for Line in Lines
 		if (Line = "release-keys" || Line = "caps-led")
 			Expected.Push(Line)
@@ -34,19 +34,21 @@ _ENM_Fatal(Scenario, Receipt, Lines*) {
 		if (Line = "logger-init")
 			Expected.Push(Line)
 	Expected.Push(Message, Lines[Lines.Length])
-	PlatformChildExpect(_ENM_FIXTURE, Scenario, Expected*)
+	return Expected
 }
 
 _ENM_Startup() {
-	_ENM_Fatal("startup", "synthetic_state=available, synthetic_release=proven, active_keys=1, pending_keys=0, "
+	global _ENM_FIXTURE
+	PlatformChildExpect(_ENM_FIXTURE, "startup", _ENM_Fatal("synthetic_state=available, synthetic_release=proven, active_keys=1, pending_keys=0, "
 		. "capsword_was_active=false, layer_was_active=true, caps_led_synced=true.",
-		"release-keys", "caps-led", "layer 0")
+		"release-keys", "caps-led", "layer 0")*)
 }
 Test("error net: a fatal startup gives back the keys, the LED and the layer (error-net-startup-release)", _ENM_Startup)
 
 _ENM_StartupBare() {
-	_ENM_Fatal("startup-no-log", "synthetic_state=unavailable, synthetic_release=proven, active_keys=0, pending_keys=0, "
-		. "capsword_was_active=false, layer_was_active=false, caps_led_synced=false.", "logger-init", "layer absent")
+	global _ENM_FIXTURE
+	PlatformChildExpect(_ENM_FIXTURE, "startup-no-log", _ENM_Fatal("synthetic_state=unavailable, synthetic_release=proven, active_keys=0, pending_keys=0, "
+		. "capsword_was_active=false, layer_was_active=false, caps_led_synced=false.", "logger-init", "layer absent")*)
 }
 Test("error net: a fault before the log file is known opens one (error-net-startup-bare)", _ENM_StartupBare)
 
@@ -63,7 +65,7 @@ Test("error net: a fault before the log file is known opens one (error-net-start
 _ENM_Stuck(Scenario, Key) {
 	global _ENM_FIXTURE
 	PlatformChildExpect(_ENM_FIXTURE, Scenario, "send {" . Key . " Up}",
-		"error ErgoptiPlus Uncaught ValueError in Site (mod.ahk:7): m | stack", "window A", "report started",
+		"error <driver> Uncaught ValueError in Site (mod.ahk:7): m | stack", "window A", "report started",
 		"a later timer", "reports 1")
 }
 Test("error net: a stuck AltGr is released once and one report starts (error-net-stuck-altgr)",

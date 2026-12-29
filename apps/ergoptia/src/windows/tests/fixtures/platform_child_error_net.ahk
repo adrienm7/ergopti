@@ -73,7 +73,10 @@ DllCall(Name, Args*) {
 	NumPut("UInt64", Facts["memory"][2], Args[2], 16)
 	return 1
 }
+; The driver's own log tag is a former product name: it is told as <driver>.
 Logged(Level, Module, Template, Args*) {
+	if (Module != "CrashReporter" && Module != "ErrorNet")
+		Module := "<driver>"
 	Note(StrReplace(Level . " " . Module . " " . Format(Template, Args*), LoggerCrashReportsDir(), "<reports>"))
 }
 LoggerError(Args*) => Logged("error", Args*)

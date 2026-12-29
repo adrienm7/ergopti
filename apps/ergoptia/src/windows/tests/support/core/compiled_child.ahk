@@ -1,4 +1,4 @@
-﻿; tests/support/compiled_child.ahk
+﻿; tests/support/core/compiled_child.ahk
 
 ; ==============================================================================
 ; MODULE: Compiled Child Runner
@@ -53,7 +53,7 @@ CompiledChildRun(Fixture, Scenario) {
 	Base := A_Temp . "\compiled-child-" . DllCall("GetCurrentProcessId") . "-" . A_TickCount . "-" . Random(1000, 9999)
 	Program := Base . ".exe", Output := Base . ".txt", Quote := Chr(34), Pid := 0
 	try {
-		_CompiledChildBuild(Program, _CompiledChildText(A_LineFile . "\..\..\fixtures\platform_child_" . Fixture))
+		_CompiledChildBuild(Program, _CompiledChildText(A_LineFile . "\..\..\..\fixtures\platform_child_" . Fixture))
 		Run(Quote . Program . Quote . " " . Quote . Output . Quote . " " . Scenario, A_Temp, "Hide", &Pid)
 		if ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS // 1000) {
 			ProcessClose(Pid)

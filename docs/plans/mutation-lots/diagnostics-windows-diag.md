@@ -44,7 +44,7 @@ Nobody can observe these under Wine, and none of them was tried.
   `tests/fixtures/platform_child_*.ahk`, about five seconds for a dozen
   scenarios.
 - What only a released build does (`A_IsCompiled`) is tested under Wine too:
-  `tests/support/compiled_child.ahk` embeds a fixture in a copy of the
+  `tests/support/core/compiled_child.ahk` embeds a fixture in a copy of the
   interpreter, as a compiler does.
 - `ExitApp`, `Critical("")` and a call of a value that is no function inside a
   `try` were each tried under Wine before a reason was written on them.
