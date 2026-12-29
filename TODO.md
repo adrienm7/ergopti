@@ -291,6 +291,9 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
     branches. Each branch has the details in its own `TODO.md` and lot page: keep its entries when it lands. The latest
     notes and commit numbers are in `RESUME-MUTATION.md`, branch `coordination`.
   - `tools-diagnostics-rest` (branch `mutation/tools-diagnostics-rest-tests`): Node files 100 % of 5,225; the Lua files closed by hand (the tool covers no file outside a driver). Left: `ahk-line-sampler.ahk` and `notepad-callers.ahk` have 17 tests but no verdict (115 and 625 mutants): measure them with the AutoHotkey lane, whose configuration does not list them yet.
+  - From `shortcuts-lua` (done, 100 %), by reading only: the page script
+    `_shared/ui/shortcut_sequences_engine.js` still blocks a sequence over a longer one of another
+    application, and `auto_click_matcher.ahk` still ignores a target no scale can search without saying why.
   - [ ] **1. Bring the finished lots to `dev`**, a few at a time, the whole Windows suite included
         (`node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`). Shipped changes already read:
         `actions-macos-shortcuts` `4995a4386a` (the joined branch holds `0f1372a558`; 17 more false equivalents have their test
