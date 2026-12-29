@@ -953,6 +953,10 @@
 			"from": ["{actions}/src/macos/engine/ai_actions.lua"]
 		},
 		{
+			"to": "{ergoptia.macos}/gestures/adapters/search_timers.lua",
+			"from": ["{actions}/src/macos/adapters/search_timers.lua"]
+		},
+		{
 			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts.lua",
 			"from": ["{actions}/src/macos/adapters/apple_shortcuts.lua"]
 		},
