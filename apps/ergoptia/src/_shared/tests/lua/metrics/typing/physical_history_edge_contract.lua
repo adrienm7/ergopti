@@ -16,14 +16,15 @@ local COMPONENTS = { "configuration", "context", "lifecycle", "pause", "capture"
 local GRANT = { complete = true, allowed = true }
 
 --- A history over ports that count what they are asked.
-local function world()
+--- @param current function|nil Answers for the capture instead of the counting port.
+local function world(current)
 	local w = { records = {}, refusals = {}, asked = 0, at = 0, revision = {}, ports = {} }
 	local d = { capture = {}, clock = {}, observers = {}, retirement = {} }
 	for _, component in ipairs(COMPONENTS) do d.observers[component], w.revision[component] = {}, 0 end
 	for _, component in ipairs({ "configuration", "context", "lifecycle", "pause", "capture", "clock" }) do
 		d.retirement[component] = { token = {}, settled = function() return true end }
 	end
-	d.current = function()
+	d.current = current or function()
 		w.asked = w.asked + 1
 		if w.on_current then w.on_current() end
 		return true
@@ -47,6 +48,21 @@ local function world()
 	function w.decide(first) return w.history.resolve_interval(d.capture, d.clock, first) end
 	function w.stop() w.history.stop(d.capture) end
 	return w
+end
+
+--- The cases of a capture that went without a word.
+local function lost_cases(helpers)
+	helpers.describe("metrics.engine.capture.physical_permission_history: a capture gone", function()
+		helpers.it("asks nothing more of a capture it found gone", function()
+			for _, call in ipairs({ "send", "decide" }) do
+				local asked = 0
+				local w = world(function() asked = asked + 1 return false end)
+				if call == "send" then w.send("capture", GRANT) else w.decide(10) end
+				helpers.assert_eq(asked, 1, call)
+				helpers.assert_eq(w.refusals, { "Physical capture authority is unavailable" }, call)
+			end
+		end)
+	end)
 end
 
 local function filters()
@@ -153,6 +169,7 @@ end
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	ended_cases(helpers)
+	lost_cases(helpers)
 	receipt_cases(helpers)
 end
 
