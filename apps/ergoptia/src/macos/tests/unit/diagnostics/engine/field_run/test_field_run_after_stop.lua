@@ -80,7 +80,9 @@ helpers.describe("field run: what a stopped run ignores", function()
 			helpers.assert_eq({ result.verdict, result.codes[1] }, { expected[2], expected[3] }, step)
 		end
 	end)
+end)
 
+helpers.describe("field run: what a stopped run leaves alone", function()
 	helpers.it("names no step when the run is stopped before its first", function()
 		local session, world = started(nil, function(_, w)
 			w.ports.config_snapshot = function() w.session:stop(); return {} end
