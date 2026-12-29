@@ -9,6 +9,16 @@ does what a user does: it clicks the notification and the update window's
 install button. The download, its check, the replacement and the restart are
 the published code's.
 
+The user's click comes at two moments, and each has its proof:
+
+- an update of a published release is accepted once that release has finished its
+  start. Known limit: published releases have crashed while they updated (v1.1.5 and
+  v1.2.1-dev.7, « Invalid memory read/write »), and a binary already published cannot
+  be repaired. What a hurried user of an old release meets is not proven here;
+- an update of the application of this checkout is accepted as soon as it is offered,
+  while its start is still going on, slowed to last long enough. This is the hurried
+  user of every coming release, and it must succeed too.
+
 GitHub is a local server that answers under GitHub's own names (local_github.py).
 The names and the certificate are the machine's while the proof runs, so it
 runs on a disposable machine only, as an administrator.
@@ -18,7 +28,8 @@ Verdict, for each published release:
 1. its updater downloaded the new application and put it in the old one's place;
 2. the new application runs from there and reached the end of its start;
 3. a personal file of the previous version is where the new one reads it;
-4. nothing but the new application is left in the folder.
+4. nothing but the new application is left in the folder;
+5. the click came at the moment its proof is about.
 
 Usage:
     windows_update_proof.py run [--disposable] <application.exe> <output>
@@ -30,6 +41,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -68,12 +80,22 @@ READY_LINE = "Driver fully initialised"
 
 # The background check runs boot_check_delay_sec (30 s) after the start.
 OFFER_SECONDS = 180
+START_SECONDS = 180
 WINDOW_SECONDS = 60
 REPLACEMENT_SECONDS = 240
 READY_SECONDS = 120
 CLEAN_SECONDS = 60
 POLL_SECONDS = 0.5
 LOG_LINES = 80
+
+# The share of the processors a slowed start may use, in percent: its first start then
+# lasts well past the background check. Only the click ends it.
+SLOWED_PERCENT = 2
+# A slowed application opens its window slowly too.
+SLOWED_WINDOW_SECONDS = 240
+# What makes the installed copy of this build another file than the one it is offered.
+# A program ignores what follows its last section.
+INSTALLED_MARK = b"\nupdate proof: the installed copy\n"
 
 # What Windows posts to the application when its notification is clicked.
 TRAY_MESSAGE, NOTIFICATION_CLICKED = 0x404, 0x405
@@ -150,6 +172,53 @@ class Desktop:
             raise RuntimeError("Windows refused a click on the application.")
 
 
+class Slowed:
+    """One process held to a small share of the processors, until it is released.
+
+    A job of Windows holds it; the programs it starts stay outside the job.
+    """
+
+    # JOBOBJECTINFOCLASS and its flags, from winnt.h.
+    LIMITS, CPU_RATE = 9, 15
+    SILENT_BREAKAWAY = 0x1000
+    ENABLED_HARD_CAP = 0x1 | 0x4
+    # The extended limits of a job on 64-bit Windows, and where their flags stand.
+    LIMITS_SIZE, LIMIT_FLAGS_AT = 144, 16
+
+    def __init__(self, process, percent):
+        self.kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.kernel.CreateJobObjectW.restype = ctypes.c_void_p
+        self.kernel.CreateJobObjectW.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p]
+        self.kernel.SetInformationJobObject.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_int,
+            ctypes.c_void_p,
+            ctypes.c_ulong,
+        ]
+        self.kernel.AssignProcessToJobObject.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+        self.job = self.checked(self.kernel.CreateJobObjectW(None, None))
+        limits = bytearray(self.LIMITS_SIZE)
+        struct.pack_into("<I", limits, self.LIMIT_FLAGS_AT, self.SILENT_BREAKAWAY)
+        self.describe(self.LIMITS, bytes(limits))
+        # The rate counts hundredths of a percent.
+        self.describe(self.CPU_RATE, struct.pack("<II", self.ENABLED_HARD_CAP, percent * 100))
+        self.checked(self.kernel.AssignProcessToJobObject(self.job, int(process._handle)))
+
+    def checked(self, answer):
+        """Return what Windows answered, or raise its error."""
+        if not answer:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return answer
+
+    def describe(self, kind, value):
+        """Set one description of the job."""
+        self.checked(self.kernel.SetInformationJobObject(self.job, kind, value, len(value)))
+
+    def release(self):
+        """Give the process every processor again."""
+        self.describe(self.CPU_RATE, struct.pack("<II", 0, 0))
+
+
 def running(folder):
     """Return the programs running from a folder, by process id."""
     query = (
@@ -201,6 +270,12 @@ def judge(observed):
     reasons = []
     if not observed["offered"]:
         reasons.append("the published application did not find the new release")
+    elif not observed["timely"]:
+        reasons.append(
+            "the start had ended before the click: a hurried click is not proven"
+            if observed["hurried"]
+            else "the published application did not finish its start before the click"
+        )
     elif not observed["asked"]:
         reasons.append("the published application did not open its update window")
     elif not observed["replaced"]:
@@ -214,12 +289,13 @@ def judge(observed):
     return reasons
 
 
-def accept_update(desktop, folder):
+def accept_update(desktop, folder, seconds=WINDOW_SECONDS):
     """Click the notification, then the update window's install button.
 
     Args:
         desktop: The machine's windows.
         folder: The folder the application runs from.
+        seconds: How long the window may take to open.
 
     Returns:
         Whether the window opened.
@@ -239,7 +315,7 @@ def accept_update(desktop, folder):
                 return buttons
         return None
 
-    buttons = wait_for(prompt, WINDOW_SECONDS)
+    buttons = wait_for(prompt, seconds)
     if not buttons:
         return False
     # The window finishes loading its release notes before it takes a click.
@@ -249,13 +325,39 @@ def accept_update(desktop, folder):
     return True
 
 
-def update(archive, offered, home):
-    """Start one published application, accept its update and return what is left.
+def click(desktop, folder, profile, slowed):
+    """Accept the update that was just offered, at the moment its proof is about.
 
     Args:
-        archive: The published application.
+        desktop: The machine's windows.
+        folder: The folder the application runs from.
+        profile: The folder of its logs.
+        slowed: The held start of a hurried user's application, or nothing.
+
+    Returns:
+        Whether the click came at that moment, and whether the update window opened.
+    """
+
+    def started():
+        return READY_LINE in read_logs(profile)
+
+    if slowed is None:
+        timely = bool(wait_for(started, START_SECONDS))
+        return timely, timely and accept_update(desktop, folder)
+    asked = accept_update(desktop, folder, SLOWED_WINDOW_SECONDS)
+    timely = not started()
+    slowed.release()
+    return timely, asked
+
+
+def update(archive, offered, home, hurried=False):
+    """Start one application, accept its update and return what is left.
+
+    Args:
+        archive: The application to start from.
         offered: The new application the local GitHub serves.
         home: The empty folder that holds the application and its profile.
+        hurried: Whether its start is slowed and the click comes before the start ends.
     """
     folder, profile = home / "application", home / "profile"
     folder.mkdir(parents=True)
@@ -266,13 +368,15 @@ def update(archive, offered, home):
     (config / "autohotkey/config.toml").write_text(CONFIGURATION, encoding="utf-8")
     (config / PERSONAL_FILE).write_text(PERSONAL_TEXT, encoding="utf-8")
     environment = {**os.environ, "LOCALAPPDATA": str(profile)}
-    subprocess.Popen([str(installed)], cwd=folder, env=environment)
+    process = subprocess.Popen([str(installed)], cwd=folder, env=environment)
+    slowed = Slowed(process, SLOWED_PERCENT) if hurried else None
     desktop, expected = Desktop(), digest(offered)
-    observed = {"offered": False, "asked": False, "replaced": False, "ready": False, "clean": False}
+    stages = ("offered", "timely", "asked", "replaced", "ready", "clean")
+    observed = {"hurried": hurried, **dict.fromkeys(stages, False)}
     observed["offered"] = bool(wait_for(lambda: OFFER_LINE in read_logs(profile), OFFER_SECONDS))
-    starts = read_logs(profile).count(READY_LINE)
     if observed["offered"]:
-        observed["asked"] = accept_update(desktop, folder)
+        observed["timely"], observed["asked"] = click(desktop, folder, profile, slowed)
+    starts = read_logs(profile).count(READY_LINE)
     if observed["asked"]:
         observed["replaced"] = bool(
             wait_for(
@@ -280,6 +384,9 @@ def update(archive, offered, home):
             )
         )
     if observed["replaced"]:
+        if hurried:
+            # Its own start may have ended after the click; it no longer runs.
+            starts = read_logs(profile).count(READY_LINE)
         observed["ready"] = bool(
             wait_for(
                 lambda: read_logs(profile).count(READY_LINE) > starts and running(folder),
@@ -347,11 +454,14 @@ def trust(work):
 
 
 def run(application, output, disposable):
-    """Prove every chosen published release against one built application."""
+    """Prove every chosen published release, and this build itself, against this build."""
     clear_registry(disposable)
     work = output.resolve()
     offered = work / "offered"
     offered.mkdir(parents=True)
+    current = work / "current" / CURRENT_EXE
+    current.parent.mkdir()
+    current.write_bytes(application.read_bytes() + INSTALLED_MARK)
     for name in ARCHIVES:
         shutil.copyfile(application, offered / name)
     prepare_github(work, ARCHIVES)
@@ -359,12 +469,16 @@ def run(application, output, disposable):
     failures = 0
     try:
         serve(work)
-        for entry in json.loads((work / "chosen.json").read_text(encoding="utf-8")):
-            print(f"{entry['tag']} ({entry['archive']})", flush=True)
-            home = work / "homes" / entry["tag"]
-            archive = work / "published" / entry["tag"] / entry["archive"]
+        chosen = json.loads((work / "chosen.json").read_text(encoding="utf-8"))
+        proofs = [
+            (entry["tag"], work / "published" / entry["tag"] / entry["archive"], False)
+            for entry in chosen
+        ]
+        for name, archive, hurried in [*proofs, ("this build, clicked early", current, True)]:
+            print(f"{name} ({archive.name})", flush=True)
+            home = work / "homes" / archive.parent.name
             try:
-                observed = update(archive, offered / CURRENT_EXE, home)
+                observed = update(archive, offered / CURRENT_EXE, home, hurried)
             finally:
                 stop(home)
                 clear_registry(disposable=True)

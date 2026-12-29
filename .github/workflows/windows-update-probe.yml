@@ -1,0 +1,54 @@
+# .github/workflows/windows-update-probe.yml
+
+# Throwaway, never for dev: measures the update proof on a hosted Windows.
+
+name: Windows update probe
+
+on:
+  push:
+    branches: [ci-green-29-probe]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  probe:
+    name: 'Update proof (start held to ${{ matrix.percent }} %)'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        percent: [1, 2, 5]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Take a compiled application
+        uses: actions/download-artifact@v4
+        with:
+          name: assets-windows
+          run-id: 52292179704
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/package
+
+      - name: Update to it
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          sed -i "s/^SLOWED_PERCENT = .*/SLOWED_PERCENT = ${{ matrix.percent }}/" tools/diagnostics/windows_update_proof.py
+          python -B tools/diagnostics/windows_update_proof.py run --disposable \
+              "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
+
+      - name: Read when each start ended
+        if: always()
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/update-proof/homes"
+          grep -rhE "fully initialised|New release available|Boot complete|Uncaught|progress window|[Uu]pdate" --include=*.log . | sort | cut -c1-220 | head -250
