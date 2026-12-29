@@ -313,7 +313,8 @@ Test("text sender: a selection counts whole characters (text-sender-strokes)", _
 _TSST_ChordAlone() {
 	; [the chord's modifiers, what goes out]
 	for Row in [[["Ctrl"], "{Blind+!#}^{Insert}"], [["Shift"], "{Blind^!#}+{Insert}"],
-			[["Alt", "Win"], "{Blind^+}!#{Insert}"], [[], "{Blind^+!#}{Insert}"]] {
+			[["Alt", "Win"], "{Blind^+}!#{Insert}"], [[], "{Blind^+!#}{Insert}"],
+			[["Ctrl", "Shift", "Alt", "Win"], "{Blind}^+!#{Insert}"]] {
 		Done := _TSST_Run(TextPressChordAlone.Bind("Insert", Row[1]))
 		AssertEqual(_TSST_Declared(Row[2]), Done["out"], "every other modifier is lifted")
 		AssertEqual(true, Done["answer"])
