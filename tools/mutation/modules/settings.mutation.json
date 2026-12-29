@@ -3959,6 +3959,13 @@
 			"replacement": "\"\"",
 			"occurrence": 1,
 			"reason": "Nothing is ever published under an empty name, so the line after asks require() for the writer; while one is published, require() answers that same table."
+		},
+		{
+			"file": "{ergoptia.macos}/dictionary/engine/dictionary_layer.lua",
+			"source": "elseif _deps ~= nil then",
+			"original": "_deps ~= nil",
+			"replacement": "true",
+			"reason": "Before init no timer is pending, no word engine is started and no dictionary is loaded: release() then finds nothing to drop and returns before any port is used."
 		}
 	]
 }
