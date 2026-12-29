@@ -1505,7 +1505,7 @@
 			"source": "static TYPE_NULL  := 5",
 			"original": "5",
 			"replacement": "6",
-			"reason": "SQLite gives a column no type 6, so an empty column goes to the default branch, where sqlite3_column_text answers a null pointer and SQLite_Utf8ToStr gives the same empty text."
+			"reason": "SQLite gives a column no type 6, so an empty column goes to the default branch: two more native calls, a null pointer and no bytes, from which SQLite_Utf8ToStr gives the same empty text."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
