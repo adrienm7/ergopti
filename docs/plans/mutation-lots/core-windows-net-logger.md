@@ -34,16 +34,19 @@ One file at a time, reports outside the checkout:
 
 ## Measured
 
-| File         | Mutants | Killed | Survivors | Left                                                                   |
-| ------------ | ------- | ------ | --------- | ---------------------------------------------------------------------- |
-| `crypto.ahk` | 993     | 968    | 1         | the survivor is now named as equivalent, to be read by a second reader |
+| File                  | Mutants | Killed | Survivors | Left                                                                                                                                                    |
+| --------------------- | ------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `crypto.ahk`          | 993     | 968    | 1         | the survivor is now named as equivalent, confirmed by a second reader                                                                                   |
+| `timer_scheduler.ahk` | 602     | 570    | 1         | the survivor is named as equivalent, confirmed by a second reader; line 530 (`"cancel"`) has no verdict, two tests were red in turn: to be judged again |
+| `boot_clock.ahk`      | 328     | 315    | 0         | nothing                                                                                                                                                 |
+| `i18n.ahk`            | 205     | 196    | 0         | nothing                                                                                                                                                 |
 
 ## Under way on 29 December
 
 Not proven yet, nothing here counts as done:
 
-- `timer_scheduler.ahk`: being measured. Its report is read and its open mutants treated next.
-- Then, one at a time: the other files of `events`, `i18n`, `timing` and `network`.
+- One at a time: `locale.ahk`, `product_names.ahk`, then the files of `timing`, `network` and the
+  small ones of `logger`.
 - Last, cut with `--shard`: `logger.ahk` and `http_client.ahk`, the two largest, with the mutants of
   the new request option.
 
