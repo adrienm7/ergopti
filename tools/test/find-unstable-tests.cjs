@@ -68,7 +68,28 @@ const QUIET_BOUND_MS = 200;
 /** Whether a wait's bound, in milliseconds, could end a healthy wait. */
 const tooShort = (digits) => Number(digits) >= QUIET_BOUND_MS && Number(digits) < HANG_BOUND_MS;
 
+// How far below its wait a receipt is read.
+const RECEIPT_LINES = 10;
+
+/** Whether an AutoHotkey wait for a file's name is followed by one bare read of it. */
+function readsByName(line, following) {
+	const waited = /^\s*while !FileExist\((.+?)\)(?=\s*(?:&&|and\b|\{|$))/i.exec(line)?.[1];
+	if (waited === undefined) return false;
+	const bareReads = ['FileRead', 'FSReadUtf8Exact'].flatMap((read) => [
+		`${read}(${waited})`,
+		`${read}(${waited},`
+	]);
+	return following.some(
+		(next) => !/^\s*(?:\}\s*)?try\b/.test(next) && bareReads.some((read) => next.includes(read))
+	);
+}
+
 const SHAPES = {
+	'receipt-by-name': {
+		instead:
+			'read it with TestReadPublished, or TestAwaitReceipt in a fixture: the name exists before the file can be opened',
+		ahk: readsByName
+	},
 	'short-deadline': {
 		instead:
 			'bound the wait with TEST_NATIVE_SETTLE_TIMEOUT_MS, or HANG_BOUND_MS of lib/hang-bound.cjs: it ends as soon as its condition holds',
@@ -139,7 +160,8 @@ function findingsOf(source, language) {
 		if (COMMENT[language].test(line)) return;
 		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1] || '')) return;
 		for (const [shape, rule] of Object.entries(SHAPES))
-			if (rule[language]?.(line)) findings.push({ shape, line: index + 1, text: line.trim() });
+			if (rule[language]?.(line, lines.slice(index + 1, index + 1 + RECEIPT_LINES)))
+				findings.push({ shape, line: index + 1, text: line.trim() });
 	});
 	return findings;
 }

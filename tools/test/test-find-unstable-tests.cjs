@@ -15,7 +15,23 @@
 const assert = require('node:assert/strict');
 const { SHAPES, findingsOf } = require('./find-unstable-tests.cjs');
 
+const RECEIPT_WAIT = '	while !FileExist(Path) && TickElapsed(Started) < Bound\n		Sleep(10)\n';
+
 const SAMPLES = [
+	[
+		'ahk',
+		'receipt-by-name',
+		[
+			`${RECEIPT_WAIT}	_Require(FileExist(Path), "acknowledged")\n	return FileRead(Path, "UTF-8")`,
+			'	while !FileExist(Root . "\\held") {\n		Sleep(1)\n	}\n	Hwnd := FileRead(Root . "\\held")'
+		],
+		[
+			`${RECEIPT_WAIT}	return TestReadPublished(Path, "UTF-8")`,
+			`${RECEIPT_WAIT}	return FileRead(Other, "UTF-8")`,
+			`${RECEIPT_WAIT}	try return FileRead(Path, "UTF-8")`,
+			'	Text := FileRead(Path, "UTF-8")'
+		]
+	],
 	[
 		'ahk',
 		'short-deadline',
