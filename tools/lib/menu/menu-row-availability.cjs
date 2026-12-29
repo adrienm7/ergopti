@@ -951,9 +951,8 @@ function shortcutReaderOwners(source) {
 		.scriptTokens(source, '.ahk')
 		.filter((token) => {
 			// Past the last line the comparison with undefined is false.
+			// The code lines hold blanks inside a string: only its quotes are code.
 			while (starts[line + 1] <= token.start) line++;
-			if (token.kind === 'string')
-				return source.slice(token.start, token.end) === JSON.stringify(token.value);
 			const column = token.start - starts[line];
 			return code[line]?.slice(column, column + token.value.length) === token.value;
 		});
