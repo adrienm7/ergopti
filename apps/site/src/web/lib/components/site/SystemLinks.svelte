@@ -34,6 +34,11 @@
 			margin-block-start: var(--gap-large);
 		}
 
+		/* The few words of a card are no running text: filled lines left gaps in « Android (alpha) ». */
+		li {
+			text-align: start;
+		}
+
 		a {
 			background: var(--raised);
 			block-size: 100%;
