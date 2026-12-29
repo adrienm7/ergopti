@@ -294,31 +294,18 @@ _LFCE_RealStartMenu() {
 Test("legacy clone edges: the real profile answers its own Start Menu (legacy-clone-real-menu)",
 	_LFCE_RealStartMenu)
 
-; Where Windows keeps the Start Menu and AppData cannot be changed for a test,
-; so a private child runs the shipped rule over two variables of its own.
+; A redirected Start Menu serves the real profile only, and a profile at the root
+; of a drive still finds the menu inside it.
 _LFCE_RedirectedStartMenu() {
-	global _DriverDir
-	Root := TestLongTemp() . "\driver_test_legacy_menu_" . A_TickCount
-	DirCreate(Root)
+	Saved := EnvGet("APPDATA")
 	try {
-		Module := FileRead(_DriverDir . "\settings\engine\migration\legacy_folder_migration.ahk", "UTF-8")
-		Module := StrReplace(Module, "A_Programs", "Own_Programs", true, &Programs)
-		Module := StrReplace(Module, "A_AppData", "Own_AppData", true, &AppData)
-		AssertTrue(Programs > 0 && AppData > 0, "the rule reads both folders")
-		FileAppend(Module, Root . "\module.ahk", "UTF-8")
-		Script := Root . "\subject.ahk", Output := Root . "\out.txt"
-		FileAppend('#Requires AutoHotkey v2.0`n#Warn All, Off`n#Include ' . Root . '\module.ahk`n'
-			. 'AppFoldersBase(Name) => Own_Base`n'
-			. 'for Row in [["C:\R", "D:\Menu", "C:\R"], ["C:\R", "D:\Menu", "C:\Private"],`n'
-			. '`t["C:\R", "C:\Roam\Menu", "C:\R"], ["D:\", "D:\Menu", "E:\P"]] {`n'
-			. '`tOwn_AppData := Row[1], Own_Programs := Row[2], Own_Base := Row[3]`n'
-			. '`tFileAppend("<" LegacyFolderProgramsDir() ">", "*")`n}`nExitApp(0)`n', Script, "UTF-8")
-		RunWait(A_ComSpec . ' /c ""' . A_AhkPath . '" /ErrorStdOut=UTF-8 "' . Script
-			. '" > "' . Output . '" 2>&1"', , "Hide")
-		; A redirected Start Menu serves the real profile only, and a profile at
-		; the root of a drive still finds the menu inside it
-		AssertEqual("<D:\Menu><><C:\Roam\Menu><E:\P\Menu>", FileRead(Output, "UTF-8"))
-	} finally DirDelete(Root, true)
+		for Row in [["C:\R", "D:\Menu", "C:\R", "D:\Menu"], ["C:\R", "D:\Menu", "C:\Private", ""],
+				["C:\R", "C:\Roam\Menu", "C:\R", "C:\Roam\Menu"], ["C:\R", "C:\R\Menu", "C:\Private", "C:\Private\Menu"],
+				["D:\", "D:\Menu", "E:\P", "E:\P\Menu"], ["C:\R", "C:\Roam\Menu", "C:\Private", ""]] {
+			EnvSet("APPDATA", Row[3])
+			AssertEqual(Row[4], LegacyFolderProgramsDir(Row[2], Row[1]), "row " . A_Index)
+		}
+	} finally EnvSet("APPDATA", Saved)
 }
 Test("legacy clone edges: a redirected Start Menu serves the real profile only (legacy-clone-redirected-menu)",
 	_LFCE_RedirectedStartMenu)
