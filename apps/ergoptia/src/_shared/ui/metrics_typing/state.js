@@ -539,19 +539,17 @@ function pause_thresh_to_bucket_key(pause_thresh) {
 // Centralised tooltip text for the finger-travel distance metric. Reused by
 // every UI surface that exposes "km parcourus" so the explanation stays
 // consistent and updates in a single place.
-const FINGER_DISTANCE_TOOLTIP_HTML = (() => {
-	const NBSP = String.fromCharCode(160);
+function finger_distance_tooltip_html() {
+	const text = (key) => escape_html(_t(`ui_typing.distance_tip_${key}`));
+	const title = (key) => `<strong>${text(key)}</strong>`;
+	const case_line = (key) => `&nbsp;&nbsp;• ${text(key)}<br>`;
 	return (
-		`<strong>Calcul de la distance${NBSP}:</strong><br>` +
-		`&nbsp;&nbsp;Pour chaque touche frappée, on calcule la distance euclidienne (en unités de touche, 1${NBSP}u${NBSP}=${NBSP}19,05${NBSP}mm) entre le centre de la touche et la position de repos du doigt qui l'a tapée${NBSP}: F${NBSP}/${NBSP}J pour les index, A${NBSP}S${NBSP}D et K${NBSP}L${NBSP};${NBSP}pour les autres, espace pour le pouce gauche, cmd droite pour le pouce droit. ` +
-		`On compte un aller-retour (×${NBSP}2) puisque le doigt revient au repos.<br><br>` +
-		`<strong>Cas particuliers${NBSP}:</strong><br>` +
-		`&nbsp;&nbsp;• Si la touche frappée est la touche de repos elle-même (espace pour le pouce gauche par exemple), la distance est de 0.<br>` +
-		`&nbsp;&nbsp;• Le décalage horizontal entre rangées d'un clavier ISO n'est pas pris en compte${NBSP}: on traite le clavier comme une grille orthogonale, ce qui simplifie le calcul et reste valide pour les claviers ortholinéaires.<br>` +
-		`&nbsp;&nbsp;• Frapper deux fois la même touche ne compte pas deux allers-retours complets : la distance est sommée par-dessus le compteur de la touche, ce qui sous-estime légèrement les répétitions mais reflète bien la fatigue cumulée.<br><br>` +
-		`<strong>Effet des toggles${NBSP}:</strong> diminue significativement quand les hotstrings ou l'IA génèrent des caractères à votre place — vos doigts ne se déplacent plus pour ces caractères-là.`
+		`${title('title')}<br>&nbsp;&nbsp;${text('method')}<br><br>` +
+		`${title('cases_title')}<br>` +
+		['case_home', 'case_grid', 'case_repeat'].map(case_line).join('') +
+		`<br>${title('toggles_title')} ${text('toggles')}`
 	);
-})();
+}
 
 // Standard 2–3-letter abbreviations for ASCII non-printable characters (codes 0–31 and 127).
 // These appear in the n-gram data when control characters are captured by the keystats.

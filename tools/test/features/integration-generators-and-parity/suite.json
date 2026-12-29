@@ -136,7 +136,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-descriptor",
-			"ordinal": 1211,
+			"ordinal": 1222,
 			"name": "behavior of the kbd dll image descriptor",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-descriptor.cjs"],
@@ -144,7 +144,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-edges",
-			"ordinal": 1215,
+			"ordinal": 1232,
 			"name": "behavior of the kbd dll image edges",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-edges.cjs"],
@@ -152,7 +152,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-layout",
-			"ordinal": 1220,
+			"ordinal": 1246,
 			"name": "behavior of the kbd dll image layout",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-layout.cjs"],
@@ -160,7 +160,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-parse",
-			"ordinal": 1223,
+			"ordinal": 1254,
 			"name": "behavior of the kbd dll image parse",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-parse.cjs"],
@@ -168,7 +168,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-tables",
-			"ordinal": 1226,
+			"ordinal": 1262,
 			"name": "behavior of the kbd dll image tables",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-tables.cjs"],
@@ -176,7 +176,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-writer",
-			"ordinal": 1229,
+			"ordinal": 1270,
 			"name": "behavior of the kbd dll image writer",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-dll-image-writer.cjs"],
@@ -184,7 +184,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-emit-build",
-			"ordinal": 1232,
+			"ordinal": 1278,
 			"name": "behavior of the kbd emit build",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-emit-build.cjs"],
@@ -192,7 +192,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-emit-c",
-			"ordinal": 1235,
+			"ordinal": 1286,
 			"name": "behavior of the kbd emit c",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-emit-c.cjs"],
@@ -200,7 +200,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-emit-installer",
-			"ordinal": 1238,
+			"ordinal": 1294,
 			"name": "behavior of the kbd emit installer",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-emit-installer.cjs"],
@@ -208,7 +208,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-caps",
-			"ordinal": 1241,
+			"ordinal": 1302,
 			"name": "behavior of the kbd source caps",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-caps.cjs"],
@@ -216,7 +216,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-constants",
-			"ordinal": 1244,
+			"ordinal": 1310,
 			"name": "behavior of the kbd source constants",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-constants.cjs"],
@@ -224,7 +224,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-dead",
-			"ordinal": 1247,
+			"ordinal": 1317,
 			"name": "behavior of the kbd source dead",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-dead.cjs"],
@@ -232,7 +232,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-from",
-			"ordinal": 1250,
+			"ordinal": 1324,
 			"name": "behavior of the kbd source from",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-from.cjs"],
@@ -240,7 +240,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-ini",
-			"ordinal": 1253,
+			"ordinal": 1332,
 			"name": "behavior of the kbd source ini",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-ini.cjs"],
@@ -248,7 +248,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-source-to",
-			"ordinal": 1256,
+			"ordinal": 1338,
 			"name": "behavior of the kbd source to",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-source-to.cjs"],
@@ -256,7 +256,7 @@
 		},
 		{
 			"id": "js-mutation-kbd-s-cleanup",
-			"ordinal": 1298,
+			"ordinal": 1339,
 			"name": "behavior of the kbd s cleanup",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-kbd-s-cleanup.cjs"],
@@ -264,7 +264,7 @@
 		},
 		{
 			"id": "js-phone-parity",
-			"ordinal": 1313,
+			"ordinal": 1346,
 			"name": "phone parity table (every computer feature answered for Android and iOS, with evidence or reason)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-parity.cjs"],

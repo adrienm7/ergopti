@@ -15,7 +15,9 @@ Two modes:
 - `<folder>`: rewrites every text file under the report folder with the
   machine's identity replaced by placeholders, then verifies that nothing of it
   is left. A binary file that holds an identity token is deleted and named on
-  stderr: it cannot be rewritten, and publishing it is not an option. Exits 1
+  stderr: it cannot be rewritten, and publishing it is not an option. So is a
+  link, which git commits as its target path, and a UTF-16 file that holds
+  anything a report never keeps. Exits 1
   when the verification still finds a token, so the collector commits nothing.
 - `--staged`: the pre-commit gate. Reads the lines the index adds and exits 1
   when one holds the home folder, the directory login or its domain, or the
@@ -29,6 +31,7 @@ collectors' device and environment facts sit next to such output).
 """
 
 import argparse
+import codecs
 import getpass
 import os
 import pathlib
@@ -84,6 +87,8 @@ LABELLED_SERIAL = re.compile(
 PLACEHOLDER_SERIAL = "<serial>"
 # A placeholder still followed by a domain: a redaction that ran out of order.
 LEFTOVER_DOMAIN = re.compile(r"<(?:user|email)>@[A-Za-z0-9.-]+")
+# A hunk header of `git diff`, with the number of lines it adds (1 when unsaid).
+HUNK = re.compile(r"^@@ -\S+ \+\d+(?:,(\d+))? @@")
 
 
 def _run(command):
@@ -149,10 +154,10 @@ def identity():
         logins.add(_run(["stat", "-f", "%Su", str(pathlib.Path.home())]))
     domains = {os.environ.get("USERDOMAIN", ""), os.environ.get("USERDNSDOMAIN", "")}
     for login in list(logins):
-        if "@" in login:
-            local, _, domain = login.partition("@")
-            logins.add(local)
-            domains.add(domain)
+        # Without an @ this adds the login again and an empty domain, dropped below.
+        local, _, domain = login.partition("@")
+        logins.add(local)
+        domains.add(domain)
         if "\\" in login:
             domain, _, local = login.partition("\\")
             logins.add(local)
@@ -172,7 +177,8 @@ def identity():
         os.environ.get("USERPROFILE", ""),
     }
     # A generic machine or account name names nobody, and masking it would
-    # rewrite ordinary words of the report (REPO_ROOT, "user").
+    # rewrite ordinary words of the report (REPO_ROOT, "user"). A two-letter
+    # one (`ad`, `fr`) is already too short to be a token.
     generic = {
         "localhost",
         "localhost.localdomain",
@@ -187,7 +193,6 @@ def identity():
         # Directory and DNS labels that name no organisation.
         "login",
         "corp",
-        "ad",
         "lan",
         "intra",
         "intranet",
@@ -195,7 +200,6 @@ def identity():
         "com",
         "net",
         "org",
-        "fr",
     }
 
     def keep(values):
@@ -353,7 +357,10 @@ def leaks(text, pairs):
 
 
 def _binary_leaks(data, pairs):
-    """Tells whether binary bytes hold an identity token in UTF-8 or UTF-16.
+    """Tells whether binary bytes hold what a report never keeps.
+
+    A file marked as UTF-16 is text, so every rule of leaks() applies to it.
+    Other bytes are searched for the identity, in UTF-8 and UTF-16.
 
     Args:
         data: The file's bytes.
@@ -362,8 +369,12 @@ def _binary_leaks(data, pairs):
     Returns:
         True when one token is found.
     """
-    for encoding in ("utf-8", "utf-16-le"):
-        text = data.decode(encoding, errors="ignore")
+    marked = data.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    if marked and leaks(data.decode("utf-16", errors="replace"), pairs):
+        return True
+    # A UTF-16 string inside binary data starts on either parity.
+    for encoding, start in (("utf-8", 0), ("utf-16-le", 0), ("utf-16-le", 1)):
+        text = data[start:].decode(encoding, errors="ignore")
         if any(pattern.search(text) for pattern, _ in pairs):
             return True
     return False
@@ -380,8 +391,16 @@ def redact_folder(folder, pairs):
         The list of (path, fragment) leaks still found, empty when clean.
     """
     remaining = []
-    for path in sorted(p for p in folder.rglob("*") if p.is_file()):
+    for path in sorted(p for p in folder.rglob("*") if p.is_symlink() or p.is_file()):
         relative = path.relative_to(folder).as_posix()
+        # Reading or writing through a link leaves the report folder.
+        if path.is_symlink():
+            path.unlink()
+            print(
+                f"[field-report-redact] withheld {relative}: a link, not a report.",
+                file=sys.stderr,
+            )
+            continue
         if leaks(relative, pairs):
             path.unlink()
             print(
@@ -401,6 +420,15 @@ def redact_folder(folder, pairs):
                 )
             continue
         clean = redact_text(text, pairs)
+        # UTF-16 without its mark decodes as UTF-8 with a NUL in every character,
+        # which hides it from every rule. NUL padding in a log leaks nothing.
+        if "\0" in clean and leaks(clean.replace("\0", ""), pairs):
+            path.unlink()
+            print(
+                f"[field-report-redact] withheld {relative}: wide text naming the user.",
+                file=sys.stderr,
+            )
+            continue
         if clean != text:
             path.write_bytes(clean.encode("utf-8"))
         remaining += [(relative, fragment) for fragment in leaks(clean, pairs)]
@@ -471,11 +499,18 @@ def staged_leaks(pairs):
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8", errors="replace")
-    found, current = [], None
-    for line in diff.splitlines():
-        if line.startswith("+++ "):
+    found, current, added_left = [], None, 0
+    # Only a line feed ends a diff line: an added line may hold a bare carriage
+    # return or another Unicode break, and what follows it is added too.
+    for line in diff.split("\n"):
+        hunk = HUNK.match(line)
+        if hunk:
+            added_left = int(hunk.group(1) or 1)
+        # An added line "++ x" reads "+++ x": inside a hunk it is no header.
+        elif line.startswith("+++ ") and not added_left:
             current = _diff_path(line[4:])
         elif line.startswith("+") and current is not None:
+            added_left = max(added_left - 1, 0)
             added = line[1:]
             found += [
                 (current, m.group(0))
