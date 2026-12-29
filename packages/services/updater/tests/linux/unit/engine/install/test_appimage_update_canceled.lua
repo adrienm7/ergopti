@@ -75,3 +75,21 @@ helpers.describe("AppImage update canceled from inside a step", function()
 		helpers.assert_eq(state.files[IMAGE].content, OLD_IMAGE)
 	end)
 end)
+
+helpers.describe("AppImage update canceled as its download fails", function()
+	helpers.it("(appimage-canceled) tells nothing when the download fails while the progress stops", function()
+		local updater, state = Fake.build()
+		local answer, called, stop = nil, 0, state.timer.cancel
+		state.http.download = function(_, _, _, _, callback) answer = callback; return true end
+		state.timer.cancel = function(handle)
+			local late = answer
+			answer = nil
+			if late then late({ ok = false, error = "canceled" }) end
+			return stop(handle)
+		end
+		updater.stage(state.release, IMAGE, function() called = called + 1 end, function() end)
+		helpers.assert_true(updater.cancel())
+		helpers.assert_eq(called, 0)
+		helpers.assert_eq(state.timer.cancelled, { 1 })
+	end)
+end)
