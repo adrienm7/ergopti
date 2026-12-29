@@ -67,6 +67,7 @@ _TNRD_OnlyCompleteDescriptorsCount() {
 	AssertTrue(_TNRD_DescriptorUsable(_TNRD_Dead("a", "s", "^")), "dead key")
 	for Row in [
 		["not a map", "text"], ["no kind", Map("Text", "&")], ["kind not text", Map("Kind", 1, "Text", "&")],
+		["kind a record", Map("Kind", Map(), "Text", "&")],
 		["kind in capitals", Map("Kind", "Text", "Text", "&")], ["unknown kind", Map("Kind", "key", "Text", "&")],
 		["no text", Map("Kind", "text")], ["empty text", _TNRD_Text("")], ["numeric text", _TNRD_Text(5)],
 		["dead in capitals", Map("Kind", "Dead", "Action", "a", "State", "s", "Text", "^")],
@@ -153,6 +154,7 @@ _TNRD_CapableByPlatform() {
 	for Row in [
 		["ahk", "native", false, true], ["hs", "native", false, true], ["linux", "native", false, true],
 		["web", "native", false, false], ["AHK", "native", false, false], ["ahk", "digits", false, true],
+		["HS", "native", false, false], ["Linux", "native", false, false], ["AHK", "digits", true, false],
 		["hs", "digits", true, false], ["linux", "digits", true, false], ["ahk", "symbols", true, true],
 		["ahk", "symbols", false, false], ["ahk", "symbols", "1", false], ["ahk", "symbols", 2, false],
 		["hs", "symbols", true, false], ["ahk", "other", true, false], [5, "native", true, false],

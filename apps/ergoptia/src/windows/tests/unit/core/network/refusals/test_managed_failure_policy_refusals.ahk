@@ -71,6 +71,18 @@ _TMFP_ReceiptsAreJudgedExactly() {
 }
 Test("managed failure policy: a receipt decides only by exact typed fields", _TMFP_ReceiptsAreJudgedExactly)
 
+_TMFP_NamesAreText() {
+	Policy := _TMFP_Policy()
+	Policy["fields"]["7"] := Map("type", "string")
+	Policy["rules"].Push(Map("id", "empty_note", "cause", "proxy", "when", Map("note", [""])))
+	Contract := ManagedNetworkFailureContract(Policy)
+	AssertEqual("proxy|any_code", _TMFP_Verdict(Contract, Map(7, 1, "code", 5)), "a number names no field")
+	AssertEqual("proxy|empty_note", _TMFP_Verdict(Contract, Map("note", "")))
+	AssertEqual("unknown|insufficient_evidence", _TMFP_Verdict(Contract, Map()), "an absent note is no empty note")
+	AssertRefused("Error", "Unknown managed network cause", () => Contract.Kind(Map()))
+}
+Test("managed failure policy: only text names a field or a cause, and absent is not empty", _TMFP_NamesAreText)
+
 _TMFP_ActionsNeedEveryCapability() {
 	Contract := ManagedNetworkFailureContract(_TMFP_Policy())
 	AssertEqual("open=a.open,again=a.again", _TMFP_Ids(Contract.Actions("proxy", Map("settings", true, "retry", true))))
