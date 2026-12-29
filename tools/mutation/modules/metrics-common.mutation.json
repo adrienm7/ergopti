@@ -17,13 +17,6 @@
 	"equivalents": [
 		{
 			"file": "{metrics}/src/common/aggregator/helpers.lua",
-			"source": "count_total = 0, max_cpm = 0, max_chars = 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every recorded burst has at least one character, so a longest burst starting at 1 ends at the same value."
-		},
-		{
-			"file": "{metrics}/src/common/aggregator/helpers.lua",
 			"source": "if burst_cursor.char_count > r.max_chars then",
 			"original": ">",
 			"replacement": ">=",
@@ -56,13 +49,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The separator byte is no Lua pattern character, so a plain search and a pattern search find the same place."
-		},
-		{
-			"file": "{metrics}/src/common/aggregator/helpers.lua",
-			"source": "count_total = 0, longest_ms = 0, longest_chars = 0, total_active_ms = 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every recorded session has at least one character, so a longest character count starting at 1 ends at the same value."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_accepted_context.lua",
@@ -125,7 +111,8 @@
 			"source": "if not active then publishing = false; return false, \"Physical configuration subscription was revoked\" end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+			"occurrence": 1,
+			"reason": "The channel is revoked for good on this path, and publish() refuses on that before it reads this flag."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_configuration_observation.lua",
@@ -160,7 +147,8 @@
 			"source": "if not active then dispatching = false; return false, \"Physical context subscription was revoked\" end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The channel is already revoked on this path, and every later call refuses on that before it reads this flag."
+			"occurrence": 1,
+			"reason": "The channel is revoked for good on this path, and every reader of this flag refuses on that first."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_context_observation.lua",
@@ -195,7 +183,8 @@
 			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+			"occurrence": 3,
+			"reason": "A NaN or an infinity that passes this test is still refused: its number type is float under Lua 5.4, and it is not at most the largest exact integer under LuaJIT."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -244,14 +233,8 @@
 			"source": "local active, building, busy, finished = true, true, false, false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "the flag is assigned before its first read"
-		},
-		{
-			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
-			"source": "local retirement_reentered, hint_registered = false, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "the flag is assigned before its first read"
+			"occurrence": 1,
+			"reason": "The constructor sets the flag busy before it runs anything that reads it."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -321,14 +304,24 @@
 			"source": "and state.observation_complete == true and state.qualification == \"observed\" and state.settled == true",
 			"original": "and",
 			"replacement": "or",
-			"reason": "the conjunction validated that a report is observed exactly when its fields are complete and settled"
+			"occurrence": 2,
+			"reason": "The conjunction lets a report through as observed and settled only when it is also complete with every field, so both halves are true together."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
 			"source": "at = lifecycle_at, complete = known and engine_ready and system_ready,",
 			"original": "and",
 			"replacement": "or",
-			"reason": "the history reads \"complete\" only for an allowed record, which already implies it"
+			"occurrence": 1,
+			"reason": "Only a record that is also allowed counts, and it is allowed only when the postures are known and both writers are ready."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = lifecycle_at, complete = known and engine_ready and system_ready,",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "Only a record that is also allowed counts, and it is allowed only when both writers are ready, not one of them."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -375,13 +368,6 @@
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
 			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "every refused receipt has revoked the coordinator already, so the answer is false either way"
-		},
-		{
-			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
-			"source": "assert(active and accepted == true and current(), \"History source refused or revoked receipt\")",
 			"original": "\"History source refused or revoked receipt\"",
 			"replacement": "\"\"",
 			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
@@ -419,14 +405,32 @@
 			"source": "return active and ok and result == true",
 			"original": "and",
 			"replacement": "or",
-			"reason": "while the coordinator is active the operation succeeded and answered true, and an ended one raised"
+			"occurrence": 1,
+			"reason": "A receipt that failed has just revoked the coordinator; one that did not fail answered true and had just found the coordinator active."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "return active and ok and result == true",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "A receipt answers true only after it found the coordinator active, and a failed one answers its error, which is not true."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
 			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+			"occurrence": 1,
+			"reason": "The history ends on a refusal whatever component it names, and the coordinator reports its one fixed reason."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 2,
+			"reason": "The system writer is then named itself, and the configuration, context and pause writers are named lifecycle: either way the refusal ends the history, with the same reason."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -440,7 +444,16 @@
 			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
 			"original": "or",
 			"replacement": "and",
-			"reason": "the history tells its own fixed reason whatever component is named, and revoke() keeps the first reason"
+			"occurrence": 1,
+			"reason": "No writer has both names, so the refusal names the writer itself: the history knows no such component and ends all the same."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "local component = (name == \"engine\" or name == \"system\") and \"lifecycle\" or name",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The engine or system writer is then named itself and any other writer is not named at all: the history knows neither, and ends all the same."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -515,13 +528,6 @@
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
 			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
-			"original": "and",
-			"replacement": "or",
-			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
-		},
-		{
-			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
-			"source": "assert(plain(capture_token) and plain(clock_token) and current(), \"History borrowed identities unavailable\")",
 			"original": "\"History borrowed identities unavailable\"",
 			"replacement": "\"\"",
 			"reason": "raised inside a pcall whose failure is reported by one fixed reason, so this message is never told"
@@ -559,7 +565,16 @@
 			"source": "at = first, complete = false, allowed = false }), \"Initial capture denial refused\")",
 			"original": "false",
 			"replacement": "true",
-			"reason": "one of the two flags alone still denies: the history needs both"
+			"occurrence": 1,
+			"reason": "The first capture receipt stays not allowed, which is enough to deny every key until the admission."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
+			"source": "at = first, complete = false, allowed = false }), \"Initial capture denial refused\")",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The first capture receipt stays not complete, which is enough to deny every key until the admission."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -741,7 +756,8 @@
 			"source": "return active and ok and accepted == true",
 			"original": "and",
 			"replacement": "or",
-			"reason": "while the coordinator is active the operation succeeded and answered true, and an ended one raised"
+			"occurrence": 1,
+			"reason": "An admission that failed has just revoked the coordinator; one that did not fail answered true and had just found the coordinator active."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -755,14 +771,16 @@
 			"source": "busy = true",
 			"original": "busy = true",
 			"replacement": "do end",
-			"reason": "nothing that reads the flag can be reached before line 257 sets it again"
+			"occurrence": 5,
+			"reason": "The coordinator is not yet handed to anyone, a receipt of a writer being bound is refused or queued before this flag is read, and the constructor sets it again before the queue is played."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
 			"source": "busy = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "nothing that reads the flag can be reached before line 257 sets it again"
+			"occurrence": 5,
+			"reason": "The coordinator is not yet handed to anyone, a receipt of a writer being bound is refused or queued before this flag is read, and the constructor sets it again before the queue is played."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_history_coordinator.lua",
@@ -832,35 +850,40 @@
 			"source": "resume_requested = false",
 			"original": "resume_requested = false",
 			"replacement": "do end",
-			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+			"occurrence": 1,
+			"reason": "suspend() clears the flag before the only state that reads it, and nothing else reads it after a resume."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
 			"source": "resume_requested = false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "suspend() clears the flag before the only state that reads it can be reached"
+			"occurrence": 1,
+			"reason": "suspend() clears the flag before the only state that reads it, and nothing else reads it after a resume."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lease_policy.lua",
 			"source": "return actual_current(owner, token) and state ~= \"terminal\" and state ~= \"stopped\"",
 			"original": "and",
 			"replacement": "or",
-			"reason": "a live subscription means the state is neither terminal nor stopped, so this operand never decides"
+			"occurrence": 1,
+			"reason": "The subscription is revoked exactly when the state becomes terminal or stopped, so both sides of the test always agree."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
 			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+			"occurrence": 3,
+			"reason": "A NaN or an infinity that passes this test is still refused: its number type is float under Lua 5.4, and it is not at most the largest exact integer under LuaJIT."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
 			"source": "local active, busy, retired, retirement_reentered = true, false, false, false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "retired() and detach() assign the reentry flag before they read it"
+			"occurrence": 3,
+			"reason": "Only retired() and detach() read the flag, and both clear it before they ask an owner."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
@@ -923,7 +946,8 @@
 			"source": "if source.source == \"binding\" or source.source == \"initial_snapshot\" or source.source == \"initialization\" or source.source == \"hardware_start\"",
 			"original": "or",
 			"replacement": "and",
-			"reason": "only the two sources that can arrive before any posture was set are affected"
+			"occurrence": 1,
+			"reason": "A binding and a first snapshot are only accepted as the two first receipts, before any posture was observed, so there is none to forget."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_conjunction.lua",
@@ -965,21 +989,40 @@
 			"source": "if not current(candidate) then return nil end",
 			"original": "not current(candidate)",
 			"replacement": "false",
-			"reason": "every caller asks current() again before it uses the instant"
+			"occurrence": 1,
+			"reason": "Every caller of sample() asks again whether the subscription is current before it uses the instant."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
 			"source": "if not current(candidate) then return false end",
 			"original": "not current(candidate)",
 			"replacement": "false",
-			"reason": "every caller has just found the subscription current"
+			"occurrence": 1,
+			"reason": "Every caller has just found the subscription current, with nothing in between, so the test never refuses."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return false end",
+			"original": "not current(candidate)",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The binding calls this once, right after a publication that found the subscription current, with nothing in between."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
 			"source": "if not current(candidate) then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "every caller has just found the subscription current, so this answer is never given"
+			"occurrence": 1,
+			"reason": "Every caller found the subscription current just before, with nothing in between, so publish() never gives this answer."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if not current(candidate) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The binding calls this once, right after a publication that found the subscription current, so this answer is never given."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
@@ -1014,21 +1057,48 @@
 			"source": "if at ~= nil and current(candidate) and rawequal(frame, ticket) then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "an instant is returned only to a current subscription"
+			"occurrence": 1,
+			"reason": "In the first observation, sample() gives an instant only to a current subscription, whose frame nobody else can replace; it gives none only once the subscription has ended, which the second test refuses."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if at ~= nil and current(candidate) and rawequal(frame, ticket) then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 3,
+			"reason": "After a writer, sample() gives an instant only to a current subscription, whose frame nobody else can replace; it gives none only once the subscription has ended, which the second test refuses."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
 			"source": "if current(candidate) and rawequal(frame, ticket) then",
 			"original": "current(candidate) and rawequal(frame, ticket)",
 			"replacement": "true",
-			"reason": "publish() refuses a subscription that is no longer current"
+			"occurrence": 1,
+			"reason": "When the first snapshot ends the subscription, publish() refuses the receipt all the same."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, ticket) then",
+			"original": "current(candidate) and rawequal(frame, ticket)",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "When the snapshot after a writer ends the subscription, publish() refuses the receipt all the same."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
 			"source": "if current(candidate) and rawequal(frame, ticket) then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "publish() refuses a subscription that is no longer current"
+			"occurrence": 1,
+			"reason": "The frame of the first observation is never replaced, so only an ended subscription differs, which publish() refuses."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if current(candidate) and rawequal(frame, ticket) then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 3,
+			"reason": "The frame of a writer is never replaced, so only an ended subscription differs, which publish() refuses."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
@@ -1070,14 +1140,24 @@
 			"source": "if rawequal(frame, ticket) then frame = nil end",
 			"original": "rawequal(frame, ticket)",
 			"replacement": "true",
-			"reason": "nothing can replace this frame while it is held: every other writer is refused"
+			"occurrence": 1,
+			"reason": "While the first observation holds the frame, every other writer or binding is refused before it takes one."
+		},
+		{
+			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
+			"source": "if rawequal(frame, ticket) then frame = nil end",
+			"original": "rawequal(frame, ticket)",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "While a writer holds the frame, every other writer or binding is refused before it takes one."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
 			"source": "if not pending or pending.manual ~= true or ticket == nil or not rawequal(pending.token, ticket) then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "a frame without a ticket of its own cannot equal the ticket given, so the last test refuses the same calls"
+			"occurrence": 2,
+			"reason": "A frame that is not manual has no ticket and a manual one always has: no ticket at all never equals the ticket of a manual frame, and the last test refuses a ticket given for the other."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
@@ -1105,7 +1185,8 @@
 			"source": "if at ~= nil and current(candidate) and rawequal(frame, pending) then",
 			"original": "and",
 			"replacement": "or",
-			"reason": "an instant is returned only to a current subscription"
+			"occurrence": 1,
+			"reason": "At the end of an asynchronous writer, sample() gives an instant only to a current subscription, whose frame nobody else can replace; it gives none only once the subscription has ended, which the second test refuses."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_lifecycle_observation.lua",
@@ -1154,7 +1235,8 @@
 			"source": "if type(value) ~= \"number\" or value < 0 or value ~= value or value == math.huge then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "only the infinity test survives this: an infinity fails both the integer type and the exact-integer range after it"
+			"occurrence": 3,
+			"reason": "A NaN or an infinity that passes this test is still refused: its number type is float under Lua 5.4, and it is not at most the largest exact integer under LuaJIT."
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
@@ -1183,13 +1265,6 @@
 			"original": "\"Physical capture authority was revoked after publication\"",
 			"replacement": "\"\"",
 			"reason": "the authority check refuses or finds the history stopped first, so this assert message is never told"
-		},
-		{
-			"file": "{metrics}/src/common/capture/physical_permission_history.lua",
-			"source": "if not current_authority() then busy = false; return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "the history is ended at this point, and the receipt is refused all the same by the check before publication"
 		},
 		{
 			"file": "{metrics}/src/common/capture/physical_release.lua",
@@ -1360,13 +1435,6 @@
 			"reason": "A size of one is set to one."
 		},
 		{
-			"file": "{metrics}/src/common/metrics.lua",
-			"source": "if size < 1 then size = 1 end",
-			"original": "1",
-			"replacement": "2",
-			"reason": "A window size is a whole number of characters, and every whole number below two already ends at one."
-		},
-		{
 			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
 			"source": "assert(_by_name[segment.name] == nil, \"duplicate hot-path segment \" .. segment.name)",
 			"original": "assert(_by_name[segment.name] == nil, \"duplicate hot-path segment \" .. segment.name)",
@@ -1420,7 +1488,8 @@
 			"source": "assert(segment.slow_ms == nil or (type(segment.measured) == \"string\" and segment.measured ~= \"\"),",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "The check runs once at load over the constant segment table, which holds no duplicate, empty reason or override, so no input can reach its refusal."
+			"occurrence": 2,
+			"reason": "No segment of the constant table overrides its threshold, so the first test already accepts each of them."
 		},
 		{
 			"file": "{metrics}/src/common/perf/hotpath_segments.lua",
@@ -1602,7 +1671,8 @@
 			"source": "if type(hex) ~= \"string\" or hex == \"\" then return \"\" end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "the comparison only: an empty string falls to the next line, which refuses it for holding no hex digit (the returned value is pinned by a test)"
+			"occurrence": 1,
+			"reason": "An empty text falls to the next line, which gives the same empty answer for holding no hex digit."
 		},
 		{
 			"file": "{metrics}/src/common/privacy/text_migration_core.lua",
@@ -1631,13 +1701,6 @@
 			"original": "\"string\"",
 			"replacement": "\"\"",
 			"reason": "converting a text to text gives the same text, so only the other types change either way"
-		},
-		{
-			"file": "{metrics}/src/common/privacy/text_migration_driver.lua",
-			"source": "_slice = nil",
-			"original": "_slice = nil",
-			"replacement": "do end",
-			"reason": "arm() has two callers and both leave no armed slice behind first: start() through cancel(), run_slice() on its first line"
 		},
 		{
 			"file": "{metrics}/src/common/privacy/text_migration_runner.lua",
@@ -1711,20 +1774,6 @@
 		},
 		{
 			"file": "{metrics}/src/common/privacy/token_encoding.lua",
-			"source": "local width = byte < 0x80 and 1 or byte < 0xE0 and 2 or byte < 0xF0 and 3 or 4",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "only a byte of value 0x80 is read differently, a continuation byte no UTF-8 character starts with: keys are glued from whole characters"
-		},
-		{
-			"file": "{metrics}/src/common/privacy/token_encoding.lua",
-			"source": "local width = byte < 0x80 and 1 or byte < 0xE0 and 2 or byte < 0xF0 and 3 or 4",
-			"original": "0x80",
-			"replacement": "129",
-			"reason": "only a byte of value 0x80 is read differently, a continuation byte no UTF-8 character starts with: keys are glued from whole characters"
-		},
-		{
-			"file": "{metrics}/src/common/privacy/token_encoding.lua",
 			"source": "if not key:find(\"[\", 1, true) then return key end",
 			"original": "not key:find(\"[\", 1, true)",
 			"replacement": "false",
@@ -1756,7 +1805,16 @@
 			"source": "word = {}, word_units = 0, overflow = false, generation = 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "every read of the word in progress comes after observe(), whose first context discards and resets it"
+			"occurrence": 1,
+			"reason": "A new state has no context, and the first context observed discards the word, which sets this count to zero."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
+			"source": "word = {}, word_units = 0, overflow = false, generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number is only compared with an earlier value of itself, to see whether a discard came between."
 		},
 		{
 			"file": "{metrics}/src/common/privacy/trigger_roi.lua",
@@ -1854,7 +1912,8 @@
 			"source": "if type(a) ~= \"string\" or type(b) ~= \"string\" or #a ~= #b then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "same() is only given two texts of one fixed length: a 64-character MAC on both sides, or a 4-character check group on both"
+			"occurrence": 1,
+			"reason": "Both callers give two texts, so the type tests are never true and the lengths alone decide."
 		},
 		{
 			"file": "{metrics}/src/common/privacy/vault_codec.lua",
@@ -1931,21 +1990,40 @@
 			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
 			"original": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
 			"replacement": "do end",
-			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+			"occurrence": 2,
+			"reason": "The secret of 160 bits leaves no bit over, and the check group keeps the four characters that come before this last one. A digest gives 32 bytes, so the group is always cut from three whole bytes."
 		},
 		{
 			"file": "{metrics}/src/common/privacy/vault_codec.lua",
 			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
 			"original": "+",
 			"replacement": "-",
-			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+			"occurrence": 5,
+			"reason": "The first bound picks the last character of a check group, which keeps only the four before it. A digest gives 32 bytes, so the group is always cut from three whole bytes."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 6,
+			"reason": "The second bound picks the last character of a check group, which keeps only the four before it. A digest gives 32 bytes, so the group is always cut from three whole bytes."
 		},
 		{
 			"file": "{metrics}/src/common/privacy/vault_codec.lua",
 			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "a recovery secret is 160 bits, which leaves no bit over, and the check group keeps only the first four characters of its 24 bits: what this tail appends is never read"
+			"occurrence": 5,
+			"reason": "The first bound picks the last character of a check group, which keeps only the four before it. A digest gives 32 bytes, so the group is always cut from three whole bytes."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_codec.lua",
+			"source": "out[#out + 1] = ALPHABET:sub(value + 1, value + 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The second bound picks the last character of a check group, which keeps only the four before it. A digest gives 32 bytes, so the group is always cut from three whole bytes."
 		},
 		{
 			"file": "{metrics}/src/common/privacy/vault_codec.lua",
@@ -2001,7 +2079,16 @@
 			"source": "local inner, outer = xor_bytes(key, string.rep(\"\\54\", 64)), xor_bytes(key, string.rep(\"\\92\", 64))",
 			"original": "64",
 			"replacement": "65",
-			"reason": "xor_bytes reads as many bytes as the 64-byte key has, so a 65th pad byte is never used (either pad)"
+			"occurrence": 1,
+			"reason": "xor_bytes() reads as many bytes as the key has, 64: a 65th byte of the inner pad is never read."
+		},
+		{
+			"file": "{metrics}/src/common/privacy/vault_wrap.lua",
+			"source": "local inner, outer = xor_bytes(key, string.rep(\"\\54\", 64)), xor_bytes(key, string.rep(\"\\92\", 64))",
+			"original": "64",
+			"replacement": "65",
+			"occurrence": 2,
+			"reason": "xor_bytes() reads as many bytes as the key has, 64: a 65th byte of the outer pad is never read."
 		},
 		{
 			"file": "{metrics}/src/common/system/capture_presence.lua",
@@ -2022,14 +2109,32 @@
 			"source": "if not transition.accepted then return end",
 			"original": "not transition.accepted",
 			"replacement": "false",
-			"reason": "A refused sample keeps the state and changes nothing, so applying it has no effect."
+			"occurrence": 1,
+			"reason": "A refused internet sample gives back the state it was given and no change, so applying it does nothing."
+		},
+		{
+			"file": "{metrics}/src/common/system/network_transitions.lua",
+			"source": "if not transition.accepted then return end",
+			"original": "not transition.accepted",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A refused VPN sample gives back the state it was given and no change, so applying it does nothing."
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
 			"source": "s.window, s.x, s.y, s.w, s.h, s.state = nil, nil, nil, 0, 0, \"\"",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Every first observation after a reset differs by its window and overwrites this state."
+			"occurrence": 1,
+			"reason": "After a reset the window is unknown, so the next observation stores its own width whatever this one is."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.window, s.x, s.y, s.w, s.h, s.state = nil, nil, nil, 0, 0, \"\"",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "After a reset the window is unknown, so the next observation stores its own height before this one is compared."
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
@@ -2057,28 +2162,104 @@
 			"source": "s.pending_type, s.pending_data, s.pending_ticks = \"\", nil, 0",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A pending kind is compared only with real change kinds, which this value is not."
+			"occurrence": 1,
+			"reason": "After a reset the pending kind is only compared with the kinds of change, none of which has this name."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.pending_type, s.pending_data, s.pending_ticks = \"\", nil, 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Once a change is settled the pending kind is only compared with the kinds of change, none of which has this name."
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
 			"source": "s.pending_type, s.pending_data, s.pending_ticks = \"\", nil, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The count is read only after a matching kind, and no kind matches an empty pending type."
+			"occurrence": 1,
+			"reason": "After a reset no kind matches the pending one, so the first change sets the count to one."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.pending_type, s.pending_data, s.pending_ticks = \"\", nil, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Once a change is settled no kind matches the pending one, so the next change sets the count to one."
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
 			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The pending monitor pair is read only when it matches the current monitor and the new one, which these values never do, and is rewritten before any count."
+			"occurrence": 1,
+			"reason": "After a reset the pair matches only when its destination is the monitor observed, which is never empty, so another origin changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "After a reset a monitor of this very name would count from zero to one, as a new pair does."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "Back on the known monitor, the pair matches only when its destination is the monitor observed, which is never empty, so another origin changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "Back on the known monitor, a monitor of this very name would count from zero to one, as a new pair does."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "After a settled change the pair matches only when its destination is the monitor observed, which is never empty, so another origin changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 6,
+			"reason": "After a settled change a monitor of this very name would count from zero to one, as a new pair does."
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
 			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The pending monitor pair is read only when it matches the current monitor and the new one, which these values never do, and is rewritten before any count."
+			"occurrence": 1,
+			"reason": "After a reset the pair matches no monitor, so the next one seen sets the count to one."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Back on the known monitor the pair matches none, so the next one seen sets the count to one."
+		},
+		{
+			"file": "{metrics}/src/common/system/window_topology.lua",
+			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "After a settled change the pair matches no monitor, so the next one seen sets the count to one."
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
@@ -2089,24 +2270,11 @@
 		},
 		{
 			"file": "{metrics}/src/common/system/window_topology.lua",
-			"source": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
-			"original": "s.monitor_from, s.monitor_to, s.monitor_ticks = \"\", \"\", 0",
-			"replacement": "do end",
-			"reason": "The stale pair starts at the former monitor, and every observation made from another one rewrites it."
-		},
-		{
-			"file": "{metrics}/src/common/system/window_topology.lua",
 			"source": "self.reset()",
 			"original": "self.reset()",
 			"replacement": "do end",
-			"reason": "The first observation finds no window and resets before reading any state."
-		},
-		{
-			"file": "{metrics}/src/common/transfer/backup_job.lua",
-			"source": "local called, value = pcall(ports.json.decode, ports.read_state() or \"{}\")",
-			"original": "\"{}\"",
-			"replacement": "\"\"",
-			"reason": "Without a state file the decoder raises on the empty string and nothing is remembered, as with an empty object."
+			"occurrence": 2,
+			"reason": "Without this first reset the known window is absent, and the first observation resets for that."
 		},
 		{
 			"file": "{metrics}/src/common/transfer/backup_job.lua",
@@ -2117,7 +2285,7 @@
 		},
 		{
 			"file": "{metrics}/src/common/transfer/backup_job.lua",
-			"source": "if ports.write_state(ports.json.encode({ folder = folder, copied_at = copied_at }) .. \"\\n\") ~= true then return false end",
+			"source": "if ports.write_state(ports.json.encode(state) .. \"\\n\") ~= true then return false end",
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "The state file is read back by a JSON decoder alone, which ignores the final newline."
@@ -2337,7 +2505,16 @@
 			"source": "if type(item) ~= \"table\" then return 0 end",
 			"original": "0",
 			"replacement": "nil",
-			"reason": "The only caller reads a nil count as zero."
+			"occurrence": 1,
+			"reason": "The only caller of the physical count reads an absent count as zero."
+		},
+		{
+			"file": "{metrics}/src/common/view/studio_ngrams.lua",
+			"source": "if type(item) ~= \"table\" then return 0 end",
+			"original": "0",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The only caller of the final count reads an absent count as zero."
 		},
 		{
 			"file": "{metrics}/src/common/view/studio_ngrams.lua",
@@ -2372,7 +2549,8 @@
 			"source": "if header:sub(1, #prefix) ~= prefix or #header == #prefix or header:find(\"\\r\", 1, true)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A carriage return at the first byte already fails the prefix comparison."
+			"occurrence": 2,
+			"reason": "The header begins with the prefix, which was compared first and holds no carriage return."
 		},
 		{
 			"file": "{metrics}/src/common/view/studio_ngrams.lua",
@@ -2505,14 +2683,24 @@
 			"source": "if ctx.bs_run_len > er.cascade_max_len then er.cascade_max_len = ctx.bs_run_len end",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Writing the maximum with its own value changes nothing."
+			"occurrence": 1,
+			"reason": "After a recovery, writing the longest run over an equal one changes nothing."
+		},
+		{
+			"file": "{metrics}/src/common/walker/walker.lua",
+			"source": "if ctx.bs_run_len > er.cascade_max_len then er.cascade_max_len = ctx.bs_run_len end",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 2,
+			"reason": "At the end of a walk, writing the longest run over an equal one changes nothing."
 		},
 		{
 			"file": "{metrics}/src/common/wpm/activity.lua",
 			"source": "state.pending_text_ms = nil",
 			"original": "state.pending_text_ms = nil",
 			"replacement": "do end",
-			"reason": "The last input time is already at least the pending one and never goes back, so a stale pending time changes no later stamp."
+			"occurrence": 1,
+			"reason": "The last input is never earlier than the time left there, and never goes back, so that time changes no later stamp."
 		},
 		{
 			"file": "{metrics}/src/common/wpm/live_wpm.lua",
@@ -2533,14 +2721,64 @@
 			"source": "position = { storage_x = true, storage_y = true, storage_scale = true, storage_pair = true },",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only the key names of this set are read; its values are never used."
+			"occurrence": 1,
+			"reason": "Only the name of storage_x is read from this set, never its value."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "position = { storage_x = true, storage_y = true, storage_scale = true, storage_pair = true },",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the name of storage_y is read from this set, never its value."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "position = { storage_x = true, storage_y = true, storage_scale = true, storage_pair = true },",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Only the name of storage_scale is read from this set, never its value."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "position = { storage_x = true, storage_y = true, storage_scale = true, storage_pair = true },",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "Only the name of storage_pair is read from this set, never its value."
 		},
 		{
 			"file": "{metrics}/src/common/wpm_widget_model.lua",
 			"source": "typing_burst = { ending_groups = true, modifier_codes = true, neutral_codes = true, level_codes = true,",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only the key names of this set are read; its values are never used."
+			"occurrence": 1,
+			"reason": "Only the name of ending_groups is read from this set, never its value."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "typing_burst = { ending_groups = true, modifier_codes = true, neutral_codes = true, level_codes = true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the name of modifier_codes is read from this set, never its value."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "typing_burst = { ending_groups = true, modifier_codes = true, neutral_codes = true, level_codes = true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Only the name of neutral_codes is read from this set, never its value."
+		},
+		{
+			"file": "{metrics}/src/common/wpm_widget_model.lua",
+			"source": "typing_burst = { ending_groups = true, modifier_codes = true, neutral_codes = true, level_codes = true,",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "Only the name of level_codes is read from this set, never its value."
 		},
 		{
 			"file": "{metrics}/src/common/wpm_widget_model.lua",
@@ -2554,7 +2792,8 @@
 			"source": "local h = type(hex) == \"string\" and hex:gsub(\"^#\", \"\") or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "A value that is not six hexadecimal digits is refused either way."
+			"occurrence": 2,
+			"reason": "What is no text gives a value that is not six hex digits, refused on the next line whichever it is."
 		},
 		{
 			"file": "{metrics}/src/common/wpm_widget_model.lua",
@@ -2694,7 +2933,8 @@
 			"source": "prune(nowMs);",
 			"original": "prune(nowMs)",
 			"replacement": "void 0",
-			"reason": "Every reader prunes with its own later time; this only bounds the list between two readings."
+			"occurrence": 1,
+			"reason": "count() and wpm() drop the old stamps themselves with the time they are asked at, which never goes back, so this only bounds the list between two readings."
 		},
 		{
 			"file": "{metrics}/src/web/live_wpm.js",
@@ -2722,7 +2962,16 @@
 			"source": "b[order] - a[order] || b[other] - a[other] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A sort reads only the sign of the answer."
+			"occurrence": 1,
+			"reason": "A sort reads only the sign of the answer, and minus two has the sign of minus one."
+		},
+		{
+			"file": "{metrics}/src/web/metrics_hotstrings.js",
+			"source": "b[order] - a[order] || b[other] - a[other] || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A sort reads only the sign of the answer, and two has the sign of one."
 		},
 		{
 			"file": "{metrics}/src/web/metrics_hotstrings.js",
