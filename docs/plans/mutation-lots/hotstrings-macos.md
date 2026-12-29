@@ -12,7 +12,8 @@ package tests.
 - **Final run** on `ff80c2c6a9` (it holds `mutation/hotstrings-windows-end` `befae7840a` and dev `dba566d396`), whole
   configuration, `--check-equivalents`, no budget, tool of `dc04c85e66` (`tools/mutation` restored uncommitted):
   **99.89 % over 26,678 mutants**: 25,500 killed, 17 timeouts, 1,127 equivalent, 7 invalid, 27 survived, none
-  left out. No stale, refused or broad equivalent: every entry names one mutant by its `occurrence`.
+  left out. A second run of the same tree after dropping 11 stale entries gave 99.87 % (33 survived, 2 entries
+  stale): 8 mutants change verdict from one run to the next (below). No stale, refused or broad equivalent: every entry names one mutant by its `occurrence`.
 - **Equivalents read twice:** the 238 entries split out of broad ones and the 504 written after the tests of
   29 December were each read by a second reader trying to refute them. 37 were refuted: 6 got a test, 11 became
   stale once the new tests killed them, the rest are survivors below.
@@ -32,6 +33,11 @@ package tests.
     waiting), `init.lua` 2139 (twice, the typography layer's provisional state after an erase),
     `utils.lua` 196 (see the clipboard suspicion below).
   - `hotstring_editor/init.lua` 202: the editor bug below; the mutant only adds the missing log line.
+- **Verdicts that change between two runs of the same tree** (8 mutants): `config.lua` 306 and 444 (refusal
+  texts), 498 (the schema refusal log), 1118 and 1209 (`+` to `-` on an epoch), the `"\0"` row separator,
+  `extension_packs.lua` 407 (`table.sort(names)` deleted) and `registry_groups.lua` 519 (its name guard). Their
+  killers depend on the order of a Lua table walk or of the tests; each needs a test that fixes that order
+  before its verdict counts.
 - **Seen, not fixed (shipped code):**
   - `set_override` does not check that `show_tooltip` is a boolean: a value whose text holds `[` or a line
     break writes unclosed bytes, and the next change is refused.
