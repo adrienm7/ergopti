@@ -3893,6 +3893,18 @@ local function _source_transaction_current(tx)
 	return true
 end
 
+--- Leaves the hand the keys a retired engine held: one the application or a consumer
+--- has goes on to its own release, any other stays swallowed until that release.
+--- The release of a keyboard that leaves drops the marks of its own keys.
+--- @param owned table Source keys of the engine's presses.
+function _source_recovery.disown(owned)
+	for key in pairs(owned) do
+		local kept = _forwarded_down[key] or _consumed_down[key] or _locks.held_modifier_keys[key]
+		local owners = kept and _source_recovery.native_handoff or _remap_orphans
+		owners[key] = true
+	end
+end
+
 --- Retires the shared engine only when a departing source owns consumed input.
 --- A retained physical press stays swallowed until UP rather than becoming a tap
 --- or replaying its remapped DOWN after the engine's state was retired.
@@ -3920,10 +3932,7 @@ function _source_recovery.retire_remaps(paths)
 	local replacement = _input_ports.capture_input_owner(exact)
 	if exact.has_combinations and (not replacement or not _input_ports.input_owner_current(replacement)) then return false end
 	if not current() then return false end
-	for key in pairs(owned) do
-		local physical = _physical_down[key]
-		if physical and not departing[physical.source] then _remap_orphans[key] = true end
-	end
+	_source_recovery.disown(owned)
 	_remap_owned, _remap_source_of = {}, {}
 	_remapper_input_owner = replacement
 	if tx then tx.issuer = replacement end
@@ -5073,7 +5082,7 @@ function M.set_remapper(engine, on_tap)
 			if key == source_key(path, row.code) then _source_recovery.native_handoff[key] = true end
 		end
 	end
-	for key in pairs(_remap_owned) do _remap_orphans[key] = true end
+	_source_recovery.disown(_remap_owned)
 	_remap_owned = {}
 	_remap_source_of = {}
 	if engine and engine.activate and engine:activate() ~= true then return false end
