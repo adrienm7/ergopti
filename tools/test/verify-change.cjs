@@ -63,7 +63,7 @@ const Verdict = require('./lib/change-verdict.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { GATE_REQUIRES, missingPrerequisites } = require('./lib/host-prerequisites.cjs');
 const WineGate = require('./lib/wine-gate.cjs');
-const { RENAME_DRILL_RULE, addSiteGate } = require('./lib/dev-push-gates.cjs');
+const { RENAME_DRILL_RULE, withSiteGate } = require('./lib/dev-push-gates.cjs');
 const { nearestAhkTests } = require('./lib/nearest-ahk-tests.cjs');
 const { sourceBoundEnvironment } = require('./lib/source-bound-gates.cjs');
 const { INTERRUPTED_EXIT, wasInterrupted } = require('./lib/gate-interruption.cjs');
@@ -1348,7 +1348,6 @@ function selectGates(files, options = {}) {
 		sample: [`${always.length} "always" checks of the JS feature inventory`]
 	});
 	addToolingGates(selected, files);
-	addSiteGate(selected, files, Impact);
 	const features = changedFeatures(files, options.changedText);
 	const scanning = checksScanning(
 		inventory.checks.filter((check) => check.always !== true),
@@ -1380,6 +1379,8 @@ function selectGates(files, options = {}) {
 		? omitCoveredGates(selected)
 		: scopeGates(selected, files, options.changedText, inventory);
 }
+
+const selectPushGates = withSiteGate(selectGates, Impact);
 
 /**
  * The JS checks a change needs, whichever gate carries them: the checks that
@@ -1881,7 +1882,7 @@ function main() {
 		console.log('verify-change: silent-failure pre-checks passed.');
 	}
 
-	const changeGates = selectGates(files, { changedText: diffTextReader(range) });
+	const changeGates = selectPushGates(files, { changedText: diffTextReader(range) });
 	const suite = changeGates.get('ahk-suite');
 	if (suite?.files) suite.files = nearestAhkTests(suite.files, range);
 	let gates = all
@@ -1979,7 +1980,7 @@ const carriedSelection = () =>
 		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
 		changedFiles,
 		diffTextReader,
-		selectGates,
+		selectPushGates,
 		changeCheckIds
 	});
 
@@ -2368,6 +2369,7 @@ module.exports = {
 	parseChangedPaths,
 	classifyGateResult,
 	selectGates,
+	selectPushGates,
 	diffTextReader,
 	changedFeatures,
 	FEATURE_DRIVER_GATES,

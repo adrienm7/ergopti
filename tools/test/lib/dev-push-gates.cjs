@@ -33,18 +33,25 @@ const RENAME_DRILL_RULE = {
 };
 
 /**
- * Builds and walks the site for a change to a file its pages are built from.
- * @param {Map<string, object>} selected Gates chosen so far.
- * @param {string[]} files Changed repo-relative paths.
+ * Adds the site to a selection when a file its pages are built from changed. Kept out
+ * of the selection itself, a table of rules many checks read: what the pages read is
+ * searched in the whole checkout, which takes seconds and Git.
+ * @param {(files: string[], options?: object) => Map<string, object>} selectGates The
+ *   selection of verify-change.
  * @param {object} planner change-impact.cjs, which loads verify-change itself.
+ * @returns {(files: string[], options?: object) => Map<string, object>}
  */
-function addSiteGate(selected, files, planner) {
-	const pages = pageSources(files, planner);
-	if (pages.length > 0)
-		selected.set('site', {
-			why: "a file the site's pages are built from changed; CI walks and measures the built site",
-			sample: pages.slice(0, 3)
-		});
+function withSiteGate(selectGates, planner) {
+	return (files, options) => {
+		const selected = selectGates(files, options);
+		const pages = pageSources(files, planner);
+		if (pages.length > 0)
+			selected.set('site', {
+				why: "a file the site's pages are built from changed; CI walks and measures the built site",
+				sample: pages.slice(0, 3)
+			});
+		return selected;
+	};
 }
 
-module.exports = { RENAME_DRILL_RULE, addSiteGate };
+module.exports = { RENAME_DRILL_RULE, withSiteGate };

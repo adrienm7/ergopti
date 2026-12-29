@@ -20,7 +20,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { spawnSync } = require('node:child_process');
-const { GATE_COMMANDS, selectGates } = require('./verify-change.cjs');
+const { GATE_COMMANDS, selectGates, selectPushGates } = require('./verify-change.cjs');
 
 const root = path.resolve(__dirname, '../..');
 const cli = path.join(__dirname, 'verify-change.cjs');
@@ -223,7 +223,7 @@ for (const [file, selected] of [
 	['package.json', false]
 ])
 	assert.equal(
-		selectGates([file]).has('site'),
+		selectPushGates([file]).has('site'),
 		selected,
 		`${file} ${selected ? 'must' : 'must not'} build and walk the site`
 	);

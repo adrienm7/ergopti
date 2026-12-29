@@ -259,7 +259,9 @@ function overlap(cwd, oldRemote, newRemote, base, head) {
 function verifyChangeSelector(range, files, textRange) {
 	const Verify = require('./verify-change.cjs');
 	const changed = files === null ? Verify.changedFiles(range) : files;
-	return [...Verify.selectGates(changed, { changedText: Verify.diffTextReader(textRange) }).keys()];
+	return [
+		...Verify.selectPushGates(changed, { changedText: Verify.diffTextReader(textRange) }).keys()
+	];
 }
 
 function main(argv, cwd, out) {
