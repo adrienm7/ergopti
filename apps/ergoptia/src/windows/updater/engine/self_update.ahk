@@ -1912,8 +1912,6 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		Request, BoundarySuspended, Release.Tag, Asset.Url, ExpectedFailureOwner, InstallObserver)
 	if Reservation.RetryStale
 		return false
-	if Reservation.ShouldDrop
-		return false
 	if Reservation.RecoveryBusy {
 		if _Updater_RequestMayPublish(Request, BoundarySuspended)
 			_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", InstallObserver)
@@ -2461,7 +2459,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		? FailureOwner["observation"]
 		: _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
 	if !IsObject(Observation) {
-		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", false, StagingEpoch)
+		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", , StagingEpoch)
 		return
 	}
 	if ExitCode == 0 && Stdout == "READY" {
@@ -3288,7 +3286,7 @@ _Updater_PrepareSwapPause() {
 		_SuspendHandoffCancelMarker(Path)
 		return true
 	}
-	return Path != "" && _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(Path)
+	return _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(Path)
 }
 
 ; Publishes that pause as the last step of the exit.

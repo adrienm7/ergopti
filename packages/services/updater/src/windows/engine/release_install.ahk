@@ -145,14 +145,14 @@ _ReleaseInstall_Claim(Tag, Channel, Release, Deps) {
 	NativeOwner := Deps.Has("failure_owner") ? Deps["failure_owner"].Call() : 0
 	PreviousCritical := Critical("On")
 	try {
-		if _ReleaseInstallTag != ""
-			return
-		_ReleaseInstallTerminal := 0
-		_ReleaseInstallOperation += 1
-		_ReleaseInstallCurrent := Map("id", _ReleaseInstallOperation, "tag", Tag, "channel", Channel, "deps", Deps,
-			"native_owner", NativeOwner, "release", {RawJson: Release.RawJson, Tag: Release.Tag})
-		_ReleaseInstallTag := Tag
-		return _ReleaseInstallCurrent
+		if _ReleaseInstallTag == "" {
+			_ReleaseInstallTerminal := 0
+			_ReleaseInstallOperation += 1
+			_ReleaseInstallCurrent := Map("id", _ReleaseInstallOperation, "tag", Tag, "channel", Channel, "deps", Deps,
+				"native_owner", NativeOwner, "release", {RawJson: Release.RawJson, Tag: Release.Tag})
+			_ReleaseInstallTag := Tag
+			return _ReleaseInstallCurrent
+		}
 	} finally Critical(PreviousCritical)
 }
 

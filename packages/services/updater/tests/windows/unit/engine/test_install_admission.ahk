@@ -144,6 +144,9 @@ _TIAD_Refusals() {
 		AssertContains(Install.Log, "[WARNING] [Updater] Download already in progress")
 		AssertEqual("failed|changelog_window.install_error_busy", _TIAD_Try(Install, UpdaterInstall_Release(), true))
 		AssertEqual(false, Install.Result)
+		Over := _Updater_NewRequestContext("background", true)
+		Log := UpdaterLog_Of(() => AssertEqual(false, Updater_DownloadAndInstall(UpdaterInstall_Release(), Over, true)))
+		AssertFalse(InStr(Log, "already in progress"), "a request that is over is not looked at any further")
 		_UpdaterDownloadInProgress := false
 	}
 }

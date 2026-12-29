@@ -190,7 +190,10 @@ _TDCO_NoRecord() {
 	Check(Install) {
 		global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterSelfUpdateEpoch
 		_UpdaterDownloadInProgress := true, _UpdaterDownloadArtifacts := {}
-		Log := UpdaterLog_Of(() => _Updater_PollDownloadAsync(0, "READY", "", "", "", "", "v9.9.9", _UpdaterSelfUpdateEpoch))
+		Drawn := 0
+		Log := UpdaterLog_Of(() => UpdaterDoubles_With([[_Updater_RebuildMenuSoon, (*) => Drawn += 1]],
+			() => _Updater_PollDownloadAsync(0, "READY", "", "", "", "", "v9.9.9", _UpdaterSelfUpdateEpoch)))
+		AssertEqual(1, Drawn, "the tray row offers the update again")
 		AssertContains(Log, "[ERROR] [Updater] Staging completion lacked its original install observation.`n")
 		_TDCO_Free("an unowned completion")
 		_UpdaterDownloadInProgress := true
