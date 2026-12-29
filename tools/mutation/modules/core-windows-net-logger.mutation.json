@@ -391,6 +391,14 @@
 			"reason": "The next line reads its message inside a try: without a failure it says nothing."
 		},
 		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if BoundHandle.Get(\"Priority\", 0) == 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default is never read: TimerAfter alone builds a one-shot handle, and it always writes Priority."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
 			"source": "I18nFlagMenuIcon(Code, LoadFn := 0) {",
 			"original": "0",
