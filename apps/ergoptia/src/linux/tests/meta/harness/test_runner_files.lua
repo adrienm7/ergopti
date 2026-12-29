@@ -10,3 +10,4 @@
 local helpers = require("tests.helpers")
 
 require("tests.lua.core.runner_files_contract").run(helpers)
+require("tests.lua.core.key_order_contract").run(helpers)
