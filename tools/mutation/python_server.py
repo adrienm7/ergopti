@@ -46,7 +46,7 @@ MEMORY_BYTES = 4 * 1024**3
 # A time no other write gives a source, so a compiled file never outlives it.
 FIRST_STAMP = 1_000_000_000
 
-Unit = tuple[str, Callable[[], "str | None"]]
+Unit = tuple[str, Callable[[], str | None]]
 
 
 class Expired(Exception):
@@ -121,7 +121,7 @@ def library_modules() -> list[str]:
         name
         for name, module in list(sys.modules.items())
         if getattr(getattr(module, "__spec__", None), "name", None) == name
-        and (getattr(module, "__file__", None) or "").startswith(sys.base_prefix + os.sep)
+        and str(getattr(module, "__file__", None)).startswith(sys.base_prefix + os.sep)
     ]
 
 
@@ -135,9 +135,7 @@ def send_signal(send: Callable[[int, int], None], target: int, number: int) -> N
 
 def descendants(root: int) -> list[int]:
     """Every running process that descends from one."""
-    listed = subprocess.run(
-        ["ps", "-A", "-o", "pid=,ppid="], capture_output=True, text=True, check=True
-    )
+    listed = subprocess.run(["ps", "-A", "-o", "pid=,ppid="], capture_output=True, check=True)
     children: dict[int, list[int]] = {}
     for row in listed.stdout.splitlines():
         pid, parent = (int(field) for field in row.split())
@@ -358,8 +356,7 @@ class Judge:
             return {"state": "invalid"}
         for chosen in request["files"]:
             for name in chosen["library"]:
-                if name not in sys.modules:
-                    importlib.import_module(name)
+                importlib.import_module(name)
             verdict = self.run_file(chosen)
             if verdict:
                 return verdict
@@ -375,13 +372,13 @@ class Judge:
             for message in session.messages(lambda name: limits.get(name, chosen["limit"])):
                 loaded = loaded or "loaded" in message
                 red["unit"] = message.get("started", red["unit"])
-                if "red" in message or message.get("green") is False:
+                if message.get("green") is False:
                     return {"state": "killed", **red}
         except Expired:
             return {"state": "timeout", **red}
         finally:
             session.close()
-        # The mutant ended the process before a test could start.
+        # The mutant broke the import, or ended the process before a test could start.
         return None if loaded else {"state": "killed", **red}
 
 
