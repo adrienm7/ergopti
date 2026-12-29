@@ -152,6 +152,31 @@ _MMLI_Receiver(Root) {
 }
 Test("replaced owners: a counted parent is checked once more after its last reader", () => _MMLI_With(_MMLI_Receiver))
 
+; A reader replaced while the title is translated stops the count before any read.
+_MMLI_CountTitle(Root) {
+	Item := _MMPC_Counted(_MMPC_Policy()), Asked := {N: 0}
+	Total := () => (Asked.N += 1, 2), Present := () => (Asked.N += 1, 1), Invoke := Func.Prototype.Call
+	Read(Change) {
+		Getters := Map("total", Total, "present", Present), Asked.N := 0
+		Translate(Self, Key) {
+			Change(Getters)
+			return Invoke.Call(Self, Key)
+		}
+		Answer := _MWT_Override(t, Translate, () => _MR_ReadTranslatedCountCaption(Item, Getters, &Caption))
+		return String(Answer) . " asked " . Asked.N
+	}
+	AssertEqual("1 asked 2", Read((*) => 0))
+	for Name in ["total", "present"]
+		AssertEqual("0 asked 0", Read(((N) => (G) => G[N] := () => 1)(Name)), "another " . Name)
+	for Owner in [Total, Present] {
+		Taken := Owner
+		try Answer := Read((*) => Taken.DefineProp("Call", {Call: (*) => 1}))
+		finally Taken.DeleteProp("Call")
+		AssertEqual("0 asked 0", Answer, "a rewrapped reader")
+	}
+}
+Test("replaced owners: a count is not read once one of its readers was replaced", () => _MMLI_With(_MMLI_CountTitle))
+
 _MMLI_Replacement(Root, Target, Previous, Next) {
 	Item := Root["m"][1], Root[""] := [Item], Root[5] := [Item]
 	Quiet(Key, Id, Why) {
@@ -235,9 +260,15 @@ _MMLI_Markers(Root, Key, Make, Owned) {
 	try AssertEqual("refused 0", _MMLI_During("menu.extensions.empty",
 		() => Rows.DefineProp("Call", {Call: (*) => []}), Make), "a replaced template owner")
 	finally Rows.DeleteProp("Call")
+	Asked := {N: 0}
 	try AssertEqual("refused 0", _MMLI_During("common.error_prefix",
-		() => Rows.DefineProp("Call", {Call: (*) => [Map("label", "x")]}), Make))
+		() => Rows.DefineProp("Call", {Call: (*) => (Asked.N += 1, [Map("label", "x")])}), Make))
 	finally Rows.DeleteProp("Call")
+	AssertEqual(0, Asked.N, "a template owner replaced after the first marker is not asked for the second")
+	Shipped := Menu.GetOwnPropDesc("Call")
+	Menu.DefineProp("Call", {Call: _MMPP_Forward(Shipped.Call)})
+	try AssertEqual("refused 0", Make(), "a replaced native constructor makes no menu")
+	finally Menu.DefineProp("Call", Shipped)
 	AssertEqual(1, Owned.Length, "no refusal allocated a menu")
 	AssertEqual("made", Make())
 }

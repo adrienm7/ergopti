@@ -34,6 +34,25 @@ _MMER_NoManifest(Root) {
 }
 Test("exact refusals: a missing manifest and a filled target are named", () => _MMER_With(_MMER_NoManifest))
 
+; Every entry that captures the root answers a plain 0 while no manifest loads.
+_MMER_Unloaded(Root) {
+	global _MM_MANIFEST_ROOT_CACHE, _SharedDir
+	Item := Map("type", "command", "id", "c", "i18n", "k.numbered", "caption_format", "numbered", "caption_getter", "n")
+	Target := Menu(), Child := Menu(), Shared := _SharedDir, Target.Add("Title", Child)
+	Answers := ""
+	try {
+		_MM_MANIFEST_ROOT_CACHE := false, _SharedDir := "Z:\no\such\folder"
+		for Read in [() => _MR_NumberedCommandCohort(Item, "m", Map("c", (*) => 0), Map("n", () => "4")),
+			() => MenuRenderer_GroupReceiver("m", "g"), () => MenuRenderer_GroupReplacement(Target, "m", "g", Child),
+			MenuRenderer_PersonalFileCaptionPolicy, MenuRenderer_PersonalFolderCaptionPolicy,
+			() => MenuRenderer_ConstructObservedMenu("shortcut_extension_construction_ahk", "x", "X",
+				_SC_ObserveExtensionMenu, [])]
+			Answers .= _MMPP_Answer(Read.Call()) . "|"
+	} finally _MM_MANIFEST_ROOT_CACHE := Root, _SharedDir := Shared
+	AssertEqual("refused 0|refused 0|refused 0|refused 0|refused 0|refused 0|", Answers)
+}
+Test("exact refusals: nothing is admitted while no manifest loads", () => _MMER_With(_MMER_Unloaded))
+
 _MMER_EntryOwners(Root) {
 	Item := Map("type", "group", "id", "g", "i18n", "k.a", "caption_count_policy", Map())
 	Root["m"] := [Item]
@@ -72,6 +91,7 @@ _MMER_Commands(Root) {
 	Text := _MMDG_Lines(() => Answer := MenuRenderer_ChoiceRow("m", "c", Commands, Map("p", () => "a")))
 	AssertEqual("0", String(Answer))
 	AssertContains(Text, "No command 'free' for the 'm.c' free entry")
+	AssertEqual("0", String(_MR_RenderChoice(Menu(), Choice, "m", Commands, Map("p", () => "a"))), "no row was drawn")
 }
 ; A switch grayed for a declared case, but naming no reason of its own.
 _MMER_Toggle(Root) {
@@ -198,7 +218,9 @@ _MMER_Templates(Root) {
 	Titled := Valued.Clone(), Titled["caption_layout"] := "prefix", Titled["caption_joiner"] := ": "
 	AssertEqual("refused 0", Rows([Titled], Map("n", () => "7"), "Invalid inert caption format in template 'm'"),
 		"a title with a slot takes no affix")
-	Root["m"] := [Label]
+	Root["loop"] := [Map("type", "include", "section", "loop")], Root["m"] := [Label]
+	for Key in ["absent", "loop"]
+		AssertEqual("0", String(MenuRenderer_TemplateRows(Key, Map(), Map(), Map())), "an empty or cyclic template")
 	AssertEqual("0", String(_MR_TemplateRows("m", Map(), Map(), Map(), Map(), , "z")), "an unknown row of a template")
 	Root["m"] := [Map("type", "list", "id", "p", "status_rows",
 		Map("extra", [Map("type", "label", "i18n", "k.a", "id", "a")], "text", ["row"]))]

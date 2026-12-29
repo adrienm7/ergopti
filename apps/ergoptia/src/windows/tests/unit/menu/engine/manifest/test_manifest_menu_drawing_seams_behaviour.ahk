@@ -69,7 +69,7 @@ Test("drawing seams: a leaf is created at the level and under the list it hangs 
 _MMDS_Registered(Row, Answer, Tracked, &Refusal) {
 	Seen := "", Refusal := ""
 	Record(Self, Target, Label, Callback, ReplayId := "none", CheckedFn := 0) {
-		Seen .= Label . " <" . ReplayId . "> <" . String(Callback.Call()) . ">"
+		Seen .= Label . " <" . ReplayId . "> <" . String(Callback.Call()) . ">" . (CheckedFn ? " ticked by " . CheckedFn.Call() : "")
 		return Answer
 	}
 	Noted := {N: 0}
@@ -95,6 +95,8 @@ _MMDS_Registrations(Root) {
 	AssertEqual("Native leaf label registration was refused", Refusal)
 	AssertEqual("plain <> <> noted 1", _MMDS_Registered(Plain, 0, false, &Refusal), "an untracked row needs no receipt")
 	AssertEqual("", Refusal)
+	Ticked := Map("label", "ticked", "action", (*) => "ran", "checked", 1, "checked_fn", (*) => "state")
+	AssertEqual("ticked <> <ran> ticked by state noted 1", _MMDS_Registered(Ticked, 1, true, &Refusal))
 	Live := Map("label", "live", "action", (*) => "ran")
 	AssertEqual("live <> <ran> noted 0", _MMDS_Registered(Live, 0, true, &Refusal))
 	AssertEqual("Native leaf command registration was refused", Refusal)
