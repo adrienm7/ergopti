@@ -249,3 +249,19 @@ _CMX_StampOnly() {
 }
 Test("config migrate context: a stamp-only migration edits one value (config-migrate-context-stamp)",
 	_CMX_StampOnly)
+
+; A bracket in a comment, in a quoted key or below an inline table hid the number
+; that follows: a second one was added, and the file was refused as holding a
+; duplicate, or its number was written anew without its comment.
+_CMX_StampBelowBrackets() {
+	for Before in ["[_meta]`n# list = [1,`n", "# old = [`n[_meta]`n", '"k=[" = 1`n[_meta]`n', "'k=[' = 1`n[_meta]`n",
+			"[_meta]`nt = { a = [`n  [1],`n] }`n", '[_meta]`nt = [ "]", # ]`n]`n'] {
+		AssertEqual(Before . "schema_version = 3 # keep`n", _CMX_Stamp(Before . "schema_version = 1 # keep`n"))
+		Registry := Map("current", 3, "unstamped", 1, "oldest", 1,
+			"steps", [Map("from", 1, "to", 3, "drivers", Map("ahk", true), "ops", [])])
+		Plan := ConfigMigratePlan(Before . "schema_version = 1 # keep`n", Registry, "ahk")
+		AssertEqual("migrated", Plan["outcome"], Plan["detail"] . " <> " . Before)
+	}
+}
+Test("config migrate context: brackets before the version never hide it (config-migrate-context-stamp-brackets)",
+	_CMX_StampBelowBrackets)
