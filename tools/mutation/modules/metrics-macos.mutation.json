@@ -776,13 +776,6 @@
 			"reason": "The scheduler returns a handle also when it refuses a timer, and its cancel ignores nil."
 		},
 		{
-			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
-			"source": "if start(owner, \"off\", purges) then slice() end",
-			"original": "\"off\"",
-			"replacement": "\"\"",
-			"reason": "The mark is handed to the owner, which ignores it with the metrics off, and equals no mark of a cache either way."
-		},
-		{
 			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
 			"source": "if purge then job.purges[#job.purges + 1] = purge end",
 			"original": "purge",
@@ -7119,13 +7112,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if accepted then drain_roi() end",
-			"original": "accepted",
-			"replacement": "true",
-			"reason": "A refused expansion queues nothing, and an older row still waiting keeps its own time and leaves with the next key or tick anyway."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "last_flush_time       = hs.timer.absoluteTime() / 1000000,",
 			"original": "/",
 			"replacement": "*",
@@ -7161,13 +7147,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "_modifier_context_allowed = allowed",
-			"original": "_modifier_context_allowed = allowed",
-			"replacement": "do end",
-			"reason": "Kept as allowed, it only settles again while still excluded, when no modifier hold and no word can be in progress: the same empty records."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if type(entry.timestamp) == \"number\" then entry.timestamp = Timestamp.format_epoch(entry.timestamp) end",
 			"original": "type(entry.timestamp) == \"number\"",
 			"replacement": "true",
@@ -7197,13 +7176,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "local _runtime_generation = 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The generation is only compared with an earlier copy of itself: its first value does not matter."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if type(name) == \"string\" and type(code) == \"number\" and not _keycode_to_name[code] then",
 			"original": "type(name) == \"string\" and type(code) == \"number\" and not _keycode_to_name[code]",
 			"replacement": "true",
@@ -7224,13 +7196,6 @@
 			"replacement": "or",
 			"reason": "The keyboard map only pairs a name with a code or a code with a name; the second kind lands under a name nobody asks for, and which of two names of one key wins is already the unordered walk's choice.",
 			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "Observation.copy({ disabled_apps = CoreState.disabled_apps,",
-			"original": "Observation.copy({ disabled_apps = CoreState.disabled_apps,\n\t\tprivate_filter_enabled = CoreState.private_filter_enabled,\n\t\tsecure_field_filter_enabled = CoreState.secure_field_filter_enabled,\n\t\tsystem_auth_filter_enabled = CoreState.system_auth_filter_enabled })",
-			"replacement": "do end",
-			"reason": "The filters are always booleans, and the list of applications is refused again by the copy taken just below, before anything is installed."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
@@ -7305,14 +7270,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "_runtime_generation = _runtime_generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only equality with an earlier copy is read, and the number still never comes back.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if CoreState.session_start_time > 0 then",
 			"original": "CoreState.session_start_time > 0",
 			"replacement": "true",
@@ -7341,13 +7298,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if CoreState.ax_observer == observer then CoreState.ax_observer = nil end",
-			"original": "CoreState.ax_observer == observer",
-			"replacement": "true",
-			"reason": "Nothing attaches another observer while this one stops: its stop is a native call that calls nothing back."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if type(paused_port) ~= \"function\" or type(pending_port) ~= \"function\" then return {} end",
 			"original": "type(paused_port) ~= \"function\" or type(pending_port) ~= \"function\"",
 			"replacement": "false",
@@ -7370,26 +7320,10 @@
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if not stable() then return {} end",
-			"original": "not stable()",
-			"replacement": "false",
-			"reason": "The same comparison with the first state is made again two reads later, before anything is answered.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if not stable() then return {} end",
 			"original": "{}",
 			"replacement": "nil",
 			"reason": "The observer turns a snapshot that is no table into an empty one.",
 			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if not stable() then return {} end",
-			"original": "not stable()",
-			"replacement": "false",
-			"reason": "The same comparison with the first state is made again at the next read, before anything is answered.",
-			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
@@ -7432,7 +7366,7 @@
 			"source": "CoreState.is_secure_field = true",
 			"original": "CoreState.is_secure_field = true",
 			"replacement": "do end",
-			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
+			"reason": "The cleanup that begins every start already closed the context, and nothing in the preparation opens it.",
 			"occurrence": 3
 		},
 		{
@@ -7440,32 +7374,8 @@
 			"source": "CoreState.is_secure_field = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
+			"reason": "The cleanup that begins every start already closed the context, and nothing in the preparation opens it.",
 			"occurrence": 3
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "_runtime_generation = _runtime_generation + 1",
-			"original": "_runtime_generation = _runtime_generation + 1",
-			"replacement": "do end",
-			"reason": "The cleanup that begins every start already gave this run a number no earlier run had, and only equality is read.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "_runtime_generation = _runtime_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Each stop and each cleanup before a start add one, so a run still never takes the number of an earlier one, and only equality is read.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "_runtime_generation = _runtime_generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Only equality with an earlier copy is read, and the number still never comes back.",
-			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
@@ -7473,22 +7383,6 @@
 			"original": "not _action_listener_registered",
 			"replacement": "true",
 			"reason": "A start only gets here after a complete cleanup, which leaves no listener registered."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "CoreState.is_secure_field = true",
-			"original": "CoreState.is_secure_field = true",
-			"replacement": "do end",
-			"reason": "The cleanup that begins every start closed the context the same way, and nothing opens it before the first reading of the front application.",
-			"occurrence": 4
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "CoreState.wpm_activity = WPMActivity.new(Timings.ms(\"ui\", \"wpm_color_hold_ms\"))",
-			"original": "CoreState.wpm_activity = WPMActivity.new(Timings.ms(\"ui\", \"wpm_color_hold_ms\"))",
-			"replacement": "do end",
-			"reason": "The cleanup that begins every start already replaced it by a new one, and nothing is typed in between.",
-			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
@@ -7513,26 +7407,10 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "CoreState.is_secure_field = true",
-			"original": "CoreState.is_secure_field = true",
-			"replacement": "do end",
-			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
-			"occurrence": 8
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "CoreState.is_secure_field = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
-			"occurrence": 8
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "CoreState.foreground_refresh_pending = true",
 			"original": "CoreState.foreground_refresh_pending = true",
 			"replacement": "do end",
-			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"reason": "The refusal written first still stands: this branch is taken before the context is read, which alone lifts it.",
 			"occurrence": 2
 		},
 		{
@@ -7540,45 +7418,7 @@
 			"source": "CoreState.foreground_refresh_pending = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "CoreState.foreground_refresh_pending = true",
-			"original": "CoreState.foreground_refresh_pending = true",
-			"replacement": "do end",
-			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
-			"occurrence": 3
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "CoreState.foreground_refresh_pending = true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
-			"occurrence": 3
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if res ~= true then CoreState.foreground_refresh_pending = true end",
-			"original": "res ~= true",
-			"replacement": "false",
-			"reason": "The answer is then no, and the caller writes the same refusal for every answer but yes before anyone can read it."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if res ~= true then CoreState.foreground_refresh_pending = true end",
-			"original": "CoreState.foreground_refresh_pending = true",
-			"replacement": "do end",
-			"reason": "The answer is then no, and the caller writes the same refusal for every answer but yes before anyone can read it."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/init.lua",
-			"source": "if res ~= true then CoreState.foreground_refresh_pending = true end",
-			"original": "true",
-			"replacement": "false",
-			"reason": "The answer is then no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"reason": "The refusal written first still stands: this branch is taken before the context is read, which alone lifts it.",
 			"occurrence": 2
 		},
 		{
@@ -7586,28 +7426,28 @@
 			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
 			"original": "not results[1] or results[2] ~= true",
 			"replacement": "false",
-			"reason": "Every way to answer no already wrote the refusal, and a failure only comes before the context is read, while the refusal written first still stands."
+			"reason": "Every way to answer no already wrote the refusal, and a call that fails, even while it logs, leaves a refusal written before it."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A call that failed carries an error and never yes, unless the error is itself the value true, which nothing here raises: the refusal written first still stands."
+			"reason": "Every way to answer no already wrote the refusal, and a call that fails, even while it logs, leaves a refusal written before it."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "Every way to answer no already wrote the refusal, and a failure only comes before the context is read, while the refusal written first still stands."
+			"reason": "Every way to answer no already wrote the refusal, and a call that fails, even while it logs, leaves a refusal written before it."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/init.lua",
 			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
 			"original": "CoreState.foreground_refresh_pending = true",
 			"replacement": "do end",
-			"reason": "Every way to answer no already wrote the refusal, and a failure only comes before the context is read, while the refusal written first still stands."
+			"reason": "Every way to answer no already wrote the refusal, and a call that fails, even while it logs, leaves a refusal written before it."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -7622,51 +7462,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Nothing runs between this second look and the first one, which already took the same binding: this answer is never given."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if _ax_value_watch_committed ~= true or element ~= _last_focused_element",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Whatever ends the watch or moves the focus also cancels the pending read, which the line above then turns away."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "local now = hs.timer.absoluteTime() / 1000000",
-			"original": "/",
-			"replacement": "*",
-			"reason": "This time only serves the comparison below, already decided a few lines above on the same clock, which never goes back.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if (now - _state.last_time) > AX_TYPING_WINDOW_MS",
-			"original": "-",
-			"replacement": "+",
-			"reason": "The same silence was already checked a few lines above on the same clock, which never goes back."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if (now - _state.last_time) > AX_TYPING_WINDOW_MS",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "The same silence was already checked a few lines above on the same clock, which never goes back."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "_ax_value_watch_committed = false",
-			"original": "_ax_value_watch_committed = false",
-			"replacement": "do end",
-			"reason": "The line above already closes the observer to every notification, the pending read is canceled on the next one, and a new attachment writes this mark again when it watches a field.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "_ax_value_watch_committed = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The line above already closes the observer to every notification, the pending read is canceled on the next one, and a new attachment writes this mark again when it watches a field.",
-			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -7697,14 +7492,6 @@
 			"replacement": "\"\"",
 			"reason": "The writer around this call already marked the window unread when it began, and nobody reads a mark without a name.",
 			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "discard_roi_word()",
-			"original": "discard_roi_word()",
-			"replacement": "do end",
-			"reason": "The window identity was cleared above: the next key, or the next window read, drops the same word before using it.",
-			"occurrence": 4
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -7770,21 +7557,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if _state.ax_observer == observer then _state.ax_observer = nil end",
-			"original": "_state.ax_observer == observer",
-			"replacement": "true",
-			"reason": "Nothing attaches another observer while this one stops: its stop is a native call that calls nothing back."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "_ax_observer_committed = false",
-			"original": "_ax_observer_committed = false",
-			"replacement": "do end",
-			"reason": "The mark is already down here: it starts down, and the release of a former observer always lowers it first.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "mark_context(\"secure\", false)",
 			"original": "mark_context(\"secure\", false)",
 			"replacement": "do end",
@@ -7805,13 +7577,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Every attachment lowers this mark again before it registers the callback that reads it."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "local _ax_value_watch_committed = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "This mark is only read together with the field in focus, and it is written again whenever one is kept."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -7842,13 +7607,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Both callers have already turned an empty name away; only the tool's own marker word, no application's name, would be read differently."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "assert(math.type(capacity) == \"integer\" and capacity > 0, \"Invalid physical context receipt budget\")",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A budget of zero is refused with the same words by the channel built just below, before anything is installed."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -7902,44 +7660,16 @@
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
-			"original": "\"app\"",
-			"replacement": "\"\"",
-			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
-			"original": "\"window\"",
-			"replacement": "\"\"",
-			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
 			"original": "\"secure\"",
 			"replacement": "\"\"",
-			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
-			"original": "binding.channel.mark(ticket, field, false)",
-			"replacement": "do end",
-			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
+			"reason": "Beginning the sample already marked the field unread, and nobody reads a mark without a name."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "binding.channel.mark_app_pid(ticket, nil)",
 			"original": "binding.channel.mark_app_pid(ticket, nil)",
 			"replacement": "do end",
-			"reason": "The process is marked again once the application is read, and a sample that ends earlier decides nothing."
+			"reason": "The application was marked unread just above, and only reading it, which writes the process again, lets the process count."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -7975,30 +7705,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The state and the pause port are written once by the initialization, and a subscriber that left no longer owns the ticket, which every step asks as well."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if not current() then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every caller checks the owner again right after this read, before it uses the answer.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if not current() then return false end",
-			"original": "not current()",
-			"replacement": "false",
-			"reason": "Every caller checks the owner again right after this read, before it uses the answer.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if not current() then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every caller checks the owner again right after this read, before it uses the answer.",
-			"occurrence": 2
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -8141,13 +7847,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "local app_pid = math.type(observed.active_app_pid) == \"integer\" and observed.active_app_pid > 0",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A process numbered zero is refused again by the channel, for the application and for the pair."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "and window_pid > 0 and window_pid or nil)",
 			"original": ">",
 			"replacement": ">=",
@@ -8191,20 +7890,6 @@
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "if ok_element and app_element ~= nil then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if ok_focus and focused ~= nil then",
-			"original": "ok_focus and focused ~= nil",
-			"replacement": "true",
-			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if ok_focus and focused ~= nil then",
 			"original": "and",
 			"replacement": "or",
 			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
@@ -8301,14 +7986,6 @@
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "if not current() then return false end",
-			"original": "not current()",
-			"replacement": "false",
-			"reason": "The check made before the receipt refuses the same change, so nothing is published with this answer.",
-			"occurrence": 18
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "if not current() then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "The check made before the receipt refuses the same change, so nothing is published with this answer.",
@@ -8371,7 +8048,7 @@
 			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
 			"original": "not _context_transaction or not _physical_context_binding",
 			"replacement": "true",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 2
 		},
 		{
@@ -8379,7 +8056,7 @@
 			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
 			"original": "not _context_transaction or not _physical_context_binding",
 			"replacement": "false",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 2
 		},
 		{
@@ -8387,7 +8064,7 @@
 			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
 			"original": "not",
 			"replacement": "",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 3
 		},
 		{
@@ -8395,7 +8072,7 @@
 			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 2
 		},
 		{
@@ -8403,7 +8080,7 @@
 			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
 			"original": "not",
 			"replacement": "",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 4
 		},
 		{
@@ -8411,21 +8088,21 @@
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"\n\t\t\tand rawequal(pid, _state.active_app_pid))",
 			"replacement": "do end",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "\"secure\"",
 			"replacement": "\"\"",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 1
 		},
 		{
@@ -8433,21 +8110,21 @@
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "and",
 			"replacement": "or",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field.",
 			"occurrence": 2
 		},
 		{
@@ -8455,14 +8132,14 @@
 			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
 			"original": "\"integer\"",
 			"replacement": "\"\"",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
 			"source": "and rawequal(pid, _state.active_app_pid))",
 			"original": "and",
 			"replacement": "or",
-			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+			"reason": "The attachment that follows marks the field unread and judges it again; a resume whose process number is refused attaches nothing, but its application stays unread until a reading that also forgets the field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -8516,13 +8193,6 @@
 			"replacement": "3",
 			"reason": "Every caller ignores what the writer answers, and the writer is still called.",
 			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/context_tracker.lua",
-			"source": "_context_transaction = previous",
-			"original": "_context_transaction = previous",
-			"replacement": "do end",
-			"reason": "Every writer starts a transaction of its own over the last one, and a finished one marks nothing for another subscriber."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/context_tracker.lua",
@@ -8591,6 +8261,13 @@
 			"original": "not rebuilding_local",
 			"replacement": "true",
 			"reason": "A rebuild of this Mac's own rows runs only inside a recovery, whose end always loads the context again from the cache: what is saved and put back here is replaced."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
+			"source": "if begin(owner, \"off\", purges) then slice() end",
+			"original": "\"off\"",
+			"replacement": "\"\"",
+			"reason": "The mark is handed to the owner, which ignores it with the metrics off, and equals no mark of a cache either way."
 		}
 	]
 }
