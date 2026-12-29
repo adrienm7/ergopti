@@ -151,10 +151,22 @@ test('a call made for its effect is removed', () => {
 	assert.deepEqual(gone('x = y\ng()'), ['g() -> do end']);
 });
 
+test('statements sharing a line are removed one by one', () => {
+	assert.deepEqual(only('x = y f()', 'statement'), ['f() -> do end']);
+	assert.deepEqual(only('f(); g() h()', 'statement'), [
+		'f() -> do end',
+		'g() -> do end',
+		'h() -> do end'
+	]);
+	assert.deepEqual(only('if a then f() return end', 'statement'), ['f() -> do end']);
+	assert.deepEqual(only('local function f(a) x = 1 g() end', 'statement'), ['g() -> do end']);
+	assert.deepEqual(only('local function f(a) x = 1 g() end', 'assignment'), ['x = 1 -> do end']);
+	assert.deepEqual(only('while a do break\nf() end', 'statement'), ['f() -> do end']);
+});
+
 test('a call whose value is used, or one that is no call, is not a statement', () => {
 	for (const source of [
 		'local x = f()',
-		'x = y f()',
 		'a.b',
 		'a[f()]',
 		't = { f() }',

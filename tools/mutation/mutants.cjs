@@ -316,11 +316,14 @@ function endsStatement({ enders }, token) {
 }
 
 /** Whether a statement can start at a token. */
-function opensStatement({ tokens, rules, tables, labels }, index) {
+function opensStatement({ tokens, rules, tables, labels, language }, index) {
 	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
 	if (!before || rules.openers.has(before.text) || labels.has(index - 1)) return true;
-	return before.endLine < tokens[index].line && endsStatement(rules, before);
+	// Lua writes nothing between two values: a name after one starts a statement, even on its line.
+	return (
+		(language === 'lua' || before.endLine < tokens[index].line) && endsStatement(rules, before)
+	);
 }
 
 /** A call made for its effect, removed. */
@@ -328,8 +331,10 @@ function statementMutants(context, index, word) {
 	const { tokens, language, add } = context;
 	if (KEYWORDS.has(word) || !opensStatement(context, index)) return;
 	const end = callEnd(tokens, index);
+	if (end === -1) return;
 	const next = tokens[end];
-	if (end !== -1 && (!next || next.line > tokens[end - 1].line || next.text === 'end'))
+	const shared = language === 'lua' && (next?.type === 'name' || next?.text === ';');
+	if (!next || next.line > tokens[end - 1].line || shared)
 		add(index, end - 1, language === 'lua' ? 'do end' : '', 'statement');
 }
 
