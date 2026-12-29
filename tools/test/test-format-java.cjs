@@ -52,6 +52,8 @@ try {
 	write('app/.java-format.json', OPTIONS);
 	write('app/src/A.java', MESSY);
 	write('other/A.java', MESSY);
+	// A file no formatter knows, in the folder that opted in.
+	write('app/src/notes.txt', MESSY);
 	git('add', '-A');
 
 	assert.equal(checkChanged('app/src/A.java'), 1, 'A messy file of an opted-in folder is refused');

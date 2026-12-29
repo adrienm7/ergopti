@@ -20,6 +20,7 @@
 				"{tools.test}/test-commit-scopes.cjs",
 				"{tools.test}/test-pinned-source-read.cjs",
 				"{tools.test}/test-format-entry.cjs",
+				"{tools.test}/test-format-java.cjs",
 				"{tools.test}/test-translation-audit.cjs",
 				"{tools.test}/test-gui-title-rules.cjs",
 				"{tools.test}/test-pinned-read-fixer.cjs",
@@ -600,6 +601,27 @@
 			"replacement": "2",
 			"occurrence": 2,
 			"reason": "The line ending after a content is then counted as two characters: the next header loses the first one of the object name, and only its third word, the size, is used."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);",
+			"original": "'binary'",
+			"replacement": "''",
+			"reason": "The key of a binary file is only looked up in another count of this function, which spells it alike, and no text line is empty."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Both counts compared come from this function and grow alike with each line, and a line the package never makes still counts none."
+		},
+		{
+			"file": "{tools}/lint/check-mount-edits.cjs",
+			"source": "lines.set(inHunk ? line : 'binary', (lines.get(line) ?? 0) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Both counts compared come from this function and double alike, and a line the package never makes still counts none."
 		}
 	]
 }
