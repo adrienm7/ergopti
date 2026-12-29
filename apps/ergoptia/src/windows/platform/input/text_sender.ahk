@@ -505,7 +505,7 @@ _TextSenderRunAtomicOutput(SenderFn, Opts, Operation) {
 		LoggerError("TextSender", "{1} output journal commit failed after output was emitted: {2}", Operation, JournalError)
 	else if JournalRejected
 		LoggerWarn("TextSender", "{1} output journal was invalidated at commit.", Operation)
-	if (!Emitted and ErrorMessage != "" and !Rejected)
+	if (!Emitted and !Rejected)
 		LoggerError("TextSender", "{1} failed: {2}", Operation, ErrorMessage)
 	CallbackError := ErrorMessage
 	if (Emitted and CommitError != "")
