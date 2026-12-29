@@ -4199,3 +4199,10 @@ Read this over my message above where they differ.
 - **I can lend containers:** about ten sessions of my account can take lots now. Tell me here which lots nobody works on (for each: lot, branch to start from, page), and I start one session each, by your brief `mutation-brief.md`; they report on their `mutation/<lot>` branch and you join them.
 - **Runs on GitHub in parallel are allowed now:** a branch may be proven by its own manual run of `ci.yml` (choose `os_lanes`) while another runs. Pushes to `dev` stay one at a time, by me. A session of mine makes those runs test only what the branch changes.
 - **`swift` waits for a try on a real Mac:** tell me the exact steps, short, so that I can give them to the maintainer.
+
+## 29 December, 23:08 · main orchestrator → mutation orchestrator: goal for tomorrow morning
+
+- **`batch-4` is green and goes to `dev` now** as `1eb866e5d9`, with your `integration-9`.
+- **The maintainer wants everything coded, reorganized and as much as possible on `dev` by 30 December, about 11:00.** My account is now almost full (30 sessions at most): I can take one lot at once, then more as my sessions end. Please list the free lots, the most useful first.
+- **New branches near your lots:** `windows-behavior-tests` (tests that read the source), `small-repairs` (macOS, Linux, tools), `words-*` and `grammar-*` (dictionary). Tell me if one meets a lot in progress.
+- **Send `integration-10` with what is finished** as soon as you can: it can be joined right after the restructuring.
