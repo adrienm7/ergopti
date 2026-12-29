@@ -1637,6 +1637,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader_edges/test_ledger_refusals.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ledger_stream.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ledger_tails.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_listing_answers.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_manifest_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_manifest_no_store.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ngram_edges.ahk"] := true
@@ -3616,6 +3617,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_refusals.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_stream.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_tails.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_listing_answers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_manifest_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_manifest_no_store.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ngram_edges.ahk

@@ -15,6 +15,13 @@
 
 FSReadStrict(Path) => Called("read")
 SQLite_Close(Handle) => Called("close", Handle)
+SQLite_CloneInto(Source, Open) => 9
+SQLite_CloseChecked(Handle) => 6
+SQLite_Query(Db, Sql) => [Map("n", 1)]
+
+class SQLiteConst {
+	static OK := 0
+}
 
 Reset() {
 	KLR_ResolveSchemaPath.DefineProp("Call", {call: (This) => "schema.sql"})
@@ -47,7 +54,7 @@ Case_NoTable() {
 	Same("schema.sql spells no raw table or no utc_offset_min definition", Shape(), "a table without the column")
 }
 
-; The last case: what it learns is kept.
+; What it learns is kept.
 Case_Learned() {
 	Child.answers["read"] := "CREATE TABLE IF NOT EXISTS events_a (`n`tutc_offset_min INTEGER CHECK (x),`n);`nCREATE TABLE IF NOT EXISTS events_b ("
 	Same("INTEGER CHECK (x) events_a events_b", Shape(), "the first table may open the file")
@@ -56,4 +63,15 @@ Case_Learned() {
 	Same("", Calls(), "the schema is read once")
 }
 
-Child_RunCases(Reset, Case_Nothing, Case_NoTable, Case_Learned)
+; The last case: the copy it leaves open refuses every later upgrade.
+Case_ThrownText() {
+	Refuse(*) {
+		throw "lost"
+	}
+	try KLR_UpgradeMediaCache(Refuse), Said := "nothing"
+	catch Any as Failure
+		Said := Failure is Error ? Failure.Message : Failure
+	Same("lost", Said, "a failure that is no Error is told as it is, though the copy stays open")
+}
+
+Child_RunCases(Reset, Case_Nothing, Case_NoTable, Case_Learned, Case_ThrownText)

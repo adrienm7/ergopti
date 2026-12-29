@@ -25,7 +25,7 @@
 ; ================================
 
 Test("Reader start: a process that has read nothing holds nothing (reader-start-nothing)",
-	ChildCases_Run.Bind("reader\first_state_body.ahk", 3))
+	ChildCases_Run.Bind("reader\first_state_body.ahk", 4))
 
 _RQF_Opens(Home) {
 	Opened := []
@@ -92,6 +92,20 @@ _RQF_Refused(Home) {
 	AssertFalse(StandIns_Run([KLR_EnsureTypingProjectionTable, (*) => false, SQLite_Exec, (*) => true], () => KLR_ReplayScopeBegin(7)), "a store that cannot hold clear text")
 }
 Test("Reader start: a refresh whose first step is refused takes nothing (reader-start-refused)", ReaderLedger_Build.Bind(_RQF_Refused))
+
+_RQF_Prepared(Home) {
+	Db := ReaderStore_Open(), Altered := 0
+	Exec(This, Store, Sql) => (Altered += InStr(Sql, "ALTER TABLE") > 0, (Func.Prototype.Call)(This, Store, Sql))
+	try AssertTrue(StandIns_Run([SQLite_Exec, {call: Exec}], () => KLR_EnsureTypingProjectionTable(Db)), "a new store is prepared")
+	finally SQLite_Close(Db)
+	AssertEqual(0, Altered, "and its table is made whole at once")
+	AssertEqual("0", _KLR_ThinkingTimeSql(_KLR_AddThinkingTime(-0.0, -0.0)), "no time is never written as a negative zero")
+	Named := ""
+	for Statement in KLR_UtcOffsetStatements(["events_x"], "CREATE TRIGGER IF NOT EXISTS CREATE TRIGGER IF NOT EXISTS foo")
+		Named .= InStr(Statement, "DROP") ? Statement : ""
+	AssertEqual("DROP TRIGGER IF EXISTS CREATE;", Named, "a trigger is looked for after the one before it")
+}
+Test("Reader start: a new store is prepared in one step (reader-start-prepared)", ReaderLedger_Build.Bind(_RQF_Prepared))
 
 _RQF_Unanswered(Home) {
 	Snapshot := "", Offset := ""
