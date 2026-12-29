@@ -598,13 +598,6 @@
 			"reason": "the Map is only queried with Has, so the stored value is irrelevant"
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
-			"source": "if !TOML_SameValue(Document, TOML_ParseDocument(Candidate))",
-			"original": "!TOML_SameValue(Document, TOML_ParseDocument(Candidate))",
-			"replacement": "(false)",
-			"reason": "defensive round-trip check the emitter never trips: no source found that respells to a different document"
-		},
-		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
 			"source": "if ByteCount == 0",
 			"original": "ByteCount == 0",
@@ -711,13 +704,6 @@
 			"original": "||",
 			"replacement": "&&",
 			"reason": "the retired root is always 'obsolete' and present when a preview is needed, so the condition is false either way"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "if Entry.Has(\"retired_root_receipt\") {",
-			"original": "Entry.Has(\"retired_root_receipt\")",
-			"replacement": "(false)",
-			"reason": "the root receipt entry would only add 'ahk' to the listed paths, and ahk is already a whole root"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -2820,6 +2806,800 @@
 			"original": "!size",
 			"replacement": "(false)",
 			"reason": "A missing file, a folder and a file without a version resource give a size of 0. GetFileVersionInfoW then fails for that same path and the next condition returns the same \"\". Seen under Wine on a file without a resource: size 0, then 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Closing := InStr(Text, Chr(39), true, Index + 1)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The searched text is one apostrophe, a character without upper or lower case, so a case-insensitive search finds the same position as a case-sensitive one."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Index := Closing ? Closing + 1 : Length + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "This branch only has to move the index past the end of the text: the loop runs while Index <= Length, and Length + 1 and Length + 2 both end it; the index is read nowhere after the loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Headers := [], Records := [], Header := 0, Open := 0, Depth := 0, Quote := \"\"",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Every read of Open comes after an assignment line stored its record there: on that line, or on a continuation line, reached only when the scan of such a line left Depth above 0 or Quote set. The first value is therefore never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Clean := Trim(TOML_StripInlineComment(Text), \" `t\")",
+			"original": "\" `t\"",
+			"replacement": "\"\"",
+			"reason": "TOML_StripInlineComment already returns its answer through Trim, which removes spaces and tabs at both ends, so the outer Trim has nothing left to remove with either set of characters."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Seed := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The only read of Seed before it receives the features map is the test !(Seed is Map), and the integers 0 and 1 are both no Map, so the manifest is loaded in the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Physical[Header.ModelSection][Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Physical[section] is a set held in a Map: the check of every model value uses only Has, and it never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Addressable[Section][Record.Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Addressable[section] is a set held in a Map: both source checks use only Has, and they never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Removed[Update.Section . \"`n\" . Update.Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Removed is a set held in a Map: the only reader asks Has for the section and key, and it never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "if OtherIndex > Index && Target.Length != Other.Length",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The added pair compares a target with itself, whose two lengths are equal, so the next operand Target.Length != Other.Length is false and no error is raised for it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "_ConfigMigrateRenderRecords(Source, Updates, DropSections, Scan := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only tells that no scan was given: it is read once, by !(Scan is Object), and the integers 0 and 1 are both no Object, so the source is scanned in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "Dropped[Record.First + A_Index - 1] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Dropped is a set held in a Map: the output loop asks only Dropped.Has(Index), and it never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
+			"source": "if Content != \"\" && !TOML_EndsWithLineBreak(Content)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Rows are added after a kept header, whose own line was written to Content first, so Content is neither empty nor the single word 'mutated' here and both comparisons are true."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
+			"source": "Entry := { Text: Item.Text, Parts: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Entry.Parts is first tested by `is Array` and read again only when that is true; the integers 0 and 1 are both no Array, so a line without a path is kept as written in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
+			"source": "HeaderParts := TOML_ParseKeyPath(Item.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The strict flag only adds refusals of characters and escapes a TOML key may not hold; Item.Section comes from TOML_ParseDocument, which already parsed this very header with the strict flag, so both readings accept it and decode the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
+			"source": "&& !(_ConfigMigrateRecordAssignmentKey(Trim(Item.Text, \" `t`r`n\")) == TOML_RenderKey(Record.Key))",
+			"original": "\" `t`r`n\"",
+			"replacement": "\"\"",
+			"reason": "_ConfigMigrateRecordAssignmentKey trims spaces and tabs from the key it returns, an assignment record never starts with a line break since blank lines are records of their own, and what follows the equals sign is not part of the key, so the key compared is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
+			"source": "Kept := [], KeptPaths := [], Longest := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This line is reached only with at least one root, and every root has at least one segment, so the maximum taken in the loop below is the same whether it starts at 0 or 1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate_respell.ahk",
+			"source": "Blocks := \"\"",
+			"original": "Blocks := \"\"",
+			"replacement": "",
+			"reason": "Kept is never empty here, since the first shortest root is always kept, and each kept root writes at least one header; AutoHotkey appends to an unset variable as to an empty one, so Blocks holds the same text when it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Entry.CaseSense := \"On\"",
+			"original": "Entry.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map in AutoHotkey v2 already has CaseSense On, so this line sets the value the Map holds and its removal changes neither the lookups nor the CaseSense the receipt checks."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if !Document.Has(\"ahk\") || !_ConfigUnusedKeysRetiredSection(\"ahk\")",
+			"original": "!Document.Has(\"ahk\") || !_ConfigUnusedKeysRetiredSection(\"ahk\")\n\t\t\t\t|| TomlConfigSectionSkipKind(\"ahk\") != \"obsolete\"",
+			"replacement": "(false)",
+			"reason": "RootPreview is true only when a record or a header of this same document lies under ahk, so Document.Has(\"ahk\") is true, and the two other operands judge the constant name ahk, which is always retired and obsolete; the three operands are false for every file, so this guard never returns."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if !Document.Has(\"ahk\") || !_ConfigUnusedKeysRetiredSection(\"ahk\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "RootPreview is true only when a record or a header of this same document lies under ahk, so Document.Has(\"ahk\") is true, and the two other operands judge the constant name ahk, which is always retired and obsolete; the three operands are false for every file, so this guard never returns."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
+			"original": "Map(\"status\", \"unsupported\", \"keys\", [])",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
+			"original": "\"status\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
+			"original": "\"unsupported\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "return Map(\"status\", \"unsupported\", \"keys\", [])",
+			"original": "\"keys\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "This return is never reached: it needs a retired root preview of a document without ahk, or a build where ahk is not the obsolete root, while the preview is asked for only when a record or header of this document lies under ahk, so its content cannot be observed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if SectionPath == \"\"",
+			"original": "SectionPath == \"\"",
+			"replacement": "(false)",
+			"reason": "A section named \"\" (a blank header inside a multiline string) is not retired, and every section that is not retired leaves the loop body at the later `if !Retired` without adding a row; TomlConfigSectionSkipKind only reads its argument, so skipping here or there gives the same list."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if SectionPath == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A section named \"\" (a blank header inside a multiline string) is not retired, and every section that is not retired leaves the loop body at the later `if !Retired` without adding a row; TomlConfigSectionSkipKind only reads its argument, so skipping here or there gives the same list."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if !Retired && TomlConfigSectionSkipKind(SectionPath) != \"\"",
+			"original": "!Retired && TomlConfigSectionSkipKind(SectionPath) != \"\"",
+			"replacement": "(false)",
+			"reason": "Whatever this test answers for a section that is not retired, the later `if !Retired` leaves the loop body before any row is added, a retired section never enters it because of its first operand, and TomlConfigSectionSkipKind only reads its argument, so the list is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if !Retired && TomlConfigSectionSkipKind(SectionPath) != \"\"",
+			"original": "!=",
+			"replacement": "=",
+			"reason": "Whatever this test answers for a section that is not retired, the later `if !Retired` leaves the loop body before any row is added, a retired section never enters it because of its first operand, and TomlConfigSectionSkipKind only reads its argument, so the list is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if !Retired && TomlConfigSectionSkipKind(SectionPath) != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Whatever this test answers for a section that is not retired, the later `if !Retired` leaves the loop body before any row is added, a retired section never enters it because of its first operand, and TomlConfigSectionSkipKind only reads its argument, so the list is the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Actual := _TOML_DocumentLookup(Document, TOML_ParseKeyPath(Record.Section, true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The strict flag only adds refusals of characters and escapes a TOML key may not hold; Record.Section is a header TOML_ParseDocument already parsed with the strict flag, so both readings accept it and decode the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if _ConfigUnusedKeysRetiredSection(TOML_RenderKey(Parts[1]))",
+			"original": "_ConfigUnusedKeysRetiredSection(TOML_RenderKey(Parts[1]))",
+			"replacement": "(false)",
+			"reason": "A row whose first segment is ahk has a section rendered as ahk or ahk.<rest>, or the bare key ahk at the top of the file, and TomlConfigSectionSkipKind answers obsolete for each of them, so the next test skips the same row."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if _ConfigUnusedKeysRetiredSection(TOML_RenderKey(_TOML_ConfigPath(Row.Section, Row.Key)[1]))",
+			"original": "_ConfigUnusedKeysRetiredSection(TOML_RenderKey(_TOML_ConfigPath(Row.Section, Row.Key)[1]))",
+			"replacement": "(false)",
+			"reason": "TomlConfigTableArrayKind answers skip for an array whose rendered path is ahk or starts with ahk., so Kind is neither outdated, section nor leaf and the retired array is not listed without this test either."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Parts.Push(\"_\")",
+			"original": "\"_\"",
+			"replacement": "\"\"",
+			"reason": "_ConfigTomlSection renders every segment except the last, so the segment pushed here is a placeholder that is never written, whatever its text."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "WholeRoots[Entry[\"section\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "WholeRoots is a set held in a Map: both later readers ask only Has, and they never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Listed.CaseSense := \"On\"",
+			"original": "Listed.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map in AutoHotkey v2 already has CaseSense On, so Listed tells names apart by case with or without this line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "ListedHeaders.CaseSense := \"On\"",
+			"original": "ListedHeaders.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map in AutoHotkey v2 already has CaseSense On, so ListedHeaders tells names apart by case with or without this line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Candidates.CaseSense := \"On\"",
+			"original": "Candidates.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map in AutoHotkey v2 already has CaseSense On, so Candidates tells names apart by case with or without this line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Candidates[Entry[\"section\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Candidates is a set held in a Map: the loop below enumerates only its keys, so the stored value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Listed[_TOML_ConfigPathName(_TOML_ConfigPath(Entry[\"section\"], Entry[\"key\"]))] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Listed is a set held in a Map: _ConfigUnusedKeysListedOwner asks only Has, and it never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Candidates[Entry[\"section\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Candidates is a set held in a Map: the loop below enumerates only its keys, so the stored value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "ListedHeaders[_TOML_ConfigPathName(TOML_ParseKeyPath(Entry[\"section\"], true))] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The strict flag only adds refusals of characters and escapes a TOML key may not hold; the section of a listed key was parsed with the strict flag a few lines above by _TOML_ConfigPath, and that of an empty-section marker by ConfigUnusedKeysFind before it offered the row, so both readings accept it and decode the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "ListedHeaders[_TOML_ConfigPathName(TOML_ParseKeyPath(Entry[\"section\"], true))] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "ListedHeaders is a set held in a Map: the header check asks only Has, and it never read the stored value, so storing false marks the entry exactly as storing true does."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The strict flag only adds refusals of characters and escapes a TOML key may not hold; every candidate left here is the section of an entry the loop above already parsed with the strict flag, so both readings accept it and decode the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "if Covered {",
+			"original": "Covered",
+			"replacement": "(true)",
+			"reason": "The loop this test guards can only set Covered to false, which it already is when the test fails, and it reads headers TOML_ParseDocument already admitted, so running it for nothing changes no answer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "HeaderParts := TOML_ParseKeyPath(Record.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The strict flag only adds refusals of characters and escapes a TOML key may not hold; Record.Section comes from TOML_ParseDocument, which already parsed this header with the strict flag, so both readings accept it and decode the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "ConfigUnusedKeysRemove(FilePath, Keys, Stamp := \"\", BackupFn := 0, WriterFn := 0, ExpectedSource := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "BackupFn is used only when HasMethod(BackupFn, \"Call\") is true, and an Integer has no Call method, so 0 and 1 both select the durable file writer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "ConfigUnusedKeysRemove(FilePath, Keys, Stamp := \"\", BackupFn := 0, WriterFn := 0, ExpectedSource := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "WriterFn is used only when HasMethod(WriterFn, \"Call\") is true, and an Integer has no Call method, so 0 and 1 both select the atomic configuration writer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "DropSections := [], SourceImage := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "SourceImage is read only by the writer, which the commit gateway calls after BuildPlan returned its updates, and BuildPlan stores the exact source in SourceImage before it can return any, so the first value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "Outcome := \"write_failed\"",
+			"original": "Outcome := \"write_failed\"",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Outcome is set to write_failed before the transaction, the gateway calls BuildPlan once, and every branch of BuildPlan that sets another value leaves it at once, so Outcome already holds write_failed when this line runs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
+			"source": "BuildPlan, Writer, (*) => 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ConfigReportPersistenceFailure calls the notifier for its effect only and ignores what it returns, so a silent notifier returning 1 behaves like one returning 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Allowed := Map(\"op\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the key is the op field that every op carries."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Allowed[Field] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the keys are the required fields of the op."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Allowed[Field] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the keys are the optional fields of the op."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Seen[Op[Field]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the keys are the participants of the variant handoff already met."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Seen[Field] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the keys are the member fields already met."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Current := Head.Get(\"current_version\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing current_version; neither the empty string nor \"mutated\" is an Integer or a Float, so _ConfigMigrateIsVersion refuses both and the error raised names the step or the rule, never the value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Unstamped := Head.Get(\"unstamped_version\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing unstamped_version; neither the empty string nor \"mutated\" is an Integer or a Float, so _ConfigMigrateIsVersion refuses both and the error raised names the step or the rule, never the value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "From := Step.Get(\"from\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing from field; neither the empty string nor \"mutated\" is an Integer or a Float, so _ConfigMigrateIsVersion refuses both and the error raised names the step or the rule, never the value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !_ConfigMigrateIsVersion(From) || !_ConfigMigrateIsVersion(Step.Get(\"to\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing to field; neither the empty string nor \"mutated\" is an Integer or a Float, so _ConfigMigrateIsVersion refuses both and the error raised names the step or the rule, never the value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Drivers := Step.Get(\"drivers\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing drivers field and the next line refuses anything that is not an Array: both strings fail that test, and the error raised names the step only."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Ops := Step.Get(\"ops\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing ops field and the next line refuses anything that is not an Array: both strings fail that test, and the error raised names the step only."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Found := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Found is either replaced by the matching step, which is a Map, or keeps this initial integer; it is then only tested with \"is Map\", which 0 and 1 both fail, so the same gap error is raised."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Wanted[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the keys are the modifiers of the chord, asked with Has for a repeated modifier and for the group that matches."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Context is Map) || !(Context.Get(\"modifier_chords\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands in for a missing modifier_chords in the context; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "|| !(Context.Get(\"assignable_actions\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands in for a missing assignable_actions in the context; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Fields[Field] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only ever asked whether it Has a key and its values are never read, so a member stored as false answers exactly like one stored as true. Here the keys are the declared member fields of the rebuilt map."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Context is Map) || !(Context.Get(\"companions\", 0) is Map) || !(Context[\"companions\"].Get(FileName, 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default stands in for missing companions in the context; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Context is Map) || !(Context.Get(\"companions\", 0) is Map) || !(Context[\"companions\"].Get(FileName, 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default stands in for a companion file the driver did not hand; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message. The error names the file from the FileName argument."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Companion.Get(\"status\", \"\") == \"absent\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing status, which is compared with \"absent\" only; neither the empty string nor \"mutated\" equals it, so the function goes on to the same refusal of an unread companion."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Companion.Get(\"status\", \"\") == \"ok\") || !(Companion.Get(\"content\", 0) is String)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing status, which is compared with \"ok\" only; neither the empty string nor \"mutated\" equals it, so the companion is refused with the same words, which do not quote the status."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Handed := (Context is Map) && (Context.Get(\"companions\", 0) is Map) ? Context[\"companions\"].Get(FileName, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default stands in for missing companions in the context; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Handed := (Context is Map) && (Context.Get(\"companions\", 0) is Map) ? Context[\"companions\"].Get(FileName, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default stands in for a companion file the driver did not hand; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message. Handed is not read again: _ConfigMigrateCompanionSections then reads the context itself and raises the refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Handed := (Context is Map) && (Context.Get(\"companions\", 0) is Map) ? Context[\"companions\"].Get(FileName, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This value is what Handed holds when the context has no companions map; the next thing done with it is an \"is Map\" test, which both the integer 0 and the integer 1 fail, so the same branch is taken and the value appears in no message. Handed is not read again: _ConfigMigrateCompanionSections then reads the context itself and raises the refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if (Handed is Map) && Handed.Get(\"status\", \"\") == \"ok\" && (Handed.Get(\"content\", 0) is String) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing status, which is compared with \"ok\" only; neither the empty string nor \"mutated\" equals it, so both go on to _ConfigMigrateCompanionSections, which raises the refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if (Handed is Map) && Handed.Get(\"status\", \"\") == \"ok\" && (Handed.Get(\"content\", 0) is String) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands in for a missing content and is only tested with \"is String\", which the integers 0 and 1 both fail, so both go on to _ConfigMigrateCompanionSections, which raises the refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "_ConfigMigrateApplyOp(Model, Op, Context := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Context is only handed to the chord move, the conditional default and the companion import, and each of them first asks whether it \"is Map\": the integers 0 and 1 are both refused there with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigrateApplySteps(Model, Registry, Driver, FromVersion, Context := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Context is only passed on to _ConfigMigrateApplyOp, whose readers all begin with an \"is Map\" test that the integers 0 and 1 both fail, so a step that needs a context refuses with the same words."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if After.Has(Section)",
+			"original": "After.Has(Section)",
+			"replacement": "(false)",
+			"reason": "This test is a shortcut: when After holds the same section, the loop below meets it, \"Name = Section\" is true for identical names, Survivor becomes true and the section is not dropped either. The loop reads names only and has no other effect."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Section := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Section is only compared with \"_meta\" before a header replaces it; neither the empty string nor \"mutated\" equals \"_meta\", so a schema_version written above the first header is passed over in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "MetaInsert := Offset + StrLen(Row) + (Offset + StrLen(Row) <= StrLen(Text) ? 1 : 0)",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 3,
+			"reason": "The sum decides between 1 and 0 for the line break after the header. It differs only when the header is the last row and has no line break: the mutant then gives an insertion point one further past the end, where the comparison with the length stays true, SubStr returns the whole text before it and nothing after it, so the candidate is the same bytes."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "MetaInsert := Offset + StrLen(Row) + (Offset + StrLen(Row) <= StrLen(Text) ? 1 : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This 0 is used only when the header is the last row and has no line break. With 1 the insertion point is one further past the end, where the comparison with the length stays true, SubStr returns the whole text before it and nothing after it, so the candidate is the same bytes."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigratePlan(Source, Registry, Driver, Context := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Context is only passed on to ConfigMigrateApplySteps and from there to op readers that all begin with an \"is Map\" test, which the integers 0 and 1 both fail, so the plan and its errors are the same."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Plan[\"outcome\"] := \"failed\"",
+			"original": "Plan[\"outcome\"] := \"failed\"",
+			"replacement": "",
+			"reason": "The plan is created with the outcome \"failed\", and the only line above that changes it returns the plan at once, so the outcome already is \"failed\" when this line is reached."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Built is Map) || Built.Get(\"status\", \"\") != \"ok\" || !(Built.Get(\"content\", 0) is String) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing status, which is only compared with \"ok\"; neither the empty string nor \"mutated\" equals it, so the rendered result is refused with the same fixed words."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Built is Map) || Built.Get(\"status\", \"\") != \"ok\" || !(Built.Get(\"content\", 0) is String) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands in for a missing content and is only tested with \"is String\", which the integers 0 and 1 both fail, so the rendered result is refused with the same fixed words."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "-",
+			"replacement": "",
+			"reason": "The initial handle is never read: FSWriteReplaceOwned calls the stage callback, which stores the real handle, before it calls the preflight that reads it, and when the callback throws the preflight is never called."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Stage := {handle: -1}",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The initial handle is never read: FSWriteReplaceOwned calls the stage callback, which stores the real handle, before it calls the preflight that reads it, and when the callback throws the preflight is never called, so the number -2 is as unused as -1."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Readback := _FSReadUtf8ExactHandle(Stage.handle, 0, false)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This argument is the byte limit of _FSReadUtf8ExactHandle, which compares it with the size of the file only when its last argument, Bounded, is true; it is false here, so the limit is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigrateRun(FilePath, Registry := 0, Stamp := \"\", BackupFn := 0, PublishFn := 0, Context := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Registry is first tested with \"is Map\", which the integers 0 and 1 both fail, so the shipped registry replaces either of them before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigrateRun(FilePath, Registry := 0, Stamp := \"\", BackupFn := 0, PublishFn := 0, Context := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "BackupFn is only tested with HasMethod(BackupFn, \"Call\"), which is false for the integers 0 and 1 alike, so the durable backup writer is used in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigrateRun(FilePath, Registry := 0, Stamp := \"\", BackupFn := 0, PublishFn := 0, Context := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "PublishFn is only tested with HasMethod(PublishFn, \"Call\"), which is false for the integers 0 and 1 alike, so the native publication is used in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigrateRun(FilePath, Registry := 0, Stamp := \"\", BackupFn := 0, PublishFn := 0, Context := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Context is only passed on to ConfigMigratePlan and from there to op readers that all begin with an \"is Map\" test, which the integers 0 and 1 both fail, so the run ends the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Result := Map(\"status\", \"failed\", \"read_only\", 0, \"from\", \"\", \"to\", \"\",",
+			"original": "\"failed\"",
+			"replacement": "\"\"",
+			"reason": "Every path that returns Result sets its status first, through Refuse or by an assignment for absent, current and migrated, and an exception returns no Result at all, so this initial status is never seen."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ConfigMigrateWithRegistryProof(Body, Standing := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Standing is only tested with IsObject, which is false for the integers 0 and 1 alike, so neither loads a proof into the scope nor receives one when it ends."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Right.CaseSense != \"On\" {",
+			"original": "Right.CaseSense != \"On\"",
+			"replacement": "(true)",
+			"reason": "The branch copies Right into a case-sensitive map. When Right already is case-sensitive the copy holds the same keys and the same values, so every Get answers the same and only the time of the copy changes."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Right.CaseSense != \"On\" {",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "CaseSense is never the empty string, so the branch is always taken; for a map that already is case-sensitive the copy holds the same keys and the same values, so every Get answers the same and only the time of the copy changes."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ExactRight.CaseSense := \"On\"",
+			"original": "ExactRight.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A map made by Map() already has CaseSense \"On\" in AutoHotkey v2, and nothing in the driver changes that default, so the assignment writes the value the new map already has."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Value is String {",
+			"original": "Value is String",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "This branch only spares a call. A string sent to the recursive comparison is answered by its first lines, which ask that the other value is a String and compare both exactly with \"==\", the same rule as \"!==\" here; the Absent object is no String either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Value is String {",
+			"original": "Value is String",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "This branch only spares a call. A string sent to the recursive comparison is answered by its first lines, which ask that the other value is a String and compare both exactly with \"==\", the same rule as \"!==\" here; the Absent object of a missing cell is no String either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Left is TOML_Bool {",
+			"original": "Left is TOML_Bool",
+			"replacement": "(true)",
+			"reason": "Only an object that is neither a plain Map nor a plain Array arrives here. When it is no TOML_Bool its base is not TOML_Bool.Prototype, so the first test inside the branch returns false, which is what the line after the branch returns."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return Result is Map && Result.Get(\"read_only\", 1) == 0",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The default stands in for a missing read_only and is only compared with 0; 1 and 2 both differ from it, so a source that does not say it is writable is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !HasMethod(SourceAdmission, \"Call\") || ExistsOwner != FSStrictExists || ReadOwner != FSReadUtf8Exact",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "ExistsOwner and ReadOwner are statics that hold FSStrictExists and FSReadUtf8Exact, and AutoHotkey v2 does not let a function name be assigned again, so both comparisons on the two sides of this operator are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if SubStr(Result.Get(\"detail\", \"\"), 1, StrLen(Prefix)) == Prefix",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands in for a missing detail, whose beginning is only compared with the refusal prefix; neither the empty string nor \"mutated\" begins with it, so the function goes on to read the file."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if !(Source is String)",
+			"original": "!(Source is String)",
+			"replacement": "(false)",
+			"occurrence": 3,
+			"reason": "When the file cannot be read Source is false, and TOML_ParseDocumentShared throws a TypeError for it before doing anything else; the catch of the same try returns the same empty string."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Legacy[\"found\"] || Legacy[\"blocked\"] || Variant[\"blocked\"]",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Both lookups take two parts and share the first one, layout. A lookup is blocked exactly when layout exists and is not a table, so the two blocked answers are always equal and \"blocked or blocked\" is \"blocked and blocked\"."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Read[\"blocked\"]",
+			"original": "Read[\"blocked\"]",
+			"replacement": "(false)",
+			"reason": "A lookup below layout is blocked exactly when layout exists and is not a table; the lookup of ergopti_plus in the same document was then blocked too and the function returned before this loop, so this test is always false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return Prefix . \" an independent intent participant has an occupied namespace\"",
+			"original": "Prefix . \" an independent intent participant has an occupied namespace\"",
+			"replacement": "\"\"",
+			"reason": "This line is never reached: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of ergopti_plus in the same document then made the function return before this loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "return Prefix . \" an independent intent participant has an occupied namespace\"",
+			"original": "\" an independent intent participant has an occupied namespace\"",
+			"replacement": "\"\"",
+			"reason": "These words are never returned: a lookup below layout is blocked exactly when layout exists and is not a table, and the lookup of ergopti_plus in the same document then made the function return before this loop."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "if Bounds.Count != 2 || !Bounds.Has(\"present\") || !Bounds.Has(\"hash\")",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The mutant differs only for a map of two entries that lacks either present or hash. Reading the missing one just below throws, the catch of the function returns the same false, and the boot owner is never called; a Default property that would answer instead is refused by the loop above."
 		}
 	]
 }

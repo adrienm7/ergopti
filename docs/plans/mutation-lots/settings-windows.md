@@ -27,8 +27,14 @@ then the final run with `--check-equivalents` and no budget.
 The mutants of `registry_cache.ahk`, `encryptor_core.ahk` and `picker.ahk` that were known to be open now have a test or a reason; the measure of `picker.ahk`
 still has to confirm the condition that reads a version.
 
+Under way on 29 December, 18:45 (Paris): tests for the open mutants of `io.ahk`, `migration/transition.ahk`, `migration/transition_runtime.ahk`,
+`migration/legacy_folder_migration.ahk` and `ConfigMigrateBoot`. They are written, not proven yet, so not on this branch. `migrate_records.ahk`,
+`migrate_respell.ahk`, `unused_keys.ahk` and the rest of `migrate.ahk` are settled: every open mutant got a test or a reason a second reader tried to refute.
+
 Bugs fixed, each with a test seen red first:
 
+- the scan for unused keys raised at startup on a line of text in brackets inside a string;
+- a bracket in a comment, a quoted key or an inline table above the schema number made the migration refuse the file, or drop the comment beside the number;
 - the Encryptor left the decrypted text in memory when its file could not be written;
 - start at login from the root of a drive used the current folder of that drive;
 - the wizard got no answer when a gesture start lost its reservation;
