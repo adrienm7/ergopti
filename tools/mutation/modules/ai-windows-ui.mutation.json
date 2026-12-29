@@ -893,7 +893,7 @@
 			"source": "return MenuRenderer_Build(\"agent_menu\", \"Agent\", Map(), \"\", Map(",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "agent_menu declares only choice, list, command and separator rows, so the renderer never reads the category name or the group builders."
+			"reason": "The renderer turns an empty text into a Map and keeps another text as it is, but it only hands the group builders to a group row, and agent_menu declares none."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -1050,7 +1050,7 @@
 			"source": "LLM_Menu_ApplyModelLifecycleCommitted(Candidate, ApplyFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+			"reason": "ApplyFn is only asked HasMethod(ApplyFn, \"Call\"), false for 1 as for 0: nothing is applied and the lifecycle is scheduled either way."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -1254,7 +1254,7 @@
 			"source": "\"port\", Port, \"aux\", 0)",
 			"original": "\"aux\"",
 			"replacement": "\"\"",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail. The later write to the aux key makes its initial name unused."
+			"reason": "The owner is stored under « aux » once it is acquired; a cancellation that comes before reads the missing key with the default 0, the value it would have found."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
@@ -1598,7 +1598,7 @@
 			"source": "if (Canonical == \"\")",
 			"original": "(Canonical == \"\")",
 			"replacement": "(false)",
-			"reason": "StrSplit(\"\", \"+\") returns an empty array (length 0, probed under Wine), the same [] as the early return."
+			"reason": "StrSplit(\"\", \"+\") returns an empty array (length 0, probed under Wine), the same [] as the early return. The chord grammar, which owns the separator, is included long before the AI menu in the driver."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
@@ -1642,7 +1642,7 @@
 			"source": "if (Canonical == \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Canonical is \"\" or a chord of modifier names, never \"mutated\"; for \"\" the last line answers StrSplit(\"\", \"+\"), an empty array (length 0, probed under Wine), the same [] as the early return."
+			"reason": "Canonical is \"\" or a chord of modifier names, never \"mutated\"; for \"\" the last line answers StrSplit(\"\", \"+\"), an empty array (length 0, probed under Wine), the same [] as the early return. The chord grammar, which owns the separator, is included long before the AI menu in the driver."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
@@ -1692,7 +1692,7 @@
 			"source": "return MenuRenderer_Build(\"llm_trigger_menu\", \"LLM\", \"\", \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The third argument, DynamicHandlers: MenuRenderer_Build only asks it « is Map » and only for action rows; llm_trigger_menu declares none.",
+			"reason": "The third argument, DynamicHandlers: MenuRenderer_Build asks it « is Map » before every read, for an action row and for a row another system keeps, and both texts fail that.",
 			"occurrence": 1
 		},
 		{
@@ -1805,7 +1805,7 @@
 			"source": "|| !(Definition.Get(\"i18n\", 0) is String) || Definition[\"i18n\"] == \"\"",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default replaces a missing field only to compare it with a fixed id, and neither \"\" nor the replacement equals that id (or passes the String test)."
+			"reason": "The default of a row without its text only meets « is String », which 1 fails as 0 does: the row is skipped."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
@@ -2012,7 +2012,7 @@
 			"source": "LLM_Menu_NavShiftTabTap(ModifierIsHeldFn := 0, SetActiveIdxFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "ModifierIsHeldFn is only handed to LLM_Menu_NavShiftTabSide, which asks HasMethod(ModifierIsHeldFn, \"Call\"): 1 reads GetKeyState as 0 does.",
+			"reason": "ModifierIsHeldFn only reaches LLM_Menu_NavShiftTabSide, directly and through LLM_Menu_NavShiftTabIsOwned, which asks HasMethod(ModifierIsHeldFn, \"Call\"): 1 reads GetKeyState as 0 does.",
 			"occurrence": 1
 		},
 		{
@@ -2083,7 +2083,7 @@
 			"source": "SeenNative[NativeId] := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Redundant guard: expected specs are pairwise distinct by construction, the descriptor check already refuses an empty native_id, and two descriptor-valid entries with one native_id necessarily share physical_id, which SeenPhysical refuses."
+			"reason": "Only SeenNative.Has is asked: what is stored beside an identity is never read."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
@@ -2739,7 +2739,7 @@
 			"source": "Used[Candidate] := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "Only the Map's keys are ever read (.Has); the stored value is never used and the Map does not leave the function."
+			"reason": "The Map stays in the caller's Seen for the later rows of the same menu, but its only reader is Used.Has: what is stored beside a label is never read."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
@@ -3207,13 +3207,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
-			"source": "if !(Candidate is Map) || !(ProfileId is String) || ProfileId == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty id then meets the profiles, each of which must have a non-empty one: none matches, and the function answers the same false before it changes anything."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
 			"source": "if Overrides is Map {",
 			"original": "Overrides is Map",
 			"replacement": "(true)",
@@ -3295,7 +3288,7 @@
 			"source": "global _PromptEdWeb_InitPrompt := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "InitName is read only by PushInit behind a current context, which BeginContext creates after assigning it."
+			"reason": "InitPrompt is read only by _PromptEdWeb_PushInit behind a current context, which _PromptEdWeb_BeginContext creates after it has assigned the prompt."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -3439,7 +3432,7 @@
 			"source": "Host.retired := true",
 			"original": "Host.retired := true",
 			"replacement": "",
-			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host retired; in between SubscriptionOwner is already 0 (every subscribe check refuses) and the released handles are still held by the Host record."
+			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host; until then the host is no longer the owner, which every subscription checks too. Should the « if » above then govern the next line, it would only skip clearing an owner that is already 0."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -3691,7 +3684,7 @@
 			"source": "if this.Discovery != Prior || !PriorCurrent || !this._DiscoveryCurrent(Prior)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The first ||: another discovery than Prior makes _DiscoveryCurrent(Prior) false, so only the same discovery, current now but not a moment ago, could tell them apart; _DropRepair has just removed such a one and nothing puts a dropped discovery back.",
+			"reason": "The first ||: another discovery than Prior makes _DiscoveryCurrent(Prior) false, so only the same discovery, current now but not a moment ago, could tell them apart; _DropRepair has just cleared this.Discovery of such a one, and only a new record is ever stored there.",
 			"occurrence": 1
 		},
 		{
@@ -3857,7 +3850,7 @@
 			"source": "global _LLM_MBW_SessionEpoch := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The session epoch is only compared for equality with values captured from itself, or offset by one; its origin is immaterial."
+			"reason": "Every opening adds one before it reads the epoch, so a session is numbered from 1, or from 2 with the mutant: neither meets the 0 of a page never listed nor the 0 and -1 of a refusal, and every other comparison is with a captured epoch."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3973,42 +3966,42 @@
 			"source": "if !(Top is Map) || Top.Get(\"separator\", false)",
 			"original": "\"separator\"",
 			"replacement": "\"\"",
-			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+			"reason": "Separators then reach the next tests, but one holds neither an action nor items (LocalServerMenuRows and the status rows alike), so it is left at « if !Top.Has(\"items\") » without a row."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "Label := Top.Get(\"label\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+			"reason": "A row without a label is a separator, which has neither an action nor items and is left a few lines below; every row that goes on comes from LocalServerMenuRows and carries its label."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "OtherLabel . \" — \" . Child.Get(\"label\", \"\"), Child[\"action\"]))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+			"reason": "The children come from LocalServerMenuRows alone, which labels each one that is no separator: the default is never taken."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "ChildLabel := Child.Get(\"label\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+			"reason": "The children come from LocalServerMenuRows alone, which labels each one that is no separator: the default is never taken."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "Name := Server . \"/\" . Child.Get(\"label\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+			"reason": "The children come from LocalServerMenuRows alone, which labels each one that is no separator: the default is never taken."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": ". \",runtime_name:\" . JsonStringLiteral(Child.Get(\"label\", \"\")) . \",provider:\" . JsonStringLiteral(Server)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
+			"reason": "The children come from LocalServerMenuRows alone, which labels each one that is no separator: the default is never taken."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -4036,14 +4029,14 @@
 			"source": "Url := Payload.Has(\"url\") ? Payload[\"url\"] : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "No catalogue URL or model name equals '' or 'mutated'; the message is refused either way."
+			"reason": "No catalogue URL or model name equals '' or 'mutated'; the message is refused either way. The catalogue it is then compared with was already read to build the page that sent the message."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "Name := Payload.Has(\"name\") ? Payload[\"name\"] : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "No catalogue URL or model name equals '' or 'mutated'; the message is refused either way."
+			"reason": "No catalogue URL or model name equals '' or 'mutated'; the message is refused either way. The catalogue it is then compared with was already read to build the page that sent the message."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -4079,21 +4072,21 @@
 			"source": "if !(Url is String) || Url == \"\"",
 			"original": "!(Url is String) || Url == \"\"",
 			"replacement": "(false)",
-			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did."
+			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did. The catalogue it is then compared with was already read to build the page that sent the message."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "if !(Url is String) || Url == \"\"",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did."
+			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did. The catalogue it is then compared with was already read to build the page that sent the message."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "if !(Url is String) || Url == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did."
+			"reason": "An empty, non-string or 'mutated' value equals no catalogue URL, so the loop below answers false as the guard did. The catalogue it is then compared with was already read to build the page that sent the message."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -4328,7 +4321,7 @@
 			"source": "global _LLM_Menu_InTray  := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Initial value never read before it is overwritten: the only production caller of LLM_Menu_Init (_MI_StageLlm, menu/ui/builder/menu_init.ahk) assigns _LLM_Menu_InTray := false immediately before the call; any earlier reader only logs it."
+			"reason": "The tray build sets it when it stages the AI row, and no build of the AI menu, whose log line alone would read it, can come before: every one of them needs the AI on, the restored state or a build already requested."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
@@ -4692,21 +4685,21 @@
 			"source": "|| Owner.Get(\"backend_generation\", -1) != LLM_AuxGeneration()",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The default only stands for a missing stamp and is compared with a counter that starts at 0 and only grows: neither -1 nor -2 is ever equal to it."
+			"reason": "The default only stands for a missing stamp and is compared with the auxiliary generation, which starts at 1 and only grows: neither -1 nor -2 is ever equal to it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
 			"source": "|| Owner.Get(\"endpoint_generation\", -1) != LLM_AuxGeneration()",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The default only stands for a missing stamp and is compared with a counter that starts at 0 and only grows: neither -1 nor -2 is ever equal to it."
+			"reason": "The default only stands for a missing stamp and is compared with the auxiliary generation, which starts at 1 and only grows: neither -1 nor -2 is ever equal to it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
 			"source": "|| Owner.Get(\"lifecycle_generation\", -1) != LLM_AuxGeneration()",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The default only stands for a missing stamp and is compared with a counter that starts at 0 and only grows: neither -1 nor -2 is ever equal to it."
+			"reason": "The default only stands for a missing stamp and is compared with the auxiliary generation, which starts at 1 and only grows: neither -1 nor -2 is ever equal to it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
@@ -4810,7 +4803,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
-			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") != EntryId",
+			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") !== EntryId",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "_LLM_Menu_SelectApiEntryCandidate has already required every entry to have a unique non-empty Id, so the default is never taken."
@@ -4820,7 +4813,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Unreachable: _LLM_Menu_SelectApiEntryCandidate has just counted exactly one entry of this Id with the same getter, and the loop returns from inside on it.",
+			"reason": "After the loop of _LLM_Menu_SetApiEntryModelCandidate: unreachable, _LLM_Menu_SelectApiEntryCandidate has just counted exactly one entry of this id with the same exact comparison, and the loop returns from inside on it.",
 			"occurrence": 166
 		},
 		{
@@ -4921,7 +4914,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
-			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") != Expected[\"Id\"]",
+			"source": "if _LLM_MenuApiEntryGet(Entry, \"Id\", \"\") !== Expected[\"Id\"]",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id: the default is never compared."
@@ -4973,24 +4966,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
-			"source": "TakesActive := _LLM_Menu_ApiEntryTakesActive(Candidate, NewEntry, \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The edited id only spares an active id equal to it; this driver's ids begin with « api_ », so no active entry is called « mutated »."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
 			"source": "Current := Candidate.Get(\"api_entry_id\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Without an active id, « » takes the early return true; « mutated » names no entry, so its count differs from one and the last line answers the same true."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
-			"source": "if !(Current is String) || Current == \"\" || Current == EditId",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "An empty active id then reaches the last line, where _LLM_Menu_ApiEntryIdCount answers 0 for it: the same true."
+			"reason": "The default is never taken: the active id is declared with the menu state, every published state is a clone of it, and nothing deletes it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
@@ -5027,7 +5006,7 @@
 			"source": "static Sequence := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The sequence only makes two ids of one millisecond differ: where it starts cannot be told."
+			"reason": "The sequence only makes two ids of one millisecond differ. Ids are opaque: no code reads this suffix, so an id that ends with 2 instead of 1 changes nothing anyone meets."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
@@ -5295,7 +5274,7 @@
 			"source": "|| !(Llm[\"models\"].Get(\"selected\", 0) == Held[\"backend\"])",
 			"original": "0",
 			"replacement": "1",
-			"reason": "_NativeCurrent: the captured backend is a String, never 0 nor 1, so models without a selection are refused either way.",
+			"reason": "The default is never taken: the selection comes from the manifest, each published AI state writes it again, and nothing deletes it.",
 			"occurrence": 1
 		},
 		{
@@ -5303,7 +5282,7 @@
 			"source": "|| !(Llm[\"models\"].Get(\"selected\", 0) == Held[\"backend\"])",
 			"original": "0",
 			"replacement": "1",
-			"reason": "_NativeContextCurrent: the captured backend is a String, never 0 nor 1, so models without a selection are refused either way.",
+			"reason": "The default is never taken: the selection comes from the manifest, each published AI state writes it again, and nothing deletes it.",
 			"occurrence": 2
 		},
 		{
@@ -5348,7 +5327,7 @@
 			"source": "&& Stamp[\"models\"].Get(\"selected\", 0) == Held[\"backend\"]",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The captured backend is a String, never 0 nor 1: models that lost their selection are refused either way."
+			"reason": "The default is never taken: the selection comes from the manifest, each published AI state writes it again, and nothing deletes it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
@@ -5371,7 +5350,7 @@
 			"source": "&& _LLM_Menu.Get(\"backend\", 0) == Held[\"backend\"] && _LLM_Menu.Get(\"api_entry_id\", 0) == Held[\"active_id\"]",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The captured backend is a String, and in a comparison of a String with a number the text « ollama » or « api » equals neither 0 nor 1: a menu that lost it is refused.",
+			"reason": "The default is never taken: the backend is declared with the menu state, every published state is a clone of it, and nothing deletes it.",
 			"occurrence": 1
 		},
 		{
@@ -5386,7 +5365,7 @@
 			"source": "&& _LLM_Menu.Get(\"backend\", 0) == Held[\"backend\"]",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The captured backend is « ollama » or « api », equal to neither 0 nor 1: a menu that lost it is refused either way."
+			"reason": "The default is never taken: the backend is declared with the menu state, every published state is a clone of it, and nothing deletes it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
@@ -5400,7 +5379,7 @@
 			"source": "global _LLM_Menu_ApiFailureEpoch := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Each test numbers itself from this counter before it stamps its owner, and the stamps are only compared for equality: where it starts cannot be told."
+			"reason": "Each test numbers itself from this counter before it stamps its owner. An owner without a stamp meets it with the default 0, but it lacks the two stamps written with it as well, and the next line refuses it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
@@ -5414,7 +5393,7 @@
 			"source": "ActiveId := _LLM_Menu.Get(\"api_entry_id\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Every entry of the menu state comes from the validated file or from an accepted save, which both require the six fields as Strings and a non-empty Id, so without an active id no entry equals « » nor « mutated »: no row takes the active entry's actions."
+			"reason": "The default is never taken: the active id is declared with the menu state, every published state is a clone of it, and nothing deletes it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
