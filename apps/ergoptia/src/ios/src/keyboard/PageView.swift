@@ -28,9 +28,11 @@ class PageView: UIView {
 	private let field = UIButton(type: .system)
 	private var footer: UIView?
 	private let hint: String
+	/// What is asked in place of the search, and what to do with the answer once Enter is pressed.
+	private var question: (hint: String, answered: (String) -> Void)?
 	private(set) var search: SearchText?
 	/// What is searched, an empty text without a search.
-	var asked: String { search?.text ?? "" }
+	var asked: String { question == nil ? search?.text ?? "" : "" }
 
 	/// - Parameters:
 	///   - hint: What the search looks for.
@@ -86,11 +88,25 @@ class PageView: UIView {
 
 	// ======= Search =======
 
-	private func open() {
+	/// Asks for a short text, which our keys write where the search is; closing it changes nothing.
+	/// - Parameter text: What is there at first.
+	func ask(_ hint: String, _ text: String, _ answered: @escaping (String) -> Void) {
+		close()
+		question = (hint, answered)
+		open(text)
+	}
+
+	private func open(_ first: String = "") {
 		guard search == nil else { return }
 		let text = SearchText()
+		text.insert(first)
 		text.onChange = { [weak self] _ in self?.changed() }
-		text.onEnter = { [weak self] in self?.entered() }
+		text.onEnter = { [weak self, weak text] in
+			guard let self, let text else { return }
+			guard let question else { return entered() }
+			close()
+			question.answered(text.text)
+		}
 		search = text
 		footer?.isHidden = true
 		host?.pageSearches(self, text)
@@ -99,7 +115,7 @@ class PageView: UIView {
 
 	func close() {
 		guard search != nil else { return }
-		search = nil
+		(search, question) = (nil, nil)
 		footer?.isHidden = false
 		host?.pageSearches(self, nil)
 		changed()
@@ -116,7 +132,7 @@ class PageView: UIView {
 		var configuration = UIButton.Configuration.filled()
 		configuration.baseBackgroundColor = UIColor(dress.fill)
 		configuration.background.cornerRadius = look.corner
-		configuration.image = UIImage(systemName: "magnifyingglass")
+		configuration.image = UIImage(systemName: question == nil ? "magnifyingglass" : "pencil")
 		configuration.imagePadding = PageView.gap
 		configuration.contentInsets = .init(top: 0, leading: PageView.gap * 2, bottom: 0, trailing: PageView.gap)
 		configuration.titleLineBreakMode = .byTruncatingHead
@@ -130,7 +146,8 @@ class PageView: UIView {
 			configuration.background.strokeWidth = 2
 		}
 		field.configuration = configuration
-		field.accessibilityLabel = hint
+		field.accessibilityLabel = question?.hint ?? hint
+		header.arrangedSubviews[1].accessibilityLabel = question == nil ? "Fermer la recherche" : "Ne rien changer"
 		field.accessibilityValue = search?.text
 		header.arrangedSubviews[1].isHidden = search == nil
 	}

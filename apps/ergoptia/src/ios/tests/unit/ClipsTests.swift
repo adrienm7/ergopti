@@ -28,6 +28,48 @@ final class ClipsTests: XCTestCase {
 		XCTAssertEqual(clips.all.map(\.text), ["deux"])
 	}
 
+	func testAPinnedCopyHasANameAndAPlace() throws {
+		var clips = try clips()
+		for (i, text) in ["un", "deux", "trois", "quatre"].enumerated() { clips.add(text, now: Double(i)) }
+		for text in ["un", "deux"] { clips.pin(text, true) }
+		clips.name("trois", " Été ")
+		XCTAssertEqual(clips.pinned.map(\.text), ["trois", "deux", "un"], "a copy with a name is one to keep")
+		clips.move("un", to: 0)
+		XCTAssertEqual(clips.pinned.map(\.text), ["un", "trois", "deux"])
+		XCTAssertEqual(clips.found("").map(\.text), ["un", "trois", "deux", "quatre"])
+		XCTAssertEqual(clips.found("ete").map(\.text), ["trois"])
+		clips.add("trois", now: 9)
+		XCTAssertEqual(clips.pinned.map(\.text), ["un", "trois", "deux"], "copied again, it keeps its place")
+		XCTAssertEqual(clips.all[0].name, "Été")
+		clips.pin("quatre", true)
+		XCTAssertEqual(clips.pinned.first?.text, "quatre", "one just pinned comes first")
+		let kept = try JSONDecoder().decode([Clips.Clip].self, from: JSONEncoder().encode(clips.all))
+		XCTAssertEqual(try self.clips(kept).pinned.map(\.text), ["quatre", "un", "trois", "deux"])
+		clips.name("trois", "")
+		XCTAssertNil(clips.all[0].name)
+		XCTAssertTrue(clips.all[0].isPinned)
+	}
+
+	func testCopiesOfBeforeTheirNamesAreRead() throws {
+		let old = try JSONDecoder().decode([Clips.Clip].self, from: Data(#"[{"text":"un","at":1,"isPinned":true}]"#.utf8))
+		XCTAssertEqual(try clips(old).pinned.map(\.text), ["un"])
+	}
+
+	func testTheNameOfACopyOffersItsText() throws {
+		var clips = try clips()
+		let long = String(repeating: "mot ", count: 20)
+		for text in ["12 rue des Lilas", long, "secret"] { clips.add(text, isSensitive: text == "secret", now: 0) }
+		clips.name("12 rue des Lilas", "Adresse")
+		clips.name(long, "Été")
+		clips.name("secret", "adieu")
+		XCTAssertEqual(
+			clips.named("mon ad"), [Tip(label: "Adresse → 12 rue des Lilas", kind: .saved("12 rue des Lilas"), removed: "ad")],
+			"never the private one")
+		XCTAssertEqual(clips.named("éTé").first?.label.hasSuffix("…"), true)
+		XCTAssertTrue(clips.named("a").isEmpty, "one letter is too little")
+		XCTAssertTrue(clips.named("ad ").isEmpty)
+	}
+
 	func testCopiesLeaveAfterTheirTime() throws {
 		let day = 24.0 * 3600
 		var all = try clips()

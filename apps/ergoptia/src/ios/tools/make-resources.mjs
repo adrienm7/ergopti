@@ -24,6 +24,9 @@ import repoPaths from '#paths';
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
 const { readLayout } = await import(pathToFileURL(path.join(ANDROID, 'tools', 'layout-pack.mjs')));
+const { default: makeData } = await import(
+	pathToFileURL(path.join(ANDROID, 'tools', 'make-data.cjs'))
+);
 const DICTIONARY = repoPaths.abs('dictionary.package');
 const TOUCH = path.join(
 	repoPaths.abs('packages'),
@@ -38,6 +41,14 @@ const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', '
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
+/** The speed of the moment, which the computers replay too. */
+const SPEED_CASES = repoPaths.abs(
+	'metrics',
+	'tests',
+	'common',
+	'unit',
+	'live_wpm_produced_text_vectors.json'
+);
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
@@ -60,19 +71,21 @@ const LANGUAGES = { fr: 'french', en: 'english' };
 const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
+/** The data of each way to write whose keys are signals, by its name; the scanning has none. */
+const WAYS = ['morse', 'braille', 'chords', 'loops', 'pen'];
+
 /**
- * Leaves out the boards of big keys, which place their own keys: this keyboard draws every
- * layout on its own shapes, and would lose their letters.
+ * Puts what the signals of a board mean in the file of its layout: the keyboard then holds the
+ * code of the board in use, and nothing of the others.
+ * @param {string} text The layout, as JSON.
+ * @returns {string} The same, with « data » beside the way that reads it.
  */
-function leaveBigKeysOut() {
-	const file = (id) => path.join(RESOURCES, 'layouts', `${id}.json`);
-	const index = path.join(RESOURCES, 'index.json');
-	const kept = JSON.parse(fs.readFileSync(index, 'utf8')).filter(([id]) => {
-		if (!JSON.parse(fs.readFileSync(file(id), 'utf8')).board) return true;
-		fs.rmSync(file(id));
-		return false;
-	});
-	fs.writeFileSync(index, JSON.stringify(kept));
+function withSignals(text) {
+	const layout = JSON.parse(text);
+	const { board } = layout;
+	if (!board || !WAYS.includes(board.way)) return text;
+	const { _comment, figures, ...data } = common(board.way);
+	return JSON.stringify({ ...layout, board: { ...board, data } });
 }
 
 /**
@@ -87,7 +100,7 @@ function unpackLayouts() {
 			const tab = line.indexOf('\t');
 			const text = line.slice(tab + 1);
 			// The boards of big keys stay JSON: they hold more than a layout.
-			const json = text.startsWith('{') ? text : JSON.stringify(readLayout(text));
+			const json = text.startsWith('{') ? withSignals(text) : JSON.stringify(readLayout(text));
 			fs.writeFileSync(path.join(folder, `${line.slice(0, tab)}.json`), json);
 		}
 		fs.rmSync(path.join(folder, pack));
@@ -104,7 +117,6 @@ function shared() {
 	// Android packs the names of the emojis its own way: this keyboard reads them as they are written.
 	fs.copyFileSync(path.join(TOUCH, 'emoji', 'words.txt'), path.join(RESOURCES, 'emoji-words.txt'));
 	unpackLayouts();
-	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
@@ -117,6 +129,11 @@ function words() {
 	const charset = catalog('common', 'charset.txt');
 	fs.copyFileSync(charset, to('charset.txt'));
 	fs.copyFileSync(catalog('languages', 'context.toml'), to('context.toml'));
+	for (const [language, folder] of Object.entries(LANGUAGES))
+		fs.copyFileSync(
+			catalog('languages', folder, 'never_suggested.txt'),
+			to(`never_${language}.txt`)
+		);
 	const build = [
 		'build',
 		'-c',
@@ -144,8 +161,8 @@ const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.js
 const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
-/** What the lists over the keys say, given to the keyboard as it is. */
-const TEXTS = ['emoji', 'mail'];
+/** What the lists over the keys say, and what the typing rules read, given to the keyboard as it is. */
+const TEXTS = ['emoji', 'mail', 'typing'];
 const FILES = {
 	clipboard: Object.fromEntries(
 		Object.entries(clipboard).map(([name, list]) => [
@@ -156,10 +173,13 @@ const FILES = {
 		])
 	),
 	look: common('look'),
+	themes: common('themes'),
+	typing: common('typing'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
 	gestures: common('gestures'),
-	choices: common('settings/choices')
+	choices: common('settings/choices'),
+	profiles: common('settings/profiles').profiles
 };
 
 /** What a name such as « shapes.last » or « arrangements.rows.compact » stands for. */
@@ -175,13 +195,21 @@ const EVEN = 'even,';
 /** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
 const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
 
-/** Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems left out. */
+/** The layout in use, which a condition may name although it is chosen on a page of its own. */
+const LAYOUT = 'layout';
+
+/**
+ * Every row of the shared pages by its id, and every slot as « slot:name »; those of other systems
+ * left out. The rows of a card made for some layouts keep its condition, which no page here has.
+ */
 function sharedRows() {
 	const rows = new Map();
-	const visit = (value) => {
+	const visit = (value, when) => {
 		if (!value || typeof value !== 'object' || !isForIos(value)) return;
-		if (value.type) rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, value);
-		else Object.values(value).forEach(visit);
+		const own = value.when?.id === LAYOUT ? { when: value.when } : when;
+		if (value.type)
+			rows.set(value.type === 'slot' ? `slot:${value.slot}` : value.id, { ...own, ...value });
+		else for (const part of Object.values(value)) visit(part, own);
 	};
 	visit(common('settings/pages').pages);
 	return rows;
@@ -282,12 +310,18 @@ function each(row) {
 
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], ...rest } = own;
+	const { default_of: source, without = [], also, first, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		const extra = Object.keys(own).filter(
-			(key) => !['id', 'help', 'needs', 'byKeys'].includes(key)
-		);
+		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
+		const free = [
+			'id',
+			'help',
+			'needs',
+			'byKeys',
+			...(own.id.startsWith('slot:') ? ['label'] : [])
+		];
+		const extra = Object.keys(own).filter((key) => !free.includes(key));
 		if (extra.length)
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
@@ -309,21 +343,61 @@ function completed(own, shared) {
 		...rest
 	};
 	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
-	// What only code draws has its own texts there.
-	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
+	if (type === 'slot') {
+		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
+		return { id: own.id, type, label, help, default: '', when };
+	}
 	if (choices) {
-		const list = named(choices).filter((choice) => !without.includes(choice.id));
+		const list = [choices]
+			.flat()
+			.flatMap(named)
+			.filter((choice) => !without.includes(choice.id));
+		if (first) list.unshift({ id: '', name: first });
 		row.values = list.map((choice) => choice.id ?? choice.keys);
 		row.names = list.map((choice) => choice.name);
+	}
+	if (also) {
+		row.alsoValues = named(also).map((choice) => choice.id);
+		row.alsoNames = named(also).map((choice) => choice.name);
 	}
 	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
 
+/** What iOS says of the settings. */
+const OWN = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
+
+/** The modes of the keyboard, which end the names of what each has of its own; « * » stands for the three. */
+const MODES = ['Fold', 'Open', 'Whole'];
+
+/** What « setting=value » of a profile holds: a switch, a number or a text. */
+function held(text) {
+	if (text === 'true' || text === 'false') return text === 'true';
+	return /^\d+$/.test(text) ? Number(text) : text;
+}
+
+/** The ready-made profiles, with the names Android gives the settings; the core knows how iOS calls them. */
+function profiles(helps) {
+	const wrong = Object.keys(helps).filter((id) => !FILES.profiles.some((one) => one.id === id));
+	if (wrong.length) throw new Error(`settings.toml: no profile is called ${wrong}`);
+	return FILES.profiles.map(({ id, name, help, set }) => ({
+		id,
+		name,
+		help: helps[id] ?? help,
+		values: Object.fromEntries(
+			set.flatMap((line) => {
+				const at = line.indexOf('=');
+				const [name, value] = [line.slice(0, at), held(line.slice(at + 1))];
+				return name.endsWith('*')
+					? MODES.map((mode) => [name.slice(0, -1) + mode, value])
+					: [[name, value]];
+			})
+		)
+	}));
+}
+
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
-	const { pages, skipped } = parse(
-		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
-	);
+	const { pages, skipped } = OWN;
 	const shared = sharedRows();
 	for (const page of pages)
 		page.rows = page.rows.flatMap(each).map((row) => completed(row, shared));
@@ -333,7 +407,7 @@ function checkedPages() {
 	checkSkipped(shared, ids, skipped);
 	for (const row of rows) {
 		// A condition on a setting iOS does not have is that of its default, which holds.
-		if (row.when && !ids.has(row.when.id)) delete row.when;
+		if (row.when && row.when.id !== LAYOUT && !ids.has(row.when.id)) delete row.when;
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
 		const isSound = {
@@ -347,7 +421,7 @@ function checkedPages() {
 				row.default === undefined &&
 				(row.restores
 					? row.restores.every((id) => ids.has(id))
-					: ['words', 'addresses', 'copies'].includes(row.forgets)),
+					: ['words', 'addresses', 'copies', 'statistics'].includes(row.forgets)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
@@ -359,6 +433,7 @@ function checkedPages() {
 function settings() {
 	const pages = checkedPages();
 	const { accents, sets } = FILES.look;
+	const { groups: themeGroups, ready: readyThemes } = FILES.themes;
 	const { actions, androidOnly, bottom } = FILES.arrangements;
 	fs.writeFileSync(
 		path.join(RESOURCES, 'settings.json'),
@@ -366,6 +441,10 @@ function settings() {
 			pages,
 			accents,
 			sets,
+			themeGroups,
+			readyThemes,
+			profiles: profiles(OWN.profiles),
+			letterAccents: FILES.typing.accents,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
 			rows: bottom
 		})
@@ -374,6 +453,7 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'families.json'), JSON.stringify(families));
 	for (const name of TEXTS)
 		fs.writeFileSync(path.join(RESOURCES, `${name}.json`), JSON.stringify(common(name)));
+	fs.writeFileSync(path.join(RESOURCES, 'statistics.json'), JSON.stringify(makeData.statistics()));
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
@@ -383,7 +463,8 @@ function settings() {
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),
 			path.join(OUT, 'cases', `${id}.keylayout`)
 		);
-	fs.copyFileSync(LEARNED_CASES, path.join(OUT, 'cases', path.basename(LEARNED_CASES)));
+	for (const file of [LEARNED_CASES, SPEED_CASES])
+		fs.copyFileSync(file, path.join(OUT, 'cases', path.basename(file)));
 	return countOf(pages);
 }
 

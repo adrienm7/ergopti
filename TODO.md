@@ -155,32 +155,16 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 ### iOS
 
 Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml`;
-it only shrinks. Sizes, casing with Shift, sums, wrapping a selection, drawn words, Backspace slides, saved addresses,
-learned words and picture copies are done.
+it only shrinks.
 
-- [ ] **Text faults:** a capital after « etc. » (`KeyboardModel.startsSentence` takes every « . » for an end); the two
-      spaces of a period given back by Backspace (`Typist`); a letter erased twice trusted as typed; the space lent
-      after a picked word, by the language of the sentence.
-- [ ] **Correction by language,** each on or off (`wordsFix_`), and the spelling of the country (`wordsEnglish`,
-      `wordsFrench`, `wordsGerman`).
-- [ ] **Coarse words** (`wordsMild`): carry `never_suggested.txt`, hold a word back by language as Java's `setCoarse`
-      does, then the row.
-- [ ] **Fields:** keys of a site and an address (`fieldKeys`), the letters back after a sign (`lettersBack`), what
-      Enter does (`enterSign`), hotstrings in the fields without help (`hotCode`).
-- [ ] **Backspace held:** its speed, by words after a while (`backSpeed`, `backWords`), a gap before it (`backGap`).
-      `backSlide` is still listed as missing though the slide exists as `slideBack`: keep one id.
-- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`), wider aim while walking (`walk`).
-- [ ] **Bar and selection:** the button of the tools (`barMore`), acting on the selected text (`selected`),
-      « Laisser mon texte tranquille » (`quiet`), the margins of the offers (`tipGap`), two words at once
-      (`wordsWhole`).
-- [ ] **Options off at first:** lists as the line before, no-break spaces for units and French signs, selection
-      dropped after a copy, words spelled slowly left alone, held signs by use, the color of a language.
-- [ ] **Look:** key shapes and motion, ready-made themes, a theme for the dark mode, a theme shared as text.
-- [ ] **VoiceOver:** what a long press on a key offers is among its actions (`long-press-signs`).
-- [ ] **Settings pages:** search, « Plus de réglages », profiles, long press key by key, sizes of a wide screen on an
-      iPad.
-- [ ] **Boards of big keys,** Morse, braille, drawn letters and scanning: the data in `catalog/common/boards/` is not
-      read, and `pages.json` names Android alone.
+- [ ] **Fields:** hotstrings in the fields without help (`hotCode`).
+- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`).
+- [ ] **Bar and selection:** acting on the selected text (`selected`), two words at once (`wordsWhole`), a prediction by
+      a model (`slot:ai`).
+- [ ] **Options off at first:** lists as the line before (`listCase`), no-break spaces for units and French signs
+      (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
+- [ ] **Braille:** the contracted tables and the English code, which Android reads from `braille_*.json`. The hint of
+      `board-braille.json` already names the English code on both phones.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **The completion in gray after the cursor,** accepted by a key.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`

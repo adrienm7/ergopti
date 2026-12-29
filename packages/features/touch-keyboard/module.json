@@ -52,6 +52,10 @@
 		{
 			"task": "Add a setting to the phone keyboards or change its default",
 			"path": "catalog/common/settings/pages.json"
+		},
+		{
+			"task": "Change what a ready-made profile of the phone keyboards sets",
+			"path": "catalog/common/settings/profiles.json"
 		}
 	]
 }

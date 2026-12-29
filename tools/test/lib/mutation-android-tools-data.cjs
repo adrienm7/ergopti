@@ -35,8 +35,17 @@ const STEPS_DATA = {
 	schema_version: 1,
 	limits: { workflows_max: 2, steps_max: 3, name_bytes: 4 }
 };
+// The times of the statistics and of the workflows are those of the computers.
 const TIMING = `${products.name('app', 'slug')}.shared/core/timing/data/constants.toml`;
-const TIMING_DATA = '[workflows]\nwait_max_ms = 5\n';
+const TIMING_DATA = `[workflows]
+wait_max_ms = 5
+
+[keystats]
+think_pause_ms = 5
+wpm_window_ms = 6
+wpm_min_duration_ms = 7
+wpm_idle_reset_ms = 8
+`;
 
 const SHARED = {
 	shapes: { key_width: 2 },
@@ -55,7 +64,9 @@ const SHARED = {
 	dates: { on: true },
 	caps_word: { ends: [' '] },
 	dictation: { languages: [{ language: 'fr' }] },
-	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] }
+	statistics: { periods: [{ days: 1, name: 'Today' }], figures: [{ id: 'keys', name: 'Keys' }] },
+	'settings/choices': { sizes: [{ id: 'big', name: 'Big' }] },
+	'settings/profiles': { profiles: [{ id: 'simple', set: ['sound'] }] }
 };
 const CLIPBOARD_DATA = { days: [{ count: 7, name: 'A week' }] };
 const PAGES = {

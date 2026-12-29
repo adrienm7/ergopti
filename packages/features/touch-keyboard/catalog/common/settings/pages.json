@@ -96,8 +96,7 @@
 						"default": 28,
 						"min": 15,
 						"max": 50,
-						"step": 1,
-						"platforms": ["android"]
+						"step": 1
 					},
 					{
 						"type": "switch",
@@ -141,8 +140,7 @@
 						"default": 900,
 						"min": 200,
 						"max": 3000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					},
 					{
 						"type": "slider",
@@ -153,15 +151,13 @@
 						"default": 250,
 						"min": 80,
 						"max": 1000,
-						"step": 10,
-						"platforms": ["android"]
+						"step": 10
 					},
 					{
 						"type": "switch",
 						"id": "morseSound",
 						"label": "Son du point et du trait",
-						"default": false,
-						"platforms": ["android"]
+						"default": false
 					}
 				]
 			},
@@ -191,8 +187,7 @@
 						"default": 0,
 						"min": 0,
 						"max": 3000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					}
 				]
 			},
@@ -214,8 +209,7 @@
 						"default": 600,
 						"min": 200,
 						"max": 3000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					}
 				]
 			},
@@ -233,8 +227,7 @@
 						"id": "loopSpace",
 						"label": "Lever le doigt écrit une espace",
 						"help": "Après au moins une lettre, quand le doigt est revenu dans le cercle",
-						"default": false,
-						"platforms": ["android"]
+						"default": false
 					},
 					{
 						"type": "slider",
@@ -245,8 +238,7 @@
 						"default": 30,
 						"min": 20,
 						"max": 45,
-						"step": 1,
-						"platforms": ["android"]
+						"step": 1
 					}
 				]
 			},
@@ -267,8 +259,7 @@
 						"default": 1000,
 						"min": 300,
 						"max": 5000,
-						"step": 50,
-						"platforms": ["android"]
+						"step": 50
 					}
 				]
 			},
@@ -2022,7 +2013,7 @@
 					{
 						"type": "switch",
 						"id": "openApart",
-						"label": "Tailles à part, écran déplié",
+						"label": "Tailles à part, écran déplié ou tablette",
 						"default": false,
 						"redraws": true
 					},
@@ -2661,6 +2652,41 @@
 					{
 						"type": "slot",
 						"slot": "system"
+					}
+				]
+			}
+		],
+		"stats": [
+			{
+				"title": "Compter la frappe",
+				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ni, sur Android, dans un champ privé.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "stats",
+						"label": "Compter les touches et la vitesse",
+						"default": true,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "statsBar",
+						"label": "Vitesse dans la barre",
+						"help": "Mots par minute des dernières secondes",
+						"default": false,
+						"when": {
+							"id": "stats",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Ce qui a été tapé",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "stats"
 					}
 				]
 			}
