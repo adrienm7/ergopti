@@ -357,19 +357,19 @@ end
 
 -- Effective denial cancels a whole hold, even without a physical transition.
 -- A refused swap remains debt; ordinary focus cannot restore its old duration.
-local _modifier_context_allowed, _modifier_context_pending = true, false
+local _modifier_context_pending = false
 
 --- Settles the exact shared modifier owner on effective exclusion or retry.
 --- @return boolean settled True only after the owned in-memory swap succeeds.
 local function settle_context_modifiers()
-	local allowed = PrivacyContext.allows_logging(CoreState)
-	if _modifier_context_pending or (_modifier_context_allowed and not allowed) then
+	-- Settled at each denial, not at its beginning alone: the tracker can lift one
+	-- without a word, and the next would then look like the same one going on
+	if _modifier_context_pending or not PrivacyContext.allows_logging(CoreState) then
 		_modifier_context_pending = true
 		local called, settled = pcall(settle_physical_modifiers)
 		if not called or settled ~= true then return false end
 		_modifier_context_pending = false
 	end
-	_modifier_context_allowed = allowed
 	return true
 end
 
@@ -1440,9 +1440,6 @@ function M.set_system_auth_filter_enabled(v)
 			"System auth filter modifier settlement remains pending")
 		_system_auth_modifier_settlement_pending = false
 	end
-	-- Keep the shared policy cache current for the next private/secure/app writer.
-	-- Neither this successful observation nor publication clears context debt.
-	_modifier_context_allowed = allowed_after
 	publish_physical_configuration()
 	Logger.debug(LOG, "System auth filter: %s.", CoreState.system_auth_filter_enabled and "on" or "off")
 end
