@@ -39,15 +39,6 @@ final class CuesTests: XCTestCase {
 		}
 	}
 
-	func testEnterSaysWhatItDoesUnlessTheUserPrefersNot() throws {
-		let (model, _) = try model { _ in }
-		model.enter = .send
-		XCTAssertEqual(model.enter.rawValue, "Envoyer")
-		let (plain, _) = try self.model { $0["enterSign"] = .flag(false) }
-		plain.enter = .send
-		XCTAssertEqual(plain.enter, .line)
-	}
-
 	/// The room before Backspace belongs to no key; the key itself keeps the other half at least.
 	func testTheRoomBeforeBackspaceDoesNothing() throws {
 		let (usual, _) = try model { _ in }

@@ -2449,13 +2449,7 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": {
-					"state": "done",
-					"note": {
-						"en": "On iOS, Enter only ever does what the application makes of it: a long press writes no new line.",
-						"fr": "Sur iOS, Entrée ne fait jamais que ce que l’application en fait : un appui long ne va pas à la ligne."
-					}
-				}
+				"ios": "planned"
 			},
 			"text": {
 				"en": {

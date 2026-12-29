@@ -39,7 +39,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | No |
 | [The keys an address needs](#field-keys) | No | No | No | Yes | Not yet |
 | [The signs of a long press](#long-press-signs) | No | No | No | Yes | Yes |
-| [Enter shows what it does](#enter-key) | No | No | No | Yes | Yes |
+| [Enter shows what it does](#enter-key) | No | No | No | Yes | Not yet |
 | [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Yes |
 | [Vibration and sound](#key-feedback) | No | No | No | Yes | Yes |
 
@@ -246,7 +246,6 @@ On each key, up to eight signs or short texts can replace those of a long press.
 The Enter key shows whether it sends, searches or goes to the next field. Where it sends, a long press writes a new line instead.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
-- iOS: On iOS, Enter only ever does what the application makes of it: a long press writes no new line.
 
 Settings: Enter shows what it does
 

@@ -1,16 +1,5 @@
 // apps/ergoptia/src/ios/src/core/Cues.swift
 
-/// What Enter does in a field, which the application says: nobody should send a message while asking for a new line.
-/// iOS lets no keyboard write a new line where the application makes something else of it.
-public enum EnterWork: String, CaseIterable, Sendable {
-	case line = "Entrée"
-	case search = "Rechercher"
-	case send = "Envoyer"
-	case open = "Ouvrir"
-	case next = "Champ suivant"
-	case done = "Terminer"
-}
-
 /// A language the keyboard has words of, in the order of Android, which gives each its color.
 public struct Language: Equatable, Sendable {
 	private static let all = [

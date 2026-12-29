@@ -181,7 +181,6 @@ rows = [
 	{ id = "caps" },
 	{ id = "shiftCase" },
 	{ id = "point" },
-	{ id = "enterSign", help = "Envoyer, rechercher, champ suivant… comme l’application le demande" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
 	{ id = "glideWords" },
 	{ id = "swipe" },
@@ -376,6 +375,7 @@ aims = "learning where the fingers fall"
 selected = "acting on the selected text"
 lettersBack = "going back to the letters after a sign"
 listCase = "a capital as the line before of a list"
+enterSign = "saying what Enter does"
 quiet = "the button that leaves the text alone"
 wordsEnglish = "writing as in one country"
 wordsFrench = "see wordsEnglish"

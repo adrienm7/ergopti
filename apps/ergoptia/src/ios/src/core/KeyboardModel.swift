@@ -582,13 +582,6 @@ public final class KeyboardModel {
 		}
 	}
 
-	/// The work of Enter in this field, for its key to say it when the user wants it.
-	public var enter: EnterWork {
-		get { settings.flag("enterSign") ? asked : .line }
-		set { asked = newValue }
-	}
-	private var asked = EnterWork.line
-
 	/// The language of the sentence, which Space says when the user wants it; nil when nothing tells it.
 	public var language: Language? {
 		guard settings.flag("languageCue"), field == .text, page == .letters, let words = typist.words else { return nil }

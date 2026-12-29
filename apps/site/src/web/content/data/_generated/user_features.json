@@ -2168,13 +2168,10 @@
 					"note": null
 				},
 				"ios": {
-					"state": "done",
+					"state": "planned",
 					"reason": null,
 					"see": null,
-					"note": {
-						"en": "On iOS, Enter only ever does what the application makes of it: a long press writes no new line.",
-						"fr": "Sur iOS, Entrée ne fait jamais que ce que l’application en fait : un appui long ne va pas à la ligne."
-					}
+					"note": null
 				}
 			},
 			"on": {
@@ -2192,8 +2189,7 @@
 						"fr": "Entrée montre ce qu’elle fait"
 					},
 					"systems": [
-						"android",
-						"ios"
+						"android"
 					]
 				}
 			],

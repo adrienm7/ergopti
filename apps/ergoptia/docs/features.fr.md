@@ -39,7 +39,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Non |
 | [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Pas encore |
 | [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Oui |
-| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Oui |
+| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Pas encore |
 | [Une couche tant que la touche est maintenue](#layer-while-held) | Non | Non | Non | Oui | Oui |
 | [Vibration et son](#key-feedback) | Non | Non | Non | Oui | Oui |
 
@@ -246,7 +246,6 @@ Sur chaque touche, jusqu’à huit signes ou textes courts peuvent remplacer ceu
 La touche Entrée montre si elle envoie, recherche ou passe au champ suivant. Là où elle envoie, un appui long va plutôt à la ligne.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
-- iOS : Sur iOS, Entrée ne fait jamais que ce que l’application en fait : un appui long ne va pas à la ligne.
 
 Réglages : Entrée montre ce qu’elle fait
 

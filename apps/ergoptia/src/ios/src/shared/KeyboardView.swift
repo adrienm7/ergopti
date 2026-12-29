@@ -153,7 +153,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let shift, altgr: LayerState
 		let deadKey: String?
 		let layout: String
-		let enter: EnterWork
 		let language: Language?
 	}
 
@@ -200,7 +199,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	func refresh() {
 		let now = Shown(
 			board: model.boardVersion, page: model.page, shift: model.shift, altgr: model.altgr, deadKey: model.typist.deadKey,
-			layout: model.typist.layout.id, enter: model.enter, language: model.language)
+			layout: model.typist.layout.id, language: model.language)
 		guard now != shown else { return }
 		shown = now
 		setNeedsDisplay()
@@ -299,7 +298,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			drawStar(frame, fill, ink)
 		} else if key.kind == .alt {
 			drawSigns(frame, ink)
-		} else if let name = kind == .enter ? model.enter.symbol : KeySign.symbol(kind, isActive: isActive, isLocked: model.shift == .locked) {
+		} else if let name = KeySign.symbol(kind, isActive: isActive, isLocked: model.shift == .locked) {
 			drawSymbol(name, in: frame, ink)
 		} else if let text = KeySign.text(kind, model.page) {
 			drawText(text, center, key.kind == .star ? Size.star : Size.command, room, ink)
@@ -942,7 +941,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func element(_ key: Key) -> KeyElement {
 		let element = KeyElement(accessibilityContainer: self)
-		element.accessibilityLabel = model.drawn(key).map(KeySign.spoken) ?? (key.kind == .enter ? model.enter.rawValue : KeySign.name(model.shown(key)))
+		element.accessibilityLabel = model.drawn(key).map(KeySign.spoken) ?? KeySign.name(model.shown(key))
 		element.accessibilityIdentifier = key.code ?? "\(key.kind.rawValue)\(key.text ?? "")"
 		element.accessibilityTraits = model.isActive(key) ? [.keyboardKey, .selected] : .keyboardKey
 		element.accessibilityFrameInContainerSpace = frame(key)

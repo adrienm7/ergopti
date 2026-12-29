@@ -346,25 +346,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 	}
 
-	/// What Enter does in this field: the application gives its name to iOS, which draws it on its own keyboard.
-	private var enter: EnterWork {
-		if target.search != nil { return .line }
-		switch textDocumentProxy.returnKeyType {
-		case .search, .google, .yahoo: return .search
-		case .send: return .send
-		case .go, .join, .route: return .open
-		case .next, .continue: return .next
-		case .done: return .done
-		default: return .line
-		}
-	}
-
 	private func start() {
 		model.setNeedsGlobe(needsInputModeSwitchKey)
 		bar.hasGlobe = needsInputModeSwitchKey
 		model.typist.options.guesses = !isSparing
 		model.start(field, isCode: textDocumentProxy.autocorrectionType == .no)
-		model.enter = enter
 		changed()
 	}
 
@@ -372,7 +358,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		super.textDidChange(textInput)
 		guard isViewLoaded, model != nil, target.search == nil else { return }
 		if field != model.field { return start() }
-		model.enter = enter
 		model.capitalize()
 		changed()
 	}
