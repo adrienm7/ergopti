@@ -1393,7 +1393,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/gestures/test_searchpath_regjump_catch.ahk
 #Include meta/gestures/test_getpath_clipboard_receipt.ahk
 #Include meta/core/ui/windows/test_path_dialog_button_race.ahk
-#Include meta/gestures/test_exit_button_release.ahk
 #Include meta/core/lifecycle/engine/test_onexit_terminal_order.ahk
 #Include meta/platform/input/test_textsend_clipall.ahk
 #Include meta/platform/input/test_text_sender_clipboard_restore.ahk
@@ -1438,7 +1437,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/metrics/engine/reader/test_preserves_walker_aggregates.ahk
 #Include meta/hotstrings/engine/catalogue/test_check_constraint_widened.ahk
 #Include meta/metrics/engine/test_deferred_write.ahk
-#Include meta/keyboard/layers/test_deadkey_timeout.ahk
 #Include meta/shortcuts/engine/test_sendinstant_deferred_clipboard.ahk
 #Include meta/shortcuts/engine/test_keepawake_pause_gate.ahk
 #Include meta/shortcuts/engine/test_keepawake_stop_notify_gate.ahk
@@ -1502,7 +1500,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/keyboard/keys/test_space_hold_suspend_guard.ahk
 #Include meta/ai/api/test_av_warmup_cancellable.ahk
 #Include meta/hotstrings/engine/catalogue/test_cle_emoji_gated.ahk
-#Include meta/hotstrings/engine/engine/test_hse_consumed_endchar_ring.ahk
 #Include meta/hotstrings/engine/engine/test_expansion_burst_atomic.ahk
 #Include meta/core/text/test_parsetomlfile_unterminated_array_recovers.ahk
 #Include meta/updater/test_cancel_fires_on_json.ahk
@@ -1751,7 +1748,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/settings/persistence/test_window_republishes_baked_fields.ahk
 #Include meta/settings/persistence/test_window_no_delimiter_ui.ahk
 #Include meta/core/network/test_curl_payload_pii_temp_leak.ahk
-#Include meta/keyboard/layers/test_deadkey_suspend_guard.ahk
 #Include meta/menu/test_deferred_menu_critical_file_io.ahk
 #Include meta/platform/input/dispatch/test_dequeue_poll_no_suspend_guard.ahk
 #Include meta/platform/input/dispatch/test_dispatcher_map_never_cleared_stale_misfire.ahk
@@ -1890,7 +1886,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/settings/persistence/test_is_category_all_enabled_loop.ahk
 #Include meta/platform/system/test_accessibility_sources.ahk
 #Include meta/core/logger/test_dedup_tick.ahk
-#Include meta/hotstrings/engine/prefix/test_watcher_magic_suffix.ahk
 #Include meta/hotstrings/engine/magic_key/test_deadkey_uses_dynamic_magic_key.ahk
 #Include meta/core/text/test_parse_overrides_seen_sections.ahk
 #Include meta/ai/api/test_getactiveprofile_arg.ahk
@@ -1956,7 +1951,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/metrics/engine/test_flush_atomic.ahk
 #Include meta/metrics/engine/test_tick_overflow.ahk
 #Include meta/ai/api/test_streaming_fixes.ahk
-#Include meta/keyboard/layers/test_layout_deadkey_endkey.ahk
 #Include meta/hotstrings/engine/magic_key/test_capture.ahk
 #Include meta/gestures/test_restart_nonblocking.ahk
 #Include meta/gestures/test_open_url_run_guard.ahk

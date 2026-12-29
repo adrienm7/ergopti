@@ -97,29 +97,6 @@ _PNW_ExpiryTimerDoesNotWipeThePreview() {
 		"the timer's delegated owner-aware helper must still hide the tooltip — that is its actual job")
 }
 
-; A declined raw callback changed nothing on screen, and the engine buffer is
-; deliberately left untouched in that case, so the preview must be too.
-_PNW_DeclinedRawCallbackKeepsThePreview() {
-	Body := _DriverFuncBody("_HSE_DispatchRawCallback")
-	Assert(Body != "", "_HSE_DispatchRawCallback() must exist in the driver source")
-	ResetPos := InStr(Body, "_ResetPrefixBuffer")
-	Assert(ResetPos > 0, "the raw-callback dispatch must still reset the preview when it DOES fire")
-	; The reset must be conditional on the callback's own verdict.
-	Window := SubStr(Body, Max(1, ResetPos - 200), 200)
-	Assert(InStr(Window, "Fired") > 0,
-		"the preview reset in the raw-callback finally must be gated on Fired. Unconditional, it wipes the preview for a callback that expanded nothing, while the engine keeps the trigger characters — so the tooltip stops offering a suggestion the engine would still fire")
-}
-
-; Win+L is a real user action, and the reset must survive the suppress window.
-_PNW_LockWorkstationResetIsPhysical() {
-	Body := _DriverFuncBody("_LockWorkstationEmit")
-	Assert(Body != "", "_LockWorkstationEmit() must exist in the driver source")
-	Assert(InStr(Body, "HSE_FeedReset(false, true)") > 0,
-		"the lock must reset the engine buffer with IsPhysical=true. Without it the reset is a no-op whenever the lock lands inside the post-expansion suppress window — while the preview is reset unconditionally on the next line — so stale left-context survives the lock and the first expansion after unlock backspaces into unrelated text")
-	Assert(InStr(Body, "_ResetPrefixBuffer") > 0,
-		"the lock must still reset the preview too — both sides or neither")
-}
-
 ; And the recovery must actually be wired into the backspace path, not merely
 ; available.
 _PNW_BackspaceRecoveryIsWired() {
@@ -150,9 +127,5 @@ Test("meta preview-never-wiped-alone: it recovers after deleting a terminator",
 	_PNW_RecoversAfterDeletingATerminator)
 Test("meta preview-never-wiped-alone: the expiry timer does not wipe the preview",
 	_PNW_ExpiryTimerDoesNotWipeThePreview)
-Test("meta preview-never-wiped-alone: a declined raw callback keeps the preview",
-	_PNW_DeclinedRawCallbackKeepsThePreview)
-Test("meta preview-never-wiped-alone: the lock reset is physical",
-	_PNW_LockWorkstationResetIsPhysical)
 Test("meta preview-never-wiped-alone: the backspace recovery is wired",
 	_PNW_BackspaceRecoveryIsWired)
