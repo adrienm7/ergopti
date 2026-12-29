@@ -1500,6 +1500,7 @@
 		"test:lib-linux-menu-parts": "node ./tools/test/test-lib-linux-menu-parts.cjs",
 		"test:lib-literal-ratchet": "node ./tools/test/test-lib-literal-ratchet.cjs",
 		"test:lib-load-cjs-module": "node ./tools/test/test-lib-load-cjs-module.cjs",
+		"test:lib-locale-set": "node ./tools/test/test-lib-locale-set.cjs",
 		"test:lib-log-vocabulary-scan": "node ./tools/test/test-lib-log-vocabulary-scan.cjs",
 		"test:lib-logger-lifecycle-pairing": "node ./tools/test/test-lib-logger-lifecycle-pairing.cjs",
 		"test:lib-lua-manifest-view": "node ./tools/test/test-lib-lua-manifest-view.cjs",

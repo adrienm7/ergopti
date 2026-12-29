@@ -2328,7 +2328,7 @@
 			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
 			"cmd": "node",
 			"args": ["tools/test/test-lib-locale-set.cjs"],
-			"repro": "node tools/test/test-lib-locale-set.cjs"
+			"repro": "npm run test:lib-locale-set"
 		}
 	]
 }

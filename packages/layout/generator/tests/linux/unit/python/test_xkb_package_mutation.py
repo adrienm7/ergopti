@@ -15,11 +15,10 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from xkb_layout_samples import dead, keylayout, output, run_captured
+from xkb_layout_samples import dead, keylayout, load_generation_module, output, run_captured
 
 PACKAGE_DIR = Path(__file__).resolve().parents[4]
-REPOSITORY = PACKAGE_DIR.parents[2]
-SHARED_DIR = REPOSITORY / "apps" / "ergoptia" / "src" / "_shared"
+SHARED_DIR = load_generation_module("generate_xkb_files").repo("ergoptia.shared")
 
 
 class PackageTestCase(unittest.TestCase):
