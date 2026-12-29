@@ -326,6 +326,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/prediction/flow/test_prediction_ollama_request.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_paint_owner.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_request_admission.ahk"] := true
+		Names["unit/ai/prediction/flow/test_prediction_request_journal.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_stream_and_batch.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_summary_counts.ahk"] := true
 		Names["unit/ai/prediction/flow/test_prediction_text_origin.ahk"] := true
@@ -2305,6 +2306,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_ollama_request.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_paint_owner.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_request_admission.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_request_journal.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_stream_and_batch.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_summary_counts.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/flow/test_prediction_text_origin.ahk
