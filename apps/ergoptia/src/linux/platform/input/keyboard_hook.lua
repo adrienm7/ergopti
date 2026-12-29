@@ -4022,15 +4022,14 @@ local function _retire_source_transaction(tx, reason)
 				pcall(Logger.error, LOG, "Keyboard capture retired — %s; the keyboard is back with the desktop.",
 					_last_stop.detail)
 			end
-			_running, _reacquiring, _capture_session = false, false, nil
-			_devices, _pointer_devices, _device = {}, {}, nil
+			_capture_session, _origin_ready = nil, false
 			-- The leases closed every device: what was read, held or lost on them
 			-- is over, and a later capture must not take a mouse for its own.
-			_pending_events, _sync_dropped, _forwarded_down, _physical_down = {}, {}, {}, {}
-			LayerPointer.slots, LayerPointer.buttons = {}, {}
+			_source_recovery.forget_capture()
+			_pending_events = {}
 			_absolute_motion.reset()
-			_armed_input, _live_input_context = nil, nil
-			_origin_ready = false
+			-- The output is retired too: the session hears that its CapsLock is lost.
+			_locks.end_word(false, "keyboard capture retired")
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then
 		-- Existing unmanaged recorder backends have no native source lease. They
