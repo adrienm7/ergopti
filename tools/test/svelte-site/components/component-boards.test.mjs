@@ -82,7 +82,7 @@ async function pressedBoard() {
 		]
 	);
 	assert.equal(
-		byAttribute(html, 'div', 'role', 'group').attributes['aria-label'],
+		byAttribute(html, 'fieldset', 'class', 'board-keys').attributes['aria-label'],
 		t('board.press')
 	);
 	assert.equal(only(html, 'p').attributes.role, 'status');
