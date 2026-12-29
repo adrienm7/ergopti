@@ -329,6 +329,7 @@ local BRIDGE_MODULES = {
 	action_picker         = "shortcuts.ui.action_picker.bridge",
 	changelog             = "updater.ui.changelog.bridge",
 	download_window       = "updater.ui.download_window.bridge",
+	emoji_picker          = "keyboard.ui.emoji_picker",
 	emulation_picker      = "layouts.ui.emulation_picker",
 	ergotype              = "layouts.ui.ergotype",
 	keyboard_map          = "keyboard.ui.keyboard_map",

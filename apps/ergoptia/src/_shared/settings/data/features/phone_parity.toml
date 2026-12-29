@@ -883,6 +883,10 @@ ios = { status = "have", evidence = "ios/keyboard/ClipPage.swift#ClipPage" }
 android = { status = "have", evidence = "android/Board.java#EMOJI" }
 ios = { status = "have", evidence = "ios/keyboard/EmojiPage.swift#EmojiPage" }
 
+[rules."sg_actions.emoji_picker"]
+android = { status = "have", evidence = "android/Emojis.java#Emojis" }
+ios = { status = "have", evidence = "ios/keyboard/EmojiPage.swift#EmojiPage" }
+
 [rules."sg_actions.hotstring_palette"]
 android = { status = "have", evidence = "android/Reglages.java#Chercher dans les hotstrings actives" }
 ios = { status = "could", reason = "A search in the active hotstrings, by abbreviation or by text." }

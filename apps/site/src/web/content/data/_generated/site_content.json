@@ -8431,7 +8431,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/touch-keyboard",
-			"description": "What the phone keyboards share: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+			"description": "What the phone keyboards share, and the emoji picker of the computers with them: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -8440,16 +8440,16 @@
 			},
 			"platforms": {
 				"windows": {
-					"available": false,
-					"reason": "The computers type on real keys; their emoji and settings windows do not read this data yet."
+					"available": true,
+					"reason": null
 				},
 				"macos": {
-					"available": false,
-					"reason": "The computers type on real keys; their emoji and settings windows do not read this data yet."
+					"available": true,
+					"reason": null
 				},
 				"linux": {
-					"available": false,
-					"reason": "The computers type on real keys; their emoji and settings windows do not read this data yet."
+					"available": true,
+					"reason": null
 				},
 				"android": {
 					"available": true,
@@ -8463,6 +8463,10 @@
 			"entry": "packages/features/touch-keyboard/catalog/common/emoji/list.txt",
 			"test": "npm run test:touch-keyboard-data",
 			"where": [
+				{
+					"task": "Change how a search ranks the emojis",
+					"path": "src/common/emoji_catalogue.js"
+				},
 				{
 					"task": "Update the emojis and their search words",
 					"path": "catalog/common/emoji/list.txt"
@@ -8506,15 +8510,15 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "A phone keyboard on Android and one on iOS are two programs, in two languages, that must offer the same thing. What\nboth would otherwise write twice is data, and it lives here once. The drawing, the touch and the text stay in each\napplication.\n\nNo driver of a computer mounts this package, so nothing here makes those applications heavier."
+						"markdown": "A phone keyboard on Android and one on iOS are two programs, in two languages, that must offer the same thing. What\nboth would otherwise write twice is data, and it lives here once. The drawing, the touch and the text stay in each\napplication.\n\nThe computers read one part of it: their emoji picker takes the emojis, their names and `src/common/emoji_catalogue.js`,\nwhich searches them as the phones do. Nothing else here reaches those applications."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and\n`hotstrings.json`. The boards of big keys, their codes and the orders of the dictation stay here: only the\napplications read them."
+						"markdown": "The files of `catalog/common/`. The build of each application copies them or turns them into constants; none is\ndownloaded or changed on the phone.\n\nnpm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) and these files; the JSON ones are\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` and\n`hotstrings.json`. The boards of big keys, their codes, the orders of the dictation and the rules of typing\n(`caps_word.json`, `dates.json`, `gestures.json`, `mail.json`, `typing.json`) stay here: only the applications read them."
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/license.txt`: the license of both, which each application carries.\n- `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.\n- `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».\n- `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits.\n- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are\n  derived from an accent and a neutral, and moved until they reach the contrast given here.\n- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.\n- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`\n  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.\n- `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them\n  ([how](docs/ways.md)).\n- `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.\n- `practice.json`: the words of the training on these boards.\n- `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until\n  the user chooses.\n- `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their\n  number, and the words that a hyphen joins.\n- `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of\n  each, and the lists one chooses from. What only code can draw has a `slot` there."
+						"markdown": "- `emoji/list.txt`: every emoji of Unicode, by group, with its French name and its skin tones. The first line names\n  the versions.\n- `emoji/words.txt`: one line for each emoji of the list, in the same order: its names in seven languages, `|`, then\n  the other words that find it, without accents nor capitals.\n- `emoji/names/`: one file for each language of the applications of the computers, one line for each emoji of the list:\n  its name as written, then `|` and its words when `words.txt` lacks that language.\n- `emoji/license.txt`: the license of these files, which each application carries.\n- `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.\n- `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».\n- `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.\n- `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs\n  of the ?123 page, and where a letters-only keyboard puts the keys of its edges.\n- `arrangements.json`: what the user can put around the letters: the keys with an action, the ready-made last rows\n  and centers, and what fills the row of digits.\n- `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are\n  derived from an accent and a neutral, and moved until they reach the contrast given here.\n- `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.\n- `boards/`: the boards of big keys, one file each, and their figures ([method](docs/boards.md)). `build-boards.cjs`\n  (`tools/codegen/touch-keyboard/`) places their letters and writes them; the keys themselves are in `board-designs.cjs`.\n- `morse.json`, `braille.json`, `chords.json` and `loops.json`: these codes, for the boards that write with them\n  ([how](docs/ways.md)).\n- `pen.json`: the weights that read a letter drawn with a finger, and how many they read; `train-pen.cjs` writes it.\n- `practice.json`: the words of the training on these boards.\n- `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until\n  the user chooses.\n- `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their\n  number, and the words that a hyphen joins.\n- `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of\n  each, and the lists one chooses from. What only code can draw has a `slot` there."
 					},
 					{
 						"heading": "Tests",
@@ -8522,7 +8526,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android\n  application, then run it. It writes both files.\n- A setting: add its row in `settings/pages.json`, with its default. The check refuses an application that reads it\n  with another one.\n- A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is\n  stored on the phones, so it never changes afterwards."
+						"markdown": "- The emojis of a new Unicode version: change the versions in `make-emoji.mjs`, among the tools of the Android\n  application, then run it. It writes `list.txt`, `words.txt` and `names/`.\n- A setting: add its row in `settings/pages.json`, with its default. The check refuses an application that reads it\n  with another one.\n- A choice in a list: add its `id` and its `name` in the JSON file; Android finds both at the next build. An id is\n  stored on the phones, so it never changes afterwards."
 					}
 				],
 				"examples": [
@@ -8554,15 +8558,15 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Un clavier de téléphone sur Android et un autre sur iOS sont deux programmes, dans deux langages, qui doivent\nproposer la même chose. Ce que chacun écrirait de son côté, ce sont des données, et elles sont ici une seule fois. Le\ndessin, le toucher et le texte restent dans chaque application.\n\nAucun pilote d’ordinateur ne monte ce paquet : rien ici n’alourdit ces applications."
+							"markdown": "Un clavier de téléphone sur Android et un autre sur iOS sont deux programmes, dans deux langages, qui doivent\nproposer la même chose. Ce que chacun écrirait de son côté, ce sont des données, et elles sont ici une seule fois. Le\ndessin, le toucher et le texte restent dans chaque application.\n\nLes ordinateurs en lisent une partie : leur sélecteur d’emojis prend les emojis, leurs noms et\n`src/common/emoji_catalogue.js`, qui les cherche comme les téléphones. Rien d’autre ici n’arrive dans ces applications."
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et\n`hotstrings.json`. Les claviers à grandes touches, leurs codes et les ordres de la dictée restent ici :\nseules les applications les lisent."
+							"markdown": "Les fichiers de `catalog/common/`. La construction de chaque application les copie ou en fait des constantes ; aucun\nn’est téléchargé ni modifié sur le téléphone.\n\nnpm reçoit `src/node/index.js` (`listEmoji`, `searchEmoji` et `LANGUAGES`) et ces fichiers. Les fichiers JSON sont\n`@ergopti/touch-keyboard/data/shapes.json`, `look.json`, `themes.json`, `arrangements.json` et\n`hotstrings.json`. Le reste ne part pas sur npm, car seules les applications le lisent. Ce sont les claviers à grandes\ntouches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de la frappe (`caps_word.json`,\n`dates.json`, `gestures.json`, `mail.json` et `typing.json`)."
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/license.txt` : la licence des deux, que chaque application emporte.\n- `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.\n- `mail.json` : combien d’adresses e-mail tapées sont gardées, et les domaines proposés après un « @ ».\n- `gestures.json` : ce que peuvent faire des doigts qui bougent ensemble, et une touche qui n’écrit rien avec Majuscule\n  ou AltGr.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.\n- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs\n  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.\n- `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.\n- `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).\n  `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont\n  dans `board-designs.cjs`.\n- `morse.json`, `braille.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux\n  ([comment](docs/ways.md)).\n- `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.\n- `practice.json` : les mots de l’entraînement sur ces claviers.\n- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est\n  activée tant que l’utilisateur n’a rien choisi.\n- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,\n  et les mots qu’un trait d’union joint.\n- `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur\n  de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`."
+							"markdown": "- `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La\n  première ligne donne les versions.\n- `emoji/words.txt` : une ligne par emoji de la liste, dans le même ordre : ses noms en sept langues, `|`, puis les\n  autres mots qui le trouvent, sans accents ni majuscules.\n- `emoji/names/` : un fichier par langue des applications d’ordinateur, une ligne par emoji de la liste. Elle contient son\n  nom tel qu’il s’écrit, puis `|` et ses mots quand `words.txt` n’a pas cette langue.\n- `emoji/license.txt` : la licence de ces fichiers, que chaque application emporte.\n- `emoji.json` : les emojis que la plupart des gens écrivent le plus, et les noms des groupes et des couleurs de peau.\n- `mail.json` : combien d’adresses e-mail tapées sont gardées, et les domaines proposés après un « @ ».\n- `gestures.json` : ce que peuvent faire des doigts qui bougent ensemble, et une touche qui n’écrit rien avec Majuscule\n  ou AltGr.\n- `shapes.json` : les claviers au choix et les touches de chaque rangée, nommées par leur place (`KeyboardEvent.code`).\n  Il contient aussi les signes de la page ?123 et la place des touches de bord sur un clavier de lettres seules.\n- `arrangements.json` : ce que l’utilisateur peut mettre autour des lettres. Ce sont les touches qui ont une action, les\n  dernières rangées et les centres tout faits, et ce qui complète la rangée des chiffres.\n- `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs\n  dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.\n- `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.\n- `boards/` : les claviers à grandes touches, un fichier chacun, et leurs chiffres ([méthode](docs/boards.md)).\n  `build-boards.cjs` (`tools/codegen/touch-keyboard/`) place leurs lettres et les écrit ; les touches elles-mêmes sont\n  dans `board-designs.cjs`.\n- `morse.json`, `braille.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux\n  ([comment](docs/ways.md)).\n- `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.\n- `practice.json` : les mots de l’entraînement sur ces claviers.\n- `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est\n  activée tant que l’utilisateur n’a rien choisi.\n- `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,\n  et les mots qu’un trait d’union joint.\n- `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur\n  de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`."
 						},
 						{
 							"heading": "Tests",
@@ -8570,7 +8574,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de\n  l’application Android, puis le lancer. Il écrit les deux fichiers.\n- Un réglage : ajouter sa ligne dans `settings/pages.json`, avec sa valeur de départ. Le test refuse une application qui\n  le lit avec une autre.\n- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la\n  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite."
+							"markdown": "- Les emojis d’une nouvelle version d’Unicode : changer les versions dans `make-emoji.mjs`, parmi les outils de\n  l’application Android, puis le lancer. Il écrit `list.txt`, `words.txt` et `names/`.\n- Un réglage : ajouter sa ligne dans `settings/pages.json`, avec sa valeur de départ. Le test refuse une application qui\n  le lit avec une autre.\n- Un choix dans une liste : ajouter son `id` et son `name` dans le fichier JSON ; Android trouve les deux à la\n  construction suivante. Un id est enregistré sur les téléphones : il ne change plus ensuite."
 						}
 					]
 				}
@@ -33592,6 +33596,28 @@
 			}
 		},
 		{
+			"path": "sg_actions.emoji_picker",
+			"kind": "single",
+			"label": "🔎 Search emojis",
+			"platforms": {
+				"windows": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"macos": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				},
+				"linux": {
+					"available": true,
+					"reason": null,
+					"equivalents": []
+				}
+			}
+		},
+		{
 			"path": "sg_actions.take_note",
 			"kind": "single",
 			"label": "📝 Take a note",
@@ -52893,11 +52919,11 @@
 		"hotstrings": 8158,
 		"hotstring_sections": 80,
 		"hotstring_families": 10,
-		"actions": 334,
+		"actions": 335,
 		"actions_per_os": {
-			"windows": 290,
-			"macos": 299,
-			"linux": 280
+			"windows": 291,
+			"macos": 300,
+			"linux": 281
 		},
 		"settings": 409,
 		"settings_per_os": {
@@ -52936,9 +52962,9 @@
 		],
 		"tests": {
 			"js_checks": 1323,
-			"windows_ahk_files": 3788,
-			"macos_lua_files": 5194,
-			"linux_lua_files": 3121,
+			"windows_ahk_files": 3789,
+			"macos_lua_files": 5196,
+			"linux_lua_files": 3123,
 			"shared_lua_files": 4
 		}
 	},

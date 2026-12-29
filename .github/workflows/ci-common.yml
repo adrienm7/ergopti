@@ -345,6 +345,9 @@ jobs:
       - name: Test the shared user workflows window
         run: npm run test:browser:user-workflows-window
 
+      - name: Test the shared emoji picker window
+        run: npm run test:browser:emoji-picker
+
       - name: Test shared Versions installation rendering
         run: npm run test:browser:changelog-install
 

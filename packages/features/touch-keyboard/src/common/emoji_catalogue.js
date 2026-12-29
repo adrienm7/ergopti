@@ -1,4 +1,4 @@
-// packages/features/touch-keyboard/src/common/emoji_catalogue.js
+// _shared/ui/emoji_picker/emoji_catalogue.js
 
 /**
  * ==============================================================================
@@ -142,6 +142,26 @@ var EMOJI_CATALOGUE = (function () {
 		return a.emoji.at - b.emoji.at;
 	}
 
+	/** Gives each emoji the names and the words a search reads, from the lines of words.txt. */
+	function addWords(all, words) {
+		linesFor(words, all, 'words').forEach(function (line, at) {
+			var bar = line.indexOf('|');
+			all[at].names = ' ' + line.slice(0, bar).replace(/;/g, ' ; ') + ' ';
+			all[at].words = ' ' + line.slice(bar + 1) + ' ';
+		});
+	}
+
+	/** Every emoji by its text, and by each of its skin tones. */
+	function textsOf(all) {
+		var byText = new Map();
+		all.forEach(function (emoji) {
+			[emoji.text].concat(emoji.tones).forEach(function (written) {
+				byText.set(written, emoji);
+			});
+		});
+		return byText;
+	}
+
 	/**
 	 * Builds a catalogue.
 	 * @param {{list: string, words: string, usual: string}} data list.txt, words.txt and the
@@ -149,19 +169,9 @@ var EMOJI_CATALOGUE = (function () {
 	 */
 	function create(data) {
 		var all = read(data.list);
-		var byText = new Map();
+		addWords(all, data.words);
+		var byText = textsOf(all);
 		var usual = data.usual + ' ';
-		linesFor(data.words, all, 'words').forEach(function (line, at) {
-			var bar = line.indexOf('|');
-			all[at].names = ' ' + line.slice(0, bar).replace(/;/g, ' ; ') + ' ';
-			all[at].words = ' ' + line.slice(bar + 1) + ' ';
-		});
-		all.forEach(function (emoji) {
-			byText.set(emoji.text, emoji);
-			emoji.tones.forEach(function (written) {
-				byText.set(written, emoji);
-			});
-		});
 
 		/** The place of an emoji among the usual ones, after all of them when it is not one. */
 		function usualRank(text) {

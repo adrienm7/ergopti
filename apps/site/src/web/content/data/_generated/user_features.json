@@ -3019,28 +3019,29 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"page": null,
 			"picture": null,
 			"clip": null,
 			"states": {
 				"windows": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "system-actions",
+					"see": null,
 					"note": null
 				},
 				"macos": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "system-actions",
+					"see": null,
 					"note": null
 				},
 				"linux": {
-					"state": "other",
+					"state": "done",
 					"reason": null,
-					"see": "system-actions",
+					"see": null,
 					"note": null
 				},
 				"android": {
@@ -3096,7 +3097,7 @@
 				"en": {
 					"name": "Emojis with their search",
 					"summary": "Every emoji is there, found by a word and ranked by use.",
-					"details": "The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.",
+					"details": "The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.",
 					"example": "“chat” also offers 🐱.",
 					"keywords": [
 						"emoji",
@@ -3107,7 +3108,7 @@
 				"fr": {
 					"name": "Des emojis avec leur recherche",
 					"summary": "Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.",
-					"details": "La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.",
+					"details": "La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.",
 					"example": "« chat » propose aussi 🐱.",
 					"keywords": [
 						"emoji",
@@ -16021,6 +16022,7 @@
 				{
 					"version": "2.0.0",
 					"features": [
+						"emojis",
 						"hotstring-search",
 						"phone-sums",
 						"hotstring-reminder",
