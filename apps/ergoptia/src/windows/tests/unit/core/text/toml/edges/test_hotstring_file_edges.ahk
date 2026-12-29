@@ -64,16 +64,38 @@ _THFE_Evicted(Folder) {
 Test("hotstring files: only the settings of the file that changed are read again (hotstring-file-edges)", () => _TLEF_Isolated(_THFE_Evicted))
 
 _THFE_LeftOut(Folder) {
-	global _HotstringBoundSources
+	global _ExtensionsDir
 	Path := Folder . "\pack.toml"
 	FileAppend('[two]`n"b" = "\u0000"`n[one]`n"a" = { output = "\u0000" }`n"c" = { output = "x", conflicts = ["de"] } }`n', Path, "UTF-8-RAW")
-	Said(Load) {
+	Said(Load, Tag := "TomlLoader") {
 		Text := ""
-		for Line in _TFRB_Logged("TomlLoader", Load)
+		for Line in _TFRB_Logged(Tag, Load)
 			if InStr(Line, "left out")
 				Text .= Line . "`n"
 		return Text
 	}
+	; In a file of the user's own the damaged lines are told by their numbers, once, and
+	; the loader meets none of them.
+	Told := HotstringReadableSource.told
+	HotstringReadableSource.told := Map()
+	NotifierSend.DefineProp("Call", { Call: (*) => true })
+	try {
+		AssertEqual("Line(s) 2, 4, 5 of a hotstring file cannot be read and are left out; the others load.`n",
+			Said(() => LoadExtTomlFile(Path, "pack"), "PersonalHotstrings"))
+		AssertEqual("", Said(() => LoadExtTomlFile(Path, "pack")))
+	} finally {
+		NotifierSend.DeleteProp("Call")
+		HotstringReadableSource.told := Told
+	}
+	Extensions := _ExtensionsDir
+	_ExtensionsDir := Folder
+	try _THFE_LeftOutOfShipped(Path, Said)
+	finally _ExtensionsDir := Extensions
+}
+
+; A file the program ships is read as it is: the loader names each section.
+_THFE_LeftOutOfShipped(Path, Said) {
+	global _HotstringBoundSources
 	Rest := "); the others load.`n", Left := "]: one hotstring is left out ("
 	AssertEqual("Section [two" . Left . "a text TOML refuses" . Rest . "Section [one" . Left . "a text TOML refuses" . Rest, Said(() => LoadExtTomlFile(Path, "pack")))
 	_HotstringBoundSources := Map("rulescat", Map("path", Path, "sections", Map()))
