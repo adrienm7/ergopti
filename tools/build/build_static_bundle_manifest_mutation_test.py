@@ -1,11 +1,13 @@
 """The bundle manifest refuses every malformed entry, and its globs cover exactly."""
 
 import dataclasses
+import inspect
 import os
 import shutil
 import subprocess
 import sys
 import unittest
+from pathlib import Path
 
 from build_static_bundle_mutation_support import BUNDLE, TOOL, RepoCase, entry, manifest
 from mutation_support import ROOT, TempCase, load, rel
@@ -71,6 +73,16 @@ class Shape(RepoCase):
             del data[key]
             self.refused(data, f"manifest lacks ['{key}']")
         self.assertEqual(len(self.loaded(manifest(**{"$comment": "c"})).includes), 1)
+
+    def test_a_source_starts_with_a_declared_root_or_is_refused(self):
+        rooted = entry("{ergoptia.windows}/vendor/tool.exe", "vendor/tool.exe")
+        loaded = self.loaded(manifest(required=[rooted]))
+        self.assertEqual(loaded.required[0].source, rel("ergoptia.windows", "vendor", "tool.exe"))
+        self.refused(
+            manifest(required=[entry("{nowhere}/a.json", "a.json")]),
+            "required[0].source",
+            "{nowhere}",
+        )
 
     def test_only_the_current_schema_is_read(self):
         self.refused(manifest(schema_version=2), "schema_version 2 is not 1")
@@ -180,6 +192,10 @@ class Imports(TempCase):
         shutil.copy(TOOL, copy)
         shared = self.tmp / identifiers.relative_to(ROOT)
         shutil.copytree(identifiers, shared, ignore=shutil.ignore_patterns("__pycache__"))
+        projection = Path(inspect.getfile(rel))
+        beside = self.tmp / projection.relative_to(ROOT)
+        beside.parent.mkdir(parents=True)
+        shutil.copy(projection, beside)
         script = (
             "import importlib.util, sys\n"
             "spec = importlib.util.spec_from_file_location('tool', sys.argv[1])\n"

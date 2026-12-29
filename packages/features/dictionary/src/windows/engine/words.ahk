@@ -31,12 +31,6 @@
 ; How many words are learned before what they taught is written down.
 global WORDS_LEARNED_SAVE_EVERY := 20
 
-; The files of the shipped dictionary data the host is asked to read.
-global WORDS_DATA_CHARSET := "charset.txt"
-global WORDS_DATA_RULES := "context.toml"
-global WORDS_DATA_KEYBOARDS := "word_keyboards.json"
-global WORDS_DATA_DOWNLOADS := "word_downloads.json"
-
 ; The fields of one offer in the answer to « offers »: language, address, size, SHA-256, name.
 global WORDS_OFFER_FIELDS := 5
 
@@ -47,6 +41,7 @@ class WordsOwner {
 	/**
 	 * @param {Object} Ports {
 	 *   SharedDir: the shared modules, DataDir: the shipped dictionary data,
+	 *   DataFiles: the files of that data the host reads (constants.toml [words.files]),
 	 *   WordsDir: the folder of the downloaded words, LearnedPath: what the typing taught,
 	 *   Version: the release that runs, "" for a build that no release publishes,
 	 *   KeyboardFn: () → the id of the layout in use, "" when it is not known,
@@ -54,7 +49,7 @@ class WordsOwner {
 	 *   FetchFn: the download of WordFiles }
 	 */
 	__New(Ports) {
-		for Name in ["SharedDir", "DataDir", "WordsDir", "LearnedPath", "Version", "KeyboardFn", "HostFn", "FetchFn"]
+		for Name in ["SharedDir", "DataDir", "DataFiles", "WordsDir", "LearnedPath", "Version", "KeyboardFn", "HostFn", "FetchFn"]
 			if !Ports.HasOwnProp(Name)
 				throw ValueError("The words owner needs its " . Name . ".")
 		this.Ports := Ports
@@ -185,11 +180,12 @@ class WordsOwner {
 			}
 			this.Host := Host
 			Saved := FSExists(this.Ports.LearnedPath) ? FSReadStrict(this.Ports.LearnedPath) : ""
-			this._Ask(["open", "", Saved, WORDS_DATA_CHARSET, WORDS_DATA_RULES],
+			Data := this.Ports.DataFiles
+			this._Ask(["open", "", Saved, Data["charset"], Data["rules"]],
 				ObjBindMethod(this, "_Opened"))
 			this.Keyboard := ""
 			this._FollowKeyboard()
-			this._Ask(["offers", this.Ports.Version, WORDS_DATA_DOWNLOADS], ObjBindMethod(this, "_Offered"))
+			this._Ask(["offers", this.Ports.Version, Data["downloads"]], ObjBindMethod(this, "_Offered"))
 		} catch as Err {
 			this._Close()
 			LoggerError("Dictionary", "The word engine was not started: {1}.", Err.Message)
@@ -286,7 +282,7 @@ class WordsOwner {
 		if Now == this.Keyboard
 			return
 		this.Keyboard := Now
-		this._Ask(["keyboard", Now, WORDS_DATA_KEYBOARDS], (*) => 0)
+		this._Ask(["keyboard", Now, this.Ports.DataFiles["keyboards"]], (*) => 0)
 	}
 
 	; Writes down what the user's typing taught, as the engine gives it.
@@ -345,14 +341,16 @@ _WordsOwner_Write(Path, Text) {
 /**
  * The words owner of this driver.
  * @param {String} DataDir The shipped dictionary data.
+ * @param {Map} DataFiles The files of that data the host reads (constants.toml [words.files]).
  * @returns {WordsOwner}
  */
-WordsOwner_ForDriver(DataDir) {
+WordsOwner_ForDriver(DataDir, DataFiles) {
 	global _SharedDir, _VendorDir, _ConfigDir
 	Version := Updater_CurrentVersion()
 	return WordsOwner({
 		SharedDir: _SharedDir,
 		DataDir: DataDir,
+		DataFiles: DataFiles,
 		WordsDir: AppFoldersCacheDir() . "dictionary\words",
 		LearnedPath: _ConfigDir . "dictionary\learned_words.txt",
 		Version: Version == "local" ? "" : Version,
@@ -376,6 +374,6 @@ _WordsOwner_Keyboard() {
 	Id := KeylayoutEmulation_SelectedId()
 	if Id != ""
 		return Id
-	; Ergopti+ puts its additions on AltGr: its letters are where Ergopti has them.
+	; Both built-in variants have the same letters at the same places: one only adds to AltGr.
 	return ErgoptiLayout_LayoutIsSelected() ? "ergopti" : ""
 }

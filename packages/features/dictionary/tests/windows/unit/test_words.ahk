@@ -112,7 +112,8 @@ _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 			Trial.Started += 1, Trial.Fail := OnFailed, Trial.Folders := Folders
 			return { Ask: Ask, Close: (*) => (Trial.Closed += 1, Trial.Asked := [], Trial.Hears := []) }
 		}
-		Trial.Owner := WordsOwner({ SharedDir: "shared", DataDir: "data", WordsDir: Dir . "\words",
+		Trial.Owner := WordsOwner({ SharedDir: "shared", DataDir: "data",
+			DataFiles: ParseTomlFile(_DT_DataDir() . "\constants.toml")["words.files"], WordsDir: Dir . "\words",
 			LearnedPath: Dir . "\learned\learned_words.txt", Version: Version, KeyboardFn: () => Trial.Layout,
 			HostFn: Start,
 			FetchFn: (Url, Path, Bytes, OnDone) => Trial.Downloads.Push({ Path: Path, OnDone: OnDone }) })
