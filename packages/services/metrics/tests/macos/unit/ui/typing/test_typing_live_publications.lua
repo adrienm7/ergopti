@@ -11,21 +11,9 @@
 
 local helpers = require("tests.helpers")
 local Page = require("tests.support.metrics.ui.typing_page")
+local Probe = require("tests.support.metrics.ui.window_probe")
 
---- A page whose functions exist only once `desk.ready` is true, and the delays asked to wait for it.
-local function slow_page(desk)
-	desk.reply = function(code, result)
-		if code:sub(1, 7) == "typeof " and not desk.ready then return "undefined" end
-		return result
-	end
-	local after, waits = desk.scheduler.after, {}
-	desk.scheduler.after = function(delay, run)
-		local handle, committed = after(delay, run)
-		if delay >= 0.1 then waits[#waits + 1] = { delay = delay, run = desk.timers[#desk.timers] } end
-		return handle, committed
-	end
-	return waits
-end
+local slow_page, has = Probe.slow_page, Probe.has
 
 local function live_since(desk, first)
 	local out = {}
@@ -33,11 +21,6 @@ local function live_since(desk, first)
 		if index > first then out[#out + 1] = publication end
 	end
 	return out
-end
-
-local function has(lines, text)
-	for _, line in ipairs(lines) do if line:find(text, 1, true) then return true end end
-	return false
 end
 
 helpers.describe("typing dashboard: a page slow to load", function()

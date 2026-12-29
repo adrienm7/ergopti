@@ -31,6 +31,9 @@ function M.count(lines, text)
 	return found
 end
 
+--- Whether one of the lines holds a text.
+function M.has(lines, text) return M.count(lines, text) > 0 end
+
 --- Puts the pointer at a place the test may change.
 function M.pointer_at(x, y)
 	local pointer = { x = x, y = y }
@@ -43,6 +46,21 @@ end
 function M.box(canvas)
 	local frame = canvas.current_frame
 	return { x = frame.x, y = frame.y, w = frame.w, h = frame.h }
+end
+
+--- A page whose functions exist only once `desk.ready` is true, and the delays asked to wait for it.
+function M.slow_page(desk)
+	desk.reply = function(code, result)
+		if code:sub(1, 7) == "typeof " and not desk.ready then return "undefined" end
+		return result
+	end
+	local after, waits = desk.scheduler.after, {}
+	desk.scheduler.after = function(delay, run)
+		local handle, committed = after(delay, run)
+		if delay >= 0.1 then waits[#waits + 1] = { delay = delay, run = desk.timers[#desk.timers] } end
+		return handle, committed
+	end
+	return waits
 end
 
 return M

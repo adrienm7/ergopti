@@ -3651,7 +3651,7 @@
 			"source": "if M._job == job then M._job = nil end",
 			"original": "M._job == job",
 			"replacement": "true",
-			"reason": "Canceling a job only stops its own timers, so no other job can have taken its place before this line."
+			"reason": "A job starts only on a later timer turn, so an order that comes while this one is canceled can only have emptied the field already."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
@@ -3750,22 +3750,8 @@
 			"source": "if _closing_webview == owned then _closing_webview = nil end",
 			"original": "_closing_webview == owned",
 			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window.",
+			"reason": "An order that comes during the deletion empties the field itself before it returns, so the field holds this window or nothing.",
 			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if M._startup_webview == owned then M._startup_webview = nil end",
-			"original": "M._startup_webview == owned",
-			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if M._wv == webview then M._wv = nil end",
-			"original": "M._wv == webview",
-			"replacement": "true",
-			"reason": "Each caller passes the window it has just published, and no other can be published before the opening returns."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
@@ -3825,14 +3811,7 @@
 			"source": "if not EXCLUDED_APPS[app_key] and app_name ~= \"Unknown\" and app_icons[app_name] == nil then",
 			"original": "\"Unknown\"",
 			"replacement": "\"\"",
-			"reason": "The key Unknown is already refused by the table on the same line, and an application without a name has no running program to take an icon from."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if icon then app_icons[app_name] = icon end",
-			"original": "icon",
-			"replacement": "true",
-			"reason": "Storing a missing icon stores nil, which leaves the table as it was."
+			"reason": "The key Unknown is already refused by the table on the same line, and the capture admits no application with an empty name, so no key is empty."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
@@ -3893,13 +3872,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if _pending_live_publication == publication then _pending_live_publication = nil end",
-			"original": "_pending_live_publication == publication",
-			"replacement": "true",
-			"reason": "A second live publication joins the pending one instead of replacing it, so whatever is pending in this window is this publication."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
 			"source": "if generation ~= _generation or M._wv ~= webview then return false end",
 			"original": "generation ~= _generation or M._wv ~= webview",
 			"replacement": "false",
@@ -3926,14 +3898,6 @@
 			"replacement": "true",
 			"reason": "The bootstrap timer is the only caller and it ignores the answer.",
 			"occurrence": 10
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if not delivery_is_current(generation, webview) then return end",
-			"original": "not delivery_is_current(generation, webview)",
-			"replacement": "false",
-			"reason": "Closing a window cancels its reading, and a canceled reading never delivers; the refusal path tests the window just before.",
-			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
@@ -4003,13 +3967,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if M._job ~= job then return end",
-			"original": "M._job ~= job",
-			"replacement": "false",
-			"reason": "A reading is only replaced once it has ended or been canceled, and neither calls this function again."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
 			"source": "deliver_work(generation, webview, work, false, \"projection job refused\")",
 			"original": "\"projection job refused\"",
 			"replacement": "\"\"",
@@ -4017,41 +3974,10 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if not delivery_is_current(generation, webview) then return false end",
-			"original": "not delivery_is_current(generation, webview)",
-			"replacement": "false",
-			"reason": "The start of the queue tests the same window on the last line, and opening the next window empties the queue.",
-			"occurrence": 5
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if not delivery_is_current(generation, webview) then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "macOS reports a closed window on a later turn of the run loop, never between the test each caller has just made and this one.",
-			"occurrence": 5
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
 			"source": "if _closing_webview == owned then _closing_webview = nil end",
 			"original": "_closing_webview == owned",
 			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "if M._wv == owned then M._wv = nil end",
-			"original": "M._wv == owned",
-			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_typing/init.lua",
-			"source": "_generation = _generation + 1",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"reason": "Every way a window ends has already advanced the generation, and the very first window has no earlier one to differ from.",
+			"reason": "An order that comes during the deletion empties the field itself before it returns, so the field holds this window or nothing.",
 			"occurrence": 2
 		},
 		{
@@ -4306,38 +4232,7 @@
 			"source": "if _closing_webview == webview then _closing_webview = nil end",
 			"original": "_closing_webview == webview",
 			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "_generation = _generation + 1",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"reason": "Every callback also compares its own window with the open one, and the next opening advances the generation anyway.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "_generation = _generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "Every callback also compares its own window with the open one, so a number used twice lets nothing through.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "_generation = _generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The generation is only compared for equality with an earlier copy, so any step makes it different.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if M._wv == webview then M._wv = nil end",
-			"original": "M._wv == webview",
-			"replacement": "true",
-			"reason": "The window was proved to be the open one at the start, and its own closing callback changes nothing during the deletion."
+			"reason": "An order that comes during the deletion empties the field itself before it returns, so the field holds this window or nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
@@ -4351,77 +4246,7 @@
 			"source": "if _closing_webview == owned then _closing_webview = nil end",
 			"original": "_closing_webview == owned",
 			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _closing_webview == owned then _closing_webview = nil end",
-			"original": "_closing_webview == owned",
-			"replacement": "false",
-			"reason": "The field is only compared with the window that is closing, and a window of a refused opening was never the open one."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _closing_webview == owned then _closing_webview = nil end",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "The field is only compared with the window that is closing, and a window of a refused opening was never the open one."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _closing_webview == owned then _closing_webview = nil end",
-			"original": "_closing_webview = nil",
-			"replacement": "do end",
-			"reason": "The field is only compared with the window that is closing, and a window of a refused opening was never the open one."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if M._startup_webview == owned then M._startup_webview = nil end",
-			"original": "M._startup_webview == owned",
-			"replacement": "true",
-			"reason": "Deleting the window runs only its own closing callback, which leaves at once, so the field still holds this window."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation == _generation then _generation = _generation + 1 end",
-			"original": "generation == _generation",
-			"replacement": "true",
-			"reason": "Only the opening that has just taken this generation reaches the rollback, so the two are always equal."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation == _generation then _generation = _generation + 1 end",
-			"original": "generation == _generation",
-			"replacement": "false",
-			"reason": "No window is open during a rollback, every callback needs the open window, and the next opening advances the generation anyway."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation == _generation then _generation = _generation + 1 end",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "No window is open during a rollback, every callback needs the open window, and the next opening advances the generation anyway."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation == _generation then _generation = _generation + 1 end",
-			"original": "_generation = _generation + 1",
-			"replacement": "do end",
-			"reason": "No window is open during a rollback, every callback needs the open window, and the next opening advances the generation anyway."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation == _generation then _generation = _generation + 1 end",
-			"original": "+",
-			"replacement": "-",
-			"reason": "No window is open during a rollback, and every callback also compares its own window with the open one, so a number used twice lets nothing through."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation == _generation then _generation = _generation + 1 end",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The generation is only compared for equality with an earlier copy, so any step makes it different."
+			"reason": "An order that comes during the deletion empties the field itself before it returns, so the field holds this window or nothing."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
@@ -4613,13 +4438,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if expected.path ~= categories_file() then return false end",
-			"original": "expected.path ~= categories_file()",
-			"replacement": "false",
-			"reason": "The next line compares the same path again, with the one of the file it has just read."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "if not owner_is_current(generation, webview) then return false end",
 			"original": "not owner_is_current(generation, webview)",
 			"replacement": "false",
@@ -4675,22 +4493,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation ~= nil then",
-			"original": "generation ~= nil",
-			"replacement": "false",
-			"reason": "The edit was tested against the open window just before, so the window the other branch takes is the one passed.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation ~= nil then",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "The edit was tested against the open window just before, and without a generation the function called takes the open window by itself.",
-			"occurrence": 1
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "elseif M._wv then",
 			"original": "M._wv",
 			"replacement": "true",
@@ -4730,22 +4532,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation ~= nil then",
-			"original": "generation ~= nil",
-			"replacement": "false",
-			"reason": "The edit was tested against the open window just before, so the window the other branch takes is the one passed.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if generation ~= nil then",
-			"original": "~=",
-			"replacement": "==",
-			"reason": "The edit was tested against the open window just before, and without a generation the function called takes the open window by itself.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "elseif M._wv then",
 			"original": "M._wv",
 			"replacement": "true",
@@ -4767,14 +4553,6 @@
 			"replacement": "true",
 			"reason": "The timer that calls this function has just tested the same window, and it reads no answer.",
 			"occurrence": 4
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if not is_current_window(generation, webview) then return end",
-			"original": "not is_current_window(generation, webview)",
-			"replacement": "false",
-			"reason": "The editor called at the end tests the same window first, and only a file is read before it.",
-			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
@@ -4849,20 +4627,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if not is_current_window(generation, wv) then return false end",
-			"original": "not is_current_window(generation, wv)",
-			"replacement": "false",
-			"reason": "Both callers have just tested the same window, and each step already stops the next one when the window is gone."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if not is_current_window(generation, wv) then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Both callers have just tested the same window, and each step already stops the next one when the window is gone."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "if not is_current_window(generation, webview) then return false end",
 			"original": "not is_current_window(generation, webview)",
 			"replacement": "false",
@@ -4887,14 +4651,6 @@
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "if not is_current_window(generation, webview) then return false end",
-			"original": "not is_current_window(generation, webview)",
-			"replacement": "false",
-			"reason": "The steps below only arm a timer, and that timer does nothing for a closed window.",
-			"occurrence": 7
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if not is_current_window(generation, webview) then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "The timer that calls this function reads no answer.",
@@ -4907,14 +4663,6 @@
 			"replacement": "true",
 			"reason": "The timer that calls this function reads no answer.",
 			"occurrence": 22
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if not is_current_window(generation, webview) then return false end",
-			"original": "not is_current_window(generation, webview)",
-			"replacement": "false",
-			"reason": "The step below only arms a timer, and that timer does nothing for a closed window.",
-			"occurrence": 8
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
@@ -4979,30 +4727,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _releasing_controller then return false end",
-			"original": "_releasing_controller",
-			"replacement": "false",
-			"reason": "A closing asked from inside the release finds no window, and the release it asks for refuses on the same flag.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _releasing_controller then return false end",
-			"original": "_releasing_controller",
-			"replacement": "false",
-			"reason": "An opening asked from inside the release finds no window, and the release it asks for next refuses on the same flag.",
-			"occurrence": 3
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "return focus_owner ~= nil and _focus_owner == focus_owner and is_current_window(generation, webview)",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The owner belongs to one window and is dropped with it, so the two sides are always true or false together.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "local focus_owner = { held = false }",
 			"original": "false",
 			"replacement": "true",
@@ -5036,21 +4760,7 @@
 			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
 			"source": "if _focus_owner == focus_owner then _focus_owner = nil end",
 			"original": "_focus_owner == focus_owner",
-			"replacement": "true",
-			"reason": "Building a window opens no other one, so the owner is still the one of this opening."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _focus_owner == focus_owner then _focus_owner = nil end",
-			"original": "_focus_owner == focus_owner",
 			"replacement": "false",
-			"reason": "An owner left behind authorizes nothing: every use of it also needs the open window or this generation, and the rollback ends both."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if _focus_owner == focus_owner then _focus_owner = nil end",
-			"original": "==",
-			"replacement": "~=",
 			"reason": "An owner left behind authorizes nothing: every use of it also needs the open window or this generation, and the rollback ends both."
 		},
 		{
@@ -5059,14 +4769,6 @@
 			"original": "_focus_owner = nil",
 			"replacement": "do end",
 			"reason": "An owner left behind authorizes nothing: every use of it also needs the open window or this generation, and the rollback ends both."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/metrics_apps/init.lua",
-			"source": "if not is_current_window(generation, webview) then return false end",
-			"original": "not is_current_window(generation, webview)",
-			"replacement": "false",
-			"reason": "Closing a window that is no longer the open one does nothing, and the answer below is the same.",
-			"occurrence": 10
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
@@ -5130,24 +4832,17 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "_drag_start_frame = nil",
-			"original": "_drag_start_frame = nil",
-			"replacement": "do end",
-			"reason": "The five values of a drag are written together by the press, and the two cleared beside this one are tested before it is read."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
 			"source": "_drag_start_scale = nil",
 			"original": "_drag_start_scale = nil",
 			"replacement": "do end",
-			"reason": "The five values of a drag are written together by the press, and the two cleared beside this one are tested before it is read."
+			"reason": "It is only read while the kind of the drag says resize, and the press writes that kind, cleared beside this value, together with it."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
 			"source": "_drag_origin      = nil",
 			"original": "_drag_origin      = nil",
 			"replacement": "do end",
-			"reason": "The five values of a drag are written together by the press, and the two cleared beside this one are tested before it is read."
+			"reason": "It is only read while the kind of the drag says resize, and the press writes that kind, cleared beside this value, together with it."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
@@ -5239,26 +4934,10 @@
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
 			"source": "if not is_current(generation) then return false end",
-			"original": "not is_current(generation)",
-			"replacement": "false",
-			"reason": "Only the translated unit is read since the last test, and that runs nothing that could stop the widget.",
-			"occurrence": 5
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if not is_current(generation) then return false end",
 			"original": "false",
 			"replacement": "true",
 			"reason": "The caller tests the run again and answers no for a run that ended, whatever is answered here.",
 			"occurrence": 5
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if not is_current(generation) then return false end",
-			"original": "not is_current(generation)",
-			"replacement": "false",
-			"reason": "The same test comes again below, before anything is drawn.",
-			"occurrence": 6
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
@@ -5306,14 +4985,6 @@
 			"original": "and",
 			"replacement": "or",
 			"reason": "The two coordinates are always kept or dropped together."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if not is_current(generation) then return false end",
-			"original": "not is_current(generation)",
-			"replacement": "false",
-			"reason": "Only sizes and colors are computed since the last test, which runs nothing that could stop the widget.",
-			"occurrence": 9
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
@@ -5475,14 +5146,14 @@
 			"source": "if #frame.points > 0 then",
 			"original": "#frame.points > 0",
 			"replacement": "true",
-			"reason": "Each refresh records one sample before it draws, so the curve always has a point."
+			"reason": "The shared settings keep sixty samples and each refresh records one before it draws, so the curve always has a point."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
 			"source": "if #frame.points > 0 then",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Each refresh records one sample before it draws, so the curve always has a point."
+			"reason": "The shared settings keep sixty samples and each refresh records one before it draws, so the curve always has a point."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
@@ -5497,27 +5168,6 @@
 			"original": "_canvas == canvas",
 			"replacement": "true",
 			"reason": "Nothing can replace the window during its deletion, because a start leaves on the flag raised above."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if updated then _pause_restore_pending = false end",
-			"original": "updated",
-			"replacement": "true",
-			"reason": "No restore is ever owed while the widget runs: whatever started it has cleared the flag."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if updated then _pause_restore_pending = false end",
-			"original": "updated",
-			"replacement": "false",
-			"reason": "No restore is ever owed while the widget runs: whatever started it has cleared the flag."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if updated then _pause_restore_pending = false end",
-			"original": "_pause_restore_pending = false",
-			"replacement": "do end",
-			"reason": "No restore is ever owed while the widget runs: whatever started it has cleared the flag."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
@@ -5577,7 +5227,7 @@
 			"source": "_generation = _generation + 1",
 			"original": "_generation = _generation + 1",
 			"replacement": "do end",
-			"reason": "Nothing runs after a refused start, and the next start advances the generation itself.",
+			"reason": "The next start advances the generation itself, and until then no run is left whose callbacks could still match this one.",
 			"occurrence": 2
 		},
 		{
@@ -5593,7 +5243,7 @@
 			"source": "_generation = _generation + 1",
 			"original": "_generation = _generation + 1",
 			"replacement": "do end",
-			"reason": "Nothing runs after a refused start, and the next start advances the generation itself.",
+			"reason": "The run is not marked as running yet and nothing since its timer was accepted can have started another one, and the next start advances the generation itself.",
 			"occurrence": 3
 		},
 		{
@@ -5609,7 +5259,7 @@
 			"source": "_generation = _generation + 1",
 			"original": "_generation = _generation + 1",
 			"replacement": "do end",
-			"reason": "Nothing runs after a refused start, and the next start advances the generation itself.",
+			"reason": "The run is not marked as running yet and nothing since its timer was accepted can have started another one, and the next start advances the generation itself.",
 			"occurrence": 4
 		},
 		{
@@ -5663,7 +5313,7 @@
 			"source": "if not _SETTINGS_X or not finite_coordinate(_pos_x) or not finite_coordinate(_pos_y) then return end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The settings and the two coordinates exist together or not at all, because no place is read without the settings.",
+			"reason": "A place comes from the settings or from a drag, both need the shared settings, and its two coordinates are always written together.",
 			"occurrence": 1
 		},
 		{
@@ -5671,7 +5321,7 @@
 			"source": "if not _SETTINGS_X or not finite_coordinate(_pos_x) or not finite_coordinate(_pos_y) then return end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "The settings and the two coordinates exist together or not at all, because no place is read without the settings.",
+			"reason": "A place comes from the settings or from a drag, both need the shared settings, and its two coordinates are always written together.",
 			"occurrence": 2
 		},
 		{
@@ -5731,20 +5381,6 @@
 			"replacement": "false",
 			"reason": "The menu build is the only caller of this reconciliation and it ignores the answer.",
 			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/menu/metrics.lua",
-			"source": "if ok and type(at.show) == \"function\" then",
-			"original": "ok and type(at.show) == \"function\"",
-			"replacement": "true",
-			"reason": "When the module cannot load, the error text has no show field, and calling a missing or invalid show inside the protected call on the next line fails silently, exactly as skipping it does."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/menu/metrics.lua",
-			"source": "if ok and type(at.show) == \"function\" then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "A module without a show function reaches the protected call on the next line, which swallows the invalid call exactly as skipping it does."
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/menu/metrics.lua",
