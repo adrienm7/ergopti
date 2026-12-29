@@ -1137,6 +1137,8 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/transition/test_journal_prepare.ahk
 #Include unit/settings/engine/transition/test_journal_faults.ahk
 #Include unit/settings/engine/transition/test_journal_refusals.ahk
+#Include unit/settings/engine/migration/journal/test_transition_publication_answers.ahk
+#Include unit/settings/engine/migration/journal/test_transition_wal_answers.ahk
 #Include unit/settings/engine/publication/test_write_lease_answers.ahk
 #Include unit/settings/engine/publication/test_registry_cache_answers.ahk
 #Include unit/settings/engine/publication/test_registry_cache_reports.ahk
