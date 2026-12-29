@@ -71,7 +71,13 @@ run('codesign', ['--verify', '--deep', '--strict', app]);
 const file = path.join(FOLDER, `${APP_ASSET}-ios-${variant}.ipa`);
 run('zip', ['-qryX', file, path.basename(PAYLOAD)], { cwd: path.dirname(PAYLOAD) });
 const faults = await faultsOf(file, CARRIED);
-if (faults.length > 0) throw new Error(`the package is not right:\n${faults.join('\n')}`);
+if (faults.length > 0) {
+	// Kept to be read without a Mac, under a name nobody takes for the right one.
+	const refused = path.join(FOLDER, `REFUSED-${path.basename(file)}`);
+	fs.renameSync(file, refused);
+	fs.writeFileSync(`${refused}.txt`, `${faults.join('\n')}\n`);
+	throw new Error(`the package is not right:\n${faults.join('\n')}`);
+}
 
 const bytes = fs.readFileSync(file);
 const digest = createHash('sha256').update(bytes).digest('hex');

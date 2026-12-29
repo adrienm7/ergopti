@@ -134,11 +134,17 @@ function checkPackageJob() {
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	assert.ok(jobs.ipa.steps.some(({ run }) => run === 'npm run build:ios-ipa'));
+	const kept = jobs.ipa.steps.filter(({ uses }) => uses?.startsWith('actions/upload-artifact@'));
+	const [right, refused] = kept.map((step) => ({ name: step.with.name, if: step.if }));
+	assert.deepEqual(right, { name: 'ios-ipa', if: undefined });
+	assert.deepEqual(refused, { name: 'ios-ipa-REFUSED', if: 'failure()' });
 }
 
 const IPA_APP = 'Payload/App.app';
 const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
 const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
+/** What Apple's strip adds to a program that kept no local symbol. */
+const STRIPPED = { name: 'radr://5614542', type: 0x3c };
 const KEYBOARD_POINT = 'com.apple.keyboard-service';
 
 /** What the app says of its icon, and the keyboard of what it extends. */
@@ -168,7 +174,13 @@ function rightPackage(names, icon) {
 		[`${IPA_APP}/Info.plist`]: info(names.APP_ID, 'App', iconNamed(icon)),
 		[`${IPA_APP}/Assets.car`]: { data: Buffer.from('icon') },
 		[`${IPA_APP}/_CodeSignature/CodeResources`]: { data: Buffer.from('sums') },
-		[`${IPA_KEYBOARD}/Keyboard`]: code({ symbols: [{ name: '_malloc', type: 0x01 }] }),
+		[`${IPA_KEYBOARD}/Keyboard`]: code({
+			symbols: [
+				STRIPPED,
+				{ name: '__mh_execute_header', type: 0x0f },
+				{ name: '_malloc', type: 0x01 }
+			]
+		}),
 		[`${IPA_KEYBOARD}/Info.plist`]: info(
 			names.KEYBOARD_ID,
 			'Keyboard',
@@ -194,8 +206,15 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 		[app(code({ entitlements: {} })), /its signature asks \{\}$/],
 		[app(code({ platform: 7 })), /not for a real device$/],
 		[app({ data }), /not executable$/],
-		[app(code({ symbols: [{ name: '_$s8Keyboard', type: 0x0f }] })), /1 symbols left$/],
-		[app(code({ symbols: [{ name: 'a.swift', type: 0x64 }] })), /1 symbols left$/],
+		[
+			app(code({ symbols: [{ name: '_$s8Keyboard', type: 0x0f }] })),
+			/1 symbols left: _\$s8Keyboard$/
+		],
+		[app(code({ symbols: [{ name: 'a.swift', type: 0x64 }] })), /1 symbols left: a\.swift$/],
+		[app(code({ symbols: [{ name: '', type: 0x4e }] })), /1 symbols left: $/],
+		// Neither its kind nor its name alone is that symbol.
+		[app(code({ symbols: [{ ...STRIPPED, name: 'gcc2_compiled.' }] })), /left: gcc2_compiled\.$/],
+		[app(code({ symbols: [{ ...STRIPPED, type: 0x64 }] })), /1 symbols left: radr:/],
 		[extension('other', KEYBOARD_POINT), /CFBundleIdentifier is other/],
 		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],

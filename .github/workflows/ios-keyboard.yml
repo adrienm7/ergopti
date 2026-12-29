@@ -119,3 +119,12 @@ jobs:
           path: apps/*/src/ios/out/ipa/
           if-no-files-found: error
           retention-days: 30
+
+      - name: Keep a refused package, to read why
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-REFUSED
+          path: apps/*/src/ios/out/ipa/REFUSED-*
+          if-no-files-found: ignore
+          retention-days: 7

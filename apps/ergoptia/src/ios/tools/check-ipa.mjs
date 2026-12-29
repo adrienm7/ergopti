@@ -51,6 +51,13 @@ const MACHO = {
 const SIGNATURE = { magic: 0xfade0cc0, entitlements: 0xfade7171, header: 12, entry: 8 };
 /** The names Swift gives what a program defines. */
 const SWIFT_NAME = /^_\$s/;
+/**
+ * The one symbol Apple's strip adds to a program it left without a local one, so that no call has
+ * the number zero (misc/strip.c of cctools, « hack_5614542 »). It is an N_OPT, and says nothing of ours.
+ */
+const STRIPPED = { name: 'radr://5614542', type: 0x3c };
+/** How many of the symbols left a fault names. */
+const NAMED = 5;
 const EXECUTABLE = 0o111;
 
 /** The rights written in a signature, or null. */
@@ -68,14 +75,14 @@ function entitlementsOf(signature) {
 /**
  * Reads what a program says of itself.
  * @param {Buffer} program A 64-bit Mach-O file.
- * @returns {{processor: number, platform: number|null, entitlements: object|null, symbols: number}}
- *   With how many of its symbols only serve to debug it.
+ * @returns {{processor: number, platform: number|null, entitlements: object|null, symbols: string[]}}
+ *   With the symbols that only serve to debug it, or that name what is ours.
  */
 function readProgram(program) {
 	if (program.length < MACHO.header || program.readUInt32LE(0) !== MACHO.magic)
 		throw new Error('not a 64-bit program');
 	const read = {
-		...{ processor: program.readUInt32LE(4), platform: null, entitlements: null, symbols: 0 }
+		...{ processor: program.readUInt32LE(4), platform: null, entitlements: null, symbols: [] }
 	};
 	let at = MACHO.header;
 	for (let left = program.readUInt32LE(16); left > 0; left -= 1) {
@@ -90,11 +97,12 @@ function readProgram(program) {
 			for (let index = 0; index < second; index += 1) {
 				const symbol = first + index * MACHO.symbolSize;
 				const type = program[symbol + 4];
-				const name = third + program.readUInt32LE(symbol);
-				const isOurs =
-					(type & MACHO.place) !== 0 &&
-					SWIFT_NAME.test(program.toString('latin1', name, name + 8).split('\0')[0]);
-				if ((type & MACHO.debug) !== 0 || isOurs) read.symbols += 1;
+				const start = third + program.readUInt32LE(symbol);
+				const name = program.toString('latin1', start, program.indexOf(0, start));
+				const isDebug = (type & MACHO.debug) !== 0;
+				const isOurs = (type & MACHO.place) !== 0 && SWIFT_NAME.test(name);
+				const isStripped = name === STRIPPED.name && type === STRIPPED.type;
+				if ((isDebug || isOurs) && !isStripped) read.symbols.push(name);
 			}
 		at += size;
 	}
@@ -159,7 +167,9 @@ export async function faultsOf(file, carried) {
 		const read = readProgram(await code.buffer());
 		expect(read.processor === MACHO.arm64, `${folder}${program}: not for arm64`);
 		expect(read.platform === MACHO.iOS, `${folder}${program}: not for a real device`);
-		expect(read.symbols === 0, `${folder}${program}: ${read.symbols} symbols left`);
+		const { length } = read.symbols;
+		const some = read.symbols.slice(0, NAMED).join(', ');
+		expect(length === 0, `${folder}${program}: ${length} symbols left: ${some}`);
 		// The high half holds the rights of the file, as Unix writes them.
 		const rights = code.externalFileAttributes >>> 16;
 		expect((rights & EXECUTABLE) !== 0, `${folder}${program}: not executable`);
