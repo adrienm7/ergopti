@@ -68,6 +68,16 @@ helpers.describe("set_override: refusals", function()
 end)
 
 helpers.describe("set_override: what is stored", function()
+	helpers.it("changes a category whose header carries a note, and keeps the note", function()
+		for _, header in ipairs({ "[rolls] # mine", '[rolls.hc]  # a "note" [x]' }) do
+			booted(function(w, config)
+				local section = header:find("rolls.hc", 1, true) and "hc" or nil
+				helpers.assert_eq(config.set_override("rolls", section, "color", "#222222"), true, header)
+				helpers.assert_eq(World.read(w.override_path), header .. '\ncolor = "#222222"\n')
+			end, header .. '\ncolor = "#111111"\n')
+		end
+	end)
+
 	helpers.it("replaces an unlimited delay by an offset, and clears it", function()
 		booted(function(w, config)
 			local base = config.get_base_delay()

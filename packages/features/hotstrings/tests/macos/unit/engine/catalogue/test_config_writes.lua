@@ -113,6 +113,18 @@ helpers.describe("hotstrings config: what a change writes", function()
 		end)
 	end)
 
+	helpers.it("changes a category whose header carries a note, and keeps the note", function()
+		for _, header in ipairs({ "[rolls] # mine", "[rolls]# mine", '[rolls.ct]  # a "note" [x]' }) do
+			with_config({ overrides = header .. '\ncolor = "#111111"\n' }, function(Config, world)
+				world.init()
+				local section = header:find("rolls.ct", 1, true) and "ct" or nil
+				helpers.assert_eq(Config.set_override("rolls", section, "color", "#222222"), true, header)
+				helpers.assert_eq(read(world.path), header .. '\ncolor = "#222222"\n')
+				helpers.assert_eq(Config.clear_override("rolls", section, "color"), true, header)
+			end)
+		end
+	end)
+
 	helpers.it("replaces one delay form with the other and keeps foreign bytes", function()
 		local foreign = HEADER .. "[rolls]\n# note\nunknown = 4\ndelay_offset = 0.100\n\n[other]\nkeep = 1\n"
 		with_config({ overrides = foreign }, function(Config, world)

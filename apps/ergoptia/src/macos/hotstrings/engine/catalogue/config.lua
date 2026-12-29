@@ -446,7 +446,7 @@ local function prepare_override_content(overrides)
 			if prefix(header.segments, target) then return nil, "override scalar is already a table" end
 			if #header.segments == #section and prefix(section, header.segments) then
 				headers = headers + 1
-				local raw = TextUtils.trim(scan.lines[header.index].text)
+				local raw = TomlScanner.without_comment(TextUtils.trim(scan.lines[header.index].text))
 				if raw ~= "[" .. row.section .. "]" then return nil, "override header is not reader-owned" end
 			end
 		end
