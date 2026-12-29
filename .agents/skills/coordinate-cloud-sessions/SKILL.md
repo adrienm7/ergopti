@@ -112,7 +112,7 @@ restart that discards a child's context.
 2. `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD` to green.
 3. Push the integration branch, then preflight the whole matrix:
    push it to `tmp/preflight-dev` and run
-   `gh workflow run ci.yml --ref tmp/preflight-dev -f os_lanes=all`
+   `gh workflow run ci.yml --ref tmp/preflight-dev -f scope=complete`
    (`project-fix-branches-fast-forward-only`).
 4. Fast-forward `dev` only when the maintainer asks in the current
    conversation (skill `commit-and-push`). Report what landed, what each

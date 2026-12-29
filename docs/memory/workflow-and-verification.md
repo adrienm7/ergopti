@@ -122,8 +122,8 @@ credentials. dev and main stay linear (maintainer, 2026-10-21): bring a
 `git merge`, then fast-forward the `fix/*` branch to dev only when it is an
 ancestor (never a rewrite). Fetch and rebase onto origin/dev right before any
 push. Preflight before pushing dev: push HEAD to `tmp/preflight-dev` and run
-`gh workflow run ci.yml --ref tmp/preflight-dev -f os_lanes=all`; push dev
-only once that run is green.
+`gh workflow run ci.yml --ref tmp/preflight-dev -f scope=complete`; push
+dev only once that run is green.
 
 ### project-hook-failure-from-a-foreign-dirty-file
 
@@ -429,8 +429,8 @@ suite unavailable.
 GitHub shows only about ten error annotations per step, so CI emits one bounded
 aggregate notice; the hosted console log loses Unicode in test case names, so
 count results from the execution manifest, not the console. Manual `ci.yml`
-dispatches choose `os_lanes` (all, one OS or a pair), run under a per-run
-concurrency group, and never run Release / Publish, which stays push-only.
+dispatches choose `os_lanes` (all, one OS or a pair) and `scope`, run under a
+per-run concurrency group, and never run Release / Publish, which stays push-only.
 A dev push that publishes nothing, or a pull request, runs only the native
 lanes its changed files affect (`tools/ci/scope/change-impact.cjs`, the one owner of
 the rule; verify-change prints the same plan in the pre-push hook). A dev push
@@ -449,7 +449,12 @@ lockfile, toolchain pins and unclassified paths run everything, and
 `test-ci-part-plan.cjs` fails on an unclassified tracked path. A tools file runs
 the lanes whose workflow closure reaches it; a docs, site or driver file another
 lane quotes keeps that lane. The Release preflight requires every lane the plan left out
-skipped. main, manual runs and every publishing run are complete:
+skipped. A manual run of a branch narrows too (`scope=changed`, its default,
+`run-level.cjs`): every part counts its changes from where the branch left
+`base` (`dev` by default), and dev's own reds are named, not carried. A branch
+that holds changes of `ci.yml` or `tools/ci` beside its base runs everything, so
+compare it with the branch that brought them. main, a manual run of dev, one
+whose scope is `complete` and every publishing run are complete:
 they keep every lane and add what `ci-complete.yml` holds (screen readers, live
 checks of the Windows driver, rename drill, layout installer, macOS updates). No timer starts one (maintainer,
 2026-12-24: a full CI every night is computing for nothing). The run summary

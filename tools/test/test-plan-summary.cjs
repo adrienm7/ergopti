@@ -61,7 +61,7 @@ function narrowed() {
 			'',
 			'Features touched: hotstrings, settings.',
 			'',
-			'Left to the complete run of CI (main, a prerelease, or a manual run):',
+			'Left to the complete run of CI (main, a prerelease, or a manual run whose scope is complete):',
 			'',
 			'- Screen readers: NVDA, VoiceOver and Orca',
 			'- The real Windows driver used as a person does: menus, dialogs, keys, a pause, a reload',
@@ -114,6 +114,63 @@ function complete() {
 	);
 }
 
+/** A branch run also says what it is compared with, and which reds dev has. */
+function branch() {
+	const skipped = lane(false, false, 'not affected', full);
+	const plan = {
+		lanes: { windows: skipped, macos: skipped, linux: skipped },
+		site: { runs: false, reason: 'no page' },
+		android: { runs: false, reason: 'no file' },
+		ios: { runs: false, reason: 'no file' },
+		common: { scope: { mode: 'scoped' }, reasons: ['one'], left: ['Menus', 'Metrics'] },
+		features: [],
+		base: { branch: 'dev', sha: 'a'.repeat(40) },
+		devReds: []
+	};
+	const page = (more) =>
+		summaryTable({ narrow: true, reason: 'manual run of a branch' }, { ...plan, ...more }, []);
+	const clean = page({});
+	assert.ok(
+		clean.includes('\n\nCompared with `dev`, which this branch left at aaaaaaaaaaaa.\n\n| Part')
+	);
+	assert.ok(
+		clean.includes(
+			'| Common lots left out | Menus, Metrics | no change reaches their checks |\n\nNothing is red on dev.\n\nNo feature'
+		)
+	);
+	assert.ok(!clean.includes('older run'), 'a branch carries no red');
+	const stacked = page({ base: { branch: 'batch', sha: 'b'.repeat(40) } });
+	assert.ok(
+		stacked.includes(
+			'left at bbbbbbbbbbbb.\nWhat `batch` itself changes beside dev is not proven by this run.\n\n'
+		)
+	);
+	const red = page({
+		devReds: [
+			{ jobs: ['Job A', 'Job B'], run: '7', runs: true, held: true },
+			{ jobs: ['Job C'], run: '8', runs: false, held: false }
+		]
+	});
+	assert.ok(
+		red.includes(
+			[
+				'Red on dev too, and run here: a red below may not come from this branch.',
+				'',
+				'- Job A — red on dev too (run 7)',
+				'- Job B — red on dev too (run 7)',
+				'',
+				'Red on dev and left out here: no change of this branch reaches it.',
+				'',
+				'- Job C — red on dev too (run 8, at a commit this branch does not hold)',
+				'',
+				'No feature domain touched.'
+			].join('\n')
+		),
+		red
+	);
+}
+
 narrowed();
 complete();
+branch();
 console.log('Change impact run summary: passed.');

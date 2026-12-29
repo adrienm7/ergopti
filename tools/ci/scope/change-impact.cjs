@@ -16,12 +16,13 @@
  *    and the data files they read).
  * 2. Safety rails: shared infrastructure (workflows, the manifests, the CI and
  *    library tools, the lockfile, toolchain pins) and every unclassified path run
- *    the full matrix. main, publishing runs and manual runs never narrow.
+ *    the full matrix. run-level.cjs says which runs may narrow at all.
  * 3. A dev push counts each part's changes (a Unit row, a lane's tail, a Common
  *    lot, the site chain) from the newest dev run that proved that part green
  *    (job-ledger.cjs). A part with a newer red runs again whole until a push
  *    makes it green, and the plan names that red; a queued push a newer one
- *    replaced is never lost.
+ *    replaced is never lost. A branch run counts them all from the point where
+ *    the branch left its base, and names what dev has red without running it more.
  * 4. A docs, site or driver file that another lane's sources read in a quoted
  *    string keeps that lane (the read guard of the former ci-path-scope).
  * 5. The plan is written to the run summary with the reason of every lane.
@@ -52,6 +53,8 @@ const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
 const Ledger = require('../verdicts/job-ledger.cjs');
 const CommonScope = require('./common-scope.cjs');
+const { narrowing } = require('./run-level.cjs');
+const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
@@ -341,19 +344,6 @@ function planImpact(files, ports) {
 		ios: files.find(Ios.reaches) || '',
 		files: records
 	};
-}
-
-/**
- * Whether a run may narrow its lanes: a non-publishing dev push or a pull
- * request. main, releases and manual runs keep their full selection.
- * @param {{event: string, ref: string, release: string}} run
- * @returns {{narrow: boolean, reason: string}}
- */
-function narrowing({ event, ref, release }) {
-	if (release !== 'false') return { narrow: false, reason: 'a publishing run runs every lane' };
-	if (event === 'pull_request') return { narrow: true, reason: 'pull request' };
-	if (event === 'push' && ref === 'refs/heads/dev') return { narrow: true, reason: 'dev push' };
-	return { narrow: false, reason: 'only a dev push or a pull request narrows the lanes' };
 }
 
 // ==================================================
@@ -1041,6 +1031,19 @@ function changedSince(base) {
 		.filter((line) => line !== '');
 }
 
+/** A branch name Git takes that is no option and holds no range. */
+const BRANCH_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+
+/**
+ * Where HEAD left a branch of the remote.
+ * @param {string} branch
+ * @returns {string} The commit both hold.
+ */
+function forkPoint(branch) {
+	if (!BRANCH_NAME.test(branch)) throw new Error('Invalid base branch: ' + branch);
+	return git(['merge-base', 'refs/remotes/origin/' + branch, 'HEAD']).trim();
+}
+
 // ==================================================
 // ==================================================
 // ======= 4/ CI entry point ========================
@@ -1060,21 +1063,18 @@ function selectedLanes(env) {
 }
 
 /**
- * Reads what proves each part: the pull request's base for all of them, or the
- * ledger of the last dev runs.
+ * Reads what proves each part: the base of a pull request or of a branch for
+ * all of them, or the ledger of the last dev runs.
  */
-function partLedger(env, io, repo, lots) {
-	const parts = PartPlan.runParts(lots);
-	if (env.CI_EVENT !== 'pull_request')
+function partLedger(env, io, repo, parts) {
+	if (env.CI_EVENT === 'push')
 		return Ledger.readLedger(env.GITHUB_REPOSITORY, parts, {
 			readApi: io.readApi,
 			readApis: io.readApis,
 			descends: (sha) => repo.changedSince(sha) !== null
 		});
-	if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');
-	return Object.fromEntries(
-		Object.keys(parts).map((part) => [part, { base: env.CI_PR_BASE, run: '', red: null }])
-	);
+	const base = comparedWith(env, repo);
+	return Object.fromEntries(Object.keys(parts).map((part) => [part, { base, run: '', red: null }]));
 }
 
 /** Decides the site chain, and the run whose tested site a skipped one reuses. */
@@ -1091,9 +1091,9 @@ function planSite(entry, planOf, event) {
 	site.reason =
 		(state.plan === null ? '' : state.plan.siteReason + ', ') +
 		state.reason +
-		'; the deployment reuses the site that run tested';
-	// A pull request never deploys, so it names no run to reuse.
-	if (event !== 'pull_request') Object.assign(site, { run: entry.run, sha: entry.base });
+		(event === 'workflow_dispatch' ? '' : '; the deployment reuses the site that run tested');
+	// A pull request or a branch never deploys, so it names no run to reuse.
+	if (event === 'push') Object.assign(site, { run: entry.run, sha: entry.base });
 	return site;
 }
 
@@ -1129,10 +1129,11 @@ function completePlan(selected, reason) {
 	};
 }
 
-/** The decisions of a dev push or a pull request. */
+/** The decisions of a dev push, a pull request or a branch run. */
 function narrowedPlan(env, io, repo, selected) {
 	const lots = lotsOf(env.CI_REF);
-	const ledger = partLedger(env, io, repo, lots);
+	const parts = PartPlan.runParts(lots);
+	const ledger = partLedger(env, io, repo, parts);
 	// One changed-file set per distinct proof.
 	const plans = new Map();
 	const planOf = (base) => {
@@ -1167,7 +1168,13 @@ function narrowedPlan(env, io, repo, selected) {
 	});
 	if (ledger.site.red !== null) common.reds.push(ledger.site.red.job);
 	const features = [...plans.values()].flatMap((plan) => plan?.features || []);
-	return { lanes, site, android, ios, common, features: [...new Set(features)].sort() };
+	const plan = { lanes, site, android, ios, common, features: [...new Set(features)].sort() };
+	if (env.CI_EVENT !== 'workflow_dispatch') return plan;
+	return {
+		...plan,
+		base: { branch: env.CI_BASE_BRANCH, sha: ledger.site.base },
+		devReds: redsOfDev(env, io, repo, parts, plan)
+	};
 }
 
 /**
@@ -1193,12 +1200,18 @@ function narrowedPlan(env, io, repo, selected) {
 function main(env, io) {
 	const repo = io.repo || {
 		changedSince,
+		forkPoint,
 		repositoryPorts,
 		unitScope: repositoryUnitScope,
 		commonChecks: repositoryChecks
 	};
 	const selected = selectedLanes(env);
-	const scope = narrowing({ event: env.CI_EVENT, ref: env.CI_REF, release: env.CI_RELEASE });
+	const scope = narrowing({
+		event: env.CI_EVENT,
+		ref: env.CI_REF,
+		release: env.CI_RELEASE,
+		scope: env.CI_SCOPE
+	});
 	const plan = scope.narrow
 		? narrowedPlan(env, io, repo, selected)
 		: completePlan(selected, scope.reason);
@@ -1226,6 +1239,8 @@ function main(env, io) {
 	}
 	io.log('Common site chain ' + (site.runs ? 'runs' : 'skipped') + ': ' + site.reason + '.');
 	for (const red of reds) io.log('Still red from an older run, run again whole: ' + red + '.');
+	for (const { jobs, run } of (plan.devReds || []).filter(({ runs }) => runs))
+		io.log('Red on dev too (run ' + run + '): ' + jobs.join(', ') + '.');
 	io.summary(summaryTable(scope, plan, reds));
 	for (const lane of LANES) io.output('lane_' + lane + '=' + String(lanes[lane].runs) + '\n');
 	for (const lane of LANES) {
@@ -1315,7 +1330,6 @@ module.exports = {
 	toolsNamedBy,
 	npmScriptsOf,
 	planImpact,
-	narrowing,
 	laneToolClosure,
 	quotedReadPort,
 	toolsIndex,

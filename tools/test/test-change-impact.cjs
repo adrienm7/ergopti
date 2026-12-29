@@ -20,6 +20,7 @@ const path = require('node:path');
 const { rel, expand } = require('#paths');
 const Impact = require('../ci/scope/change-impact.cjs');
 const PartPlan = require('../ci/scope/part-plan.cjs');
+const { narrowing } = require('../ci/scope/run-level.cjs');
 // The Windows driver's entry script is named after the application (manifest/products.json).
 const WINDOWS_ENTRY = `${require('#products').name('app', 'file_stem')}.ahk`;
 
@@ -326,21 +327,18 @@ checks++;
 // ======= 3/ Runs that narrow ======================
 // ==================================================
 
+assert.equal(narrowing({ event: 'push', ref: 'refs/heads/dev', release: 'false' }).narrow, true);
 assert.equal(
-	Impact.narrowing({ event: 'push', ref: 'refs/heads/dev', release: 'false' }).narrow,
-	true
-);
-assert.equal(
-	Impact.narrowing({ event: 'pull_request', ref: 'refs/pull/1/merge', release: 'false' }).narrow,
+	narrowing({ event: 'pull_request', ref: 'refs/pull/1/merge', release: 'false' }).narrow,
 	true
 );
 for (const run of [
 	{ event: 'push', ref: 'refs/heads/main', release: 'false' },
 	{ event: 'push', ref: 'refs/heads/main', release: 'true' },
 	{ event: 'push', ref: 'refs/heads/dev', release: 'true' },
-	{ event: 'workflow_dispatch', ref: 'refs/heads/dev', release: 'false' }
+	{ event: 'workflow_dispatch', ref: 'refs/heads/dev', release: 'false', scope: 'changed' }
 ])
-	assert.equal(Impact.narrowing(run).narrow, false, JSON.stringify(run));
+	assert.equal(narrowing(run).narrow, false, JSON.stringify(run));
 checks++;
 
 // ==================================================
@@ -437,6 +435,7 @@ const noRepo = {
 			CI_EVENT: 'workflow_dispatch',
 			CI_REF: 'refs/heads/dev',
 			CI_RELEASE: 'false',
+			CI_SCOPE: 'changed',
 			CI_LANE_WINDOWS: 'false',
 			CI_LANE_LINUX: 'false'
 		},
@@ -482,9 +481,9 @@ for (const env of [
 		api(runs, jobs)
 	);
 	assert.equal(run.output, 'lane_windows=false\nlane_macos=false\nlane_linux=true\n');
-	assert.match(run.summary, /\| Windows \| skipped \| green and not affected/);
+	assert.match(run.summary, /\| Windows \| skipped \| not affected/);
 	assert.match(run.summary, /\| Linux \| runs \| .*init\.lua/);
-	assert.ok(run.log.some((line) => /^macOS lane skipped: green and not affected/.test(line)));
+	assert.ok(run.log.some((line) => /^macOS lane skipped: not affected/.test(line)));
 	checks++;
 }
 // A lane no recent green verdict proves runs; a pull request uses its base.
@@ -620,7 +619,12 @@ assert.deepEqual(DISTROS, ['debian', 'fedora', 'arch', 'alpine', 'opensuse']);
 	for (const env of [
 		{ CI_EVENT: 'push', CI_REF: 'refs/heads/main', CI_RELEASE: 'true' },
 		{ CI_EVENT: 'push', CI_REF: 'refs/heads/dev', CI_RELEASE: 'true' },
-		{ CI_EVENT: 'workflow_dispatch', CI_REF: 'refs/heads/dev', CI_RELEASE: 'false' }
+		{
+			CI_EVENT: 'workflow_dispatch',
+			CI_REF: 'refs/heads/dev',
+			CI_RELEASE: 'false',
+			CI_SCOPE: 'changed'
+		}
 	]) {
 		const full = runMain(env, noRepo);
 		assert.equal(full.values.common_site, 'true');

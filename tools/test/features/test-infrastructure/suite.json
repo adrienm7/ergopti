@@ -2321,6 +2321,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
+		},
+		{
+			"id": "ci-branch-run",
+			"ordinal": 1464,
+			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-branch-run.cjs"],
+			"repro": "npm run test:ci-branch-run"
 		}
 	]
 }

@@ -22,6 +22,7 @@ const { rel, expand } = require('#paths');
 const { sharedRel } = require('../lib/paths.cjs');
 const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
+const { narrowing } = require('../ci/scope/run-level.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const SHARED = sharedRel() + '/';
@@ -264,7 +265,7 @@ function neighbours() {
 function helpers() {
 	assert.deepEqual(Impact.namesOf('a/b/c.lua'), ['a/b/c.lua', 'a/b']);
 	assert.deepEqual(Impact.namesOf('a.lua'), ['a.lua']);
-	const narrow = (event, ref, release) => Impact.narrowing({ event, ref, release });
+	const narrow = (event, ref, release, scope) => narrowing({ event, ref, release, scope });
 	const publishing = { narrow: false, reason: 'a publishing run runs every lane' };
 	assert.deepEqual(narrow('pull_request', 'refs/pull/1/merge', 'true'), publishing);
 	assert.deepEqual(narrow('pull_request', 'x', 'false'), { narrow: true, reason: 'pull request' });
@@ -274,7 +275,27 @@ function helpers() {
 		reason: 'only a dev push or a pull request narrows the lanes'
 	};
 	assert.deepEqual(narrow('push', 'refs/heads/main', 'false'), complete);
-	assert.deepEqual(narrow('workflow_dispatch', 'refs/heads/dev', 'false'), complete);
+	const manual = (ref, scope, release = 'false') =>
+		narrow('workflow_dispatch', ref, release, scope);
+	assert.deepEqual(manual('refs/heads/work', 'changed'), {
+		narrow: true,
+		reason: 'manual run of a branch'
+	});
+	assert.deepEqual(manual('refs/heads/work', 'complete'), {
+		narrow: false,
+		reason: 'a complete manual run'
+	});
+	assert.deepEqual(manual('refs/heads/work', 'changed', 'true'), publishing);
+	// Their runs are proofs of what is released, so no choice narrows them.
+	for (const ref of ['refs/heads/dev', 'refs/heads/main', 'refs/tags/v1.0.0'])
+		assert.deepEqual(manual(ref, 'changed'), {
+			narrow: false,
+			reason: 'only the manual run of a working branch narrows the lanes'
+		});
+	for (const scope of [undefined, '', 'Changed', 'all'])
+		assert.throws(() => manual('refs/heads/work', scope), {
+			message: 'Invalid manual CI scope: ' + scope
+		});
 }
 
 /** What a workflow or script text names among the tracked tools files. */

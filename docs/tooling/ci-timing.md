@@ -120,7 +120,7 @@ Expected Common lane: about 65 minutes instead of 98, close to macOS's 53 to
    from `manifest/paths.json`). The changes count from the last green dev
    push, so a queued push that a newer one replaced still reaches the native
    lanes; a file a native source reads in a quoted string keeps every lane.
-   main, pull requests, manual runs and every publishing run keep every
+   main, complete manual runs and every publishing run keep every
    lane, and the Release preflight requires the left-out lanes skipped.
 5. **VoiceOver on main only.** The VoiceOver walk runs on main, pull
    requests to main and manual runs; NVDA and Orca still walk every push.

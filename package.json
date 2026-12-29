@@ -854,6 +854,7 @@
 		"test:driver-files-single-list": "node ./tools/test/test-driver-files-single-list.cjs",
 		"test:unit-scope": "node ./tools/test/test-unit-scope.cjs",
 		"test:ci-part-plan": "node ./tools/test/test-ci-part-plan.cjs",
+		"test:ci-branch-run": "node ./tools/test/test-ci-branch-run.cjs",
 		"test:common-site-verdict": "node ./tools/test/test-common-site-verdict.cjs",
 		"test:ci-change-impact-outputs": "node ./tools/test/test-ci-change-impact-outputs.cjs",
 		"test:ci-change-impact-reading": "node ./tools/test/test-ci-change-impact-reading.cjs",
