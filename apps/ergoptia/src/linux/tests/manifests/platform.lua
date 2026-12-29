@@ -91,6 +91,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_row_refusals",
 	"tests.unit.platform.input.keyboard_hook.taken.test_held_when_unplugged",
 	"tests.unit.platform.input.keyboard_hook.taken.test_taken_presses",
+	"tests.unit.platform.input.keyboard_hook.taken.test_owner_of_one_press",
 	"tests.unit.platform.input.keyboard_hook.taken.test_engine_retired_under_keys",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_hook_queries",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_journal_refusals",

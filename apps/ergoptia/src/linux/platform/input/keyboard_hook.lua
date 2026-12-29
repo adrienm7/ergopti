@@ -1179,7 +1179,8 @@ local function _resynchronise(source, snapshot, cohort)
 		if _release_remapped() == false then return false, "combination key retirement refused" end
 		if _remapper.activate and _remapper:activate() ~= true then return false, "combination activation refused" end
 		for key, current in pairs(pressed) do
-			if _remapper:handles(current.code, current.source) and not _source_recovery.native_handoff[key] then
+			if not consumed[key] and not modifiers[key]
+				and _remapper:handles(current.code, current.source) and not _source_recovery.native_handoff[key] then
 				_remap_orphans[key] = true
 				pressed[key] = nil
 			end
@@ -4993,7 +4994,7 @@ function M.while_released(fn, opts)
 		local sources = {}
 		for _, path in ipairs(paths) do sources[#sources + 1] = path end
 		for slot in pairs(LayerPointer.slots) do sources[#sources + 1] = slot end
-		local release_call, released, release_err = pcall(_release_forwarded_sources, sources)
+		local release_call, released, release_err = pcall(_source_recovery.release_departed, sources)
 		if not release_call or not released then
 			stop_modal("could not release virtual keys before a dialog: " .. tostring(release_err or "release refused"))
 			observe("refused", { ok = false, reason = "release_failed" })
