@@ -1,7 +1,7 @@
 # Mutation lot menu-windows-ui: handover
 
 Branch `mutation/menu-windows-ui-fin`. Scope: `{ergoptia.windows}/menu/ui`, nine files. Lane
-`windows`, configuration `tools/mutation/modules/menu-windows-ui.mutation.json` (99
+`windows`, configuration `tools/mutation/modules/menu-windows-ui.mutation.json` (97
 equivalents, one mutant and one reason each). It was cut out of [menu-windows](menu-windows.md).
 
 ## Command
@@ -16,12 +16,13 @@ file in one to eighteen minutes; it leaves out the tests that only load beside a
 
 ## State
 
-No survivor is open. Quick run of 2026-12-29, equivalents not judged again:
+No survivor is open. Complete run of 2026-12-29 with the command above, equivalents judged again,
+100 % for eight files:
 
 | File                             | Mutants | Killed | Equivalent |
 | -------------------------------- | ------- | ------ | ---------- |
 | `builder/rebuild.ahk`            | 689     | 625    | 64         |
-| `builder/engine.ahk`             | 552     | 536    | 15         |
+| `builder/engine.ahk`             | 552     | 538    | 13         |
 | `builder/menu_init.ahk`          | 780     | 766    | 12         |
 | `builder/submenus.ahk`           | 265     | 265    | 0          |
 | `builder/language_rows.ahk`      | 170     | 165    | 5          |
@@ -30,8 +31,11 @@ No survivor is open. Quick run of 2026-12-29, equivalents not judged again:
 | `tray_menu.ahk`                  | 44      | 44     | 0          |
 | `builder/tray_shortcut_hint.ahk` | 12      | 12     | 0          |
 
-One mutant of `engine.ahk` and two of `menu_init.ahk` do not compile. The complete run, which
-judges the equivalents too, is the last step of the lot.
+One mutant of `engine.ahk` and two of `menu_init.ahk` do not compile.
+
+Under way: the complete run of `builder/rebuild.ahk`. Its line above is the quick run, whose 64
+equivalents were not judged again. Its kills are confirmed; the equivalents whose code runs as the
+script loads meet the whole suite, more than an hour each.
 
 `MenuRenderer_AppendFrameData` and its `DeclaredFrames` path are in `menu/engine/manifest_menu.ahk`,
 which is not in this lot: none of their mutants is here.
