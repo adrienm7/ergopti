@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-
+import support  # noqa: F401  (puts the generation folder on the path)
 import upstream_variant
 
 PATCH = upstream_variant.OUTPUT_DIR / "0001-fr-Add-Ergopti-layout-and-variant.patch"
