@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +22,26 @@ ORDER = ["fail", "timeout", "needs_person", "needs_typing", "not_run", "skip", "
 class DeclarationTests(unittest.TestCase):
     def test_it_finds_its_own_imports(self) -> None:
         self.assertEqual(imports_alone(SCRIPT), (0, ""))
+
+    def test_its_own_paths_win_over_a_module_of_the_same_name(self) -> None:
+        # With -P nothing of the script's folder comes first: a repo_paths
+        # module the environment names must still lose to the generated one.
+        code = (
+            "import importlib.util, sys\n"
+            "spec = importlib.util.spec_from_file_location('alone', sys.argv[1])\n"
+            "spec.loader.exec_module(importlib.util.module_from_spec(spec))\n"
+        )
+        with tempfile.TemporaryDirectory() as decoy:
+            Path(decoy, "repo_paths.py").write_text("raise SystemExit('decoy paths')\n")
+            env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+            env["PYTHONPATH"] = decoy
+            result = subprocess.run(
+                [sys.executable, "-P", "-B", "-c", code, str(SCRIPT)],
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
 
     def test_order_marks_and_root(self) -> None:
         self.assertEqual(MODULE.ORDER, ORDER)

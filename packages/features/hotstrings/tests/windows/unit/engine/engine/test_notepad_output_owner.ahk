@@ -71,6 +71,40 @@ _HNO_Request() {
 }
 Test("notepad output: one edit is asked with the text it replaces (notepad-output-owner)", _HNO_Request)
 
+; Before the engine has set any one of its generations there is no dispatch
+; authority to capture: the answer is the Integer 0, whichever one is missing.
+_HNO_NoStateBeforeTheStart() {
+	global HSE_Buffer, HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration
+	global _PrefixInputContextGeneration, _PrefixDeferredGeneration, _PrefixContentGeneration
+	Saved := [HSE_Buffer, HSE_RegistryGeneration, HSE_RuntimeDecisionGeneration,
+		_PrefixInputContextGeneration, _PrefixDeferredGeneration, _PrefixContentGeneration]
+	Names := ["HSE_Buffer", "HSE_RegistryGeneration", "HSE_RuntimeDecisionGeneration",
+		"_PrefixInputContextGeneration", "_PrefixDeferredGeneration", "_PrefixContentGeneration"]
+	Forget(Which) {
+		switch Which {
+			case 1: HSE_Buffer := unset
+			case 2: HSE_RegistryGeneration := unset
+			case 3: HSE_RuntimeDecisionGeneration := unset
+			case 4: _PrefixInputContextGeneration := unset
+			case 5: _PrefixDeferredGeneration := unset
+			case 6: _PrefixContentGeneration := unset
+		}
+	}
+	Restore() {
+		HSE_Buffer := Saved[1], HSE_RegistryGeneration := Saved[2], HSE_RuntimeDecisionGeneration := Saved[3]
+		_PrefixInputContextGeneration := Saved[4], _PrefixDeferredGeneration := Saved[5], _PrefixContentGeneration := Saved[6]
+	}
+	AssertTrue(_HSE_CaptureNotepadDispatchState() is Map, "control: every generation is set")
+	for Name in Names {
+		try {
+			Forget(A_Index)
+			State := _HSE_CaptureNotepadDispatchState()
+		} finally Restore()
+		AssertExact("Integer 0", Type(State) . " " . State, "no state without " . Name)
+	}
+}
+Test("notepad output: no dispatch state before every generation is set (notepad-output-owner)", _HNO_NoStateBeforeTheStart)
+
 _HNO_Begun() {
 	Desk := _HTO_Desk()
 	_HNO_With(Desk, Body)

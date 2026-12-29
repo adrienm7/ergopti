@@ -37,7 +37,7 @@ Read before writing:
 | `engine/writer.ahk`         | `WriteTapDanceSlot`, `_TH_BuildTapDanceCandidate`, `WriteTapHoldBatch`; `_TH_BuildKeyDefs`, `_TH_BuildHoldOptions`, `_TH_EnumerateHoldModifierCombos` run only as the script loads |
 | `engine/tap_dance.ahk`      | `TapDanceMachine.IsDance`, `_TapDanceReadPressTouched`, `_TapDanceJudgeActivity`                                                                                                   |
 | `engine/roll.ahk`           | `TapHoldOwnHoldModifier`, `TapHoldOwnHoldLayer`, `_TapHoldRollOwnModifier`, `_TapHoldRollOwnLayer`; `_TapHoldReadRollKeys` runs only as the script loads                           |
-| `engine/home_row.ahk`       | `_StartOneShot`, `Forget`, `Reconcile`                                                                                                                                             |
+| `engine/home_row.ahk`       | `_StartOneShot`, `Reconcile`                                                                                                                                                       |
 | `engine/home_row_input.ahk` | `_HomeRowPressOwned`, `_HomeRowReleaseOwned`, `_HomeRowStillHeld`, `_HomeRowReport`                                                                                                |
 | `ui/menu_taphold.ahk`       | `_TH_ResetAllToDefaults`, `_TH_DisableAll`, `_TH_ApplyTap`, `_TH_ApplyDanceSlot`, `_TH_NoneHoldOpt`, the `Call` of the disable, tap picker, dance picker and delay row classes     |
 | `ui/home_row_window.ahk`    | `HomeRowWindow_Open`, `_HomeRowWindowPush`, `HomeRowWindow_Deliver`, `_HomeRowWindowFingering`                                                                                     |
@@ -115,7 +115,150 @@ Sources: `engine/loader.ahk`, `engine/migration.ahk`, `ui/menu_taphold.ahk`. Imi
 
 ### Suspected bugs and dead code
 
-No bug was confirmed. No production code calls `HomeRowMachine.Forget`, `IsTapHoldTapActive`, `_TH_NoneHoldOpt` or `WriteTapHoldBatch` (a no-op stub): decide whether to delete them rather than test them.
+No bug was confirmed. No production code calls `IsTapHoldTapActive`, `_TH_NoneHoldOpt` or `WriteTapHoldBatch` (a no-op stub): decide whether to delete them rather than test them.
+
+## Progress
+
+### 27 December, 22:00 (Paris): judged again with the repaired tool, then stopped
+
+Branch `mutation/tap-hold-windows-end`, merged with `dev` `7d751e4b96`. The merge took `dev`'s home row reader
+(`HomeRowSections`, which reads inline and dotted tables), so the lot's own fix of inline tables gave way to it and its
+two tests read the file as the driver does. Each file below ran alone with the tool of `dc04c85e66`,
+`--check-equivalents --rejudge-unnamed --workers=2`, no time budget:
+
+| File                           | Mutants | Killed | Timeout | Equivalent | Left                                                  |
+| ------------------------------ | ------: | -----: | ------: | ---------: | ----------------------------------------------------- |
+| `buffered_data_snapshot_owner` |     461 |    449 |       3 |          9 | 0                                                     |
+| `home_row_settings`            |     272 |    269 |       0 |          1 | 2, since killed by a test and listed as an equivalent |
+| `home_row_window`              |     376 |    366 |       2 |          7 | 0 (1 invalid)                                         |
+| `migration`                    |     556 |    538 |       0 |         17 | 0 (1 invalid)                                         |
+| `home_row_input`               |     484 |    453 |       6 |         12 | 2 survived, since tested and listed; 2 not judged     |
+| `roll`                         |     586 |    509 |      10 |         67 | 0                                                     |
+| `home_row`                     |     641 |    624 |       1 |         16 | 0                                                     |
+
+The 2 not judged of `home_row_input` are the names of `_HomeRowYield`'s timing (line 452): the global is set as the script
+loads, so `--quick` cannot judge them; the earlier note says `test_home_row_input_modifiers.ahk` kills them by hand.
+Not judged again: `menu_taphold`, `tap_dance`, `loader`, `roll_keys`, `writer` (stopped part-way through
+`menu_taphold`). Under the decision of 21:20 (the tap-hold engine moves to the Rust core) the lot lands what is
+finished and does not chase its last survivors.
+
+### 27 December, 09:30 (Paris)
+
+Written 27 December, 09:30 (Paris): stopped before the end because the quota ran out. Branch
+`mutation/tap-hold-windows-tests`, tests in `packages/features/keyboard/tests/windows/unit/engine/tap_hold/`. The tables
+above and [tap-hold-windows.survivors.tsv](tap-hold-windows.survivors.tsv) are the measure made before this work.
+
+**No survivor is known, but the 100 % is not confirmed.** The tool used so far believed one red run, which a loaded host
+can cause by itself. The corrected tool (`56288bac93`, branch `mutation/tools-maintainer-mutation-tests`) counts a kill
+only when the same test fails twice with the mutant and passes without it.
+
+| File                           | Score with the earlier tool, equivalents judged | Kills never confirmed | Confirmed |
+| ------------------------------ | ----------------------------------------------- | --------------------: | --------- |
+| `home_row_settings`            | 100 %                                           |                     0 | yes       |
+| `buffered_data_snapshot_owner` | 100 %                                           |                     3 | no        |
+| `home_row`                     | 100 %                                           |                     9 | no        |
+| `home_row_window`              | 100 %                                           |                    21 | no        |
+| `migration`                    | 100 %                                           |                    21 | no        |
+| `roll`                         | 100 %                                           |                    51 | no        |
+| `menu_taphold`                 | 100 %                                           |                    88 | no        |
+| `home_row_input`               | 100 %                                           |                   136 | no        |
+| `tap_dance`                    | 100 %                                           |                   152 | no        |
+| `loader`                       | not finished, 18 mutants without a verdict      |                    39 | no        |
+| `writer`                       | not finished, 65 mutants without a verdict      |                    83 | no        |
+| `roll_keys`                    | 100 % with its own test only (2 mutants)        |                     2 | no        |
+
+The verdicts were in a container that is gone: the next run judges everything again. `loader`, `writer`, `roll` and
+`roll_keys` take hours, because a mutant of code that runs at load meets the whole suite (about 10 minutes each).
+
+To resume:
+
+1. `bash tools/dev/install-cloud-host.sh`, `npm ci`, then work as the user `runner`.
+2. Take the tool of `56288bac93` or later without committing it, and leave `tools/mutation/modules/` out: its copy of
+   this lot's configuration is an old one. Not needed once that tool is on `dev`.
+3. One file at a time, without a time budget:
+   `node tools/mutation/run.cjs tools/mutation/modules/tap-hold-windows.mutation.json --file='**/<file>.ahk' --check-equivalents --report=<path outside the checkout>`.
+   Two runs of two workers fill four cores; more makes tests unstable.
+4. A survivor gets a deterministic test, or an entry in `equivalents` once reviewed. Each of the 309 entries names one
+   mutant (checked by script).
+5. One whole run without `--file`: only that one lists the stale entries. Then « Writing », step 5, of the README.
+
+`test_copilot_chord.ahk` fails under Wine without any mutant, so it judges nothing here; this can only hide a kill.
+
+Bugs corrected, each with a test seen red first (macOS and Linux are not concerned): a tap-dance press heard late lost its
+modifier (`bab955fb`); inline home row tables were ignored in silence (`222b9e46`); a home row release only the key ledger
+saw cost the next press its modifier (`0b70f863`).
+
+Seen and not corrected, outside this lot:
+
+- Windows `ParseTomlFile` keeps a dotted key whole: `keys.KeyF = "ctrl"` under `[home_row]` works on macOS and Linux, and
+  is refused on Windows.
+- `keyboard/ui/keyboard_map_window.ahk:124` still passes the `IsHold` argument of `_TH_MakeDancePickerFn`, read by nothing.
+- `Machine:reconcile` in the shared `home_row.lua` has no production caller on macOS or Linux.
+- `test:ahk-home-row-live` failed once in four runs on a loaded host (« ff » instead of « ffff »); cause not proven.
+
+The last push left 1,235 Windows test files to CI (time budget of the hook).
+
+### State of each part, as its author left it
+
+#### Agent 1: writer.ahk (finished)
+
+- All 8 shards, `--quick --mutant-budget=25`: 2382 killed (timeouts included) / 66 survived / 3 unreached / 9 not judged / 11 invalid of 2471. The 66 are listed equivalents; the 9 have a test committed since, each seen red by hand; the 3 were in `WriteTapHoldBatch`, deleted since.
+- Bugs: none. Log wording only: two messages end with two dots, and `test_writer_commit` and `test_writer_stage` pin them.
+
+#### Agent 2: engine/tap_dance.ahk
+
+- HEAD of local/thw-2: b5a9946f test(tap-hold): strike the first dance key of a new process
+- Score: 95.03 % at e24a583e (1007 killed, 53 survived, 7 timeout, 8 invalid, 0 unreached, 0 not judged; --quick --mutant-budget=60 --check-equivalents, 63 verdicts kept from cache). 51 of the 53 are the equivalents the lead accepted.
+- Bug fixed: a press heard after its wait ended but before the timer ran lost its modifier (Ctrl+click = click). Seen red, then green.
+  Linux: dance_down (dance_keys.lua) has the same order, but the daemon ticks at each event's own time before it
+  (keyboard_hook.lua, \_tick_remapper before process), so a user should not meet it: read in the code, not run. macOS: Karabiner rules, no such code.
+- Equivalents proposed: `equiv-tap_dance.json.` 51 entries, accepted by the lead.
+- The other two, line 297 (queue) and line 594 (none), are killed by later commits: checked BY HAND, mutant applied, test red, source put back.
+  No full measurement since: run one with the equivalents in the configuration.
+- Line 297 needs a child process (fixtures/platform_child_tap_dance.ahk); running, active and dances were checked by hand the same way.
+- Left: nothing known.
+- Dead code: none found.
+
+#### Agent 3: home row decisions (finished)
+
+- `engine/home_row_settings.ahk`: 264 killed / 1 survived / 0 unreached / 0 not judged (`--quick --mutant-budget=60`). The survivor is a proposed equivalent.
+- `engine/home_row.ahk`: last tool run, at `e8015ef0`, same options: 618 killed + 1 timeout / 22 survived / 14 unreached / 0 not judged. The 14 were all in `Forget`, deleted since. Of the 22, 16 are proposed equivalents; the other 6 were applied by hand one by one at `a5befdaf` and each turns a test red.
+- Equivalents: `equiv-home_row.json` (16), `equiv-home_row_settings.json` (1), beside this file, not in the configuration yet. `--check-equivalents` not run.
+- Left: one tool run of both files to confirm (the lead does it). Every file is committed.
+- Bug fixed (`ce1b2d6c`): inline `keys = { … }` and `hands = { … }` under `[home_row]` were ignored in silence on Windows. macOS and Linux read them (run through their decoder and reader).
+- Bug left: dotted `keys.KeyF = "ctrl"` under `[home_row]` is told unknown and not applied on Windows, applied on macOS and Linux. `ParseTomlFile` keeps a dotted key whole.
+- Dead code: `HomeRowMachine.Forget` and its test deleted in `15da5152`; no caller anywhere in the repository.
+
+#### Agent 4: home row input and window — done (commits 67c3e5e1, df277d7a, 966ec3ed; plus 17d302d0 of agent 5 on the modifiers test, not in worktree 4)
+
+- `home_row_input.ahk`: 97.41 %, 452 killed (7 by timeout), 12 survived, 0 unreached, 2 not judged, 9 invalid (`--quick --mutant-budget=60`).
+  The 12 are proposed in `equiv-home_row_input.json`. The 2 not judged (l.434, names of the yield's timing) are killed by `test_home_row_input_modifiers.ahk`, checked by hand.
+- `home_row_window.ahk`: 97.87 %, 367 killed (5 by timeout), 8 survived, 0 unreached, 0 not judged, 1 invalid (same options), measured before 966ec3ed.
+  7 are proposed in `equiv-home_row_window.json`; the 8th (l.335, condition true) is killed by 966ec3ed, checked by hand.
+- Left: nothing by function. A run with the equivalents in the configuration (`--check-equivalents`) has not been done.
+- Bug fixed (67c3e5e1, commit without a body, written before that rule): a release only the key ledger saw left its mark, so the next press of that key,
+  when the ledger does not hold it (a remapper's), lost its modifier after one watch (1 s).
+  macOS and Linux: not concerned, neither calls `Machine:reconcile` nor has a ledger watch; the macOS home row is Karabiner rules.
+- Dead code: `Machine:reconcile` in the shared `home_row.lua` has no caller in the macOS or Linux production code.
+- To know: `HomeRowKeysNeedReload` is not in the suite, so `test_home_row_window_open.ahk` defines a stand-in for it.
+
+#### Agent 5: roll, snapshots, roll keys (finished)
+
+- `roll.ahk`: 88.27 % before the equivalents (519 killed / 69 survived / 2 not judged; `--quick --mutant-budget=60`). All that is left is a listed equivalent. The unread field "name" of its state was removed after that run.
+- `buffered_data_snapshot_owner.ahk`: 98.05 % (452 killed / 9 survived), same options. The 9 are listed equivalents.
+- `roll_keys.ahk`: 2 killed of 2 with its own test alone (`test_roll_keys_hotkeys.ahk`, which strikes real keys in a child script). With the lot's configuration the tool takes a hotkey body for load-time code and queues every test: judge it without a time budget.
+- To know: « a key held past the bounded wait is waited for again » (`test_roll_holds.ahk`) injects a mouse button. On a real Windows it may answer « not executed ».
+- Bugs: none found.
+
+#### Agent 6: migration, loader, menu_taphold (updated after the menu run)
+
+- Tests written, green, `testgates` clean, committed (HEAD f5a427f1): test*migration*{registry,boot}, test*loader*{refusals,merge,tables,answers}, test*menu_taphold*{rows,commands,reset,prompts}.
+- `migration.ahk`: **97.28 %** (537 killed / 15 survived / 0 unreached / 3 not judged, 1 invalid; `--quick --mutant-budget=60`). 17 of the 18 left are equivalents: equiv-migration.json. Line 108 `!(Registry is Map)` -> `(false)` is real and ran out of time: judge it with a larger budget.
+- `loader.ahk`: **97.33 %** (1054 killed + 3 timeouts / 29 survived / 0 unreached / 12 not judged, 1 invalid; same options). 36 equivalents: equiv-loader.json. Lines 314, 348 and 464 got their test in e539f550, AFTER that run: to confirm. Line 734 (two, load-time) has a test, ran out of time.
+- `menu_taphold.ahk`: **96.70 %** (876 killed + 33 timeouts / 31 survived / 0 unreached / 0 not judged; same options). 29 equivalents: equiv-menu_taphold.json. The two of line 250 got their test in f5a427f1 after the run, each seen red by hand.
+- Left: nothing to write. The final judgment with --check-equivalents is the lead's.
+- Bugs: none found.
+- Dead code deleted in 1cf0384a: `_TH_NoneHoldOpt`, the stored `IsHold`, the « writer not loaded » branch of `_TH_DisableAll`. Left: the `IsHold` ARGUMENT of `_TH_MakeDancePickerFn` is read by nothing, but `keyboard/ui/keyboard_map_window.ahk:124` (lot keyboard-windows) passes it.
 
 ## Files and number of mutants
 

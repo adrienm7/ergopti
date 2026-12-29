@@ -76,8 +76,21 @@ def main():
     for path in sorted(arguments.bundled.rglob("*.toml")):
         for section, trigger, fields in entries(path):
             bundled.setdefault(trigger.lower(), []).append((path.stem, section, trigger, fields))
+    if not bundled:
+        # A moved catalogue must not read as "no collision".
+        print(
+            f"no bundled hotstring in {arguments.bundled.name}: nothing was compared",
+            file=sys.stderr,
+        )
+        return 1
+    # The parser's message quotes the file's own names, which the report must not carry.
+    try:
+        personal = list(entries(arguments.personal))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+        print(f"{arguments.personal.name} is not valid TOML: nothing was compared", file=sys.stderr)
+        return 1
     collisions = 0
-    for _, trigger, fields in entries(arguments.personal):
+    for _, trigger, fields in personal:
         for stem, bundled_section, bundled_trigger, bundled_fields in bundled.get(
             trigger.lower(), []
         ):

@@ -12,6 +12,7 @@
 local M = {}
 local Logger = require("core.logger.engine.shim")
 local i18n = require("core.i18n.engine.i18n")
+local SystemCommands = require("core.process.engine.system_commands")
 local LOG = "shortcuts.engine.keep_awake"
 local READY = "ERGOPTI_INHIBITED\n"
 local _owner
@@ -125,11 +126,20 @@ function M.new(ports)
 			notify("notify.keep_awake_failed")
 			return false
 		end
+		-- Named before anything is acquired: a child that lost cat after printing
+		-- the ready marker would announce an inhibitor and drop it at once.
+		local shell, shell_reason = SystemCommands.resolve("sh")
+		local cat, cat_reason = SystemCommands.resolve("cat")
+		if not shell or not cat then
+			Logger.error(LOG, "Keep-awake refused: %s.", tostring(shell_reason or cat_reason))
+			notify("notify.keep_awake_failed")
+			return false
+		end
 		local session = { input = pipe(), output = "", waited_ms = 0 }
 		current = session
 		local operation = start("systemd-inhibit", {
 			"--what=idle", "--mode=block", "--who=Ergopti", "--why=" .. i18n.get("sg_actions.activity_simulation"),
-			"--", "sh", "-c", "printf '" .. READY .. "'; exec cat >/dev/null",
+			"--", shell, "-c", "printf '" .. READY .. "'; exec " .. cat .. " >/dev/null",
 		}, {
 			owner = "keep-awake", stdin_owner = session.input,
 			capture_tail = true,
@@ -197,10 +207,13 @@ function M.new(ports)
 			return owner.stop()
 		end
 		if not resume_after_pause then return true end
-		resume_after_pause = false
 		local generation = pause_generation
 		return owner.when_settled(function()
-			if pause_generation ~= generation or paused_now or current then return end
+			if pause_generation ~= generation or paused_now then return end
+			-- Dropped only here: a pause that begins while the old child still
+			-- settles finds nothing active and must not forget the inhibitor.
+			resume_after_pause = false
+			if current then return end
 			if owner.toggle() ~= true then
 				Logger.error(LOG, "Keep-awake could not start again on resume.")
 			end

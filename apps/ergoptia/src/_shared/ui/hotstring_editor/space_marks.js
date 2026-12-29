@@ -16,6 +16,8 @@
  *    the list keep the exact character.
  * 2. In the output field a mark is one uneditable unit, like a key chip:
  *    Backspace removes the space, typing beside it never lands inside it.
+ * 3. A final line break is followed by a filler BR: without it the browser
+ *    puts the next typed text before the break.
  * ==============================================================================
  */
 
@@ -75,5 +77,23 @@ var SPACE_MARKS = (function () {
 		return out;
 	}
 
-	return Object.freeze({ html, nodes });
+	/**
+	 * A browser draws no line after a last BR and puts the next typed text before
+	 * it, so a filler BR holds that line open. The field never saves it.
+	 * @param {HTMLElement} field - The output field.
+	 * @returns {HTMLElement} The same field.
+	 */
+	function holdFinalBreak(field) {
+		const last = Array.from(field.childNodes)
+			.filter((n) => n.nodeType !== 3 || n.textContent !== '')
+			.pop();
+		if (last && last.nodeType === 1 && last.dataset.enter) {
+			const filler = document.createElement('br');
+			filler.dataset.filler = 'true';
+			field.appendChild(filler);
+		}
+		return field;
+	}
+
+	return Object.freeze({ html, nodes, holdFinalBreak });
 })();
