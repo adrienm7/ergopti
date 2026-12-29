@@ -1536,6 +1536,13 @@
 			"reason": "This call always gives a reason, and every callback uses the standard error only when no reason is given."
 		},
 		{
+			"file": "{ai.package}/src/linux/engine/settings/api_token_store.lua",
+			"source": "if alias_status == 0 and alias:find(\"'/'\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The needle '/' between two quotes holds no Lua pattern magic character, so a pattern search from the same position finds exactly what the plain search finds."
+		},
+		{
 			"file": "{ai.package}/src/linux/engine/settings/enable_admission.lua",
 			"source": "if not request.operation then return false end",
 			"original": "not request.operation",
@@ -2630,6 +2637,27 @@
 			"replacement": "false",
 			"occurrence": 3,
 			"reason": "For a request that is no longer current, the rest of this callback only builds a failure table and calls finish() or dispatch(), and both start by asking current() and return without logging, sending or calling back."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "local latest = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "post() is called at most twice per poster (one dispatch, one retry fenced by `retried`), its closure is the only reader, and it only tests attempt == latest: starting from 1 numbers the posts 2 and 3 instead of 1 and 2, so the first post still equals latest until the second is made and never after."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "latest = latest + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "post() is called at most twice per poster (one dispatch, one retry fenced by `retried`), its closure is the only reader, and it only tests attempt == latest: counting down numbers the posts -1 and -2 instead of 1 and 2, still distinct, so exactly the same replies pass."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/prediction/vision_request.lua",
+			"source": "latest = latest + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "post() is called at most twice per poster (one dispatch, one retry fenced by `retried`), its closure is the only reader, and it only tests attempt == latest: counting by 2 numbers the posts 2 and 4 instead of 1 and 2, still distinct, so exactly the same replies pass."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/api/api_remote.lua",
