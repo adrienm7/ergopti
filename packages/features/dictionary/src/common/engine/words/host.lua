@@ -74,6 +74,19 @@ local function answer(...)
 	return answer_list({ ... })
 end
 
+--- The files a release offers: for each its language, address, size, SHA-256 and name once here. None without a
+--- version, for a build that no release publishes.
+local function offers_of(listed, version)
+	local out = {}
+	for _, offer in ipairs(Packed.offers(listed, version ~= "" and version or nil)) do
+		for _, value in ipairs({ offer.code, offer.url, tostring(offer.bytes), offer.sha256,
+			Packed.packed_name(offer.code, offer.sha256) }) do
+			out[#out + 1] = value
+		end
+	end
+	return out
+end
+
 --- The requests, by name; each answers the fields after its name.
 local function requests(read_data, read_words)
 	local state = {}
@@ -102,18 +115,7 @@ local function requests(read_data, read_words)
 			service():add_packed(f[2], Inflate.gunzip(must(f[3], read_words), Packed.UNPACKED_MOST))
 			return answer()
 		end,
-		-- The files a release offers: for each its language, address, size, SHA-256 and name once here. None without a
-		-- version, for a build that no release publishes.
-		offers = function(f)
-			local out = {}
-			for _, offer in ipairs(Packed.offers(Json.decode(must(f[3])), f[2] ~= "" and f[2] or nil)) do
-				for _, value in ipairs({ offer.code, offer.url, tostring(offer.bytes), offer.sha256,
-					Packed.packed_name(offer.code, offer.sha256) }) do
-					out[#out + 1] = value
-				end
-			end
-			return answer_list(out)
-		end,
+		offers = function(f) return answer_list(offers_of(Json.decode(must(f[3])), f[2])) end,
 		unload = function(f)
 			service():remove_language(f[2])
 			return answer()

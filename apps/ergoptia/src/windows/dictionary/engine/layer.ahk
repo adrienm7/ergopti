@@ -105,7 +105,8 @@ DictionaryLayer_Init(DataDir := "") {
 DictionaryLayer_BootStart() {
 	try {
 		DictionaryLayer_Init()
-		DictionaryLayer_UseWords(WordsOwner_ForDriver(_DictionaryLayer_Require().DataDir))
+		Layer := _DictionaryLayer_Require()
+		DictionaryLayer_UseWords(WordsOwner_ForDriver(Layer.DataDir, Layer.Constants["words.files"]))
 		DictionaryLayer_Sync()
 	} catch as Err
 		LoggerError("Dictionary", "The dictionary layer could not start: {1}.", Err.Message)
