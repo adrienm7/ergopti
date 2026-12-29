@@ -9,11 +9,14 @@ Maintainer scripts, the mutation tool itself, search-engine and preview scripts.
   survivors handled since (one test, one simplification, one entry a second reader refuted and
   a test replaced). Left out as over the ceiling of 30 s: `test-ci-pipeline-wiring.cjs`,
   `test-ci-part-plan.cjs`, `test-check-scans.cjs`.
-- **Measured, then answered by tests, simplifications and six equivalents a second reader could
-  not refute, to confirm:** `python_server.py` (98.51 % of 335), `mutants.cjs` (99.74 % of 780),
-  `run.cjs` (94.46 % of 451).
-- **Under way:** `go-lane.cjs`, the live checks with `update-nixpkgs-pin.cjs`
-  and `check-competitor-links.cjs`, `ahk-*.cjs` with `broad-equivalents.cjs`, `modules/**`.
+- **Confirmed at 100 % with `--check-equivalents`:** `python_server.py` (332), `mutants.cjs`
+  (858), `run.cjs` (448).
+- **Measured, survivors to answer:** the live checks with `update-nixpkgs-pin.cjs` and
+  `check-competitor-links.cjs`, 99.37 % of 4,750 (28 survivors, 2 not reached).
+- **Under way:** `go-lane.cjs` (73 of 244 judged, stopped for the repair below), `ahk-*.cjs` with
+  `broad-equivalents.cjs`, `modules/**`.
+- **Repaired on request:** statements the lister left out, see
+  [statement-hole.md](statement-hole.md).
 - **Repaired in the tool, each with a test seen red:** the AutoHotkey coverage reddened tests by
   itself; the initializer of an AutoHotkey `static` was credited to the first test alone; a cut
   list of Python mutants read as whole; a configuration of thousands of plain paths took 40 s to
