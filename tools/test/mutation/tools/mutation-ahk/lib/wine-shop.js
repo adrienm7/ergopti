@@ -12,6 +12,7 @@
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 import { isolatedGitEnv } from '../../../../lib/isolated-git-env.cjs';
@@ -36,6 +37,10 @@ const COPIED = [
 
 /** Why this host cannot run AutoHotkey, or false: a test then says it was not run. */
 export const skip = wine.unavailable() ?? false;
+// Where this host keeps its Wine: see cacheDir of wine-host.cjs.
+const CACHE =
+	process.env.ERGOPTI_WINE_CACHE ||
+	path.join(process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache'), 'ergopti-wine');
 
 /** The runner of a suite, with the two lines the lane looks for. */
 export const RUNNER = [
@@ -69,8 +74,9 @@ export const RUNNER = [
  * @param {string} root The folder.
  * @param {string[]} source The lines of the driver's one source.
  * @param {Record<string, string[]>} tests The test files, by their name.
+ * @param {string[]} [chosen] The patterns of the tests that judge; all of them by default.
  */
-export function writeShop(root, source, tests) {
+export function writeShop(root, source, tests, chosen) {
 	for (const item of COPIED)
 		fs.cpSync(path.join(REPO_ROOT, item), path.join(root, item), { recursive: true });
 	const modules = fs.realpathSync(path.join(REPO_ROOT, 'node_modules'));
@@ -85,26 +91,40 @@ export function writeShop(root, source, tests) {
 		),
 		[CONFIG]: JSON.stringify({
 			schema: 1,
-			targets: [{ lane: 'windows', mutate: [`${DRIVER}/shop.ahk`] }]
+			targets: [{ lane: 'windows', mutate: [`${DRIVER}/shop.ahk`], tests: chosen }]
 		}),
-		'.gitignore': '.mutation-cache/\nnode_modules\n*.report\n',
+		'.gitignore': '.mutation-cache/\nnode_modules\n*.report\nwine/\n',
 		[`${expand('{packages}')}/README.md`]: 'No module here.\n'
 	});
+	// Sessions of its own, so that one left open is seen.
+	const own = path.join(root, 'wine');
+	fs.mkdirSync(own);
+	for (const name of fs.readdirSync(CACHE).filter((entry) => entry !== 'sessions'))
+		fs.symlinkSync(path.join(CACHE, name), path.join(own, name));
 	spawnSync('git', ['init', '-q'], { cwd: root, env: isolatedGitEnv() });
 }
 
 /** Runs the command in the repository: its exit code, what it said and its report. */
 export function judge(root, ...options) {
 	const report = path.join(root, 'judged.report');
-	const command = [expand('{tools}/mutation/run.cjs'), CONFIG, `--report=${report}`, ...options];
+	// Each worker opens a desktop, which costs more than judging the few mutants there are.
+	const command = [
+		expand('{tools}/mutation/run.cjs'),
+		CONFIG,
+		'--workers=1',
+		`--report=${report}`,
+		...options
+	];
 	const done = spawnSync(process.execPath, command, {
 		cwd: root,
-		env: { ...isolatedGitEnv(), CI: '' },
+		env: { ...isolatedGitEnv(), CI: '', ERGOPTI_WINE_CACHE: path.join(root, 'wine') },
 		encoding: 'utf8',
 		timeout: RUN_LIMIT_MS,
 		killSignal: 'SIGKILL'
 	});
 	const said = `${done.stdout}${done.stderr}`;
 	const mutants = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : null;
-	return { status: done.status, said, mutants };
+	const sessions = path.join(root, 'wine', 'sessions');
+	const open = fs.existsSync(sessions) ? fs.readdirSync(sessions) : [];
+	return { status: done.status, said, mutants, open };
 }
