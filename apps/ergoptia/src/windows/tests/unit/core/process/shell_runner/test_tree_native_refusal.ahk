@@ -9,6 +9,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 _SRTNR_QueryOnlyJob(Original) {
 	static JobQuery := 0x0004
 	CurrentProcess := DllCall("Kernel32\GetCurrentProcess", "Ptr")
@@ -201,6 +203,10 @@ _SRTNR_ProtectedJobClose() {
 		AssertEqual(Job, Claim["JobHandle"], "a refused close must retain the exact cleanup capability")
 		AssertFalse(Receipt, "unreleased native ownership must not certify completed teardown")
 	} finally {
+		; The driver's own poll closes the job as soon as it may: here, this case does.
+		TestTimersHeld(ReleaseJob)
+	}
+	ReleaseJob() {
 		AssertTrue(DllCall("Kernel32\SetHandleInformation", "Ptr", Job,
 			"UInt", ProtectFromClose, "UInt", 0, "Int"))
 		; The original implementation forgets this still-valid fixture capability
