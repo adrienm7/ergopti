@@ -56,6 +56,26 @@ helpers.describe("system load: the counters", function()
 		end)
 	end)
 
+	helpers.it("proc-load: a read that fails gives no figure, whatever it carries", function()
+		local cpu_line = "cpu  10 20 30 40\n"
+		local original, closed = io.open, 0
+		for label, read in pairs({
+			["a failure quoting the line"] = function() error(cpu_line, 0) end,
+			["a failure that is no text"] = function() error({}) end,
+			["an answer that is no text"] = function() return 7 end,
+			["no answer"] = function() return nil end,
+		}) do
+			closed = 0
+			io.open = function() return { read = read, close = function() closed = closed + 1 end } end
+			local ok, meta, cpu = pcall(Load.sample, Load.PATHS)
+			io.open = original
+			assert(ok, tostring(meta))
+			helpers.assert_eq(meta, {}, label)
+			helpers.assert_nil(cpu, label)
+			helpers.assert_eq(closed, 2, label)
+		end
+	end)
+
 	helpers.it("proc-load: the real kernel files are read, and closed again", function()
 		local uv = require("luv")
 		local function open_files()

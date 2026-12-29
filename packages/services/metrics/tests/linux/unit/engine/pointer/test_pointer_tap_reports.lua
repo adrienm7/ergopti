@@ -162,6 +162,28 @@ helpers.describe("tap-to-click: when the setting is read again", function()
 		end)
 	end)
 
+	helpers.it("tap-due: moving the pointer or pressing no button does not keep a pad in use, a button does", function()
+		for _, case in ipairs({ { "motion", InputEvent.REL_X, false }, { "press", InputEvent.BTN_TOUCH, false },
+			{ "press", InputEvent.POINTER_BUTTON_FIRST, true } }) do
+			with_pad(function(tracker, world)
+				world.tap()
+				world.now = 200000
+				tracker.observe(case[1], case[2], 1, PAD)
+				helpers.assert_eq(world.tick(200000), case[3], case[1] .. " " .. case[2])
+			end)
+		end
+	end)
+
+	helpers.it("tap-due: a button code reported as a contact is no axis of a pad that lost its slot", function()
+		with_pad(function(tracker, world)
+			local ABS_MT_SLOT = 0x2f
+			tracker.observe("contact", ABS_MT_SLOT, nil, PAD, nil, "context")
+			tracker.observe("contact", InputEvent.POINTER_BUTTON_FIRST, 1, PAD, nil, "context")
+			tracker.observe("contact", ABS_MT_SLOT, 0, PAD, nil, "context")
+			helpers.assert_eq(world.tap(), 1, "the next tap still counts")
+		end)
+	end)
+
 	helpers.it("tap-due: another binding forgets the pads it described", function()
 		with_pad(function(_, world)
 			world.tap()

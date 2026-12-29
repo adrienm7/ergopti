@@ -21,10 +21,11 @@ helpers.describe("metrics collector: its log", function()
 	helpers.it("collector-log: every call before init names the call it refuses", function()
 		with_collector(function(Collector, lines)
 			Collector.on_keydown("a", 1)
+			Collector.get_wpm(1)
 			Collector.get_session_stats()
 			Collector.get_ngrams(3)
 			local errors = World.said(lines, "error")
-			for _, name in ipairs({ "on_keydown", "get_session_stats", "get_ngrams", "M.init()",
+			for _, name in ipairs({ "on_keydown", "get_wpm", "get_session_stats", "get_ngrams", "M.init()",
 				"shared state not initialized" }) do
 				helpers.assert_contains(errors, name)
 			end
