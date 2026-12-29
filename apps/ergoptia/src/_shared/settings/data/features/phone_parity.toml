@@ -1274,3 +1274,61 @@ ios = { status = "cannot", reason = "A keyboard extension sends no key event to 
 [rules."layers.parameters"]
 android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer repeats and sends the keys the computers advise; the user may put an action there, not keys of their own." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
+
+# ----- What the phones have of their own -----
+
+[phone_features."touch.big_keys"]
+title = "Boards of big keys: a touch, a slide, groups of letters found by the dictionaries"
+android = { status = "have", evidence = "android/Big.java#class Big" }
+ios = { status = "have", evidence = "ios/core/big/BigBoard.swift#struct BigBoard" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.morse"]
+title = "Morse code with one key or two"
+android = { status = "have", evidence = "android/Morse.java#class Morse" }
+ios = { status = "have", evidence = "ios/core/big/Morse.swift#class Morse" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.braille"]
+title = "Braille with six dots pressed together"
+android = { status = "have", evidence = "android/Braille.java#class Braille" }
+ios = { status = "have", evidence = "ios/core/big/Braille.swift#class Braille" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.drawn_letters"]
+title = "Letters drawn with a finger, one at a time"
+android = { status = "have", evidence = "android/Pen.java#class Pen" }
+ios = { status = "have", evidence = "ios/core/big/Pen.swift#class Pen" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.loops"]
+title = "Letters as loops around a circle"
+android = { status = "have", evidence = "android/Loops.java#class Loops" }
+ios = { status = "have", evidence = "ios/core/big/Loops.swift#class Loops" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.chords"]
+title = "Chords of eight fingers on an open screen"
+android = { status = "have", evidence = "android/Chords.java#class Chords" }
+ios = { status = "have", evidence = "ios/core/big/Chords.swift#class Chords" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.one_button"]
+title = "Writing with one button: the rows then the keys light up"
+android = { status = "have", evidence = "android/Scan.java#class Scan" }
+ios = { status = "partial", evidence = "ios/core/big/Scan.swift#class Scan", reason = "The button is the keys on the screen: iOS gives a keyboard extension no key of a switch or of a plugged keyboard." }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }

@@ -5,8 +5,12 @@ middle of a key; a slide writes a rare one at its side. They are eight
 layouts among the others; none is the usual one.
 
 The boards are data (`catalog/common/boards/`), one file each. `tools/codegen/touch-keyboard/build-boards.cjs`
-places the letters and writes them. On Android a board becomes an ordinary layout whose codes name a key
-and a side, so accents, ★, corrections, themes and sizes work on it as anywhere (`Big.java`).
+places the letters and writes them. On a phone a board becomes an ordinary layout whose codes name a key
+and a side, so accents, ★, corrections, themes and sizes work on it as anywhere (`Big.java`, `BigBoard.swift`).
+
+Android and iOS read the same files, and `tests/android/unit/board_vectors.json` holds what both must answer: the gesture
+a line of the finger makes, the key under a point, the letters of signals, of loops and of groups, the steps of the light.
+Android wrote these answers; a change of rule is made there first, then in the file, and iOS must follow.
 
 ## The gestures
 
@@ -108,7 +112,9 @@ How often it is, on 4,000 sentences the word data never learned from, French and
 | Douze touches                 |        95.3 % |      97.7 % |         96.9 % |      98.1 % |
 
 About two words in a hundred are not found at all, mostly names: a long press gives each letter for certain. One key takes
-0.02 ms on a computer, 0.15 ms for the slowest in a hundred; on a phone it is not measured.
+0.02 ms on a computer, 0.15 ms for the slowest in a hundred; on a phone it is not measured. iOS has its own search with the
+same rules (`KeySearch.swift`): 0.07 ms on a computer, 0.17 ms at most over eleven words. It reads the words the
+suggestions already use and loads none of its own.
 
 ## What is known of such keyboards
 
@@ -140,6 +146,20 @@ Letters written by loops around a circle ([how](ways.md#loops-around-a-circle)) 
 [FR 2966945](https://patents.google.com/patent/FR2966945B1/en), granted in 2014, lapsed on 2023-06-06 for its fees, and
 [US 2012/0105319](https://patents.google.com/patent/US20120105319A1/en) was abandoned in 2013. No other country is
 listed. The registers of INPI and of the EPO were not read, and none of this is legal advice.
+
+## What they cost on iOS
+
+An extension that takes too much memory is stopped by iOS, so only the layout in use is read, its board with it. Measured
+in a release build on Linux, not on a device:
+
+| Layout              | Memory | Time to read |
+| ------------------- | -----: | -----------: |
+| Ergopti, to compare |  35 KB |       0.8 ms |
+| Nid d’abeille       |  13 KB |       0.4 ms |
+| Écriture au doigt   |  21 KB |       0.5 ms |
+| The other ways      | 3–6 KB |       0.2 ms |
+
+A sound of the Morse code takes 32 bytes a millisecond, made when it is first heard. A letter drawn is read in 0.01 ms.
 
 ## Not known yet
 
