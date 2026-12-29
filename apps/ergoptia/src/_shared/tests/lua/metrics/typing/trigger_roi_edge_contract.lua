@@ -136,6 +136,18 @@ local function word_cases(helpers)
 			helpers.assert_eq(counted(state, "abcd"), 0)
 		end)
 
+		helpers.it("is dropped by a place it cannot name and by text it cannot read", function()
+			for name, interrupt in pairs({
+				place = function(state) return Roi.observe(state, context({ app = "" })) end,
+				text = function(state) return type_text(state, "\255") end,
+			}) do
+				local state = finished("abcd")
+				helpers.assert_eq(interrupt(state), false, name)
+				type_text(state, "efgh ")
+				helpers.assert_eq(state.words, { efgh = 1 }, name)
+			end
+		end)
+
 		helpers.it("loses one character a Backspace, and none when it is empty", function()
 			local state = Roi.new(0, true)
 			helpers.assert_eq(Roi.key(state, "Backspace", context(), unknown), true)
