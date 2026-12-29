@@ -5153,7 +5153,7 @@ word per idea; `tools/lib/text/french-voice.cjs` is the check.
 
 - Any key of a chosen keyboard runs any catalogue action, so that a small second keyboard serves as a shortcut pad.
   Linux and macOS have it; the Windows menu says plainly why it cannot. Measured on Windows Server 2022 and 2025
-  (`tools/diagnostics/keyboard_device_windows_probe.ps1`): a key the low-level hook swallows never reaches Raw Input, the
+  (by a probe script that was never committed, so the measure cannot be run again): a key the low-level hook swallows never reaches Raw Input, the
   only thing that names the keyboard, and one it holds back reaches it only after the hook answered. No wait joins the
   two. A kernel driver, a library injected into every application and a guess from the last keyboard used are refused.
 - Two keyboards of one model are one entry. The keyboard's setting replaces the whole key, never a mix of fields.
