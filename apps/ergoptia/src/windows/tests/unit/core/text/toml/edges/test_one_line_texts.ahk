@@ -18,7 +18,7 @@ _TOLT_Rows(Rows) {
 	Wanted := []
 	for Row in Rows
 		Wanted.Push(["s:" . _TOLT_Text(Row[2]), _TOLT_Text(Row[1])])
-	_TLSB_Rows(TOML_OneLineTexts, Wanted)
+	AssertEqual("", _TLSB_Mismatches(TOML_OneLineTexts, Wanted), "every row answers as stated")
 }
 
 _TOLT_Untouched() {
