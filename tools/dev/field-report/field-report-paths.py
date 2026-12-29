@@ -18,20 +18,10 @@ import os
 import pathlib
 import shlex
 import sys
-import tomllib
 
-
-def load(path):
-    """Returns one parsed TOML file.
-
-    Args:
-        path: The TOML file.
-
-    Returns:
-        The parsed document.
-    """
-    with path.open("rb") as handle:
-        return tomllib.load(handle)
+# Beside this script, wherever it was loaded from.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import field_toml  # noqa: E402
 
 
 def folder(base, segments, app):
@@ -81,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("shared", type=pathlib.Path, help="the _shared folder of the clone")
     arguments = parser.parse_args()
-    dirs = load(arguments.shared / "core/fs/data/paths/app_dirs.toml")
+    dirs = field_toml.load(arguments.shared / "core/fs/data/paths/app_dirs.toml")
     # The folder is the application's file stem in the
     # manifest/products.json of the clone this script belongs to.
     products = json.loads(
@@ -94,7 +84,7 @@ def main():
     files = logs["files"]
     config = dirs["config"]
     paths_file = folder(config["macos"]["base"], config["macos"]["paths_file"], app)
-    paths = load(pathlib.Path(paths_file)) if os.path.isfile(paths_file) else {}
+    paths = field_toml.load(pathlib.Path(paths_file)) if os.path.isfile(paths_file) else {}
     config_dir = override(paths, config["override_key"]) or folder(
         config["macos"]["base"], config["macos"]["segments"], app
     )
