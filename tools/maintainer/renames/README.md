@@ -34,3 +34,4 @@ A move file holds:
 | `shared-to-common.json` | `apps/ergoptia/src/_shared` to `apps/ergoptia/src/common` |
 
 `drill.sh` rehearses a move in a scratch worktree (rename-folder.md, Drill).
+`follow.sh` brings a branch over a move that landed after it left.

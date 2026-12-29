@@ -277,15 +277,19 @@ that holds the commits before the rename:
 
 #### Bring another branch over the rename
 
-A branch that left before the rename first runs the rename itself, so both
-sides hold the same paths. From its tip, with the move file of `dev` whose
-`applied` field is removed in the working copy:
+A branch that left before the rename runs one command, then merges the rest
+of `dev` as usual:
 
-1. commit everything, then run the renamer with `--apply` and commit. New
-   files under `_shared/` move with the folder and their mentions of the
-   name are rewritten by the same rules;
-2. merge or rebase on `origin/dev`: only true conflicts are left;
-3. `npm run gen`, then `npm run merge:check-scans`.
+```sh
+bash tools/maintainer/renames/follow.sh <rename commit> tools/maintainer/renames/shared-to-common.json
+```
+
+Take the script from `origin/dev` when the branch does not hold it yet. It
+merges the commit before the rename, where only the true conflicts of the
+branch appear, applies the same rename to the result, then records the rename
+commit as merged. The files the branch added under `_shared/` move with the
+folder, and the old name inside them is rewritten by the same rules.
+Finish with `npm run merge:check-scans`.
 
 ### 5.1 One reusable folder renamer (maintainer, 2026-12-28; _additive_)
 

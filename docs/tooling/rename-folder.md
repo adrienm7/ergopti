@@ -93,5 +93,12 @@ a scratch worktree, without touching the checkout. It does the following:
 4. it runs `verify-change` over that commit, which runs every gate because
    every file changes.
 
+## A branch made before the move
+
+`tools/maintainer/renames/follow.sh <rename commit> <move file>` brings it
+over: it merges the commit before the rename, applies the same rename to the
+result, then records the rename commit as merged. The files the branch added
+in the folder move too.
+
 `tools/test/test-rename-folder.cjs` tests the tool on a planted checkout,
 then plans every pending move on the live tree.

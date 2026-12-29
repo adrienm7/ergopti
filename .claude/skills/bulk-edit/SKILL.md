@@ -96,8 +96,8 @@ one tool per kind of move, reused for every later rearrangement
 - `tools/maintainer/rename-folder.cjs --move=<tools/maintainer/renames/x.json>`:
   a folder that code still names (such as `_shared`). The move file holds the
   rules as data, and `tools/maintainer/renames/drill.sh` rehearses the move in
-  a scratch worktree. A branch made before the move follows it with the same
-  file (`docs/plans/restructure-final.md`, section 5).
+  a scratch worktree. A branch made before the move follows it with
+  `tools/maintainer/renames/follow.sh <rename commit> <move file>`.
 
 Add a move file or a keep rule; never edit the tools for one move.
 
