@@ -46,7 +46,6 @@ local NativePath = require("core.fs.engine.native_path")
 local TableUtil = require("core.text.engine.table_util")
 local SourceIdentity = require("core.fs.engine.module_source_identity")
 local source_sibling, source_same = SourceIdentity.sibling, SourceIdentity.same
-local source_normalize = SourceIdentity.normalize
 local source_directory = require("core.fs.engine.module_source_directory").capture()
 
 -- Resolved softly, like toml_codec.writer: macOS has its ring-buffer logger,
@@ -101,19 +100,15 @@ local canonical_decode = assert(rawget(TomlCodec, "decode_with_shapes"))
 ---
 --- A checkout keeps the driver beside the shared tree (<root>/linux/shortcuts/adapters,
 --- <root>/_shared); every package (.deb, .rpm, AppImage, Flatpak) ships the
---- shared tree inside the driver root (<root>/adapters, <root>/_shared).
---- Accepting only the first refused the native configuration ports in every
---- package: config.toml could not be read and the daemon died at startup.
---- The shared tree's folder has one name in a checkout and may have another in a
---- package (the Linux driver's common_folder.lua), so the name is read from where this
---- module sits and never spelled here.
+--- shared tree inside the driver root, where its folder may have another name: the
+--- name is read from where this module sits. Accepting one layout or one name
+--- refused config.toml in every package and the daemon died at startup.
 --- @param adapter_source string The adapter function's debug source.
 --- @param own_source string This module's debug source.
 --- @param folder string The driver folder in a checkout ("linux", "macos").
 --- @return boolean
 local function native_adapter_in_layout(adapter_source, own_source, folder)
-	local own_file = (source_normalize(own_source, source_directory) or ""):match("/([^/]+/settings/engine/migration/migrate%.lua)$")
-	if own_file == nil then return false end
+	local own_file = (SourceIdentity.normalize(own_source, source_directory) or ""):match("/([^/]+/settings/engine/migration/migrate%.lua)$")
 	for _, suffix in ipairs({ folder .. "/core/fs/adapters/file_system.lua", "core/fs/adapters/file_system.lua" }) do
 		local expected = source_sibling(adapter_source, suffix, own_file, source_directory)
 		if source_same(own_source, expected, source_directory) then return true end
