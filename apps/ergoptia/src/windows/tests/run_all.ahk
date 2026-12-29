@@ -1260,6 +1260,7 @@ global _AhkSubDir := ""
 #Include unit/platform/system/test_accessibility.ahk
 #Include unit/platform/system/test_native_keyboard_walk.ahk
 #Include unit/tray/test_notify_icon.ahk
+#Include unit/tray/test_notify_icon_exports.ahk
 #Include unit/tray/test_notify_icon_gdi_calls.ahk
 #Include unit/tray/test_menu_font.ahk
 #Include unit/tray/test_menu_font_pixels.ahk
@@ -1286,8 +1287,11 @@ global _AhkSubDir := ""
 #Include unit/tray/test_notify_icon_worker_answers.ahk
 #Include unit/tray/test_menu_font_answers.ahk
 #Include unit/tray/test_tray_menu_frame_intrinsics.ahk
+#Include unit/tray/test_tray_menu_native_calls.ahk
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
+#Include unit/platform/clipboard/test_clipboard_native_ledger.ahk
 #Include unit/platform/clipboard/test_native_editor_ports.ahk
+#Include unit/platform/clipboard/test_native_editor_calls.ahk
 #Include unit/platform/clipboard/test_clipboard_debt_lifecycle.ahk
 #Include unit/platform/clipboard/test_clipboard_data_owner.ahk
 #Include ../menu/engine/command_origin.ahk
