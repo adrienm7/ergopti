@@ -49,15 +49,15 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: a64e91b2bfe8 -->
+<!-- translates: 6de0547b4b98 -->
 
 - `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la
   façon de les compter.
 - `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.
 - `catalog/common/excluded_apps.json` : les applications où la couche se tait.
-- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La
-  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et
-  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.
+- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les
+  reçoit : elles servent à construire les fichiers de mots d’une version. La commande
+  `node tools/build/build-dictionaries.cjs` écrit `fr.txt` et `en.txt`, qui ne se modifient jamais à la main.
 - `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à
   l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.
 - `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande

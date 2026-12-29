@@ -4,18 +4,15 @@
  * ==============================================================================
  * MODULE: Dictionary Builder
  * DESCRIPTION:
- * Builds the compact word dictionaries of the offline autocorrection and word
- * completion layer ({ergoptia.docs}/design/dictionary-autocorrect.md) and the Ergopti key
- * neighbour table its edit costs read, or checks that the committed files are
- * current (--check).
+ * Builds the word lists of the offline autocorrection and word completion layer
+ * ({ergoptia.docs}/design/dictionary-autocorrect.md), or checks that the committed files
+ * are current (--check).
  *
  * WHY A BUILD STEP:
- * The drivers must load a dictionary in a few native string splits, without
- * folding accents or ranking words at run time (AutoHotkey would spend seconds
- * on 170,000 words). Everything a decision needs that does not depend on what
- * the user types is computed here: the frequency of every word (zipf10), the
- * accent restorations that are unambiguous, the completion buckets in
- * frequency order and the letters that sit next to each other on Ergopti.
+ * The word engine must not fold accents nor rank words at run time. Everything a
+ * decision needs that does not depend on what the user types is computed here:
+ * the frequency of every word (zipf10), the accent restorations that are
+ * unambiguous and the completion buckets in frequency order.
  *
  * SOURCES (licences in {dictionary.package}/catalog/common/dictionaries/sources.json):
  *   - fr: Lexique 4.10 (CC BY-SA 4.0), word forms and subtitle frequencies.
@@ -46,7 +43,6 @@ const { listedWords, typedAsIs } = require('../lib/inflected-words.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
 const DATA = repoPaths.abs('dictionary.package', 'catalog/common');
 const OUT_DIR = path.join(DATA, 'dictionaries');
 const SOURCES = path.join(OUT_DIR, 'sources.json');
@@ -55,19 +51,12 @@ const CHARSET = path.join(DATA, 'charset.txt');
 const CONSTANTS = path.join(DATA, 'constants.toml');
 const LANGUAGES = repoPaths.abs('dictionary.package', 'catalog/languages');
 const LANGUAGE_FOLDER = { fr: 'french', en: 'english' };
-const NEIGHBOURS = path.join(DATA, 'keyboard_neighbours.txt');
-const LAYOUT = repoPaths.abs('layouts.registry', 'ergopti', 'sources', 'ergopti.toml');
-const PHYSICAL_KEYS = path.join(SHARED, 'layouts', 'data', 'keycodes', 'physical_keys.json');
 // The strings Ergoptia.exe must not carry (tools/test/test-windows-exe-av-surface.cjs):
-// the Windows bundle embeds the dictionaries, so a word matching one of them
-// (French « keylogger ») is left out rather than flagged by an antivirus.
+// a word matching one of them (French « keylogger ») is left out of the lists, so
+// that no file made from them can be flagged by an antivirus.
 const AV_SURFACE = path.join(ROOT, 'tools', 'ci', 'security/windows-exe-av-surface.json');
 
 const FORMAT_VERSION = 1;
-// Two keys are neighbours when their centres are at most this far apart, in
-// key widths: one key across on a row, the two keys touching above or below
-// on the staggered rows.
-const NEIGHBOUR_DISTANCE = 1.15;
 
 // =========================================
 // =========================================
@@ -227,10 +216,8 @@ const byFrequency = (a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1
  */
 function renderDictionary(language, words, source, charset, constants) {
 	const build = constants.build;
-	const completion = constants.completion;
-	if (build.completion_bucket_length > completion.min_prefix_length) {
-		throw new Error('[build] completion_bucket_length exceeds [completion] min_prefix_length');
-	}
+	if (build.completion_bucket_length > build.completion_min_length)
+		throw new Error('[build] completion_bucket_length exceeds completion_min_length');
 	const entries = [...words.entries()].sort(byFrequency);
 
 	// The alphabet: the letters the language's words use, in charset order.
@@ -238,14 +225,9 @@ function renderDictionary(language, words, source, charset, constants) {
 	for (const [word] of entries) for (const ch of word) used.add(ch);
 	const alphabet = [...charset.keys()].filter((ch) => used.has(ch)).join('');
 
-	// The frequent words, grouped by zipf10, most frequent group first: the
-	// only words a correction or a completion may produce, hashed at load.
-	if (
-		build.frequent_min_zipf10 > constants.correction.min_candidate_zipf10 ||
-		build.frequent_min_zipf10 > completion.min_zipf10
-	) {
-		throw new Error('[build] frequent_min_zipf10 exceeds a correction or completion threshold');
-	}
+	// The frequent words, grouped by zipf10, most frequent group first.
+	if (build.frequent_min_zipf10 > build.completion_min_zipf10)
+		throw new Error('[build] frequent_min_zipf10 exceeds completion_min_zipf10');
 	const groups = new Map();
 	for (const [word, z] of entries) {
 		if (z < build.frequent_min_zipf10) continue;
@@ -253,8 +235,7 @@ function renderDictionary(language, words, source, charset, constants) {
 		groups.get(z).push(word);
 	}
 
-	// Every word, sharded by its first two letters: the « is it a word? »
-	// guard parses one shard the first time a word of it is typed.
+	// Every word, sharded by its first two letters.
 	const shards = new Map();
 	for (const word of [...words.keys()].sort()) {
 		const shard = [...word].slice(0, 2).join('');
@@ -281,9 +262,11 @@ function renderDictionary(language, words, source, charset, constants) {
 	}
 
 	// Completion buckets: the most frequent long-enough words, by folded prefix.
-	const minLength = completion.min_prefix_length + completion.min_extra_letters;
 	const vocabulary = entries
-		.filter(([word, z]) => z >= completion.min_zipf10 && [...word].length >= minLength)
+		.filter(
+			([word, z]) =>
+				z >= build.completion_min_zipf10 && [...word].length >= build.completion_min_length
+		)
 		.slice(0, build.completion_vocabulary_size);
 	const buckets = new Map();
 	for (const [word] of vocabulary) {
@@ -321,58 +304,9 @@ function renderDictionary(language, words, source, charset, constants) {
 	return lines.join('\n') + '\n';
 }
 
-// ==============================================
-// ==============================================
-// ======= 4/ Ergopti key neighbours ============
-// ==============================================
-// ==============================================
-
-/**
- * The letters next to each letter on Ergopti's base layer, on an ISO board.
- * @param {Map} charset Letters.
- * @returns {string} The neighbour file's text.
- */
-function renderNeighbours(charset) {
-	const layout = parse(fs.readFileSync(LAYOUT, 'utf8'));
-	const base = layout.layers.find((layer) => layer.id === 'base');
-	const physical = JSON.parse(fs.readFileSync(PHYSICAL_KEYS, 'utf8')).keys;
-	const placed = [];
-	for (const [code, binding] of Object.entries(base.keys)) {
-		const text = typeof binding.text === 'string' ? binding.text : null;
-		const geometry = physical[code] && physical[code].geometry && physical[code].geometry.iso;
-		if (!text || !charset.has(text) || !geometry) continue;
-		placed.push({ text, row: geometry.row, x: geometry.col + (geometry.width || 1) / 2 });
-	}
-	const neighbours = new Map();
-	for (const a of placed) {
-		for (const b of placed) {
-			if (a === b) continue;
-			const dy = a.row - b.row;
-			const distance = Math.hypot(a.x - b.x, dy);
-			if (Math.abs(dy) > 1 || distance > NEIGHBOUR_DISTANCE) continue;
-			if (!neighbours.has(a.text)) neighbours.set(a.text, new Set());
-			neighbours.get(a.text).add(b.text);
-		}
-	}
-	const order = [...charset.keys()];
-	const lines = [
-		'# _shared/dictionary/data/keyboard_neighbours.txt',
-		`# Generated by tools/build/build-dictionaries.cjs from ${repoPaths.rel('layouts.registry', 'ergopti', 'sources', 'ergopti.toml')}`,
-		'# (base layer, ISO geometry of physical_keys.json); do not edit.',
-		'# Each line: a letter, one space, the letters on the keys touching it. A',
-		'# substitution between neighbours costs [correction] cost_adjacent_substitution.'
-	];
-	for (const letter of order) {
-		if (!neighbours.has(letter)) continue;
-		const list = [...neighbours.get(letter)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-		lines.push(`${letter} ${list.join('')}`);
-	}
-	return lines.join('\n') + '\n';
-}
-
 // ==================================
 // ==================================
-// ======= 5/ Entry point ===========
+// ======= 4/ Entry point ===========
 // ==================================
 // ==================================
 
@@ -443,7 +377,6 @@ function main(argv) {
 	const problems = [];
 	const outputs = [];
 
-	outputs.push([NEIGHBOURS, renderNeighbours(charset)]);
 	const forbidden = Object.values(
 		JSON.parse(fs.readFileSync(AV_SURFACE, 'utf8')).bundle.forbidden
 	).map((pattern) => new RegExp(pattern, 'i'));

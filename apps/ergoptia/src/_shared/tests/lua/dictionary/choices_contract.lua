@@ -14,7 +14,7 @@ local Choices = require("dictionary.engine.choices")
 
 local LEDGER = { category = "category", correction_section = "correction", completion_section = "completion",
 	accept_label_key = "key" }
-local CONSTANTS = { ledger = LEDGER, completion = { min_prefix_length = 3, min_extra_letters = 2 } }
+local CONSTANTS = { ledger = LEDGER, completion = require("tests.lua.dictionary.learned_computer").CONSTANTS.completion }
 
 --- The settings of a case over those that correct and complete.
 local function settings_with(changes)
