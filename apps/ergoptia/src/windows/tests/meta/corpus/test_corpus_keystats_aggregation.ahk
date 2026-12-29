@@ -426,10 +426,10 @@ _KlgAggCorpus_RunVector(Vec) {
 		AssertEqual(Vec["expected"]["chars_class_punct"], Cc["punct"], "the comma is punctuation")
 	}
 	else if (Id = "synthetic_output_keeps_the_finger_streak") {
-		; The corpus names macOS virtual keycodes; this driver keys its finger map
-		; on VK codes (KLW_VK_FINGER, a deliberate third map), so the vector is
-		; replayed with its three typed keys under their VK codes: F, G and V.
-		VkOf := Map(3, 0x46, 5, 0x47, 9, 0x56)
+		; The corpus names macOS virtual keycodes; this driver reads the finger of
+		; the scan code, so the vector is replayed with its three typed keys under
+		; their scan codes: F, G and V.
+		ScanCodeOf := Map(3, 0x21, 5, 0x22, 9, 0x2F)
 		KLW_ResetBatch()
 		KLW.ctx := Map()
 		for Entry in Vec["events"] {
@@ -437,7 +437,7 @@ _KlgAggCorpus_RunVector(Vec) {
 			for Ev in Entry["events"] {
 				Meta := Map()
 				for MetaKey, MetaValue in Ev["meta"]
-					Meta[MetaKey] := (MetaKey = "kc") ? VkOf[MetaValue] : MetaValue
+					Meta[MetaKey = "kc" ? "sk" : MetaKey] := (MetaKey = "kc") ? ScanCodeOf[MetaValue] : MetaValue
 				Events.Push(Map("char", Ev["char"], "delay", Ev["delay"], "meta", Meta))
 			}
 			_KlgAggCorpus_ReplayEvent(Map("type", Entry["type"], "app", Entry["app"],

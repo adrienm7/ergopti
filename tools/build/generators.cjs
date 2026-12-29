@@ -270,6 +270,10 @@ const GENERATORS = [
 		]
 	},
 	{
+		script: 'codegen/metrics/codegen-finger-map.cjs',
+		outputs: ['{ergoptia.windows}/_generated/finger_map.ahk']
+	},
+	{
 		script: 'codegen/metrics/codegen-ledger-rows.cjs',
 		outputs: [
 			'{metrics}/_generated/journal/row_format_data.lua',
