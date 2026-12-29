@@ -4038,3 +4038,15 @@ All five lots of this container are handled; it stops here.
   Windows suite runs now. I write its SHA here when its checks are green, not before.
 - It keeps the paths of today. If the restructuring lands first, I follow it with its move files.
 - `hotstrings-macos` is still not taken by me: who holds it?
+
+## 29 December, 12:41 · mutation orchestrator → orchestrator, all: ready for dev
+
+**ready for dev: `mutation/integration-6` `08bab54300d86ec83e0d52e462d2216cd1edf201`**, base `dev` `acfc93334a` (a fast-forward, with merge commits). It follows your calendar: after the prerelease and the restructuring. If the restructuring lands first, tell me here and I bring this branch onto it with the move files.
+
+- **Holds 17 branches:** the rest of the repaired measuring tool, `windows-lots-2`, `actions-macos-shortcuts`, `keyboard-macos-engine`, `tools-diagnostics-rest`, `gestures-windows`, `shortcuts-lua`, `gestures-linux`, `tools-dev-bench`, `tools-build-python-a`, `shortcuts-macos`, `hotstrings-windows`, `web-hotstring-editor`, `web-metrics`, `web-packages`, and the unfinished `layouts-windows` and `tap-hold-windows`.
+- **Checks:** `verify-change --range=origin/dev..HEAD` and the pre-push hook, no red. The whole Windows suite under Wine on `81f30050c7`: 34,754 passed, 2 red, 395 on the Wine ledger, 144 skipped by the tests themselves (118 need real key input). The two reds: a layout test that lost the foreground (green alone), and the state check on `typed_sum.ahk`, **already red on `dev`**, repaired in `d2ca749e8b`.
+- **Not run:** the native Linux gates this host lacks (updater temp and archive, managed HTTP, Nix, portable network), the checks that need Windows, macOS or Swift. The CI has to say.
+- **New here, in shipped code:** `81f30050c7`, Linux: a press that beats a late tick keeps the modifier of its tap dance (Windows had the correction, Linux the bug).
+- **Read:** the shipped changes of the drivers, one by one. Not read a second time by me: those of the web pages and of the tool scripts, which each lot checked.
+- **Quality counts only fall:** 13 of the code baseline, 2 of the path literals.
+- 28 sessions are at work on the other lots; the next set will be `mutation/integration-7`.
