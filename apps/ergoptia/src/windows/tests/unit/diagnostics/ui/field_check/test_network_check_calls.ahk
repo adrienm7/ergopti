@@ -88,6 +88,7 @@ _NCC_Pac(Size) {
 _NCC_Judged() {
 	Maximum := NetworkCheck_PacMaxBytes()
 	AssertEqual("ok", NetworkCheck_JudgePac(200, _NCC_Pac(Maximum)), "the largest script")
+	_LXO_With(FSReadStrict, _CWRU_Throw.Bind("gone"), () => AssertEqual(Maximum, NetworkCheck_PacMaxBytes(), "read once"))
 	AssertEqual("error", NetworkCheck_JudgePac(200, _NCC_Pac(Maximum + 1)))
 	AssertEqual("error", NetworkCheck_JudgePac(404, _NCC_Pac(20)))
 	AssertEqual("error", NetworkCheck_JudgePac(200, ""))
