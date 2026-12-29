@@ -264,11 +264,132 @@
 			"reason": "Adding or removing zero turns the same text into the same number."
 		},
 		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, RollbackFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, RollbackFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, CleanupFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Failure := 0, CleanupFailure := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The number stands for « no failure »: every use asks IsObject first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "Handle := Map(\"Fn\", 0, \"Interval\", 0, \"Fired\", false,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Both values are replaced two lines below, before the handle reaches anyone; the wrapper built in between reads only WrapperEpoch."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "The next line reads its message inside a try: without a failure it says nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "The next line reads its message inside a try: without a failure it says nothing."
+		},
+		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
 			"source": "Disposition := Buffer(1, 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A buffer of two bytes: Windows is told that one counts. The change of the byte itself, spelled the same, is killed."
+			"reason": "The size of the buffer: Windows is told that one byte counts, and the second one is never read.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
@@ -282,7 +403,8 @@
 			"source": "LengthOffset := A_PtrSize == 8 ? 16 : 8",
 			"original": "8",
 			"replacement": "9",
-			"reason": "This is the offset of a 32-bit process, which no build of the driver is. The other 8 of the line, spelled the same, is killed."
+			"reason": "The last 8 is the offset of a 32-bit process, which no build of the driver is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",
@@ -429,7 +551,16 @@
 			"source": "Closed := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+			"reason": "Set before the reading starts: its finally gives Closed a value on every path before it is read, and an earlier return skips the reading altogether.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Closed := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Set before the reading starts: its finally gives Closed a value on every path before it is read, and an earlier return skips the reading altogether.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -443,7 +574,16 @@
 			"source": "Content := false",
 			"original": "Content := false",
 			"replacement": "",
-			"reason": "The end of the reading always gives this variable its value, or it still holds the one of the start."
+			"reason": "In the catch of the reading: what raises there comes before Content is given the bytes, so it still holds the false of the start.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Content := false",
+			"original": "Content := false",
+			"replacement": "",
+			"reason": "In the catch of the reading: what raises there comes before Content is given the bytes, so it still holds the false of the start.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -464,14 +604,16 @@
 			"source": "Detail := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The publication empties it before anything reads it."
+			"reason": "FSWriteUtf8ReplaceStrict hands Detail to FSWriteReplaceOwned, whose first line empties it before anything reads it.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "Detail := \"\"",
 			"original": "Detail := \"\"",
 			"replacement": "",
-			"reason": "The publication empties it before anything reads it."
+			"reason": "FSWriteUtf8ReplaceStrict hands Detail to FSWriteReplaceOwned, whose first line empties it before anything reads it.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -632,7 +774,16 @@
 			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Every byte of this buffer is written, by the next lines or by Windows, before anything reads it."
+			"reason": "GetFileInformationByHandleEx writes the whole FILE_BASIC_INFO before it is read, and a refused read throws before any byte is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "Info := Buffer(FS_BASIC_INFO_BYTES, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "GetFileInformationByHandleEx writes the whole FILE_BASIC_INFO before it is read, and a refused read throws before any byte is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -653,21 +804,24 @@
 			"source": "NativeError := 0",
 			"original": "NativeError := 0",
 			"replacement": "",
-			"reason": "The number is only written after the move answered: when the move raises it still holds the 0 of the start."
+			"reason": "In the catch of the move: the number is only written after the move answered, so when it raises it still holds the 0 of the first line.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "NativeOpenError := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The reading replaces it before anything reads it."
+			"reason": "FSReadWithStatus hands it to FSConfigReadUtf8Exact, whose first line sets it to 0 before anything reads it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "NativeOpenError := 0",
 			"original": "NativeOpenError := 0",
 			"replacement": "",
-			"reason": "The reading replaces it before anything reads it."
+			"reason": "FSReadWithStatus hands it to FSConfigReadUtf8Exact, whose first line sets it to 0 before anything reads it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -814,7 +968,24 @@
 			"source": "if !IsObject(FH)",
 			"original": "!IsObject(FH)",
 			"replacement": "(false)",
-			"reason": "Windows answers a file object or raises; and what the next line does with anything else raises inside the same try, whose catch gives the same answer."
+			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises, here inside the try whose catch gives the same false.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "The opener answers a file object or raises; with anything else the write or the Close of the next lines raises in the same try, whose catch gives the same false.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "if !IsObject(FH)",
+			"original": "!IsObject(FH)",
+			"replacement": "(false)",
+			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises: the refusal of this line is never taken.",
+			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -835,14 +1006,16 @@
 			"source": "if !Written || Written >= Size",
 			"original": ">=",
 			"replacement": ">",
-			"reason": "A path that fits is counted without its end and one that does not with it: the size given is never the answer."
+			"reason": "GetFullPathNameW answers the length without its end when the path fits and the size with its end when it does not: never the size given.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "if (AdmissionFn is Integer) && AdmissionFn == 0",
 			"original": "(AdmissionFn is Integer) && AdmissionFn == 0",
 			"replacement": "(false)",
-			"reason": "The admitted rename takes 0 as a yes and renames in the same way."
+			"reason": "In FSWriteReplaceOwned: FSConfigHeldRename takes the admission 0 as a yes and renames the held stage in the same way.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -870,7 +1043,8 @@
 			"source": "if Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -919,7 +1093,8 @@
 			"source": "if FSWriteReplaceOwned(Path, Content, Suffix, &Detail, 0, 0, FinalAdmission,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The first 0 stands for no stage of its own: HasMethod refuses any number. The second one is killed."
+			"reason": "The first 0 stands for no stage of its own: HasMethod refuses any number. The second one is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -961,14 +1136,16 @@
 			"source": "if Move != FSAtomicMoveCreate || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "if Move != FSAtomicMoveReplace || Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1024,7 +1201,24 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "This line follows the comparison of a function name with itself, which is never different. The other lines with this text are killed."
+			"reason": "In FSRead: FileOpen of AutoHotkey v2 answers a file object or raises, so the refusal above this line is never taken.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
+			"occurrence": 70
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
+			"occurrence": 73
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1073,14 +1267,16 @@
 			"source": "|| Accept != _FSNativeAdmissionAccepted || !Accept.Call(AdmissionFn)",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The first || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "|| Accept != _FSNativeAdmissionAccepted || Rename != _FSHeldRename",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
+			"reason": "The second || joins two comparisons of a static with the function it was set to, both false whatever happens: false && false is false || false.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1185,7 +1381,16 @@
 			"source": "if !db",
 			"original": "!db",
 			"replacement": "(false)",
-			"reason": "The next call refuses a missing database by itself, with the same answer."
+			"reason": "In SQLite_Close: no overlay is kept under 0, and sqlite3_close_v2 of a null pointer is a no-op; the function answers nothing either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
+			"source": "if !db",
+			"original": "!db",
+			"replacement": "(false)",
+			"reason": "In SQLite_OpenPrivateDisk: SQLite_Exec and then SQLite_Close refuse the missing connection by themselves, and 0 is answered the same.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/engine/sqlite3.ahk",
@@ -1256,6 +1461,30 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The callee asks whether the bundle is an object: neither number is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/i18n.ahk",
+			"source": "I18nSetLocale(Code, WriterFn := 0, NotifyFn := 0, TimerFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
@@ -1370,6 +1599,78 @@
 			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
 		},
 		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "FileGetTime reads the modification time when the kind is empty, as with \"M\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "FileGetTime reads the modification time when the kind is empty, as with \"M\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if (StrLen(RawJson) && Ord(SubStr(RawJson, 1, 1)) = 0xFEFF)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Ord reads only the first character of the text it is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nFallbacksWarmed) || !IsSet(_I18nCacheEn)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "|| !IsSet(_I18nCacheEnLoaded) || !IsSet(_I18nCacheFr)",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "The seven caches are declared in one block, so before it all of them are unset and each side of the change is true."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_I18nEnsureActiveLoaded asks the same question first: calling it while the catalogue is loaded changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "_I18nEnsureActiveLoaded asks the same question first: calling it while the catalogue is loaded changes nothing."
+		},
+		{
 			"file": "{ergoptia.windows}/core/i18n/engine/product_names.ahk",
 			"source": "if !InStr(Text, \"{@\", true)",
 			"original": "!InStr(Text, \"{@\", true)",
@@ -1402,7 +1703,8 @@
 			"source": "if !(Digits is Integer) || Digits <= 0 || Mod(Digits, 2) != 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "One digit is an odd count, which the last condition of the line refuses the same way. The other 0 of the line, spelled the same, is killed."
+			"reason": "One digit is an odd count, which the last condition of the line refuses the same way. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1423,7 +1725,8 @@
 			"source": "ParentDir := SubStr(BundleDir, 1, InStr(BundleDir, \"\\\", , -1) - 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "The path of the bundle never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+			"reason": "The path of the bundle never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1490,17 +1793,11 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
-			"source": "or !(Row[3] is String) or !RegExMatch(Row[3], \"^[0-9a-f]{64}$\")",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A row this lets through names a digest or a size no file has, so the comparison below refuses it with the same answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
 			"source": "return SubStr(Path, InStr(Path, \"\\\", , -1) + 1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed."
+			"reason": "No caller gives a path that ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/bundle.ahk",
@@ -1550,13 +1847,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A driver that does not run from its source has no development root, whatever the value says."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/dev_source.ahk",
-			"source": "_DevSourceWatcher := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Every reader asks whether the watcher is a Map: neither number is one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1647,7 +1937,8 @@
 			"source": "if !(Folder is Map) || !(Folder.Get(\"base\", \"\") is String) || Folder.Get(\"base\", \"\") == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed."
+			"reason": "The first empty text only stands for a missing base whose type is asked for: both are texts. The two other ones of the line, spelled the same, are killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1658,24 +1949,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
-			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"]",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "An empty text and a number are no JSON object: the reader of the next lines refuses them with the same empty answer. The other « || » of the line, spelled the same, is killed by the size limit."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"] {",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "An empty text is no JSON: the reader of the next lines refuses it with the same empty answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
-			"source": "if !(Text is String) || Text == \"\" || StrPut(Text, \"UTF-8\") - 1 > Spec[\"max_request_bytes\"] {",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "An empty text and a number are no JSON object: the reader of the next lines refuses them with the same empty answer. The other « || » of the line, spelled the same, is killed by the size limit."
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1710,14 +1987,16 @@
 			"source": "this.Handled := 0, this.PendingReport := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed."
+			"reason": "The pending report is only compared with a request, which is an object: no number is one. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "this.PendingReport := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one."
+			"reason": "The number means that there is none, and only IsObject or a comparison with an object reads it: neither number is one.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1731,7 +2010,8 @@
 			"source": "|| !(Folder.Get(\"segments\", 0) is Array) || Folder[\"segments\"].Length == 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed."
+			"reason": "No number is an Array: missing segments are refused either way. The other 0 of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
@@ -1969,21 +2249,24 @@
 			"source": "if !(Record is Map)",
 			"original": "!(Record is Map)",
 			"replacement": "(false)",
-			"reason": "ReloadTerminalHandoffRefuse asks the same question first and refuses what is no record with the same answer."
+			"reason": "ReloadTerminalHandoffRefuse asks the same question first and refuses what is no record with the same answer.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return false » of the file, spelled the same, is killed."
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers when its compensation failed is read by nobody: its only caller in the driver answers true whatever it says. Its first « return false », which a test reads, and every other one of the file are killed.",
+			"occurrence": 52
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "What _ReloadTerminalHandoffCompleteStop answers is read by nobody: its only caller answers true whatever it says. Every other « return true » of the file, spelled the same, is killed."
+			"reason": "What _ReloadTerminalHandoffCompleteStop answers for an abandoned reload is read by nobody: its only caller in the driver answers true whatever it says. Every other « return true » of the file is killed.",
+			"occurrence": 16
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
@@ -2046,14 +2329,8 @@
 			"source": "Owned := Folder = Root || InStr(Folder . \"\\\", Root . \"\\\") == 1",
 			"original": "\"\\\"",
 			"replacement": "\"\"",
-			"reason": "The folder that equals the root is owned by the first condition; any other one below the root holds « root\\ » with or without the added backslash. The other backslash of the line, spelled the same, is killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
-			"source": "Owner := Map(\"Phase\", \"Confirming\")",
-			"original": "\"Phase\"",
-			"replacement": "\"\"",
-			"reason": "The phase is only compared with \"Ready\": a removal without one is refused as one that is being confirmed."
+			"reason": "The folder that equals the root is owned by the first condition; any other one below the root holds « root\\ » with or without the added backslash. The other backslash of the line, spelled the same, is killed.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
@@ -2521,7 +2798,8 @@
 			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The empty alternative it adds only leaves an empty key to the exact walk."
+			"reason": "The first one, in the comparison: the empty alternative it adds to the guard only leaves an empty key to the exact walk, which reads the same members.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -2654,7 +2932,8 @@
 			"source": "val := _JsonParseValue(&text, &pos, 0, 0, true)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them. The depth, spelled the same, is killed."
+			"reason": "The second number says that there are no fast patterns. With the other one each search for them raises in its try, and the exact walk reads the value as it does without them.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -3294,6 +3573,70 @@
 			"reason": "The path of the file never ends with a backslash, so a search that starts one character earlier finds the same backslash. The other 1 of the line, spelled the same, are killed."
 		},
 		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Trimmed := Trim(Text, \" \" . Chr(9))",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "Spaces left around the path miss the two fast patterns, and the element scan trims every segment of them: it finds the same segments."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "} else if !InStr('btnfr\"\\', Escaped, true) || Escaped == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The quoted-key pattern above lets a backslash in only with the character after it, so Escaped is never empty here."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "TOML_ParseInlineTable(Raw, Coerce, Splitter := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first line takes any value that is no object, 0 or 1, as no splitter of the caller's."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Result.CaseSense := \"On\"",
+			"original": "Result.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map of AutoHotkey v2 is already case-sensitive: the line states the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if Pair.Length != 2 || Pair[1] == \"\" || Pair[2] == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The second one, the value: both splitters refuse an empty last element of a strict scan, so the value of a pair of two is never empty. The key is killed.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "Child.CaseSense := \"On\"",
+			"original": "Child.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map of AutoHotkey v2 is already case-sensitive: the line states the default."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "DottedParents[Child] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has is asked of this Map, never the value a parent is kept under."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if RegExMatch(Trimmed, \"^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z\")",
+			"original": "RegExMatch(Trimmed, \"^[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*\\z\")",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it a bare dotted path goes to the element scan, which splits it at the same dots and takes each bare segment as it is, in both modes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/inline_tables.ahk",
+			"source": "if RegExMatch(Trimmed, '^\"[^\"\\\\\\x00-\\x1F\\x7F]*+\"\\z')",
+			"original": "RegExMatch(Trimmed, '^\"[^\"\\\\\\x00-\\x1F\\x7F]*+\"\\z')",
+			"replacement": "(false)",
+			"reason": "A shortcut: without it one quoted segment with neither escape nor control character goes to the element scan, which finds nothing to refuse or unescape in it and gives the same text."
+		},
+		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
 			"source": "HS_EntryActionFields(Entry, &Refusal := \"\") {",
 			"original": "\"\"",
@@ -3679,6 +4022,38 @@
 			"reason": "An empty buffer has no byte to fill. The other zero, its size, is killed."
 		},
 		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "objLen := 0, discarded := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value Windows writes here is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "DllCall(\"RtlMoveMemory\", \"Ptr\", ivWork.Ptr, \"Ptr\", ivBuf.Ptr, \"UPtr\", ivBuf.Size)",
+			"original": "DllCall(\"RtlMoveMemory\", \"Ptr\", ivWork.Ptr, \"Ptr\", ivBuf.Ptr, \"UPtr\", ivBuf.Size)",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The sizing call reads only lengths, not the vector; the copy made again before the second call gives that call the vector."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "if (required <= 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "A size of 1 holds only the terminating NUL: the text read from it is empty, as the early return answers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "required := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "When the sizing call fails it leaves this value; the copy that follows then fails the same way on the same text and also answers an empty buffer."
+		},
+		{
 			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
 			"source": "static Times := Buffer(32, 0), Memory := Buffer(80, 0), Io := Buffer(48, 0)",
 			"original": "0",
@@ -3701,6 +4076,30 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "Windows writes every byte of these three buffers before anything reads them; a refused call raises."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows fills the buffer before anything reads it, and a refusal is answered without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The buffer only receives times nobody reads."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/boot_clock.ahk",
+			"source": "Creation := Buffer(8, 0), Unused := Buffer(8, 0), Now := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "GetSystemTimePreciseAsFileTime fills the buffer before anything reads it; it cannot fail."
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/boot_profiler.ahk",
@@ -4289,6 +4688,38 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Without a path the key is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/file_read_activity.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
 		},
 		{
 			"file": "{ergoptia.windows}/core/logger/engine/wall_clock.ahk",
@@ -5275,6 +5706,22 @@
 			"reason": "The reader asks whether the value is a Map: no number is one."
 		},
 		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "|| !(Data.Get(\"storage_key\", 0) is String) || !(Data.Get(\"direct\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a String."
+		},
+		{
 			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
 			"source": "global _ManagedNetworkWindowsContract := 0",
 			"original": "0",
@@ -5342,6 +5789,78 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "Every reader asks whether the value can be called, which no number can; the retry itself is called only after that question made it available."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Report is Map) || !(Report.Get(\"actions\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither number is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "if !(Action is Map) || !(Action.Get(\"id\", 0) is String) || !(Action.Get(\"label_key\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Neither number is a String."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A report without the field is refused either way: neither text names a cause, a message or a piece of evidence of the policy."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A report without the field is refused either way: neither text names a cause, a message or a piece of evidence of the policy."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/failure_host.ahk",
+			"source": "Cause := Report.Get(\"cause\", \"\"), Key := Report.Get(\"message_key\", \"\"), Evidence := Report.Get(\"evidence\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "A report without the field is refused either way: neither text names a cause, a message or a piece of evidence of the policy."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/adapters/choice_question.ahk",
@@ -5479,6 +5998,20 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The four bytes are written before anything reads them."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/page_background.ahk",
+			"source": "_WebView_DressedWindows[Window.Hwnd] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The dressed windows are read by their handles alone (for Hwnd in): the value beside a handle is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/adapters/page_background.ahk",
+			"source": "Value := Buffer(4, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The next line writes all four bytes of the buffer with NumPut(\"int\") before Windows reads it."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/adapters/terminal_output_preview.ahk",
@@ -6524,6 +7057,20 @@
 			"reason": "Read only for a context without a name, which _TooltipCurrentUiaContext never gives; the two texts then differ only for a process of the mutant's own word that failed to answer."
 		},
 		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "global _TooltipPositionRefinement := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every read asks IsObject or « is TooltipPreviewPositionRequest »: 0 and 1 both mean that no refinement runs."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_refinement.ahk",
+			"source": "CaretFn := TooltipRHasNativeCaret, IdleFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod refuses any number: 0 and 1 both read the idle time from A_TimeIdlePhysical."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/position_receipt.ahk",
 			"source": "Info := Buffer(40, 0)",
 			"original": "40",
@@ -7140,6 +7687,13 @@
 			"reason": "Critical reads an empty argument as \"On\" (measured: A_IsCritical is 16 with either), and the answer is the former state with either."
 		},
 		{
+			"file": "{ergoptia.windows}/core/ui/ui/tooltip/border_gdi_ownership.ahk",
+			"source": "global _TooltipBorderGdiCleanupDebt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The debt is only read through « is Map »: 0 and 1 both mean that no receipt is owed."
+		},
+		{
 			"file": "{ergoptia.windows}/core/ui/ui/tooltip/measure_gdi_ownership.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
@@ -7495,6 +8049,13 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/ui/engine/webview/reading_preferences.ahk",
+			"source": "global _ReadingPrefsValues := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every read asks whether the values are a Map: 0 and 1 both say that the boot has not read them yet."
 		},
 		{
 			"file": "{ergoptia.windows}/core/ui/engine/webview/utils.ahk",
@@ -8038,6 +8599,310 @@
 			"replacement": "\"\"",
 			"occurrence": 2,
 			"reason": "The one reader only asks whether the value is « template »: any other text means the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "PreviousCritical := Critical(\"On\")",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "The section holds one statement, which no timer can split; the variable still holds the state taken at the start of the function, which the next line restores."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Only an Array is read as the source records: 0 and 1 both mean that there are none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "0, 0, 0, 0, 0, MaxBytes)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "0, 0, 0, 0, 0, MaxBytes)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "0, 0, 0, 0, 0, MaxBytes)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "0, 0, 0, 0, 0, MaxBytes)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "Only an Array is read as the source records: 0 and 1 both mean that there are none."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "_LOGGER_TEST_SINK != 0",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "_LOGGER_TEST_SINK != 0",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "_LOGGER_TEST_SINK != 0",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "_LOGGER_TEST_SINK != 0",
+			"replacement": "(true)",
+			"occurrence": 4,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "if _LOGGER_TEST_SINK != 0 {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The call below sits in a try: with no sink, calling the number 0 raises and is swallowed, so asking first changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "_LoggerRepeatForget()",
+			"original": "_LoggerRepeatForget()",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Streaks are written only while collapsing is on, and the only way to turn it off, _LoggerRepeatDisable, forgets them: when this runs there is nothing left to forget."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "Key := Level . Chr(31) . Tag . Chr(31) . Text",
+			"original": "31",
+			"replacement": "32",
+			"occurrence": 1,
+			"reason": "A level is one word without a space: the key still tells every level, tag and text apart."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FirstStamp: \"\", LastStamp: \"\", LastBody: \"\"}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A streak is read only once it counted a repeat, and that repeat wrote the three fields."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FirstStamp: \"\", LastStamp: \"\", LastBody: \"\"}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A streak is read only once it counted a repeat, and that repeat wrote the three fields."
+		},
+		{
+			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
+			"source": "FirstStamp: \"\", LastStamp: \"\", LastBody: \"\"}",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "A streak is read only once it counted a repeat, and that repeat wrote the three fields."
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_publication.ahk",

@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4069,
-		"total": 17489,
+		"files": 4067,
+		"total": 17471,
 		"complex_function": 2998,
-		"dead_export": 399,
+		"dead_export": 381,
 		"long_function": 4869,
 		"duplicate_block": 3291,
 		"long_file": 5624,
@@ -4139,7 +4139,6 @@
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
 			"complex_function": 6,
-			"dead_export": 2,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 3
@@ -6649,7 +6648,7 @@
 			"duplicate_block": 2
 		},
 		"packages/features/gestures/src/linux/adapters/pointer_warp.lua": {
-			"dead_export": 3,
+			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/gestures/src/linux/adapters/touchpad_finder.lua": {
@@ -8117,7 +8116,6 @@
 		},
 		"packages/features/keyboard/src/macos/engine/init.lua": {
 			"complex_function": 34,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 71,
 			"long_function": 14
@@ -8663,9 +8661,6 @@
 			"complex_function": 2,
 			"long_file": 1
 		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_policy.lua": {
-			"dead_export": 1
-		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_session.lua": {
 			"long_function": 1
 		},
@@ -8674,15 +8669,10 @@
 		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/library_host.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/menu.lua": {
-			"dead_export": 1
-		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/presets.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua": {
 			"complex_function": 1
@@ -8702,7 +8692,6 @@
 		},
 		"packages/features/shortcuts/src/linux/engine/accented_shortcuts.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/config_load.lua": {
@@ -8714,13 +8703,11 @@
 		},
 		"packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua": {
 			"complex_function": 5,
-			"dead_export": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/manager.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 9
 		},
@@ -8761,7 +8748,6 @@
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/macos/engine/init.lua": {
-			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 1
 		},
@@ -8770,7 +8756,6 @@
 		},
 		"packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua": {
 			"complex_function": 7,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 8,
 			"long_function": 1
@@ -8791,7 +8776,6 @@
 			"complex_function": 2
 		},
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/actions/test_catalogue_parity.lua": {

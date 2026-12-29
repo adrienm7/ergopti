@@ -30,7 +30,6 @@ from pathlib import Path
 _SPEC = importlib.util.spec_from_file_location(
     "_ergopti_repo_paths", Path(__file__).with_name("_generated") / "repo_paths.py"
 )
-assert _SPEC is not None and _SPEC.loader is not None
 _REPO_PATHS = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_REPO_PATHS)
 
