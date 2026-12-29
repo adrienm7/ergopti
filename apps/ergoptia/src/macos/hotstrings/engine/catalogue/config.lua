@@ -672,6 +672,8 @@ function M.init(opts)
 	if _state.delay_transaction
 		and _state.delay_transaction(delay_projection(overrides), function() return true end) ~= true then
 		_state.writes_blocked = true
+		-- A reload made while the owner was asked may have admitted it.
+		_state.common_admitted = false
 		Logger.error(LOG, "Override delay owner initialization was refused.")
 		return false
 	end
