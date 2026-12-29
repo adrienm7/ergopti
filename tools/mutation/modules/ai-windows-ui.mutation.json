@@ -228,7 +228,16 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_Menu_PublishCandidate: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so Features and the menu state are published together just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_CommitMutationNonCritical: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the profile owner and the live state are committed together just as uninterrupted.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -1345,21 +1354,48 @@
 			"source": "LLM_Menu_CommitMutation(Context, MutateFn, ApplyFn := 0, WriterFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The surviving default is only asked HasMethod(x, \"Call\") or \"is Map\" by every consumer: 1 behaves as 0."
+			"reason": "ApplyFn is only asked HasMethod(ApplyFn, \"Call\"), false for 1 as for 0: nothing is applied after the publication either way.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
 			"source": "NotifyFn := 0, AcquireFn := 0, SettleFn := 0, CollectFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The surviving default is only asked HasMethod(x, \"Call\") or \"is Map\" by every consumer: 1 behaves as 0."
+			"reason": "AcquireFn is only asked HasMethod(AcquireFn, \"Call\"), false for 1 as for 0: ConfigWriteAcquireLifecycleBundle acquires either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "NotifyFn := 0, AcquireFn := 0, SettleFn := 0, CollectFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SettleFn is only asked HasMethod(SettleFn, \"Call\"), false for 1 as for 0: _ConfigFullSaveSettleTerminal settles either way.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "NotifyFn := 0, AcquireFn := 0, SettleFn := 0, CollectFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CollectFn is only asked HasMethod(CollectFn, \"Call\"), false for 1 as for 0: _ConfigCollectFullSaveUpdates collects either way.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
 			"source": "PrepareFn := 0, PublishFn := 0, DurableOutcome := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The surviving default is only asked HasMethod(x, \"Call\") or \"is Map\" by every consumer: 1 behaves as 0."
+			"reason": "PrepareFn is only asked HasMethod(PrepareFn, \"Call\"), false for 1 as for 0: no preparation runs and the pairing with PublishFn is judged the same.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "PrepareFn := 0, PublishFn := 0, DurableOutcome := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "PublishFn is only asked HasMethod(PublishFn, \"Call\"), false for 1 as for 0: _LLM_Menu_PublishCandidate publishes and the pairing with PrepareFn is judged the same.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
@@ -1381,6 +1417,59 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The surviving default is only asked HasMethod(x, \"Call\") or \"is Map\" by every consumer: 1 behaves as 0."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "MutationResult := \"not-confirmed\"",
+			"original": "\"not-confirmed\"",
+			"replacement": "\"\"",
+			"reason": "Read before its reassignment only when the transaction raises, and then only by _LLM_Menu_ObservationEnd, which reports every text but « reentrant-refusal » as not-confirmed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "PreparedOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a PublishFn receives it, and one is accepted only beside a PrepareFn, whose Object has replaced it by then."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "PreparedProfileOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Until the profile owner is prepared, only the last cleanup reads it, and only asks « is Map », which 1 fails as 0 does."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "Port := 0, NotifyFn := 0, AcquireFn := 0, SettleFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NotifyFn of LLM_Menu_CommitApiEntriesMutation: only asked HasMethod(NotifyFn, \"Call\") by the code it reaches, false for 1 as for 0: NotifierSend tells a failure either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "CollectFn := 0, BuildConfigFn := 0, SerializeFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CollectFn of LLM_Menu_CommitApiEntriesMutation: only asked HasMethod(CollectFn, \"Call\") by the code it reaches, false for 1 as for 0: the full state is collected either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "CollectFn := 0, BuildConfigFn := 0, SerializeFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "BuildConfigFn of LLM_Menu_CommitApiEntriesMutation: only asked HasMethod(BuildConfigFn, \"Call\") by the code it reaches, false for 1 as for 0: config.toml is rendered either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
+			"source": "CollectFn := 0, BuildConfigFn := 0, SerializeFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SerializeFn of LLM_Menu_CommitApiEntriesMutation: only asked HasMethod(SerializeFn, \"Call\") by the code it reaches, false for 1 as for 0: the entries are serialized either way.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/menu_main.ahk",
@@ -1520,7 +1609,16 @@
 			"source": "_LLM_Menu_OnWarningInstallClick(ItemName := \"\", ItemPos := 0, MenuObj := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The three menu-callback parameters are never read in the body; their defaults only make the arguments optional, which stays true."
+			"reason": "ItemPos only makes the click callable without arguments: nothing reads it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_OnWarningInstallClick(ItemName := \"\", ItemPos := 0, MenuObj := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MenuObj only makes the click callable without arguments: nothing reads it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
@@ -1552,38 +1650,11 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
-			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "SaveFullConfig and everything it forwards WriterFn to test it only with HasMethod(WriterFn, 'Call'), false for both 0 and 1."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
-			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "TimerFn is only forwarded to _ConfigArmFullSaveRetry, which tests HasMethod(TimerFn, 'Call'): false for both 0 and 1."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
-			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "ExistingOwner is only tested with 'is Object', false for both 0 and 1."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
-			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "CollectFn is only tested with HasMethod(CollectFn, 'Call'), false for both 0 and 1."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
 			"source": "try ReloadAccepted := ReloadPreservingSuspend(0, 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "ExistingBundle is only tested with 'is Object', and when it is not one the acquired bundle replaces it: 1 behaves like 0 in ReloadPreservingSuspend."
+			"reason": "ExistingBundle: only asked « is Object », false for 1 as for 0: the reload acquires its own configuration bundle.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
@@ -1591,13 +1662,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "WriterFn is only used through HasMethod(WriterFn, 'Call'), false for both 0 and 1."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
-			"source": "LLM_Menu_ScheduleBackendLifecycle(false)",
-			"original": "false",
-			"replacement": "true",
-			"reason": "ShowUi only becomes the intent's show_ui, read by the Ollama branch alone. This line runs when the committed backend is 'api', and in production Candidate is the state just published to _LLM_Menu (the configuration bundle is still held), so the captured intent takes the API branch, which never reads it. Only a hand-built Candidate that disagrees with _LLM_Menu could show it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
@@ -1646,7 +1710,56 @@
 			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "WriterFn, NotifyFn, AcquireFn, SettleFn, CollectFn, PrepareFn and PublishFn are each used only through HasMethod(fn, 'Call') (or forwarded to code that does), false for both 0 and 1."
+			"reason": "WriterFn: LLM_Menu_CommitMutation hands it to ConfigCommitBorrowedUpdates, which asks HasMethod(WriterFn, \"Call\"): 1 writes with the production writer as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NotifyFn: LLM_Menu_CommitMutation hands it to the failure reports, which ask HasMethod(NotifyFn, \"Call\"): 1 notifies through NotifierSend as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AcquireFn: LLM_Menu_CommitMutation only asks HasMethod(AcquireFn, \"Call\"): 1 acquires the lifecycle bundle as 0 does.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "SettleFn: LLM_Menu_CommitMutation only asks HasMethod(SettleFn, \"Call\"): 1 settles the pending full save as 0 does.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CollectFn: LLM_Menu_CommitMutation only asks HasMethod(CollectFn, \"Call\"): 1 collects the full state as 0 does.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "PrepareFn: LLM_Menu_CommitMutation only asks HasMethod(PrepareFn, \"Call\"): 1 prepares nothing as 0 does.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "_LLM_Menu_ApplyStandardCommitted, 0, 0, 0, 0, 0, 0, 0, Outcome)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "PublishFn: LLM_Menu_CommitMutation only asks HasMethod(PublishFn, \"Call\"): 1 publishes the candidate as 0 does.",
+			"occurrence": 7
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
@@ -1654,6 +1767,53 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The replacement comes from LLM_PickBestInstalledDisplayName: either a name whose resolved tag is in the installed list, or an installed tag itself. Both resolve before the log_unknown branch, so the flag changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WriterFn: SaveFullConfig and what it hands it to only ask HasMethod(WriterFn, \"Call\"), false for 1 as for 0: the production writer saves.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "TimerFn: only handed to _ConfigArmFullSaveRetry, which asks HasMethod(TimerFn, \"Call\"), false for 1 as for 0: SetTimer arms the retry.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ExistingOwner: only asked « is Object », false for 1 as for 0: the save acquires its own owner.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "SaveResult := SaveFullConfig(0, 0, true, 0, 0, &RequestedGeneration)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CollectFn: only asked HasMethod(CollectFn, \"Call\"), false for 1 as for 0: the production collector reads the state.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "LLM_Menu_ScheduleBackendLifecycle(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_LLM_Menu_ApplyApiEntriesCommitted: this line only runs for the « api » backend of the state just published, still held by the transaction, and the run of that backend never reads show_ui.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/actions.ahk",
+			"source": "if (Candidate[ConfigLeaf.AUTO_PROFILE_FOR_MODEL] and recommended != \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "LLM_RecommendProfileForModel answers one of four profile names, never an empty text nor « mutated »."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
