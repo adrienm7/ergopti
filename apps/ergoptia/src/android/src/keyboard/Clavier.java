@@ -3602,7 +3602,7 @@ public class Clavier
 		outside = false;
 		answered = awaited();
 		hand.postDelayed(unseen, SEEN_MS);
-		if (answered && (c == null || !tells(c))) hand.removeCallbacks(unseen);
+		if (answered && !tells(c)) hand.removeCallbacks(unseen);
 	}
 
 	/** Asks the field where it is; false when it cannot say it. */
