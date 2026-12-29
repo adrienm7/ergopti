@@ -89,6 +89,20 @@ const PEN = {
 	first: { bias: [0.5, 1], scales: [2, 3], weights: Buffer.from([1, 2]).toString('base64') },
 	second: { bias: [4], scales: [5], weights: Buffer.from([3]).toString('base64') }
 };
+/** Two codes of braille, and a reader that says what it was given: the code, its contractions, a likelihood, the cells. */
+const BRAILLE_WORDS = `module.exports = {
+	FILES: { xx: 'braille_xx', xx_contracted: 'braille_xx_contracted' },
+	CASES: { xx_contracted: { likely: { one: 4 }, cells: [['1 2', 'one'], ['0', '']] } },
+	BrailleWords: class {
+		constructor(base, more, weigh) {
+			this.said = [base.id, more.id, weigh ? weigh('one') + weigh('none') : 'unread'];
+		}
+		read(cells) {
+			return cells[0] === '0' ? null : [...this.said, cells.length].join(' ');
+		}
+	}
+};
+`;
 /** How long the Shift of one letter waits for it, in the time of the played keys. */
 const ONE_SHOT_MS = 2000;
 /** An engine that answers with what it was asked, then with one event of each other kind. */
@@ -163,6 +177,13 @@ const item = (trigger, output, more = {}) => ({
 	...more
 });
 
+/** The codes of braille and what reads them. */
+function plantBraille(plant, json) {
+	plant(`${CODEGEN_ID}/touch-keyboard/braille-words.cjs`, BRAILLE_WORDS);
+	json(`${TOUCH}/braille_xx.json`, { _comment: 'where it comes from', id: 'letters' });
+	json(`${TOUCH}/braille_xx_contracted.json`, { _comment: 'its manual', id: 'words' });
+}
+
 /**
  * A sandbox with the data make-assets.mjs reads.
  * @param {object} input Families offered, catalogue presets and family files, layout data.
@@ -179,6 +200,7 @@ function assetsSandbox({ offered, presets, families, data }) {
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-net.cjs`, PEN_NET);
 	plant(`${CODEGEN_ID}/touch-keyboard/pen-shapes.cjs`, PEN_SHAPES);
 	json(`${TOUCH}/pen.json`, PEN);
+	plantBraille(plant, json);
 	json(`${TOUCH}/boards/board-one.json`, BOARD);
 	json(`${TOUCH}/boards/other.json`, { id: 'not a board' });
 

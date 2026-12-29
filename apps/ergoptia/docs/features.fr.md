@@ -97,14 +97,14 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français, lettre par lettre, sans abréviations. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas : TalkBack a son propre clavier braille.
 
-Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ».
+Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 - iOS : Seulement dans le clavier pour Android pour l’instant.
 
-Réglages : Attente des autres points
+Réglages : Code · Attente des autres points
 
 <a id="one-button"></a>
 

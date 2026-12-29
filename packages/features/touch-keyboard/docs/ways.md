@@ -20,11 +20,38 @@ loaded. The board gives signals (`signal` in its file), and one class of the app
 
 - Six dots, three for each hand, pressed together: the letter comes when the last finger lifts. On a wide screen the
   hands stand apart.
-- The code is the uncontracted French one,
-  [CBFU](https://www2.banq.qc.ca/documents/services/services_specialises/services_adaptes/CBFU.pdf), tables 1 to 3
-  (`catalog/common/braille.json`), with its signs for a capital (46, twice for a whole word) and for numbers (6). Its
-  digits are those of table 2, not the older ones of Louis Braille.
+- `brailleCode` chooses one of four codes, two for each language. All are data of the catalog, without a rule for one
+  language in the readers.
+- **French, letter by letter** (`catalog/common/braille.json`):
+  [CBFU](https://www2.banq.qc.ca/documents/services/services_specialises/services_adaptes/CBFU.pdf), tables 1 to 3,
+  with its signs for a capital (46, twice for a whole word) and for numbers (6). Its digits are those of table 2, not the
+  older ones of Louis Braille.
+- **English, letter by letter** (`braille_en.json`): Unified English Braille without contractions,
+  [its rules](https://iceb.org/ueb.html), third edition 2024, sections 3 to 8.
+- **Contracted French** (`braille_fr_contracted.json`): « abrégé orthographique étendu », from the
+  [manual](https://www.avh.asso.fr/nos-solutions/tout-savoir-sur-le-braille/manuel-dabrege-braille-francais) of
+  Association Valentin Haüy, January 2013: 908 words and locutions, 66 groups of letters.
+- **Contracted English** (`braille_en_contracted.json`): section 10 of the same English rules.
 - With `braillePause` above zero, the dots may come one after the other, from a single finger.
+
+### Words of contracted braille
+
+A cell there is a letter, a group of letters or a whole word, by what stands around it. So the whole word is read again at
+each cell (`BrailleWords.java`, a port of `braille-words.cjs`), and what it reads so far stands in the text: nothing is
+lost when a message is sent without a space. Backspace takes the last cell back until the space, then a letter.
+
+- **The order**: the groups are read from the end of the word, since what a cell means depends on the letter that follows.
+- **Two readings**: the rules leave some open. The cells of « musicien » are also those of « musici? » and those of « riz »
+  could be « riez »: the likelier word of the phone is taken. Before the words are read, the first reading stands.
+- **What it reads** (`measure-braille.cjs`): the words of the dictionary, written with the fewest cells the rules allow,
+  then read. In French 99.7 % come back and in English more than 99.9 %, counted by how often each word is written. A
+  letter takes 0.59 cells in French and 0.69 in English. Without the words of the phone, 97.3 % and more than 99.9 %.
+- **The words of the English rules**: of the 1,020 examples of their second appendix, 991 are read right. The others
+  are mostly names made for the example (« Letterkenny ») and signs of whole passages, which are not read.
+- A password, an address and the training are written letter by letter.
+- **Licenses**: only the facts of the codes are taken, which cells stand for which letters, laid out our own way. The
+  English rules are under CC BY-NC-ND 2.5 AU and the French manual names no license: neither their text nor their lists
+  of examples are copied. No table of another program was read.
 
 ## Letters drawn with a finger
 
@@ -94,4 +121,4 @@ stenography are not there: one chord is one letter.
   loops on a real phone yet.
 - TalkBack has a braille keyboard of its own. While it explores by touch it keeps the fingers for itself, so this
   board is for who writes braille without it.
-- Contracted braille and the English code are not there.
+- In braille, the signs of italics and of whole passages, the Roman numerals and the mathematics are not read.

@@ -944,6 +944,13 @@ public final class WordEngine {
 		return user.knows(word) || names.contains(word) || isListed(word);
 	}
 
+	/** How likely a lower-case word is without its sentence, in zipf10; 1 when no text shows it, 0 when it does not exist. */
+	public int likely(String word) {
+		int most = knows(word) ? 1 : 0;
+		if (most > 0) for (Vocabulary vocabulary : languages) most = Math.max(most, aloneOf(vocabulary, word));
+		return most;
+	}
+
 	/** Whether the user alone writes a lower-case word, often enough to be one. */
 	private boolean isOwn(String word) {
 		return user.knows(word) && !isListed(word);

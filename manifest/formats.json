@@ -665,7 +665,15 @@
 		},
 		{
 			"id": "touch-keyboard-braille",
-			"files": ["{packages}/features/touch-keyboard/catalog/common/braille.json"],
+			"files": [
+				"{packages}/features/touch-keyboard/catalog/common/braille.json",
+				"{packages}/features/touch-keyboard/catalog/common/braille_en.json"
+			],
+			"version": 1
+		},
+		{
+			"id": "touch-keyboard-braille-contracted",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/braille_*_contracted.json"],
 			"version": 1
 		},
 		{

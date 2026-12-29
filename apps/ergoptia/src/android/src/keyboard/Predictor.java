@@ -355,6 +355,11 @@ final class Predictor {
 		return l != null && engine.knows(l);
 	}
 
+	/** How likely a word in small letters is without its sentence, 0 when it does not exist. */
+	int likely(String word) {
+		return engine == null ? 0 : engine.likely(word);
+	}
+
 	/** Whether a language has this word, whatever the user types. */
 	boolean lists(String word) {
 		String l = engine == null ? null : letters.toLower(apart(word));
