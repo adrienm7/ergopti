@@ -30,12 +30,15 @@ targets:
     sources:
       - path: ${APP_ROOT}/src/app
       - path: ${APP_ROOT}/src/shared
+      # The icon, drawn from the logo by make-icon.mjs.
+      - path: ${APP_ROOT}/out/App.xcassets
     dependencies:
       - target: Keyboard
       - package: KeyboardCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}
+        ASSETCATALOG_COMPILER_APPICON_NAME: ${APP_ICON}
         # A module called App would hide the App of SwiftUI.
         PRODUCT_MODULE_NAME: KeyboardSettings
         GENERATE_INFOPLIST_FILE: NO

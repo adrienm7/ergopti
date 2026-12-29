@@ -24,6 +24,7 @@ import { parse } from 'plist';
 import unzipper from 'unzipper';
 import repoPaths from '#paths';
 import { APP_BUILD, APP_GROUP, APP_ID, APP_VERSION, KEYBOARD_ID } from './app-names.mjs';
+import { ICON } from './make-icon.mjs';
 
 const APP = 'Payload/App.app/';
 const KEYBOARD = `${APP}PlugIns/Keyboard.appex/`;
@@ -150,6 +151,10 @@ export async function faultsOf(file, carried) {
 				says.NSExtension?.NSExtensionPointIdentifier === 'com.apple.keyboard-service',
 				`${folder}: not a keyboard`
 			);
+		else {
+			const icon = says.CFBundleIcons?.CFBundlePrimaryIcon?.CFBundleIconName;
+			expect(icon === ICON && entries.has(`${folder}Assets.car`), `${folder}: no icon`);
+		}
 
 		const read = readProgram(await code.buffer());
 		expect(read.processor === MACHO.arm64, `${folder}${program}: not for arm64`);

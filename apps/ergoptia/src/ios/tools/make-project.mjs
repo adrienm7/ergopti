@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import repoPaths from '#paths';
 import { APP_BUILD, APP_GROUP, APP_ID, APP_NAME, APP_VERSION } from './app-names.mjs';
+import { ICON, writeIcon } from './make-icon.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
 const OUT = path.join(IOS, 'out');
@@ -26,12 +27,14 @@ const values = {
 	APP_NAME,
 	APP_VERSION,
 	APP_BUILD,
+	APP_ICON: ICON,
 	APP_TEAM: process.env.APPLE_TEAM_ID ?? '',
 	// From out/, where the project stands.
 	APP_ROOT: '..'
 };
 
 fs.mkdirSync(OUT, { recursive: true });
+await writeIcon(path.join(OUT, 'App.xcassets'));
 const project = path.join(OUT, 'project.yml');
 fs.writeFileSync(
 	project,

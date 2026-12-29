@@ -22,6 +22,7 @@ port, is in
   phones share (`packages/features/touch-keyboard`), where their label, their
   choices and their default are. A new row needs no code in the app.
 - `project.yml`: the Xcode project, which `tools/make-project.mjs` generates in `out/`.
+  The icon is drawn there too, from the site's logo (`tools/make-icon.mjs`).
 
 The word engine is the Swift target of the dictionary package.
 

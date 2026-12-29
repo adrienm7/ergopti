@@ -29,6 +29,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
@@ -140,11 +141,17 @@ const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
 const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
 const KEYBOARD_POINT = 'com.apple.keyboard-service';
 
+/** What the app says of its icon, and the keyboard of what it extends. */
+const iconNamed = (name) => ({
+	CFBundleIcons: { CFBundlePrimaryIcon: { CFBundleIconName: name } }
+});
+const extensionAt = (point) => ({ NSExtension: { NSExtensionPointIdentifier: point } });
+
 /** The files of a right package, and the makers of those a fault replaces. */
-function rightPackage(names) {
+function rightPackage(names, icon) {
 	const entitlements = { 'com.apple.security.application-groups': [names.APP_GROUP] };
 	const code = (over) => ({ data: program({ entitlements, ...over }), mode: 0o755 });
-	const info = (id, executable, point) => ({
+	const info = (id, executable, over) => ({
 		data: Buffer.from(
 			list({
 				CFBundleIdentifier: id,
@@ -152,27 +159,32 @@ function rightPackage(names) {
 				AppGroup: names.APP_GROUP,
 				CFBundleShortVersionString: names.APP_VERSION,
 				CFBundleVersion: names.APP_BUILD,
-				...(point && { NSExtension: { NSExtensionPointIdentifier: point } })
+				...over
 			})
 		)
 	});
 	const files = {
 		[`${IPA_APP}/App`]: code(),
-		[`${IPA_APP}/Info.plist`]: info(names.APP_ID, 'App'),
+		[`${IPA_APP}/Info.plist`]: info(names.APP_ID, 'App', iconNamed(icon)),
+		[`${IPA_APP}/Assets.car`]: { data: Buffer.from('icon') },
 		[`${IPA_APP}/_CodeSignature/CodeResources`]: { data: Buffer.from('sums') },
 		[`${IPA_KEYBOARD}/Keyboard`]: code({ symbols: [{ name: '_malloc', type: 0x01 }] }),
-		[`${IPA_KEYBOARD}/Info.plist`]: info(names.KEYBOARD_ID, 'Keyboard', KEYBOARD_POINT),
+		[`${IPA_KEYBOARD}/Info.plist`]: info(
+			names.KEYBOARD_ID,
+			'Keyboard',
+			extensionAt(KEYBOARD_POINT)
+		),
 		[WORDS]: { data: Buffer.from('mots') }
 	};
 	return { files, code, info };
 }
 
 /** What replaces a file of the right package, null taking it away, and what the check then says. */
-function brokenPackages({ KEYBOARD_ID }, { files, code, info }) {
+function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 	const app = (file) => ({ [`${IPA_APP}/App`]: file });
 	const { data } = files[`${IPA_APP}/App`];
 	const extension = (id, point) => ({
-		[`${IPA_KEYBOARD}/Info.plist`]: info(id, 'Keyboard', point)
+		[`${IPA_KEYBOARD}/Info.plist`]: info(id, 'Keyboard', extensionAt(point))
 	});
 	const leftovers = ['embedded.mobileprovision', 'PlugIns/Tests.xctest/Tests', 'App.dSYM/App'];
 	return [
@@ -186,6 +198,8 @@ function brokenPackages({ KEYBOARD_ID }, { files, code, info }) {
 		[app(code({ symbols: [{ name: 'a.swift', type: 0x64 }] })), /1 symbols left$/],
 		[extension('other', KEYBOARD_POINT), /CFBundleIdentifier is other/],
 		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
+		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
+		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
 		[{ [WORDS]: null }, /fr\.words: missing$/],
 		[{ [WORDS]: { data: Buffer.from('old') } }, /not as the build wrote it$/],
 		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
@@ -197,12 +211,13 @@ async function checkPackage() {
 	const tool = (name) => import(pathToFileURL(repoPaths.abs('ergoptia.ios', 'tools', name)));
 	const names = await tool('app-names.mjs');
 	const { faultsOf } = await tool('check-ipa.mjs');
+	const { ICON } = await tool('make-icon.mjs');
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-package-'));
 	try {
 		const carried = path.join(folder, 'carried');
 		fs.mkdirSync(path.join(carried, 'words'), { recursive: true });
 		fs.writeFileSync(path.join(carried, 'words', 'fr.words'), 'mots');
-		const right = rightPackage(names);
+		const right = rightPackage(names, ICON);
 		const faults = (change) => {
 			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
 			const file = path.join(folder, 'App.ipa');
@@ -220,6 +235,27 @@ async function checkPackage() {
 	}
 }
 
+/** The icon is the logo, at the size Xcode asks for, and nothing shows through it. */
+async function checkIcon() {
+	const tool = repoPaths.abs('ergoptia.ios', 'tools', 'make-icon.mjs');
+	const { ICON_SIZE, writeIcon } = await import(pathToFileURL(tool));
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-icon-'));
+	try {
+		const picture = await writeIcon(path.join(folder, 'App.xcassets'));
+		const { data, info } = await sharp(picture).raw().toBuffer({ resolveWithObject: true });
+		assert.deepEqual([info.width, info.height, info.channels], [ICON_SIZE, ICON_SIZE, 3]);
+		const [listed] = JSON.parse(
+			fs.readFileSync(path.join(path.dirname(picture), 'Contents.json'), 'utf8')
+		).images;
+		assert.equal(listed.filename, path.basename(picture));
+		// The yellow and the green of the logo reach the corners: iOS cuts them itself.
+		const pixel = (at) => data.subarray(at * 3, at * 3 + 3).toString('hex');
+		assert.deepEqual([pixel(0), pixel(ICON_SIZE - 1)], ['f4c025', '14b830']);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 checkScope();
 checkPlan();
 checkJob();
@@ -228,4 +264,5 @@ checkSettings();
 checkHost();
 checkLayouts()
 	.then(checkPackage)
+	.then(checkIcon)
 	.then(() => console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`));
