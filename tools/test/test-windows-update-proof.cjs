@@ -31,6 +31,8 @@ const proof = readProof('windows_update_proof.py');
 const updater = read(appPath('windows', 'updater/engine/self_update.ahk'));
 assert.match(proof, /OFFER_LINE = f"New release available: \{NEW_TAG\}"/);
 assert.match(updater, /"New release available: \{1\}/, 'the updater names the release it found');
+const swap = /SWAP_LINE = "([^"]+)"/.exec(proof)[1];
+assert.ok(updater.includes(swap), 'the old application says when it gives its place');
 const ready = /READY_LINE = "([^"]+)"/.exec(proof)[1];
 const entry = fs
 	.readdirSync(appPath('windows'))
