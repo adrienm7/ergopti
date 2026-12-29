@@ -13,6 +13,7 @@
 'use strict';
 
 const { seeded } = require('../../lib/seeded-random.cjs');
+const { coarseText } = require('./word-cases.cjs');
 
 /** How many positions of each held-out text are asked about, and how the draw starts: always the same questions. */
 const DRAWN = 600;
@@ -67,6 +68,65 @@ function askFar({ draw, ask, sentences, language, beside }) {
 		const typed = sentence.slice(0, index) + slipped(slipped(word));
 		ask('correct', [language], typed, draw(2) ? { next } : {});
 	}
+}
+
+/** The lines of a text but its comments. */
+const linesOf = (text) => text.split('\n').filter((line) => line && !line.startsWith('#'));
+
+/** How many positions of each held-out text are asked which language they are in. */
+const DRAWN_LANGUAGES = 200;
+
+/**
+ * Asks about the coarse words of every language once they are held back, a mistake put in each or not, in their
+ * language and among all of them.
+ * @param {object} what The draw, how to ask, all the languages and the coarse words of each.
+ */
+function askCoarse({ draw, ask, all, coarse }) {
+	for (const [language, words] of coarse) {
+		for (const word of words) {
+			const slip = MISTAKES[draw(MISTAKES.length)];
+			const typed = slip(word, draw(word.length), LETTERS[draw(LETTERS.length)]);
+			for (const languages of [[language], all]) {
+				ask('correct', languages, typed, { next: MARKS[draw(MARKS.length)] });
+				ask('suggest', languages, typed);
+				ask('alternatives', languages, typed, { count: ALTERNATIVES });
+			}
+		}
+	}
+}
+
+/**
+ * Asks, once every word is learned, about two mistakes in a word, the language of the text and the coarse words.
+ * @param {object} what The draw, how to ask and to tell a line, all the languages, the letters near each one, the coarse
+ *     words of each language, how to read the sentences of a held-out text, and the languages as their file has them.
+ */
+function askBeyond({ draw, ask, tell, all, beside, coarse, sentencesOf, sources }) {
+	const texts = sources.map((source) => [source.language, sentencesOf(source.held_out)]);
+	for (const [language, sentences] of texts) askFar({ draw, ask, sentences, language, beside });
+	for (const [, sentences] of texts) {
+		for (let i = 0; i < DRAWN_LANGUAGES; i++) {
+			const sentence = sentences[draw(sentences.length)].replaceAll('\t', ' ');
+			ask('language-of', all, sentence.slice(0, draw(sentence.length)));
+		}
+	}
+	tell(['coarse', coarseText(Object.fromEntries(coarse))].join('\t'), 'drawn coarse words');
+	askCoarse({ draw, ask, all, coarse });
+}
+
+/**
+ * What tells the letters whose keys touch the one of a letter.
+ * @param {[string, number, number, number, number][]} keys The keys of a keyboard.
+ * @returns {(letter: string) => string[]} This letter alone when it has no key.
+ */
+function lettersBeside(keys) {
+	const letters = keys.filter(([letter]) => letter !== ' ');
+	return (letter) => {
+		const own = letters.find(([other]) => other === letter.toLowerCase());
+		if (!own) return [letter];
+		return letters
+			.filter(([, x, y]) => Math.abs(x - own[1]) <= 1 && Math.abs(y - own[2]) <= 1)
+			.map(([other]) => other);
+	};
 }
 
 /**
@@ -178,32 +238,14 @@ function spacesOf([left, top, width, height], random, fell) {
 }
 
 /**
- * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
- * alike far beyond the recorded cases, with words learned on the way.
- * @param {object} from What to draw from.
- * @param {object[]} from.sources The languages, as context_sources.json has them.
- * @param {Record<string, [string, number, number, number, number][]>} from.keyboards The recorded keyboards.
- * @param {(held: object) => string} from.readHeld Reads a held-out text.
- * @returns {{line: string, where: string}[]} The lines, as ReplayContextCases reads them.
+ * A word that lacks a letter whose key was missed, or that Backspace took the one before away with it.
+ * @param {Map<string, [number, number, number, number]>} places Where each letter is.
+ * @param {(below: number) => number} draw The draw.
+ * @param {(start: number, size: number) => string} fell Where a finger falls on a key, along one of its sides.
+ * @returns {(text: string) => {text: string, strays: string} | null} Null when the last word is short or has no such key.
  */
-function drawnLines({ sources, keyboards, readHeld }) {
-	const random = seeded(DRAW_SEED);
-	const draw = (below) => Math.floor(random() * below);
-	const [[keyboard, keys]] = Object.entries(keyboards);
-	const places = new Map(keys.map(([letter, ...place]) => [letter, place]));
-	/** Where a finger falls on a key, along one of its sides. */
-	const fell = (start, size) => (start + size / 2 + (random() - 0.5) * 2 * SPREAD).toFixed(3);
-	/** Where the finger fell for each letter of a word, or nothing when the keyboard lacks one of them. */
-	const touch = (word) => {
-		if ([...word].some((letter) => !places.has(letter))) return '';
-		return [...word]
-			.map((letter) => places.get(letter))
-			.map(([left, top, width, height]) => `${fell(left, width)},${fell(top, height)}`)
-			.join(',');
-	};
-	const signed = signsOf(keyboards);
-	/** A word that lacks a letter whose key was missed, or that Backspace took the one before away with it. */
-	const strayed = (text) => {
+function strayedOf(places, draw, fell) {
+	return (text) => {
 		const own = /(?<![\p{L}'’])\p{L}{3,}$/u.exec(text)?.[0];
 		if (!own) return null;
 		const at = 1 + draw(own.length - 1);
@@ -219,6 +261,35 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			)
 		};
 	};
+}
+
+/**
+ * Questions nobody recorded an answer for, drawn from the held-out texts: both engines must answer
+ * alike far beyond the recorded cases, with words learned on the way.
+ * @param {object} from What to draw from.
+ * @param {object[]} from.sources The languages, as context_sources.json has them.
+ * @param {Record<string, [string, number, number, number, number][]>} from.keyboards The recorded keyboards.
+ * @param {(held: object) => string} from.readHeld Reads a held-out text.
+ * @param {(source: object) => string} from.readCoarse Reads the coarse words of a language.
+ * @returns {{line: string, where: string}[]} The lines, as ReplayContextCases reads them.
+ */
+function drawnLines({ sources, keyboards, readHeld, readCoarse }) {
+	const random = seeded(DRAW_SEED);
+	const draw = (below) => Math.floor(random() * below);
+	const [[keyboard, keys]] = Object.entries(keyboards);
+	const places = new Map(keys.map(([letter, ...place]) => [letter, place]));
+	/** Where a finger falls on a key, along one of its sides. */
+	const fell = (start, size) => (start + size / 2 + (random() - 0.5) * 2 * SPREAD).toFixed(3);
+	/** Where the finger fell for each letter of a word, or nothing when the keyboard lacks one of them. */
+	const touch = (word) => {
+		if ([...word].some((letter) => !places.has(letter))) return '';
+		return [...word]
+			.map((letter) => places.get(letter))
+			.map(([left, top, width, height]) => `${fell(left, width)},${fell(top, height)}`)
+			.join(',');
+	};
+	const signed = signsOf(keyboards);
+	const strayed = strayedOf(places, draw, fell);
 	const [left, top, width] = places.get(' ');
 	const joinedBy = spacesOf(places.get(' '), random, fell);
 	/** The letters a finger may miss for the space bar. */
@@ -227,19 +298,8 @@ function drawnLines({ sources, keyboards, readHeld }) {
 			.filter(([, x, y]) => y === top - 1 && x >= left && x < left + width)
 			.map(([letter]) => letter)
 	);
-	/** The letters whose keys touch the one of a letter, or this letter when it has no key. */
-	const beside = (letter) => {
-		const place = places.get(letter.toLowerCase());
-		const near = keys.filter(
-			([other, x, y]) =>
-				place && other !== ' ' && Math.abs(x - place[0]) <= 1 && Math.abs(y - place[1]) <= 1
-		);
-		return near.length ? near.map(([other]) => other) : [letter];
-	};
-	const sentencesOf = (held) =>
-		readHeld(held)
-			.split('\n')
-			.filter((line) => line && !line.startsWith('#'));
+	const beside = lettersBeside(keys);
+	const sentencesOf = (held) => linesOf(readHeld(held));
 	const all = sources.map(({ language }) => language);
 	const out = [{ line: 'forget-all', where: 'drawn' }];
 	const ask = (kind, languages, before, how = {}) => {
@@ -276,15 +336,9 @@ function drawnLines({ sources, keyboards, readHeld }) {
 		}
 	}
 	out.push({ line: 'words', where: 'drawn words learned' });
-	for (const source of sources) {
-		askFar({
-			draw,
-			ask,
-			sentences: sentencesOf(source.held_out),
-			language: source.language,
-			beside
-		});
-	}
+	const tell = (line, where) => out.push({ line, where });
+	const coarse = sources.map((source) => [source.language, linesOf(readCoarse(source))]);
+	askBeyond({ draw, ask, tell, all, beside, coarse, sentencesOf, sources });
 	return out;
 }
 

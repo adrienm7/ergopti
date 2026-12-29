@@ -12,10 +12,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Answers the shared cases (context.cases.json) with the
@@ -31,6 +33,8 @@ public final class ReplayContextCases {
 	private UserWords user;
 	/** Whether the engines asked make the words agree, as the last « grammar » line said. */
 	private boolean grammar = true;
+	/** The coarse words of the engines asked, by language, as the last « coarse » line said. */
+	private Map<String, List<String>> coarse = coarse("");
 
 	private ReplayContextCases(Path catalog, String[] sources) throws IOException {
 		letters = new Letters(read(catalog.resolve("common/charset.txt")));
@@ -124,6 +128,17 @@ public final class ReplayContextCases {
 		return value.equals("on");
 	}
 
+	/** The coarse words of each language, « fr=un,deux;en=one ». */
+	private static Map<String, List<String>> coarse(String text) {
+		Map<String, List<String>> out = new HashMap<>();
+		if (text.isEmpty()) return out;
+		for (String list : text.split(";")) {
+			String[] part = list.split("=");
+			out.put(part[0], Arrays.asList(part[1].split(",")));
+		}
+		return out;
+	}
+
 	private String answer(String[] f) {
 		switch (f[0]) {
 			case "keyboard":
@@ -132,6 +147,10 @@ public final class ReplayContextCases {
 			case "forget-all":
 				user = new UserWords(letters, rules);
 				grammar = true;
+				coarse = coarse("");
+				return "";
+			case "coarse":
+				coarse = coarse(f[1]);
 				return "";
 			case "grammar":
 				grammar = switched(f[1]);
@@ -166,9 +185,11 @@ public final class ReplayContextCases {
 			case "join":
 			case "next-letters":
 			case "alternatives":
+			case "language-of":
 				Context context = Context.of(f[5], rules.elisions(f[1].split(",")[0]), rules.shortened(f[1].split(",")[0]), letters);
 				WordEngine engine = new WordEngine(letters, rules, named(f[1]), named(f[2]), keyboards.get(f[3]), user);
 				engine.grammar(grammar);
+				engine.setCoarse(coarse);
 				Rules.Strength strength = Rules.Strength.valueOf(f[4].toUpperCase(Locale.ROOT));
 				if (f[0].equals("correct") || f[0].equals("mend") || f[0].equals("join")) {
 					String next = f.length > 8 && !f[8].isEmpty() ? f[8] : null;
@@ -177,6 +198,7 @@ public final class ReplayContextCases {
 						: engine.correct(context, next, f.length > 9 && !f[9].isEmpty() ? f[9] : null, strength, touches(f), strays(f));
 					return made == null ? "" : made.kind.toString().toLowerCase(Locale.ROOT) + "|" + made.text;
 				}
+				if (f[0].equals("language-of")) return Objects.toString(engine.languageOf(context), "");
 				if (f[0].equals("next-letters")) return likeliest(engine.nextLetters(context));
 				if (f[0].equals("alternatives")) return String.join("|", engine.alternatives(context, Integer.parseInt(f[7])));
 				List<String> texts = new ArrayList<>();
@@ -191,7 +213,7 @@ public final class ReplayContextCases {
 
 	/** @param arguments The catalog folder, then « fr=french » for each language. */
 	public static void main(String[] arguments) throws IOException {
-		String[] sources = java.util.Arrays.copyOfRange(arguments, 1, arguments.length);
+		String[] sources = Arrays.copyOfRange(arguments, 1, arguments.length);
 		ReplayContextCases replay = new ReplayContextCases(Paths.get(arguments[0]), sources);
 		BufferedReader lines = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
 		PrintStream out = new PrintStream(System.out, false, "UTF-8");
