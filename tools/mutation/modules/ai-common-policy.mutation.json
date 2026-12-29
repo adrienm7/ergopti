@@ -252,13 +252,6 @@
 			"reason": "When only one side is not text the two values differ, which the last term already refuses."
 		},
 		{
-			"file": "{ai.package}/src/common/engine/settings/profile_selector.lua",
-			"source": "local src = debug.getinfo(1, \"S\").source",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Every caller of this local function is in the same file, so the source is the same one level up."
-		},
-		{
 			"file": "{ai.package}/src/common/engine/benchmark_core.lua",
 			"source": "if type(template) ~= \"string\" or not template:find(\"{context}\", 1, true) then",
 			"original": "true",
@@ -433,13 +426,6 @@
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/app_identity.lua",
-			"source": "if not first:find(\"[\\128-\\255]\") and not second:find(\"[\\128-\\255]\") then return false end",
-			"original": "not first:find(\"[\\128-\\255]\") and not second:find(\"[\\128-\\255]\")",
-			"replacement": "false",
-			"reason": "Only skips the Unicode comparison of two ASCII keys, which finds different ASCII keys different as well."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/policy/app_identity.lua",
 			"source": "if not key then return false end",
 			"original": "not key",
 			"replacement": "false",
@@ -507,7 +493,7 @@
 			"source": "while common < limit and text:byte(common + 1) == mark:byte(common + 1) do common = common + 1 end",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The common-prefix loop below splits valid UTF-8 text at the same place."
+			"reason": "Past the shorter of the two texts one byte is missing, which ends the loop, and two texts of one length that agree throughout were answered by the prefix test above."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
@@ -522,6 +508,20 @@
 			"original": "removed == count",
 			"replacement": "false",
 			"reason": "When everything is removed the next branch cuts at the first character, which gives the same empty text and count."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
+			"source": "elseif removed > 0 then",
+			"original": "removed > 0",
+			"replacement": "true",
+			"reason": "The count to erase is never negative, and erasing nothing from a text that is not empty cuts it after its last character, which keeps the whole text and its count."
+		},
+		{
+			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
+			"source": "elseif removed > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Only a zero count to erase tells them apart, and it cuts a text that is not empty after its last character, which keeps the whole text and its count."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/failure_class.lua",
