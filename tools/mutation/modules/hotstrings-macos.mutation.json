@@ -7618,6 +7618,766 @@
 			"original": "\"Hotstrings\"",
 			"replacement": "\"\"",
 			"reason": "The shared renderer's build function never reads its category argument (it is marked as an unused argument), so the menu is the same whatever text is passed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(captured) ~= \"table\" or _state ~= captured.state then return false end",
+			"original": "type(captured) ~= \"table\" or _state ~= captured.state",
+			"replacement": "false",
+			"reason": "The capture is always a table (capture_publication_owner builds one and the recovery owner refuses a nil capture before calling current), and the module state is assigned exactly once per module instance (init returns early once it exists), so captured.state always equals the current state and this test is always false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(captured) ~= \"table\" or _state ~= captured.state then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The capture is always a table (capture_publication_owner builds one and the recovery owner refuses a nil capture before calling current), and the module state is assigned exactly once per module instance (init returns early once it exists), so captured.state always equals the current state and this test is always false. With and instead of or the test is also always false because the capture is a table."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(captured) ~= \"table\" or _state ~= captured.state then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The capture is always a table (capture_publication_owner builds one and the recovery owner refuses a nil capture before calling current), and the module state is assigned exactly once per module instance (init returns early once it exists), so captured.state always equals the current state and this test is always false. The changed return is only reached when that test is true, which never happens."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if state.path ~= captured.path or state.epoch ~= captured.epoch",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The override path never changes after init, so the left side of the new and is always false and the epoch test is dropped; The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "or state.source_snapshot ~= captured.source_object or state.overrides ~= captured.overrides then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "The new and only drops the scope_owner and source snapshot checks when they differ alone: every scope_owner change also bumps owner_epoch, checked by the previous clause, and every source snapshot change comes with a fresh override table, checked by the last clause."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "or state.source_snapshot ~= captured.source_object or state.overrides ~= captured.overrides then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The new and only drops the source snapshot or override table checks when one changes alone, but every assignment of a new source snapshot is paired in the same block with a freshly built override table and the reverse, so they always change together."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "and (source and source.content) == captured.source_content",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "The status and content fields of a source snapshot are never rewritten after it is created and the snapshot object itself is already compared by identity on the line above, so this comparison is always true when it is reached."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if _terminal_owner ~= nil or not _state or _state.operation_active then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "With the state always present, the new and drops only the operation_active guard, and begin_publication_attempt is never reached during an active operation: set_override, clear_override and reload pass scope_admits, which refuses then, refresh_delays and refresh_after_failed_publication check operation_active first, and init runs it before any operation exists."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return result, \"committed\", { status = \"ok\", content = content }, migrated.common_admitted ~= false",
+			"original": "\"committed\"",
+			"replacement": "\"\"",
+			"reason": "Every caller of parse_overrides (init, reload and refresh_after_failed_publication) only compares the read status with error, so committed and the empty string are read alike."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if rung.delay_offset ~= nil and not ConfigSchema.is_delay_offset(rung.delay_offset) then",
+			"original": "rung.delay_offset ~= nil and not ConfigSchema.is_delay_offset(rung.delay_offset)",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return \"override delay offset must be a finite number\"",
+			"original": "\"override delay offset must be a finite number\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return \"override delay offset must be a finite number\"",
+			"original": "\"override delay offset must be a finite number\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if rung.delay_unlimited ~= nil and rung.delay_unlimited ~= true then",
+			"original": "rung.delay_unlimited ~= nil and rung.delay_unlimited ~= true",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return \"override unlimited delay must be true when present\"",
+			"original": "\"override unlimited delay must be true when present\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return \"override unlimited delay must be true when present\"",
+			"original": "\"override unlimited delay must be true when present\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if rung.color ~= nil and type(rung.color) ~= \"string\" then return \"override color must be a string\" end",
+			"original": "rung.color ~= nil and type(rung.color) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if rung.color ~= nil and type(rung.color) ~= \"string\" then return \"override color must be a string\" end",
+			"original": "\"override color must be a string\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if rung.color ~= nil and type(rung.color) ~= \"string\" then return \"override color must be a string\" end",
+			"original": "\"override color must be a string\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if sections == nil then return nil end",
+			"original": "sections == nil",
+			"replacement": "false",
+			"reason": "Every category of a candidate tree carries a sections table (the parser always creates one and set_override adds one), so sections is never nil here; Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(sections) ~= \"table\" then return \"override sections must be a table\" end",
+			"original": "type(sections) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(sections) ~= \"table\" then return \"override sections must be a table\" end",
+			"original": "\"override sections must be a table\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(sections) ~= \"table\" then return \"override sections must be a table\" end",
+			"original": "\"override sections must be a table\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if not ConfigSchema.is_section(name) then return \"override section must be a bare supported identifier\" end",
+			"original": "\"override section must be a bare supported identifier\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(rung) ~= \"table\" then return \"override section entry must be a table\" end",
+			"original": "type(rung) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(rung) ~= \"table\" then return \"override section entry must be a table\" end",
+			"original": "\"override section entry must be a table\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(rung) ~= \"table\" then return \"override section entry must be a table\" end",
+			"original": "\"override section entry must be a table\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if refusal then return refusal end",
+			"original": "refusal",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Returning at the first section returns nil there because no section rung can be refused; Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if refusal then return refusal end",
+			"original": "refusal",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if refusal then return refusal end",
+			"original": "refusal",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(overrides) ~= \"table\" then return \"override root must be a table\" end",
+			"original": "type(overrides) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(overrides) ~= \"table\" then return \"override root must be a table\" end",
+			"original": "\"override root must be a table\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(overrides) ~= \"table\" then return \"override root must be a table\" end",
+			"original": "\"override root must be a table\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return \"override category must be a bare supported identifier\"",
+			"original": "\"override category must be a bare supported identifier\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(entry) ~= \"table\" then return \"override category entry must be a table\" end",
+			"original": "type(entry) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(entry) ~= \"table\" then return \"override category entry must be a table\" end",
+			"original": "\"override category entry must be a table\"",
+			"replacement": "nil",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(entry) ~= \"table\" then return \"override category entry must be a table\" end",
+			"original": "\"override category entry must be a table\"",
+			"replacement": "\"\"",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if refusal then return refusal end",
+			"original": "refusal",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Returning at the first category returns nil there because no category can be refused; Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(left) ~= \"table\" or type(right) ~= \"table\" then return false end",
+			"original": "type(left) ~= \"table\" or type(right) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Both snapshots are always tables here: the revalidation snapshot is a table whenever the read status is not error, and the loaded snapshot is set together with writes being unblocked, which save_to_disk requires before it can fail; so this guard is always false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(left) ~= \"table\" or type(right) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both snapshots are always tables here: the revalidation snapshot is a table whenever the read status is not error, and the loaded snapshot is set together with writes being unblocked, which save_to_disk requires before it can fail; so this guard is always false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(left) ~= \"table\" or type(right) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Both snapshots are always tables here: the revalidation snapshot is a table whenever the read status is not error, and the loaded snapshot is set together with writes being unblocked, which save_to_disk requires before it can fail; so this guard is always false. The changed return is only reached when it is true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.common_admitted = false",
+			"original": "_state.common_admitted = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "This branch needs a pending recovery or an active operation, which only exists after begin_publication_attempt of the failed save already set common_admitted to false (set_override, clear_override and the migration are refused or skipped while recovery is pending), so the assignment is redundant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.writes_blocked = true",
+			"original": "_state.writes_blocked = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "This branch needs a pending recovery or an active operation, which only exists after begin_publication_attempt of the failed save already set writes_blocked to true, so the assignment is redundant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "The return value of refresh_after_failed_publication is ignored by both callers in save_to_disk, so returning true instead of false changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The return value of refresh_after_failed_publication is ignored by both callers in save_to_disk, so returning true instead of false changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if entry[field] ~= nil then rows[category .. \"\\0\" .. field] = { category, field, entry[field] } end",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "Without the separator a category row key is the category followed by the field; no field of OVERRIDE_FIELDS is a suffix of another, so two category rows only collide for the same category and field, and a section row key still holds its own separator, so the row identities stay unique."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "rows[path .. \"\\0\" .. field] = { path, field, values[field] }",
+			"original": "\"\\0\"",
+			"replacement": "\"\"",
+			"reason": "Without the separator a section row key is category.section followed by the field; no field of OVERRIDE_FIELDS is a suffix of another and a section name holds no dot, so the pair splits back uniquely and category rows keep their own separator, so the row identities stay unique."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if not _state then return false end",
+			"original": "not _state",
+			"replacement": "false",
+			"reason": "save_to_disk is only called by set_override, clear_override and the legacy migration, which all run with the state initialized, so this guard is always false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if refusal then",
+			"original": "refusal",
+			"replacement": "false",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "Logger.error(LOG, \"Override save refused because the candidate schema is invalid: %s.\", refusal)",
+			"original": "Logger.error(LOG, \"Override save refused because the candidate schema is invalid: %s.\", refusal)",
+			"replacement": "do end",
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "Every candidate override tree is a deep copy of a tree built by the shared parser (typed leaves, normalized bare keys, a sections table on every category) plus one value set_override already validated, so the schema refusal in overrides_refusal can never trigger and this change is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "common_admitted = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "init reaches begin_publication_attempt synchronously right after building the state, with no callback in between, and it sets common_admitted to false before anything can read it, so the initial value is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "epoch = 1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "owner_epoch = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "owner_epoch is only compared for equality with its captured value, every acquire or release also changes scope_owner which the same check compares, and any acquire then release cycle still moves owner_epoch at least once under this mutant, so no capture is ever judged current wrongly."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(GLOBAL_DEFAULT_DELAY) ~= \"number\" then return nil end",
+			"original": "type(GLOBAL_DEFAULT_DELAY) ~= \"number\"",
+			"replacement": "false",
+			"reason": "The module fails to load unless shared_defaults.read returned a numeric delay (it raises otherwise), so GLOBAL_DEFAULT_DELAY is always a number when this function runs."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "local bundled = not extension_id and not PersonalFiles.components(category)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The mutant also asks the manifest for an extension group or a personal file, but section_default_delay answers nil for them: personal files are refused by name and an ext group or personal file id contains colons that no bundled manifest category flattens to."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if personal then",
+			"original": "personal",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "personal_override_owner returns its category unchanged for a category that is not a personal file, so calling it for every category gives the same override owner."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if _state.resolve_cache then _state.resolve_cache[cache_key] = resolved end",
+			"original": "_state.resolve_cache",
+			"replacement": "true",
+			"reason": "resolve_cache is always a table: init creates it and every reset assigns a new table, so the test is always true."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if _state ~= state then return end",
+			"original": "_state ~= state",
+			"replacement": "false",
+			"reason": "The module state is assigned once per module instance and never replaced, so a prewarm step always sees the state it captured."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "priority = HotstringPriority.source_priority(\"ext.\" .. tostring(ext_id or \"\")), has_override = false }",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Before init the priority comes from source_priority, which only reads the ext. prefix of the name to give the package tier, so ext. alone and ext.<id> answer the same priority."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "priority = HotstringPriority.source_priority(\"ext.\" .. tostring(ext_id or \"\")), has_override = false }",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Before init the priority comes from source_priority, which only reads the ext. prefix of the name to give the package tier, so ext. alone and ext.mutated answer the same priority."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if global == nil and not changed then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "refresh_delays calls migrate_legacy_delays as a statement and ignores its result, and the change touches nothing else, so it cannot be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 17,
+			"reason": "refresh_delays calls migrate_legacy_delays as a statement and ignores its result, and the change touches nothing else, so it cannot be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 6,
+			"reason": "refresh_delays calls migrate_legacy_delays as a statement and ignores its result, and the change touches nothing else, so it cannot be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "entry.sections = entry.sections or {}",
+			"original": "entry.sections = entry.sections or {}",
+			"replacement": "do end",
+			"reason": "Every category entry already holds a sections table (the parser creates one for each category and set_override creates new entries with one), so the assignment never changes it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 5,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.common_admitted = false",
+			"original": "_state.common_admitted = false",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "reload passes scope_admits, so begin_publication_attempt of its read never returns before setting common_admitted to false, and nothing resets it before this read error branch, so the assignment is redundant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.writes_blocked = true",
+			"original": "_state.writes_blocked = true",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "reload passes scope_admits, so begin_publication_attempt of its read never returns before setting writes_blocked to true, and nothing clears it before this read error branch, so the assignment is redundant."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.owner_epoch = _state.owner_epoch + 1",
+			"original": "_state.owner_epoch = _state.owner_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "owner_epoch is only compared for equality with its captured value, every acquire or release also changes scope_owner which the same check compares, and any acquire then release cycle still moves owner_epoch at least once under this mutant, so no capture is ever judged current wrongly."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.owner_epoch = _state.owner_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "owner_epoch is only compared for equality with its captured value, every acquire or release also changes scope_owner which the same check compares, and any acquire then release cycle still moves owner_epoch at least once under this mutant, so no capture is ever judged current wrongly."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.owner_epoch = _state.owner_epoch + 1",
+			"original": "_state.owner_epoch = _state.owner_epoch + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "owner_epoch is only compared for equality with its captured value, every acquire or release also changes scope_owner which the same check compares, and any acquire then release cycle still moves owner_epoch at least once under this mutant, so no capture is ever judged current wrongly."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.owner_epoch = _state.owner_epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "owner_epoch is only compared for equality with its captured value, every acquire or release also changes scope_owner which the same check compares, and any acquire then release cycle still moves owner_epoch at least once under this mutant, so no capture is ever judged current wrongly."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(rung) ~= \"table\" then return view end",
+			"original": "type(rung) ~= \"table\"",
+			"replacement": "false",
+			"reason": "effective_view is only called with a table: the stored rung defaults to an empty table and its sections come from parsed or set_override trees where every section rung is a table, so this guard is always false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if type(rung) ~= \"table\" then return view end",
+			"original": "view",
+			"replacement": "nil",
+			"reason": "effective_view is only called with a table: the stored rung defaults to an empty table and its sections come from parsed or set_override trees where every section rung is a table, so this guard is always false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if legacy_name and stored then",
+			"original": "legacy_name and stored",
+			"replacement": "true",
+			"reason": "personal_override_owner always returns a string and stored defaults to a table, so the condition is always true already."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if legacy_name and stored then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "personal_override_owner always returns a string and stored defaults to a table, so the condition is always true already."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "local parsed, overrides = pcall(parse_override_content, source.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "For an absent source the content is nil and the shared codec decodes the bare word mutated, a line without an equals sign it skips, to the same empty document as the empty string, so the adopted overrides are identical; the leniency belongs to the shared TOML codec."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if _state.scope_candidate == candidate then _state.scope_candidate = nil end",
+			"original": "_state.scope_candidate == candidate",
+			"replacement": "true",
+			"reason": "Nothing replaces scope_candidate while the publication runs (a nested adopt_scope_source refuses while a candidate exists and nothing else assigns it), so it always equals the candidate this call set."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "_state.epoch = _state.epoch + 1",
+			"replacement": "do end",
+			"occurrence": 7,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "_state.epoch = _state.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 7,
+			"reason": "The epoch is only compared for equality with its own captured value, and every increment happens in the same synchronous block that assigns a freshly built override table, which the same owner check compares by identity; a missing, doubled or negative step can therefore never change the verdict."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "and state.scope_owner == nil and state.scope_candidate == nil))",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Once a terminal token is held, begin_publication_attempt, acquire and adopt_scope_source all refuse, and capture_terminal_admission only granted it with no operation, no pending recovery, no scope owner and no candidate, so all four clauses stay true and regrouping them never changes the answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "and state.scope_owner == nil and state.scope_candidate == nil))",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "Once a terminal token is held, begin_publication_attempt, acquire and adopt_scope_source all refuse, and capture_terminal_admission only granted it with no operation, no pending recovery, no scope owner and no candidate, so all four clauses stay true and regrouping them never changes the answer."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config.lua",
+			"source": "if not record or record.admitted ~= true then return nil end",
+			"original": "not record or record.admitted ~= true",
+			"replacement": "false",
+			"reason": "A personal file id contains a colon, which the parser and set_override never admit as an override key, and without an admitted record personal_override_owner returns that id, so the lookup is nil with or without the guard."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "return type(value) == \"string\"",
+			"original": "type(value) == \"string\"",
+			"replacement": "nil",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "return type(value) == \"string\"",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "return type(value) == \"string\"",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "and value ~= \"\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "and value ~= \"\"",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "and value ~= \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "and value:match(\"^[%w_%-]+$\") ~= nil",
+			"original": "and",
+			"replacement": "or",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "and value:match(\"^[%w_%-]+$\") ~= nil",
+			"original": "\"^[%w_%-]+$\"",
+			"replacement": "\"\"",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/config_schema.lua",
+			"source": "and value:match(\"^[%w_%-]+$\") ~= nil",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "is_bare_segment is a local function in config_schema.lua that nothing calls (dead code), so no mutant of its body can be observed."
 		}
 	]
 }
