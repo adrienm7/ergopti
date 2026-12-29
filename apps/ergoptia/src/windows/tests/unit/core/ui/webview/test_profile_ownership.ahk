@@ -7,6 +7,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 class _WPO_Environment {
 	BrowserProcessExited(Callback) {
 		this.Callback := Callback
@@ -32,9 +34,9 @@ _WPO_Lifecycle() {
 		AssertFalse(Owner["queued"], "closing a controller does not prove browser exit")
 		Environment.Callback.Call(Environment, { BrowserProcessId: 124 })
 		AssertFalse(Owner["exited"], "an unrelated browser cannot retire this profile")
-		Environment.Callback.Call(Environment, { BrowserProcessId: 123 })
-		AssertTrue(Owner["queued"])
-		AssertTrue(DirExist(Path), "COM callback must defer filesystem cleanup")
+		TestTimersHeld(() => (Environment.Callback.Call(Environment, { BrowserProcessId: 123 }),
+			AssertTrue(Owner["queued"]),
+			AssertTrue(DirExist(Path), "COM callback must defer filesystem cleanup")))
 		_WPO_WaitRemoved(Path)
 		AssertFalse(_WebView_ProfileOwners.Has(Path))
 		AssertFalse(FileExist(Path . ".retired"))
