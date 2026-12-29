@@ -31,12 +31,14 @@ files about the move and the keep rules; its
    globs and the `move-folder: history` markers;
 4. it reseals every sha256 pin of a file it rewrote, and stops on a review
    receipt already awaiting review;
-5. it renews the prints of the French READMEs that were current;
-6. it points the Markdown links of history files at the new folder;
-7. it realigns section banners, americanizes the rewritten lines, formats
+5. it computes again every pin derived from several files, such as a
+   fingerprint of sources, and runs the builders the move names;
+6. it renews the prints of the French READMEs that were current;
+7. it points the Markdown links of history files at the new folder;
+8. it realigns section banners, americanizes the rewritten lines, formats
    what it staged and writes the Claude skill mirror;
-8. it runs `npm run gen`;
-9. it stages the result and commits nothing.
+9. it runs `npm run gen`;
+10. it stages the result and commits nothing.
 
 Then record what the checks read (`npm run record:check-scans`), commit,
 and write the commit in the move file's `applied` field. The tool then
@@ -70,6 +72,12 @@ Each rule of a move's `keep` list carries its reason:
 - A `package-tests` rule names a test that stages a package beside the
   checkout. It also renames what the test reaches as the sibling of a
   driver root.
+- An `as-written` rule keeps a whole file, such as the edits of a move that
+  is over.
+
+The `installed` patterns of a move apply to every file. They describe what
+stands before the name when it is the tree of an installed package
+(`/usr/lib/ergopti/`), so a line may name both the checkout and the package.
 
 A keep rule that matches nothing stops the run, so the data cannot rot
 while dev moves.

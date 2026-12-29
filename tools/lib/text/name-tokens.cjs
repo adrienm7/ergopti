@@ -21,6 +21,9 @@
 
 const QUOTES = new Set(["'", '"', '`']);
 const SEPARATORS = new Set(['/', '\\']);
+/** A separator class of a regular expression, `[\\/]`, alone or captured. */
+const CLASS_BEFORE = /\[[\\/]+\]\)?$/;
+const CLASS_AFTER = /^\(?\[[\\/]+\]/;
 
 /** Line comment openers by file extension; Markdown and plain text are all prose. */
 const COMMENT_OPENERS = {
@@ -111,12 +114,15 @@ function commentStart(line, openers) {
 
 /**
  * The kind a token's two neighbors decide alone, or null.
- * @param {string} before
- * @param {string} after
+ * @param {string} left The line before the token.
+ * @param {string} right The line after it.
  * @returns {string|null}
  */
-function neighborKind(before, after) {
+function neighborKind(left, right) {
+	const before = left.at(-1) ?? '';
+	const after = right[0] ?? '';
 	if (SEPARATORS.has(before) || SEPARATORS.has(after)) return 'path';
+	if (CLASS_BEFORE.test(left) || CLASS_AFTER.test(right)) return 'path';
 	if (QUOTES.has(before) && before === after) return 'quoted';
 	if (before === '<' && after === '>') return 'placeholder';
 	// A folder name among others in a regular expression or a case pattern.
@@ -135,7 +141,7 @@ function neighborKind(before, after) {
  * @returns {'path'|'quoted'|'placeholder'|'alternation'|'prose'|'string'|'identifier'}
  */
 function classifyToken(line, index, length, ext) {
-	const kind = neighborKind(line[index - 1] ?? '', line[index + length] ?? '');
+	const kind = neighborKind(line.slice(0, index), line.slice(index + length));
 	if (kind) return kind;
 	if (PROSE_EXTENSIONS.has(ext)) return 'prose';
 	const start = COMMENT_OPENERS[ext] ? commentStart(line, COMMENT_OPENERS[ext]) : -1;

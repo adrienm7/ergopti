@@ -53,6 +53,9 @@ const FILES = {
 	'scripts/test_shared_bubble.cjs': '// test_shared_bubble keeps its name\n',
 	'build/package.sh': 'cp -r "$ROOT/app/src/_shared/." "$BUILD/_shared/"\n',
 	'tests/stage.lua': 'local a = driver_root() .. "/../_shared/x"\nlocal b = root .. "/_shared"\n',
+	'tests/run.sh': 'cp app/src/_shared/a /usr/lib/app/_shared/a; P="$LIB_ROOT/_shared"\n',
+	'tests/globs.cjs': 'const re = /^app\\/_shared[\\\\/]x$/; const two = /[\\\\/]_shared/;\n',
+	'old/edits.cjs': "const from = 'app/src/_shared/a';\n",
 	'app/notes/old.md': 'The `_shared` folder, see [it](../src/_shared/core/a.lua).\n',
 	'notes/about-move.md': 'This move renames `_shared`.\n'
 };
@@ -76,10 +79,12 @@ function plantCheckout() {
 const MOVE = {
 	anchor: 'app.shared',
 	to: 'common',
+	installed: ['/usr/lib/app/$', '\\$LIB_ROOT/$'],
 	describes: ['notes/about-move.md'],
 	keep: [
 		{ file: 'build/package.sh', mode: 'package-tree', reason: 'the package keeps it' },
-		{ file: 'tests/stage.lua', mode: 'package-tests', reason: 'stages a package' }
+		{ file: 'tests/stage.lua', mode: 'package-tests', reason: 'stages a package' },
+		{ file: 'old/edits.cjs', mode: 'as-written', reason: 'a move that is over' }
 	]
 };
 
@@ -118,6 +123,17 @@ try {
 	assert.equal(
 		text('tests/stage.lua'),
 		'local a = driver_root() .. "/../common/x"\nlocal b = root .. "/_shared"\n'
+	);
+	assert.equal(text('old/edits.cjs'), undefined, 'a file kept as written is not rewritten');
+	// One line names the checkout and the installed tree: each token is decided alone.
+	assert.equal(
+		text('tests/run.sh'),
+		'cp app/src/common/a /usr/lib/app/_shared/a; P="$LIB_ROOT/_shared"\n'
+	);
+	// A class of separators in a pattern makes its neighbor a path segment.
+	assert.equal(
+		text('tests/globs.cjs'),
+		'const re = /^app\\/common[\\\\/]x$/; const two = /[\\\\/]common/;\n'
 	);
 	assert.deepEqual(result.unused, [], 'every keep rule matched');
 

@@ -135,4 +135,26 @@ function resealPins(root, pins) {
 	}
 }
 
-module.exports = { checkReceipts, hashPins, resealPins, tiedTranslations, restampTranslations };
+/**
+ * Replaces each derived pin (repin.cjs deriveAll) by its value after the rename.
+ * @param {string} root The checkout.
+ * @param {Record<string, string>} before Each holder, by its place before the move, and its value.
+ * @param {Record<string, string>} after The same values after the move.
+ * @param {(rel: string) => string} target Where a holder lands after the folder move.
+ */
+function resealDerived(root, before, after, target) {
+	for (const [holder, value] of Object.entries(before)) {
+		if (!after[holder]) throw new Error(`${holder}: its derived pin was not computed again.`);
+		const abs = path.join(root, target(holder));
+		fs.writeFileSync(abs, fs.readFileSync(abs, 'utf8').split(value).join(after[holder]));
+	}
+}
+
+module.exports = {
+	checkReceipts,
+	hashPins,
+	resealDerived,
+	resealPins,
+	tiedTranslations,
+	restampTranslations
+};

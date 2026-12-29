@@ -25,8 +25,9 @@ case "$WORK" in
 esac
 if grep -qx "worktree $WORK" <<< "$(git worktree list --porcelain)"; then git worktree remove --force "$WORK"; fi
 git worktree add -q --detach "$WORK" "$BASE"
-# The scratch tree shares the checkout's installed dependencies and hooks.
-ln -s "$CHECKOUT/node_modules" "$WORK/node_modules"
+# A copy, never a link to the checkout's: the workspace packages are links from
+# there, so a linked tree would test the packages of the checkout.
+cp -a "$CHECKOUT/node_modules" "$WORK/node_modules"
 cp -r "$CHECKOUT/.husky/_" "$WORK/.husky/"
 cd "$WORK"
 # Every repository path comes from the manifest, through the package's own

@@ -4,6 +4,8 @@
 	"to": "common",
 	"_receipts_comment": "Review receipts that pin whole files by sha256: a rewritten file whose receipt is stale stops the move.",
 	"receipts": ["{ergoptia.shared}/settings/data/features/behaviors.json"],
+	"_builds_comment": "Builders of committed products that record the size or sha256 of a rewritten file.",
+	"builds": ["{tools.build}/build-dictionaries.cjs"],
 	"_describes_comment": "Files about this move or about the generic renamer, whose examples name both folders on purpose: never rewritten.",
 	"describes": [
 		"{tools.maintainer}/renames/shared-to-common.json",
@@ -17,7 +19,82 @@
 		"{agents}/skills/bulk-edit/SKILL.md",
 		".claude/skills/bulk-edit/SKILL.md"
 	],
+	"_installed_comment": "What stands before the name when it is the tree of an installed Linux package, in any file: decided token by token, since one line can name the checkout and the package.",
+	"installed": [
+		"(?:\\blib|/opt)/ergopti(?:\\.old)?/(?:\\{linux,)?$",
+		"\\$\\{?(?:LIB_ROOT|INSTALL_ROOT)\\}?/$"
+	],
 	"keep": [
+		{
+			"file": "**",
+			"line": "static/ergopti_plus/_shared/",
+			"reason": "A path of before the app moved (the decision records) and the path of the Go modules, which name an identity and never a folder of today; another module path would build another relay binary."
+		},
+		{
+			"file": "{tools}/audit/structure/edits.cjs",
+			"mode": "as-written",
+			"reason": "The edits of the 2026-11 migration, by the paths of that tree; every reader maps them to today's place."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+			"line": "_shared/layouts/engine/composer/export_step\\.lua",
+			"reason": "The committed executable carries the fingerprint of this source; the comment follows the next build on Windows."
+		},
+		{
+			"file": "{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+			"line": "Build-time consumer: .*_shared/",
+			"reason": "The committed executable carries the fingerprint of this source; the comment follows the next build on Windows."
+		},
+		{
+			"file": ".github/workflows/ci-linux.yml",
+			"line": "\\\"\\$root/_shared\\\"|\\$root/_shared/\\?\\.lua|\\(_shared beside linux/|build/linux/_shared/",
+			"reason": "The jobs unpack a package and name the tree inside it."
+		},
+		{
+			"file": ".github/actions/build-linux/action.yml",
+			"line": "resolves _shared as a SIBLING of the driver, so the archive",
+			"reason": "The tree of the archive."
+		},
+		{
+			"file": "{ergoptia.linux}/core/fs/engine/paths.lua",
+			"line": "\\{linux,_shared\\}|unpacks `linux/`|CHILD — |/usr/lib/_shared",
+			"reason": "The two package layouts, which keep _shared."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/distro/deb_install.sh",
+			"line": "dirname \\\"\\$ERGOPTI_RUNTIME_PREFIX\\\"\\)/_shared",
+			"reason": "The tree of an installed .deb."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/e2e/startup_scenarios.lua",
+			"line": "lib \\.\\. \\\"/_shared",
+			"reason": "The scenarios stage the installed tree."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/updater/run_updater_live.sh",
+			"mode": "package-tests",
+			"reason": "Updates an installed package."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/updater/run_updater_archive_pipeline.py",
+			"mode": "package-tests",
+			"reason": "Builds and installs release archives."
+		},
+		{
+			"file": "{ergoptia.linux}/tests/hardware/layouts/phys_smoke_deadline.lua",
+			"mode": "package-tests",
+			"reason": "Copies an installed package and builds a release archive."
+		},
+		{
+			"file": "{tools}/diagnostics/linux_update_proof*.py",
+			"mode": "package-tests",
+			"reason": "Reads the archives of a release and the tree they install."
+		},
+		{
+			"file": "{tools.test}/test-shell-identifiers-sourcing.cjs",
+			"line": "build-linux-driver\\.sh (?:copies|must require)|\\^\\\\t\\\"_shared",
+			"reason": "The file list of the package builder, by package path."
+		},
 		{
 			"file": "{tools.build}/build-linux-*.sh",
 			"mode": "package-tree",

@@ -45,6 +45,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { outsideHistory } = require('./move-folder.cjs');
+const { deriveAll } = require('../audit/structure/repin.cjs');
 const { classifyToken } = require('../lib/text/name-tokens.cjs');
 const Fixups = require('../lib/modules/rename-fixups.cjs');
 
@@ -55,6 +56,8 @@ const Fixups = require('../lib/modules/rename-fixups.cjs');
  * reads, also renames the tree it reaches as the sibling of a driver root.
  */
 const PACKAGE_MODES = new Set(['package-tree', 'package-tests']);
+/** A file whose every line keeps the old name: the rules of a move that is over. */
+const AS_WRITTEN = 'as-written';
 
 /** A Markdown link or image target. */
 const LINK_TARGET = /(\]\()([^)\s]+)(\))/g;
@@ -115,7 +118,7 @@ function readAt(root, rel) {
  */
 function compileKeep(rule, ids) {
 	const mode = rule.mode || 'line';
-	const known = PACKAGE_MODES.has(mode) || (mode === 'line' && rule.line);
+	const known = PACKAGE_MODES.has(mode) || mode === AS_WRITTEN || (mode === 'line' && rule.line);
 	if (!rule.file || !rule.reason || !known)
 		throw new Error(
 			`keep rule without file, reason, a known mode or its line: ${JSON.stringify(rule)}`
@@ -155,9 +158,29 @@ function moveContext(data, { root, manifest }) {
 		token: new RegExp(`(?<![A-Za-z0-9_$])${escaped}(?![A-Za-z0-9_])`, 'g'),
 		checkoutPrefix: `${path.posix.basename(path.posix.dirname(template))}/`,
 		keeps: (data.keep || []).map((rule) => compileKeep(rule, ids)),
+		installed: (data.installed || []).map((pattern) => ({
+			glob: '**',
+			before: new RegExp(pattern),
+			pattern,
+			hits: 0
+		})),
+		builds: (data.builds || []).map((t) => expandWith(ids, t)),
 		describing: new Set((data.describes || []).map((t) => expandWith(ids, t))),
 		receipts: (data.receipts || []).map((t) => expandWith(ids, t))
 	};
+}
+
+/**
+ * Whether the text before a token makes it the tree of an installed package,
+ * whatever file names it: one line can name the checkout and the package.
+ * @param {object} move
+ * @param {string} before
+ * @returns {boolean}
+ */
+function installedPath(move, before) {
+	const rule = move.installed.find((k) => k.before.test(before));
+	if (rule) rule.hits++;
+	return Boolean(rule);
 }
 
 /**
@@ -183,6 +206,7 @@ function checkoutPath(move, before, mode) {
  */
 function rewriteLine(move, line, ctx) {
 	return line.replace(move.token, (match, index) => {
+		if (installedPath(move, line.slice(0, index))) return match;
 		if (ctx.tree && !checkoutPath(move, line.slice(0, index), ctx.tree.mode)) {
 			ctx.tree.hits++;
 			return match;
@@ -206,6 +230,11 @@ function rewriteLine(move, line, ctx) {
  */
 function rewriteText(move, rel, text) {
 	const mine = move.keeps.filter((k) => k.file.test(rel));
+	const whole = mine.find((k) => k.mode === AS_WRITTEN);
+	if (whole) {
+		whole.hits += [...text.matchAll(move.token)].length;
+		return { text, renamed: {}, kept: [] };
+	}
 	const ctx = {
 		ext: path.posix.extname(rel).toLowerCase(),
 		tree: mine.find((k) => PACKAGE_MODES.has(k.mode)),
@@ -330,7 +359,9 @@ function plan(data, at = {}) {
 		rewrites: [],
 		totals: {},
 		kept: {},
-		keeps: move.keeps
+		keeps: move.keeps,
+		installed: move.installed,
+		builds: move.builds
 	};
 	const scanned = [];
 	for (const rel of gitPaths(root, ['ls-files', '-z'])) {
@@ -343,7 +374,7 @@ function plan(data, at = {}) {
 		scanned.push(rel);
 		planFile(move, result, rel);
 	}
-	result.unused = move.keeps.filter((k) => k.hits === 0);
+	result.unused = [...move.installed, ...move.keeps].filter((k) => k.hits === 0);
 	result.receipts = Fixups.checkReceipts(root, move.receipts, result.rewrites);
 	result.pins = Fixups.hashPins(root, result.rewrites, scanned, target);
 	result.translations = Fixups.tiedTranslations(root, result.rewrites, target);
@@ -366,7 +397,7 @@ function printSummary(result, reportPath) {
 	console.log(
 		`  Identifiers left as written: ${keptCount} in ${Object.keys(result.kept).length} files`
 	);
-	for (const keep of result.keeps)
+	for (const keep of [...result.installed, ...result.keeps])
 		console.log(`  Kept by rule (${keep.hits}): ${keep.glob} ${keep.pattern}`);
 	if (!reportPath) return;
 	const report = {
@@ -375,7 +406,11 @@ function printSummary(result, reportPath) {
 		totals: result.totals,
 		files: result.rewrites.map((r) => r.file),
 		identifiers: result.kept,
-		keeps: result.keeps.map((k) => ({ file: k.glob, line: k.pattern, hits: k.hits }))
+		keeps: [...result.installed, ...result.keeps].map((k) => ({
+			file: k.glob,
+			line: k.pattern,
+			hits: k.hits
+		}))
 	};
 	fs.writeFileSync(reportPath, `${JSON.stringify(report, null, '\t')}\n`);
 	console.log(`  Report: ${reportPath}`);
@@ -417,6 +452,12 @@ function applyPlan(result, gen) {
 	const dirty = git(['status', '--porcelain', '--untracked-files=no']);
 	if (dirty.trim()) throw new Error(`Commit or discard these changes first:\n${dirty}`);
 	if (fs.existsSync(path.join(root, result.to))) throw new Error(`${result.to} already exists.`);
+	// A pin computed from a file (a fingerprint of sources) is derived again
+	// afterwards; one that its derivation no longer gives stops the move here.
+	const derived = deriveAll({ root, pinned: true });
+	const moved = new Map(
+		gitPaths(root, ['ls-files', '-z', '--', result.from]).map((rel) => [rel, result.target(rel)])
+	);
 	git(['mv', '--', result.from, result.to]);
 	fs.writeFileSync(
 		path.join(root, result.manifestRel),
@@ -437,6 +478,9 @@ function applyPlan(result, gen) {
 	runNode(root, repoPaths.abs('tools', 'agents/sync-skills.cjs'), ['write']);
 	Fixups.restampTranslations(root, result.translations);
 	Fixups.resealPins(root, result.pins);
+	Fixups.resealDerived(root, derived, deriveAll({ root, moves: moved }), result.target);
+	// Committed products that record a rewritten source; the generators copy them.
+	for (const script of result.builds) runNode(root, path.join(root, script), []);
 	if (gen) runNode(root, repoPaths.abs('tools.build', 'gen-all.cjs'), []);
 	// Every tracked change is this move's: the tree was clean when it started.
 	git(['add', '-A', '--', '.']);
