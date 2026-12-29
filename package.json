@@ -1364,6 +1364,7 @@
 		"test:layout-editor-unicode-names": "node ./tools/test/test-layout-editor-unicode-names.cjs",
 		"test:layout-editor-target-exports": "node ./tools/test/test-layout-editor-target-exports.cjs",
 		"test:layout-editor-levels": "node ./tools/test/test-layout-editor-levels.cjs",
+		"test:web-layout-editor-mutation": "node ./tools/test/test-web-layout-editor-mutation.cjs",
 		"test:studio-edit-history": "node ./tools/test/test-studio-edit-history.cjs",
 		"test:studio-try": "node ./tools/test/test-studio-try.cjs",
 		"test:ergotype": "node ./apps/ergotype/tests/web/integration/test-ergotype.cjs",
