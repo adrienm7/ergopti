@@ -531,8 +531,8 @@ Each names the default kept meanwhile; an answer moves into the item or into
       reload in 400 under Wine, not measured on a real Windows
       ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Cures: register
       these hotkeys from the script (sure, but it changes every tap-hold file); report it to AutoHotkey and pin the
-      repaired version; or let the previous driver start a dead successor again (prepared reload only). Meanwhile:
-      nothing, and the measure on the PC is in TODO-local.md.
+      repaired version; or let the previous driver start a dead successor again (prepared reload only; the first boot,
+      hit on 2026-12-29, stays exposed). Meanwhile: nothing, and the measure on the PC is in TODO-local.md.
 - [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
       `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
       tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
