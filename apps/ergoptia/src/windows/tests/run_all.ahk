@@ -2732,6 +2732,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/steps/test_config_guards.ahk
 #Include unit/core/text/toml/edges/test_unreadable_names_and_lines.ahk
 #Include unit/core/text/toml/edges/test_document_edges.ahk
+#Include unit/core/text/toml/edges/test_odd_texts.ahk
 #Include unit/core/text/toml/edges/test_saved_rows.ahk
 #Include unit/core/text/toml/edges/test_kept_source_edges.ahk
 #Include unit/core/text/edges/test_json_member_runs.ahk
