@@ -4866,6 +4866,1552 @@
 			"original": "_ignored_win_patterns_ref = nil",
 			"replacement": "do end",
 			"reason": "Start replaces both rule references before any reader runs."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua",
+			"source": "blocked[#blocked + 1] = { path = dir, label = #components > 0 and table.concat(components, \"/\") or NativePath.basename(dir), reason = \"linked-directory\" }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A one-component label is the directory's own name, which equals NativePath.basename of the parent joined with that name."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua",
+			"source": "if observed and status == \"present\" and type(a) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "path_status returns a table detail only together with the present status; error carries a string and absent carries nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua",
+			"source": "table.insert(items, { type = \"dir\", name = fname, path = fpath })",
+			"original": "\"dir\"",
+			"replacement": "\"\"",
+			"reason": "Items are only tested for the file type; any other type recurses, so an empty type behaves like dir."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua",
+			"source": "elseif (a.mode == \"file\" or a.mode == \"link\") and fname:match(\"%.toml$\") and (prefix ~= \"\" or fname ~= \"personal_hotstrings.toml\")",
+			"original": "\"%.toml$\"",
+			"replacement": "\"\"",
+			"reason": "The stem match on the next line applies the same .toml suffix test, and a non-.toml link is blocked earlier."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua",
+			"source": "if stem then",
+			"original": "stem",
+			"replacement": "true",
+			"reason": "The .toml suffix test on the previous line guarantees the stem match succeeds, so the stem is never nil."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua",
+			"source": "if expected[record.source.id] ~= record.path then return false end",
+			"original": "expected[record.source.id] ~= record.path",
+			"replacement": "false",
+			"reason": "The adoption owner is the source id, the id is the hex spelling of the exact relative components, and the path is the fixed root joined with the same components, so the same id never comes with another path."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_info_fields.lua",
+			"source": "mask_char            = \"•\",",
+			"original": "\"•\"",
+			"replacement": "\"\"",
+			"reason": "The fail-closed policy never passes Mask.validate_policy because math.huge % 1 is NaN, so Mask.mask always uses its own all-bullets fallback and never reads this policy field."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_info_fields.lua",
+			"source": "reveal_head          = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fail-closed policy never passes Mask.validate_policy because math.huge % 1 is NaN, so Mask.mask always uses its own all-bullets fallback and never reads this policy field. Besides, min_length_to_reveal = math.huge forces head and tail to zero."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_info_fields.lua",
+			"source": "reveal_tail          = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The fail-closed policy never passes Mask.validate_policy because math.huge % 1 is NaN, so Mask.mask always uses its own all-bullets fallback and never reads this policy field. Besides, min_length_to_reveal = math.huge forces head and tail to zero."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/catalogue/personal_info_fields.lua",
+			"source": "preserve_separators  = true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The fail-closed policy never passes Mask.validate_policy because math.huge % 1 is NaN, so Mask.mask always uses its own all-bullets fallback and never reads this policy field."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/init.lua",
+			"source": "if not cleanup_owned then _started_keymap = nil end",
+			"original": "not cleanup_owned",
+			"replacement": "true",
+			"reason": "The started keymap is read only while the started flag is true, and that flag becomes true only on the line right before the started keymap is assigned, so clearing it earlier changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/init.lua",
+			"source": "if not cleanup_owned then _started_keymap = nil end",
+			"original": "not cleanup_owned",
+			"replacement": "false",
+			"reason": "The started keymap is read only while the started flag is true, and that flag becomes true only on the line right before the started keymap is assigned, so clearing it earlier changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/init.lua",
+			"source": "if not cleanup_owned then _started_keymap = nil end",
+			"original": "_started_keymap = nil",
+			"replacement": "do end",
+			"reason": "The started keymap is read only while the started flag is true, and that flag becomes true only on the line right before the started keymap is assigned, so clearing it earlier changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/init.lua",
+			"source": "_starting = false",
+			"original": "_starting = false",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The starting flag is read only while the started flag is false, and every path that sets the started flag to false (stop and rollback) also sets the starting flag to false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/init.lua",
+			"source": "_starting = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The starting flag is read only while the started flag is false, and every path that sets the started flag to false (stop and rollback) also sets the starting flag to false."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/init.lua",
+			"source": "_started_keymap = nil",
+			"original": "_started_keymap = nil",
+			"replacement": "do end",
+			"reason": "The started keymap is read only while the started flag is true, and that flag becomes true only on the line right before the started keymap is assigned, so clearing it earlier changes nothing."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "local STATE_IDLE       = \"idle\"",
+			"original": "\"idle\"",
+			"replacement": "\"\"",
+			"reason": "The state values are module-private and only compared with each other, and they stay distinct after the change."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "local STATE_COLLECTING = \"collecting\"",
+			"original": "\"collecting\"",
+			"replacement": "\"\"",
+			"reason": "The state values are module-private and only compared with each other, and they stay distinct after the change."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "local _replacing = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start() sets the replacing flag to false before it registers the only interceptor that reads it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "local _combo     = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "start() resets the pending combo before any reader of it is registered."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "local SAVE_TEMP_SUFFIX = \".ergopti-save.tmp\"",
+			"original": "\".ergopti-save.tmp\"",
+			"replacement": "\"\"",
+			"reason": "SAVE_TEMP_SUFFIX is never referenced."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_active_start_token = nil",
+			"original": "_active_start_token = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "When the rollback block runs, its token is the starting one and the active token is already nil, because any nested start first goes through stop(), which clears the starting token."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_replacing = false",
+			"original": "_replacing = false",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "After a rollback no interceptor is live because no token is active; the next successful start resets the replacing flag and an enclosing do_expand resets it as well."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_replacing = false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "After a rollback no interceptor is live because no token is active; the next successful start resets the replacing flag and an enclosing do_expand resets it as well."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_state = STATE_IDLE",
+			"original": "_state = STATE_IDLE",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "A start begins only from the idle state, because the initial value, stop and rollback all leave the state idle, and the start sets idle again before registering any callback."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(value) ~= \"string\" then return false end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A non-string either fails utf8.len inside the pcall or is a one-digit number, whose UnicodeCase.upper and lower are both the empty string, so it is refused either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(candidate) ~= \"table\" then",
+			"original": "type(candidate) ~= \"table\"",
+			"replacement": "false",
+			"reason": "Both callers of serialize_config always pass a table: the candidate built by build_info_candidate and the info map, which start forces to a table."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "Logger.error(LOG, \"Personal-info serializer requires a table candidate.\")",
+			"original": "Logger.error(LOG, \"Personal-info serializer requires a table candidate.\")",
+			"replacement": "do end",
+			"reason": "The log line is unreachable because both callers of serialize_config always pass a table."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return nil, false",
+			"original": "nil, false",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Every caller of load_config tests the returned config before it reads the was_missing value, so the second value of a failed load is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return nil, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Every caller of load_config tests the returned config before it reads the was_missing value, so the second value of a failed load is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return nil, false",
+			"original": "nil, false",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "Every caller of load_config tests the returned config before it reads the was_missing value, so the second value of a failed load is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return nil, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Every caller of load_config tests the returned config before it reads the was_missing value, so the second value of a failed load is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return nil, false",
+			"original": "nil, false",
+			"replacement": "nil",
+			"occurrence": 3,
+			"reason": "Every caller of load_config tests the returned config before it reads the was_missing value, so the second value of a failed load is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return nil, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "Every caller of load_config tests the returned config before it reads the was_missing value, so the second value of a failed load is never observed."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(config) ~= \"table\" or was_missing or type(current_source) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "load_config returns a nil config exactly when the snapshot is nil, and was_missing exactly when the snapshot status is absent, so the remaining terms already cover the changed ones."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(config) ~= \"table\" or was_missing or type(current_source) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "load_config returns a nil config exactly when the snapshot is nil, and was_missing exactly when the snapshot status is absent, so the remaining terms already cover the changed ones."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "The only caller of adopt_changed_config, in save_info, discards its result."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The only caller of adopt_changed_config, in save_info, discards its result."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(config.info) ~= \"table\" or type(config.letters) ~= \"table\" then return false end",
+			"original": "type(config.info) ~= \"table\" or type(config.letters) ~= \"table\"",
+			"replacement": "false",
+			"reason": "A load with the ok status always carries info and letters tables, because load_config refuses a nil section."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(config.info) ~= \"table\" or type(config.letters) ~= \"table\" then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A load with the ok status always carries info and letters tables, because load_config refuses a nil section."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(config.info) ~= \"table\" or type(config.letters) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The branch is unreachable because an ok load always carries both tables, and the only caller discards the result anyway."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 9,
+			"reason": "The only caller of adopt_changed_config, in save_info, discards its result."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "The only caller of adopt_changed_config, in save_info, discards its result."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(value) ~= \"string\" then return value end",
+			"original": "type(value) ~= \"string\"",
+			"replacement": "false",
+			"reason": "Every part comes from resolve_combo and is always a string, the cased value of a string field."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if type(value) ~= \"string\" then return value end",
+			"original": "value",
+			"replacement": "nil",
+			"reason": "The branch is unreachable because every part comes from resolve_combo and is always a string."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if _state == STATE_COLLECTING then",
+			"original": "_state == STATE_COLLECTING",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "In the idle state the pending combo is always the empty string, so every backspace branch leaves the idle state and the empty combo unchanged."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if _keymap then",
+			"original": "_keymap",
+			"replacement": "true",
+			"reason": "The interceptor runs only through a closure that requires the current keymap to equal the keymap captured at start, which is non-nil."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if not _enabled or revision ~= _action_revision or token ~= _active_start_token or owner ~= _keymap then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "Any change of the start token or of the keymap goes through stop(), whose disable() renews the action revision, so the revision term alone decides and the last term never changes the outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "Every transition to the idle state leaves the pending combo empty (the backspace path only when it is already empty), so it is already the empty string when collection starts."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if _state == STATE_COLLECTING then",
+			"original": "_state == STATE_COLLECTING",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The idle branch always returns before this line and there are only two states, so the state is always collecting here."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "local buffer = _km_buffer or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty string nor the placeholder contains an at sign, so neither can end with the at sign followed by the combo, and both discard the tag."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 7,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 7,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if #_combo > 0 and #resolve_combo(_combo) > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "An empty combo resolves to no part, because NamedTags.field of the empty string is nil and there is no codepoint to resolve."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if not _enabled or revision ~= _action_revision or token ~= _active_start_token or owner ~= _keymap then",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 6,
+			"reason": "Any change of the start token or of the keymap goes through stop(), whose disable() renews the action revision, so the revision term alone decides and the last term never changes the outcome."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 8,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 8,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 9,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 9,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 10,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 10,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 11,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 11,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"occurrence": 12,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 12,
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_trigger = tostring(keymap_module.get_trigger_char() or config.trigger_char or DEFAULT_TRIGGER)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The configured trigger character is always DEFAULT_CONFIG.trigger_char, the same manifest default as DEFAULT_TRIGGER, so the keymap answer or that default is chosen either way."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_trigger = tostring(config.trigger_char or DEFAULT_TRIGGER)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both operands are the same manifest default value, so the conjunction yields the same value as the disjunction."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_state     = STATE_IDLE",
+			"original": "_state     = STATE_IDLE",
+			"replacement": "do end",
+			"reason": "A start begins only from the idle state, because the initial value, stop and rollback all leave the state idle, and the start sets idle again before registering any callback."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo     = \"\"",
+			"original": "_combo     = \"\"",
+			"replacement": "do end",
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_combo     = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "if match then",
+			"original": "match",
+			"replacement": "true",
+			"reason": "The pending combo is always a string, so comparing it with a nil match always rejects it."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_starting_token = nil",
+			"original": "_starting_token = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The starting token is read only when no token is active, or in a rollback together with the active token, and stop() and rollback clear both."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_enabled = true; _state = STATE_IDLE; _combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_enabled = true; _state = STATE_IDLE; _combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_action_revision = {}",
+			"original": "_action_revision = {}",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "disable() sets the enabled flag to false; the only ways back are enable(), which renews the action revision, or a new start, which changes the token, and both are checked."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_enabled = false; _state = STATE_IDLE; _combo = \"\"",
+			"original": "_state = STATE_IDLE",
+			"replacement": "do end",
+			"reason": "The state is read only while the tracker is enabled, and every path back to enabled (enable() and start) sets the idle state."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_enabled = false; _state = STATE_IDLE; _combo = \"\"",
+			"original": "_combo = \"\"",
+			"replacement": "do end",
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/dynamic/personal_info.lua",
+			"source": "_enabled = false; _state = STATE_IDLE; _combo = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The pending combo is read only in the collecting state, and the only entry to that state sets the combo to the empty string just after it, so clearing it on a transition to idle changes nothing observable."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/template/executor.lua",
+			"source": "values[key] = { reason = \"unavailable\" }",
+			"original": "values[key] = { reason = \"unavailable\" }",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Template.values_provider answers nil and unavailable for a missing entry, which is exactly what the stored unavailable entry answers."
+		},
+		{
+			"file": "{hotstrings}/src/macos/engine/template/executor.lua",
+			"source": "values[key] = { reason = \"unavailable\" }",
+			"original": "values[key] = { reason = \"unavailable\" }",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Template.values_provider answers nil and unavailable for a missing entry, which is exactly what the stored unavailable entry answers."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "local _pending_mode    = \"menu\"",
+			"original": "\"menu\"",
+			"replacement": "\"\"",
+			"reason": "open_editor assigns _pending_mode (line 636) before any bridge callback can read it."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "local _file_ready      = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_file_ready is only read once _toml_path is a string (line 498), and M.init, the only setter of _toml_path, also sets _file_ready."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "_source_snapshot = nil",
+			"original": "_source_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "_source_snapshot = nil",
+			"original": "_source_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "_source_snapshot = nil",
+			"original": "_source_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "_source_snapshot = nil",
+			"original": "_source_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "_source_snapshot = nil",
+			"original": "_source_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 5,
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "_source_snapshot = nil",
+			"original": "_source_snapshot = nil",
+			"replacement": "do end",
+			"occurrence": 6,
+			"reason": "Every failure path also leaves _file_ready false and save checks _file_ready (line 499) before the snapshot, while every path that sets _file_ready true sets a fresh snapshot first."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "open_mode        = open_mode or \"menu\",",
+			"original": "\"menu\"",
+			"replacement": "\"\"",
+			"reason": "load_js_data always receives a string mode, because line 683 overwrites the ready message's open_mode with _pending_mode, which is always a string."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "local key = method .. \":\" .. category",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "No concatenation of a fixed method name and a failure category collides without the separator, since no category is a suffix of another, and the log line prints method and category separately."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if not owner_is_current(owner) or not webview then return end",
+			"original": "not owner_is_current(owner) or not webview",
+			"replacement": "false",
+			"reason": "submit_data repeats the same owner and window guard first (line 427), with the same discard log."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if not owner_is_current(owner) or not webview then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "submit_data repeats the same owner and window guard first (line 427), with the same discard log."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if not owner_is_current(owner) then return end",
+			"original": "not owner_is_current(owner)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The only caller, the bridge callback at line 680, has just checked that the owner is current and not constructing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if type(msg) ~= \"table\" then return end",
+			"original": "type(msg) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The only caller passes only table message bodies (line 681)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if not _webview then return end",
+			"original": "not _webview",
+			"replacement": "false",
+			"reason": "A current, non-constructing owner always has its window published (line 739), and every path that clears the window retires the owner first (lines 719 and 779)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "local mode = type(msg.open_mode) == \"string\" and msg.open_mode or _pending_mode",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Line 683 sets the ready message's open_mode to _pending_mode, so both operands of the choice are the same string."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "local mode = type(msg.open_mode) == \"string\" and msg.open_mode or _pending_mode",
+			"original": "\"string\"",
+			"replacement": "\"\"",
+			"reason": "Line 683 sets the ready message's open_mode to _pending_mode, so both operands of the choice are the same string."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "local mode = type(msg.open_mode) == \"string\" and msg.open_mode or _pending_mode",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Line 683 sets the ready message's open_mode to _pending_mode, so both operands of the choice are the same string."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if type(_source_snapshot) ~= \"table\" then",
+			"original": "type(_source_snapshot) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The branch is unreachable because _file_ready true always implies the source snapshot is a table, since every failure path that clears the snapshot also sets _file_ready false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "Logger.error(LOG, \"Personal hotstrings save refused without an exact source snapshot.\")",
+			"original": "Logger.error(LOG, \"Personal hotstrings save refused without an exact source snapshot.\")",
+			"replacement": "do end",
+			"reason": "The branch is unreachable because _file_ready true always implies the source snapshot is a table, since every failure path that clears the snapshot also sets _file_ready false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "pcall(notifications.notify, i18n.get(\"editor.hotstrings.save_error\"), nil, \"error\")",
+			"original": "pcall(notifications.notify, i18n.get(\"editor.hotstrings.save_error\"), nil, \"error\")",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The branch is unreachable because _file_ready true always implies the source snapshot is a table, since every failure path that clears the snapshot also sets _file_ready false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "pcall(notifications.notify, i18n.get(\"editor.hotstrings.save_error\"), nil, \"error\")",
+			"original": "\"editor.hotstrings.save_error\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The branch is unreachable because _file_ready true always implies the source snapshot is a table, since every failure path that clears the snapshot also sets _file_ready false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "pcall(notifications.notify, i18n.get(\"editor.hotstrings.save_error\"), nil, \"error\")",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The branch is unreachable because _file_ready true always implies the source snapshot is a table, since every failure path that clears the snapshot also sets _file_ready false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if type(data) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 9,
+			"reason": "The return value of handle_message is discarded by its only caller, the bridge callback."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if body.action == \"ready\" then body.open_mode = _pending_mode end",
+			"original": "body.action == \"ready\"",
+			"replacement": "true",
+			"reason": "Only the ready branch reads open_mode, and each message body is a fresh native table."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner == owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only the native setCallback runs between lines 677 and 691 and the owner is still constructing, so every nested open is refused and every nested close returns early, leaving the current owner unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "closed = true",
+			"original": "closed = true",
+			"replacement": "do end",
+			"reason": "The native close callback sets owner.retired in the same call, and line 730 tests closed or owner.retired."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The native close callback sets owner.retired in the same call, and line 730 tests closed or owner.retired."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if _webview == webview then _webview = nil end",
+			"original": "_webview == webview",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "For a current, non-constructing owner the published window is that session's own window (line 739)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "owner.retired = true",
+			"original": "owner.retired = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "M.close at line 734 retires the same current owner as its first step (line 779)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "owner.retired = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "M.close at line 734 retires the same current owner as its first step (line 779)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if webview then _webview = webview end",
+			"original": "webview",
+			"replacement": "true",
+			"reason": "The published window is already nil during construction because any previous one was closed first (line 659), so assigning nil changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "return _webview ~= nil and owner_is_current(_owner)",
+			"original": "_webview ~= nil and owner_is_current(_owner)",
+			"replacement": "nil",
+			"occurrence": 1,
+			"reason": "Dead code: M.is_open is redefined at line 846 before the module returns."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "return _webview ~= nil and owner_is_current(_owner)",
+			"original": "~=",
+			"replacement": "==",
+			"occurrence": 1,
+			"reason": "Dead code: M.is_open is redefined at line 846 before the module returns."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "return _webview ~= nil and owner_is_current(_owner)",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "Dead code: M.is_open is redefined at line 846 before the module returns."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if _closing_webview == webview then _closing_webview = nil end",
+			"original": "_closing_webview == webview",
+			"replacement": "true",
+			"reason": "Only M.close sets _closing_webview and a nested close is refused while closing, so the field still holds this window."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if _webview == webview then _webview = nil end",
+			"original": "_webview == webview",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if owner then owner.closing = true end",
+			"original": "owner",
+			"replacement": "true",
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner == owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span; nothing re-enters between lines 794 and 810."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "line = line:gsub(\"\\r$\", \"\")",
+			"replacement": "do end",
+			"reason": "The manifest name pattern has no end anchor and captures up to the closing quote, so a trailing carriage return, removed or replaced, never reaches the label."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "\"\\r$\"",
+			"replacement": "\"\"",
+			"reason": "The manifest name pattern has no end anchor and captures up to the closing quote, so a trailing carriage return, removed or replaced, never reaches the label."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "line = line:gsub(\"\\r$\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The manifest name pattern has no end anchor and captures up to the closing quote, so a trailing carriage return, removed or replaced, never reaches the label."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if #toml_files > 0 then",
+			"original": "#toml_files > 0",
+			"replacement": "true",
+			"reason": "build_state, the only consumer of discovered extensions, adds no group for an extension that has no file entries (line 555)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if #toml_files > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "build_state, the only consumer of discovered extensions, adds no group for an extension that has no file entries (line 555)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not ok or type(keymap.source_priority) ~= \"function\" then return nil end",
+			"original": "not ok or type(keymap.source_priority) ~= \"function\"",
+			"replacement": "false",
+			"reason": "When the require fails its error value is a message string whose source_priority field is nil, and when the module has no source_priority function the protected call at line 329 also yields nil, so the result is the same nil as the early return."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not ok or type(keymap.source_priority) ~= \"function\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Without a source_priority function the protected call at line 329 also yields nil, the same result as the early return."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if group == \"personal\" then",
+			"original": "group == \"personal\"",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Personal adoption owners are canonical personal file ids (the owner is the source id), so PersonalFiles.components always succeeds and both branches use the name itself; the personal fallback is unreachable."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if group == \"personal\" then",
+			"original": "\"personal\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Personal adoption owners are canonical personal file ids (the owner is the source id), so PersonalFiles.components always succeeds and both branches use the name itself; the personal fallback is unreachable."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "category = PersonalFiles.components(name) and name or \"personal\"",
+			"original": "\"personal\"",
+			"replacement": "\"\"",
+			"reason": "Personal adoption owners are canonical personal file ids (the owner is the source id), so PersonalFiles.components always succeeds and both branches use the name itself; the personal fallback is unreachable."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if #personal_files > 0 then",
+			"original": "#personal_files > 0",
+			"replacement": "true",
+			"reason": "An empty adoption list adds no entries and no group, so entering the block changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if #personal_files > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty adoption list adds no entries and no group, so entering the block changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "entry.delay_overridden = false",
+			"original": "entry.delay_overridden = false",
+			"replacement": "do end",
+			"reason": "build_cat_entry already computes false from the nil override, which it replaces with an empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "entry.color_overridden = false",
+			"original": "entry.color_overridden = false",
+			"replacement": "do end",
+			"reason": "build_cat_entry already computes false from the nil override, which it replaces with an empty table."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not owner_is_current(owner) or not _webview then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not ok or type(json) ~= \"string\" then report(\"encoding failed\"); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not owner_is_current(owner) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "local executed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if WebviewResult.is_error(script_error) then executed = false; report(\"execution failed\") end",
+			"original": "executed = false",
+			"replacement": "do end",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if WebviewResult.is_error(script_error) then executed = false; report(\"execution failed\") end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not submitted then report(\"submission raised\"); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if result ~= webview then report(\"submission refused\"); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "return executed and owner_is_current(owner)",
+			"original": "executed and owner_is_current(owner)",
+			"replacement": "nil",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "return executed and owner_is_current(owner)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The return value of push_state is discarded at all three call sites (lines 660, 683 and 939); the failure log is still written by report."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "M._on_config_changed = nil",
+			"original": "M._on_config_changed = nil",
+			"replacement": "do end",
+			"reason": "The field of a freshly created module table is already nil."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if owner and not owner_is_current(owner) then return end",
+			"original": "owner and not owner_is_current(owner)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "push_state repeats the owner check and returns false, then line 661 returns; the discard log is written once in both cases."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not ((canonical_personal and (sec == nil or (type(sec) == \"string\" and sec ~= \"\")))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty section is turned into nil at line 689, and the only string the mutant refuses, mutated, is a bare segment that ConfigSchema.is_section accepts, which was tried."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "local committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every branch below either assigns committed or returns false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner == owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Only the native setCallback runs between owner publication and line 916 and the owner is still constructing, so every nested open is refused and every nested close returns early, leaving the current owner unchanged."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "closed = true",
+			"original": "closed = true",
+			"replacement": "do end",
+			"reason": "The native close callback sets owner.retired in the same call (line 946), and line 955 tests both closed and owner.retired."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "closed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The native close callback sets owner.retired in the same call (line 946), and line 955 tests both closed and owner.retired."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if _webview == webview then _webview = nil end",
+			"original": "_webview == webview",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "For the current owner the published window is that session's own window (line 964)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if not owner.constructing then M.close() end",
+			"original": "not owner.constructing",
+			"replacement": "true",
+			"reason": "M.close during construction only sets owner.retired, already set at line 946, and returns false."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "owner.retired = true",
+			"original": "owner.retired = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "M.close at line 959 retires the same current owner as its first step."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "owner.retired = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "M.close at line 959 retires the same current owner as its first step."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if webview then _webview = webview end",
+			"original": "webview",
+			"replacement": "true",
+			"reason": "The published window is already nil during construction because any previous one was closed first (line 890), so assigning nil changes nothing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if _closing_webview == webview then _closing_webview = nil end",
+			"original": "_closing_webview == webview",
+			"replacement": "true",
+			"reason": "Only M.close sets _closing_webview and a nested close is refused while closing, so the field still holds this window."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if _webview == webview then _webview = nil end",
+			"original": "_webview == webview",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if owner then owner.closing = true end",
+			"original": "owner",
+			"replacement": "true",
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner == owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span; nothing re-enters between lines 997 and 1012."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "local _revision    = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The revision is only compared for equality and strictly increases from any starting value."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present; the builder calls on_webview_created once, synchronously, while the owner is constructing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if _webview == owned then _webview = nil end",
+			"original": "_webview == owned",
+			"replacement": "true",
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span; the close callback returns while closing, so the window field still holds the deleted window."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The window and the bridge are only assigned while their owner is the current owner, and the current owner is cleared only after both are released, so close always sees a non-nil owner when a window or bridge is present; the bridge is set right before the owner is published (lines 267 to 270) and cleared before the owner."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if _usercontent == bridge then _usercontent = nil end",
+			"original": "_usercontent == bridge",
+			"replacement": "true",
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span; only M.open sets the bridge and it is refused while closing."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "After a committed close the current owner is cleared (line 108) and the old owner's closing flag is never read again: only the current owner's flag is read (lines 77 and 245), and the close callback returns when the owner is no longer current."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "owner.closing = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "After a committed close the current owner is cleared (line 108) and the old owner's closing flag is never read again: only the current owner's flag is read (lines 77 and 245), and the close callback returns when the owner is no longer current."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if owner then owner.closing = false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "After a committed close the current owner is cleared (line 108) and the old owner's closing flag is never read again: only the current owner's flag is read (lines 77 and 245), and the close callback returns when the owner is no longer current."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner == owner",
+			"replacement": "true",
+			"reason": "While a window is constructing or closing every nested open is refused and every nested close returns early, and the native close callback returns early during a delete, so the current owner, window, bridge and closing-window fields cannot change in that span; the current owner always equals the captured owner at line 108."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner == owner",
+			"replacement": "false",
+			"reason": "Keeping the retired owner is unobservable: it is never current, its closing flag is false, the next open closes it first as a no-op (line 246), and the discard log is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Keeping the retired owner is unobservable: it is never current, its closing flag is false, the next open closes it first as a no-op (line 246), and the discard log is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if _owner == owner then _owner = nil end",
+			"original": "_owner = nil",
+			"replacement": "do end",
+			"reason": "Keeping the retired owner is unobservable: it is never current, its closing flag is false, the next open closes it first as a no-op (line 246), and the discard log is the same."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if not submitted then report(\"submission raised\"); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of inject_init_data is discarded by its only two callers (lines 203 and 311)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if result ~= view then report(\"submission refused\"); return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return value of inject_init_data is discarded by its only two callers (lines 203 and 311)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The return value of inject_init_data is discarded by its only two callers (lines 203 and 311)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if type(body) ~= \"table\" then return end",
+			"original": "type(body) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The only caller passes only table message bodies (line 273)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "_revision = _revision + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The revision is only compared for equality and stays strictly monotonic, so revisions remain distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "_revision = _revision + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The revision is only compared for equality and stays strictly monotonic, so revisions remain distinct."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if not owner_is_current(owner) then return false end",
+			"original": "not owner_is_current(owner)",
+			"replacement": "false",
+			"reason": "On the focus path the owner is always current: it is the current owner, a retired owner was already closed at line 246, and a closed owner is always also retired."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if not owner_is_current(owner) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Unreachable: on the focus path the owner is always current, since a retired owner was closed at line 246 and a closed owner is always also retired."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if not ok_ui or not ui_builder then return nil end",
+			"original": "not ok_ui or not ui_builder",
+			"replacement": "false",
+			"reason": "The mutant raises inside the construction xpcall, which takes the same did-not-commit branch (line 318) as returning nil, with the same log, and the lines in between have no side effects."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if not ok_ui or not ui_builder then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The mutant raises inside the construction xpcall, which takes the same did-not-commit branch (line 318) as returning nil, with the same log, and the lines in between have no side effects."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "local sf = screen and type(screen.frame) == \"function\" and screen:frame() or { w = 1440, h = 900 }",
+			"original": "1440",
+			"replacement": "1441",
+			"reason": "floor(1441 * 0.5) and floor(1440 * 0.5) are both 720."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "local sf = screen and type(screen.frame) == \"function\" and screen:frame() or { w = 1440, h = 900 }",
+			"original": "900",
+			"replacement": "901",
+			"reason": "floor(901 * 0.85) and floor(900 * 0.85) are both 765."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "if not geo then return nil end",
+			"original": "not geo",
+			"replacement": "false",
+			"reason": "The mutant raises inside the construction xpcall, which takes the same did-not-commit branch (line 318) as returning nil, with the same log, and the lines in between have no side effects."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "local win_w = math.min(geo.width, math.floor((sf.w or 1440) * 0.5))",
+			"original": "1440",
+			"replacement": "1441",
+			"reason": "floor(1441 * 0.5) and floor(1440 * 0.5) are both 720."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "local win_h = math.min(geo.height, math.floor((sf.h or 900) * 0.85))",
+			"original": "900",
+			"replacement": "901",
+			"reason": "floor(901 * 0.85) and floor(900 * 0.85) are both 765."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "owner.retired = true",
+			"original": "owner.retired = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "close_webview at line 320 retires the same current owner as its first step (line 79)."
+		},
+		{
+			"file": "{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua",
+			"source": "owner.retired = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "close_webview at line 320 retires the same current owner as its first step (line 79)."
 		}
 	]
 }
