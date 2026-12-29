@@ -270,7 +270,7 @@
 		},
 		{
 			"id": "just_outside",
-			"description": "A maximised window overhangs its monitor: the nearest one is used, not the primary.",
+			"description": "A maximized window overhangs its monitor: the nearest one is used, not the primary.",
 			"input": {
 				"rect": {
 					"x": -1928,

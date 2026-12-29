@@ -314,7 +314,7 @@ return function(helpers, driver)
 				helpers.assert_eq(native.scope_release(token), true)
 			end)
 		end)
-		helpers.it("keeps the gate until literal primary compensation acknowledgement", function()
+		helpers.it("keeps the gate until literal primary compensation acknowledgment", function()
 			with_native(function(native)
 				local pending = true
 				local token = { pending = function() return pending end }

@@ -361,7 +361,7 @@ function layoutTestVectors() {
 		},
 		{
 			id: 'input_box_normal',
-			description: 'Input-box anchor — centred below the element.',
+			description: 'Input-box anchor — centered below the element.',
 			anchor: { type: 'input_box', x: 960, y: 500, w: 0, h: 0 },
 			canvasSize: canvas,
 			screenFrame: screen,
@@ -379,7 +379,7 @@ function layoutTestVectors() {
 		},
 		{
 			id: 'no_anchor_screen_center_bottom',
-			description: 'No anchor — tooltip appears at screen centre-bottom.',
+			description: 'No anchor — tooltip appears at screen center-bottom.',
 			anchor: null,
 			canvasSize: canvas,
 			screenFrame: screen,

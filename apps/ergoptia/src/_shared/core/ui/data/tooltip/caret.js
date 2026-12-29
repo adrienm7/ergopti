@@ -366,7 +366,7 @@ function caretMonitorVectors() {
 		{
 			id: 'just_outside',
 			description:
-				'A maximised window overhangs its monitor: the nearest one is used, not the primary.',
+				'A maximized window overhangs its monitor: the nearest one is used, not the primary.',
 			input: { rect: { x: -1928, y: 100, w: 0, h: 20 }, monitors: mixed },
 			expected: { x: -2892, y: 150, w: 0, h: 30 }
 		}

@@ -102,7 +102,10 @@ test('every rule runs before a write', () => {
 	const badStatus = '[[menu.main]]\ntype = "list"\nid = "x"\nstatus_rows = {}\n';
 	const badChoice = '[[menu.main]]\ntype = "choice"\nid = "x"\npath = "a.b"\n';
 	for (const [options, message] of [
-		[{ availability: { validateMenuAvailability: refuse('greyed') } }, /^Error: greyed$/],
+		[
+			{ availability: { validateMenuAvailability: refuse('availability') } },
+			/^Error: availability$/
+		],
 		[{ availability: { validateChildTemplates: refuse('template') } }, /^Error: template$/],
 		[{ render: refuse('startup') }, /^Error: startup$/],
 		[{ sources: { '/shared/menu.toml': badStatus } }, /status_rows needs/],

@@ -156,7 +156,7 @@ return function(helpers, driver)
 					end)
 				end)
 			elseif driver == "macos" then
-				helpers.it("refuses the existing locale reload instead of cancelling or replaying it", function()
+				helpers.it("refuses the existing locale reload instead of canceling or replaying it", function()
 					-- A locale choice writes its config.toml row, which needs the
 					-- file (locale-neutral-2026-11-21).
 					local config_path = require("settings.engine.paths").get("ConfigTomlPath")

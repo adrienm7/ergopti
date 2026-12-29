@@ -1145,7 +1145,7 @@
 					"reason": "transaction_sequence"
 				},
 				{
-					"case": "refuses the existing locale reload instead of cancelling or replaying it",
+					"case": "refuses the existing locale reload instead of canceling or replaying it",
 					"reason": "transaction_sequence"
 				},
 				{
@@ -1235,7 +1235,7 @@
 					"reason": "transaction_sequence"
 				},
 				{
-					"case": "keeps the gate until literal primary compensation acknowledgement",
+					"case": "keeps the gate until literal primary compensation acknowledgment",
 					"reason": "transaction_sequence"
 				}
 			]
@@ -1492,7 +1492,7 @@
 					"reason": "ordered_callbacks"
 				},
 				{
-					"case": "keeps platform-grey command prefixes literal without exposing a callback",
+					"case": "keeps platform-gray command prefixes literal without exposing a callback",
 					"reason": "ordered_callbacks"
 				},
 				{
@@ -1680,7 +1680,7 @@
 					"reason": "ordered_callbacks"
 				},
 				{
-					"case": "refuses a greyed, absent or repeated row with its reason",
+					"case": "refuses a grayed, absent or repeated row with its reason",
 					"reason": "ordered_callbacks"
 				},
 				{
@@ -1747,7 +1747,7 @@
 					"reason": "ordered_callbacks"
 				},
 				{
-					"case": "honours a named frame and its own expected size",
+					"case": "honors a named frame and its own expected size",
 					"reason": "ordered_callbacks"
 				},
 				{
@@ -2074,7 +2074,7 @@
 			"lua_sites": 2,
 			"data_driven": [
 				{
-					"case": "normalises every shared vector to its expected rows",
+					"case": "normalizes every shared vector to its expected rows",
 					"corpus": "menus/separator_normalization_vectors.json"
 				}
 			],
@@ -2289,7 +2289,7 @@
 			],
 			"stays_in_lua": [
 				{
-					"case": "toml-noop-parity revalidates an unchanged source before acknowledgement",
+					"case": "toml-noop-parity revalidates an unchanged source before acknowledgment",
 					"reason": "snapshot_argument"
 				},
 				{

@@ -45,7 +45,7 @@ function M.register(helpers)
 			helpers.assert_eq(MagicFrame.current(renderer, snapshot), true)
 		end)
 
-		helpers.it("honours a named frame and its own expected size", function()
+		helpers.it("honors a named frame and its own expected size", function()
 			local root = { hotstrings_magic_trigger_reset = { { id = "reset" } } }
 			local renderer = renderer_of(root)
 			helpers.assert_nil(MagicFrame.snapshot(renderer))

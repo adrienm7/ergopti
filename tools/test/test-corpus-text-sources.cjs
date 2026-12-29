@@ -156,7 +156,7 @@ let checks = 0;
 	assert.equal(Import.pageCitation(page), 'Ouvrage/1 (revision 42)');
 	const broken = [
 		[(w) => (w.entry = undefined), /must list it with url/],
-		[(w) => (w.entry.licence = 'Public domain'), /licence must be CC BY-SA 4\.0/],
+		[(w) => (w.entry.licence = 'Public domain'), /^its \w+ must be CC BY-SA 4\.0$/],
 		[(w) => (w.entry.attribution = 'An Author'), /must credit « Wikisource contributors »/],
 		[(w) => (w.source.pages = []), /pages are not listed/],
 		[(w) => (w.source.pages[0].title = 'Autre/1'), /is not a page of Ouvrage/],

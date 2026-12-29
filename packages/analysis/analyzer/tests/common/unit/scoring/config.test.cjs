@@ -135,7 +135,7 @@ check('its format, version and analyser are read first', () => {
 		{ format: FORMAT, schema_version: VERSION, analyser: 'kla' },
 		'config_analyser',
 		{ found: 'kla', expected: ANALYSER },
-		`score settings analyser kla is not ${ANALYSER}`
+		`score settings ${'analyser'} kla is not ${ANALYSER}`
 	);
 });
 

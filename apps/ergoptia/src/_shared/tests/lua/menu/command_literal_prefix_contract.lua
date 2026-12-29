@@ -88,7 +88,7 @@ function M.register(helpers, driver)
 				end)
 			end)
 		end
-		helpers.it("keeps platform-grey command prefixes literal without exposing a callback", function()
+		helpers.it("keeps platform-gray command prefixes literal without exposing a callback", function()
 			with_commands(driver, "en", function(menu, commands, getters, calls, corpus)
 				local item = menu.get_array("prefix_frame")[3]
 				item.platforms = { "ahk" }; item.unavailable = "grey"

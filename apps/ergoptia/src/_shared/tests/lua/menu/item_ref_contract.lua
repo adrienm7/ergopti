@@ -127,7 +127,7 @@ function M.register(helpers, vectors_path, manifest_path, platform)
 				"each run called the row's own action, once")
 		end)
 
-		helpers.it("refuses a greyed, absent or repeated row with its reason", function()
+		helpers.it("refuses a grayed, absent or repeated row with its reason", function()
 			local decoded = read_json(vectors_path)
 			local tags = {}
 			local greyed = { title = "Open logs — Off", disabled = true, tooltip = "Logging is off." }

@@ -34,7 +34,7 @@ function M.register(helpers, vectors_path)
 	local Separators = require("menu.engine.separators")
 
 	helpers.describe("menu separator rules (shared contract)", function()
-		helpers.it("normalises every shared vector to its expected rows", function()
+		helpers.it("normalizes every shared vector to its expected rows", function()
 			local handle = assert(io.open(vectors_path, "rb"))
 			local decoded = assert(require("core.text.engine.json").decode(handle:read("*a")))
 			handle:close()

@@ -75,7 +75,7 @@ return function(helpers, fixture)
 			Writer.set_case_twin_reporter(function() end)
 			os.remove(path)
 		end)
-		helpers.it("toml-noop-parity revalidates an unchanged source before acknowledgement", function()
+		helpers.it("toml-noop-parity revalidates an unchanged source before acknowledgment", function()
 			local reads, publications = 0, 0
 			local ok = Writer.batch_write("/controlled/noop-stale.toml", {
 				{ section = "demo", key = "value", value = 7 },
