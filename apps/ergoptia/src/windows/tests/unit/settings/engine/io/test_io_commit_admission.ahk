@@ -21,13 +21,13 @@
 ; ===========================
 
 ; Commits Plan on Path and checks what the user and the log are told: Words is
-; the whole detail, or its beginning when it ends in a blank; Partial says that the change may be half applied.
+; the whole detail; Partial says that the change may be half applied.
 _TICM_Refused(Path, Plan, Writer, Words, Partial := true, Owner := 0) {
 	global _TIOC_Notices
 	_TIOC_Notices := []
 	Log := _TIFW_Logged(() => AssertEqual(0, ConfigCommitBuilt(Path, "the case", (*) => Plan, Writer,
 		_TIOC_Notify, Owner)))
-	AssertContains(Log, "Could not persist the case: " . Words . (SubStr(Words, -1) == " " ? "" : "."))
+	AssertContains(Log, "Could not persist the case: " . Words . ".")
 	_TIOC_AssertNotice(Partial ? "onboarding.error.write_failed" : "dialog.bulk_toggle.save_failed")
 }
 
@@ -85,7 +85,7 @@ _TICM_WithdrawnInFinalize(Path) {
 	Live := { yes: 1 }
 	Plan := _TICM_Plan(Map("admission", () => Live.yes, "finalize", () => (Live.yes := 0, 1)))
 	_TICM_Refused(Path, Plan, 0, "the durable write succeeded but live publication failed: "
-		. "logical publication ownership was withdrawn after durable ")
+		. "logical publication ownership was withdrawn after durable acknowledgment")
 	AssertEqual("cleanup,retain:publication_admission_withdrawn", _TIOC_Trace())
 	AssertTrue(_ConfigPublicationHasRecoveryDebt(Path))
 	AssertContains(FileRead(Path, "UTF-8"), 'b = "new"')

@@ -118,7 +118,7 @@ global CONFIG_FULL_SAVE_BOOT_DELAY_MS := -500
 ; A one-shot timer is only a wake-up mechanism: Reload terminates it. Keep the
 ; actual full-save obligation in a generation counter so a terminal transition
 ; can synchronously prove that every accepted request reached disk first.
-; A final native acknowledgement may inspect only the original nine native
+; A final native acknowledgment may inspect only the original nine native
 ; data fields. Named methods/getters cannot execute from that short Critical.
 _ConfigFullSaveCoordinatorDataAdmitted(State) {
 	static DataOwner := _ConfigWriteLeaseDataObject
@@ -615,7 +615,7 @@ ConfigCommitBuilt(Path, Context, BuildFn, WriterFn := 0, NotifyFn := 0, Existing
 				: (!_ConfigSchemaEntrySelected(Path) && FSNativeAcknowledge(NativePlanAdmission))
 			if !Acknowledged {
 				NoOp := false
-				FailureDetail := "the native source or logical owner refused the built-plan noop acknowledgement"
+				FailureDetail := "the native source or logical owner refused the built-plan noop acknowledgment"
 			}
 		}
 	} catch as Err {
@@ -715,7 +715,7 @@ _ConfigCommitOwned(OwnerToken, Path, Updates, Context, WriterFn, NotifyFn,
 						|| !PublicationDebt.Has(DebtKey) || PublicationDebt[DebtKey] != DebtRow
 						|| !SourceAdmission.Call(Source, Present)
 					return false
-				; Called by the actual native acknowledgement inside its short restored
+				; Called by the actual native acknowledgment inside its short restored
 				; Critical span. Newer accepted requests remain pending, never over-acked.
 				PublicationDebt.Delete(DebtKey)
 				ReconcileOwners.generation_ack.Call(TargetGeneration)
@@ -843,8 +843,8 @@ _ConfigCommitOwned(OwnerToken, Path, Updates, Context, WriterFn, NotifyFn,
 			try {
 				if !PublicationAdmission.Call() {
 					LogicalOwnershipLost := true
-					PublicationDebt[_ConfigWriteLeaseKey(Path)] := { detail: "logical ownership was withdrawn after durable acknowledgement" }
-					throw Error("logical publication ownership was withdrawn after durable acknowledgement")
+					PublicationDebt[_ConfigWriteLeaseKey(Path)] := { detail: "logical ownership was withdrawn after durable acknowledgment" }
+					throw Error("logical publication ownership was withdrawn after durable acknowledgment")
 				}
 				if HasMethod(PublishFn, "Call")
 					PublishFn.Call()
@@ -3695,7 +3695,7 @@ _ConfigSchemaEntryAdmitted(Path) {
 ; cannot be cleared by replacing a public cache/result/phase. A genuine fresh
 ; driver process reconciles the persisted source during its ordinary boot. A
 ; same-process mandatory request can settle only through the genuine default
-; full-save collector and strict native source-preserving acknowledgement.
+; full-save collector and strict native source-preserving acknowledgment.
 _ConfigPublicationHasRecoveryDebt(Path) {
 	return _ConfigCommitOwned(0, Path, 0, "", 0, 0, 0, 0, 0, false,
 		0, 0, 0, false, 0, "query_debt")
