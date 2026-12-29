@@ -2452,6 +2452,27 @@
 			"reason": "The searched word holds no pattern character, so plain and pattern search find the same."
 		},
 		{
+			"file": "{ergoptia.linux}/platform/input/event.lua",
+			"source": "if left_time ~= right_time then return left_time < right_time end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two values were just found different, and two sources never have one path."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/event.lua",
+			"source": "return left_source.path < right_source.path",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two values were just found different, and two sources never have one path."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/event.lua",
+			"source": "return left_source.priority < right_source.priority",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The two values were just found different, and two sources never have one path."
+		},
+		{
 			"file": "{ergoptia.linux}/platform/input/hook_supervisor.lua",
 			"source": "(now - restarted_at) / 1000)",
 			"original": "1000",
@@ -2593,81 +2614,11 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_down = {}",
-			"original": "_consumed_down = {}",
+			"source": "_devices = {}",
+			"original": "_devices = {}",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "Every capture and every replay clears the consumed presses before its first event, and the engine's own releases were made above."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_down = {}",
-			"original": "_consumed_down = {}",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "A home row key-up let go after the emergency finds nothing to release either way, and every capture and every replay clears the consumed presses before its first event."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_hold = {}",
-			"original": "_consumed_hold = {}",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Each press that is taken again after lost events writes the key held in its place, a missing one included, and one that starts anew with no such key meets a record whose key is up, of which nothing is written."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_hold = {}",
-			"original": "_consumed_hold = {}",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The key held in a press's place is only looked for while the press is consumed, a table emptied just above."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_hold = {}",
-			"original": "_consumed_hold = {}",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "The key held in a press's place is only looked for while the press is consumed, a table emptied just above."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_release = {}",
-			"original": "_consumed_release = {}",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "Each press that is taken again, anew or after lost events, writes its own owner, a missing one included, before anything looks for it."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_release = {}",
-			"original": "_consumed_release = {}",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The owner of a release is only looked for while its press is consumed, a table emptied one line above."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_consumed_release = {}",
-			"original": "_consumed_release = {}",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "The owner of a release is only looked for while its press is consumed, a table emptied one line above."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_device  = nil",
-			"original": "_device  = nil",
-			"replacement": "do end",
-			"reason": "The next start or replay writes these again before it reads them, and a retired lease closes nothing."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_devices, _pointer_devices, _device = {}, {}, nil",
-			"original": "_devices, _pointer_devices, _device = {}, {}, nil",
-			"replacement": "do end",
-			"reason": "The next start or replay writes these again before it reads them, and a retired lease closes nothing."
+			"reason": "After a replay the reader has no device open, which every reader of this list asks first, and a start writes it again."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -2683,14 +2634,6 @@
 			"original": "_forwarded_down = {}",
 			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "The release of every keyboard and mouse, just above, lifted each forwarded key and removed it."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_forwarded_down = {}",
-			"original": "_forwarded_down = {}",
-			"replacement": "do end",
-			"occurrence": 5,
 			"reason": "The end of a capture and of a replay clears the forwarded keys already."
 		},
 		{
@@ -2769,20 +2712,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_origin_ready = false",
-			"original": "_origin_ready = false",
-			"replacement": "do end",
-			"reason": "Only a running capture reads this mark, and every start proves the origin again."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_origin_ready = false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Only a running capture reads this mark, and every start proves the origin again."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "_output_owners = {}",
 			"original": "_output_owners = {}",
 			"replacement": "do end",
@@ -2840,14 +2769,6 @@
 			"original": "_physical_down = {}",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "The release of every keyboard, just above, removed the physical keys of each of them."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_physical_down = {}",
-			"original": "_physical_down = {}",
-			"replacement": "do end",
-			"occurrence": 4,
 			"reason": "The end of a capture and of a replay clears the physical keys already."
 		},
 		{
@@ -2855,7 +2776,7 @@
 			"source": "_physical_down = {}",
 			"original": "_physical_down = {}",
 			"replacement": "do end",
-			"occurrence": 5,
+			"occurrence": 3,
 			"reason": "Nothing let go after a replay reads the physical keys: a stopped hook asks no engine, a repeat never waits in the home row, and each start clears them."
 		},
 		{
@@ -2864,38 +2785,6 @@
 			"original": "_physical_sources = {}",
 			"replacement": "do end",
 			"reason": "The next start or replay writes these again before it reads them, and a retired lease closes nothing."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_pinned_missing = false",
-			"original": "_pinned_missing = false",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "Only the check of the devices reads this mark, for a capture that runs or waits, and a start clears it first."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_pinned_missing = false",
-			"original": "_pinned_missing = false",
-			"replacement": "do end",
-			"occurrence": 4,
-			"reason": "Only the check of the devices reads this mark, for a capture that runs or waits, and a start clears it first."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_pinned_missing = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "Only the check of the devices reads this mark, for a capture that runs or waits, and a start clears it first."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_pinned_missing = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 4,
-			"reason": "Only the check of the devices reads this mark, for a capture that runs or waits, and a start clears it first."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -2920,26 +2809,10 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_source_recovery.native_handoff = {}",
-			"original": "_source_recovery.native_handoff = {}",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The release of every keyboard, just above, dropped the presses handed back of each of them."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "_sync_dropped = {}",
 			"original": "_sync_dropped = {}",
 			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "Every capture and every replay clears these marks before its first event, and a stopped one reads none."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "_sync_dropped = {}",
-			"original": "_sync_dropped = {}",
-			"replacement": "do end",
-			"occurrence": 5,
 			"reason": "The end of a capture and of a replay clears these marks already."
 		},
 		{
@@ -3904,13 +3777,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if left_time ~= right_time then return left_time < right_time end",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The two values were just found different, and two sources never have one path."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if next_plan then rows.retire(next_plan) end",
 			"original": "next_plan",
 			"replacement": "false",
@@ -4102,7 +3968,7 @@
 			"original": "not _running or _capture_session ~= session",
 			"replacement": "false",
 			"occurrence": 5,
-			"reason": "Only the pressed keys are read before the same check, a few lines below, stops there."
+			"reason": "Only queries follow before the same check, a few lines below or at the next mouse: nothing is taken in between."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -4174,7 +4040,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 5,
-			"reason": "Only the pressed keys are read before the same check, a few lines below, stops there."
+			"reason": "Only queries follow before the same check, a few lines below or at the next mouse: nothing is taken in between."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -5121,20 +4987,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if physical and not departing[physical.source] then _remap_orphans[key] = true end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Marks of a departing keyboard are cleared by the source release that follows, and an owned key without its press record does not exist under the grab."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if physical and not departing[physical.source] then _remap_orphans[key] = true end",
-			"original": "physical and not departing[physical.source]",
-			"replacement": "true",
-			"reason": "Marks of a departing keyboard are cleared by the source release that follows, and an owned key without its press record does not exist under the grab."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "if ports.retired() == true then closing[record] = nil; return true end",
 			"original": "closing[record] = nil",
 			"replacement": "do end",
@@ -5951,7 +5803,7 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 3,
-			"reason": "Each new issuer comes with another generation, a closed keyboard, or a recovery that publishes other sources, each refused beside it."
+			"reason": "The tap callback changes only with a new engine generation, and the emitter only with a start, which publishes other sources: each is refused beside it."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
@@ -6842,20 +6694,6 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return left_source.path < right_source.path",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The two values were just found different, and two sources never have one path."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "return left_source.priority < right_source.priority",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "The two values were just found different, and two sources never have one path."
-		},
-		{
-			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
 			"source": "return nil, nil",
 			"original": "nil, nil",
 			"replacement": "nil",
@@ -7170,10 +7008,17 @@
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
-			"source": "if sources[down.source] then kept.physical[key] = down end",
-			"original": "sources[down.source]",
+			"source": "_capture_session, _origin_ready = nil, false",
+			"original": "false",
 			"replacement": "true",
-			"reason": "The keys of a keyboard that left were taken off the list as it was released, before this one is made."
+			"reason": "Only a running capture reads this mark, and every start proves the origin again."
+		},
+		{
+			"file": "{ergoptia.linux}/platform/input/keyboard_hook.lua",
+			"source": "_pinned_device, _pinned_missing = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only the check of the devices reads this mark, for a capture that runs or waits, and a start clears it first."
 		},
 		{
 			"file": "{ergoptia.linux}/platform/input/keyboard_identity.lua",
@@ -10516,7 +10361,7 @@
 			"original": "batch.pending_counted",
 			"replacement": "true",
 			"occurrence": 5,
-			"reason": "Only batches that are queued and counted are adopted, which was checked as they were chosen, and they are chosen again when one ended since."
+			"reason": "Only batches that are queued and counted are adopted, which was checked as they were chosen, and one that ended since is left out."
 		},
 		{
 			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
@@ -10559,7 +10404,7 @@
 			"original": "batch.status ~= \"queued\"",
 			"replacement": "false",
 			"occurrence": 1,
-			"reason": "The same question is asked again a few lines below, before anything is handed over."
+			"reason": "A batch that ends loses its trigger, so only a native call that called this module back brings one here; the same question then stops it a few lines below, before anything is handed over."
 		},
 		{
 			"file": "{ergoptia.macos}/platform/input/synthetic_input.lua",
