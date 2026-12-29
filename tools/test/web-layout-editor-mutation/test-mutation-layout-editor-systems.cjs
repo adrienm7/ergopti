@@ -134,7 +134,7 @@ test('a key given nothing to do is left without a mapping', async () => {
 });
 
 test('a version is dated in the language of the page', async () => {
-	const page = await boot({ locale: 'de', search: '?lang=de' });
+	const page = await boot();
 	page.document.documentElement.lang = 'de';
 	await page.openTool('versions');
 	page.click('#le-version-save');
