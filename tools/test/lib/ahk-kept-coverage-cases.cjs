@@ -18,7 +18,12 @@ const { Coverage } = require('../../mutation/ahk-coverage.cjs');
 const SOURCES = new Map(
 	['a.ahk', 'b.ahk'].map((file, index) => [
 		file,
-		{ source: `${file}() {\n}\n`, functions: [{}], ids: [index + 1], paths: [] }
+		{
+			source: `${file}() {\n}\n`,
+			functions: [{ name: 'whole', start: 0, end: 0 }],
+			ids: [index + 1],
+			paths: []
+		}
 	])
 );
 const FILES = ['one.ahk', 'two.ahk'];

@@ -224,6 +224,7 @@ async function checkAlone() {
 		};
 		const stages = [];
 		lane.reaching = () => [[near, slow], [beside]];
+		lane.once = () => [];
 		lane.batches.reaching = lane.reaching;
 		if (met) lane.batches.met.add(mutant);
 		let mutated = false;
