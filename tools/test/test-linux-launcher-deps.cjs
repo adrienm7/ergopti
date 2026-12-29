@@ -424,6 +424,11 @@ if (
 // launcher has one root, the tree it lives in (section 2b), so the clone resolves
 // every path it exports.
 const vars = new Map([['SCRIPT_DIR', path.dirname(LAUNCHER)]]);
+// The two names of the shared tree, which the launcher sources.
+for (const [, name, value] of fs
+	.readFileSync(path.join(DRIVER, 'core', 'fs', 'engine', 'common_folder.sh'), 'utf8')
+	.matchAll(/^([A-Z_]+)='([^']+)'$/gm))
+	vars.set(name, value);
 
 for (const line of launcherCode.split(/\r?\n/)) {
 	// NAME="$(cd "${OTHER}/rel" && pwd -P)" — a walk relative to a known directory.
@@ -436,6 +441,12 @@ for (const line of launcherCode.split(/\r?\n/)) {
 	m = line.match(/^\s*([A-Z_]+)="\$\{([A-Z_]+)\}([^"$]*)"/);
 	if (m && vars.has(m[2])) {
 		vars.set(m[1], path.join(vars.get(m[2]), m[3]));
+	}
+	// NAME="${ROOT}/${FOLDER}": the shared tree under either of its names. The
+	// launcher keeps the first one that is there, and so does this reading.
+	m = line.match(/^\s*([A-Z_]+)="\$\{([A-Z_]+)\}\/\$\{([A-Z_]+)\}"/);
+	if (m && vars.has(m[2]) && vars.has(m[3]) && !fs.existsSync(vars.get(m[1]) ?? '')) {
+		vars.set(m[1], path.join(vars.get(m[2]), vars.get(m[3])));
 	}
 }
 
@@ -507,6 +518,10 @@ if (/\/usr\/lib\/ergopti/.test(launcherCode))
 			path.join(DRIVER, 'install', 'messages.sh'),
 			path.join(driver, 'install', 'messages.sh')
 		);
+		// The names of the shared tree come from the file the launcher reads.
+		const names = path.join('core', 'fs', 'engine', 'common_folder.sh');
+		fs.mkdirSync(path.dirname(path.join(driver, names)), { recursive: true });
+		fs.copyFileSync(path.join(DRIVER, names), path.join(driver, names));
 		// The sentences it prints come from the generated catalogue beside install/.
 		fs.cpSync(
 			path.join(DRIVER, '_generated', 'shell_messages'),
