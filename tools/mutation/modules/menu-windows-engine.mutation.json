@@ -904,14 +904,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "if !(Root is Map) || ObjGetBase(Root) != Map.Prototype",
-			"original": "!(Root is Map) || ObjGetBase(Root) != Map.Prototype",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "_MR_NumberedCommandCurrent, called before the cohort is returned, compares the base of the same root with Map.Prototype itself, so another root is refused by it."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "if !Cohort[\"getters\"].Has(Key) || Cohort[\"getters\"][Key] != Owner || !_MR_DeclaredParentCallable(Owner)",
 			"original": "||",
 			"replacement": "&&",
@@ -2005,6 +1997,89 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "An absent program is only asked `is Array`, which true answers like false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !Root.Has(\"hotstring_personal_folder_caption\") || Root[\"hotstring_personal_folder_caption\"] != Receipt[\"policy\"]",
+			"original": "!Root.Has(\"hotstring_personal_folder_caption\") || Root[\"hotstring_personal_folder_caption\"] != Receipt[\"policy\"]\n\t\t|| !Receipt[\"current\"].Call(Receipt[\"source\"])",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Formatting reads only the policy text and the values, and the same questions are asked again right after it, so a moved source is refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !OwnersLive() || !Source",
+			"original": "!OwnersLive() || !Source",
+			"replacement": "(false)",
+			"reason": "The owners are asked again after the row is read, and a refused snapshot makes CurrentOwner answer false in the SlotLive that ends the admission."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive()",
+			"original": "!SourceLive()",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "The native reads of the loop change nothing, and the last statement of the function asks SourceLive again before answering."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(Recipe is Map) || ObjGetBase(Recipe) != Map.Prototype",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A recipe of another class is refused by its snapshot below, which compares the base of the same object with Map.Prototype before anything is allocated."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| Type(Recipe.Get(\"result_frame\", false)) != \"String\" || Recipe[\"result_frame\"] == \"\"",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An absent frame name is only asked for its type, and true is no String either."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !Current() || TemplateOwner != MenuRenderer_TemplateRows || Admission != _MR_AppendTemplateRowsAdmitted",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A moved source is refused by the Current that opens the next check, and only the admission of the rows already read runs in between, which changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !Root.Has(\"hotstring_personal_file_caption\") || Root[\"hotstring_personal_file_caption\"] != Receipt[\"policy\"]",
+			"original": "!Root.Has(\"hotstring_personal_file_caption\") || Root[\"hotstring_personal_file_caption\"] != Receipt[\"policy\"]\n\t\t|| !Receipt[\"current\"].Call(Receipt[\"source\"])",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Formatting reads only the policy text and the values, and the same questions are asked again right after it, so a moved source is refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !OwnersLive() || !Source",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The owners are asked again after the row is read, and a refused snapshot makes CurrentOwner answer false in the SlotLive that ends the admission."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if TemplateOwner != MenuRenderer_TemplateRows || Admission != _MR_AppendTemplateRowsAdmitted",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Both comparisons set a static against the global function it was made from, which AutoHotkey never rebinds, so both are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !Current() || TemplateOwner != MenuRenderer_TemplateRows || Admission != _MR_AppendTemplateRowsAdmitted",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Both comparisons set a static against the global function it was made from, which AutoHotkey never rebinds, so both are always false."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive()",
+			"original": "!SourceLive()",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "The native reads of the loop change nothing, and the last statement of the function asks SourceLive again before answering."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
