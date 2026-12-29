@@ -33,7 +33,7 @@ Test("setting owners: the switches of an absent extension stay its own (setting-
 
 _TSOE_Bindings() {
 	global _ScriptShortcutBindingPublication, SCRIPT_SHORTCUT_SLOTS, _TapKeyBindingPublication, TAP_KEY_ORDER, TAP_KEY_SCANCODES
-	_TLSB_Rows(TomlConfigActionParameterBindingStatus, [["s:unjudged", Map()], ["s:unjudged", "__open_url"]])
+	_TLSB_Rows(TomlConfigActionParameterBindingStatus, [["s:unjudged", Map()], ["s:unjudged", "__open_url"], ["s:retired", "__open_url", Map("prefix", "", "slots", Map("only", true))]])
 	_TLSB_Rows(TomlConfigParameterBindingStatus, [["s:current", "gesture__tap_4"], ["s:unjudged", ""]])
 	_TLSB_Rows(TomlConfigActionParameterIsOwned, [["i:1", "keyboard__meta_SC03A__open_url"], ["i:0", "keyboard__meta_SC0FF__open_url"]])
 	; An owner still starting proves nothing about its slots.
