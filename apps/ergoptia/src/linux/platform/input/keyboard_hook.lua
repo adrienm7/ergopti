@@ -3698,9 +3698,9 @@ local function _best_pointers()
 	return pointer and { pointer } or {}
 end
 
-local function _close_paths(paths, slot_for, tx, cancelled)
+local function _close_paths(paths, slot_for, tx, canceled)
 	for _, path in ipairs(paths) do
-		if cancelled and cancelled() then return false end
+		if canceled and canceled() then return false end
 		local slot = slot_for(path)
 		-- A failed observer may reenter cleanup after this descriptor closed;
 		-- that nested pass must not send another reset for the same lifetime.
@@ -3715,13 +3715,13 @@ local function _close_paths(paths, slot_for, tx, cancelled)
 			local lease=_buffered_reader_cleanup[slot]
 			if lease then _input_reader_ports.retire_source(lease) end
 		else EvdevReader.close(slot) end
-		if cancelled and cancelled() then return false end
+		if canceled and canceled() then return false end
 		_pending_events[slot] = nil
 		if slot_for == pointer_slot then _sync_dropped[slot] = nil end
 		if pointer_open and _on_pointer_event then
 			_call_callback("pointer event callback", _on_pointer_event, "reset", nil, nil, slot)
 		end
-		if cancelled and cancelled() then return false end
+		if canceled and canceled() then return false end
 	end
 	return true
 end
