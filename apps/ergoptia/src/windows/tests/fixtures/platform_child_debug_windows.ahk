@@ -96,9 +96,15 @@ Refused() {
 	Refuse(HealthCheck_ControlCreationTime)
 }
 
+; The first presses of a driver started right after the computer: the clock is near zero.
+FirstPress() {
+	Loop 3
+		Out(_ReportShortcut_Start([2, 3, 1002][A_Index], 1000, () => Out("report")))
+}
+
 Times() {
 	global ProcessTimes := true
 	Out(HealthCheck_ControlCreationTime())
 }
 
-ChildMain(Map("times", Times, "console", ConsoleViews, "openers", Openers, "shortcut", Shortcut, "refused", Refused))
+ChildMain(Map("times", Times, "console", ConsoleViews, "openers", Openers, "shortcut", Shortcut, "first_press", FirstPress, "refused", Refused))

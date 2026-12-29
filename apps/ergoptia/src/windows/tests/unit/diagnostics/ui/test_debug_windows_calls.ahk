@@ -13,6 +13,7 @@
 
 ; fixtures/platform_child_debug_windows.ahk
 global _DWC_FIXTURE := "debug_windows.ahk"
+global _DWC_REQUESTED := "info ReportShortcut Bug report requested by the shortcut of the application's own windows."
 
 
 
@@ -55,6 +56,8 @@ _DWC_Shortcut() {
 		"criterion", "debug ReportShortcut Ctrl+Shift+R reports a bug from the application's own windows.")
 }
 Test("report shortcut: the chord is registered under our own process (report-shortcut-calls)", _DWC_Shortcut)
+Test("report shortcut: the first press after the computer started reports, its repetition does not (report-shortcut-first)",
+	() => PlatformChildExpect(_DWC_FIXTURE, "first_press", _DWC_REQUESTED, "report", "1", "0", _DWC_REQUESTED, "report", "1"))
 
 _DWC_Refused() {
 	global _DWC_FIXTURE
