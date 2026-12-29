@@ -81,6 +81,17 @@
 		}
 	}
 
+	/* What the header covers while it is stuck: what sticks under it reads this. */
+	:root {
+		--header-stuck: 0rem;
+	}
+
+	@media (min-height: 30rem) {
+		:root {
+			--header-stuck: 3.3125rem;
+		}
+	}
+
 	.top-row {
 		align-items: center;
 		display: flex;
@@ -1074,6 +1085,11 @@
 		min-inline-size: 9rem;
 	}
 
+	/* Two systems a line. */
+	.matrix thead .systems {
+		min-inline-size: 10rem;
+	}
+
 	.matrix tbody th {
 		min-inline-size: 8rem;
 	}
@@ -1101,7 +1117,8 @@
 		white-space: pre-wrap;
 	}
 
-	.matrix thead th {
+	/* A title stands on its column. A name in the head keeps the line of its own row. */
+	.matrix thead [scope='col'] {
 		vertical-align: bottom;
 	}
 
@@ -1116,6 +1133,94 @@
 
 	.matrix abbr {
 		text-decoration: none;
+	}
+
+	/* ======= Our line, always in sight ======= */
+
+	.matrix .ours > * {
+		background: var(--tint);
+		border-block-end: calc(2 * var(--hairline)) solid var(--accent);
+	}
+
+	.matrix .ours > th {
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	.matrix .why > * {
+		color: var(--muted);
+		font-weight: 400;
+	}
+
+	/* A few words in a narrow column: neither justified nor cut. */
+	.matrix .why p {
+		hyphens: manual;
+		text-align: start;
+	}
+
+	/*
+	 * The head of a table and our line stay above the others while they scroll, and the names
+	 * beside them. On a low screen, or zoomed to 400 %, they would hide too much: nothing is
+	 * stuck. Paper has no scroll.
+	 */
+	@media screen and (min-height: 40rem) {
+		.stuck {
+			--ground: var(--bg);
+
+			border: var(--hairline) solid var(--line);
+			border-radius: var(--radius-small);
+			/* Its layers stay among themselves, below the header of the page. */
+			isolation: isolate;
+			margin-block: 1.5rem;
+			max-block-size: calc(100vh - var(--header-stuck) - 2rem);
+			max-block-size: calc(100dvh - var(--header-stuck) - 2rem);
+			overflow-y: auto;
+		}
+
+		.alt .stuck {
+			--ground: var(--surface);
+		}
+
+		/* A collapsed border belongs to the table and would leave with it. */
+		.stuck .matrix {
+			border-collapse: separate;
+			border-spacing: 0;
+			margin-block: 0;
+		}
+
+		.stuck thead {
+			inset-block-start: 0;
+			position: sticky;
+			z-index: 2;
+		}
+
+		/* The target of a name is taller than its words: it gives the room above and below. */
+		.stuck .matrix th[scope='row'] {
+			padding-block: 0.25rem;
+		}
+
+		.stuck .matrix .why th[scope='row'] {
+			padding-block: 0.75rem;
+		}
+
+		.stuck .matrix th:first-child {
+			padding-inline-start: 1rem;
+		}
+
+		.stuck :where(thead, tbody) th {
+			background: var(--ground);
+		}
+
+		.stuck :where(thead, tbody) th:first-child {
+			inset-inline-start: 0;
+			position: sticky;
+			z-index: 1;
+		}
+
+		/* A name that takes the focus comes out from under the head. */
+		.stuck tbody .title-link {
+			scroll-margin-block-start: calc(var(--header-stuck) + 10rem);
+		}
 	}
 
 	.notes {

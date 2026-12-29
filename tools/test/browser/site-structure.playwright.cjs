@@ -26,6 +26,7 @@ const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
 const { exerciseSiteDownloads } = require('./site-downloads.cjs');
+const { exerciseComparisonTables } = require('./site-comparison-tables.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
 const { exerciseLab } = require('./site-lab.cjs');
@@ -273,6 +274,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await newPages.exerciseDocumentation(page, origin, basePath);
 	await exercisePreferences(page, origin, basePath);
 	await exerciseEntryFinder(page, origin, basePath);
+	await exerciseComparisonTables(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
 	await exerciseLiveParts(page, origin, basePath);
 	await exerciseSiteDownloads(page, origin, basePath, APP_ROUTE);
