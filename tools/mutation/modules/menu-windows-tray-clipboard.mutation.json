@@ -295,13 +295,6 @@
 			"reason": "The initial value is always reassigned before it is read."
 		},
 		{
-			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
-			"source": "|| DllCall(\"IsClipboardFormatAvailable\", \"UInt\", 17)",
-			"original": "\"UInt\"",
-			"replacement": "\"\"",
-			"reason": "The third format test never decides: format 8 exists whenever 17 does."
-		},
-		{
 			"file": "{clipboard.package}/src/windows/adapters/editor_replace.ahk",
 			"source": "Prepare := Owner.Opts.Get(\"atomic_prepare\", 0)",
 			"original": "0",
@@ -419,30 +412,6 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "IsObject answers false for 0 and 1 alike: an omitted LogFn takes its shipped function either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/state_tip.ahk",
-			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "IsObject(1) is false like IsObject(0): an omitted file check takes FileExist either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/state_tip.ahk",
-			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "IsObject(1) is false like IsObject(0): an omitted draw takes TraySetIcon either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/state_tip.ahk",
-			"source": "TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "IsObject(1) is false like IsObject(0): an omitted log takes _TrayLogMissingIcon either way."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/state_tip.ahk",
@@ -1231,6 +1200,318 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A single digit adds no gap to its row, and the gap after the last digit only moves a left edge nobody reads: the gap of a one-digit row is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Path := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipCreatePath writes the handle or refuses, and the refusal raises before the try that would release it: the starting value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Layout := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"occurrence": 1,
+			"reason": "GdipAddPathString reads the 16 bytes of a RectF: the 17th is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Bound := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipGetPathWorldBounds writes all 16 bytes of the RectF, or its refusal raises before any is read."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Family := 0, TextFormat := 0, HIcon := 0, Outlines := []",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "GdipCreateHICONFromBitmap writes the icon handle or refuses, and the refusal raises before the icon is answered; nothing else reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Generic := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipStringFormatGetGenericTypographic writes the handle or refuses, and the refusal raises before it is cloned."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/notify_icon.ahk",
+			"source": "Sx := Width / Glyph.w, Matrix := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "GdipCreateMatrix2 writes the handle or refuses, and the refusal raises before the try whose end deletes it."
+		},
+		{
+			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "HeldLive: the static holds the one built-in DllCall, which a script cannot rebind, so the two never differ and this answer is never given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !_CB_ReleaseRestoreLock(RestoreLock)",
+			"original": "!_CB_ReleaseRestoreLock(RestoreLock)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "OpenClipboard just raised, so no lease was taken: the release has nothing to close and cannot fail there."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "CB_RetryRestoreDebt, after a lock that raised: the release has no lease to close and cannot fail, so this answer is never given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !_CB_ReleaseRestoreLock(RestoreLock)",
+			"original": "!_CB_ReleaseRestoreLock(RestoreLock)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "OpenClipboard was just refused, so no lease was taken: the release has nothing to close and cannot fail there."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 10,
+			"reason": "CB_RetryRestoreDebt, after a refused lock: the release has no lease to close and cannot fail, so this answer is never given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !Settled {",
+			"original": "!Settled",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "A settled debt is no longer the published one, so the test inside refuses to arm a retry for it."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "RestoreLock := {Opened: false, Released: false, PreviousCritical: Critical(\"On\")}",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16), and the lock keeps the previous state either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if Lock.Released",
+			"original": "Lock.Released",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "A released lock has Opened false too: a second release finds nothing to close, sets the same fields and restores the same Critical state."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_CB_ReleaseRestoreLock: an empty Critical argument turns Critical on with the same value as \"On\" (16)."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if Saved is String && Saved == \"__CB_SAVE_ERROR__\"",
+			"original": "&&",
+			"replacement": "||",
+			"occurrence": 1,
+			"reason": "CB_SaveAll answers either a ClipboardAll or this very text: the two tests are true together or false together."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !Holder",
+			"original": "!Holder",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "_CB_RefusalMayPass: a null window belongs to no process, so its process id stays 0, which is never this process: the answer is true either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "HolderPid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "_CB_RefusalMayPass only compares it with the id of this process, a multiple of four: neither 0 nor 1 is it."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "while _CB_ForeignReaderHolds() && A_TickCount - Started < CB_PASTE_READER_WAIT_MS",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "They differ only when the clock reads exactly the bound at that instant, and then by one more look 10 ms later, less than the grain of A_TickCount."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Opened := false, PreviousCritical := 0, InCritical := false",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "_CB_PlainNativeMutationCAS restores it only once InCritical is set, in the same statement that saves the real previous state."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "StrPut(Text, Pointer, StrLen(Text) + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "_CB_PlainNativeMutationCAS: the length only bounds the copy, which writes the text and one zero whatever larger bound it is given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "StrPut(Text, Pointer, StrLen(Text) + 1, \"UTF-16\")",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "_CB_WriteTransientText: the length only bounds the copy, which writes the text and one zero whatever larger bound it is given."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\"), InCritical := true",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "_CB_PlainNativeMutationCAS: an empty Critical argument turns Critical on with the same value as \"On\" (16)."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "PreviousCritical := Critical(\"On\"), InCritical := true",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "_CB_WriteTransientText: an empty Critical argument turns Critical on with the same value as \"On\" (16)."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Authenticated := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Without an authentication the record has no auth_sequence, which the admission below asks for: the paste is refused either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if Record.Get(\"kind\", \"\") == \"plain_native\" {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A debt without a kind is compared with plain_native: neither default is that kind."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if !(CBClipboardOwner.restore_debt is Map)",
+			"original": "!(CBClipboardOwner.restore_debt is Map)",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "Without a debt the retry below answers at once and the last line answers true, as this shortcut does."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_ReadForDisplay(&Reason := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The first statement sets Reason to the empty text whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Opened := false, MutationId := 0, Changed := false, Failure := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Failure is only asked IsObject, false for any text."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if IsObject(Failure)",
+			"original": "IsObject(Failure)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "Without a failure the text has no Message: the line raises inside its own try and logs nothing."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_WriteTextWithReceipt(Text, &OwnedSequence := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first statement sets OwnedSequence to 0 whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "&& StrGet(Pointer, -Length, \"UTF-16\") == Text",
+			"original": "-",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "The line above already refused a text whose first zero comes before its length: both forms then read the same characters."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "OwnedSequence := 0",
+			"original": "OwnedSequence := 0",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "The sequence is assigned by the last statement of the try, so whatever raised came before it and left the 0 of the start."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_WriteBitmapFile(Path, &MutationSequence := 0, AdmissionFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The first statement sets MutationSequence to 0 whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "if BitmapHandle {",
+			"original": "BitmapHandle",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "The finally below deletes a handle this branch left, and nothing uses it in between."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_TryOpenClipboard(Hwnd, &Borrowed := false) {",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "Borrowed is set to false before anything is asked of Windows, whatever it held."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "CB_OpenClipboardWithin(Hwnd, OnRefused := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 has a Call method: an omitted callback is not called either way."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "Opened := false, Handle := 0, Pointer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Handle is only released with a Pointer, which is only taken from the real handle."
+		},
+		{
+			"file": "{clipboard.package}/src/windows/adapters/clipboard.ahk",
+			"source": "while At < Units {",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 1,
+			"reason": "At the exact end the extra turn reads zero characters, which hold no needle, and moves past the end."
 		}
 	]
 }
