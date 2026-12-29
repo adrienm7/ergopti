@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: AutoHotkey Function Coverage
  * DESCRIPTION:
- * AutoHotkey has no line hook, so this writes a copy of a source file whose
- * functions report that a test entered them.
+ * Measures which functions each test enters, with sources that report it
+ * (ahk-recorder.cjs), and keeps it from one run to the next.
  *
  * FEATURES & RATIONALE:
  * 1. A mutant can only change a test that enters the function around it. Which
@@ -26,15 +26,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('../test/lib/wine-host.cjs');
-const { childInclude, forgetChildren, tellChildren, TOLD } = require('./ahk-child.cjs');
+const { childInclude, forgetChildren, tellChildren } = require('./ahk-child.cjs');
 const { runTests } = require('./ahk-process.cjs');
+const { instrument, REACHED, readLogs, recording } = require('./ahk-recorder.cjs');
 const { RedTests } = require('./ahk-red.cjs');
-const { isTest } = require('./ahk-runner.cjs');
 
-const RECEIVER = 'MutationReached';
-const CHILD = 'MutationChild';
-const REACHED = 'ERGOPTI_MUTATION_REACHED';
-const CHILD_LOG = '.child.';
 // Test files of one coverage process, and how long it may take.
 const COVERAGE_FILES = 12;
 const COVERAGE_LIMIT_MS = 600000;
@@ -43,130 +39,6 @@ const QUOTED_OUTPUT = 2000;
 const QUOTED_FAULT = 300;
 
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
-
-/**
- * Makes every function of a source report its entry.
- * @param {string} source File text.
- * @param {object[]} functions Its functions, from listFunctions.
- * @param {number[]} ids What each reports.
- * @param {string} include The line that brings what a child script is told.
- * @returns {string} The reporting source.
- */
-function instrument(source, functions, ids, include) {
-	if (functions.length === 0) return source;
-	// A child may load several of these files: each names its own class.
-	const child = `${CHILD}${ids[0]}`;
-	const edits = functions.flatMap(({ body, end, arrow }, index) => {
-		const report = `${RECEIVER}(${ids[index]})`;
-		const outside = `${child}.Reach(${ids[index]})`;
-		if (!arrow) {
-			const other = `else if IsSet(${child})\n${outside}`;
-			return [{ at: body, text: `\nif IsSet(${RECEIVER})\n${report}\n${other}\n` }];
-		}
-		const either = `IsSet(${RECEIVER}) ? ${report} : IsSet(${child}) ? ${outside} : 0`;
-		return [
-			{ at: body, text: ` (${either},` },
-			{ at: end, text: ')' }
-		];
-	});
-	const text = edits
-		.sort((left, right) => right.at - left.at)
-		.reduce((made, { at, text: added }) => made.slice(0, at) + added + made.slice(at), source);
-	return `${text}\n${include}\n${childReporter(child)}`;
-}
-
-/**
- * What a script without the recorder reports with: each function once, in a log
- * of its own. A fixture can answer the calls of Windows itself, so the report
- * uses none it could have replaced: it asks which writer is still the built-in one.
- * Its own names are like no other: a child under « #Warn All » says on its output that
- * a local hides a global, be it a function of AutoHotkey, and its test then fails.
- */
-function childReporter(name) {
-	return [
-		`class ${name} {`,
-		'\tstatic Seen := Map()',
-		'\tstatic Reach(Id) {',
-		`\t\tif this.Seen.Has(Id) || ${TOLD}.Log == ""`,
-		'\t\t\treturn',
-		'\t\tthis.Seen[Id] := true',
-		`\t\tMutationLog := ${TOLD}.Log . "${CHILD_LOG}" . A_ScriptHwnd, MutationLast := A_LastError`,
-		'\t\tMutationAppend := FileAppend, MutationOpen := FileOpen',
-		'\t\tif MutationAppend.IsBuiltIn',
-		'\t\t\tMutationAppend(Id . "`n", MutationLog, "UTF-8-RAW")',
-		'\t\telse if MutationOpen.IsBuiltIn',
-		'\t\t\tMutationOpen(MutationLog, "a", "UTF-8-RAW").Write(Id . "`n")',
-		'\t\telse',
-		'\t\t\tthrow Error("A fixture that replaces both FileAppend and FileOpen hides what it enters.")',
-		'\t\tA_LastError := MutationLast',
-		'\t}',
-		'}',
-		''
-	].join('\n');
-}
-
-/**
- * The runner's own code. It writes « where, function » lines: where is the
- * ordinal of the test running, or the file the script had just loaded.
- */
-const RECORDER = [
-	'global MUTATION_REACHED := Map(), MUTATION_TEST := 0, MUTATION_FILE := EnvGet("ERGOPTI_MUTATION_REACHED")',
-	`${RECEIVER}(Id) {`,
-	'\tMUTATION_REACHED[Id] := true',
-	'}',
-	'MutationWrite(Where) {',
-	'\tglobal MUTATION_REACHED',
-	'\tLines := ""',
-	'\tfor Id in MUTATION_REACHED',
-	'\t\tLines .= Where . "`t" . Id . "`n"',
-	'\tMUTATION_REACHED := Map()',
-	'\tif (Lines != "")',
-	'\t\tFileAppend(Lines, MUTATION_FILE, "UTF-8-RAW")',
-	'}',
-	'MutationNextTest(*) {',
-	'\tglobal MUTATION_TEST',
-	'\tMutationWrite(MUTATION_TEST ? MUTATION_TEST : "loading")',
-	'\tMUTATION_TEST += 1',
-	'}',
-	''
-].join('\n');
-const HOOK = 'TEST_STATE_PUT_BACK := ProcessStatePutBack';
-const TEST_INCLUDE = /^#Include (\S+)$/gm;
-
-/** Adds the recorder to a runner. */
-function recording(runner) {
-	if (!runner.includes(HOOK)) throw new Error('run_all.ahk no longer puts the state back per test');
-	const each = `TEST_STATE_PUT_BACK := (*) => (MutationNextTest(), ProcessStatePutBack())\nOnExit(MutationNextTest)`;
-	const text = runner
-		.replace(/^\uFEFF/, '')
-		.replace(HOOK, each)
-		.replace(TEST_INCLUDE, (line, file) =>
-			isTest(file) ? `MutationWrite("loading")\n${line}\nMutationWrite("${file}")` : line
-		);
-	return `\uFEFF${RECORDER}${text}`;
-}
-
-/**
- * Reads what a recording runner wrote.
- * @param {string} log Its lines.
- * @returns {{tests: Map<number, number[]>, files: Map<string, number[]>, loading: number[]}}
- *   The functions entered by each test ordinal, by each test file as it loaded,
- *   and by the rest of the script as it loaded.
- */
-function readReached(log) {
-	const tests = new Map();
-	const files = new Map();
-	const loading = [];
-	for (const line of log.split('\n').filter(Boolean)) {
-		const [where, id] = line.split('\t');
-		if (where === 'loading') loading.push(Number(id));
-		else {
-			const [map, key] = /^\d+$/.test(where) ? [tests, Number(where)] : [files, where];
-			map.set(key, [...(map.get(key) || []), Number(id)]);
-		}
-	}
-	return { tests, files, loading };
-}
 
 /**
  * What some tests enter in one source, by the ordinals of its functions: the
@@ -180,22 +52,6 @@ function share({ ids }, tests, loading) {
 		reached: reached.filter(([, functions]) => functions.length > 0),
 		loading: own(loading)
 	};
-}
-
-/**
- * Reads the logs of one run.
- * @param {string} folder Where the runner and its child scripts wrote.
- * @param {string} name The runner's own log.
- * @returns {{reached: object, outside: number[]}} What readReached says of the
- *   runner's log, and the functions the child scripts entered.
- */
-function readLogs(folder, name) {
-	const read = (file) => fs.readFileSync(path.join(folder, file), 'utf8');
-	const files = fs.readdirSync(folder);
-	const outside = files
-		.filter((file) => file.startsWith(`${name}${CHILD_LOG}`))
-		.flatMap((file) => read(file).split('\n').filter(Boolean).map(Number));
-	return { reached: readReached(files.includes(name) ? read(name) : ''), outside };
 }
 
 /** The state of a list of tests: what a source's coverage counts them by. */
@@ -456,9 +312,5 @@ module.exports = {
 	listDigest,
 	Coverage,
 	digest,
-	instrument,
-	readLogs,
-	readReached,
-	recording,
 	share
 };
