@@ -38,7 +38,7 @@ const { checkAhkLane } = require('./lib/ahk-mutation-cases.cjs');
 const { checkEquivalents } = require('./lib/equivalents-cases.cjs');
 const { checkKillOrder } = require('./lib/kill-order-cases.cjs');
 const { checkMutationCache } = require('./lib/mutation-cache-cases.cjs');
-const { instrument } = require('../mutation/ahk-coverage.cjs');
+const { instrument } = require('../mutation/ahk-recorder.cjs');
 const { checkLuaCoverage } = require('./lib/lua-coverage-cases.cjs');
 
 /** The mutated sources of one text, as « original -> replacement ». */
