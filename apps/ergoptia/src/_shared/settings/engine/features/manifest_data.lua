@@ -463,7 +463,7 @@ M.features = {
 		path = "hotstrings.dictionary.learn", id = "learn", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.learn", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
-		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "en", "fr" },
+		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "de", "en", "es", "fr", "it", "nl", "pt" },
 	},
 	{
 		path = "hotstrings.dictionary.disabled_apps", id = "disabled_apps", section = "hotstrings.dictionary", default = {  }, type = "array", description_key = "menu.hotstrings.dictionary.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",

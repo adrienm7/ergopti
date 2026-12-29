@@ -1888,8 +1888,8 @@ family = "setting"
 type = "boolean"
 description_key = "menu.hotstrings.dictionary.learn"
 
-# The languages whose words the layer may produce, one per shipped dictionary
-# (_shared/dictionary/data/dictionaries/sources.json). The words of every
+# The languages whose words the layer may produce: those a release publishes
+# words for (_shared/dictionary/data/word_downloads.json). The words of every
 # language of `typed_languages` are never corrected either.
 [[features.hotstrings.dictionary]]
 id = "languages"
@@ -1898,7 +1898,7 @@ default = ["fr"]
 recommended = ["fr"]
 family = "setting"
 type = "array"
-enum_values = ["en", "fr"]
+enum_values = ["de", "en", "es", "fr", "it", "nl", "pt"]
 description_key = "menu.hotstrings.dictionary.languages"
 
 # Applications where the layer stays silent, by the identity

@@ -19414,8 +19414,13 @@
 						"fr"
 					],
 					"enum_values": [
+						"de",
 						"en",
-						"fr"
+						"es",
+						"fr",
+						"it",
+						"nl",
+						"pt"
 					],
 					"active_by_default": false,
 					"label": "Dictionary languages",
