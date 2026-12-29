@@ -1701,6 +1701,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_vault_rows.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows_transfer.ahk"] := true
 		Names["unit/metrics/ui/test_widget_burst_rules.ahk"] := true
+		Names["unit/metrics/ui/test_widget_canon.ahk"] := true
 		Names["unit/metrics/ui/test_widget_canon_load.ahk"] := true
 		Names["unit/metrics/ui/test_widget_config_store.ahk"] := true
 		Names["unit/metrics/ui/test_widget_display.ahk"] := true
@@ -3674,6 +3675,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows_transfer.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_burst_rules.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_canon.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_canon_load.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_config_store.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_display.ahk
