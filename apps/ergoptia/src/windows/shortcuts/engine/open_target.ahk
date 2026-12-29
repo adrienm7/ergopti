@@ -160,11 +160,11 @@ _OpenTarget_StripTrailing(Text) {
 	loop {
 		Previous := Text
 		for _, Mark in OPEN_TARGET_TRAILING_PUNCTUATION {
-			while (Text != "" && SubStr(Text, -StrLen(Mark)) == Mark)
+			while (SubStr(Text, -StrLen(Mark)) == Mark)
 				Text := SubStr(Text, 1, StrLen(Text) - StrLen(Mark))
 		}
 		for _, Pair in [["(", ")"], ["[", "]"], ["{", "}"]] {
-			if (Text != "" && SubStr(Text, -1) == Pair[2]
+			if (SubStr(Text, -1) == Pair[2]
 					&& _OpenTarget_Count(Text, Pair[2]) > _OpenTarget_Count(Text, Pair[1]))
 				Text := SubStr(Text, 1, StrLen(Text) - 1)
 		}
@@ -193,8 +193,6 @@ _OpenTarget_ValidTail(Tail) {
 ; @returns {Boolean} Whether the text is an IPv6 address without brackets,
 ;   port or zone.
 _OpenTarget_ValidIPv6(Text) {
-	if (Text == "::")
-		return true
 	; The dotted IPv4 tail occupies two IPv6 groups.
 	if InStr(Text, ".") {
 		if !RegExMatch(Text, "^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$", &Mapped)
@@ -207,11 +205,14 @@ _OpenTarget_ValidIPv6(Text) {
 		}
 		Text := Mapped[1] . "0:0"
 	}
-	if !RegExMatch(Text, "^[0-9A-Fa-f:]+$") || !RegExMatch(Text, "[0-9A-Fa-f]")
+	if !RegExMatch(Text, "^[0-9A-Fa-f:]+$")
 		return false
 	Colons := _OpenTarget_Count(Text, ":")
 	Compressed := _OpenTarget_Count(Text, "::")
-	if (Colons < 2 || Colons > 8 || Compressed > 1 || InStr(Text, ":::"))
+	; Colons alone, too few or too many of them need no test of their own:
+	; without "::" exactly seven are required below, and beside one "::" more
+	; than eight leave a lone end colon or eight written groups.
+	if (Compressed > 1 || InStr(Text, ":::"))
 		return false
 	if (Compressed = 0 && Colons != 7)
 		return false

@@ -211,9 +211,2689 @@
 				"{updater.package}/tests/windows/unit/engine/test_install_deadlines.ahk",
 				"{updater.package}/tests/windows/unit/engine/test_install_phase_owner.ahk",
 				"{updater.package}/tests/windows/unit/engine/test_managed_failure.ahk",
-				"{updater.package}/tests/windows/unit/engine/test_release_install.ahk"
+				"{updater.package}/tests/windows/unit/engine/test_release_install.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_backlight_owner.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_backlight_policy.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_pointer_bounds.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_model_false_images.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_model_refusals.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_owner_reports.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_run_state.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_runner_cancel.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_screen_replies.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_store_refusals.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_apps.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_edges.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_files.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_folder.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_power.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_quit.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_radio.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_state.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_windows.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_delivery_custody.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_native_adapter.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_request_admission.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_gesture_action_behaviors_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_gesture_action_routes_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_gesture_chords_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_gesture_ui_catalog_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_ocr_capture_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_open_target_addresses.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_open_target_rules.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_paste_plain_wrap_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_admission.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_guards.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_lifecycle.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_provider_metadata.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_provider_receipts.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_provider_session.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_retirement.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_speech_selection_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_user_action_values_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_user_command_codepage_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_user_command_report_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_user_command_start_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_user_command_stop_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_win_keepawake_session.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_win_keepawake_session_keys.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_win_path_tools.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_win_search_action.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_answers.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_closed_binding.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_messages.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_window.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_empty_app.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_exact.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_owner.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_performer.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_ports.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_shell.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_vision.ahk",
+				"{ergoptia.windows}/tests/unit/menu/builder/test_item_ref.ahk",
+				"{gestures}/tests/windows/unit/engine/actions/test_power_actions.ahk",
+				"{gestures}/tests/windows/unit/engine/actions/test_radio_actions.ahk",
+				"{gestures}/tests/windows/unit/engine/actions/test_speech_actions.ahk",
+				"{gestures}/tests/windows/unit/engine/actions/test_window_placement.ahk",
+				"{gestures}/tests/windows/unit/engine/test_gestures.ahk",
+				"{gestures}/tests/windows/unit/engine/test_menu_status.ahk",
+				"{gestures}/tests/windows/unit/engine/test_microphone_endpoint_owner.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_action_inflight_lifecycle.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_action_lifecycle_timer.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_actions.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_actions_confirmed_targets.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_actions_process_lease.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_actions_query_pause.ahk",
+				"{gestures}/tests/windows/unit/engine/test_system_actions_receiving.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_pointer_refused_calls.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_cost_and_escape.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_failed_start.ahk",
+				"{shortcuts}/tests/windows/unit/engine/desktop/test_workflow_method_answers.ahk",
+				"{shortcuts}/tests/windows/unit/engine/system_native/test_sysa3_inputs.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_final_guards.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_job_ownership.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_native_refusals.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_boundaries.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_provider_edges.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_program_provider_refusals.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_selection_refused_inputs_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_user_action_early_refusals_outcomes.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_win_keepawake_fresh.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_find.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_unread_import.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_delays.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_suspend_prefetch_receipt.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/steps/test_lifecycle_alone_steps.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/steps/test_lifecycle_neighbours_steps.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_external_suspend_program_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_keepawake_suspend_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_lifecycle_exit_gates.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_lifecycle_exit_teardown.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_lifecycle_reload.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_transition.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_uia_suspend_worker_debt.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/test_value_check_vectors.ahk",
+				"{ergoptia.windows}/tests/unit/core/process/test_program_inventory.ahk",
+				"{ergoptia.windows}/tests/unit/core/process/test_program_inventory_refusals.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_action_picker_native_engine.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_changelog_restore_authority.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_spotlight_coordinate_owner.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_spotlight_session_states.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/adapters/test_console_window.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/test_clipboard_paste_transaction_ownership.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/test_plain_paste_snapshot_owner.ahk",
+				"{ergoptia.windows}/tests/unit/platform/system/test_adapter_contract_vectors_system.ahk",
+				"{ergoptia.windows}/tests/unit/platform/system/test_notifier_send.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/actions/test_emit_actions.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/actions/test_paste_admission.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_assignment_batch.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_assignment_lock.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_assignment_persistence.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_config_reports.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_confirm_guards.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_confirmed_action_reports.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_cycle_pause_owner.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_display_mirror_query_pause.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_display_mirror_toggle.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_keywatcher_owner.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_parameter_pickers.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_parameter_prompt_loop.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_pause_admission.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_plain_clipboard_owner.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_take_note_native64_deadline.ahk",
+				"{packages}/features/gestures/tests/windows/unit/engine/test_user_command_lifecycle_owner.ahk",
+				"{packages}/features/hotstrings/tests/windows/unit/engine/engine/test_action_entry.ahk",
+				"{packages}/features/hotstrings/tests/windows/unit/engine/engine/test_synthetic_buffer_effects.ahk",
+				"{packages}/features/hotstrings/tests/windows/unit/engine/matching/test_dispatch_outputs.ahk",
+				"{packages}/features/hotstrings/tests/windows/unit/ui/test_personal_editor_page.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/altgr/test_kana_altgr_readers.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/key_combinations/test_chord_engine.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/key_combinations/test_combination_menu.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/key_combinations/test_slot_neutral_roles.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/key_combinations/test_tap_emission.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/keys/test_ai_action_gate.ahk",
+				"{packages}/features/keyboard/tests/windows/unit/engine/test_keyboard_map_window.ahk",
+				"{shortcuts}/tests/windows/unit/adapters/test_screen_brightness_completion_deadline.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_async_job.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_counted_nul.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_native_document_owner.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_pause_lifecycle_owner.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_auto_click_coarse_units.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_auto_click_search_units.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_keepawake_end_notice.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_keepawake_pause_gate.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_keepawake_restored_on_resume.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_keepawake_visible_cancellation.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_open_target_vectors.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_run_program_actions_custody.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_shortcuts.ahk",
+				"{shortcuts}/tests/windows/unit/engine/test_text_case_vectors.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_admission.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_confirm.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_custody.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_custody_guards.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_messages.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_page.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_payload.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_picks.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_reentry.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_reset.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_action_picker_slot.ahk",
+				"{shortcuts}/tests/windows/unit/ui/test_sequences_editor_picker.ahk",
+				"{packages}/services/ai/tests/windows/unit/actions/test_vision_capture_custody.ahk",
+				"{packages}/services/ai/tests/windows/unit/prediction/test_prompt_prediction.ahk",
+				"{shortcuts}/tests/windows/unit/engine/take_note/test_takenote_trailing_nul.ahk"
 			]
 		}
 	],
-	"equivalents": []
+	"equivalents": [
+		{
+			"file": "{packages}/features/actions/src/windows/engine/win.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does: the stopping hook reads A_IsCritical = 16 with both."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/win.ahk",
+			"source": "AwakeCancelOnKeypress(ih, arg1:=\"\", arg2:=\"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only read by Type(), which answers String for either text; a call without codes was tried with a real InputHook.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/win.ahk",
+			"source": "AwakeCancelOnKeypress(ih, arg1:=\"\", arg2:=\"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is only read by Type(), which answers String for either text; a call without codes was tried with a real InputHook.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/win.ahk",
+			"source": "Status := \"error\"",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"reason": "Any status other than \"present\" or \"absent\" refuses the same way; a throwing status reader was tried."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/win.ahk",
+			"source": "FolderId := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NumPut writes all 16 bytes (4+2+2+4+4) before the buffer is read; the whole id is asserted."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/open_target.ahk",
+			"source": "StrReplace(Text, Needle, \"\", true, &Found)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the output count is used; the replaced copy is discarded, so the replacement text changes nothing."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/open_target.ahk",
+			"source": "Wraps := !InStr(Inner, Open, true) && !InStr(Inner, Close, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity of the search for the Open mark: none of the wrapper marks has a letter case.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/open_target.ahk",
+			"source": "Wraps := !InStr(Inner, Open, true) && !InStr(Inner, Close, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Case sensitivity of the search for the Close mark: none of the wrapper marks has a letter case.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/open_target.ahk",
+			"source": "if (StrLen(Octet) > 3 || (StrLen(Octet) > 1 && SubStr(Octet, 1, 1) == \"0\")",
+			"original": "3",
+			"replacement": "4",
+			"reason": "Four digits without a leading zero exceed 255 and a leading zero is refused alone, so 4-character octets are refused either way; 5 or more still hit the length test, which keeps Integer() from overflowing."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/open_target.ahk",
+			"source": "if RegExMatch(SubStr(Text, 3), '[<>\"|?*:]')",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The line before admits only a backslash, a slash or the end at position 3, none of which is in the refused class."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/open_target.ahk",
+			"source": "if (Cleaned !== Candidate && Cleaned != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Skips the retry only for a candidate stripped to the word mutated, which no reading takes for a target (\"mutated.\" tried); an empty one reads as nothing either way."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "SeparatorPos := Max(SeparatorPos, InStr(Title, Separator, , -1))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The title is trimmed, so its last character is no space and no separator (which ends in one) can end there: searching from -2 finds the same position. Tried trailing blanks and separators."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "DocumentTitle := SeparatorPos > 0 ? SubStr(Title, 1, SeparatorPos - 1) : Title",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A separator starts with a space and the trimmed title does not, so it is never found at position 1."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "static FindWindow(FileName, Admits := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Omitted, the parameter is only tested with HasMethod/IsObject, which 0 and 1 fail alike. Tried the omitted form."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "NoTabSelected := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The variable is never read; the assignment only gives the catch a body."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 5
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 6
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 7
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 8
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 9
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "Active := false, Exact := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This branch means not activated: the next condition is already true and neither value is read again.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "Active := false, Exact := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This branch means not activated: the next condition is already true and neither value is read again.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "if !Activated || !Active || !Exact {",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Only the first || changes: without activation Active and Exact are false, so !Exact alone is true; with it the first operand is false either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "_ProgramActions_BindingAction(Binding, &Section := \"\", &Slot := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only exists when the caller omits the reference; the function then never reads or returns it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "_ProgramActions_BindingAction(Binding, &Section := \"\", &Slot := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default only exists when the caller omits the reference; the function then never reads or returns it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Parameters := Document.Get(ConfigLeaf.ACTION_PARAMETERS, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "|| !(Parameters.Get(GestureActionParameterKey(Binding, \"run_program\"), \"\") == Scalar)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is compared with the scalar that just parsed as a program, which neither \"\" nor \"mutated\" does."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Combos := Document.Get(ConfigLeaf.MOD_COMBOS, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Config := (Combos is Map) ? Combos.Get(ConfigLeaf.CONFIG, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Config := (Combos is Map) ? Combos.Get(ConfigLeaf.CONFIG, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Row := (Config is Map) ? Config.Get(Slot, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Row := (Config is Map) ? Config.Get(Slot, 0) : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Actions := Section == \"gestures\" ? Document.Get(\"gestures\", 0) : Document.Get(\"shortcuts\", Map()).Get(Section, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Actions := Section == \"gestures\" ? Document.Get(\"gestures\", 0) : Document.Get(\"shortcuts\", Map()).Get(Section, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "if _UserProgramEntries.Get(Entry[\"binding\"], 0) != Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "if _UserProgramEntries.Get(Entry[\"binding\"], 0) != Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "if _UserProgramEntries.Get(Entry[\"binding\"], 0) == Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "if _UserProgramEntries.Get(Entry[\"binding\"], 0) == Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only reaches an is-Map (or object identity) test, which 0 and 1 fail alike.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "_ProgramActions_EnsurePoll(SetFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Omitted, the parameter is only tested with HasMethod/IsObject, which 0 and 1 fail alike. Tried the omitted form."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Owner := Map(\"active\", false, \"acquiring\", false, \"scheduled\", false,",
+			"original": "\"scheduled\"",
+			"replacement": "\"\"",
+			"reason": "The new owner passes the canceled, acquiring and active tests whatever this field holds and assigns it before any read or exit."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Owner := Map(\"active\", false, \"acquiring\", false, \"scheduled\", false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The new owner passes the canceled, acquiring and active tests whatever this field holds and assigns it before any read or exit.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "\"cancelled\", false, \"early\", false, \"set\", SetFn)",
+			"original": "\"early\"",
+			"replacement": "\"\"",
+			"reason": "The new owner passes the canceled, acquiring and active tests whatever this field holds and assigns it before any read or exit."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "\"cancelled\", false, \"early\", false, \"set\", SetFn)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The new owner passes the canceled, acquiring and active tests whatever this field holds and assigns it before any read or exit.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Receipt := false",
+			"original": "Receipt := false",
+			"replacement": "",
+			"reason": "Receipt is assigned on every path that reads it: by the try, or by this or the catch assignment when the try raises.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Receipt := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Receipt is assigned on every path that reads it: by the try, or by this or the catch assignment when the try raises.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "throw ValueError(\"User program cleanup requires a positive integer period\")",
+			"original": "\"User program cleanup requires a positive integer period\"",
+			"replacement": "\"\"",
+			"reason": "The error is raised inside a try whose catch Any discards it; its message is never read."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "Receipt := false",
+			"original": "Receipt := false",
+			"replacement": "",
+			"reason": "Receipt is assigned on every path that reads it: by the try, or by this or the catch assignment when the try raises.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "_ProgramActions_StopPoll(ExpectedOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Omitted, the parameter is only tested with HasMethod/IsObject, which 0 and 1 fail alike. Tried the omitted form."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "_ProgramActions_Done.Bind(Entry), , _ProgramActions_BeforeAdopt.Bind(Snapshot), 0, false, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MaxOutputBytes is only used on a capture file; CaptureOutput is false here, so there is none."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") and Critical(\"On\") are the same call: under the pinned AutoHotkey 2.0.26 both leave A_IsCritical at 16 (probed).",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "ProgramActions_Poll(Owner := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Omitted, the parameter is only tested with HasMethod/IsObject, which 0 and 1 fail alike. Tried the omitted form."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "global _UserProgramAcquiring := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The global is only tested with IsObject or compared with an object; 0 and 1 answer alike in every reader (run, stop, poll)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/program_actions.ahk",
+			"source": "global _UserProgramPollOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The global is only tested with IsObject or compared with an object; 0 and 1 answer alike in every reader (run, stop, poll)."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !HasMethod(Ports.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HasMethod is false for 0 and 1 alike."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Value is Map) || !ProgramProviderClean(Value.Get(\"token\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Kind := Value.Get(\"kind\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if Kind == \"file\" && (!(Value.Get(\"readable\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both Integers, and a missing field then meets a direct read of it: a receipt without the field is read by the same direct access whichever default stood in."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Value.Get(\"executable\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both Integers, and a missing field then meets a direct read of it: a receipt without the field is read by the same direct access whichever default stood in."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !ProgramProviderAbsolute(Target.Get(\"executable\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !ProgramProviderClean(Target.Get(\"token\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Listed is Map) || !(Listed.Get(\"names\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Listed.Get(\"truncated\", 0) is Integer)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "0 and 1 are both Integers, and a missing field then meets a direct read of it: a receipt without the field is read by the same direct access whichever default stood in."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Seen.CaseSense := \"On\"",
+			"original": "Seen.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is already case-sensitive by default."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Seen[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has is asked of this map; the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "while Index > 1 && StrCompare(Names[Index - 1], Names[Index], true) > 0 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Names are unique before the sort, so StrCompare never returns 0 and >= acts as >.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Selected := 0, Executable := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 is no object, as 0: both are only tested with IsObject. Tried a catalogue without a direct program provider.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Selected := 0, Executable := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "1 is no object, as 0: both are only tested with IsObject. Tried a catalogue without a direct program provider.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "\"token\", Info[\"token\"], \"target\", Targets.Get(Selected[\"id\"], 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The target of a direct program is stored and never read: only a script choice reads it."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Key is String) || !(Snapshot is Map) || !Snapshot[\"entries\"].Has(Key)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Only the first || is left: a key that is no String is never an entry, so Has refuses it, and a snapshot that is no Map raises on [\"entries\"] into the same false with no port asked.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Fresh is Map) || !Fresh.Has(\"token\") || Fresh.Get(\"executable\", 0) != Target[\"executable\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The discovered executable is an absolute path, which neither 0 nor 1 equals."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Data is Map) || Data.Count != 2 || Data.Get(\"version\", 0) != 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing version then passes this test, and the span check two lines below refuses it (Spans.Has)."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Data.Get(\"providers\", 0) is Array) || !Data[\"providers\"].Length",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !RegExMatch(Provider.Get(\"id\", \"\"), \"^[a-z_]+$\") || Ids.Has(Provider[\"id\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A missing id then passes the pattern, and the next read of Provider[\"id\"] raises into the same refusal."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Provider.Get(\"extensions\", 0) is Array) || !(Provider.Get(\"prefix\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Provider.Get(\"extensions\", 0) is Array) || !(Provider.Get(\"prefix\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Provider.Get(\"commands\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "|| !(Provider.Get(\"mode\", 0) == \"script\" || Provider[\"mode\"] == \"executable\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing field reads 1 instead of 0: neither passes the type or value test made on it, or the direct read that follows raises into the same refusal. Tried receipts without the field."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Ids[Provider[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has is asked of this map; the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "Extensions[Extension] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only Has is asked of this map; the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Decoded is String) || Position <= Start || !ProgramProviderClean(Decoded)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The parser returns a String only after advancing past its quote and only when it is clean (a NUL, escaped or raw, and lone surrogates are refused), and a non-String is unclean: the three operands agree. Tried each of those inputs.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Decoded is String) || Position <= Start || !ProgramProviderClean(Decoded)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "The parser returns a String only after advancing past its quote and only when it is clean (a NUL, escaped or raw, and lone surrogates are refused), and a non-String is unclean: the three operands agree. Tried each of those inputs."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Decoded is String) || Position <= Start || !ProgramProviderClean(Decoded)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The decoder refuses a raw NUL or control character and the string owner refuses \\u0000 and lone surrogates, so no returned String is unclean. Tried a raw NUL.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if Index >= StrLen(Value)",
+			"original": "Index >= StrLen(Value)",
+			"replacement": "(false)",
+			"reason": "A string argument is copied with its own length and terminator, so the unit read at the end is always NUL, which the low surrogate test refuses with the same false. Tried a unit forged past the caller's string: the callee reads 0."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if Index >= StrLen(Value)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "A string argument is copied with its own length and terminator, so the unit read at the end is always NUL, which the low surrogate test refuses with the same false. Tried a unit forged past the caller's string: the callee reads 0."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !Spans.Has(\"providerKey\") || !Spans.Has(\"programArguments\")",
+			"original": "!Spans.Has(\"providerKey\") || !Spans.Has(\"programArguments\")",
+			"replacement": "(false)",
+			"reason": "Without the guard the next access raises and the enclosing catch gives the same false with the same state. Tried that input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !Spans.Has(\"providerKey\") || !Spans.Has(\"programArguments\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Without the guard the next access raises and the enclosing catch gives the same false with the same state. Tried that input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Key is String) || Position <= StrLen(Raw) || !RegExMatch(Key, \"^[0-9]+:[0-9]+$\")",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Raw is exactly one value span: no text follows a parsed string, and a non-string key also fails the pattern. Tried numeric and malformed keys.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "if !(Key is String) || Position <= StrLen(Raw) || !RegExMatch(Key, \"^[0-9]+:[0-9]+$\")",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "Raw is exactly one value span: no text follows a parsed string, and a non-string key also fails the pattern. Tried numeric and malformed keys."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "global GESTURE_SYS_SHELL_CLASSES := Map(\"Progman\", true, \"WorkerW\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only read with .Has(), which is true for a listed class whatever its value (Map(\"Progman\", false).Has(\"Progman\") tried).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "global GESTURE_SYS_SHELL_CLASSES := Map(\"Progman\", true, \"WorkerW\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only read with .Has(), which is true for a listed class whatever its value (Map(\"Progman\", false).Has(\"Progman\") tried).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "\"Shell_TrayWnd\", true, \"Shell_SecondaryTrayWnd\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only read with .Has(), which is true for a listed class whatever its value (Map(\"Progman\", false).Has(\"Progman\") tried).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "\"Shell_TrayWnd\", true, \"Shell_SecondaryTrayWnd\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only read with .Has(), which is true for a listed class whatever its value (Map(\"Progman\", false).Has(\"Progman\") tried).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "global GESTURE_SYS_DESKTOP_CLASSES := Map(\"Progman\", true, \"WorkerW\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only read with .Has(), which is true for a listed class whatever its value (Map(\"Progman\", false).Has(\"Progman\") tried).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "global GESTURE_SYS_DESKTOP_CLASSES := Map(\"Progman\", true, \"WorkerW\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The map is only read with .Has(), which is true for a listed class whatever its value (Map(\"Progman\", false).Has(\"Progman\") tried).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "_GestureMakeSystemRunner(ActionId, ActionFn, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysSleepDisplays(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysToggleDarkMode(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "NewLight := (Light = \"\" || Light != 0) ? 0 : 1",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Light = \"mutated\" || Light != 0 gives the same answer as Light = \"\" || Light != 0 for every input, since neither \"\" nor \"mutated\" equals 0 (tried \"\", 0, 1, \"mutated\")."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysToggleHiddenFiles(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysMicMuteToggle(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysClearClipboard(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysCenterMouse(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysOpenApp(BindingId := \"\", Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysQuitFrontmostApp(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysForceQuitFrontmost(Sys := 0, ConfirmedTarget := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sys and ConfirmedTarget are only tested with IsObject(), false for 0 and for 1: the same native adapter and the same unconfirmed path.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysForceQuitFrontmost(Sys := 0, ConfirmedTarget := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sys and ConfirmedTarget are only tested with IsObject(), false for 0 and for 1: the same native adapter and the same unconfirmed path.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysEmptyTrash(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysEjectAllDisks(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysExplorerWindowFor(Windows, Hwnd, TabHwnd := 0, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sys is read only when a tab is given; 0.ExplorerTabOf and 1.ExplorerTabOf raise the same MethodError (type, message, what, extra compared under AutoHotkey).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysUnblockFileSelection(Sys := 0, ConfirmedTarget := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sys and ConfirmedTarget are only tested with IsObject(), false for 0 and for 1: the same native adapter and the same unconfirmed path.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysUnblockFileSelection(Sys := 0, ConfirmedTarget := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Sys and ConfirmedTarget are only tested with IsObject(), false for 0 and for 1: the same native adapter and the same unconfirmed path.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "Paths := IsObject(Window) ? GestureSysExplorerSelectedPaths(Window) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Paths is only tested with \"is Array\" before use; \"mutated\" is no more an Array than \"\": the same notice and no deletion."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysOpenTerminalHere(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/system_actions.ahk",
+			"source": "GestureSysNewTextFileHere(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/power_actions.ahk",
+			"source": "GestureSysSleepComputer(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/power_actions.ahk",
+			"source": "GestureSysEndSession(Action, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/radio_actions.ahk",
+			"source": "GestureSysRadioToggle(Action, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
+			"source": "GestureSysSnapWindow(Action, Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
+			"source": "GestureSysCenterWindow(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
+			"source": "GestureSysMinimizeWindow(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
+			"source": "GestureSysAlwaysOnTopToggle(Sys := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted SystemControl defaults to 0; with 1 the function still sees IsObject(Sys) false and builds the same native SystemControl (tests call it with no argument)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "global GESTURE_CARET_MOVING_EMITS := Map(\"select_line\", true, \"surround_parens\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GESTURE_CARET_MOVING_EMITS is a set: its only reader calls .Has (repository grep). Every catalogue sequence was run through its action with and without membership; the stored value never changes the call.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "global GESTURE_CARET_MOVING_EMITS := Map(\"select_line\", true, \"surround_parens\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GESTURE_CARET_MOVING_EMITS is a set: its only reader calls .Has (repository grep). Every catalogue sequence was run through its action with and without membership; the stored value never changes the call.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"left_click\", true, \"right_click\", true, \"middle_click\", true, \"double_click\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GESTURE_CARET_MOVING_EMITS is a set: its only reader calls .Has (repository grep). Every catalogue sequence was run through its action with and without membership; the stored value never changes the call.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"left_click\", true, \"right_click\", true, \"middle_click\", true, \"double_click\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GESTURE_CARET_MOVING_EMITS is a set: its only reader calls .Has (repository grep). Every catalogue sequence was run through its action with and without membership; the stored value never changes the call.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"left_click\", true, \"right_click\", true, \"middle_click\", true, \"double_click\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GESTURE_CARET_MOVING_EMITS is a set: its only reader calls .Has (repository grep). Every catalogue sequence was run through its action with and without membership; the stored value never changes the call.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"left_click\", true, \"right_click\", true, \"middle_click\", true, \"double_click\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "GESTURE_CARET_MOVING_EMITS is a set: its only reader calls .Has (repository grep). Every catalogue sequence was run through its action with and without membership; the stored value never changes the call.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "if !(ActionName is String)",
+			"original": "!(ActionName is String)",
+			"replacement": "(false)",
+			"reason": "GESTURE_ACTIONS keys are strings and .Has refuses every other type. Tried: Integer, Float, Map and Array inputs, with and without AllowNative; same false."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"reason": "ErrorText is read only after GestureValidateActionParameter answered false, and each of its false paths assigns it first. Passing it unset or preset gives the same log line; tried valid and invalid stored values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ErrorText is read only after GestureValidateActionParameter answered false, and each of its false paths assigns it first. Passing it unset or preset gives the same log line; tried valid and invalid stored values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"reason": "ErrorText is read only after GestureValidateActionParameter answered false, and each of its false paths assigns it first. Passing it unset or preset gives the same log line; tried valid and invalid stored values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ErrorText is read only after GestureValidateActionParameter answered false, and each of its false paths assigns it first. Passing it unset or preset gives the same log line; tried valid and invalid stored values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "GestureTakeNote(BindingId := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default BindingId is only compared with the prefix keyboard__; neither the empty string nor 'mutated' starts with it. Tried a call with no argument."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "ErrorText := \"\"",
+			"replacement": "",
+			"reason": "ErrorText is read only after GestureValidateActionParameter answered false, and each of its false paths assigns it first. Passing it unset or preset gives the same log line; tried valid and invalid stored values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "ErrorText := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ErrorText is read only after GestureValidateActionParameter answered false, and each of its false paths assigns it first. Passing it unset or preset gives the same log line; tried valid and invalid stored values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "EntryCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical('') equals Critical('On'): measured under the suite's AutoHotkey, both give A_IsCritical = 16, also when already critical."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical('') equals Critical('On'): measured under the suite's AutoHotkey, both give A_IsCritical = 16, also when already critical."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "Captured := 0",
+			"original": "Captured := 0",
+			"replacement": "",
+			"reason": "CB_SavePlainSnapshot sets its by-ref Capture to 0 first, so this initial value is never read. A port answering false leaves it unused; one raising propagates the same way; one answering true without writing fails on either value."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "Captured := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CB_SavePlainSnapshot sets its by-ref Capture to 0 first, so this initial value is never read. A port answering false leaves it unused; one raising propagates the same way; one answering true without writing fails on either value."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "if !IsObject(GuiValue)",
+			"original": "!IsObject(GuiValue)",
+			"replacement": "(false)",
+			"reason": "Reading .Hwnd of a non-object raises, which the try below turns into the same 0. Tried 0, the empty string and a destroyed window."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"WindowsTerminal.exe\", true, \"wt.exe\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalExes is a static local read only with .Has: the stored value is unreachable. Every listed executable was tried.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"WindowsTerminal.exe\", true, \"wt.exe\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalExes is a static local read only with .Has: the stored value is unreachable. Every listed executable was tried.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"pwsh.exe\", true, \"powershell.exe\", true, \"cmd.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalExes is a static local read only with .Has: the stored value is unreachable. Every listed executable was tried.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"pwsh.exe\", true, \"powershell.exe\", true, \"cmd.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalExes is a static local read only with .Has: the stored value is unreachable. Every listed executable was tried.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "\"pwsh.exe\", true, \"powershell.exe\", true, \"cmd.exe\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TerminalExes is a static local read only with .Has: the stored value is unreachable. Every listed executable was tried.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/actions.ahk",
+			"source": "global _GestureWinHook    := 0    ; DllCall hook handle",
+			"original": "0",
+			"replacement": "1",
+			"reason": "gestures/engine/init.ahk assigns _GestureWinHook := 0 again at load, before any reader; the value set here is always overwritten. The load-time value was asserted and did not change."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global USER_ACTION_COMMAND_MODES := Map(\"hidden\", true, \"terminal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is read only with .Has (repository grep): a key's value never matters. Every mode and output was tried.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global USER_ACTION_COMMAND_MODES := Map(\"hidden\", true, \"terminal\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is read only with .Has (repository grep): a key's value never matters. Every mode and output was tried.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global USER_ACTION_OUTPUTS := Map(\"none\", true, \"type\", true, \"copy\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is read only with .Has (repository grep): a key's value never matters. Every mode and output was tried.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global USER_ACTION_OUTPUTS := Map(\"none\", true, \"type\", true, \"copy\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is read only with .Has (repository grep): a key's value never matters. Every mode and output was tried.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global USER_ACTION_OUTPUTS := Map(\"none\", true, \"type\", true, \"copy\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The table is read only with .Has (repository grep): a key's value never matters. Every mode and output was tried.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if !(Command is String) || !(Mode is String) || !(Output is String)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The surviving swap only lets a non-String mode or output through to the .Has lists of line 77, which refuse it. Tried {}, [], null, true, 1.5, 7 and an array as command, mode and output.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if !(Value is String) || Value == \"\" || _UserActionBytes(Value) > USER_ACTION_MAX_PATH_BYTES",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The literal only short-cuts the empty string, which is no drive or UNC path anyway; 'mutated' is refused by the same patterns. Tried both as values."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global _UserActionPorts := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Any value that is not a Map selects the default ports; 0 and 1 behave alike. Tried the default ports with 0."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global _UserCommandCounter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter only numbers capture files and the generation is only compared for equality; their starting value has no observer."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "global _UserCommandGeneration := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The counter only numbers capture files and the generation is only compared for equality; their starting value has no observer."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "return !Entry[\"finished\"] && _UserCommandEntries.Get(Entry[\"binding\"], 0) == Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map.Get default is only compared with the entry object, which neither 0 nor 1 equals. Tried a binding with no entry."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical('') equals Critical('On'): measured under the suite's AutoHotkey, both give A_IsCritical = 16.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "Handle := Entry.Get(\"handle\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default handle is only tested with IsObject, false for 0 and 1. Tried an entry with no handle."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if Entry[\"stop_cause\"] != \"\" && _UserCommandEpochCurrent(Entry[\"generation\"])",
+			"original": "Entry[\"stop_cause\"] != \"\" && _UserCommandEpochCurrent(Entry[\"generation\"])",
+			"replacement": "(true)",
+			"reason": "_UserCommandReportStopped checks the epoch itself and speaks only for 'timeout' or 'overflow', so an extra call for no cause or a stale command does nothing. Tried empty, timeout and stale entries."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if Entry[\"stop_cause\"] != \"\" && _UserCommandEpochCurrent(Entry[\"generation\"])",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "_UserCommandReportStopped checks the epoch itself and speaks only for 'timeout' or 'overflow', so an extra call for no cause or a stale command does nothing. Tried empty, timeout and stale entries."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if Entry[\"stop_cause\"] != \"\" && _UserCommandEpochCurrent(Entry[\"generation\"])",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "_UserCommandReportStopped checks the epoch itself and speaks only for 'timeout' or 'overflow', so an extra call for no cause or a stale command does nothing. Tried empty, timeout and stale entries."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical('') equals Critical('On'): measured under the suite's AutoHotkey, both give A_IsCritical = 16.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "Line := SubStr(Line, 1, Max(0, Maximum))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The loop below trims unit by unit to the byte bound, and a prefix never has fewer UTF-8 bytes than units: the result is the same without the first cut or with one more unit. Tried bounds -5, 0, 1, 6, 7, surrogate pairs."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if (Line != \"\" && (Ord(SubStr(Line, -1)) & 0xFC00) == 0xD800)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty Line has no last unit (Ord is 0) and the literal 'mutated' never ends in a high surrogate, so the guard's result is the same."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if _UserCommandEpochCurrent(Entry[\"generation\"])",
+			"original": "_UserCommandEpochCurrent(Entry[\"generation\"])",
+			"replacement": "(true)",
+			"reason": "_UserCommandReportStopped returns at once for a stale epoch. Tried a stale stopped entry.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "} else if _UserCommandCurrent(Entry)",
+			"original": "_UserCommandCurrent(Entry)",
+			"replacement": "(true)",
+			"reason": "_UserCommandReport returns at once when the entry is not current. Tried a stale entry."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if !Entry[\"acquiring\"]",
+			"original": "!Entry[\"acquiring\"]",
+			"replacement": "(true)",
+			"reason": "_UserCommandFinish refuses an entry still being acquired. Tried a completion during acquisition."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical('') equals Critical('On'): measured under the suite's AutoHotkey, both give A_IsCritical = 16.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "if _UserCommandEntries.Get(Entry[\"binding\"], 0) == Entry",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The Map.Get default is only compared with the entry object, which neither 0 nor 1 equals. Tried a binding with no entry."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "Poll := Entry.Get(\"poll\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default poll is only tested with IsObject, false for 0 and 1. Tried an entry with no poll."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/user_actions.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical('') equals Critical('On'): measured under the suite's AutoHotkey, both give A_IsCritical = 16.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/ocr_capture.ahk",
+			"source": "OcrCaptureRun(Ports, Done := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Done is only used through HasMethod(Done); neither the empty string nor 'mutated' is callable. Tried a run without a completion callback."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/speech_actions.ahk",
+			"source": "global SPEECH_PURGE := 2",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The flag is only ever ORed with SPEECH_ASYNC = 1: 1|2 == 1|3 and 1|2|16 == 1|2|17. The spoken flags 3 and 19 are asserted."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/speech_actions.ahk",
+			"source": "global SPEECH_PLAIN_TEXT := 16",
+			"original": "16",
+			"replacement": "17",
+			"reason": "The flag is only ever ORed with SPEECH_ASYNC = 1: 1|2 == 1|3 and 1|2|16 == 1|2|17. The spoken flags 3 and 19 are asserted."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/speech_actions.ahk",
+			"source": "GestureSpeakSelection(Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Any Ports that is not a Map becomes an empty Map; 0 and 1 behave alike. Tried a call without ports."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "if !(Ports.Get(\"owner\", 0) is WorkflowOwner)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A ports Map without \"owner\": neither 0 nor 1 is a WorkflowOwner, so the same TypeError is raised (tried: absent owner, 0, {})."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "if !(Doc is Map) || !(Doc.Get(\"workflows\", 0) is Array)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A page document without \"workflows\": neither 0 nor 1 is an Array, so Find answers 0 (tried: Map() and {\"workflows\":3})."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "if IsPng",
+			"original": "IsPng",
+			"replacement": "(true)",
+			"reason": "When IsPng is false the loop only evaluates IsPng && ..., which short-circuits before NumGet (tried: 0 and a 7-byte buffer)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "if !(Message is Map) || !(Message.Get(\"action\", 0) is String) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A message without \"action\": neither 0 nor 1 is a String, so it is refused with the same warning (tried: Map())."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "Doc := Message.Get(\"doc\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A message without \"doc\": 0 and 1 are both a non-Map to Save, TestRun, Approve and Export, which refuse them identically (tried: test_run and approve_shell without doc)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "return this.PickParameter(Message.Get(\"target\", 0), Message.Get(\"value\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A pick_parameter message without target or value: neither 0 nor 1 is a String, so both are refused (tried: each one absent).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "return this.PickParameter(Message.Get(\"target\", 0), Message.Get(\"value\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A pick_parameter message without target or value: neither 0 nor 1 is a String, so both are refused (tried: each one absent).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "static Slot := {Pending: 0}",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The slot starts with no request; every reader asks IsObject(Slot.Pending), false for 0 and 1 (tried: settle and forget with nothing waiting)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "Known[Workflow[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Known is only read with Has, so the stored value is never seen (tried: save of an already known and of a new id)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/editor_host.ahk",
+			"source": "Window := { Host: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Window.Host is read only by the push and close ports, which run from a page message; the message handler sets Host first (tried: ready, close and the title-bar Close)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "Screen := Ports.Get(\"screen\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Ports without \"screen\": neither 0 nor 1 is an object, so the step answers screen_service_missing (tried: ports without screen, 0, {} and a string)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "Cancel := this.Cancels.Get(Effect, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Cancel of an effect that is not pending: neither 0 nor 1 has a Call method, so nothing is called (tried: cancel twice and cancel of an unknown effect)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "static Counter := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Counter only numbers the capture files of shell steps: starting at 1 gives other, still unique names. Only the very first step of a fresh process shows the number (its command can print the capture path); no step answer, file cleanup or log depends on it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "State := { Done: Done, Out: Stem . \".out\", Err: Stem . \".err\", Over: false, Handle: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "State.Handle is assigned before any read; if the launch throws, the step settles without reading it and returns 0 instead of a cancel (tried: an environment that cannot be built, a missing start folder)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "static Paths := Map(), Count := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Count only numbers the template files: starting at 1 gives other, still unique names; only the first template of a fresh process shows the number, and nothing depends on it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "WorkflowsInit(Overrides := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With no argument, 0 and 1 are both neither an object nor a Map, so the real ports are used and Given is stored as 0 (tried: WorkflowsInit() first and again)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "Timeouts := Given.Get(\"timeouts\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Without \"timeouts\" neither 0 nor 1 is a Map, so the registry deadlines are read (tried: init without timeouts)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "WorkflowsRunEntryAction(Fields, Ports := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With no ports argument neither 0 nor 1 is a Map, so the default executors are used (tried: an entry action and run_workflow without ports)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "global WORKFLOW_SCREEN_OPS := Map(\"wait_for\", true, \"capture\", true, \"ocr\", true, \"click_target\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "WORKFLOW_SCREEN_OPS is only read with Has; the value is never seen (tried: each of the four screen steps).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "global WORKFLOW_SCREEN_OPS := Map(\"wait_for\", true, \"capture\", true, \"ocr\", true, \"click_target\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "WORKFLOW_SCREEN_OPS is only read with Has; the value is never seen (tried: each of the four screen steps).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "global WORKFLOW_SCREEN_OPS := Map(\"wait_for\", true, \"capture\", true, \"ocr\", true, \"click_target\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "WORKFLOW_SCREEN_OPS is only read with Has; the value is never seen (tried: each of the four screen steps).",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "global WORKFLOW_SCREEN_OPS := Map(\"wait_for\", true, \"capture\", true, \"ocr\", true, \"click_target\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "WORKFLOW_SCREEN_OPS is only read with Has; the value is never seen (tried: each of the four screen steps).",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "static Owner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Initial \"no owner\": every reader asks IsObject, false for 0 and 1 (tried: WorkflowsAbortAll and WorkflowsOnEscape without an owner)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "static Given := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Given is read only while Owner is an object, and building the owner assigns it first (tried: plain and repeated init)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "static Catalogue := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Initial \"not read yet\": WorkflowCatalogue asks IsObject, false for 0 and 1 (tried: first read)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/effects.ahk",
+			"source": "static Matcher := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "WorkflowsInit assigns Matcher before building the screen that holds the _WorkflowMatch port. Only a direct call of _WorkflowMatch before any initialization would send 0 or 1 as the match options, an invalid call either way, not reachable once the owner exists in the suite's process."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "if !(Receipt is Map) || !(Receipt.Get(\"version\", \"\") is Integer) || Receipt[\"version\"] != Data[\"version\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "|| !(Receipt.Get(\"action\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "|| !(Receipt.Get(\"status\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "Displays := Receipt.Get(\"displays\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "if !(Row is Map) || !(Row.Get(\"before\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "if !(Row.Get(\"target\", \"\") is Integer) || !(Row.Get(\"after\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/brightness.ahk",
+			"source": "if !(Row.Get(\"target\", \"\") is Integer) || !(Row.Get(\"after\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local POINT := Buffer(8, 0)   ; POINT struct = two 32-bit ints",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Buffer(8,0): a ninth byte is never read; the fill is overwritten by a successful GetPhysicalCursorPos, which takes no argument a caller could make fail."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local POINT := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Buffer(8,0): a ninth byte is never read, and the fill is read only after GetPhysicalCursorPos succeeded and overwrote it (a failure throws first)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local POINT := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Buffer(8,0): a ninth byte is never read, and the fill is read only after GetPhysicalCursorPos succeeded and overwrote it (a failure throws first)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local L := 0, T := 0, R := 0, B := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MonitorGet either assigns all four outputs or throws before the four Bounds assignments, so the initial values are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local L := 0, T := 0, R := 0, B := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MonitorGet either assigns all four outputs or throws before the four Bounds assignments, so the initial values are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local L := 0, T := 0, R := 0, B := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MonitorGet either assigns all four outputs or throws before the four Bounds assignments, so the initial values are never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/mouse_control.ahk",
+			"source": "local L := 0, T := 0, R := 0, B := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MonitorGet either assigns all four outputs or throws before the four Bounds assignments, so the initial values are never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "if !(Data is Map) || Data.Get(\"version\", 0) != 1 || !(Data.Get(\"actions\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessRequest(Action, Done := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default 1 has no Call method and is not an object, so it is skipped exactly like 0."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\") (verified in the interpreter: A_IsCritical is 16).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "\"started\", A_TickCount, \"canceled\", false, \"handle\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessOwner.job := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessOwner.job := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "if IsObject(ScreenBrightnessOwner.job) && ScreenBrightnessOwner.job[\"id\"] == Job[\"id\"]",
+			"original": "IsObject(ScreenBrightnessOwner.job) && ScreenBrightnessOwner.job[\"id\"] == Job[\"id\"]",
+			"replacement": "(true)",
+			"reason": "ScreenBrightnessCompleted returns at once unless the current job holds this id, so calling it without the guard does nothing more (generations are never reused)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessCompleted(Job[\"id\"], 1, \"\", \"\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "ExitCode is only compared with 0, and stdout and stderr of a non-zero exit are never read."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessCompleted(Job[\"id\"], 1, \"\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ExitCode is only compared with 0, and stdout and stderr of a non-zero exit are never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessCompleted(Job[\"id\"], 1, \"\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "ExitCode is only compared with 0, and stdout and stderr of a non-zero exit are never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessPoll(BeforeCancelFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default 1 has no Call method and is not an object, so it is skipped exactly like 0."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\") (verified in the interpreter: A_IsCritical is 16).",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessCompleted(Id, ExitCode, Stdout, Stderr, BeforeStopFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default 1 has no Call method and is not an object, so it is skipped exactly like 0."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on like Critical(\"On\") (verified in the interpreter: A_IsCritical is 16).",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "ScreenBrightnessOwner.job := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "Receipt := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "&& (Receipt.Get(\"version\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "&& (Receipt.Get(\"action\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "&& (Receipt.Get(\"status\", 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "&& StrCompare(Receipt.Get(\"status\", \"\"), \"unsupported\", true) == 0 {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "if !(Options is Map) || !(Options.Get(\"workflow\", 0) is Map) || !(Options.Get(\"catalogue\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "if !(Options is Map) || !(Options.Get(\"workflow\", 0) is Map) || !(Options.Get(\"catalogue\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "|| !(Options.Get(\"timeouts\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "if (Key is String) && !(this.Timeouts.Get(Key, \"\") is Number)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "this.RunReasons[Reason] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "Approved := Options.Get(\"approved_digest\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pending is read only through IsObject, false for 1 as for 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pending is read only through IsObject, false for 1 as for 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "if !(Effect.Get(\"target\", 0) is Map) || Effect[\"target\"][\"type\"] !== \"text\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "Ended := 0",
+			"original": "Ended := 0",
+			"replacement": "",
+			"reason": "Ended is read only on the paths where Expand or ExpandCondition has just assigned it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "Ended := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Ended is read only on the paths where Expand or ExpandCondition has just assigned it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "if Name !== \"kind\" && Name !== \"note\"",
+			"original": "\"kind\"",
+			"replacement": "\"\"",
+			"reason": "Without the kind filter the loop copies Step[\"kind\"] over Effect[\"kind\"], which already holds that very text."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "if Spec[\"type\"] !== \"text\" || !_WorkflowFlag(Spec, \"placeholders\") || !(Effect.Get(Name, 0) is String)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pending is read only through IsObject, false for 1 as for 0.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "if Catalogue.Get(Name, \"\") !== Pattern",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "this.Reasons[Reason] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Allowed := Map(\"type\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Allowed[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "if !State[\"variables\"].Has(Value)",
+			"original": "!State[\"variables\"].Has(Value)",
+			"replacement": "(true)",
+			"reason": "Setting the same key again leaves the Map as it was."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "State[\"variables\"][Value] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Allowed[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Allowed[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Seen[Id] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Allowed[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "State := Map(\"count\", 0, \"depth\", 0, \"images\", Images, \"variables\", Map(), \"steps_path\", Path . \"/steps\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "depth is read only after CheckStep has assigned the depth of the step.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "this.CheckKeys(Doc, Map(\"schema_version\", true, \"workflows\", true), \"\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "this.CheckKeys(Doc, Map(\"schema_version\", true, \"workflows\", true), \"\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Version := Doc.Get(\"schema_version\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Seen[Workflow[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "WorkflowExpand(Text, Variables, &Missing := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "&Missing is assigned \"\" by the first statement, so its default is never read."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Out := \"\"",
+			"original": "Out := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey's .= treats an unset local as empty; the loop always appends before Out is read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Open := InStr(Text, \"{{\", true, Index)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"{{\" has no letter: case sensitivity cannot change what it finds."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Close := InStr(Text, \"}}\", true, Open + 2)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"}}\" has no letter; starting one further only changes the answer for \"{{}}\", whose name is then invalid either way, so the same text is kept."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Close := InStr(Text, \"}}\", true, Open + 2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "\"}}\" has no letter; starting one further only changes the answer for \"{{}}\", whose name is then invalid either way, so the same text is kept."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "Name := Close ? SubStr(Text, Open + 2, Close - Open - 2) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Name is used only when Close is non-zero (`Close && …`), where the other arm of the ternary gave it."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "WorkflowApprovedCommands(Steps, Catalogue, Out := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A default 1 is not an Array, so Out is created exactly as with 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !HasMethod(Ports.Get(Name, 0), \"Call\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"catalogue\", 0) is Map) || !(Ports.Get(\"timings\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"catalogue\", 0) is Map) || !(Ports.Get(\"timings\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Load(&Refusal := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted &Refusal is a local the method assigns before any read and nobody else sees, so its default cannot be observed."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Find(Id, &Refusal := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted &Refusal is a local the method assigns before any read and nobody else sees, so its default cannot be observed."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Choices(&Refusal := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted &Refusal is a local the method assigns before any read and nobody else sees, so its default cannot be observed."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Save(Doc, &Refusal := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted &Refusal is a local the method assigns before any read and nobody else sees, so its default cannot be observed."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Doc is Map) || Doc.Count != 2 || !(Doc.Get(\"schema_version\", \"\") is Integer)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of a Get is only type-tested or compared with a value it can never equal: \"mutated\" answers like the empty text for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "|| Doc[\"schema_version\"] != WORKFLOW_APPROVALS_VERSION || !(Doc.Get(\"approvals\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"catalogue\", 0) is Map) || !(Ports.Get(\"timeouts\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"catalogue\", 0) is Map) || !(Ports.Get(\"timeouts\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if this.Running.Get(State.Workflow[\"id\"], 0) == State",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing entry answered as 1 equals no state object and is neither an object nor a Map, like 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State.CancelTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "return this.Running.Get(State.Workflow[\"id\"], 0) == State",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing entry answered as 1 equals no state object and is neither an object nor a Map, like 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State.Token += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Token is only compared for equality with values captured earlier: a step of 2 keeps every captured value as distinct.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State.CancelTimer := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State.Token += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Token is only compared for equality: adding 2 keeps captured values distinct.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State.Token += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Token is only compared for equality with values captured earlier: a step of 2 keeps every captured value as distinct.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State := { Workflow: Workflow, Token: 0, Driving: false, Again: false, CancelTimer: 0, Effect: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State := { Workflow: Workflow, Token: 0, Driving: false, Again: false, CancelTimer: 0, Effect: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State := { Workflow: Workflow, Token: 0, Driving: false, Again: false, CancelTimer: 0, Effect: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State := this.Running.Get(Id, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing entry answered as 1 equals no state object and is neither an object nor a Map, like 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State.Token += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Token is only compared for equality: adding 2 keeps captured values distinct.",
+			"occurrence": 4
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"store\", 0) is Map) || !IsObject(Ports.Get(\"effects\", 0)) || !(Ports.Get(\"timeouts\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"store\", 0) is Map) || !IsObject(Ports.Get(\"effects\", 0)) || !(Ports.Get(\"timeouts\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Ports.Get(\"store\", 0) is Map) || !IsObject(Ports.Get(\"effects\", 0)) || !(Ports.Get(\"timeouts\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Listener := this.Listeners.Get(Workflow[\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing entry answered as 1 equals no state object and is neither an object nor a Map, like 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Listener := this.Listeners.Get(Workflow[\"id\"], 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A missing entry answered as 1 equals no state object and is neither an object nor a Map, like 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "Start(Id, Listener := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "TestRun(Workflow, Listener, &Refusal := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "An omitted &Refusal is a local the method assigns before any read and nobody else sees, so its default cannot be observed."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "if !(Fields is Map) || !WorkflowIsId(Fields.Get(\"id\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default of a Get is only type-tested on this line: 1 is, like 0, neither the Map, object, String nor Array asked for, so the answer is the same for every input."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "Lines := \"\", Current := \"\", Line := \"\", Started := false",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Line is compared only once Started, after it was assigned; a Started true at first only appends two empty texts.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "Lines := \"\", Current := \"\", Line := \"\", Started := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Line is compared only once Started, after it was assigned; a Started true at first only appends two empty texts."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pending is read only through HasMethod, false for 1 as for 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "this.Pending := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Pending is read only through HasMethod, false for 1 as for 0.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "if !(Options is Map) || !(Options.Get(\"catalogue\", 0) is Map)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type test (poll_ms: a missing key then raises on the same line either way; catalogue: 1 is no Map)."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "if !(Options.Get(\"poll_ms\", 0) is Number) || Options[\"poll_ms\"] <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only feeds a type test (poll_ms: a missing key then raises on the same line either way; catalogue: 1 is no Map).",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "Matched(Image, Guard, Done, Hits, Refusals := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Refusals 1 is no Map, so it is skipped like 0."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "this.Find(Effect[\"condition\"][\"target\"], Workflow, Guard, (Point, Reason := \"\") => IsObject(Point)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The closure receives one argument only with a point or \"\", where Reason is not read; a refusal always passes two."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "() => Guard.Open ? this.Look(Target, Workflow, Guard, Deadline) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value of the closure's closed branch is returned to the timer or vision port and read by nobody in the module."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "this.Find(Target, Workflow, Guard, (Point, Reason := \"\") => IsObject(Point)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The closure receives one argument only with a point or \"\", where Reason is not read; a refusal always passes two."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "capture(Effect, Done, Workflow := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The parameter is never read in the method."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "ocr(Effect, Done, Workflow := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The parameter is never read in the method."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "return this.Vision[\"recognize\"].Call(Capture, (Words, Why := \"\") => !Guard.Open ? 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value of the closure's closed branch is returned to the timer or vision port and read by nobody in the module."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/screen.ahk",
+			"source": "this.Vision[\"save\"].Call(Capture, (Path, Why := \"\") => !Guard.Open ? 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value of the closure's closed branch is returned to the timer or vision port and read by nobody in the module."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "static generation := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "generation is pre-incremented and only compared for equality and with the sentinel 0: numbering from 2 instead of 1 changes no decision (only the number in a debug log line)."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "static job := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "static spawn_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "static notify_fn := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/adapters/screen_brightness.ahk",
+			"source": "static data := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The initial 1 is read only through IsObject, `is Map` or HasMethod, which answer for 1 as for 0; every later read follows an assignment."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "global WORKFLOW_FINAL_OPS := Map(\"done\", true, \"failed\", true, \"aborted\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "global WORKFLOW_FINAL_OPS := Map(\"done\", true, \"failed\", true, \"aborted\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/interpreter.ahk",
+			"source": "global WORKFLOW_FINAL_OPS := Map(\"done\", true, \"failed\", true, \"aborted\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "global WORKFLOW_MULTILINE_UNITS := Map(9, true, 10, true, 13, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 1
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "global WORKFLOW_MULTILINE_UNITS := Map(9, true, 10, true, 13, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/model.ahk",
+			"source": "global WORKFLOW_MULTILINE_UNITS := Map(9, true, 10, true, 13, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is only asked Has(key) or Count: the stored value is never read.",
+			"occurrence": 3
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/step_value.ahk",
+			"source": "static Count := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Count only makes binding ids distinct; numbering from 2 keeps them distinct."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
+			"source": "return { X: Floor(Area.X + Max(0, Area.W - Width) / 2), Y: Floor(Area.Y + Max(0, Area.H - Height) / 2),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Max(1, d) and Max(0, d) differ only for d <= 0, where the margin becomes 0.5 instead of 0, and Floor(X + 0.5) is X for the integer X of a work area. Tried: every integer edge from -3000 to 3000 with every margin from -500 to 500 gives the same column either way."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/window_placement.ahk",
+			"source": "return { X: Floor(Area.X + Max(0, Area.W - Width) / 2), Y: Floor(Area.Y + Max(0, Area.H - Height) / 2),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The same as the column, for the row: Floor(Y + 0.5) is Y for an integer Y, so a window as tall as or taller than the screen keeps its top edge. Tried with the same integer sweep."
+		}
+	]
 }

@@ -241,9 +241,11 @@ _UserCommandEnvironment(Added) {
 _UserCommandShellLine() {
 	global USER_COMMAND_VARIABLE, USER_COMMAND_OUT_VARIABLE, USER_COMMAND_ERR_VARIABLE
 	Shell := _UserActionComSpec()
+	; By its own path: cmd.exe searches the starting folder, then PATH, for a bare name.
+	CodePage := A_WinDir . "\System32\chcp.com"
 	; The redirections come first: after the command they leave a space that the
 	; inner cmd.exe /s keeps as the end of the command's own text.
-	return '"' . Shell . '" /d /v:on /s /c "chcp 65001 >nul & >"!' . USER_COMMAND_OUT_VARIABLE . '!" 2>"!'
+	return '"' . Shell . '" /d /v:on /s /c ""' . CodePage . '" 65001 >nul & >"!' . USER_COMMAND_OUT_VARIABLE . '!" 2>"!'
 		. USER_COMMAND_ERR_VARIABLE . '!" "' . Shell . '" /d /s /c "!' . USER_COMMAND_VARIABLE . '!""'
 }
 

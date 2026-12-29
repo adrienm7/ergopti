@@ -380,6 +380,17 @@ WorkflowEditorWatchCreation(Callback, Store) {
 	Slot.Pending := {Known: Known, Callback: Callback}
 }
 
+; The editor closed, or never opened, without a new workflow: the binding that
+; waited is given up, so one created later is never bound to its shortcut.
+WorkflowEditorForgetCreation() {
+	global WORKFLOW_LOG
+	Slot := _WorkflowEditorCreationSlot()
+	if !IsObject(Slot.Pending)
+		return
+	Slot.Pending := 0
+	LoggerInfo(WORKFLOW_LOG, "The editor closed: the « New workflow » request is dropped.")
+}
+
 /**
  * Hands the first workflow a save adds to the binding that waits for it, once.
  * @param {Map} Doc The saved document.
@@ -417,6 +428,10 @@ WorkflowsEditorOpen(*) {
 	Editor := WorkflowEditorHost(_WorkflowEditorPorts(() => Window.Host))
 	LoggerInfo(WORKFLOW_LOG, "Opening the workflow editor.")
 	Host := WebViewHost.TryOpen("user_workflows", Map("RunsWhilePaused", true, "LosslessJson", true,
-		"OnMessage", (MessageHost, Message) => (Window.Host := MessageHost, Editor.OnMessage(Message))))
-	return IsObject(Host)
+		"OnMessage", (MessageHost, Message) => (Window.Host := MessageHost, Editor.OnMessage(Message)),
+		"OnClosed", WorkflowEditorForgetCreation))
+	if IsObject(Host)
+		return true
+	WorkflowEditorForgetCreation()
+	return false
 }
