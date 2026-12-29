@@ -18,6 +18,8 @@
 # 3. The gates refuse root, so the script creates a normal user that owns the
 #    checkout. The user must not be called « dev »: the drivers redact the
 #    account name from their logs, which would erase every « dev » channel name.
+# 4. sudo strips the proxy and certificate variables of a container behind a
+#    proxy: they are taken back from the sudo process, and written for the user.
 #
 # USAGE:
 #   sudo bash install-cloud-host.sh [--user <name>]   # the whole host
@@ -176,37 +178,69 @@ create_user() {
 	install -d -m 0700 -o "$GATE_USER" -g "$GATE_USER" "/run/user/$(id -u "$GATE_USER")"
 }
 
-# The environment of this script, then of each program above it, the nearest first.
-callers_environment() {
-	local pid=$$
-	while [ "$pid" -gt 0 ]; do
-		cat "/proc/$pid/environ" 2>/dev/null || true
-		pid="$(awk '$1 == "PPid:" { print $2 }' "/proc/$pid/status" 2>/dev/null)"
-		pid="${pid:-0}"
-	done
+# The variables curl, npm, pip and Git read their proxy from end in « proxy ».
+is_proxy_name() {
+	[[ "$1" =~ [Pp][Rr][Oo][Xx][Yy]$ ]]
 }
 
-# A cloud container points curl, npm, pip and Git at a certificate bundle in
-# root's private home, which the gate user cannot read: each of them then fails
-# its first HTTPS request. Such a bundle is copied to a readable place, and the
-# variables naming it are written, with the copy, to the file the user sources.
-# sudo empties the environment, so those of the programs that called it are read too.
-share_certificates() {
-	local LC_ALL=C name value copy written=" "
-	: >"$USER_ENV"
-	while IFS='=' read -r -d '' name value; do
-		[[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ && "$written" != *" $name "* ]] || continue
-		[ -f "$value" ] && ! runuser -u "$GATE_USER" -- test -r "$value" || continue
-		grep -q -- '-----BEGIN CERTIFICATE-----' "$value" || continue
-		# Certificates are public; a file that also holds a key is not shared.
-		! grep -q -- 'PRIVATE KEY-----' "$value" || continue
-		copy="$TOOLS_DIR/$(basename "$value")"
-		install -m 0644 "$value" "$copy"
-		printf 'export %s=%q\n' "$name" "$copy" >>"$USER_ENV"
-		written+="$name "
-	done < <(callers_environment)
-	chmod 0644 "$USER_ENV"
+# Certificates are public; a file that also holds a key is not one to share.
+is_certificate() {
+	[[ "$1" == /* ]] && [ -f "$1" ] &&
+		grep -q -- '-----BEGIN CERTIFICATE-----' "$1" &&
+		! grep -q -- 'PRIVATE KEY-----' "$1"
 }
+
+# sudo strips the proxy and certificate variables. The sudo process above this
+# shell still holds the environment it was called with: take them back from it,
+# for this script's own downloads and for the gate user.
+recover_sudo_environment() {
+	[ -n "${SUDO_USER:-}" ] || return 0
+	local pid="$PPID" entry name value
+	# A letter range means the ASCII letters only in the C locale.
+	local LC_ALL=C
+	while [ "$pid" -gt 1 ] && [ "$(cat "/proc/$pid/comm")" != sudo ]; do
+		pid="$(awk '/^PPid:/ { print $2 }' "/proc/$pid/status")"
+	done
+	[ "$pid" -gt 1 ] || return 0
+	while IFS= read -r -d '' entry; do
+		name="${entry%%=*}"
+		value="${entry#*=}"
+		[[ "$name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] && [ -z "${!name+set}" ] || continue
+		is_proxy_name "$name" || is_certificate "$value" || continue
+		export "$name=$value"
+		say "recovered $name, which sudo had removed"
+	done <"/proc/$pid/environ"
+}
+
+# A cloud container points curl, npm, pip and Git at a proxy and at a
+# certificate bundle in root's private home, which the gate user cannot read:
+# each of them then fails its first HTTPS request. The variables are written to
+# the file the user sources, and such a bundle is copied to a readable place.
+# A value the user already has wins, except over a copy: theirs is unreadable.
+share_environment() {
+	local name value copy
+	: >"$USER_ENV"
+	# A proxy address can carry a password: the gate user alone reads the file.
+	chgrp "$GATE_USER" "$USER_ENV"
+	chmod 0640 "$USER_ENV"
+	while read -r name; do
+		value="${!name}"
+		if is_certificate "$value"; then
+			if ! runuser -u "$GATE_USER" -- test -r "$value"; then
+				copy="$TOOLS_DIR/$(basename "$value")"
+				install -m 0644 "$value" "$copy"
+				printf 'export %s=%q\n' "$name" "$copy" >>"$USER_ENV"
+				continue
+			fi
+		elif ! is_proxy_name "$name" || [ -z "$value" ]; then
+			continue
+		fi
+		printf '[ -n "${%s:-}" ] || export %s=%q\n' "$name" "$name" "$value" >>"$USER_ENV"
+	done < <(compgen -e)
+}
+
+# A test sources this file for its functions: nothing is installed then.
+[ "${BASH_SOURCE[0]}" = "$0" ] || return 0
 
 while [ "$#" -gt 0 ]; do
 	case "$1" in
@@ -229,6 +263,7 @@ case "$GATE_USER" in
 esac
 [ "$(dpkg --print-architecture)" = amd64 ] || die "the pinned AutoHotkey, Node and PowerShell are x64 builds"
 
+recover_sudo_environment
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$TOOLS_DIR"
@@ -239,7 +274,7 @@ install_ruff
 install_nsis
 install_go
 create_user
-share_certificates
+share_environment
 say "preparing Wine for $GATE_USER"
 USER_HOME="$(getent passwd "$GATE_USER" | cut -d: -f6)"
 runuser -u "$GATE_USER" -- env HOME="$USER_HOME" bash -c '. "$1" && exec "$2" "$3" --install' \

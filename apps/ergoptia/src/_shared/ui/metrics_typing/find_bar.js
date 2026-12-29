@@ -173,8 +173,8 @@ function _set_find_status(text, not_found) {
  * Executes a forward or backward find, highlighting all matches and showing
  * "i\u202F/\u202Fn" in the status area. On first call (or after query change)
  * a full DOM scan runs; repeated calls with the same query only advance the index.
- * If the table re-rendered since the last scan the stale spans are detected and
- * a transparent re-scan fires before navigating.
+ * If a redraw detached the current mark or the one asked for, a transparent
+ * re-scan fires before navigating.
  * @param {boolean} forward - true = find next, false = find previous.
  */
 function find_in_page(forward) {
@@ -204,13 +204,14 @@ function find_in_page(forward) {
 		}
 		_find_index = forward ? 0 : _find_matches.length - 1;
 	} else {
-		// Same query: just advance the cursor
-		// A native render can introduce matches after a previous empty scan.
-		// Empty results and detached spans both require the current DOM again.
-		if (
-			_find_matches.length === 0 ||
-			(_find_index >= 0 && !document.contains(_find_matches[_find_index]))
-		) {
+		// Same query: advance the cursor. A native render can introduce matches
+		// after an empty scan, or detach the current mark or the one asked for.
+		const step = forward ? 1 : -1;
+		const wrapped = (index) => (index + _find_matches.length) % _find_matches.length;
+		const on_page = (index) => document.contains(_find_matches[index]);
+		const lost = _find_matches.length === 0 || !on_page(_find_index);
+		if (lost || !on_page(wrapped(_find_index + step))) {
+			const previous = _find_index;
 			_clear_highlights();
 			_find_matches = [];
 			_scan_and_highlight(lower_query);
@@ -219,11 +220,10 @@ function find_in_page(forward) {
 				_set_find_status(_t('ui_typing.not_found'), true);
 				return;
 			}
-			_find_index = forward ? 0 : _find_matches.length - 1;
+			// A lost place starts over; a kept one goes on from where it was.
+			_find_index = lost ? (forward ? 0 : _find_matches.length - 1) : wrapped(previous + step);
 		} else {
-			_find_index = forward
-				? (_find_index + 1) % _find_matches.length
-				: (_find_index - 1 + _find_matches.length) % _find_matches.length;
+			_find_index = wrapped(_find_index + step);
 		}
 	}
 

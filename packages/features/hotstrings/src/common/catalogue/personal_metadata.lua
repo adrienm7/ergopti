@@ -10,6 +10,7 @@ local M = {}
 local Writer = require("core.text.engine.toml_codec.writer")
 local Reader = require("core.text.engine.toml_codec.reader")
 local Codec = require("core.text.engine.toml_codec")
+local Bom = require("core.text.engine.toml_codec.bom")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
 local TextUtils = require("core.text.engine.utils_core")
@@ -75,11 +76,14 @@ end
 --- @return string|nil pending The name to add once the table has been written.
 local function joined(content, section)
 	if type(content) ~= "string" or type(section) ~= "string" then return content end
-	local rest, name = take_name(content, section)
+	-- The mark of the encoding is before the first line, not in it.
+	local text = Bom.strip_prefix(content)
+	local mark = content:sub(1, #content - #text)
+	local rest, name = take_name(text, section)
 	if name == nil then return content end
 	local described, has_table = describe(rest, section, name)
-	if has_table then return described end
-	return rest, name
+	if has_table then return mark .. described end
+	return mark .. rest, name
 end
 
 --- Checks the four existing controls without granting source authority.

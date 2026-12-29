@@ -341,7 +341,16 @@
 			"source": "GestureDesktopNavigateWrap(Direction, ReadState := 0, Press := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default only has to fail HasMethod(value, \"Call\"), which 1 does as 0 does. Tried: HasMethod(1, \"Call\") is false, as for 0."
+			"reason": "The default only has to fail HasMethod(value, \"Call\"), which 1 does as 0 does. Tried: HasMethod(1, \"Call\") is false, as for 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/virtual_desktops.ahk",
+			"source": "GestureDesktopNavigateWrap(Direction, ReadState := 0, Press := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default only has to fail HasMethod(value, \"Call\"), which 1 does as 0 does. Tried: HasMethod(1, \"Call\") is false, as for 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/virtual_desktops.ahk",
@@ -411,7 +420,16 @@
 			"source": "_PrevCrit := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the activation still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\")."
+			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the activation still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\").",
+			"occurrence": 1
+		},
+		{
+			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",
+			"source": "_PrevCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on, as Critical(\"On\") does: the activation still sees it on. Tried: Critical(\"\") run under AutoHotkey: A_IsCritical reads 16, as after Critical(\"On\").",
+			"occurrence": 2
 		},
 		{
 			"file": "{gestures}/src/windows/adapters/window_cycle.ahk",

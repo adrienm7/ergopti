@@ -339,15 +339,20 @@ test(
 );
 
 const prefix = `${repoPaths.rel('ergoptia.windows')}/`;
+const isAdded = (name) => name.endsWith('added.ahk');
 /** A git answering two commits, the older first as asked. */
 function fakeGit(changed) {
 	return (args) => {
 		if (args[0] === 'log') return { status: 0, stdout: 'old1\nnew2\n' };
-		if (args[0] === 'diff-tree')
-			return { status: 0, stdout: (changed[args.at(-1)] ?? []).join('\r\n') };
+		if (args[0] === 'diff-tree') {
+			const rows = (changed[args.at(-1)] ?? []).map(
+				(name) => name && `${isAdded(name) ? 'A' : 'M'}\t${name}`
+			);
+			return { status: 0, stdout: rows.join('\r\n') };
+		}
 		const [commit, name] = args[1].split(':');
-		return name.endsWith('added.ahk')
-			? { status: 128, stdout: '' }
+		return isAdded(name)
+			? { status: 128, stdout: '', stderr: 'fatal: no such path' }
 			: { status: 0, stdout: `${commit} ${name}` };
 	};
 }
@@ -378,7 +383,13 @@ test(
 				'new2',
 				'old1'
 			]);
-			assert.deepEqual(calls[1].args, ['diff-tree', '--no-commit-id', '--name-only', '-r', 'old1']);
+			assert.deepEqual(calls[1].args, [
+				'diff-tree',
+				'--no-commit-id',
+				'--name-status',
+				'-r',
+				'old1'
+			]);
 			assert.deepEqual(calls[2].args, ['show', `old1^:${prefix}a.ahk`]);
 			assert.deepEqual(calls[0].options, {
 				cwd: repoPaths.REPO_ROOT,
@@ -400,6 +411,44 @@ test(
 		}
 	)
 );
+
+const failures = {
+	'a commit Git does not know': ['log', { status: 128, stdout: '', stderr: 'fatal: bad revision' }],
+	'a commit whose files cannot be listed': [
+		'diff-tree',
+		{ status: 128, stdout: '', stderr: 'fatal: bad object' }
+	],
+	'a list of files cut at its limit': [
+		'diff-tree',
+		{ status: 0, stdout: `M\t${prefix}a.ahk`, error: new Error('spawnSync git ENOBUFS') }
+	],
+	'an earlier source this clone does not hold': [
+		'show',
+		{ status: 128, stdout: '', stderr: 'fatal: invalid object name' }
+	]
+};
+for (const [what, [command, answer]] of Object.entries(failures))
+	test(`${what} is refused before anything starts, never read as « nothing to put back »`, async () => {
+		const answers = fakeGit({ old1: [`${prefix}a.ahk`], new2: [`${prefix}b.ahk`] });
+		// Only the second commit fails: the sources of the first are already read.
+		const fails = (args) =>
+			args[0] === command && (command === 'log' || args.join().includes('new2'));
+		const state = world({
+			argv: ['--without-fix-of', 'old1,new2'],
+			checks: [opening('a', 'PASS')],
+			git: (args) => (fails(args) ? answer : answers(args))
+		});
+		try {
+			const why = answer.error?.message ?? answer.stderr;
+			await assert.rejects(state.run(), (error) => {
+				assert.ok(error.message.startsWith(`git ${command} `), error.message);
+				return error.message.includes(why);
+			});
+			assert.deepEqual(state.sessions, []);
+		} finally {
+			state.dispose();
+		}
+	});
 
 test('run as a script it sets the exit code, a failure to run being 2', async () => {
 	const good = world({ isMain: true, argv: ['--list'] });

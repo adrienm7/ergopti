@@ -41,6 +41,7 @@
 # ==============================================================================
 
 import argparse
+import collections
 import datetime
 import json
 import pathlib
@@ -152,7 +153,7 @@ def summarise_instances(facts):
     sample_times = set()
     for kind, fields, _source in facts:
         if kind == "sample":
-            sample_times.add((fields.get("phase", "?"), fields.get("t", "?")))
+            sample_times.add((fields.get("phase"), fields.get("t")))
             continue
         if kind != "instance":
             continue
@@ -161,11 +162,11 @@ def summarise_instances(facts):
         if phase != "sample":
             phases[phase].append(fields)
         snapshots.setdefault((phase, fields.get("t", "?")), []).append(fields)
-    worst = {"count": 0, "phase": None, "t": None, "drivers": []}
+    worst = {"count": 0, "phase": None, "t": None}
     # Launchers and engines are counted apart: a sample that sees only the
     # engine is not a restart of the launcher.
     seen = {"driver": {}, "engine": {}}
-    concurrent = {"driver": 0, "engine": 0}
+    concurrent = collections.Counter()
     for (phase, t), rows in sorted(snapshots.items(), key=lambda item: str(item[0][1])):
         by_role = {}
         for role in seen:
@@ -187,10 +188,9 @@ def summarise_instances(facts):
                 "t": t,
                 "drivers": list(drivers.values()),
             }
-    driver_keys = dict(seen["engine"], **seen["driver"]) if seen["driver"] else seen["engine"]
-    restarts = max(
-        [len(seen[role]) - max(concurrent[role], 1) for role in seen if seen[role]] or [0]
-    )
+    driver_keys = {**seen["engine"], **seen["driver"]}
+    # A role seen at all was seen at least once at a time, so this is never negative.
+    restarts = max(len(seen[role]) - concurrent[role] for role in seen)
     origins = sorted({row.get("origin", "?") for row in driver_keys.values()})
     return {
         "phases": {phase: rows for phase, rows in phases.items() if rows},
@@ -397,13 +397,12 @@ def result_events(results):
             continue
         if start is None:
             start = end - elapsed
-        if end is None or end - start < elapsed:
-            end = start + elapsed
+        end = start + elapsed if end is None else max(end, start + elapsed)
         deadline = number(result.get("deadline_ms"), 0.0) / 1000.0
         verdict = result.get("verdict", "?")
         events.append(
             {
-                "source": "field_run" if result["_attempt"] == "field_run" else result["_attempt"],
+                "source": result["_attempt"],
                 "name": result["step"],
                 "start": start,
                 "end": end,

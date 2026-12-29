@@ -2,6 +2,56 @@
 
 Runtime builders. Branch `mutation/tools-build-python-a`. Tests: python. Rules: [README.md](README.md).
 
+## Progress
+
+**27 December, evening** (branch `mutation/tools-build-python-a-end`, dev merged): the final run of
+`remap_runtime_build.py` with `--check-equivalents` and the repaired tool of
+`mutation/tools-maintainer-mutation-end` gave **92.77 %** of 4,296 mutants (3,950 killed, 156 survivors,
+152 no test reaches). Since then: four test files (`remap_runtime_build_survivors_*_mutation_test.py`)
+kill 86 of them, 214 entries are listed in the configuration, and a second reader refused 10 proposed
+entries, now killed too. The mutants left after that:
+
+- three `resolve(strict=True)` in `observe_products` (lines 3095, 3145, 3147): a missing or dangling
+  source root or `xcrun` raises a raw `FileNotFoundError`, so `main` writes no refusal receipt; the
+  mutant turns it into a `source_identity` refusal. A test would pin the gap: the fix belongs with the
+  `validate_plist` one below (same digest chain);
+- 156 mutants in code that cannot run, listed with that reason: `_DistributionSink` after its refused
+  `snapshot_inputs` (`remap_runtime_distribution.py` was never committed, see `--export-owned` below) and
+  the `staged_image` branches after the early return of `_compile_product_images`.
+- four mutants of the same unreachable `_DistributionSink`, on the providers it would capture (lines
+  2248-2252: the statement and the three names): not listed, as their text holds repository paths the path
+  ratchet refuses.
+
+The confirming run (`--check-equivalents`, same tool) gave **99.90 %**: 4,040 killed, 4 timeouts, 248
+equivalents, 4 survivors, the three above and one `check_deadline` after the publication rename, killed since
+by `remap_runtime_build_survivors_publication_mutation_test.py`. With the four unlisted mutants, the file
+stands at 4,045 of 4,052 (99.83 %); the seven left are the ones named above, none a gap of the tests.
+
+Earlier, on branch `mutation/tools-build-python-a-tests`, 27 December, about 09:10 (Paris). Measured with
+`--check-equivalents` and no budget; the 129 equivalents are listed in the configuration.
+
+Fourteen files are at 100 % (`--check-equivalents`, no budget, 27 December); each of the 129 listed
+equivalents names exactly one mutant. Left: `remap_runtime_build.py` only (33.31 % at the start, 89.33 %
+before its signing lines 1327-1987 were judged by hand: 598 killed there, 34 equivalents listed). Its final
+run was stopped at 829 of 2712 uncached mutants when the quota ran out, so it has no final score and no
+list of survivors. It has a mutant of the signed-copy write loop that fills the temporary folder until its
+deadline: keep `TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
+
+- **Fixed** (`1ffdd489c2`): the stager's process census refused when any process exited during its read,
+  and a command whose main thread had exited outlived its deadline.
+- **Left**: merge `dev`, list the equivalents in the configuration, the final run with `--check-equivalents`.
+- **Found, not fixed**: `_inventory` in `remap_runtime_patch.py` raises `FileNotFoundError` instead of
+  `PatchRefusal` for a folder Git was told to overlook. Its bytes are pinned by digest in the source and
+  build providers, themselves pinned: the fix (commit `2b42d46123`, reverted) has to reseal that chain.
+- **Found, maintainer's call**: `--export-owned` of `remap_runtime_build.py` always refuses, as
+  `tools/build/remap_runtime_distribution.py` was never committed.
+- **Found, not fixed** in `remap_runtime_build.py` (pinned by digest like the patch): `--source-controls`
+  always refuses, five of its `SOURCE_CONTROL_INPUTS` being untracked; `validate_plist` lets an
+  `ExpatError` through on a truncated plist, so `main` writes no refusal receipt; the `staged_image`
+  branches after the early return of `_compile_product_images` never run.
+- **To resume**, as a normal user after `npm ci`:
+  `node tools/mutation/run.cjs tools/mutation/modules/tools-build-python-a.mutation.json --file=<source> --report=<file outside the checkout>`
+
 ## Work to do
 
 Measured on Linux on 14,239 mutants (test support modules left out): **58.11 %** of those
