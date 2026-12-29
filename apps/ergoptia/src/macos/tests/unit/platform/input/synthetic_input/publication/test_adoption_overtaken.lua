@@ -4,13 +4,14 @@
 --- MODULE: Output Canceled While A Physical Key Takes It Over
 --- DESCRIPTION:
 --- A physical key returns the older queued output to Quartz. Its transaction may
---- be canceled in the same turn: by its own loopback, which the key overtook, or
---- by a wait for idle that ends as the key's replay is made.
+--- be canceled in the same turn: by its own loopback, which the key overtook,
+--- by a wait for idle that ends as the key's replay is made, or by the guard of
+--- another output taken over with it.
 ---
 --- ROOT CAUSE ENCODED:
 --- The output was handed over after its transaction had ended. Its marks were
 --- gone, its batch was counted out twice (« transaction batch count underflow »),
---- and a key canceled in between was typed all the same. Both cases are RED on
+--- and a key canceled in between was typed all the same. Each case is RED on
 --- that code.
 --- ==============================================================================
 
@@ -56,5 +57,29 @@ helpers.describe("output taken over by a physical key", function()
 			assert_eq(world:posted(), "k:down", "the hand's key alone")
 			world:assert_quiet("a canceled output, but for the refused stop said by each layer", 2)
 		end)
+	end)
+
+	helpers.it("is left out when the guard of a later output canceled it", function()
+		local TAKERS = {
+			["a physical key"] = function(world) return world.api.claim_physical_fence(world:key("k", true, 40)).events end,
+			["a callback's return"] = function(world)
+				world.api.enter_callback()
+				local _, events = world.api.leave_callback(true)
+				return events
+			end,
+		}
+		for name, take in pairs(TAKERS) do
+			with_world(nil, function(world)
+				local api = world.api
+				local first, canceled = world:deferred("a")
+				local authority = Publication.authority()
+				authority.on_cached = function() api.cancel(canceled) end
+				local second = world:deferred("b", { authority = authority })
+				assert_eq(#take(world), 2, name .. ": the press and release of the later output alone")
+				world:settle()
+				assert_eq({ first.status, second.status, api.stats().pending }, { "cancelled", "dispatched", 0 }, name)
+				world:assert_quiet(name)
+			end)
+		end
 	end)
 end)

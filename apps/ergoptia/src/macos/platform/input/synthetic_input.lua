@@ -3954,11 +3954,15 @@ local function prepare_pending_adoption()
 	-- inside HID callbacks and may consult only the retained RAM authority.
 	local admitted_batches = {}
 	local refused_batches = {}
+	local admitted = {}
 	for _, batch in ipairs(batches) do
-		if publication_allowed(batch.tx.publication, true) then
-			admitted_batches[#admitted_batches + 1] = batch
-		else
-			refused_batches[#refused_batches + 1] = batch
+		admitted[batch] = publication_allowed(batch.tx.publication, true)
+	end
+	for _, batch in ipairs(batches) do
+		-- The guard of one output may have canceled another, which is over.
+		if batch.status == "queued" then
+			local side = admitted[batch] and admitted_batches or refused_batches
+			side[#side + 1] = batch
 		end
 	end
 	batches = admitted_batches
