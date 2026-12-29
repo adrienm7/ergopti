@@ -639,7 +639,6 @@ local function legacy_forwarder(session, handlers, native_ports, on_refused)
 	end
 	continuation = function(record)
 		if events.cancel(record) ~= true then return end
-		if rawequal(deferred, record) then deferred = nil end
 		check()
 	end
 	local native_observer = function(value) if value == true then signal() end end
