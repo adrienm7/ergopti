@@ -285,7 +285,96 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_ModelBrowser_ShowWeb, the start of a session: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the session is numbered and its state emptied just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_ModelBrowser_ShowWeb, the publication of the window: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the session is checked and the window published just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_ModelBrowser_ShowWeb, the installation of the browser: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the session is checked and its browser published just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_BeginSubscriptions: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the session is checked and its host published just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_Subscribe, before the call: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the host is checked and marked as busy just as uninterrupted.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_Subscribe, after the call: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the handle is stored and the host freed just as uninterrupted.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_RetireSubscriptionHost: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the host is marked and listed once just as uninterrupted.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_RetryRetiredHosts, the copy of the list: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the list is copied just as uninterrupted.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_RetryRetiredHosts, before a host is closed: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the host is checked and claimed just as uninterrupted.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_RetryRetiredHosts, after a host is closed: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the claim is given back and the host unlisted just as uninterrupted.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_OnClose: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the window and its host are read together just as uninterrupted.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_MBW_Reset: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so every reference is taken and cleared just as uninterrupted.",
+			"occurrence": 12
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -313,7 +402,112 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_PromptEdWeb_BeginContext: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the profile shown and its number are published together just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_TryOpen, the publication of the window: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the context is checked and the window published just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_TryOpen, the installation of the browser: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the window is checked and its browser published just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_BeginSubscriptions: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the window is checked and its host published just as uninterrupted.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_Subscribe, before the call: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the host is checked and marked as busy just as uninterrupted.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_Subscribe, after the call: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the handle is stored and the host freed just as uninterrupted.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_RetireSubscriptionHost: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the host is marked and listed once just as uninterrupted.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_RetryRetiredHosts, the copy of the list: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the list is copied just as uninterrupted.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_RetryRetiredHosts, before a host is closed: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the host is checked and claimed just as uninterrupted.",
+			"occurrence": 10
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_RetryRetiredHosts, after a host is closed: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the claim is given back and the host unlisted just as uninterrupted.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_OnNavigationCompleted: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the window is checked and its profile captured just as uninterrupted.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_PersistProfile, the test writer's path: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the menu state is published just as uninterrupted.",
+			"occurrence": 13
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_Close: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the window and its host are read together just as uninterrupted.",
+			"occurrence": 14
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_PromptEdWeb_Reset: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so every reference is taken and cleared just as uninterrupted.",
+			"occurrence": 15
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/build_coordinator.ahk",
@@ -2723,7 +2917,8 @@
 			"source": "_PromptEdWeb_BeginContext(Existing, Source := 0, ExpectedContext := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Source and ExpectedContext are only tested with \"is Map\" / \"is Object\"; a stored source of 1 is not a Map for any reader, and every production caller passes a source."
+			"reason": "ExpectedContext is only asked « is Object », which 1 fails as 0 does: no earlier context is demanded.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -2744,7 +2939,8 @@
 			"source": "Installed := false, FactoryFailed := false, FailureReason := \"\", ResetForRefusal := false, Host := 0",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The surviving occurrence is ResetForRefusal: it is read only when FactoryFailed, and every such path assigns it in the finally block first (Installed and FactoryFailed mutants are killed)."
+			"reason": "ResetForRefusal is read only after FactoryFailed, and every such path goes through the finally with Installed still false, which assigns it first.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -2759,34 +2955,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "If publication is refused the window was never published, so the !StartupCurrent(g) half of the same test returns anyway."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
-			"source": "if !_PromptEdWeb_StartupCurrent(g)",
-			"original": "!_PromptEdWeb_StartupCurrent(g)",
-			"replacement": "(false)",
-			"reason": "When the window is no longer current, Reset(g) returns false, so ResetForRefusal blocks the refusal message and the result is the same true after the same cleanup."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
-			"source": "if !_PromptEdWeb_StartupCurrent(g)",
-			"original": "!_PromptEdWeb_StartupCurrent(g)",
-			"replacement": "(false)",
-			"reason": "_PromptEdWeb_BeginSubscriptions rechecks the same predicate at once and the opening returns true with the same cleanup."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
-			"source": "if !_PromptEdWeb_StartupCurrent(g)",
-			"original": "!_PromptEdWeb_StartupCurrent(g)",
-			"replacement": "(false)",
-			"reason": "_PromptEdWeb_Subscribe rechecks currency before any SDK call and returns false, giving the same true."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
-			"source": "if !_PromptEdWeb_StartupCurrent(g)",
-			"original": "!_PromptEdWeb_StartupCurrent(g)",
-			"replacement": "(false)",
-			"reason": "The next _PromptEdWeb_Subscribe rechecks retired, owner and currency before any SDK call, giving the same true."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -2807,7 +2975,8 @@
 			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The surviving occurrence is FailureValue, read only when Failed, which is set together with it (the Subscription one is killed)."
+			"reason": "FailureValue is read only when Failed is true, and the statement that sets Failed assigns it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -2835,7 +3004,8 @@
 			"source": "if IsSet(_PromptEdWeb_Controller)",
 			"original": "IsSet(_PromptEdWeb_Controller)",
 			"replacement": "(true)",
-			"reason": "With no controller, reading the unset variable raises inside the try, so nothing happens either way."
+			"reason": "_PromptEdWeb_OnResize: the only statement it guards is a try, which swallows the reading of a missing controller: nothing is fitted either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -2856,7 +3026,8 @@
 			"source": "Host.retired := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host retired; in between SubscriptionOwner is already 0 (every subscribe check refuses) and the released handles are still held by the Host record."
+			"reason": "_PromptEdWeb_Reset: _PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host; until then the host is no longer the owner, which every subscription checks too.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
@@ -2864,6 +3035,59 @@
 			"original": "IsSet(RetiredController)",
 			"replacement": "(true)",
 			"reason": "Reading an unset RetiredController raises inside the try, which is swallowed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "The browser could not be created for a window already retired: the reason is then noted, but _PromptEdWeb_Reset(g) answers false for a retired window, so ResetForRefusal keeps the user from being told and the opening returns the same true after the same cleanup.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "The window was retired while its view was read: _PromptEdWeb_BeginSubscriptions, the next call, checks the same window under Critical and answers 0, and the opening returns the same true.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "The window was retired after the settings: _PromptEdWeb_Subscribe, the next call, checks the same window under Critical before it touches the browser, answers false, and the opening returns the same true.",
+			"occurrence": 11
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "if !_PromptEdWeb_StartupCurrent(g)",
+			"original": "!_PromptEdWeb_StartupCurrent(g)",
+			"replacement": "(false)",
+			"reason": "The window was retired after the message subscription: _PromptEdWeb_Subscribe, the next call, checks the host and the window under Critical before it touches the browser, answers false, and the opening returns the same true.",
+			"occurrence": 12
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_SubscriptionOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is only asked IsObject or compared with a host object: 1 is no host, as 0 is none."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_InitName   := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The name is read only by _PromptEdWeb_PushInit behind a current context, which _PromptEdWeb_BeginContext creates after it has assigned the name."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
+			"source": "global _PromptEdWeb_EvalHook    := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The hook is only asked IsObject, which 1 fails as 0 does: the page's own browser runs the script."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/panels/local_server_panel.ahk",
@@ -3143,7 +3367,8 @@
 			"source": "web := \"\", RefusalEpoch := 0, Failure := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "`web` is overwritten by the opening, and when that throws IsObject() is false for '' and 'mutated' alike."
+			"reason": "web is overwritten by the opening; when the opening raises, IsObject refuses « mutated » as it refuses « ».",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3171,7 +3396,8 @@
 			"source": "Installed := false, FactoryFailed := false, ResetForRefusal := false, Host := 0",
 			"original": "false",
 			"replacement": "true",
-			"reason": "ResetForRefusal is read after a factory failure only, and the finally assigns it first on that path."
+			"reason": "ResetForRefusal is read only after FactoryFailed, and every such path goes through the finally with Installed still false, which assigns it first.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3179,27 +3405,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "Host is read only through IsObject(); 0 and 1 are both not objects, and BeginSubscriptions overwrites it."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
-			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
-			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
-			"replacement": "(false)",
-			"reason": "If the session is no longer current, falling through sets FactoryFailed but the finally's Reset refuses the retired session, so the same window is returned with the same refusal token."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
-			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
-			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
-			"replacement": "(false)",
-			"reason": "_LLM_MBW_BeginSubscriptions repeats the same currency check and returns 0, and the next line returns g."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
-			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
-			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
-			"replacement": "(false)",
-			"reason": "_LLM_MBW_Subscribe repeats the same currency check and returns false, and the next line returns g."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3213,7 +3418,16 @@
 			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The initial value is read only after the subscription threw (Host.message is then never read, only reset) or is overwritten before use (FailureType, FailureValue)."
+			"reason": "The subscription is assigned by the call; when the call raises, 1 is kept as the host's message handle, which is only ever cleared.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "Subscription := 0, Failed := false, FailureType := \"\", FailureValue := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "FailureValue is read only when Failed is true, and the statement that sets Failed assigns it.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3234,7 +3448,8 @@
 			"source": "Id := _LLM_MenuApiEntryGet(Entry, \"Id\", \"\"), ProviderId := _LLM_MenuApiEntryGet(Entry, \"Provider\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "ProviderId default only ('' or 'mutated' name no provider, so both give an unsupported format). The Id default on the same line is killed."
+			"reason": "The default of an entry without a provider: neither text names a catalogue provider, so its format lists no models and the entry is skipped either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3381,7 +3596,8 @@
 			"source": "Id := Payload.Has(\"id\") && Payload[\"id\"] is String ? Payload[\"id\"] : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Row actions are named set_key and address only; '' and 'mutated' both miss."
+			"reason": "A row action without its id: the actions of a row are named by the driver, none of them « » or « mutated », so nothing is called.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3437,7 +3653,8 @@
 			"source": "if IsSet(_LLM_MBW_Controller)",
 			"original": "IsSet(_LLM_MBW_Controller)",
 			"replacement": "(true)",
-			"reason": "With no controller, reading it inside `try` throws and is swallowed: nothing is fitted either way."
+			"reason": "_LLM_MBW_OnResize: the only statement it guards is a try, which swallows the reading of a missing controller: nothing is fitted either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
@@ -3445,6 +3662,44 @@
 			"original": "IsSet(RetiredController)",
 			"replacement": "(true)",
 			"reason": "`try RetiredController.Close()` swallows the unset-variable error the guard avoids."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The session was retired while the failed creation was logged: FactoryFailed is then noted, but _LLM_MBW_Reset answers false for a retired session, so ResetForRefusal makes the function return the same window and the same refusal token.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The session was retired while its view was read: _LLM_MBW_BeginSubscriptions, the next call, checks the same session under Critical and answers 0, and the function returns the same window.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "if !_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"original": "!_LLM_MBW_StartupCurrent(SessionEpoch, g)",
+			"replacement": "(false)",
+			"reason": "The session was retired after the settings: _LLM_MBW_Subscribe, the next call, checks the same session under Critical before it touches the browser, answers false, and the function returns the same window.",
+			"occurrence": 8
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "global _LLM_MBW_ResetDone  := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Before the first opening there is no window, timer or page that could ask for a reset, and that opening sets the flag to false before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
+			"source": "global _LLM_MBW_SubscriptionOwner := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The owner is only asked IsObject or compared with a host object: 1 is no host, as 0 is none."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/_index.ahk",
