@@ -171,14 +171,9 @@ function UserWords:clear()
 	self.word_count, self.pair_count = 0, 0
 end
 
---- The keys of a map, in the order of their bytes.
-local function sorted_keys(map)
-	return TableUtil.sorted_keys(map, less)
-end
-
 --- Every word remembered, for the user to read, in alphabetical order.
 function UserWords:list()
-	return sorted_keys(self.words)
+	return TableUtil.sorted_keys(self.words, less)
 end
 
 --- What frequent use adds to a gain, or -1 when it is not learned yet.
@@ -220,13 +215,11 @@ end
 --- The learned words that follow a word, the most used first.
 --- @return table words in lower case
 function UserWords:followers(before)
-	local extras, out = self:after(before), {}
-	for word in pairs(extras) do out[#out + 1] = word end
-	table.sort(out, function(a, b)
+	local extras = self:after(before)
+	return TableUtil.sorted_keys(extras, function(a, b)
 		if extras[a] ~= extras[b] then return extras[a] > extras[b] end
 		return a < b
 	end)
-	return out
 end
 
 --- The learned words that follow a word, each with what its use adds.
@@ -250,9 +243,9 @@ end
 function UserWords:save()
 	local out = {}
 	for _, word in ipairs(self:list()) do write(out, self.words[word], word) end
-	for _, before in ipairs(sorted_keys(self.pairs)) do
+	for _, before in ipairs(TableUtil.sorted_keys(self.pairs, less)) do
 		local after = self.pairs[before]
-		for _, word in ipairs(sorted_keys(after)) do write(out, after[word], before .. SEPARATOR .. word) end
+		for _, word in ipairs(TableUtil.sorted_keys(after, less)) do write(out, after[word], before .. SEPARATOR .. word) end
 	end
 	return table.concat(out)
 end

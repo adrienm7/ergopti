@@ -145,6 +145,18 @@
 			"verdict": "self_explained",
 			"why": "above the sections it turns on"
 		},
+		"hotstrings_dictionary_group.dictionary_correct": {
+			"verdict": "self_explained",
+			"why": "its three values say what happens to a typo: corrected at the end of the word, only suggested, or left alone"
+		},
+		"hotstrings_dictionary_group.dictionary_learn_times": {
+			"verdict": "self_explained",
+			"why": "its values are counts, and the label says what happens after that many"
+		},
+		"hotstrings_dictionary_group.dictionary_words_bold": {
+			"verdict": "self_explained",
+			"why": "the values say what each does: only the obvious ones, or corrects and suggests more"
+		},
 		"hotstrings_menu.hotstrings_toggle": {
 			"verdict": "self_explained",
 			"why": "the menu’s master switch"
