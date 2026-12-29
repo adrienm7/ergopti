@@ -156,10 +156,13 @@ class AhkLane {
 	reaching(mutant) {
 		const { functions, ids } = this.sources.get(mutant.file);
 		const around = functionAt(functions, mutant.start);
-		const wanted = around ? [ids[functions.indexOf(around)]] : ids;
-		const near = new Set(wanted.flatMap((id) => this.coverage.tests.get(id) || []));
-		const loads = !around || this.coverage.loading.has(wanted[0]);
-		return [[...near], loads ? this.coverage.all.filter((test) => !near.has(test)) : []];
+		const entered = (id) => this.coverage.tests.get(id) || [];
+		const near = new Set(
+			ids.filter((_, at) => !around || functions[at] === around).flatMap(entered)
+		);
+		if (around && !this.coverage.loading.has(ids[functions.indexOf(around)]))
+			return [[...near], []];
+		return [[...near], this.coverage.all.filter((test) => !near.has(test))];
 	}
 
 	/** The tests whose process computes a static value entering a mutant's function: no batch asks them. */

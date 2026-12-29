@@ -338,11 +338,9 @@ class BatchJudge {
 			const killer = this.killer(result, number);
 			record(job, state, result.capped.get(number), killer?.judge, killer?.named);
 		}
-		const lists = [cloth.full, ...openMutants(cloth, result)];
-		// The same mutants again only without the test this process ended on, or once it is tried.
-		const again = result.trying !== null || result.suspect !== null;
-		return lists
-			.filter((list) => list.length > 0 && (again || list.length < jobs.length))
+		// Each list is shorter, or meets other tests: the one this process ended on is left out or tried.
+		return [cloth.full, ...openMutants(cloth, result)]
+			.filter((list) => list.length > 0)
 			.map((list) => list.map((index) => jobs[index]));
 	}
 

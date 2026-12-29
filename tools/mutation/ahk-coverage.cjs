@@ -255,7 +255,7 @@ class Coverage {
 			if (open !== -1) this.noteFailing(results[open]);
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
-		fs.rmSync(runner, { force: true });
+		fs.rmSync(runner);
 		if (children.size > 0 && batch.length > 1) return this.runApart(batch, worker);
 		const tests = settled.map((test) => ({
 			...test,
