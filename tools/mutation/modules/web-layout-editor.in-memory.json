@@ -14,7 +14,7 @@
 		{
 			"file": "{lab.ui}/layout_editor/editor_view.js",
 			"mode": "fresh",
-			"tests": "layout-editor-(view|layers|fix-key-draft)"
+			"tests": "layout-editor-(view|layers|keys-dead|fix-(key-draft|dead-rules))"
 		},
 		{ "file": "{lab.ui}/layout_editor/board_keys.js", "mode": "fresh", "tests": "layout-board" },
 		{ "file": "{lab.ui}/layout_editor/standalone.js", "mode": "fresh", "tests": "layout-board" },
@@ -26,5 +26,5 @@
 		{ "file": "{lab.ui}/home_row/script.js", "mode": "fresh", "tests": "home-row" },
 		{ "file": "{lab.ui}/layout_try/try_page.js", "mode": "fresh", "tests": "layout-try" }
 	],
-	"equivalents": "docs/plans/mutation-lots/web-layout-editor.equivalents.tsv"
+	"equivalents": "{docs.plans}/mutation-lots/web-layout-editor.equivalents.tsv"
 }

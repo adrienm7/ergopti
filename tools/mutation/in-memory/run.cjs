@@ -5,7 +5,7 @@
  * ==============================================================================
  * MODULE: Mutation Measure in Memory
  * DESCRIPTION:
- * The command line of measure.cjs, for a lot of tools/mutation/modules.
+ * The command line of measure.cjs, for a lot of the modules folder.
  *
  * USAGE:
  *   node run.cjs <lot>.in-memory.json
@@ -83,6 +83,9 @@ async function main() {
 	const done = summaries.every(({ wrong, unjudged }) => wrong.length === 0 && unjudged === 0);
 	process.exitCode = done && replays.every(({ refuted }) => refuted.length === 0) ? 0 : 1;
 }
+
+// An end asked for from outside goes through « exit », which ends the test processes.
+for (const name of ['SIGINT', 'SIGTERM']) process.once(name, () => process.exit(1));
 
 main().catch((error) => {
 	console.error(error);

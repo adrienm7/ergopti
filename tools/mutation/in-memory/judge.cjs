@@ -33,6 +33,9 @@ const CHUNK = 6;
 /** A group turning more cases red than this says little of each mutant. */
 const MANY_RED = 30;
 const MANY_SHARE = 0.12;
+/** A run of its own is ended past this many times the time of the unchanged one. */
+const FRESH_FACTOR = 8;
+const FRESH_MIN_MS = 20000;
 
 const fileOf = (id) => id.slice(0, id.indexOf('::'));
 const overlap = (left, right) => left.start < right.end && right.start < left.end;
@@ -173,7 +176,9 @@ class SharedJudge {
  */
 async function judgeFresh({ source, text, tests, keep, workers }, mutants) {
 	if (mutants.length === 0) return;
+	const started = Date.now();
 	const base = await runFresh(source, text, tests);
+	const limit = Math.max(FRESH_MIN_MS, (Date.now() - started) * FRESH_FACTOR);
 	if (base.red) throw new Error(`${source.file}: red without a mutant (${base.by})`);
 	const broken = `throw new Error('a mutant reaches the tests');\n${text}`;
 	if (!(await runFresh(source, broken, tests)).red)
@@ -181,7 +186,7 @@ async function judgeFresh({ source, text, tests, keep, workers }, mutants) {
 	await each(mutants, Array.from({ length: workers }), async (mutant) => {
 		const mutated = applyMutant(text, mutant);
 		if (!parses(mutated)) return keep(mutant, { state: 'invalid' });
-		const { red, by } = await runFresh(source, mutated, tests);
+		const { red, by } = await runFresh(source, mutated, tests, limit);
 		keep(mutant, red ? { state: 'killed', by } : { state: 'survived' });
 	});
 }
