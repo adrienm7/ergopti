@@ -34,6 +34,7 @@ local function gate_cases()
 	local Segments = require("metrics.engine.perf.hotpath_segments")
 
 	helpers.it("(metrics-perf) counts what one window withheld", function()
+		helpers.assert_eq(Segments.LOG_WINDOW_MS, 10000)
 		local admit = Segments.new_slow_gate()
 		helpers.assert_eq({ admit("a", 0) }, { true, 0 })
 		helpers.assert_eq({ admit("a", 1) }, { false, 0 })
@@ -45,7 +46,28 @@ local function gate_cases()
 		helpers.assert_eq({ admit("b", 60000) }, { true, 1 })
 	end)
 
+	helpers.it("(metrics-perf) declares each driver\x27s segments", function()
+		local names = {
+			linux = { "hotstring.expand", "hotstring.match", "input.char", "input.dispatch", "keystats.ingest",
+				"output.uinput_write", "taphold.process" },
+			macos = { "hotstring.expand", "hotstring.match", "keydown", "preview.rebuild", "tooltip.show_predictions" },
+		}
+		for driver, expected in pairs(names) do
+			local found = {}
+			for name, segment in pairs(Segments.for_driver(driver)) do
+				helpers.assert_eq(segment.name, name)
+				helpers.assert_true(Segments.is_declared(name), name)
+				found[#found + 1] = name
+			end
+			table.sort(found)
+			helpers.assert_eq(found, expected, driver)
+		end
+		helpers.assert_eq(Segments.is_declared("nope"), false)
+	end)
+
 	helpers.it("(metrics-perf) writes one line per slow segment and window", function()
+		helpers.assert_eq(Segments.SLOW_LINE,
+			"Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line).")
 		local lines = {}
 		local report = Segments.new_slow_reporter(function(...) lines[#lines + 1] = { ... } end)
 		local one = { segment = "keydown", own_ms = 6, total_ms = 9, parent = "none" }
@@ -72,11 +94,10 @@ end
 local function nesting_cases()
 	helpers.it("(metrics-perf) refuses a span past its nesting bound", function()
 		local tracker, _, Segments = nesting({})
-		local bound = Segments.MAX_NESTING_DEPTH
-		for at = 1, bound do tracker.open(at) end
-		helpers.assert_eq(tracker.depth(), bound)
-		fails("hot-path nesting deeper than " .. bound .. ": a span was opened and never closed",
-			function() tracker.open(bound + 1) end, true)
+		helpers.assert_eq(Segments.MAX_NESTING_DEPTH, 32)
+		for at = 1, 32 do tracker.open(at) end
+		helpers.assert_eq(tracker.depth(), 32)
+		fails("hot-path nesting deeper than 32: a span was opened and never closed", function() tracker.open(33) end, true)
 	end)
 
 	helpers.it("(metrics-perf) takes a span its segments closed from the frame around it", function()

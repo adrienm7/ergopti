@@ -4,8 +4,8 @@
 --- MODULE: App Category Store Refusals Contract
 --- DESCRIPTION:
 --- The reason given for each document or edit the category store refuses, and
---- how an empty store is written. app_category_store_corpus.lua replays the
---- shared vectors.
+--- how an empty store is written and the values its two drivers share.
+--- app_category_store_corpus.lua replays the shared vectors.
 --- ==============================================================================
 
 local M = {}
@@ -24,6 +24,13 @@ function M.register(helpers)
 	end
 
 	helpers.describe("app category store refusals (metrics-categories)", function()
+		helpers.it("(metrics-categories) holds the values both drivers read", function()
+			helpers.assert_eq(Store.LEGACY_SCORE_PREFIX, "app_score.")
+			helpers.assert_eq(Store.DEFAULT_CATEGORY, "Unknown")
+			helpers.assert_eq(Store.UNEDITED_SCORE, 0)
+			helpers.assert_eq(Store.empty(), { apps = {}, legacy = false })
+		end)
+
 		helpers.it("(metrics-categories) says which application and why", function()
 			local range = "the score of 'App' must be a number between " .. Store.MIN_SCORE .. " and " .. Store.MAX_SCORE
 			local model = Store.empty()
