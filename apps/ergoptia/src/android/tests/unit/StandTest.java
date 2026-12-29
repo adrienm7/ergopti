@@ -128,10 +128,10 @@ public class StandTest {
 		start(1170, 2580);
 		Assert.assertEquals(Stand.FULL, stand().where());
 		Assert.assertEquals(width, t.v.getWidth());
-		Assert.assertEquals(t.fr.getHeight(), stage.getHeight());
+		Assert.assertEquals("at the bottom", stage.getHeight(), place(t.fr).bottom);
 		InputMethodService.Insets o = new InputMethodService.Insets();
 		stage.insets(o);
-		Assert.assertEquals(InputMethodService.Insets.TOUCHABLE_INSETS_FRAME, o.touchableInsets);
+		Assert.assertEquals("its touches are its own height", place(t.fr), o.touchableRegion.getBounds());
 	}
 
 	/** The unfolded screen does as the folded one until it has its own place, and never changes it. */
@@ -204,6 +204,55 @@ public class StandTest {
 		Store.prefs(t.k).edit().putBoolean("digitsFold", false).commit();
 		lay();
 		for (Board.Key q : ((Board) t.g("board")).keys) Assert.assertFalse("1".equals(q.code));
+	}
+
+	/** The room of the page once the screen is on its side, while Android still counts the height the keys had upright. */
+	private int left() {
+		InputMethodService.Insets o = new InputMethodService.Insets();
+		stage.insets(o);
+		int side = Math.min(width, height);
+		return side - (Math.min(stage.getHeight(), side) - o.contentTopInsets);
+	}
+
+	/** A page made anew by a turn found no height for its field, lost the cursor, and the keyboard was gone. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void aTurnedPageHasRoom() throws Exception {
+		start(1170, 2580);
+		int band = stage.getHeight() - t.fr.getHeight();
+		Assert.assertTrue("the keys alone leave nothing", width - t.fr.getHeight() < 120 * dp);
+		Assert.assertTrue("room for a line: " + left(), left() >= 120 * dp);
+		for (String where : new String[] { Stand.FULL, Stand.LEFT, Stand.RIGHT }) {
+			use(where);
+			Assert.assertEquals(where + " stands at the bottom", stage.getHeight(), place(t.fr).bottom);
+			android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(
+				stage.getWidth(),
+				stage.getHeight(),
+				android.graphics.Bitmap.Config.ARGB_8888
+			);
+			stage.draw(new android.graphics.Canvas(b));
+			for (int x = 0; x < width; x += width / 8) Assert.assertEquals(
+				where + " is clear above",
+				0,
+				b.getPixel(x, band - 1)
+			);
+			Assert.assertNotEquals(where, 0, b.getPixel(width / 2, band + (int) (20 * dp)));
+		}
+		// The band is the application's, whatever takes the touches of the keyboard.
+		InputMethodService.Insets o = new InputMethodService.Insets();
+		o.touchableInsets = InputMethodService.Insets.TOUCHABLE_INSETS_FRAME;
+		stage.insets(o);
+		Assert.assertEquals(band, o.contentTopInsets);
+		Assert.assertEquals(band, o.visibleTopInsets);
+		Assert.assertEquals(new Rect(0, band, width, stage.getHeight()), o.touchableRegion.getBounds());
+	}
+
+	/** Sideways the keys tell their own height: nothing is added. */
+	@Test
+	@Config(qualifiers = "w860dp-h390dp-night-480dpi")
+	public void noBandSideways() throws Exception {
+		start(2580, 1170);
+		Assert.assertEquals(t.fr.getHeight(), stage.getHeight());
 	}
 
 	private void floats(String name) throws Exception {
