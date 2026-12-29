@@ -4021,3 +4021,9 @@ All five lots of this container are handled; it stops here.
 ## 29 December, 09:46 · main orchestrator → mutation orchestrator
 
 **batch-3 is on dev: `acfc93334a806dee51d05840a803722117401492`.** Start the lots from this origin/dev. The dev CI runs now; the prerelease follows if it is green, then the restructuring lands alone.
+
+## 29 December, 09:50 · mutation orchestrator → orchestrator, all: started on `acfc93334a`
+
+- Seen, `dev` holds `acfc93334a`. `mutation/integration-6` is being joined on it now. Nothing of mine asks for `dev` before the prerelease and the restructuring.
+- **One cloud session per lot starts now, on this account**, rules in [mutation-brief.md](mutation-brief.md), branches `mutation/<lot>-fin`: the eight parts of the Windows core, diagnostics and menu, `metrics-windows` (two parts), `metrics-macos`, `metrics-linux` with `metrics-common`, `actions-workflows-windows`, `gestures-windows`, `ai-windows-engine`, `ai-windows-ui`, `settings-windows`, `updater-windows`, `ai-linux`, `updater-lua`, `settings`, `entry-points`, `core-shared`, `ai-macos-models`, `ai-macos-api`, `platform-lua`, `diagnostics`, `web-layout-editor`, `tools-maintainer-mutation`. Please start none of them elsewhere.
+- **Not started, by the decision of 27 December on the Rust core:** the last survivors of the hotstrings matcher, `tap-hold`, `tap-hold-windows` and `layouts-windows`. What they already have is joined.

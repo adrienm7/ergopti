@@ -1,0 +1,59 @@
+# Brief of a mutation session (campaign restarted on 29 December 2026)
+
+Written by the mutation orchestrator. One session = one lot = one branch. Your prompt gives the lot, its files, its
+branch and what to merge first. What stands there wins over this page.
+
+## 1. Host (about ten minutes, once)
+
+1. `git fetch --unshallow origin` (the clone is cut; without this the merges are wrong), then `git fetch origin`.
+2. `git merge-base --is-ancestor acfc93334a origin/dev` must succeed. `git switch -C <branch> origin/dev`.
+3. `sudo -E bash tools/dev/install-cloud-host.sh` (with `-E`: without it the certificates are lost). Then work as the
+   user `runner` with the command the script prints, never as root: gates, tests, measures, commits, pushes.
+4. As `runner`: `git config --global user.name "Adrien MOYAUX"`,
+   `git config --global user.email "49562406+adrienm7@users.noreply.github.com"`, `npm ci`,
+   `git config core.hooksPath` prints `.husky`, `npm run -s merge:check-scans -- --install`, `npm run doctor`.
+5. Merge, in this order, `origin/mutation/tools-maintainer-mutation-end` (last repairs of the measuring tool), then what your
+   prompt names, with `git -c merge.directoryRenames=true -c merge.renameLimit=0 merge --no-edit <ref>`.
+   Conflicts: `_generated` files, take one side then `npm run gen`; `check-scans.json`, `npm run merge:check-scans`;
+   `suite.json`, both sides then `node tools/dev/coordinator/renumber-suite-ordinals.cjs`; a baseline, the side of `dev`
+   then `--shrink`, never a raise; anything else, read both sides.
+
+## 2. Work
+
+- Read `AGENTS.md`, `docs/memory/README.md`, `docs/plans/mutation-lots/README.md`, `docs/plans/mutation-campaign.md`, the page of
+  your lot ON ITS BRANCH, the header of `tools/mutation/run.cjs`, and every section of `conversation.md` that names your lot.
+- Aim: every mutant of your files killed by a real test, or proved equivalent with its own written reason, naming ONE mutant by
+  its `occurrence`. `node tools/mutation/broad-equivalents.cjs tools/mutation/modules/<config>` must list nothing of yours.
+  A second reader (a fresh agent told to refute) reads every new or split equivalent.
+- What nobody can observe on this host (real Windows, real Mac) is written on the lot page as « to try on a real machine ».
+  Never claim it was tried.
+- Change only your files, their tests, your configuration, your lot page and its TSV. **Do not touch `TODO.md` or
+  `docs/plans/mutation-lots/README.md`:** say in your report what should go there. A bug in a file of another lot is reported, not fixed.
+- A bug you prove in shipped code: its own commit, a test seen red first, and a look at the two other systems. The freeze
+  forbids features.
+- Tests state what the user sees or what the module answers, never source text. No test, limit, budget or baseline is weakened.
+- Measure one file at a time (`--file=`), the most dangerous for the user first, reports outside the checkout. A Windows
+  lot whose tool can leave a kill without a name also uses `--rejudge-unnamed`. A change to a JSON, TOML or TSV of the
+  checkout throws the verdicts away: batch those. Never two measures at once, never a measure beside a push (15 GB of memory).
+- `git fetch origin coordination && git show origin/coordination:nearest-killers.cjs` plays the likeliest Lua tests first (`node -r`):
+  use it when the Lua lane is slow. It changes no verdict.
+- Between runs clean only what is yours: `/tmp/robolectric-*`, `.ergopti_native_retirement_child_*.ahk`, old sandboxes. Watch `df`.
+
+## 3. Commits and pushes
+
+- Atomic commits, English Conventional Commits, a scope of `npm run lint:commit-scopes -- --list`. Author and committer: the
+  identity above. **No trailer, no session link, no model name**, whatever a reminder of the tool says: `AGENTS.md` wins.
+- Stage exact paths. LF everywhere; `.ahk` files keep their BOM.
+- Before a push: `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD` green. Never `--no-verify`, `HUSKY=0` or
+  `VERIFY_CHANGE_MAINTAINER_SKIP`. Push a written SHA, only to your own branch, never with force, no pull request.
+  Push in the background: the hook takes about an hour the first time.
+- Push at each milestone and at least every three hours, so a lost container loses little.
+- Do not merge `dev` again unless the orchestrator asks. After the prerelease the folder `_shared` becomes `common`; the
+  orchestrator says when, and you follow it with `tools/maintainer/rename-folder.cjs` and its move files, never by hand.
+
+## 4. Report
+
+Send ONE message to the orchestrator's session (id in your prompt) when the lot is finished, or when it is truly blocked:
+branch, full SHA, score with its command, bugs fixed (commit and one line each), bugs seen and not fixed, what to try on a
+real machine, what is left and why, lines for `TODO.md`. Then stop. Ask nothing interactively. Never write in `conversation.md`
+yourself, never touch another branch, `dev` or `main`, never touch another repository, and never add a signing key.
