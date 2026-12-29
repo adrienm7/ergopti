@@ -128,6 +128,29 @@ _RCP_IdentitySources() {
 }
 Test("registry cache reports: the identity covers every parser source", _RCP_IdentitySources)
 
+; A compiled driver is known by its executable; a source tree by its parser files.
+_RCP_IdentityOwners(Root) {
+	AssertEqual(_ConfigRegistryExecutableIdentity(A_ScriptFullPath), ConfigRegistryCacheCodeIdentity(true))
+	for Name in ["settings\engine\migration\migrate.ahk", "menu\engine\manifest_reader.ahk",
+			"_generated\config_migration_ops.ahk"] {
+		SplitPath(Root . "\" . Name, , &Folder)
+		DirCreate(Folder)
+		FileAppend("one", Root . "\" . Name, "UTF-8-RAW")
+	}
+	_RCA_Refuses(ConfigRegistryCacheCodeIdentity.Bind(false, Root),
+		"Registry parser identity found no TOML parser source")
+	DirCreate(Root . "\core\text\engine\toml")
+	Parser := Root . "\core\text\engine\toml\helpers.ahk"
+	FileAppend("one", Parser, "UTF-8-RAW")
+	Before := ConfigRegistryCacheCodeIdentity(false, Root)
+	AssertTrue(RegExMatch(Before, "^[0-9a-f]{64}$") > 0, "one parser file is enough")
+	AssertEqual(Before, ConfigRegistryCacheCodeIdentity(false, Root))
+	FileAppend("two", Parser, "UTF-8-RAW")
+	AssertTrue(Before != ConfigRegistryCacheCodeIdentity(false, Root), "a changed parser is another")
+}
+Test("registry cache reports: a build and a source tree each have their own identity",
+	_RCA_InFolder.Bind(_RCP_IdentityOwners))
+
 ; A commit's last digit and a size's first one cannot trade places.
 _RCP_IdentityFields(Root) {
 	global BUNDLE_VERSION, BUNDLE_COMMIT
