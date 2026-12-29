@@ -6,6 +6,8 @@
 ; The state a driver that just started finds: nothing owned, owed or observed, so
 ; it may exit at once. Its private formats are registered with Windows at the
 ; first private text, asked for again after a refusal, and only once after that.
+; The child (fixtures/platform_child_clipboard_at_rest.ahk) uses the clipboard of
+; the session, so its name here keeps other clipboard tests from running beside it.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
