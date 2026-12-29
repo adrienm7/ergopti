@@ -82,6 +82,7 @@ AccentedShortcutTargetLetter(Id) => Letters.Get(Id, "")
 AccentedShortcutEmulatedLayoutLetter(Id) => Letters.Get("layout " . Id, "")
 CountTomlSection(Category, Section) => Counts.Get(Category . "." . Section, 0)
 CountDynamicSection(Section) => Counts.Get("dynamic." . Section, 0)
+_DateLongFr() => "the long date"
 HotstringsIsLanguageGroup(Group) => Group == "french_rolls"
 TypographyLayer_ToggleFeature(Path) => Called("typography", Path)
 HotstringsLanguagePacks() => Packs
@@ -102,7 +103,7 @@ WriteFeatureBatchV2(FeatureMap, Batch) {
 FeatureDesiredLocateV2(FeatureMap, Path) => MasterNode is Map ? Map("v2_node", MasterNode, "key", "enabled") : false
 
 ; The outcome of a live toggle, as "handled ok paused".
-Outcome(Result) => Result.handled . " " . Result.ok . (Result.HasOwnProp("paused") ? " paused" : "")
+Outcome(Result) => Result.handled . " " . Result.ok . (Result.HasOwnProp("paused") && Result.paused ? " paused" : "")
 
 Settle() {
 	global
@@ -138,6 +139,20 @@ Case_ResolvedRows() {
 	MenuAddItemFromManifest(Parent, Map("path", "x.y", "label", "Row"), "Layout")
 	MenuAddItemWithLabel(Parent, "x.z", "Row", "Shortcuts")
 	Expect("append features x.y 1 | append features x.z 1", Calls(), "a feature that does gets its one row")
+}
+
+; A feature the settings do not hold yet is off: its row has no tick, now or when it is read again.
+Case_Ticks() {
+	Entry := Map("path", "x.y", "label", "Row")
+	for Stored, Wanted in Map("nothing", false, "off", false, "on", true) {
+		if (Stored != "nothing")
+			States["x.y"] := Map("enabled", Wanted)
+		else if States.Has("x.y")
+			States.Delete("x.y")
+		Expect(Wanted, MenuRowFromManifest(Entry, "Layout")["checked"], "the tick of a row whose switch is " . Stored)
+		Expect(Wanted, MenuRowWithLabel("x.y", "Row", "Layout")["checked"], "of a labeled one")
+		Expect(Wanted, MenuFeatureRowChecked("x.y"), "and of the one read again")
+	}
 }
 
 ; The picker's first row names the layout's own letter while a layout is emulated.
@@ -185,6 +200,33 @@ Case_TitleSource() {
 	Expect("Sc (1)", _ApplyMenuLabelDynamicSubstitutions("Sc", "hotstrings.french_rolls.sc"), "so does a language's")
 	Entries["hotstrings.rolls.empty"] := Map("label", "", "default", true)
 	Expect("hotstrings.rolls.empty", GetMenuTitleByPath("hotstrings.rolls.empty"), "an empty label is no title, even with a count")
+}
+
+; Each date hotstring shows today's date the way it types it.
+Case_Dates() {
+	loop {
+		Day := A_YYYY . A_MM . A_DD
+		Short := _ApplyMenuLabelDynamicSubstitutions("D {date}", "hotstrings.dynamic.date_fr")
+		Long := _ApplyMenuLabelDynamicSubstitutions("D {date}", "hotstrings.dynamic.date_long_fr")
+		Sorted := _ApplyMenuLabelDynamicSubstitutions("D {date}", "hotstrings.dynamic.date")
+	} until Day == A_YYYY . A_MM . A_DD
+	Expect("D " . SubStr(Day, 7) . "/" . SubStr(Day, 5, 2) . "/" . SubStr(Day, 1, 4), Short, "day first")
+	Expect("D the long date", Long, "in full")
+	Expect("D " . SubStr(Day, 1, 4) . "_" . SubStr(Day, 5, 2) . "_" . SubStr(Day, 7), Sorted, "year first")
+}
+
+Case_UnknownGroupCount() {
+	Counts["stray.sc"] := 3
+	Expect("Sc", _ApplyMenuLabelDynamicSubstitutions("Sc", "hotstrings.stray.sc"), "a group of no language shows no count")
+}
+
+Case_NeutralTitles() {
+	for Category, Key in Map("DistancesReduction", "category.distances_reduction", "SFBsReduction", "category.sfbs_reduction",
+		"Rolls", "category.rolls", "Autocorrection", "category.autocorrection", "MagicKey", "category.magic_key",
+		"DynamicHotstrings", "category.dynamic_hotstrings", "Personal", "category.personal",
+		"Shortcuts", "menu.shortcuts.title", "TapHolds", "menu.tapholds.title", "Gestures", "menu.gestures.title")
+		Expect(Key, GetCategoryTitle(Category), "the title of " . Category)
+	Expect("", Calls(), "none of them is told as unnamed")
 }
 
 Case_LetterSibling() {
@@ -332,8 +374,8 @@ Case_ProgrammablePaused() {
 
 Child_Main() {
 	Report := ""
-	for Body in [Case_UnresolvedRows, Case_ResolvedRows, Case_LetterPicker, Case_LetterTitle, Case_TitleSource,
-		Case_LetterSibling, Case_LanguageTitles, Case_SectionToggle, Case_TypographySwitch,
+	for Body in [Case_UnresolvedRows, Case_ResolvedRows, Case_Ticks, Case_LetterPicker, Case_LetterTitle, Case_TitleSource,
+		Case_Dates, Case_UnknownGroupCount, Case_NeutralTitles, Case_LetterSibling, Case_LanguageTitles, Case_SectionToggle, Case_TypographySwitch,
 		Case_ToggleNotice, Case_DynamicFamily, Case_ProgrammableSwitch, Case_ProgrammableRefusals,
 		Case_ProgrammableGateCloses, Case_ProgrammablePaused] {
 		Settle()

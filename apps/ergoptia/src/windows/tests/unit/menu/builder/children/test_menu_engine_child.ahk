@@ -4,7 +4,7 @@
 ; MODULE: Tray Feature Rows With Recorded Neighbors
 ; DESCRIPTION:
 ; What the feature rows show and what their clicks write: rows of features that do
-; not exist, letter titles, counts, and the live switch of a hotstring section, of a
+; not exist, ticks, dates, letter titles, counts, and the live switch of a hotstring section, of a
 ; dynamic family and of the programmable hotstrings. The process of
 ; fixtures/menu/tray_feature_rows_body.ahk holds recorded doubles of the renderer,
 ; the manifest and the settings.
@@ -23,7 +23,7 @@ _TMENCH_Cases() {
 		Lines := StrSplit(RTrim(FileRead(Report, "UTF-8"), "`n"), "`n")
 		for Line in Lines
 			AssertFalse(InStr(Line, "FAIL ", true), Line)
-		AssertEqual("16 end", Lines.Length . " " . Lines[Lines.Length], "every case ran")
+		AssertEqual("20 end", Lines.Length . " " . Lines[Lines.Length], "every case ran")
 	} finally {
 		if FileExist(Report)
 			FileDelete(Report)
