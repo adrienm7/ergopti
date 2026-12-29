@@ -802,14 +802,11 @@
 			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyzer on the same French and English text.",
 			"heading": "Layouts, on the same text.",
 			"lead": "Every number is computed from the layout files, by our own analyzer.",
-			"caption": "{corpus}, {language}",
 			"score": "Score (QWERTY = 100)",
 			"layout": "Layout",
-			"best": "best",
 			"method": "Text: {title}, license {licence}.",
 			"how": "How we score a layout",
 			"facts": "What each one does better.",
-			"first": "First released {year}",
 			"corpora": {
 				"fr_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)",
 				"en_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)"
@@ -932,7 +929,6 @@
 		"better": "What it does better",
 		"differ": "How we differ",
 		"source": "Sources",
-		"website": "Website",
 		"features": {
 			"key_remapping": "Remaps keys",
 			"layers": "Layers",
@@ -1163,7 +1159,6 @@
 		"package": {
 			"title": "{name}: reference",
 			"install": "Not published to npm yet",
-			"where": "Where to change what",
 			"from_code": "Written from the comments of the code.",
 			"from_commits": "Written from the commits.",
 			"reference": "Reference",
