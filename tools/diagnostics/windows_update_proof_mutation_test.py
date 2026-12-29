@@ -39,8 +39,10 @@ class Constants(unittest.TestCase):
                 proof.CLEAN_SECONDS,
                 proof.POLL_SECONDS,
                 proof.LOG_LINES,
+                proof.START_SECONDS,
+                proof.SLOWED_WINDOW_SECONDS,
             ),
-            (180, 60, 240, 120, 60, 0.5, 80),
+            (180, 60, 240, 120, 60, 0.5, 80, 180, 240),
         )
         self.assertEqual(proof.OFFER_LINE, "New release available: v99.0.0")
         self.assertEqual(proof.ARCHIVES, (proof.CURRENT_EXE, proof.FORMER_EXE))
@@ -180,6 +182,118 @@ class Processes(unittest.TestCase):
         )
 
 
+class Kernel32:
+    """Just enough of kernel32: a job, what describes it and the process it holds."""
+
+    def __init__(self, refuses=()):
+        self.calls = []
+
+        def create(*arguments):
+            self.calls.append(("create", *arguments))
+            return 0 if "create" in refuses else 77
+
+        def describe(job, kind, value, size):
+            self.calls.append((job, kind, value, size))
+            return kind not in refuses
+
+        def assign(job, process):
+            self.calls.append((job, process))
+            return "assign" not in refuses
+
+        self.CreateJobObjectW = mock.Mock(side_effect=create)
+        self.SetInformationJobObject = mock.Mock(side_effect=describe)
+        self.AssignProcessToJobObject = mock.Mock(side_effect=assign)
+
+
+class Holding(unittest.TestCase):
+    """The start of a hurried user's application is slowed, then let go."""
+
+    def hold(self, kernel):
+        patches = (
+            mock.patch.object(ctypes, "WinDLL", return_value=kernel, create=True),
+            mock.patch.object(ctypes, "get_last_error", return_value=5, create=True),
+            mock.patch.object(ctypes, "WinError", side_effect=lambda code: OSError(code), create=True),
+        )  # fmt: skip
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        return proof.Slowed(SimpleNamespace(_handle=9), 0.4)
+
+    def test_the_process_is_held_to_its_share_and_its_children_are_not(self):
+        kernel = Kernel32()
+        slowed = self.hold(kernel)
+        create, limits, rate, assign = kernel.calls
+        self.assertEqual(create, ("create", None, None))
+        # JOBOBJECT_EXTENDED_LIMIT_INFORMATION, whose flags follow two 64-bit times.
+        self.assertEqual((limits[0], limits[1], limits[3]), (77, 9, 144))
+        self.assertEqual(limits[2], bytes(16) + b"\x00\x10\x00\x00" + bytes(124))
+        # Enabled and a hard cap, at 0.4 % in hundredths of a percent.
+        self.assertEqual(rate, (77, 15, b"\x05\x00\x00\x00\x28\x00\x00\x00", 8))
+        self.assertEqual(assign, (77, 9))
+        slowed.release()
+        self.assertEqual(kernel.calls[4:], [(77, 15, bytes(8), 8)])
+
+    def test_each_refusal_of_windows_raises_its_error(self):
+        for step in ("create", 9, 15, "assign"):
+            with self.subTest(step), self.assertRaises(OSError):
+                self.hold(Kernel32(refuses=(step,)))
+
+    def test_the_handles_are_declared_so_they_are_not_cut(self):
+        kernel, pointer = Kernel32(), ctypes.c_void_p
+        self.hold(kernel)
+        self.assertEqual(kernel.CreateJobObjectW.restype, pointer)
+        self.assertEqual(kernel.CreateJobObjectW.argtypes, [pointer, ctypes.c_wchar_p])
+        self.assertEqual(
+            kernel.SetInformationJobObject.argtypes,
+            [pointer, ctypes.c_int, pointer, ctypes.c_ulong],
+        )
+        self.assertEqual(kernel.AssignProcessToJobObject.argtypes, [pointer, pointer])
+
+
+class Moment(unittest.TestCase):
+    """When the offer is accepted: after the start, or before it ends."""
+
+    def click(self, *, slowed, ready_after=0):
+        clock, events = Clock(), []
+
+        def logs(profile):
+            self.assertEqual(profile, Path("p"))
+            return proof.READY_LINE if clock.now - 50 >= ready_after else ""
+
+        def accept(desktop, where, seconds):
+            events.append(("accept", desktop, where, seconds, clock.now - 50))
+            return True
+
+        if slowed:
+            slowed = SimpleNamespace(release=lambda: events.append("release"))
+        with (
+            clock.patches(),
+            mock.patch.object(proof, "read_logs", side_effect=logs),
+            mock.patch.object(proof, "accept_update", side_effect=accept),
+        ):
+            return proof.click("desk", Path("f"), Path("p"), slowed or None), events
+
+    def test_a_published_release_ends_its_start_first(self):
+        answer, events = self.click(slowed=False, ready_after=30)
+        self.assertEqual(answer, (True, True))
+        self.assertEqual(events, [("accept", "desk", Path("f"), 60, 30)])
+
+    def test_a_start_that_never_ends_is_not_clicked(self):
+        answer, events = self.click(slowed=False, ready_after=10_000)
+        self.assertEqual(answer, (False, False))
+        self.assertEqual(events, [])
+
+    def test_a_hurried_click_comes_at_once_and_ends_the_slowness(self):
+        answer, events = self.click(slowed=True, ready_after=30)
+        self.assertEqual(answer, (True, True))
+        self.assertEqual(events, [("accept", "desk", Path("f"), 240, 0), "release"])
+
+    def test_a_hurried_click_after_the_start_is_reported(self):
+        answer, events = self.click(slowed=True)
+        self.assertEqual(answer, (False, True))
+        self.assertEqual(events[-1], "release")
+
+
 class Clock:
     def __init__(self):
         self.now, self.sleeps = 50.0, []
@@ -209,6 +323,33 @@ class Small(unittest.TestCase):
         # The bound itself is still tried: 0, .5, 1, 1.5, 2 and 2.5 seconds.
         self.assertEqual(len(clock.sleeps), 5)
 
+    def test_a_program_is_read_without_keeping_its_replacement_out(self):
+        opened = folder(self) / "opened"
+        opened.write_bytes(b"program")
+        create = mock.Mock(return_value=33)
+        windows = SimpleNamespace(CreateFile=create, GENERIC_READ=1 << 31, OPEN_EXISTING=3)
+        runtime = SimpleNamespace(open_osfhandle=lambda *_: os.open(opened, os.O_RDONLY))
+        with (
+            mock.patch.object(proof.sys, "platform", "win32"),
+            mock.patch.dict("sys.modules", {"_winapi": windows, "msvcrt": runtime}),
+        ):
+            self.assertEqual(proof.shared_bytes(Path("app.exe")), b"program")
+        # Shared for reading, writing and deletion: a swap renames what is open.
+        create.assert_called_once_with("app.exe", 1 << 31, 7, 0, 3, 0, 0)
+
+    def test_a_start_counts_only_after_the_old_application_gave_its_place(self):
+        root, ready, swap = folder(self), proof.READY_LINE, proof.SWAP_LINE
+        for lines, expected in (
+            ([], False),
+            # The old application took its own log away.
+            ([ready], True),
+            ([ready, swap], False),
+            ([swap, ready], True),
+            ([ready, swap, "start", ready], True),
+        ):
+            (root / "a.log").write_text("\n".join(lines))
+            self.assertEqual(proof.restarted(root), expected, lines)
+
     def test_a_digest_is_absent_while_a_file_cannot_be_read(self):
         root = folder(self)
         (root / "f").write_bytes(b"x")
@@ -227,10 +368,11 @@ class Small(unittest.TestCase):
 
     def test_each_verdict_names_its_reason(self):
         good = dict.fromkeys(
-            ("offered", "asked", "replaced", "ready", "clean", "personal_file"), True
-        ) | {"programs": ["a", "b"]}
+            ("offered", "timely", "asked", "replaced", "ready", "clean", "personal_file"), True
+        ) | {"programs": ["a", "b"], "hurried": False}
         for name, reason in (
             ("offered", "the published application did not find the new release"),
+            ("timely", "the published application did not finish its start before the click"),
             ("asked", "the published application did not open its update window"),
             ("replaced", "the published updater did not put the new application in place"),
             ("ready", "the new application did not finish its start"),
@@ -273,7 +415,7 @@ class Accepting(unittest.TestCase):
             mock.patch.object(proof, "running", return_value={7: Path("a")}),
             contextlib.redirect_stdout(output),
         ):
-            return proof.accept_update(desktop, Path("f")), clock.sleeps, output.getvalue()
+            return proof.accept_update(desktop, Path("f"), 60), clock.sleeps, output.getvalue()
 
     def test_every_main_window_is_clicked_then_the_visible_dialog_button(self):
         desktop = Window()

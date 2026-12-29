@@ -57,9 +57,13 @@ class Running(runs.Running):
             mock.patch.object(proof, "prepare_github", side_effect=prepare),
             mock.patch.object(proof, "trust", return_value=lambda: None),
             mock.patch.object(proof, "serve"),
+            mock.patch.object(proof, "stop"),
+            mock.patch.object(proof, "update", return_value={"timely": True, "verdict": []}),
+            mock.patch.object(proof, "judge", return_value=[]),
         ):
             self.assertEqual(proof.run(application, root / "out", True), 0)
-        self.assertEqual(deleted, [("reg", "delete", "KEY", "/f")])
+        # Before the run, then after the one application it started.
+        self.assertEqual(deleted, [("reg", "delete", "KEY", "/f")] * 2)
 
     def test_each_line_of_the_report_is_sent_as_it_is_printed(self):
         root = runs.folder(self)
@@ -70,10 +74,10 @@ class Running(runs.Running):
             entries = [{"tag": tag, "archive": "A.exe"} for tag in ("bad", "good")]
             (work / "chosen.json").write_text(json.dumps(entries))
 
-        def update(archive, offered, home):
+        def update(archive, offered, home, hurried):
             (home / "profile").mkdir(parents=True)
             (home / "profile/x.log").write_text("the last line\n")
-            return {"verdict": ["why"] if home.name == "bad" else []}
+            return {"timely": True, "verdict": ["why"] if home.name == "bad" else []}
 
         output = Stream()
         with (
@@ -89,7 +93,7 @@ class Running(runs.Running):
             self.assertEqual(proof.run(application, root / "out", False), 1)
         for line in (
             "bad (A.exe)",
-            '  {"verdict": ["why"]}',
+            '  {"timely": true, "verdict": ["why"]}',
             "  FAIL why",
             "the last line",
             "  ok   updated and restarted",
@@ -106,7 +110,7 @@ class Clicked(unittest.TestCase):
             mock.patch.object(time, "sleep"),
             contextlib.redirect_stdout(output),
         ):
-            self.assertTrue(proof.accept_update(windows.Window(), Path("f")))
+            self.assertTrue(proof.accept_update(windows.Window(), Path("f"), 60))
         for line in ("  window « label 4 »", "  click « label 40 »"):
             self.assertTrue(any(sent.endswith(line + "\n") for sent in output.sent), line)
 
@@ -120,12 +124,12 @@ class Report(Running):
         def prepare(work, archives):
             (work / "chosen.json").write_text('[{"tag": "v1", "archive": "A.exe"}]')
 
-        def update(archive, offered, home):
+        def update(archive, offered, home, hurried):
             (home / "profile").mkdir(parents=True)
             (home / "profile/x.log").write_text("the profile's line\n")
             (home / "application").mkdir()
             (home / "application/other.log").write_text("a line beside the program\n")
-            return {"verdict": ["why"]}
+            return {"timely": True, "verdict": ["why"]}
 
         output = io.StringIO()
         with (
@@ -166,7 +170,7 @@ class Unasked(runs.Updating):
 
     def test_nothing_is_awaited_after_a_window_that_did_not_open(self):
         observed, state = self.simulate(opens=False)
-        self.assertEqual(state.waits, [180])
+        self.assertEqual(state.waits, [180, 180])
         self.assertFalse(observed["replaced"])
 
 
