@@ -127,6 +127,13 @@ test('the sync itself never writes the personal section', () => {
 	assert.match(written, /top\n[\s\S]*#InputLevel 2\n[\s\S]*tail\n/);
 });
 
+test('the sync numbers the comments it publishes above #InputLevel, never their text', () => {
+	const run = sync(`top\n${TWO}; jane one\n\n; jane two\n${PERSONAL}${THREE}tail\n`);
+	assert.match(run.text, /read them: lines 7, 9 of the private file/);
+	assert.doesNotMatch(run.text, /jane/);
+	assert.doesNotMatch(sync(`${TWO}${PERSONAL}${THREE}`).text, /read them/);
+});
+
 test('a public file left unstripped is replaced, not compared as equal', () => {
 	const mine = `${TWO}${PERSONAL}${THREE}`;
 	const run = sync(mine, `\uFEFF${mine}`);

@@ -76,8 +76,8 @@ def owned_image_indexes(body):
     for index, image in enumerate(body.get("usedImages") or []):
         if not isinstance(image, dict):
             continue
-        name = str(image.get("name") or "")
-        if OWNED_IMAGES.match(name) or OWNED_IMAGE_PATH in str(image.get("path") or ""):
+        name = str(image.get("name"))
+        if OWNED_IMAGES.match(name) or OWNED_IMAGE_PATH in str(image.get("path")):
             indexes.add(index)
     return indexes
 

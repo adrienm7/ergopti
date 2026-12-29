@@ -5,13 +5,7 @@
 			"lane": "linux",
 			"mutate": ["{shortcuts}/src/linux/**/*.lua", "{shortcuts}/src/common/engine/**/*.lua"],
 			"tests": [
-				"{shortcuts}/tests/linux/unit/*.lua",
-				"{shortcuts}/tests/linux/unit/actions/*.lua",
-				"{shortcuts}/tests/linux/unit/caps_word/*.lua",
-				"{shortcuts}/tests/linux/unit/key_combinations/*.lua",
-				"{shortcuts}/tests/linux/unit/keyboard/*.lua",
-				"{shortcuts}/tests/linux/unit/sequences/*.lua",
-				"{shortcuts}/tests/linux/unit/text_actions/*.lua",
+				"{shortcuts}/tests/linux/unit/**/*.lua",
 				"{ergoptia.linux}/tests/unit/core/process/*.lua",
 				"{gestures}/tests/linux/unit/engine/actions/*.lua",
 				"{gestures}/tests/linux/unit/engine/config/*.lua",
@@ -28,26 +22,1810 @@
 			"lane": "macos",
 			"mutate": ["{shortcuts}/src/common/engine/**/*.lua"],
 			"tests": [
-				"{shortcuts}/tests/macos/unit/*.lua",
-				"{shortcuts}/tests/macos/unit/adapters/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/apps/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/bindings/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/keyboard/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/lifecycle/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/pause_owners/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/pause_transaction/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/physical/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/script_control/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/sequences/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/star_slot/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/system_actions/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/text_actions/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/text_actions/clipboard/*.lua",
-				"{shortcuts}/tests/macos/unit/engine/text_actions/fifo/*.lua",
-				"{shortcuts}/tests/macos/unit/ui/*.lua",
+				"{shortcuts}/tests/macos/unit/**/*.lua",
 				"{ergoptia.macos}/tests/unit/menu/ui/shortcuts/test_keep_awake_*.lua"
 			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{shortcuts}/src/linux/engine/timed_pause_owner.lua",
+			"source": "pause = function() if not controller.is_paused() then controller.toggle_pause() end end,",
+			"original": "not controller.is_paused()",
+			"replacement": "true",
+			"reason": "the shared timed pause calls this port only right after is_paused answered the opposite, with nothing in between, so the guard never changes anything"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/timed_pause_owner.lua",
+			"source": "resume = function() if controller.is_paused() then controller.toggle_pause() end end,",
+			"original": "controller.is_paused()",
+			"replacement": "true",
+			"reason": "the shared timed pause calls this port only right after is_paused answered the opposite, with nothing in between, so the guard never changes anything"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/sequences.lua",
+			"source": "[EvdevCodes.KEY_LEFTCTRL] = \"left_ctrl\", [EvdevCodes.KEY_RIGHTCTRL] = \"right_ctrl\",",
+			"original": "\"right_ctrl\"",
+			"replacement": "\"\"",
+			"reason": "no release pair may name this key (release_keys is closed), so its id only has to differ from the three bindable ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/sequences.lua",
+			"source": "[EvdevCodes.KEY_LEFTALT] = \"left_alt\", [EvdevCodes.KEY_RIGHTALT] = \"alt_gr\",",
+			"original": "\"left_alt\"",
+			"replacement": "\"\"",
+			"reason": "no release pair may name this key (release_keys is closed), so its id only has to differ from the three bindable ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/sequences.lua",
+			"source": "[EvdevCodes.KEY_LEFTALT] = \"left_alt\", [EvdevCodes.KEY_RIGHTALT] = \"alt_gr\",",
+			"original": "\"alt_gr\"",
+			"replacement": "\"\"",
+			"reason": "no release pair may name this key (release_keys is closed), so its id only has to differ from the three bindable ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/sequences.lua",
+			"source": "[EvdevCodes.KEY_LEFTMETA] = \"win\", [EvdevCodes.KEY_RIGHTMETA] = \"right_win\",",
+			"original": "\"win\"",
+			"replacement": "\"\"",
+			"reason": "no release pair may name this key (release_keys is closed), so its id only has to differ from the three bindable ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/sequences.lua",
+			"source": "[EvdevCodes.KEY_LEFTMETA] = \"win\", [EvdevCodes.KEY_RIGHTMETA] = \"right_win\",",
+			"original": "\"right_win\"",
+			"replacement": "\"\"",
+			"reason": "no release pair may name this key (release_keys is closed), so its id only has to differ from the three bindable ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/sequences.lua",
+			"source": "if key == nil then return nil end",
+			"original": "key == nil",
+			"replacement": "false",
+			"reason": "a nil key gives nil, nil through from_native as well: SlotRoles.id refuses it"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "generation = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared for equality, so its starting value, step and sign are never observed; stop() also sets stopped, which already silences every timer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "the generation is only compared for equality, so its starting value, step and sign are never observed; stop() also sets stopped, which already silences every timer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the generation is only compared for equality, so its starting value, step and sign are never observed; stop() also sets stopped, which already silences every timer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "self.generation = self.generation + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "the generation is only compared for equality, so its starting value, step and sign are never observed; stop() also sets stopped, which already silences every timer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "the generation is only compared for equality, so its starting value, step and sign are never observed; stop() also sets stopped, which already silences every timer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "self.generation = self.generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the generation is only compared for equality, so its starting value, step and sign are never observed; stop() also sets stopped, which already silences every timer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "modifier_clean = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "modifier_clean is read only for a release matching modifier_down, which only a press sets, and every press assigns it first"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "self.modifier_down, self.modifier_clean = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "modifier_clean is read only for a release matching modifier_down, which only a press sets, and every press assigns it first"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "return engine.node ~= nil or engine.deferred ~= nil or engine.due ~= nil or engine.counter.id ~= nil or self.first_keys[key] == true",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "a deferred or due run always holds the counter id, so requiring both of them answers the same"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "if entry.prefix then entry.group = self.options.groups[entry.prefix] end",
+			"original": "entry.prefix",
+			"replacement": "true",
+			"reason": "groups[nil] is nil, so an entry without prefix gets the same absent group"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "if decision == nil then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "only the timer reaches a nil decision and it discards the answer"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "if self.stopped then return end",
+			"original": "self.stopped",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "stop() cancels the engine and hides the list, so a later tick, cancel or stop finds nothing to do and answers the same"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "if self.stopped then return false end",
+			"original": "self.stopped",
+			"replacement": "false",
+			"reason": "stop() cancels the engine and hides the list, so a later tick, cancel or stop finds nothing to do and answers the same"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/session.lua",
+			"source": "if self.stopped then return end",
+			"original": "self.stopped",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "stop() cancels the engine and hides the list, so a later tick, cancel or stop finds nothing to do and answers the same"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/slot_roles.lua",
+			"source": "if slot:find(\"__\", 1, true) or slot:sub(1, 1) == \"_\" or slot:sub(-1) == \"_\" then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the plain find is the only change: an id starting with \"__\" is refused by sub(1, 1) anyway, and \"__\" has no pattern meaning"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/slot_roles.lua",
+			"source": "if slot:find(\"__\", 1, true) or slot:sub(1, 1) == \"_\" or slot:sub(-1) == \"_\" then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the plain find is the only change: an id starting with \"__\" is refused by sub(1, 1) anyway, and \"__\" has no pattern meaning"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/slot_roles.lua",
+			"source": "if key == nil then return nil, \"no key\" end",
+			"original": "key == nil",
+			"replacement": "false",
+			"reason": "a non-empty id with no token is all underscores, which the empty-token test refused before"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/slot_roles.lua",
+			"source": "if key == nil then return nil, \"no key\" end",
+			"original": "nil, \"no key\"",
+			"replacement": "nil",
+			"reason": "a non-empty id with no token is all underscores, which the empty-token test refused before"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/slot_roles.lua",
+			"source": "if key == nil then return nil, \"no key\" end",
+			"original": "\"no key\"",
+			"replacement": "\"\"",
+			"reason": "a non-empty id with no token is all underscores, which the empty-token test refused before"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/slot_roles.lua",
+			"source": "if type(key) ~= \"string\" or key == \"\" or key:find(\"_\", 1, true) then return nil, \"invalid key\" end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"_\" has no pattern meaning, so a plain and a pattern find agree"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/physical_conflicts.lua",
+			"source": "if not plain(left) or not plain(right) then return false end",
+			"original": "not plain(left) or not plain(right)",
+			"replacement": "false",
+			"reason": "both callers checked that both modifier tables are plain before calling, so this refusal is never reached"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/physical_conflicts.lua",
+			"source": "if not plain(left) or not plain(right) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "both callers checked that both modifier tables are plain before calling, so this refusal is never reached"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/physical_conflicts.lua",
+			"source": "if not plain(left) or not plain(right) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both callers checked that both modifier tables are plain before calling, so this refusal is never reached"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/release_chord.lua",
+			"source": "return setmetatable({ pairs = pairs_bound, press_max_ms = press_max_ms, down_at = {}, pressed = {}, count = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first key down resets count and clean before up() can read them"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/release_chord.lua",
+			"source": "clean = false }, M)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the first key down resets count and clean before up() can read them"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/menu.lua",
+			"source": "if ports.auto_click_reason then reasons[1] = ports.auto_click_reason end",
+			"original": "ports.auto_click_reason",
+			"replacement": "true",
+			"reason": "the port is a reason string or nil, and assigning nil to the empty list adds no row"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/timed_pause.lua",
+			"source": "local timer, owned = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "start() calls stop(), which sets owned false, before any timer can read it"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/timed_pause.lua",
+			"source": "timer, owned = nil, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "start() calls stop(), which sets owned false, before any timer can read it"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/timed_pause.lua",
+			"source": "if timer == nil then return end",
+			"original": "timer == nil",
+			"replacement": "false",
+			"reason": "with no timer, owned is reset by the next start() and stop() has nothing to cancel"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua",
+			"source": "local generation, busy, clicks, last_reason = 1, false, 0, nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only compared for equality, so its start, step and sign are never observed"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua",
+			"source": "generation = generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the generation is only compared for equality, so its start, step and sign are never observed"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_session.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only compared for equality, so its start, step and sign are never observed"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/check.lua",
+			"source": "count = count + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the count of applications is only compared with zero"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/check.lua",
+			"source": "count = count + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the count of applications is only compared with zero"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/check.lua",
+			"source": "if one.kind ~= Grammar.SEQUENCE or #a == #b then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "taps and releases of one kind always have as many steps, and equal-length sequences with equal steps are already duplicates"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/star_key_source.lua",
+			"source": "if not codes[record.evdev] or code < codes[record.evdev] then codes[record.evdev] = code end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "registry codes are unique keys, so two of them never compare equal"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/personal_features.lua",
+			"source": "_order, _descriptions = {}, {}",
+			"original": "_order, _descriptions = {}, {}",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "init() assigns the same two tables again and nothing reads them while the registry is shut down"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/personal_features.lua",
+			"source": "return _ports",
+			"original": "_ports",
+			"replacement": "nil",
+			"reason": "every caller of ports() calls it for its refusal and ignores what it returns"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/driver.lua",
+			"source": "local leader = options.leader ~= \"\" and options.leader or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "with no leader set, no binding holding the leader token is accepted, so no path ever names it"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/grammar.lua",
+			"source": "local at = text:find(Data.separator, start, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the separator \"-\" alone is a literal in a Lua pattern"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/grammar.lua",
+			"source": "local heads = { [M.TAPS] = Data.tap_kinds[(count or 0) - 1], [M.SEQUENCE] = Data.sequence_kind, [M.RELEASE] = Data.release_kind }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "without a count, tap_kinds[0] and tap_kinds[-1] are both nil"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/library.lua",
+			"source": "timer = nil",
+			"original": "timer = nil",
+			"replacement": "do end",
+			"reason": "the next start() overwrites the timer and a stopped runner never cancels it again"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/library.lua",
+			"source": "saved = type(raw) == \"string\" and ports.decode(raw) or false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a saved document that is true is refused with the same reason as false, and logged the same"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/text_target.lua",
+			"source": "elseif b >= 0xC2 and b < 0xE0 then size = 2 end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the byte 0xE0 was already taken by the branch above, so both bounds classify every byte alike"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/text_target.lua",
+			"source": "elseif b >= 0xC2 and b < 0xE0 then size = 2 end",
+			"original": "0xE0",
+			"replacement": "225",
+			"reason": "the byte 0xE0 was already taken by the branch above, so both bounds classify every byte alike"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/text_target.lua",
+			"source": "if hit then hits[#hits + 1] = hit end",
+			"original": "hit",
+			"replacement": "true",
+			"reason": "appending nil leaves the list as it was"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/library_host.lua",
+			"source": "if type(bytes) == \"string\" then images[image.file] = Base64.encode(bytes) end",
+			"original": "type(bytes) == \"string\"",
+			"replacement": "true",
+			"reason": "Base64.encode answers nil to a missing file, which adds no image"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/library_host.lua",
+			"source": "local ok, file = pcall(Json.decode, ports.read_file(path) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither an empty text nor \"mutated\" decodes to a preset table, so both get the same refusal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/accented_shortcuts.lua",
+			"source": "local root = read(file, false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the letters file holds only strings, which both JSON decoders read alike"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/accented_shortcuts.lua",
+			"source": "local decoded = Codec.decode(content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if scope.mode == \"all\" then return true end",
+			"original": "scope.mode == \"all\"",
+			"replacement": "false",
+			"reason": "a scope \"all\" lists no application, so the fallthrough answers \"not listed\", which is true"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if scope.mode == \"all\" then return true end",
+			"original": "\"all\"",
+			"replacement": "\"\"",
+			"reason": "a scope \"all\" lists no application, so the fallthrough answers \"not listed\", which is true"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "return table.concat(steps, Data.separator, 1, last or #steps)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "every caller joins all the steps, and a nil end index means the same"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "table.sort(list, function(a, b) return joined(a) < joined(b) end)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "only three release keys exist, so at most three distinct pairs are sorted, which Lua does by direct comparisons"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if waiting and (earliest == nil or waiting.deadline < earliest) then earliest = waiting.deadline end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a waiting sequence, a held-back press and a due binding never exist together, so one deadline is compared with nothing"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if waiting and (earliest == nil or waiting.deadline < earliest) then earliest = waiting.deadline end",
+			"original": "<",
+			"replacement": ">=",
+			"reason": "a waiting sequence, a held-back press and a due binding never exist together, so one deadline is compared with nothing"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "ctx.resolved_app = type(app) == \"string\" and app:lower() or false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "a resolved_app of true or false both find no application in any scope"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if live(child, ctx) then return true end",
+			"original": "live(child, ctx)",
+			"replacement": "false",
+			"reason": "check() refuses a prefix clash between bindings that can meet in one application, so a binding in scope never has a live continuation"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if live(child, ctx) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "check() refuses a prefix clash between bindings that can meet in one application, so a binding in scope never has a live continuation"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if done ~= nil and not continues(child, ctx) then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 1,
+			"reason": "check() refuses a prefix clash between bindings that can meet in one application, so a binding in scope never has a live continuation"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "if done ~= nil and not continues(child, ctx) then",
+			"original": "and",
+			"replacement": "or",
+			"occurrence": 2,
+			"reason": "check() refuses a prefix clash between bindings that can meet in one application, so a binding in scope never has a live continuation"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "self.counter:reset()",
+			"original": "self.counter:reset()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "every path that ends a due run has interrupted the counter or passed its window, so the next tap counts one"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "return run.last > 0 and run or nil",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a tap binding counts at least two, so the last count is zero or above one"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/engine.lua",
+			"source": "self.counter:interrupt()",
+			"original": "self.counter:interrupt()",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "the counter restarts by itself at a tap of another step"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "local _serial = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session token is opaque and only compared for equality with the one the page was given"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "_serial = _serial + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the session token is opaque and only compared for equality with the one the page was given"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "_serial = _serial + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the session token is opaque and only compared for equality with the one the page was given"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "return setmetatable({ token = \"shortcut-sequences-\" .. _serial, ports = opts, closed = false, busy = false,",
+			"original": "\"shortcut-sequences-\"",
+			"replacement": "\"\"",
+			"reason": "the session token is opaque and only compared for equality with the one the page was given"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "if Grammar.too_many_taps(trigger) then return \"too_many_taps\" end",
+			"original": "Grammar.too_many_taps(trigger)",
+			"replacement": "false",
+			"reason": "the refusal is only tested for being one, and the grammar and check() refuse such a trigger anyway"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "if Grammar.too_many_taps(trigger) then return \"too_many_taps\" end",
+			"original": "\"too_many_taps\"",
+			"replacement": "\"\"",
+			"reason": "the refusal is only tested for being one, and the grammar and check() refuse such a trigger anyway"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "if Grammar.parse(trigger) == nil then return \"invalid\" end",
+			"original": "Grammar.parse(trigger) == nil",
+			"replacement": "false",
+			"reason": "the refusal is only tested for being one, and the grammar and check() refuse such a trigger anyway"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "if Grammar.parse(trigger) == nil then return \"invalid\" end",
+			"original": "\"invalid\"",
+			"replacement": "\"\"",
+			"reason": "the refusal is only tested for being one, and the grammar and check() refuse such a trigger anyway"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/sequences/editor.lua",
+			"source": "scope = binding.scope ~= \"all\" and { mode = binding.scope, apps = binding.apps } or nil }",
+			"original": "\"all\"",
+			"replacement": "\"\"",
+			"reason": "a binding of scope \"all\" lists no application, and check() reads that scope as global"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/physical_slots.lua",
+			"source": "assert(type(override) == \"table\" and valid_native(override.hs, \"hs\"),",
+			"original": "\"hs\"",
+			"replacement": "\"\"",
+			"reason": "valid_native judges any field other than ahk and evdev as it judges hs"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/physical_slots.lua",
+			"source": "if MODIFIERS[name] ~= true or type(held) ~= \"boolean\" then return nil, \"invalid_modifiers\" end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "encode() validates the whole modifier set again and refuses with the same reason"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/physical_slots.lua",
+			"source": "BindingIdentity.keyboard_binding_catalogue(ids)",
+			"original": "BindingIdentity.keyboard_binding_catalogue(ids)",
+			"replacement": "do end",
+			"reason": "the catalogue assertion cannot fail on ids this owner just built from validated codes, and its result is unused"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "if not has_command(\"systemd-inhibit\", true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "has_command ignores its second argument"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "if current then owner.stop() end",
+			"original": "current",
+			"replacement": "true",
+			"reason": "the owner is still current there, and stop() without one does nothing"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "local resume_after_pause, pause_generation, paused_now = false, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is opaque and paused_now is assigned by set_paused before any callback reads it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "local resume_after_pause, pause_generation, paused_now = false, 0, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the generation is opaque and paused_now is assigned by set_paused before any callback reads it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "pause_generation = pause_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the generation is only compared for equality"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "pause_generation = pause_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the generation is only compared for equality"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keep_awake.lua",
+			"source": "paused_now = paused",
+			"original": "paused_now = paused",
+			"replacement": "do end",
+			"reason": "the generation check already drops every callback once another pause or resume came"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "return path == SCRIPT_CHORD_SECTION",
+			"original": "path == SCRIPT_CHORD_SECTION",
+			"replacement": "nil",
+			"reason": "every path a request selects is a leaf below that section, never the section itself"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "local decoded = expected and Codec.decode(expected.content or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an absent file has no content, and either text decodes to the same empty table"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if expected and type(decoded) ~= \"table\" then return refuse() end",
+			"original": "expected and type(decoded) ~= \"table\"",
+			"replacement": "false",
+			"reason": "the parameter check that follows refuses anything that is not a table and takes the same refusal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if #held < #claimed then release_claims = claimed end",
+			"original": "#held < #claimed",
+			"replacement": "true",
+			"reason": "refuse() reclaims at once, finds every claimed port still held and clears the claims"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if #held < #claimed then release_claims = claimed end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "refuse() reclaims at once, finds every claimed port still held and clears the claims"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if not key then return nil end",
+			"original": "not key",
+			"replacement": "false",
+			"reason": "splitting a nil key answers no action, so the answer is nil either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if action and parameters.get_action_parameter_spec(action) then return domain(binding) end",
+			"original": "action and parameters.get_action_parameter_spec(action)",
+			"replacement": "true",
+			"reason": "the split only names actions that have a parameter specification, and no owner claims a nil binding"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if action and parameters.get_action_parameter_spec(action) then return domain(binding) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the split only names actions that have a parameter specification, and no owner claims a nil binding"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "document = Codec.decode(bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an absent file has no bytes, and either text decodes to the same empty table"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "true",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "false",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "seen[pair] = true",
+			"replacement": "do end",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired[record[2]]) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "true",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "value ~= \"none\"",
+			"replacement": "false",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "seen[pair] = true",
+			"replacement": "do end",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "for pair, value in pairs(desired.chords or {}) do if value ~= \"none\" then seen[pair] = true end end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the desired pairs are all stored pairs too (the pair source was just checked against the file, and the defaults are none), so the stored loop lists the same paths; a none pair added only deletes an absent row"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if combinations.configuration_domain(\"combination__\" .. pair) == \"combination\" then seen[pair] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if desired.chords and desired.chords[pair] ~= nil and type(row) == \"table\" and row.combo ~= nil then seen[pair] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "pairs() lists a key whatever its Boolean value"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "operations = Parents.preserve(source.content or \"\", operations, Parents.shortcut_namespaces())",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "only an absent file has no content, and neither text holds an obsolete parent"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "transaction.release()",
+			"original": "transaction.release()",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "the released transaction is replaced on the next line and nothing else holds it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if not retiring then release() end",
+			"original": "not retiring",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "release() itself answers false while programs are retiring"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "if not retiring then release() end",
+			"original": "not retiring",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "release() itself answers false while programs are retiring"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "local released = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "a pending transaction never reports a commit, so this value is only read after release() replaced it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/scope.lua",
+			"source": "local released = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "a pending transaction never reports a commit, so this value is only read after release() replaced it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "local _dispatch_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared with an earlier copy of itself for equality, so its starting value changes nothing"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the generation is only compared for equality and only ever grows here, so a step of two outdates the same presses as a step of one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if path then body, status = require(\"core.text.engine.toml_codec.writer\").read_classified(path) end",
+			"original": "path",
+			"replacement": "true",
+			"reason": "without a path read_classified(nil) answers an error too (tried), so the same \"cannot read nil\" is raised"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if status == \"ok\" then",
+			"original": "status == \"ok\"",
+			"replacement": "true",
+			"reason": "the TOML decoder answers an empty table for nil, \"mutated\" and \"\" alike (tried), so an absent file reads the same"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if not _pause_epoch then return nil end",
+			"original": "not _pause_epoch",
+			"replacement": "false",
+			"reason": "without an epoch reader pcall(nil) fails and the function answers nil either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "return M.configuration_candidate(TomlCodec.decode(bytes or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the TOML decoder answers an empty table for nil, \"mutated\" and \"\" alike (tried), so an absent file reads the same"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if not ok or type(expected) ~= \"table\" or type(expected.assignments) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "every change that trips this operand also advances the dispatch generation or fails the candidate, which other operands test (tried: an owner taken and released, a malformed file, a failed catalogue)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if not ok or type(expected) ~= \"table\" or type(expected.assignments) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "every change that trips this operand also advances the dispatch generation or fails the candidate, which other operands test (tried: an owner taken and released, a malformed file, a failed catalogue)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "or _assignments ~= assignments or _chords_on ~= enabled or _dispatch_generation ~= generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "every change that trips this operand also advances the dispatch generation or fails the candidate, which other operands test (tried: an owner taken and released, a malformed file, a failed catalogue)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "or _assignments ~= assignments or _chords_on ~= enabled or _dispatch_generation ~= generation",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "every change that trips this operand also advances the dispatch generation or fails the candidate, which other operands test (tried: an owner taken and released, a malformed file, a failed catalogue)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "for id, action in pairs(assignments) do if expected.assignments[id] ~= action then same = false end end",
+			"original": "expected.assignments[id] ~= action",
+			"replacement": "false",
+			"reason": "both loops run over the same four catalogue slots, so the other loop sees every difference this one would (tried with a changed slot)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "for id, action in pairs(assignments) do if expected.assignments[id] ~= action then same = false end end",
+			"original": "same = false",
+			"replacement": "do end",
+			"reason": "both loops run over the same four catalogue slots, so the other loop sees every difference this one would (tried with a changed slot)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "for id, action in pairs(assignments) do if expected.assignments[id] ~= action then same = false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "both loops run over the same four catalogue slots, so the other loop sees every difference this one would (tried with a changed slot)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "for id, action in pairs(expected.assignments) do if assignments[id] ~= action then same = false end end",
+			"original": "assignments[id] ~= action",
+			"replacement": "false",
+			"reason": "both loops run over the same four catalogue slots, so the other loop sees every difference this one would (tried with a changed slot)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "for id, action in pairs(expected.assignments) do if assignments[id] ~= action then same = false end end",
+			"original": "same = false",
+			"replacement": "do end",
+			"reason": "both loops run over the same four catalogue slots, so the other loop sees every difference this one would (tried with a changed slot)"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the generation is only compared for equality and only ever grows here, so a step of two outdates the same presses as a step of one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the generation is only compared for equality and only ever grows here, so a step of two outdates the same presses as a step of one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if _configuration_owner ~= nil or generation ~= _dispatch_generation",
+			"original": "_configuration_owner ~= nil or generation ~= _dispatch_generation\n\t\t\tor _is_paused ~= paused or M.slot_runs ~= runs or not epoch_current()",
+			"replacement": "false",
+			"reason": "a shortcut before runs(slot_id), which only reads: the return after it tests the same five conditions again, so nothing runs and nothing is written either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "if _configuration_owner ~= nil or generation ~= _dispatch_generation",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a shortcut before runs(slot_id), which only reads: the return after it tests the same five conditions again, so nothing runs and nothing is written either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "or _is_paused ~= paused or M.slot_runs ~= runs or not epoch_current() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "a shortcut before runs(slot_id), which only reads: the return after it tests the same five conditions again, so nothing runs and nothing is written either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "or _is_paused ~= paused or M.slot_runs ~= runs or not epoch_current() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "a shortcut before runs(slot_id), which only reads: the return after it tests the same five conditions again, so nothing runs and nothing is written either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "or _is_paused ~= paused or M.slot_runs ~= runs or not epoch_current() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "a shortcut before runs(slot_id), which only reads: the return after it tests the same five conditions again, so nothing runs and nothing is written either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "the generation is only compared for equality and only ever grows here, so a step of two outdates the same presses as a step of one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_chords_on = nil",
+			"original": "_chords_on = nil",
+			"replacement": "do end",
+			"reason": "every reader of the switch loads first, and the load triggered by the cleared assignments sets both"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_pause_epoch = nil",
+			"original": "_pause_epoch = nil",
+			"replacement": "do end",
+			"reason": "after a reset the queued press is already refused by the pause port, no press can be queued before init(), and init() assigns the epoch reader again"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/script_chords.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "the generation is only compared for equality and only ever grows here, so a step of two outdates the same presses as a step of one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "table.sort(SLOT_MODS, function(a, b) return #a[1] > #b[1] end)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the four family prefixes have four different lengths, so no two compare equal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "local _dispatch_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared for equality, so its starting value is never observed"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if _catalogue == false then return nil end",
+			"original": "_catalogue == false",
+			"replacement": "false",
+			"reason": "every caller reads the list with « or {} », so a cached false answers as nil does"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if _catalogue == false then return nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every caller reads the list with « or {} », so a cached false answers as nil does"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not code then return nil end",
+			"original": "not code",
+			"replacement": "false",
+			"reason": "the registry matches no slot for a nil code, so the answer is nil either way"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if type(slot_id) ~= \"string\" then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "every caller gets the same nil modifiers and nil suffix from one nil"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "return nil, nil",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "the one caller that selects the second result of a slot passes the ★ slot or an owned slot, which split"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not mods then return nil end",
+			"original": "not mods",
+			"replacement": "false",
+			"reason": "only owned slots reach it, and every owned logical slot splits into modifiers"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if status == \"ok\" then",
+			"original": "status == \"ok\"",
+			"replacement": "true",
+			"reason": "an absent file has no content, and decoding nil gives the empty document the other branch starts from"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "local ok, expected = pcall(function() return M.configuration_candidate(Codec.decode(bytes or \"\")) end)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not ok or type(expected) ~= \"table\" or type(expected.assignments) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "a failed call answers an error text and a good one a table with both maps, so the joined terms agree"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not ok or type(expected) ~= \"table\" or type(expected.assignments) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "a failed call answers an error text and a good one a table with both maps, so the joined terms agree"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "or type(expected.explicit_assignments) ~= \"table\" or _assignments ~= assignments",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "a good candidate holds both maps, and the assignments are only swapped by calls that move the generation"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "or type(expected.explicit_assignments) ~= \"table\" or _assignments ~= assignments",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "a good candidate holds both maps, and the assignments are only swapped by calls that move the generation"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "or _explicit_assignments ~= explicit or _dispatch_generation ~= generation or _configuration_owner ~= nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "both assignment maps are only swapped by calls that also move the generation, compared next"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if hit.slot and _explicit_assignments[hit.slot] ~= hit.action then return false end",
+			"original": "hit.slot and _explicit_assignments[hit.slot] ~= hit.action",
+			"replacement": "false",
+			"reason": "the slot map only changes with the generation, checked above, and the last line compares the slot again"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if hit.slot and _explicit_assignments[hit.slot] ~= hit.action then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the slot map only changes with the generation, so this line is never reached with another action"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "and (hit.slot == nil or _explicit_assignments[hit.slot] == hit.action)",
+			"original": "==",
+			"replacement": "~=",
+			"occurrence": 1,
+			"reason": "without a slot the hit has no action either, and with one the generation check already fixes the action"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not physical_current(hit) then return nil end",
+			"original": "not physical_current(hit)",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the next call, physical_admitted, starts with the same check before it does anything"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not PhysicalSlots.is_namespace(existing) and existing ~= STAR.id then",
+			"original": "not PhysicalSlots.is_namespace(existing) and existing ~= STAR.id",
+			"replacement": "true",
+			"reason": "a physical id splits into no modifiers, and the ★ slot would need a reported key named « star »"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not PhysicalSlots.is_namespace(existing) and existing ~= STAR.id then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "a physical id splits into no modifiers, and the ★ slot would need a reported key named « star »"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if required then",
+			"original": "required",
+			"replacement": "true",
+			"reason": "every slot that is neither physical nor ★ is owned and has modifiers"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if valid ~= nil and valid() ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "no caller reads what fire() returns"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if type(admission.master) ~= \"boolean\" or type(admission.paused) ~= \"boolean\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a master or pause that is no boolean fails the « == true » and « == false » of the last line"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "if not resolved or type(current) ~= \"table\" or not owner_current() then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "the policy either raises or answers a table"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_explicit_assignments = {}",
+			"original": "_explicit_assignments = {}",
+			"replacement": "do end",
+			"reason": "every reader of the explicit map loads first, and the load replaces it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_binding_publication = nil",
+			"original": "_binding_publication = nil",
+			"replacement": "do end",
+			"reason": "the retired accessor compares the key list by identity, so it publishes nothing after a reset"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_physical_binding_publication = nil",
+			"original": "_physical_binding_publication = nil",
+			"replacement": "do end",
+			"reason": "the registry is forgotten too, and the accessor publishes nothing for a nil one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "walk_assignments(document, function(slot) found[slot] = true end)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is walked with pairs, which visits a key whose value is false"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "for slot in pairs(_assignments) do found[slot] = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the set is walked with pairs, which visits a key whose value is false"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/keyboard_shortcuts.lua",
+			"source": "local expected = M.configuration_candidate(Codec.decode(bytes or \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "if path then body, status = require(\"core.text.engine.toml_codec.writer\").read_classified(path) end",
+			"original": "path",
+			"replacement": "true",
+			"reason": "a nil path is read as a failure by the reader, which raises the same message"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "local _dispatch_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the generation is only compared for equality, so its starting value is never observed"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "if status == \"ok\" then",
+			"original": "status == \"ok\"",
+			"replacement": "true",
+			"reason": "an absent file has no content, and decoding nil gives the empty document the other branch starts from"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "return M.configuration_candidate(TomlCodec.decode(bytes or \"\")).assignments",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "if not ok or type(expected) ~= \"table\" or _assignments ~= assignments",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "a failed call answers an error text and a good one a table, and the map is only swapped by calls that move the generation"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "if not ok or type(expected) ~= \"table\" or _assignments ~= assignments",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "a failed call answers an error text and a good one a table, and the map is only swapped by calls that move the generation"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "for key, value in pairs(expected) do if assignments[key] ~= value then return false end end",
+			"original": "assignments[key] ~= value",
+			"replacement": "false",
+			"reason": "both maps hold exactly the tap keys, so the other loop refuses every difference this one would"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "for key, value in pairs(expected) do if assignments[key] ~= value then return false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "reached only after the first loop found every tap key equal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "if not _defer then",
+			"original": "not _defer",
+			"replacement": "false",
+			"reason": "init() sets the deferral with the admission, and a tap before it is refused by the admission first"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "Logger.error(LOG, \"Tap key '%s' pressed before init() — the key is typed instead.\", id)",
+			"original": "Logger.error(LOG, \"Tap key '%s' pressed before init() — the key is typed instead.\", id)",
+			"replacement": "do end",
+			"reason": "unreachable: a tap before init() is refused by the admission first"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 6,
+			"reason": "unreachable: a tap before init() is refused by the admission first"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "local at = template:find(\"{1}\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"{1}\" holds no character a Lua pattern reads specially"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "_defer = nil",
+			"original": "_defer = nil",
+			"replacement": "do end",
+			"reason": "a reset also withdraws the admission, and init() replaces the deferral"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "_dispatch_generation = _dispatch_generation + 1",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "apply needs the owner, whose acquisition already retired every earlier tap, and nothing captures while owned"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "_dispatch_generation = _dispatch_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "the generation is only compared for equality: acquire, edit, reset and apply still move it forwards, so no earlier value comes back"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "local expected = M.configuration_candidate(TomlCodec.decode(bytes or \"\")).assignments",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an absent file and the text \"mutated\" both decode to an empty document"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "or _dispatch_generation ~= epoch or not rawequal(_assignments, actual) or not rawequal(TapKeys.loaded_keys(), keys)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "the key list and the assignments are only swapped by calls that move the generation, compared before"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "for key, value in pairs(actual) do if expected[key] ~= value then return false end end",
+			"original": "expected[key] ~= value",
+			"replacement": "false",
+			"reason": "both maps hold exactly the tap keys, so the other loop refuses every difference this one would"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "for key, value in pairs(expected) do if actual[key] ~= value then return false end end",
+			"original": "actual[key] ~= value",
+			"replacement": "false",
+			"reason": "both maps hold exactly the tap keys, so the other loop refuses every difference this one would"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/tap_keys.lua",
+			"source": "for key, value in pairs(expected) do if actual[key] ~= value then return false end end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "reached only after the first loop found every tap key equal"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local collision_generation, collision_initialized = 0, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "capture_collision_inventory also needs _persist, false until init, and init rewrites the flag before anything can read it"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if ok_win and type(WindowInfo.focused_app_id) == \"function\" then",
+			"original": "ok_win and type(WindowInfo.focused_app_id) == \"function\"",
+			"replacement": "true",
+			"reason": "pcall of a missing focused_app_id fails and the app stays \"unknown\"; platform.focus.window_info offers a function or nothing"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if ok_win and type(WindowInfo.focused_app_id) == \"function\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "pcall of a missing focused_app_id fails and the app stays \"unknown\"; platform.focus.window_info offers a function or nothing"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if path then body, status = require(\"core.text.engine.toml_codec.writer\").read_classified(path) end",
+			"original": "path",
+			"replacement": "true",
+			"reason": "the writer answers a nil path with status \"error\", so the same \"cannot read nil\" is raised"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local _caps_word_idle_chain = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the chain number is only compared with the one a queued check captured; its first value is never seen"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local _caps_word_session = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the session number is only compared with one a session captured; its first value is never seen"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"original": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"replacement": "do end",
+			"reason": "every reader of the policy and of the last keystroke first requires an active session, and each start sets both again",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "_caps_word_session = _caps_word_session + 1",
+			"replacement": "do end",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones; an ended session is also refused because no session is active",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "or not _caps_word_policy then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local session = _caps_word_session + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_idle_chain = _caps_word_idle_chain + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the chain number is only compared for equality and each publication still gives a new one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_idle_chain = _caps_word_idle_chain + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the chain number is only compared for equality and each publication still gives a new one"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active or not _caps_word_policy then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active or not _caps_word_policy then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active or not _caps_word_policy or kind == nil then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a running session always holds a policy and an idle one none (start and clear set both, a published policy is validated first), so either test alone already answers",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not _caps_word_active then return false end",
+			"original": "not _caps_word_active",
+			"replacement": "false",
+			"reason": "with no session the pure kind lookups run and caps_word_observe_pointer answers false all the same"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "return parsed ~= nil and send_keystroke(\"shortcut\", parsed)",
+			"original": "\"shortcut\"",
+			"replacement": "\"\"",
+			"reason": "send_keystroke only asks whether the kind is \"key\", so any other word presses a shortcut"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"original": "_caps_word_policy, _caps_word_last_ms = nil, nil",
+			"replacement": "do end",
+			"reason": "end_caps_word just above already cleared both for a running session, and an idle one holds neither",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "_caps_word_session = _caps_word_session + 1",
+			"replacement": "do end",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "_caps_word_session = _caps_word_session + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "session numbers are only compared for equality and still never repeat: every start takes one above all earlier ones",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "elseif status == \"absent\" then",
+			"original": "status == \"absent\"",
+			"replacement": "false",
+			"reason": "the other branch also marks the collision state initialized, and decoding the nil content gives the same empty document as no file"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "elseif status == \"absent\" then",
+			"original": "\"absent\"",
+			"replacement": "\"\"",
+			"reason": "the other branch also marks the collision state initialized, and decoding the nil content gives the same empty document as no file"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not collision_initialized or not _persist or _configuration_owner ~= nil or not wrap_source then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the guard only returns early: the runtime() check just below refuses the same states before anything is read",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not collision_initialized or not _persist or _configuration_owner ~= nil or not wrap_source then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the guard only returns early: the runtime() check just below refuses the same states before anything is read",
+			"occurrence": 2
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "local decoded, document = pcall(collision_decode, bytes or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the codec reads \"mutated\" and \"\" as the same empty document"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not decoded or type(document) ~= \"table\" then return nil end",
+			"original": "not decoded or type(document) ~= \"table\"",
+			"replacement": "false",
+			"reason": "the codec never raises: a refused source is nil, and configuration_candidate(nil) raises inside the pcall below, which also answers nil"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not decoded or type(document) ~= \"table\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "the codec never raises: a refused source is nil, and configuration_candidate(nil) raises inside the pcall below, which also answers nil"
+		},
+		{
+			"file": "{shortcuts}/src/linux/engine/manager.lua",
+			"source": "if not resolved or type(expected) ~= \"table\" or expected.enabled ~= enabled or expected.wrap ~= wrap then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "a candidate that raised leaves a message whose enabled field is nil, never the boolean in force, so the later test refuses it",
+			"occurrence": 1
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "for y = 0, sh - 1 do",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the extra rows read past the last pixel, so they only assign nil to places of the result that do not exist"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "while f > 1 do f = f / 2 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a factor of 1 halved once is doubled straight back, so the same factors are powers of two"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if math.abs(scale * 100 - percent) > 1e-6 then return nil end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "an exact difference of 1e-6 needs a scale of 1e-8, read as 0 percent; the registry of display scales holds none, so ratio refuses it either way"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if p ~= q and math.abs(factor * q - p) < 1e-9 then return { p, q } end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "factor * q - p is a multiple of far less than 1e-9 apart from p (at least 1 for registered scales), so it never equals it"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "return numerator / math.sqrt((window_variance * 1.0) * prepared.variance)",
+			"original": "*",
+			"replacement": "/",
+			"occurrence": 1,
+			"reason": "multiplying and dividing a number by 1.0 give the same float"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if options.capture_scale ~= nil and options.display_scale ~= nil then",
+			"original": "options.capture_scale ~= nil and options.display_scale ~= nil",
+			"replacement": "true",
+			"reason": "ratio refuses a missing scale with nil, which leaves the attempts empty as the guard does"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if options.capture_scale ~= nil and options.display_scale ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "ratio refuses a missing scale with nil, which leaves the attempts empty as the guard does"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if levels == 0 then",
+			"original": "levels == 0",
+			"replacement": "false",
+			"reason": "with no halving the coarse pass scores the full image, and its best candidate is the position the exhaustive search returns"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "local key = levels .. \":\" .. small_template.width .. \":\" .. small_template.height",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "a cache serves the scales of one template, whose halved sides grow or shrink together, so joined sides only coincide when both are equal"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "local key = levels .. \":\" .. small_template.width .. \":\" .. small_template.height",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "a cache serves the scales of one template, whose halved sides grow or shrink together, so joined sides only coincide when both are equal"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if a.score ~= b.score then return a.score > b.score end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the line runs only when the two scores differ"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "if a.y ~= b.y then return a.y < b.y end",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the line runs only when the two rows differ"
+		},
+		{
+			"file": "{shortcuts}/src/common/engine/keep_awake/auto_click_matcher.lua",
+			"source": "or (score == best.score and (y < best.y or (y == best.y and x < best.x)))) then",
+			"original": "<",
+			"replacement": "<=",
+			"occurrence": 2,
+			"reason": "an equal x on an equal row is the same position, whose match has the same fields"
 		}
 	]
 }

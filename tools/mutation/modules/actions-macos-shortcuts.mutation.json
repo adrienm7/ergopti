@@ -97,13 +97,6 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "and owner.completion_only == true",
-			"original": "and",
-			"replacement": "or",
-			"reason": "Differs only for a non-completion, non-discarded entry on a completion_only owner. completion_only is set by on_quiesce after or before every non-completion timer is canceled (cancel marks discard even when refused), and no new non-completion timer is admitted afterwards. Tried the pause-while-observing path that kills line 255."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
@@ -302,14 +295,6 @@
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "scope.generation = scope.generation + 1",
-			"original": "scope.generation = scope.generation + 1",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The generation is redundant: an owner goes stale only through pause (scope.paused), and resume reopens only after every owner is released (released ~= true refuses it for good). No owner can survive a pause/resume pair, whatever value or step the counter has."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "scope.generation = scope.generation + 1",
 			"original": "+",
 			"replacement": "-",
 			"occurrence": 2,
@@ -430,14 +415,6 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "if clipboard_settled then owns_clipboard = false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "release() is only reached after restore_prior succeeded or before any clipboard mutation, so its own restore is always the trivial (true, nil) and owns_clipboard is already what later readers need. Tried the doubled deferred recovery that kills the guard of release()."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "return timers_settled == true and clipboard_settled == true and released == true",
 			"original": "timers_settled == true and clipboard_settled == true and released == true",
 			"replacement": "nil",
@@ -523,22 +500,6 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "on_release also bumps the generation (or follows a release() that already cleared active), and every stale-closure guard tests both."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "owns_clipboard = false",
-			"original": "owns_clipboard = false",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "After on_release nothing is left to restore: restore_text_clipboard answers true untouched and the other readers of owns_clipboard need a pending owner."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "owns_clipboard = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "After on_release nothing is left to restore: restore_text_clipboard answers true untouched and the other readers of owns_clipboard need a pending owner."
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
@@ -757,14 +718,6 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "settle = function() return settle_text_owner(owner) end,",
-			"original": "settle_text_owner(owner)",
-			"replacement": "nil",
-			"occurrence": 1,
-			"reason": "TransformGrace discards the result of ports.settle()."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "if not active or my_generation ~= _transform_generation or not text_owner_authorized(owner) then",
 			"original": "or",
 			"replacement": "and",
@@ -875,14 +828,6 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "if clipboard_settled then owns_clipboard = false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "release() is only reached after restore_prior succeeded or before any clipboard mutation, so its own restore is always the trivial (true, nil) and owns_clipboard is already what later readers need. Tried the doubled deferred recovery that kills the guard of release()."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "return timers_settled == true and clipboard_settled == true and released == true",
 			"original": "timers_settled == true and clipboard_settled == true and released == true",
 			"replacement": "nil",
@@ -968,22 +913,6 @@
 			"replacement": "true",
 			"occurrence": 4,
 			"reason": "on_release also bumps the generation (or follows a release() that already cleared active), and every stale-closure guard tests both."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "owns_clipboard = false",
-			"original": "owns_clipboard = false",
-			"replacement": "do end",
-			"occurrence": 3,
-			"reason": "After on_release nothing is left to restore: restore_text_clipboard answers true untouched and the other readers of owns_clipboard need a pending owner."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "owns_clipboard = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 3,
-			"reason": "After on_release nothing is left to restore: restore_text_clipboard answers true untouched and the other readers of owns_clipboard need a pending owner."
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
@@ -1140,14 +1069,6 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "if not tx_ok or not tx or not token then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "When tx_ok is true the asserts guarantee both tx and token; when false the first term already decides."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
 			"source": "if owner.synthetic_pending == true then settle_text_owner(owner)",
 			"original": "owner.synthetic_pending == true",
 			"replacement": "true",
@@ -1175,22 +1096,6 @@
 			"original": "owner.synthetic_pending ~= true",
 			"replacement": "nil",
 			"reason": "Its only caller tests `~= true and owner.synthetic_pending == true`: with pending true the original returns false, with pending false the second operand is false, so nil and the boolean give the same branch. Tried: 700 seeded random surround scenarios (refused/raising/re-entrant ports, late and foreign terminals, pause/resume), identical traces under the mutant."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "owner.closing_retry_needed = false",
-			"original": "owner.closing_retry_needed = false",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "closing_retry_entry was just set to nil, so the flag has no reader until queue_surround_close_retry writes true again; close_surround may also clear it itself. Tried: 700 seeded random surround scenarios (refused/raising/re-entrant ports, late and foreign terminals, pause/resume), identical traces under the mutant."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
-			"source": "owner.closing_retry_needed = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "closing_retry_entry was just set to nil, so the flag has no reader until queue_surround_close_retry writes true again; close_surround may also clear it itself. Tried: 700 seeded random surround scenarios (refused/raising/re-entrant ports, late and foreign terminals, pause/resume), identical traces under the mutant."
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/text.lua",
@@ -2076,14 +1981,6 @@
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/apps.lua",
 			"source": "_copy_capture_generation = _copy_capture_generation + 1",
-			"original": "_copy_capture_generation = _copy_capture_generation + 1",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "release always moves the generation, so begin's own step is redundant, and any positive step keeps generations distinct. Tried two copies in a row with the first one's timer and transaction fired late. Applied: the apps suites and 1200 random re-entrant operation sequences."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/apps.lua",
-			"source": "_copy_capture_generation = _copy_capture_generation + 1",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
@@ -2109,13 +2006,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "The only reader of release's result calls it right after proving the generation current, so the stale branch cannot answer it. Tried finder path success and stale timers. Applied: the apps suites and 1200 random re-entrant operation sequences."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/apps.lua",
-			"source": "if _copy_dispatch and _copy_dispatch.pending then return false end",
-			"original": "_copy_dispatch and _copy_dispatch.pending",
-			"replacement": "false",
-			"reason": "Only reachable with a dispatch left pending on a released capture, which needs a logger that pauses from inside the 'Finder did not write a path' debug line. There the original is the wrong side (it refuses the release and keeps the capture in flight until the next pause), so no valid test can require the guard. Every other release runs with no pending dispatch (restore returns first; capture() drops the dispatch)."
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/apps.lua",
@@ -2364,13 +2254,6 @@
 			"original": "_session",
 			"replacement": "true",
 			"reason": "Without a session the runner holds none either, so M.stop() does nothing. Tried _reset on a fresh owner and after a coupled run ended. Applied: the auto-click and OCR suites of this module."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/auto_click.lua",
-			"source": "_library, _ports, _clicks_total, _coupled = nil, nil, 0, false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "_coupled is read only by a run's tick, and start assigns it before creating the run. Tried coupled and uncoupled runs, reset between them. Applied: the auto-click and OCR suites of this module."
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/screen_capture_flow.lua",
@@ -3170,22 +3053,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "The delta is already known to be non-zero (and NaN fails both comparisons). Applied and driven by a trace probe of logs, pointer, timers, taps and answers (ALIVE): wheel deltas 1, -1, 2.5, -2.5, 0.25, -0.25, 0, -0.0, NaN, inf*0 on both axes."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/system.lua",
-			"source": "layer_held = false",
-			"original": "layer_held = false",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "After delete() the owner no longer delivers, even when the native stop is refused, so layer_held is never read again. Applied and driven by a trace probe of logs, pointer, timers, taps and answers (ALIVE): delete, stale sentinel 'entered', wheel turns, refused and repeated delete."
-		},
-		{
-			"file": "{actions}/src/macos/engine/shortcuts/system.lua",
-			"source": "layer_held = false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "After delete() the owner no longer delivers, even when the native stop is refused, so layer_held is never read again. Applied and driven by a trace probe of logs, pointer, timers, taps and answers (ALIVE): delete, stale sentinel 'entered', wheel turns, refused and repeated delete."
 		},
 		{
 			"file": "{actions}/src/macos/engine/shortcuts/system.lua",

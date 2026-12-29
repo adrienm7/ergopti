@@ -1268,6 +1268,26 @@
 			"commits": []
 		},
 		{
+			"name": "calc-one-to-an-infinite-power",
+			"template": "{calc:1^(10^400)}",
+			"ops": [
+				{
+					"text": "1"
+				}
+			],
+			"commits": []
+		},
+		{
+			"name": "calc-minus-one-to-an-infinite-power",
+			"template": "{calc:(0-1)^(10^400)}",
+			"ops": [
+				{
+					"text": "1"
+				}
+			],
+			"commits": []
+		},
+		{
 			"name": "calc-power-and-modulo",
 			"template": "{calc:2^10%1000}",
 			"ops": [

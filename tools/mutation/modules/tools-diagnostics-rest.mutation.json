@@ -1044,7 +1044,24 @@
 			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
 			"original": "0",
 			"replacement": "1",
-			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run."
+			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/hs274-context-probe.lua",
+			"source": "local state, timer, phase, baseline, deadline, applied = \"new\", nil, 0, 0, 0, false",
+			"original": "0",
+			"replacement": "1",
+			"reason": "baseline, deadline and applied are reassigned by advance() before the only reader, the timer poll, can run.",
+			"occurrence": 3
 		},
 		{
 			"file": "{tools}/diagnostics/hs274-context-probe.lua",
@@ -1072,14 +1089,56 @@
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
-			"reason": "An error is appended just before finish(), so cleanup() returns false and complete = complete and stopped is false whatever the argument."
+			"reason": "An error is appended just before finish(), so cleanup() returns false and complete = complete and stopped is false whatever the argument.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An error is appended just before finish(), so cleanup() returns false and complete = complete and stopped is false whatever the argument.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An error is appended just before finish(), so cleanup() returns false and complete = complete and stopped is false whatever the argument.",
+			"occurrence": 3
+		},
+		{
+			"file": "{tools}/diagnostics/hs_delayed_timer_native.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An error is appended just before finish(), so cleanup() returns false and complete = complete and stopped is false whatever the argument.",
+			"occurrence": 4
 		},
 		{
 			"file": "{tools}/diagnostics/hs_native_bootstrap.lua",
 			"source": "finish(false)",
 			"original": "false",
 			"replacement": "true",
-			"reason": "An error is appended just before finish(), and result.complete also requires #owner.errors == 0, so the argument cannot matter."
+			"reason": "An error is appended just before finish(), and result.complete also requires #owner.errors == 0, so the argument cannot matter.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An error is appended just before finish(), and result.complete also requires #owner.errors == 0, so the argument cannot matter.",
+			"occurrence": 2
+		},
+		{
+			"file": "{tools}/diagnostics/hs_native_bootstrap.lua",
+			"source": "finish(false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "An error is appended just before finish(), and result.complete also requires #owner.errors == 0, so the argument cannot matter.",
+			"occurrence": 3
 		},
 		{
 			"file": "{tools}/diagnostics/hs274-target.lua",
@@ -1198,7 +1257,8 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The value primitive_cleanup() returns is read only when xpcall failed, never on success."
+			"reason": "The value primitive_cleanup() returns is read only when xpcall failed, never on success.",
+			"occurrence": 2
 		},
 		{
 			"file": "{tools}/diagnostics/hs_script_scope_native.lua",
@@ -1268,14 +1328,16 @@
 			"source": "local rebound_seen, post_a_gc_requested = false, false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "rebound_seen is set true by the successor callback before any 'seen' entry it is awaited with."
+			"reason": "rebound_seen is set true by the successor callback before any 'seen' entry it is awaited with.",
+			"occurrence": 1
 		},
 		{
 			"file": "{tools}/diagnostics/macos_webview_binding.lua",
 			"source": "seen[\"initial-a\"] = { source_exact = true, admitted = true }",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The source_exact field of the initial-a and stale-a entries is never read."
+			"reason": "The source_exact field of the initial-a and stale-a entries is never read.",
+			"occurrence": 1
 		},
 		{
 			"file": "{tools}/diagnostics/macos_webview_binding.lua",
@@ -1443,7 +1505,16 @@
 			"source": "local raw = input:read(1024 * 1024 + 1); local closed = input:close()",
 			"original": "1024",
 			"replacement": "1025",
-			"reason": "A larger read limit still yields more than 1 MiB for an oversized file, which the size check refuses."
+			"reason": "A larger read limit still yields more than 1 MiB for an oversized file, which the size check refuses.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "local raw = input:read(1024 * 1024 + 1); local closed = input:close()",
+			"original": "1024",
+			"replacement": "1025",
+			"reason": "A larger read limit still yields more than 1 MiB for an oversized file, which the size check refuses.",
+			"occurrence": 2
 		},
 		{
 			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
@@ -1457,7 +1528,16 @@
 			"source": "or info.lastlinedefined ~= 151 or info.nups ~= 3 then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A wrong line bound or upvalue count that passes this guard is refused by the stripped bytecode comparison, which includes both line bounds and the upvalues."
+			"reason": "A wrong line bound or upvalue count that passes this guard is refused by the stripped bytecode comparison, which includes both line bounds and the upvalues.",
+			"occurrence": 1
+		},
+		{
+			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
+			"source": "or info.lastlinedefined ~= 151 or info.nups ~= 3 then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A wrong line bound or upvalue count that passes this guard is refused by the stripped bytecode comparison, which includes both line bounds and the upvalues.",
+			"occurrence": 2
 		},
 		{
 			"file": "{tools}/diagnostics/native_hs_program_providers/fixture.lua",
