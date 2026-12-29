@@ -18,12 +18,13 @@ local NEIGHBORS = { "shortcuts.engine.actions.parameter_label", "core.i18n.engin
 --- Runs `body` over the real rows module, every neighbor recorded.
 local function run(body)
 	return helpers.with_stub_scope(NEIGHBORS, function()
-		local world = { logs = {}, actions = { left = "none", right = "cut" }, set_ok = true, reconcile = true,
+		local world = { logs = {}, log_names = {}, actions = { left = "none", right = "cut" }, set_ok = true, reconcile = true,
 			opened = {}, refreshes = 0, deferred = {}, prompts = {}, offers = {}, sets = {}, source = "fr",
 			names = { left = "²", right = "$" }, subscribed = {}, subscribe_ok = true }
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...)
+			return function(name, message, ...)
 				world.logs[#world.logs + 1] = level .. " " .. string.format(message, ...)
+				world.log_names[#world.log_names + 1] = name
 			end
 		end })
 		package.loaded["core.i18n.engine.i18n"] = { get = function(key) return key end }
@@ -233,6 +234,7 @@ helpers.describe("the tap key names following the input source", function()
 			helpers.assert_eq(world.subscribed[1].id, "menu.tap_keys")
 			helpers.assert_true(logged(world, "start Watching input-source changes for the tap-key names…"))
 			helpers.assert_true(logged(world, "success Watching input-source changes for the tap-key names."))
+			helpers.assert_eq(world.log_names, { "menu.tap_keys", "menu.tap_keys" })
 		end)
 	end)
 
@@ -262,6 +264,16 @@ helpers.describe("the tap key names following the input source", function()
 			world.names.left = "@"
 			notify()
 			helpers.assert_eq(world.refreshes, 2)
+		end)
+	end)
+
+	helpers.it("rebuild when a character moves from one key to its neighbor", function()
+		run(function(world)
+			world.names = { left = "ab", right = "c" }
+			rows(world)
+			world.names = { left = "a", right = "bc" }
+			world.subscribed[1].callback()
+			helpers.assert_eq(world.refreshes, 1)
 		end)
 	end)
 

@@ -406,6 +406,250 @@
 			"original": "not chosen",
 			"replacement": "false",
 			"reason": "The dialog answers nil when canceled, and a list holding only nil runs no file, the same empty outcomes."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "{ keep_without_dot = true })",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The watched text joins two tostring() with \"|\", so it is never nil, and the option only matters for a nil one."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local pending_ok = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "It is read only once the terminal has fired during the request, and that terminal has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local pending_count = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It is read only once the terminal has fired during the request, and that terminal has then written it."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if success_uses_count then",
+			"original": "success_uses_count",
+			"replacement": "true",
+			"reason": "The other success messages hold no conversion, and string.format ignores the count it is given beyond them."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "finish(false, refusal or (call_ok and \"request-refused\" or accepted_or_err), 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "finish() reads the count only for a success, and this call reports a failure."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The scope's success message holds no conversion, so string.format ignores the count."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "false,",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The success message holds no conversion, so string.format ignores the count."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "[\"tap_hold_key_lacks_dance\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every row this shows is declared for Windows alone and hidden elsewhere, so macOS draws the same submenu."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "\"Clearing one modifier combo…\", \"Modifier combo cleared.\", false, update_menu, cid)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The success message holds no conversion, so string.format ignores the count."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local combo_submenu = ManifestMenu.build(\"key_combination_pair_menu\", \"KeyCombinations\", nil, nil,",
+			"original": "\"KeyCombinations\"",
+			"replacement": "\"\"",
+			"reason": "The renderer names the category only in the error for a missing switch command, and this menu has no switch."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local parts = { enabled and \"1\" or \"0\", i18n.get_locale() }",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local parts = { enabled and \"1\" or \"0\", i18n.get_locale() }",
+			"original": "\"1\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok_sym and sym) and \"1\" or \"0\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok_sym and sym) and \"1\" or \"0\"",
+			"original": "\"1\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and the two texts of this part still differ."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok_g and g ~= nil) and tostring(g) or \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and no number is written as an empty text."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "parts[#parts + 1] = (ok and v ~= nil) and tostring(v) or \"none\"",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The fingerprint is only compared with another one, and no getter answers an empty text; the getters of an action answer \"none\" themselves."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.user_karabiner_closed) ~= \"function\" then return {} end",
+			"original": "type(karabiner.user_karabiner_closed) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of nil fails, and the next line answers the same empty list for a failure."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.update_virtual_hid_driver) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller writes `or {}` after the call."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.install_owned_runtime) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller writes `or {}` after the call."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.repair_owned_runtime) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller writes `or {}` after the call."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if type(karabiner.owned_runtime_status) ~= \"function\" then return {} end",
+			"original": "type(karabiner.owned_runtime_status) ~= \"function\"",
+			"replacement": "false",
+			"reason": "pcall of nil fails, and the next condition answers the same empty list for a failure."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end",
+			"original": "render_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"occurrence": 1,
+			"reason": "tap_holds_menu asks for tapholds_enabled alone, which this function defines itself: no getter of the context is read."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local children = ManifestMenu.build(\"tap_holds_menu\", \"TapHolds\", nil, nil, render_ctx, providers)",
+			"original": "\"TapHolds\"",
+			"replacement": "\"\"",
+			"reason": "The renderer names the category only in the error for a missing switch command, which this menu always defines."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if row then TitleStatus.decorate(row, status) end",
+			"original": "row",
+			"replacement": "true",
+			"reason": "TitleStatus.decorate() itself leaves what is no table alone."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "return tostring(read_status()) .. \"|\" .. tostring(require(\"menu.engine.capabilities\").read(\"remap_runtime\"))",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "The status is nil, ready, warming or unreachable and the capability nil, true or false: no two pairs join into the same text."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx or {}) do render_ctx[key] = value end",
+			"original": "render_ctx[key] = value",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "key_combinations_group has no section header and no feature row, the only rows for which the renderer reads another field of the context."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx or {}) do render_ctx[key] = value end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "key_combinations_group has no section header and no feature row, the only rows for which the renderer reads another field of the context."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end",
+			"original": "render_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "key_combinations_group asks for key_combinations_enabled and combo_symmetric alone, which this function defines itself."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "return ManifestMenu.build(\"key_combinations_group\", \"KeyCombinations\", nil, nil, render_ctx, providers)",
+			"original": "\"KeyCombinations\"",
+			"replacement": "\"\"",
+			"reason": "The renderer names the category only in the error for a missing switch command, which this group always defines."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua",
+			"source": "local parts = { ok and tostring(source_id) or \"?\" }",
+			"original": "\"?\"",
+			"replacement": "\"\"",
+			"reason": "The signature is only compared with another one, and no input source has an empty id."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "if type(reader) ~= \"function\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Without the reader the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "if type(reader) ~= \"function\" then return false, nil end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without the reader the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "return true, nil",
+			"original": "true, nil",
+			"replacement": "nil",
+			"reason": "When the reader raised the value is nil, and every caller that reads the presence also asks for a value that is a table."
+		},
+		{
+			"file": "{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua",
+			"source": "return true, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "When the reader raised the value is nil, and every caller that reads the presence also asks for a value that is a table."
 		}
 	]
 }

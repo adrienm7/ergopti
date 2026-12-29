@@ -15,14 +15,18 @@ local NEIGHBORS = { "tap_hold.ui.home_row", "tap_hold.ui.keyboards_editor", "tap
 	"settings.engine.paths", "core.ui.ui.session_window", "tap_hold.engine.home_row_editor",
 	"tap_hold.engine.keyboards_editor", "keyboard.adapters.connected_keyboards", "tap_hold.engine.file",
 	"keyboard.adapters.karabiner.ke_variables", "keyboard.ui.typed_layout", "gestures.engine",
-	"tap_hold.ui.slot_picker", "menu.engine.manifest_menu" }
+	"tap_hold.ui.slot_picker", "menu.engine.manifest_menu", "keyboard.engine.setting_editors" }
 
 --- Runs `body` with both windows' sessions and the files doubled.
 local function run(body)
 	return helpers.with_stub_scope(NEIGHBORS, function()
-		local world = { files = {}, sent = {}, variables = {}, writes = 0, logs = {}, integration = true }
+		local world = { files = {}, sent = {}, variables = {}, writes = 0, logs = {}, log_names = {}, windows = {},
+			integration = true }
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...) world.logs[#world.logs + 1] = level .. " " .. string.format(message, ...) end
+			return function(name, message, ...)
+				world.logs[#world.logs + 1] = level .. " " .. string.format(message, ...)
+				world.log_names[#world.log_names + 1] = name
+			end
 		end })
 		package.loaded["core.fs.adapters.file_system"] = {
 			read = function() return nil end,
@@ -35,7 +39,8 @@ local function run(body)
 		package.loaded["core.text.engine.toml_codec"] = { decode = function(text) return { decoded = text } end }
 		package.loaded["settings.engine.paths"] = { get = function(key) return "/scratch/" .. key end,
 			get_config_dir = function() return "/scratch" end }
-		package.loaded["core.ui.ui.session_window"] = { new = function()
+		package.loaded["core.ui.ui.session_window"] = { new = function(spec)
+			world.windows[#world.windows + 1] = spec.name
 			return { send = function(_, owner, state) world.sent[#world.sent + 1] = { owner, state } end }
 		end }
 		local function session(name)
@@ -104,6 +109,7 @@ for name, open in pairs({ ["home row window"] = home, ["keyboards editor"] = key
 		helpers.it("is saved through the menu's commit, and the page hears its owner", function()
 			run(function(world)
 				local ports = open(world)
+				helpers.assert_eq(world.windows, { name }, "the log names the window that failed")
 				helpers.assert_eq(ports.platform, "macos")
 				helpers.assert_eq(ports.write("path", "the change"), "the change")
 				helpers.assert_eq(world.writes, 1)
@@ -209,6 +215,10 @@ helpers.describe("a tap-dance row", function()
 			helpers.assert_eq({ opened[1].slot, opened[1].presentation_id, opened[1].getter, opened[1].setter },
 				{ "tap", "tap_hold_action", "get_dance_slot", "set_dance_slot" })
 			helpers.assert_eq({ opened[2].slot, opened[2].presentation_id }, { "hold", "tap_hold_hold_action" })
+			local editors = require("keyboard.engine.setting_editors")
+			local field = require("keyboard.engine.runtime.defaults").tap_dance_fields.taps[2]
+			helpers.assert_eq(editors.open({ family = "tap_hold", key = "tab", slot = field }), true)
+			helpers.assert_eq({ opened[3].slot, opened[3].field }, { "tap", field })
 		end)
 	end)
 
@@ -219,6 +229,7 @@ helpers.describe("a tap-dance row", function()
 			helpers.assert_eq(rows, {})
 			local first = require("keyboard.engine.runtime.defaults").tap_dance_fields.taps[2]
 			helpers.assert_eq(world.logs[1], "error The tap-dance row '" .. first .. "' of 'tab' cannot be drawn.")
+			helpers.assert_eq(world.log_names[1], "menu.tap_holds")
 			helpers.assert_eq(require("tap_hold.ui.dance_rows").any_set({ get_dance_slot = function() return 5 end },
 				"tab"), false)
 			helpers.assert_eq(require("tap_hold.ui.dance_rows").any_set(

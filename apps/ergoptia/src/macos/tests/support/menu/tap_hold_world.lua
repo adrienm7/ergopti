@@ -18,12 +18,12 @@ local FRESH = { "tap_hold.ui.menu_tap_holds", "tap_hold.ui.slot_picker", "tap_ho
 	"core.i18n.engine.i18n", "core.logger.engine.logger", "menu.ui.builder.utils", "shortcuts.ui.action_picker",
 	"core.ui.engine.dialog_util", "core.ui.engine.notifications", "settings.engine.paths" }
 
---- A logger that keeps every line, formatted, under its level.
+--- A logger that keeps every line, formatted, under its level and its log name.
 local function recorder(logs)
 	return setmetatable({}, { __index = function(_, level)
-		return function(_, message, ...)
+		return function(name, message, ...)
 			local ok, text = pcall(string.format, tostring(message), ...)
-			logs[#logs + 1] = { level = level, text = ok and text or tostring(message) }
+			logs[#logs + 1] = { level = level, name = name, text = ok and text or tostring(message) }
 		end
 	end })
 end
@@ -159,6 +159,25 @@ function M.logged(world, level, needle)
 		if text:find(needle, 1, true) then return true end
 	end
 	return false
+end
+
+--- The log name of the first line of any level that contains `needle`.
+--- @return string|nil
+function M.log_name(world, needle)
+	for _, entry in ipairs(world.logs) do
+		if entry.text:find(needle, 1, true) then return entry.name end
+	end
+	return nil
+end
+
+--- The titles of the rows `known` names, in the order they are drawn.
+--- @return table titles
+function M.known_titles(rows, known)
+	local titles = {}
+	for _, row in ipairs(rows) do
+		if known[row.title] then titles[#titles + 1] = row.title end
+	end
+	return titles
 end
 
 return M

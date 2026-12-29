@@ -23,9 +23,12 @@ local function run(body)
 	return helpers.with_stub_scope({ "tap_hold.ui.slot_picker", "core.logger.engine.logger", "core.i18n.engine.i18n",
 		"tap_hold.engine.file", "shortcuts.engine.actions.every_action", "layouts.ui.menu.keyboard_slots",
 		"gestures.engine", "shortcuts.ui.menu.utils", "shortcuts.ui.action_picker" }, function()
-		local world = { opened = {}, logs = {}, result = true }
+		local world = { opened = {}, logs = {}, log_names = {}, result = true }
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...) world.logs[#world.logs + 1] = level .. " " .. string.format(message, ...) end
+			return function(name, message, ...)
+				world.logs[#world.logs + 1] = level .. " " .. string.format(message, ...)
+				world.log_names[#world.log_names + 1] = name
+			end
 		end })
 		-- Loaded before the other doubles: the loader resets some neighbors it knows.
 		local picker = helpers.load_with_stubs("tap_hold.ui.slot_picker", {})
@@ -46,7 +49,10 @@ local function run(body)
 				{ type = "action", id = "grayed", label = "Grayed", disabled = true } }
 		end }
 		package.loaded["shortcuts.ui.menu.utils"] = { picker_parameter_fields = function(_, items)
-			world.grayed_for = items
+			-- As the real one does for an action whose requirement is absent.
+			for _, listed in ipairs(items) do
+				if listed.id == "copy" then listed.disabled = world.copy_unavailable end
+			end
 		end }
 		package.loaded["shortcuts.engine.actions.every_action"] = {
 			grey_valued = function() end,
@@ -111,6 +117,16 @@ helpers.describe("every tap for a key of a keyboard set apart", function()
 		end)
 	end)
 
+	helpers.it("refuses an action whose requirement is absent", function()
+		run(function(world)
+			world.copy_unavailable = true
+			local opened, picked = open(world, { suffix = "Tab", current = "cut", named = "cut" })
+			helpers.assert_eq(opened.options.items[3], { type = "action", id = "copy", label = "Copy", disabled = true })
+			helpers.assert_eq(opened.confirm("copy"), false)
+			helpers.assert_eq(picked, {})
+		end)
+	end)
+
 	helpers.it("saves only what the list offers enabled, and none", function()
 		run(function(world)
 			local opened, picked = open(world, { suffix = "Tab", current = "cut", named = "cut" })
@@ -160,6 +176,7 @@ helpers.describe("one slot's picker", function()
 			world.karabiner.get_tap_action = function() return "cut" end
 			helpers.assert_eq(open(world, target()), true)
 			helpers.assert_eq(world.logs, { "debug Opening the set_tap_action action picker for 'tab' (current='cut')." })
+			helpers.assert_eq(world.log_names, { "menu.tap_holds.picker" })
 		end)
 	end)
 
