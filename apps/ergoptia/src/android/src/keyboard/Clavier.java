@@ -1460,6 +1460,8 @@ public class Clavier
 	@Override
 	public void beside(int kind, float x, float y) {
 		if (kind == Board.BACK) edge = new float[] { x, y };
+		else if (kind == Board.ENTER) brushed = new float[] { x, y };
+		else if (kind == Board.STAR) words.touch(Hotstrings.MAGIC, x, y);
 		else words.slip(new float[] { x, y });
 	}
 
@@ -1596,6 +1598,9 @@ public class Clavier
 
 	@Override
 	public void enter() {
+		float[] at = brushed;
+		brushed = null;
+		broken = null;
 		if (way != null) way.end();
 		if (selected.making()) {
 			selected.save();
@@ -1610,6 +1615,7 @@ public class Clavier
 		int act = Enter.action(a);
 		boolean multi = a != null && (a.inputType & InputType.TYPE_TEXT_FLAG_MULTI_LINE) != 0,
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
+		String line = before();
 		boolean fixed = ends(lines(a));
 		InputConnection c = getCurrentInputConnection();
 		if (c != null && act != 0) c.performEditorAction(act);
@@ -1619,6 +1625,54 @@ public class Clavier
 		// Most of these fields send or search, and what was sent must not come back.
 		if (!multi || !no) history.clear();
 		done();
+		if (at != null && c != null && lines(a)) broken = Break.of(line, c.getTextBeforeCursor(BEFORE, 0), at);
+	}
+
+	/** Where the finger fell that pressed Enter near the edge of its key; or null. */
+	private float[] brushed;
+	/** The word that such a line break may have cut; or null. */
+	private Break broken;
+
+	/** A word before a line break: what the keys wrote of it, what stood once the line ended, and the line before it. */
+	private static final class Break {
+
+		final String line, typed, stood;
+		final float[] at;
+
+		private Break(String line, String typed, String stood, float[] at) {
+			this.line = line;
+			this.typed = typed;
+			this.stood = stood;
+			this.at = at;
+		}
+
+		/** The end of a line as it was typed, and the text that ends with its break; null when no word stood there. */
+		static Break of(String line, CharSequence text, float[] at) {
+			String all = text == null ? "" : text.toString();
+			if (!all.endsWith(LINE)) return null;
+			String after = line(all.substring(0, all.length() - LINE.length())),
+				typed = last(line),
+				stood = last(after);
+			if (typed.isEmpty() || !lettered(typed) || !lettered(stood)) return null;
+			return new Break(after.substring(0, after.length() - stood.length()), typed, stood, at);
+		}
+
+		private static String last(String line) {
+			int from = line.length();
+			while (from > 0 && !Character.isWhitespace(line.charAt(from - 1))) from--;
+			return line.substring(from);
+		}
+	}
+
+	/** The word that the last line break cut, when a finger missed one of its letters for Enter; or null. */
+	private Part unbroken(String before, String next) {
+		Break b = broken;
+		if (b == null || !knownWords || !prose || before.isEmpty() || !lettered(before)) return null;
+		String stood = b.stood + LINE + before;
+		if (!stands(stood)) return null;
+		String typed = b.typed + Predictor.BREAK + before,
+			good = refused.contains(typed) ? null : words.unbroken(b.line, b.typed, b.at, before, next);
+		return good == null || !learned().offers(good) ? null : new Part("", stood, typed, good);
 	}
 
 	/** Whether this text is still just before the cursor, however long it is. */
@@ -2675,6 +2729,13 @@ public class Clavier
 		String w = doubtful(before),
 			stood = words.word(before);
 		Mend m = new Mend();
+		Part cut = unbroken(before, next);
+		if (cut != null) {
+			m.parts.add(cut);
+			// The words before it stand on the line that ended.
+			m.again = ended.size();
+			return m;
+		}
 		Part missed = missed(before, 0, next);
 		if (missed != null) {
 			m.parts.add(missed);
@@ -2722,6 +2783,8 @@ public class Clavier
 			typed.startsWith(x.good) &&
 			!lettered(typed.substring(0, x.good.length() + 1))
 		) typed = x.typed + typed.substring(x.good.length());
+		// ★ wrote the letter before it once more, unless a word is written so: « bonnour » is « bon★our ».
+		if (at == 0 && !words.lists(typed) && !words.lacksAccents(typed)) typed = words.starred(typed);
 		String good = refused.contains(typed) ? null : words.unsigned(before.substring(0, from), typed, next);
 		return good == null || !learned().offers(good) ? null : new Part("", stood, typed, good);
 	}
@@ -2863,7 +2926,9 @@ public class Clavier
 		for (Part p : m.parts) end(lettered(p.typed) && lettered(p.good) ? p : new Part(p.lead, p.good, p.good, p.good));
 		Part last = m.parts.getLast();
 		if (last.changes()) view.aims.mended(last.typed, last.good, view.placed(), layout);
-		if (studies()) learn(text.substring(0, text.length() - m.from().length()) + m.to());
+		// A word that Enter had cut began on the line before.
+		String start = m.from().indexOf('\n') < 0 ? text.substring(0, text.length() - m.from().length()) : broken.line;
+		if (studies()) learn(start + m.to());
 		this.last = corrected = e;
 		undoing = m;
 		lastAt = SystemClock.uptimeMillis();

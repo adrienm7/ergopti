@@ -27,6 +27,14 @@
 			"label": "Slide on Space",
 			"help": "Moves the cursor"
 		},
+		"glideFar": {
+			"label": "Slide further on Space",
+			"help": "Up or down, the cursor changes line. The faster the finger, the further it goes. After Shift, the text is selected"
+		},
+		"signSlide": {
+			"label": "Slide from ?123 to a sign",
+			"help": "Writes the sign where the finger lifts, then the letters come back"
+		},
 		"reach": {
 			"label": "Help with aiming"
 		},

@@ -157,7 +157,7 @@ Settings: Learn where the fingers land
 
 ### Slides on a key
 
-Sliding on Space moves the cursor, and sliding on a letter gives its other signs. Each direction of a finger that starts on a letter can also run an action you choose.
+Sliding on Space moves the cursor, and sliding on a letter gives its other signs. On Space, up or down changes line, a fast finger goes further, and Shift first selects the text. Sliding from ?123 to a sign writes it, then the letters come back. Each direction of a finger that starts on a letter can also run an action you choose.
 
 For example: Slide left on Space: the cursor goes back.
 
@@ -165,7 +165,7 @@ On at the start.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Slide on a key · Slide on Space
+Settings: Slide on a key · Slide on Space · Slide further on Space · Slide from ?123 to a sign
 
 <a id="erase-by-words"></a>
 

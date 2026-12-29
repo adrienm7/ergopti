@@ -157,7 +157,7 @@ Réglages : Apprendre où se posent les doigts
 
 ### Glisser sur une touche
 
-Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.
+Glisser sur Espace déplace le curseur, et glisser sur une lettre donne ses autres signes. Sur Espace, monter ou descendre change de ligne, un doigt rapide va plus loin, et Maj avant de glisser sélectionne le texte. Glisser de ?123 à un signe l’écrit, puis les lettres reviennent. Chaque direction d’un doigt parti d’une lettre peut aussi lancer une action au choix.
 
 Par exemple : Glisser vers la gauche sur Espace : le curseur recule.
 
@@ -165,7 +165,7 @@ Active au départ.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Glisser sur une touche · Glisser sur Espace
+Réglages : Glisser sur une touche · Glisser sur Espace · Glisser plus loin sur Espace · Glisser de ?123 à un signe
 
 <a id="erase-by-words"></a>
 

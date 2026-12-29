@@ -205,6 +205,74 @@ public class SentenceTest extends Bench {
 		Assert.assertFalse(k.f.e.toString(), k.f.e.toString().contains("connexion"));
 	}
 
+	/** Under « é » and « à » here, ★ writes the letter before it once more: a finger on its edge wanted the letter above. */
+	@Test
+	public void aTouchOnTheStarIsTheLetterBesideIt() throws Exception {
+		open();
+		k.f.e.clear();
+		field();
+		write("un ");
+		letters("gén");
+		slip(Board.STAR, codeOf("é"));
+		eq("un génn");
+		letters("ral");
+		k.value(" ");
+		eq("un général ");
+		k.back();
+		eq("un génnral ");
+		// The first letter of a word: nothing stands before to be doubled.
+		k.f.e.clear();
+		field();
+		write("un ");
+		slip(Board.STAR, codeOf("é"));
+		letters("tudiant");
+		k.value(" ");
+		eq("un étudiant ");
+		// Asked for in the middle of its key, or where a word has two of the letter, the star stays what it is.
+		k.f.e.clear();
+		field();
+		write("une ");
+		letters("bon");
+		slip(Board.STAR, codeOf("é"));
+		letters("e");
+		k.value(" ");
+		eq("une bonne ");
+	}
+
+	/** Under « k » here, Enter cut the word in two lines: a finger on its edge wanted the letter above. */
+	@Test
+	public void aTouchOnEnterIsTheLetterBesideIt() throws Exception {
+		open();
+		k.f.e.clear();
+		field();
+		write("un ");
+		letters("par");
+		slip(Board.ENTER, codeOf("k"));
+		eq("un part\n");
+		letters("ing");
+		k.value(" ");
+		eq("un parking ");
+		k.back();
+		eq("un part\ning ");
+		write("ici ");
+		Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith("un part\n"));
+		// In the middle of its key it was meant, and two words are two lines.
+		for (String[] lines : new String[][] {
+			{ "par", "ing", "", "un part\n" },
+			{ "bon", "jour", "edge", "un bon\n" },
+		}) {
+			k.f.e.clear();
+			field();
+			write("un ");
+			letters(lines[0]);
+			if (lines[2].isEmpty()) tap(Board.ENTER, null);
+			else slip(Board.ENTER, codeOf("k"));
+			letters(lines[1]);
+			k.value(" ");
+			Assert.assertTrue(k.f.e.toString(), k.f.e.toString().startsWith(lines[3]));
+		}
+	}
+
 	private String codeOf(String letter) throws Exception {
 		for (Board.Key q : ((Board) g("board")).keys)
 			if (q.kind == Board.CHAR && letter.equals(((Layout) g("layout")).at(q.code, 0))) return q.code;
