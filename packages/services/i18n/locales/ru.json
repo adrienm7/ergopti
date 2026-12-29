@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Настройка меню «Искусственный интеллект» ({1})",
 	"dialog.action_picker.edit_current": "✎ Изменить текущее действие",
 	"dialog.action_picker.vision_provider_label": "Поставщик зрения",
-	"dialog.action_picker.language_label": "Перевести на",
 	"dialog.action_picker.menu_section": "Меню в панели",
 	"dialog.action_picker.workflows_section": "Свои сценарии",
 	"dialog.action_picker.new_workflow": "Новый сценарий…",

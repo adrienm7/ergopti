@@ -1824,7 +1824,6 @@
 	"dialog.action_picker.count_default": "Innstillingen i menyen «Kunstig intelligens» ({1})",
 	"dialog.action_picker.edit_current": "✎ Rediger gjeldende handling",
 	"dialog.action_picker.vision_provider_label": "Synsleverandør",
-	"dialog.action_picker.language_label": "Oversett til",
 	"dialog.action_picker.menu_section": "Meny i linjen",
 	"dialog.action_picker.workflows_section": "Egendefinerte arbeidsflyter",
 	"dialog.action_picker.new_workflow": "Ny arbeidsflyt…",
