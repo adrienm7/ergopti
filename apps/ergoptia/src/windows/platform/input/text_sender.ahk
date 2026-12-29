@@ -980,7 +980,7 @@ TextSend(Text, Opts, Callback) {
 		; masked by both production callers' own outer guards, but a contested
 		; low-level hook can still throw here.
 		if _TextSenderHasAtomicHooks(Opts) {
-			AtomicInput := (Opts is Map) ? Opts.Get("atomic_input", false) : false
+			AtomicInput := Opts.Get("atomic_input", false)
 			if !(AtomicInput is Integer) or AtomicInput != true {
 				_TextSenderInvokeCallback(Callback, false,
 					"atomic direct output requires the batch text mode")
