@@ -69,4 +69,18 @@ helpers.describe("keyboard hook: a capture ended by a refused keymap", function(
 			assert_eq(s.hook.held_forwarded_keys(), {})
 		end)
 	end)
+
+	helpers.it("stays the reason of the end when the callback that ended it fails after", function()
+		local session, ended
+		Dispatch.session({ start = { onPhysical = function()
+			if ended then return end
+			ended = true
+			retire(session)
+			error("unit: the callback fails once the capture is over")
+		end } }, function(s)
+			session = s
+			s.type({ A, 1 })
+			assert_eq({ s.hook.isRunning(), s.hook.last_stop().reason }, { false, "capture_retired" })
+		end)
+	end)
 end)
