@@ -11,7 +11,7 @@ local M = {}
 local Files = require("hotstrings.engine.catalogue.personal_files")
 local Policy = require("hotstrings.engine.catalogue.personal_scope")
 local Scanner = require("core.text.engine.toml_codec.record_scanner")
-local Reader = require("core.text.engine.toml_codec.reader")
+local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 
 local function primary_identity(path, ports)
@@ -42,10 +42,12 @@ function M.is_preference_intent(row)
 	return true
 end
 
+--- Whether each section of a source has one safe owner. A damaged line costs only
+--- itself here too: the readable lines are judged, as the loaders register them.
 local function supported_rule_identity(content)
-	local scanned = Scanner.scan_records(content, { quoted_headers = true })
-	local parsed, committed = Reader.parse_text(content)
-	if not scanned or committed ~= true then return false end
+	local parsed, _, _, readable = ReadableSource.parse(content)
+	local scanned = readable and Scanner.scan_records(readable, { quoted_headers = true })
+	if not parsed or not scanned then return false end
 	for _, header in ipairs(scanned.headers) do
 		-- Keep the established bare-array dialect. A single quoted semantic
 		-- identity that this reader cannot recover has no safe literal gate owner.

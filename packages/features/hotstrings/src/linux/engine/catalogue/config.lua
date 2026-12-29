@@ -1230,17 +1230,18 @@ local function sections_without(list, set)
 end
 
 --- The bound sections a user's copy of a category declares itself.
---- An unreadable copy declares none: the loader reports the file, and the
---- extension keeps supplying its sections.
+--- A damaged line costs only itself; a copy nothing can be read from declares
+--- none: the loader reports the file, and the extension keeps its sections.
 --- @param path string The user's file.
 --- @param sections table Section names an extension binds in that category.
 --- @return table Set of the sections the file declares.
 local function carried_sections(path, sections)
 	local carried = {}
 	local ok, data, committed = pcall(TomlReader.parse, path)
-	if not ok or committed ~= true or type(data) ~= "table" or type(data.sections) ~= "table" then
-		return carried
-	end
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
+		ok and committed == true and type(data) == "table" and data or nil)
+	data = readable
+	if type(data) ~= "table" or type(data.sections) ~= "table" then return carried end
 	for _, name in ipairs(sections) do
 		if data.sections[name] ~= nil then carried[name] = true end
 	end

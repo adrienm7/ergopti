@@ -122,21 +122,23 @@ end
 --- @return table|nil document The reader's projection, to show and never to save.
 --- @return integer left_out How many lines it could not read.
 --- @return table numbers Every line missing from the document, in file order.
+--- @return string|nil text The lines the document was read from.
 function M.parse(content)
 	if type(content) ~= "string" then return nil, 0, {} end
 	local whole, committed = Reader.parse_text(content)
-	if committed == true then return whole, 0, whole.refused_lines or {} end
+	if committed == true then return whole, 0, whole.refused_lines or {}, content end
 	local lines = {}
 	for line in (RecordScanner.unify_breaks(content) .. "\n"):gmatch("([^\n]*)\n") do lines[#lines + 1] = line end
 	for _, full in ipairs({ false, true }) do
 		local kept, kept_at, left_out = gather(lines, full)
-		local readable, all = Reader.parse_text(table.concat(kept, "\n"))
+		local text = table.concat(kept, "\n")
+		local readable, all = Reader.parse_text(text)
 		if all == true then
 			local numbers = {}
 			for _, line in ipairs(left_out) do numbers[#numbers + 1] = line end
 			for _, line in ipairs(readable.refused_lines or {}) do numbers[#numbers + 1] = kept_at[line] end
 			table.sort(numbers)
-			return readable, #left_out, numbers
+			return readable, #left_out, numbers, text
 		end
 	end
 	return nil, 0, {}
@@ -171,7 +173,9 @@ local function announce(state, path, numbers)
 		state.announced[path] = list
 		return
 	end
-	local values = { ["1"] = path:match("[^/]*$"), ["2"] = list }
+	local shown = table.concat(numbers, ", ", 1, math.min(#numbers, MAX_TOLD_LINES))
+	if #numbers > MAX_TOLD_LINES then shown = shown .. ", …" end
+	local values = { ["1"] = path:match("[^/]*$"), ["2"] = shown }
 	if tell_user("dialog.hotstrings.lines_left_out", values, state.ports.send) then state.announced[path] = list end
 end
 
@@ -244,9 +248,13 @@ local function carries_nothing(document, numbers)
 end
 
 --- What a file this build did not ship gives the registry; not committed when it
---- gives nothing to register.
-local function admitted(state, category, path, projection)
+--- gives nothing to register, so that what the driver can put in its place stays.
+local function admitted(state, category, path, projection, refuse_empty)
 	local _, document, _, numbers = registered(state, path, type(projection) == "table" and projection or nil)
+	if carries_nothing(document, numbers) and refuse_empty then
+		announce(state, path, numbers)
+		return true, nil, false
+	end
 	if not document or (carries_nothing(document, numbers) and counterpart(state, path, category)) then
 		return true, nil, false
 	end
@@ -272,10 +280,10 @@ local function stand_in(state, category, path, parse)
 end
 
 --- @see read in the object M.new returns.
-local function read(state, category, path, parse)
+local function read(state, category, path, parse, refuse_empty)
 	local ok, document, committed = pcall(parse, path)
 	if is_shipped(state, path) then return ok, document, committed end
-	return admitted(state, category, path, ok and committed == true and document or nil)
+	return admitted(state, category, path, ok and committed == true and document or nil, refuse_empty)
 end
 
 --- What a broken bound file still gives: the sections that read.
@@ -331,10 +339,12 @@ function M.new(ports)
 	--- @param category string|nil Runtime category.
 	--- @param path string
 	--- @param parse function The reader's parse(path).
+	--- @param refuse_empty boolean|nil Whether a file damage left without a hotstring
+	---   stays uncommitted: the driver holds a healthy version, or can do without it.
 	--- @return boolean ok
 	--- @return table|nil document
 	--- @return boolean committed
-	function reading.read(category, path, parse) return read(state, category, path, parse) end
+	function reading.read(category, path, parse, refuse_empty) return read(state, category, path, parse, refuse_empty) end
 
 	--- The shipped category that takes the place of a file nothing can be read from.
 	--- @return table|nil document nil when the category is not a shipped one.

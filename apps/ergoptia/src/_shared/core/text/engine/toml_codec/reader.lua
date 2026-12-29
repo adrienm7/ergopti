@@ -139,6 +139,23 @@ local function malformed(s, i)
 	return PARSE_ERROR
 end
 
+--- Whether a value written without quotes or brackets is one TOML knows: a
+--- number, a date, a time or a truth value.
+local function is_bare_value(text)
+	return text == "true" or text == "false" or text:match("^[+-]?inf$") ~= nil or text:match("^[+-]?nan$") ~= nil
+		or text:match("^[+-]?%d[%w_%.:+-]*$") ~= nil or text:match("^%d%d%d%d%-%d%d%-%d%d %d%d:%d%d[%d%.:Zz+-]*$") ~= nil
+end
+
+--- Whether a line that gave nothing is damaged rather than data nobody reads:
+--- no assignment, no name, or a value TOML does not know. It is skipped alone, and
+--- its number reaches the caller so that the user can be told.
+local function is_damaged(line)
+	local key, value = RecordScanner.split_assignment(line)
+	if not key or not KeyPath.parse(key, true) then return true end
+	value = RecordScanner.without_comment(value)
+	return not value:find("^[%[{\"']") and not is_bare_value(value)
+end
+
 --- Skips whitespace at a position and returns the new position.
 --- @param s string The input string.
 --- @param i number The starting index.
@@ -599,6 +616,7 @@ local function parse_lines(lines)
 			-- A value written over several lines is told by its first one.
 			if value_depth <= 0 and value_quote == nil then record_line = line_number end
 			_line_refused = false
+			local key, val -- What the line gives, nil when nothing was read of it
 
 			-- A table-looking physical line inside an assignment is value data.
 			-- Share the writer's lexical state instead of interpreting it as a header.
@@ -707,10 +725,11 @@ local function parse_lines(lines)
 				if arr_val then
 					local order = parse_string_array(arr_val)
 					if order == PARSE_ERROR then semantic_ok = false; return end
+					key, val = "sections_order", order
 					result.meta.sections_order = order
 					for _, name in ipairs(order) do hotstring_sections[name] = true end
 				else
-					local key, val = parse_kv_value(line, true)
+					key, val = parse_kv_value(line, true)
 					if val == PARSE_ERROR then semantic_ok = false; return end
 					if key == "description" and (type(val) == "string" or type(val) == "table") then
 						result.meta.description = val
@@ -730,7 +749,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_sections" then
-				local key, val = parse_kv_string(line)
+				key, val = parse_kv_string(line)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				if key and val then
 					local entry = ensure_meta_section(key)
@@ -742,7 +761,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_section" then
-				local key, val = parse_kv_value(line, true)
+				key, val = parse_kv_value(line, true)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				local entry = ensure_meta_section(current_meta_sec)
 				if key == "description" and (type(val) == "string" or type(val) == "table") then
@@ -761,7 +780,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_section_delays" then
-				local key, val = parse_kv_value(line)
+				key, val = parse_kv_value(line)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				if key and type(val) == "number" then
 					result.meta.section_delays[key] = val
@@ -775,6 +794,7 @@ local function parse_lines(lines)
 					semantic_ok = false
 					return
 				elseif entry then
+					key, val = entry.trigger, entry
 					if not claim_section_definition(current_sec, entry.trigger) then
 						semantic_ok = false
 						return
@@ -785,7 +805,7 @@ local function parse_lines(lines)
 					})
 				else
 					-- Try parsing as a plain key-value pair (e.g. constants.toml)
-					local key, val = parse_kv_value(line)
+					key, val = parse_kv_value(line)
 					if val == PARSE_ERROR then semantic_ok = false; return end
 					if key then
 						if not claim_section_definition(current_sec, key) then
@@ -797,6 +817,9 @@ local function parse_lines(lines)
 					end
 				end
 			end
+
+			-- Nothing was read of this line: it is told when TOML refuses it too.
+			if (key == nil or val == nil) and line ~= "" and is_damaged(line) then _line_refused = true end
 
 			::continue::
 			if _line_refused then

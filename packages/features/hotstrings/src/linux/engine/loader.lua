@@ -217,6 +217,33 @@ function M.load(paths, options)
 	return catalogue.mappings
 end
 
+--- Reads one source: a damaged line of a file of the user's own costs only itself,
+--- a shipped file is read as a whole.
+--- @param source string|table The loader source.
+--- @param path string
+--- @param category string|nil Category key the source must occupy.
+--- @param snapshots table Healthy documents by source identity.
+--- @param identity string
+--- @return boolean ok
+--- @return table|nil data
+--- @return boolean committed False keeps the last healthy version, if there is one.
+local function read_source(source, path, category, snapshots, identity)
+	if type(source) == "table" and source.only_sections then
+		local bound, _, refusal = DamagedFiles.bound({ path = path, sections = source.only_sections }, Reader.parse)
+		if refusal then Logger.error(LOG, "%s", refusal) end
+		return true, bound, bound ~= nil and refusal == nil
+	end
+	local healthy = snapshots[identity] ~= nil
+	-- An extension file nothing can be read from is left out, its stored choices kept.
+	local ok, data, committed = DamagedFiles.read(category, path, Reader.parse,
+		healthy or Extensions.parse_category_key(category) ~= nil)
+	if committed ~= true and not healthy then
+		local shipped = DamagedFiles.stand_in(category, path, Reader.parse)
+		if shipped then return true, shipped, true end
+	end
+	return ok, data, committed
+end
+
 --- Loads hotstring definitions AND the metadata the menu needs to describe them.
 ---
 --- One pass, because the two answers come from the same parse: splitting them
@@ -270,12 +297,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		if prepared ~= nil then -- ours, about to be published: refused as a whole
 			ok, data, committed = pcall(Reader.parse_text, prepared)
 		else
-			ok, data, committed = pcall(Reader.parse, path)
-		end
-		-- A damaged line of a personal file costs only itself; any other file
-		-- stays refused as a whole and keeps its last healthy version.
-		if prepared == nil and path:match("/personal_hotstrings%.toml$") then
-			ok, data, committed = DamagedFiles.read(forced_group, path, Reader.parse)
+			ok, data, committed = read_source(source, path, forced_group, inverse_receipt ~= nil and (inverse or {})
+				or _source_snapshots, identity)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1
