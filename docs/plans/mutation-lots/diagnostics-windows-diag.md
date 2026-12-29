@@ -37,6 +37,7 @@ Nobody can observe these under Wine, and none of them was tried.
 
 ## Under way
 
+- The repaired AutoHotkey lane was taken from the maintainer's tool branch.
 - First measure of `ui/error_dialog.ahk`, then of the files without a score in
   the table below: `input_probe`, `field_run`, `startup_smoke`,
   `test_progress`, `control`, both `console_window`, `report_shortcut`,
@@ -92,7 +93,6 @@ as open until it was measured again after its new tests.
 | `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 176  |
 | `ui/field_check/field_report.ahk`             | 91.99 %      | 1088    | 64   |
 | `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 58   |
-| `ui/error_dialog.ahk`                         | not measured |         |      |
 | `engine/field_run/startup_smoke.ahk`          | not measured |         |      |
 | `engine/test_progress.ahk`                    | not measured |         |      |
 | `adapters/control.ahk`                        | not measured |         |      |
@@ -101,6 +101,7 @@ as open until it was measured again after its new tests.
 | `ui/report_shortcut.ahk`                      | not measured |         |      |
 | `ui/log_openers.ahk`                          | not measured |         |      |
 | `engine/reports/issue_link.ahk`               | not measured |         |      |
+| `ui/error_dialog.ahk`                         | not measured |         |      |
 | `engine/field_run/input_probe.ahk`            | not measured |         |      |
 | `engine/field_run/field_run.ahk`              | not measured |         |      |
 | `engine/reports/redact.ahk`                   | not measured |         |      |
