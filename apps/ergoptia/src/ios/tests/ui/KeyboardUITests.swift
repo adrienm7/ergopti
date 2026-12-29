@@ -227,7 +227,7 @@ final class KeyboardUITests: XCTestCase {
 	/// The key that writes an offer in each of its ways, with the buttons that stay beside the offers.
 	func testDrawsTheKeyOfAnOffer() {
 		for key in ["part", "light_part", "light_key", "light"] {
-			launch("\"tipKey\": \"\(key)\", \"barStay\": \(key == "part")")
+			launch("\"tipKey\": \"\(key)\", \"barStay\": \(key == "part"), \"barMore\": true")
 			_ = open("try")
 			press("KeyT", "KeyC", "Semicolon")
 			XCTAssertTrue(app.buttons["tip"].firstMatch.waitForExistence(timeout: KeyboardUITests.patience), "nothing offered")

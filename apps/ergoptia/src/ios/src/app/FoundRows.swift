@@ -11,7 +11,7 @@ enum Place: String {
 		switch self {
 		case .layouts: return "Disposition utilisée"
 		case .hotstrings: return "Hotstrings"
-		case .backup: return "Sauvegarde"
+		case .backup: return "Profils et sauvegarde"
 		}
 	}
 }
@@ -70,8 +70,9 @@ extension AppModel {
 		}
 		let others = families.map { line(.hotstrings, "family-\($0.id)", $0.name, $0.hint) } + [
 			line(.hotstrings, "hotstrings", "Mes hotstrings"), line(.layouts, "layouts", Place.layouts.title),
-			line(.backup, "backup", Place.backup.title, "Les réglages dans un fichier")
-		]
+			line(.backup, "backup", Place.backup.title, "Les réglages dans un fichier"),
+			line(.backup, "reset", "Tout remettre d’origine")
+		] + catalog.profiles.map { line(.backup, "profile-\($0.id)", "Profil « \($0.name) »", $0.help) }
 		return SettingsFinder(catalog, others: others)
 	}
 }

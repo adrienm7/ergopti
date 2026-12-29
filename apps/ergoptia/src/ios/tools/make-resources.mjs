@@ -156,10 +156,12 @@ const FILES = {
 	),
 	look: common('look'),
 	themes: common('themes'),
+	typing: common('typing'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
 	gestures: common('gestures'),
-	choices: common('settings/choices')
+	choices: common('settings/choices'),
+	profiles: common('settings/profiles').profiles
 };
 
 /** What a name such as « shapes.last » or « arrangements.rows.compact » stands for. */
@@ -335,11 +337,41 @@ function completed(own, shared) {
 	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
 
+/** What iOS says of the settings. */
+const OWN = parse(fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8'));
+
+/** The modes of the keyboard, which end the names of what each has of its own; « * » stands for the three. */
+const MODES = ['Fold', 'Open', 'Whole'];
+
+/** What « setting=value » of a profile holds: a switch, a number or a text. */
+function held(text) {
+	if (text === 'true' || text === 'false') return text === 'true';
+	return /^\d+$/.test(text) ? Number(text) : text;
+}
+
+/** The ready-made profiles, with the names Android gives the settings; the core knows how iOS calls them. */
+function profiles(helps) {
+	const wrong = Object.keys(helps).filter((id) => !FILES.profiles.some((one) => one.id === id));
+	if (wrong.length) throw new Error(`settings.toml: no profile is called ${wrong}`);
+	return FILES.profiles.map(({ id, name, help, set }) => ({
+		id,
+		name,
+		help: helps[id] ?? help,
+		values: Object.fromEntries(
+			set.flatMap((line) => {
+				const at = line.indexOf('=');
+				const [name, value] = [line.slice(0, at), held(line.slice(at + 1))];
+				return name.endsWith('*')
+					? MODES.map((mode) => [name.slice(0, -1) + mode, value])
+					: [[name, value]];
+			})
+		)
+	}));
+}
+
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
-	const { pages, skipped } = parse(
-		fs.readFileSync(path.join(IOS, 'data', 'settings.toml'), 'utf8')
-	);
+	const { pages, skipped } = OWN;
 	const shared = sharedRows();
 	for (const page of pages)
 		page.rows = page.rows.flatMap(each).map((row) => completed(row, shared));
@@ -385,6 +417,8 @@ function settings() {
 			sets,
 			themeGroups,
 			readyThemes,
+			profiles: profiles(OWN.profiles),
+			letterAccents: FILES.typing.accents,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
 			rows: bottom
 		})

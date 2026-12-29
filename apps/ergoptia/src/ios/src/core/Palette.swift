@@ -358,6 +358,14 @@ public struct Palette: Sendable {
 	public var inkOnBack: Tone { onGround(ink, Palette.textContrast) }
 	public var dimOnBack: Tone { onGround(dim, Palette.edgeContrast) }
 
+	/// How full the color of a language is.
+	private static let languageFull = 0.55
+
+	/// The color of a language on the keys.
+	public func color(of language: Language) -> Tone {
+		Tone(hue: 360 * language.hue, saturation: Palette.languageFull, value: 1).readable(on: key, Palette.textContrast)
+	}
+
 	/// The color itself, or its nearest shade that reads both above and below the keys.
 	private func onGround(_ color: Tone, _ least: Double) -> Tone {
 		let low = color.readable(on: back, least)

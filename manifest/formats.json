@@ -752,6 +752,12 @@
 			"data_keys": ["pages"]
 		},
 		{
+			"id": "touch-keyboard-settings-profiles",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/settings/profiles.json"],
+			"version": 1,
+			"data_keys": ["profiles"]
+		},
+		{
 			"id": "touch-keyboard-themes",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/themes.json"],
 			"version": 1

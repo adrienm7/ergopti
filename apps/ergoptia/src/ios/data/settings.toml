@@ -20,6 +20,10 @@
 
 # The texts are French only for now, like those of the Android keyboard.
 
+# What the shared profiles say of themselves, where that is of Android alone.
+[profiles]
+developer = "Signes d’AltGr visibles, lettres d’une seule largeur, rien n’est corrigé seul"
+
 [[pages]]
 id = "layout"
 title = "Format et rangées"
@@ -40,6 +44,7 @@ rows = [
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
 	{ id = "apartOpen", type = "slider", follows = "space", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu", help = "Sur un écran large, clavier coupé", when = { id = "center", notIn = [""] } },
 	{ id = "apart_flatOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran couché", when = { id = "sizesApart", in = [true] } },
+	{ id = "apart_openOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran déplié ou tablette", when = { id = "openApart", in = [true] } },
 	{ id = "pad", help = "Désactivé, un champ de nombres garde les lettres et la rangée des chiffres" },
 	{ id = "padOrder" },
 	{ id = "padShape" },
@@ -66,6 +71,7 @@ rows = [
 	{ id = "text" },
 	{ id = "space" },
 	{ id = "lines" },
+	{ id = "backGap" },
 	{ id = "bar", help = "Sans elle, plus de suggestions ; les pages gardent la leur" },
 	{ id = "barHeight" },
 	{ id = "slot:resetSize", type = "action", restores = ["height", "width", "hand", "side", "below"], label = "Remettre les tailles d’origine", help = "Hauteur, largeur, position et marges" },
@@ -78,7 +84,17 @@ rows = [
 	{ id = "space_flat" },
 	{ id = "lines_flat" },
 	{ id = "barHeight_flat" },
-	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
+	{ id = "slot:resetFlat", type = "action", restores = ["height_flat", "width_flat", "side_flat", "below_flat", "text_flat", "space_flat", "lines_flat", "barHeight_flat", "apart_flatOpen"], label = "Suivre de nouveau l’écran debout", when = { id = "sizesApart", in = [true] } },
+	{ id = "openApart", help = "Sur un iPad, debout comme couché. Ce qui n’est pas choisi suit les autres tailles" },
+	{ id = "height_open" },
+	{ id = "width_open" },
+	{ id = "side_open" },
+	{ id = "below_open" },
+	{ id = "text_open" },
+	{ id = "space_open" },
+	{ id = "lines_open" },
+	{ id = "barHeight_open" },
+	{ id = "slot:resetUnfolded", type = "action", restores = ["height_open", "width_open", "side_open", "below_open", "text_open", "space_open", "lines_open", "barHeight_open", "apart_openOpen"], label = "Comme les autres écrans", when = { id = "openApart", in = [true] } },
 	{ id = "barBelow" },
 	{ id = "digitsBelow" },
 ]
@@ -101,11 +117,14 @@ rows = [
 	{ id = "tool12", type = "switch", default = true, label = "Masquer le clavier" },
 	{ id = "barGear", type = "switch", default = false, label = "Bouton des réglages", help = "iOS interdit à un clavier d’ouvrir une application : le bouton dit seulement où sont les réglages" },
 	{ id = "barStay" },
+	{ id = "barMore" },
 	{ id = "tipsFill" },
 	{ id = "tipKey" },
 	{ id = "tipPlace" },
 	{ id = "tipAsKeys" },
 	{ id = "tipRound" },
+	{ id = "tipGapAsKeys" },
+	{ id = "tipGap" },
 ]
 
 [[pages]]
@@ -162,6 +181,7 @@ rows = [
 	{ id = "caps" },
 	{ id = "shiftCase" },
 	{ id = "point" },
+	{ id = "enterSign", help = "Envoyer, rechercher, champ suivant… comme l’application le demande" },
 	{ id = "undo", help = "Juste après une hotstring ou une correction" },
 	{ id = "glideWords" },
 	{ id = "swipe" },
@@ -169,6 +189,8 @@ rows = [
 	{ id = "glideBack" },
 	{ id = "slideBack", type = "switch", default = true, label = "Glisser sur Effacer", help = "Vers la gauche, efface un mot après l’autre ; revenir vers la droite les rend" },
 	{ id = "hold" },
+	{ id = "heldByUse" },
+	{ id = "slot:held", type = "slot", label = "Appui long, touche par touche", help = "Jusqu’à 8 signes ou petits textes pour chaque touche" },
 	{ id = "reach" },
 	{ id = "sound" },
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
@@ -200,6 +222,7 @@ symbol = "text.badge.checkmark"
 rows = [
 	{ id = "word_fr", type = "switch", default = true, label = "J’écris en français" },
 	{ id = "word_en", type = "switch", default = true, label = "J’écris en anglais" },
+	{ id = "languageCue" },
 	{ id = "tips" },
 	{ id = "emojiTips" },
 	{ id = "emojiStays" },
@@ -231,6 +254,7 @@ symbol = "doc.on.clipboard"
 rows = [
 	{ id = "clipDays", needs = ["full_access"], help = "Dans le clavier seulement. iOS demande l’accès complet pour lire ce qui est copié ; taper n’en a jamais besoin" },
 	{ id = "clipMost" },
+	{ id = "copyDrops" },
 	{ id = "clipCodes" },
 	{ id = "clipLongest" },
 	{ id = "clipWeight" },
@@ -334,21 +358,11 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:nightTheme" = "themeNight"
 "slot:between" = "apartOpen, or split_gap without keys between the hands"
 "slot:betweenFlat" = "apart_flatOpen"
+"slot:betweenUnfolded" = "apart_openOpen"
 "slot:contacts" = "nameContacts"
 "slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
 [skipped.later]
-openApart = "sizes of their own on the inner screen of a foldable, which no iPhone has"
-height_open = "see openApart"
-width_open = "see openApart"
-"slot:betweenUnfolded" = "see openApart"
-side_open = "see openApart"
-below_open = "see openApart"
-text_open = "see openApart"
-space_open = "see openApart"
-lines_open = "see openApart"
-barHeight_open = "see openApart"
-"slot:resetUnfolded" = "see openApart"
 # Possible, and not written yet.
 # The boards of big keys, with Morse, braille, drawn letters and scanning, are not
 # written yet either: their rows name Android alone, and need no line here.
@@ -359,13 +373,9 @@ backWords = "Backspace held that goes on by words"
 backSlide = "a slide from Backspace that removes words and gives them back"
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
-barMore = "the button of the tools while typing"
 selected = "acting on the selected text"
 lettersBack = "going back to the letters after a sign"
 listCase = "a capital as the line before of a list"
-heldByUse = "the held signs, the most used first"
-enterSign = "saying what Enter does"
-languageCue = "the language of the sentence on the space bar"
 quiet = "the button that leaves the text alone"
 wordsEnglish = "writing as in one country"
 wordsFrench = "see wordsEnglish"
@@ -376,8 +386,4 @@ frenchSpace = "a no-break space before a French sign"
 unitSpace = "a no-break space before a unit"
 hotCode = "hotstrings in the fields without help"
 trustSlow = "leaving the words typed slowly"
-copyDrops = "letting the selection go once copied"
-backGap = "a gap before Backspace"
-tipGapAsKeys = "the margins of the offers"
-tipGap = "see tipGapAsKeys"
 "slot:ai" = "a prediction by a model"

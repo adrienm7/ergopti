@@ -12,6 +12,8 @@ public struct Key: Sendable {
 	public var y: Float
 	public var width: Float
 	public var height: Float = 1
+	/// What is left empty before it: a touch there does nothing.
+	public var freed: Float = 0
 
 	init(kind: KeyKind, code: String?, text: String?, x: Float, y: Float, width: Float) {
 		(self.kind, self.code, self.text) = (kind, code, text)
@@ -24,6 +26,21 @@ public struct Key: Sendable {
 
 /// Where every key goes, as the Android keyboard places them.
 public struct Board: Sendable {
+	/// Two keys this near each other, in keys, stand side by side.
+	private static let touching: Float = 0.01
+
+	/// Leaves this much of a key empty before each Backspace that has a key at its left, never more than half of it.
+	mutating func free(_ gap: Float) {
+		if gap <= 0 { return }
+		for (at, back) in keys.enumerated() where back.kind == .back {
+			guard keys.contains(where: { $0.y == back.y && abs($0.x + $0.width - back.x) < Board.touching }) else { continue }
+			let freed = min(gap, back.width / 2)
+			keys[at].freed = freed
+			keys[at].x += freed
+			keys[at].width -= freed
+		}
+	}
+
 	/// What becomes of the rightmost column of letters, ^ and ¨ on many layouts.
 	public enum LastColumn: String, CaseIterable, Sendable {
 		case show, hide, third

@@ -1957,7 +1957,8 @@
 					"lines_open",
 					"barHeight_open",
 					"slot:resetUnfolded"
-				]
+				],
+				"ios": ["apart_openOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1970,7 +1971,13 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "On an iPad.",
+						"fr": "Sur un iPad."
+					}
+				}
 			},
 			"text": {
 				"en": {
@@ -2401,7 +2408,7 @@
 					"reason": "real_keys"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2416,6 +2423,9 @@
 					"details": "Une page montre ce que donne chaque touche. Les signes les plus choisis peuvent passer en premier : c’est coupé au départ, car des places qui changent ralentissent la main.",
 					"keywords": ["appui long", "accents", "signes"]
 				}
+			},
+			"covers": {
+				"ios": ["slot:held"]
 			}
 		},
 		{
@@ -2439,7 +2449,13 @@
 					"reason": "phone_only"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": {
+					"state": "done",
+					"note": {
+						"en": "On iOS, Enter only ever does what the application makes of it: a long press writes no new line.",
+						"fr": "Sur iOS, Entrée ne fait jamais que ce que l’application en fait : un appui long ne va pas à la ligne."
+					}
+				}
 			},
 			"text": {
 				"en": {

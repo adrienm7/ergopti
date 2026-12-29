@@ -58,8 +58,8 @@ public struct Backup: Sendable {
 	private static let colors = Set(["cHot", "cBack", "cTop", "cKey", "cFn", "cText", "cEnter"])
 	/// What Android calls a wide keyboard that is not cut, the layout, those used last, and the user's own hotstrings.
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
-	/// What begins the name of the keys changed in a layout.
-	private static let ownKeys = "own_"
+	/// What begins the name of the keys changed in a layout, and that of the signs of their long press.
+	private static let (ownKeys, held) = ("own_", "long_")
 
 	/// What a file gives.
 	public let settings: Settings
@@ -89,11 +89,13 @@ public struct Backup: Sendable {
 			}
 		}
 		for (id, isOn) in saved.families { file.booleans[family + id] = isOn }
-		for (id, keys) in saved.ownKeys ?? [:] where !keys.isEmpty {
+		func json<Keys: Encodable>(_ keys: Keys) throws -> String {
 			let encoder = JSONEncoder()
 			encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
-			file.texts[ownKeys + id] = String(decoding: try encoder.encode(keys), as: UTF8.self)
+			return String(decoding: try encoder.encode(keys), as: UTF8.self)
 		}
+		for (id, keys) in saved.ownKeys ?? [:] where !keys.isEmpty { file.texts[ownKeys + id] = try json(keys) }
+		for (id, keys) in saved.held ?? [:] where !keys.isEmpty { file.texts[held + id] = try json(keys) }
 		file.texts[layout] = settings.layout
 		if let last = saved.recent { file.texts[recent] = last.joined(separator: ",") }
 		if let own = saved.hotstrings {
@@ -128,7 +130,6 @@ public struct Backup: Sendable {
 		let chosen = file.texts[Backup.layout] ?? Settings.usualLayout
 		guard known(chosen) || layouts[chosen] != nil else { throw KeyboardDataError("disposition absente : \(chosen)") }
 		settings.layout = chosen
-		let ids = Dictionary(uniqueKeysWithValues: Backup.names.map { ($1, $0) })
 		let values = file.booleans.mapValues { SettingsCatalog.Value.flag($0) }.merging(file.numbers.mapValues { .number($0) }) { a, _ in a }
 			.merging(file.texts.mapValues { .text($0) }) { a, _ in a }
 		for (name, value) in values where name != Backup.layout && !Backup.local.contains(name) {
@@ -141,21 +142,19 @@ public struct Backup: Sendable {
 					throw KeyboardDataError("touches changées illisibles : \(name)")
 				}
 				for (code, values) in keys { settings.change(code, of: String(name.dropFirst(Backup.ownKeys.count)), to: values) }
+			case (_, .text(let json)) where name.hasPrefix(Backup.held):
+				guard let keys = try? JSONDecoder().decode([String: String].self, from: Data(json.utf8)) else {
+					throw KeyboardDataError("appuis longs illisibles : \(name)")
+				}
+				for (code, signs) in keys { settings.hold(code, of: String(name.dropFirst(Backup.held.count)), signs) }
 			case (_, .flag(let isOn)) where name.hasPrefix(Backup.family):
 				settings.set(family: String(name.dropFirst(Backup.family.count)), isOn)
 			case (_, .number(let color)) where Backup.colors.contains(name):
 				settings[name] = .text(String(format: "#%06x", UInt32(truncatingIfNeeded: color) & 0xFF_FFFF))
 			default:
-				if let (id, screen) = Backup.rows.first(where: { name == "row\($0.value)" }), case .text(let row) = value {
-					// The keys of a row are of equal widths until the user says otherwise, on Android.
-					settings[id] = .text((file.booleans["even\(screen)"] ?? true ? Backup.even : "") + row)
-				} else if name.hasPrefix("even"), file.texts["row\(name.dropFirst(4))"] != nil {
-					continue
-				} else if ids[name] == nil, Backup.names[name] != nil {
-					// The name is that of another setting here.
-					foreign[name] = value
-				} else if settings.accepts(value, for: ids[name] ?? name) {
-					settings[ids[name] ?? name] = value
+				if name.hasPrefix("even"), file.texts["row\(name.dropFirst(4))"] != nil { continue }
+				if let own = Backup.own(name, value, isEven: { file.booleans["even\($0)"] ?? true }), settings.accepts(own.value, for: own.id) {
+					settings[own.id] = own.value
 				} else {
 					foreign[name] = value
 				}
@@ -164,6 +163,16 @@ public struct Backup: Sendable {
 		settings.saved.foreign = foreign.isEmpty ? nil : foreign
 		self.settings = settings
 		left = foreign.count
+	}
+
+	/// How iOS calls a setting of Android, and what it holds here; nil when that name is of another setting here.
+	/// - Parameter isEven: Whether the keys of the row of a mode are of equal widths, a switch of its own on Android.
+	static func own(_ name: String, _ value: SettingsCatalog.Value, isEven: (String) -> Bool = { _ in true }) -> (id: String, value: SettingsCatalog.Value)? {
+		if let (id, screen) = rows.first(where: { name == "row\($0.value)" }), case .text(let row) = value {
+			return (id, .text((isEven(screen) ? even : "") + row))
+		}
+		if let id = names.first(where: { $0.value == name })?.key { return (id, value) }
+		return names[name] == nil ? (name, value) : nil
 	}
 
 	/// One « abréviation = texte » per line.

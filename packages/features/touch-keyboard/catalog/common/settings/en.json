@@ -667,7 +667,8 @@
 			"help": "When the finger leaves the key. Stopped in power saving and when Android removes the animations"
 		},
 		"openApart": {
-			"label": "Sizes of their own, open screen"
+			"label": "Sizes of their own, open screen or tablet",
+			"help": "On an iPad, upright or on its side. What is not chosen follows the other sizes"
 		},
 		"height_open": {
 			"label": "Height of the keys"
@@ -772,6 +773,9 @@
 		},
 		"apart_flatOpen": {
 			"label": "Margins of the middle keys, screen on its side"
+		},
+		"apart_openOpen": {
+			"label": "Margins of the middle keys, open screen or tablet"
 		},
 		"stand": {
 			"label": "One hand",

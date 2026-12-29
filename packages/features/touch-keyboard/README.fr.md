@@ -30,7 +30,7 @@ seules les applications les lisent.
 
 ## Données
 
-<!-- translates: 47485bb78523 -->
+<!-- translates: 7b7c289a434b -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -61,6 +61,7 @@ seules les applications les lisent.
   et les mots qu’un trait d’union joint.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur
   de départ de chacune, et les listes où l’on choisit. Ce que seul le code sait dessiner y a un `slot`.
+- `settings/profiles.json` : les ensembles de réglages tout faits que les deux téléphones proposent comme point de départ.
 
 ## Tests
 

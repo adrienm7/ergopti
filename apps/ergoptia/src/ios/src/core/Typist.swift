@@ -177,7 +177,7 @@ public final class Typist {
 	/// The dead key that waits for its letter.
 	public private(set) var deadKey: String?
 	private let hotstrings: Hotstrings
-	private let words: WordService?
+	let words: WordService?
 	private weak var target: TextTarget?
 	/// The signs that go around a selection.
 	let wraps: Wraps
@@ -273,6 +273,9 @@ public final class Typist {
 	}
 
 	/// The line before the cursor: a hotstring never reaches over the start of a line.
+	/// Whether a word is being written.
+	public var isWriting: Bool { line.last.map { $0.isLetter || $0.isNumber } ?? false }
+
 	private var line: String {
 		guard let before = target?.before else { return "" }
 		return before.lastIndex(of: "\n").map { String(before[before.index(after: $0)...]) } ?? before

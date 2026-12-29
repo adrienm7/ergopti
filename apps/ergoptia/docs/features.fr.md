@@ -38,8 +38,8 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Les accords à huit doigts](#finger-chords) | Non | Non | Non | Oui | Non |
 | [Des lettres en boucles autour d’un cercle](#finger-loops) | Non | Non | Non | Oui | Non |
 | [Les touches qu’une adresse demande](#field-keys) | Non | Non | Non | Oui | Pas encore |
-| [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Pas encore |
-| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Pas encore |
+| [Les signes d’un appui long](#long-press-signs) | Non | Non | Non | Oui | Oui |
+| [Entrée montre ce qu’elle fait](#enter-key) | Non | Non | Non | Oui | Oui |
 | [Une couche tant que la touche est maintenue](#layer-while-held) | Non | Non | Non | Oui | Oui |
 | [Vibration et son](#key-feedback) | Non | Non | Non | Oui | Oui |
 
@@ -246,6 +246,7 @@ Sur chaque touche, jusqu’à huit signes ou textes courts peuvent remplacer ceu
 La touche Entrée montre si elle envoie, recherche ou passe au champ suivant. Là où elle envoie, un appui long va plutôt à la ligne.
 
 - Windows, macOS, Linux : Seulement dans le clavier du téléphone pour l’instant.
+- iOS : Sur iOS, Entrée ne fait jamais que ce que l’application en fait : un appui long ne va pas à la ligne.
 
 Réglages : Entrée montre ce qu’elle fait
 
@@ -1197,7 +1198,7 @@ Réglages : Changer de disposition à la pause / reprise · Disposition quand sc
 | [Taille et marges](#keyboard-size) | Non | Non | Non | Oui | Oui |
 | [Des lettres à hauteur des pouces](#letters-near-thumbs) | Non | Non | Non | Oui | Oui |
 | [Un téléphone couché](#screen-on-its-side) | Non | Non | Non | Oui | Oui |
-| [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Pas encore |
+| [Des tailles pour l’écran déplié](#unfolded-screen) | Non | Non | Non | Oui | Oui |
 | [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 | [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Impossible |
 
@@ -1306,8 +1307,9 @@ Réglages : Tailles à part, écran couché · Hauteur des touches · Largeur du
 L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres. Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
+- iOS : Sur un iPad.
 
-Réglages : Tailles à part, écran déplié · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre
+Réglages : Tailles à part, écran déplié ou tablette · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre · Marges des touches du milieu, écran déplié ou tablette
 
 <a id="phone-home-row"></a>
 

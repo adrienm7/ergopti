@@ -127,6 +127,7 @@ public final class KeyboardModel {
 			board = letters()
 			if settings.flag("digitsBelow") { board.sinkDigits() }
 		}
+		board.free(Float(settings.number("backGap")) / 100)
 	}
 
 	private func letters() -> Board {
@@ -297,6 +298,27 @@ public final class KeyboardModel {
 		if let label = key.label { return label }
 		guard key.kind == .character || key.kind == .text else { return nil }
 		return key.text ?? typist.layout.drawn(value(key, on: level))
+	}
+
+	/// How often each sign of a long press was taken, which counts only once the user asks for it.
+	public var heldUses = HeldUses()
+
+	/// What a long press offers over a key: what it writes now, then its other signs; one alone when there is nothing to
+	/// choose. Each is what `pick` writes, and `drawn(_:)` says how it is shown.
+	public func signs(over key: Key) -> [String] {
+		guard key.kind == .character, let code = key.code, let now = value(key) else { return [] }
+		let signs = Held.signs(typist.layout, code: code, now: now, own: settings.held(typist.layout.id)[code], accents: settings.letterAccents)
+		return settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
+	}
+
+	/// How a sign a long press offers is shown.
+	public func drawn(_ sign: String) -> String { typist.layout.drawn(sign) }
+
+	/// Writes a sign that a long press offered.
+	public func pick(_ sign: String) {
+		if settings.flag("heldByUse"), settings.flag("learn") { heldUses.use(sign) }
+		typist.type(sign)
+		used()
 	}
 
 	// ======= Touches =======
@@ -560,6 +582,19 @@ public final class KeyboardModel {
 		}
 	}
 
+	/// The work of Enter in this field, for its key to say it when the user wants it.
+	public var enter: EnterWork {
+		get { settings.flag("enterSign") ? asked : .line }
+		set { asked = newValue }
+	}
+	private var asked = EnterWork.line
+
+	/// The language of the sentence, which Space says when the user wants it; nil when nothing tells it.
+	public var language: Language? {
+		guard settings.flag("languageCue"), field == .text, page == .letters, let words = typist.words else { return nil }
+		return words.language(target?.before ?? "").flatMap(Language.init(code:))
+	}
+
 	// ======= Aim =======
 
 	/// The middle of a key that no prediction can take, in key widths from its center.
@@ -575,6 +610,8 @@ public final class KeyboardModel {
 	///   - likely: The share of each letter to come.
 	///   - ratio: The height of a key in widths of a key.
 	public func key(atX x: Float, y: Float, likely: [String: Float], ratio: Float = 1) -> Key? {
+		let isFreed = board.keys.contains { $0.freed > 0 && x < $0.x && x >= $0.x - $0.freed && y >= $0.y && y < $0.y + $0.height }
+		if isFreed { return nil }
 		func outside(_ key: Key) -> Float {
 			let dx = max(0, max(key.x - x, x - key.x - key.width))
 			let dy = max(0, max(key.y - y, y - key.y - key.height)) * ratio

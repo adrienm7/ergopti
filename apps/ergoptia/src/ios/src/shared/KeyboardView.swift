@@ -7,6 +7,8 @@ import UIKit
 @MainActor
 protocol KeyboardViewDelegate: AnyObject {
 	func keyboardView(_ view: KeyboardView, pressed key: Key, on level: Layout.Level?, touch: (x: Float, y: Float)?)
+	/// A sign was chosen over a held key.
+	func keyboardView(_ view: KeyboardView, picked sign: String)
 	/// The letters expected next, for the area of each key.
 	func likelyLetters() -> [String: Float]
 	/// Moves the cursor while a finger slides on Space.
@@ -27,6 +29,7 @@ protocol KeyboardViewDelegate: AnyObject {
 extension KeyboardViewDelegate {
 	func keyboardView(_ view: KeyboardView, drew trace: [(x: Float, y: Float)], ratio: Float) {}
 	func keyboardView(_ view: KeyboardView, erasesWords count: Int?) {}
+	func keyboardView(_ view: KeyboardView, picked sign: String) {}
 	func keyboardViewHeldShift(_ view: KeyboardView) -> Bool { false }
 	func keyboardViewFeels(_ view: KeyboardView, _ touch: Feedback.Touch) {}
 	func keyboardView(_ view: KeyboardView, acts action: String) {}
@@ -59,6 +62,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		static let bubble = CGSize(width: 50, height: 58)
 		static let bubbleText: CGFloat = 30
 		static let bubbleCorner: CGFloat = 12
+		/// The signs over a held key: how wide each is at most, and its corner.
+		static let held = (width: CGFloat(46), text: CGFloat(24), corner: CGFloat(9))
 		static let trace: CGFloat = 6
 		/// How far a digit makes room for its letters, as a share of its size.
 		static let padLetters: CGFloat = 0.32
@@ -106,6 +111,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		var erasedWords: Int?
 		/// Whether its layer is open until the finger leaves.
 		var holdsLayer = false
+		/// The signs over the key while it is held, and the one the finger is on.
+		var signs: [String] = []
+		var chosen = 0
 		/// Where the finger went when it may draw a word, nil when it may not.
 		var trace: [CGPoint]?
 		/// Whether it left its key: it draws a word.
@@ -145,6 +153,8 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let shift, altgr: LayerState
 		let deadKey: String?
 		let layout: String
+		let enter: EnterWork
+		let language: Language?
 	}
 
 	private var shown: Shown?
@@ -190,7 +200,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	func refresh() {
 		let now = Shown(
 			board: model.boardVersion, page: model.page, shift: model.shift, altgr: model.altgr, deadKey: model.typist.deadKey,
-			layout: model.typist.layout.id)
+			layout: model.typist.layout.id, enter: model.enter, language: model.language)
 		guard now != shown else { return }
 		shown = now
 		setNeedsDisplay()
@@ -205,6 +215,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let frame = frame(press.key)
 		setNeedsDisplay(frame.insetBy(dx: -look.space - Size.relief, dy: -look.lines - Size.relief))
 		if look.hasBubble { setNeedsDisplay(bubble(over: frame).insetBy(dx: -1, dy: -1)) }
+		if !press.signs.isEmpty { setNeedsDisplay(signsFrame(press).insetBy(dx: -1, dy: -1)) }
 	}
 
 	// ======= Places =======
@@ -240,7 +251,9 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func drawKeys(in rect: CGRect) {
 		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { drawMoving(key) }
 		drawWaves()
-		if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
+		if let press = presses.values.first(where: { !$0.signs.isEmpty }) {
+			drawSigns(of: press)
+		} else if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
 		for press in presses.values where press.draws { drawTrace(press.trace ?? []) }
 	}
 
@@ -286,14 +299,18 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			drawStar(frame, fill, ink)
 		} else if key.kind == .alt {
 			drawSigns(frame, ink)
-		} else if let name = KeySign.symbol(kind, isActive: isActive, isLocked: model.shift == .locked) {
+		} else if let name = kind == .enter ? model.enter.symbol : KeySign.symbol(kind, isActive: isActive, isLocked: model.shift == .locked) {
 			drawSymbol(name, in: frame, ink)
 		} else if let text = KeySign.text(kind, model.page) {
 			drawText(text, center, key.kind == .star ? Size.star : Size.command, room, ink)
 		} else if kind == .word || kind == .deleteWord {
 			drawWordEraser(in: frame, isForward: kind == .deleteWord, UIColor(ink))
 		} else if key.kind == .space {
-			drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
+			if let language = shown?.language {
+				drawText(language.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.color(of: language))
+			} else {
+				drawText(model.typist.layout.name, center, Size.name, room, isLoose ? palette.inkOnBack : palette.dim)
+			}
 		}
 	}
 
@@ -475,6 +492,35 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let x = max(width / 2, min(bounds.width - width / 2, frame.midX))
 		let y = max(0, frame.minY - Size.bubble.height - Size.margin)
 		return CGRect(x: x - width / 2, y: y, width: width, height: Size.bubble.height)
+	}
+
+	/// Where the signs of a held key stand: over it, inside the keyboard, each narrower when they are many.
+	private func signsFrame(_ press: Press) -> CGRect {
+		let frame = frame(press.key)
+		let width = signWidth(press) * CGFloat(press.signs.count)
+		// The sign taken first stands over the finger.
+		let left = max(bounds.minX, min(bounds.maxX - width, frame.midX - 1.5 * signWidth(press)))
+		return CGRect(x: left, y: max(0, frame.minY - Size.bubble.height - Size.margin), width: width, height: Size.bubble.height)
+	}
+
+	private func signWidth(_ press: Press) -> CGFloat { min(Size.held.width, bounds.width / CGFloat(max(1, press.signs.count))) }
+
+	private func drawSigns(of press: Press) {
+		let whole = signsFrame(press)
+		let palette = look.palette
+		UIColor(palette.ink).setFill()
+		UIBezierPath(roundedRect: whole, cornerRadius: Size.bubbleCorner).fill()
+		for (at, sign) in press.signs.enumerated() {
+			let width = signWidth(press)
+			let cell = CGRect(x: whole.minX + CGFloat(at) * width, y: whole.minY, width: width, height: whole.height)
+			let isChosen = at == press.chosen
+			if isChosen {
+				UIColor(palette.inkOnInk).setFill()
+				UIBezierPath(roundedRect: cell.insetBy(dx: Size.margin, dy: Size.margin), cornerRadius: Size.held.corner).fill()
+			}
+			let center = CGPoint(x: cell.midX, y: cell.midY)
+			drawText(model.drawn(sign), center, Size.held.text, width - 2 * Size.margin, isChosen ? palette.ink : palette.inkOnInk)
+		}
 	}
 
 	private func drawTrace(_ points: [CGPoint]) {
@@ -720,12 +766,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		schedule(touch, after: KeyboardView.repeatPeriod) { [weak self] in self?.repeatKey(touch) }
 	}
 
-	/// A long press opens AltGr for this key, and shows what it will write.
+	/// A long press shows the signs of this key: a finger that does not move takes the first after its own, and one that
+	/// slides takes the one it stops on.
 	private func hold(_ touch: UITouch) {
-		guard let press = presses[touch], press.level == nil, let value = model.value(press.key, on: .altgr), !value.isEmpty else {
-			return
-		}
-		presses[touch]?.level = .altgr
+		guard let press = presses[touch], press.level == nil else { return }
+		let signs = model.signs(over: press.key)
+		guard signs.count > 1 else { return }
+		(presses[touch]?.signs, presses[touch]?.chosen) = (signs, 1)
 		presses[touch]?.trace = nil
 		delegate?.keyboardViewFeels(self, .opened)
 		redraw(presses[touch])
@@ -744,6 +791,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			if group.contains(touch) {
 				let fingers = group.count
 				settle(group.move(touch, x: point.x, y: point.y), fingers)
+				continue
+			}
+			if !press.signs.isEmpty {
+				let steps = Int(((point.x - press.start.x) / signWidth(press)).rounded())
+				let chosen = max(0, min(press.signs.count - 1, 1 + steps))
+				if chosen != press.chosen {
+					presses[touch]?.chosen = chosen
+					redraw(presses[touch])
+				}
 				continue
 			}
 			if follow(touch, event) { continue }
@@ -849,6 +905,10 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private func write(_ touch: UITouch) {
 		guard let press = presses[touch] else { return }
 		presses[touch]?.isSpent = true
+		if !press.signs.isEmpty {
+			Pace.measure(.key) { delegate?.keyboardView(self, picked: press.signs[press.chosen]) }
+			return
+		}
 		Pace.measure(.key) { delegate?.keyboardView(self, pressed: press.key, on: press.level, touch: position(press.start)) }
 	}
 
@@ -882,24 +942,22 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	private func element(_ key: Key) -> KeyElement {
 		let element = KeyElement(accessibilityContainer: self)
-		element.accessibilityLabel = model.drawn(key).map(KeySign.spoken) ?? KeySign.name(model.shown(key))
+		element.accessibilityLabel = model.drawn(key).map(KeySign.spoken) ?? (key.kind == .enter ? model.enter.rawValue : KeySign.name(model.shown(key)))
 		element.accessibilityIdentifier = key.code ?? "\(key.kind.rawValue)\(key.text ?? "")"
 		element.accessibilityTraits = model.isActive(key) ? [.keyboardKey, .selected] : .keyboardKey
 		element.accessibilityFrameInContainerSpace = frame(key)
 		switch key.kind {
 		case .shift, .caps: element.accessibilityValue = model.shift == .locked ? "Verrouillée" : nil
 		case .alt: element.accessibilityValue = model.altgr == .locked ? "Verrouillée" : nil
-		case .space: element.accessibilityHint = model.typist.layout.name
-		case .character where !model.altgr.isOn:
-			// What a long press writes, for who cannot press long.
-			if let other = model.drawn(key, on: .altgr), !other.isEmpty {
-				element.accessibilityCustomActions = [
-					UIAccessibilityCustomAction(name: "AltGr : \(KeySign.spoken(other))") { [weak self] _ in
-						guard let self else { return false }
-						delegate?.keyboardView(self, pressed: key, on: .altgr, touch: nil)
-						return true
-					}
-				]
+		case .space: (element.accessibilityHint, element.accessibilityValue) = (model.typist.layout.name, shown?.language?.name)
+		case .character:
+			// What a long press offers, for who cannot press long.
+			element.accessibilityCustomActions = model.signs(over: key).dropFirst().map { sign in
+				UIAccessibilityCustomAction(name: KeySign.spoken(model.drawn(sign))) { [weak self] _ in
+					guard let self else { return false }
+					delegate?.keyboardView(self, picked: sign)
+					return true
+				}
 			}
 		default: break
 		}

@@ -156,6 +156,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 	public let sets: [ColorSet]
 	public let themeGroups: [ThemeGroup]
 	public let readyThemes: [Palette.Ready]
+	public let profiles: [Profile]
+	/// Each letter, then its accents that a long press offers.
+	public let letterAccents: [String]
 	/// What may stand in a row of keys, and the rows ready to be taken.
 	public let actions: [RowKeys.Action]
 	public let rows: [RowKeys.Model]
@@ -203,14 +206,14 @@ public struct Settings: Sendable {
 		var forgottenAddresses: Date?
 		/// The same for the private copies.
 		var forgottenCopies: Date?
-		/// The words and the addresses to forget one by one, each with the time it was asked.
-		var unlearned: [String: Date]?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
 		var turns: [String: Int]?
 		/// The layouts used last, the last one first.
 		var recent: [String]?
 		/// The keys the user changed, by layout.
 		var ownKeys: [String: Layout.Changes]?
+		/// The signs the user gave to a long press, by layout, then by key.
+		var held: [String: [String: String]]?
 		/// What a file of Android gave and iOS has no use for, which the next file gives back.
 		var foreign: [String: SettingsCatalog.Value]?
 	}
@@ -232,6 +235,8 @@ public struct Settings: Sendable {
 	private let followed: [String: String]
 	/// The themes made by hand, by name.
 	let ready: [String: Palette.Ready]
+	/// The letters with their accents.
+	public let letterAccents: [String]
 	var saved: Saved
 
 	/// - Parameter json: What `encoded()` gave, or nil before the first change.
@@ -250,6 +255,7 @@ public struct Settings: Sendable {
 		}
 		(self.rows, self.followed) = (rows, followed)
 		ready = Dictionary(uniqueKeysWithValues: catalog.readyThemes.map { ($0.id, $0) })
+		letterAccents = catalog.letterAccents
 		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
 		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
 		self.saved = saved
@@ -399,6 +405,19 @@ public struct Settings: Sendable {
 	/// Forgets every key changed in a layout.
 	public mutating func forgetKeys(of layout: String) { saved.ownKeys?[layout] = nil }
 
+	/// The signs the user gave to the long press of the keys of a layout, parted by spaces.
+	public func held(_ layout: String) -> [String: String] { saved.held?[layout] ?? [:] }
+
+	/// Gives signs to the long press of a key, or its first ones back.
+	public mutating func hold(_ code: String, of layout: String, _ signs: String?) {
+		var keys = held(layout)
+		keys[code] = signs.map { Held.parted($0).joined(separator: " ") }
+		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+	}
+
+	/// Gives back to the keys of a layout the first signs of their long press.
+	public mutating func forgetHeld(of layout: String) { saved.held?[layout] = nil }
+
 	/// Whether a hotstring family is on.
 	public func isOn(_ family: SettingsCatalog.Family) -> Bool { saved.families[family.id] ?? family.on }
 
@@ -441,17 +460,20 @@ public struct Settings: Sendable {
 		set { saved.forgottenCopies = newValue }
 	}
 
-	/// The words and the addresses to forget one by one.
-	public var unlearned: [String: Date] {
-		get { saved.unlearned ?? [:] }
-		set { saved.unlearned = newValue.isEmpty ? nil : newValue }
+	/// Takes all the choices of other settings. What was forgotten stays so, and nothing chosen over the keys comes back.
+	public mutating func replace(by other: Settings) {
+		let now = saved
+		saved = other.saved
+		(saved.forgotten, saved.forgottenAddresses, saved.forgottenCopies) = (now.forgotten, now.forgottenAddresses, now.forgottenCopies)
+		saved.turns = now.turns
+		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 
 	/// Everything as it was at first; what was forgotten stays so.
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, unlearned: saved.unlearned, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

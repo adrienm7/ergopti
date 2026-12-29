@@ -1129,7 +1129,8 @@
 						"fr": "Les plus utilisés d’abord"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2079,7 +2080,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -2167,10 +2168,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "On iOS, Enter only ever does what the application makes of it: a long press writes no new line.",
+						"fr": "Sur iOS, Entrée ne fait jamais que ce que l’application en fait : un appui long ne va pas à la ligne."
+					}
 				}
 			},
 			"on": {
@@ -2188,7 +2192,8 @@
 						"fr": "Entrée montre ce qu’elle fait"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2969,7 +2974,8 @@
 						"fr": "Marges des suggestions"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -2979,7 +2985,8 @@
 						"fr": "Marges comme l’espace entre les touches"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -3219,7 +3226,8 @@
 						"fr": "Copier enlève la sélection"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -6390,7 +6398,8 @@
 						"fr": "Langue de la phrase sur Espace"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -12841,7 +12850,8 @@
 						"fr": "Vide avant Effacer"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -13218,10 +13228,13 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
-					"note": null
+					"note": {
+						"en": "On an iPad.",
+						"fr": "Sur un iPad."
+					}
 				}
 			},
 			"on": {
@@ -13235,11 +13248,12 @@
 				{
 					"id": "openApart",
 					"name": {
-						"en": "Sizes of their own, open screen",
-						"fr": "Tailles à part, écran déplié"
+						"en": "Sizes of their own, open screen or tablet",
+						"fr": "Tailles à part, écran déplié ou tablette"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13249,7 +13263,8 @@
 						"fr": "Hauteur des touches"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13259,7 +13274,8 @@
 						"fr": "Largeur du clavier"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13269,7 +13285,8 @@
 						"fr": "Marge sur les côtés"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13279,7 +13296,8 @@
 						"fr": "Marge sous le clavier"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13289,7 +13307,8 @@
 						"fr": "Taille des lettres"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13299,7 +13318,8 @@
 						"fr": "Espace entre les touches"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13309,7 +13329,8 @@
 						"fr": "Espace entre les lignes"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -13319,7 +13340,18 @@
 						"fr": "Hauteur de la barre"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "apart_openOpen",
+					"name": {
+						"en": "Margins of the middle keys, open screen or tablet",
+						"fr": "Marges des touches du milieu, écran déplié ou tablette"
+					},
+					"systems": [
+						"ios"
 					]
 				}
 			],
@@ -14489,7 +14521,8 @@
 						"fr": "Bouton des outils pendant la frappe"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{

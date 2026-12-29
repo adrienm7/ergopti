@@ -38,8 +38,8 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Chords of eight fingers](#finger-chords) | No | No | No | Yes | No |
 | [Letters as loops around a circle](#finger-loops) | No | No | No | Yes | No |
 | [The keys an address needs](#field-keys) | No | No | No | Yes | Not yet |
-| [The signs of a long press](#long-press-signs) | No | No | No | Yes | Not yet |
-| [Enter shows what it does](#enter-key) | No | No | No | Yes | Not yet |
+| [The signs of a long press](#long-press-signs) | No | No | No | Yes | Yes |
+| [Enter shows what it does](#enter-key) | No | No | No | Yes | Yes |
 | [A layer while the key is held](#layer-while-held) | No | No | No | Yes | Yes |
 | [Vibration and sound](#key-feedback) | No | No | No | Yes | Yes |
 
@@ -246,6 +246,7 @@ On each key, up to eight signs or short texts can replace those of a long press.
 The Enter key shows whether it sends, searches or goes to the next field. Where it sends, a long press writes a new line instead.
 
 - Windows, macOS, Linux: Only in the phone keyboard for now.
+- iOS: On iOS, Enter only ever does what the application makes of it: a long press writes no new line.
 
 Settings: Enter shows what it does
 
@@ -1197,7 +1198,7 @@ Settings: Auto-switch layout on pause / resume · Layout when script is paused �
 | [Size and margins](#keyboard-size) | No | No | No | Yes | Yes |
 | [Letters near the thumbs](#letters-near-thumbs) | No | No | No | Yes | Yes |
 | [A phone on its side](#screen-on-its-side) | No | No | No | Yes | Yes |
-| [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Not yet |
+| [Sizes for the open screen](#unfolded-screen) | No | No | No | Yes | Yes |
 | [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row) | In another form | In another form | In another form | Yes | Not possible |
 | [Two roles for a key, on a phone too](#phone-two-role-keys) | In another form | In another form | In another form | Yes | Not possible |
 
@@ -1306,8 +1307,9 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
+- iOS: On an iPad.
 
-Settings: Sizes of their own, open screen · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar
+Settings: Sizes of their own, open screen or tablet · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar · Margins of the middle keys, open screen or tablet
 
 <a id="phone-home-row"></a>
 

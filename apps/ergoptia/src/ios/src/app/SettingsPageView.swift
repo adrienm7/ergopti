@@ -132,8 +132,10 @@ struct SettingsPageView: View {
 		case "slot:background": PictureRow()
 		case "slot:readyThemes": ReadyThemes(title: row.label)
 		case "slot:shareTheme": ShareTheme()
-		case "slot:learned": LearnedRow(title: row.label, kind: .words)
-		case "slot:addresses": LearnedRow(title: row.label, kind: .addresses)
+		case "slot:held":
+			NavigationLink { HeldView() } label: { Text(row.label) }.accessibilityIdentifier(row.id)
+		case "slot:learned": WordsRow(title: row.label)
+		case "slot:addresses": AddressesRow(title: row.label)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
 	}

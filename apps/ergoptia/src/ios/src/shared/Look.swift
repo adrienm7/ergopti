@@ -105,6 +105,19 @@ struct Look {
 	}
 }
 
+extension EnterWork {
+	var symbol: String {
+		switch self {
+		case .line: return "return.left"
+		case .search: return "magnifyingglass"
+		case .send: return "paperplane"
+		case .open: return "arrow.right"
+		case .next: return "arrow.right.to.line"
+		case .done: return "checkmark"
+		}
+	}
+}
+
 /// The sign and the spoken name of the keys that write no letter.
 enum KeySign {
 	static func symbol(_ kind: KeyKind, isActive: Bool, isLocked: Bool) -> String? {
@@ -113,7 +126,7 @@ enum KeySign {
 		case .caps: return isActive ? "capslock.fill" : "capslock"
 		case .back: return "delete.left"
 		case .delete: return "delete.right"
-		case .enter: return "return.left"
+		case .enter: return EnterWork.line.symbol
 		case .emoji: return "face.smiling"
 		case .globe: return "globe"
 		case .left: return "arrow.left"

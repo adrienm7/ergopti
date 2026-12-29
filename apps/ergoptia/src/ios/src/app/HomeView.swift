@@ -24,6 +24,7 @@ struct HomeView: View {
 				// The simulator job opens the keyboard so, without the tests.
 				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
 			#endif
+			.sheet(item: $model.replacement) { ReplaceView(replacement: $0) }
 			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
 			} message: {
 				Text(model.problem ?? "")
@@ -77,7 +78,6 @@ struct HomeView: View {
 		Section {
 			NavigationLink { BackupView() } label: { Label(Place.backup.title, systemImage: "square.and.arrow.up.on.square") }
 				.accessibilityIdentifier("page-backup")
-			Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
 		}
 	}
 }
@@ -113,7 +113,7 @@ struct PreviewView: UIViewRepresentable {
 			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 			model.setWide(mode.isWide)
 			let screen = UIScreen.main.bounds
-			let sizes = Sizes(settings, mode, isLying: screen.width > screen.height)
+			let sizes = Sizes(settings, mode, screen: (screen.width, screen.height))
 			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
 			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
 		} catch {

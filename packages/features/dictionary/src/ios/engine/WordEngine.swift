@@ -405,6 +405,13 @@ public final class WordEngine {
 		return min(maxForeign, languages.map(total).max()! - total(vocabulary))
 	}
 
+	/// The language of the sentence so far, or nil while no word before tells it, or when two tell it as well.
+	public func language(of context: Context) -> String? {
+		if context.earlier.isEmpty { return nil }
+		let likely = languages.filter { behind($0, context) <= 0 }
+		return likely.count == 1 ? likely[0].language : nil
+	}
+
 	/// A pair the user types often is likely, whatever the word data say.
 	private func withPair(_ paired: Int?, _ score: Int) -> Int { paired.map { max(score, pairScore + $0) } ?? score }
 
