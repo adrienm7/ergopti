@@ -148,7 +148,6 @@ class OnceCredit {
 	keep(noted) {
 		for (const { from, ordinals } of this.owners) {
 			const seen = ordinals.filter((ordinal) => noted.has(from.ids[ordinal]));
-			if (seen.length === 0) continue;
 			for (const to of this.sources) {
 				const kept = { ...this.cache.get(this.key(from, to)) };
 				const before = JSON.stringify(kept);

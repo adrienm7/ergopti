@@ -33,7 +33,7 @@ const WINE_SERVICES =
 /** A file the system keeps of a process, or null once it ended or when it is another user's. */
 function processFile(pid, name) {
 	try {
-		return fs.readFileSync(`/proc/${pid}/${name}`, 'utf8');
+		return String(fs.readFileSync(`/proc/${pid}/${name}`));
 	} catch {
 		return null;
 	}
@@ -50,10 +50,6 @@ function leftBehind(desktop) {
 				!WINE_SERVICES.test(processFile(pid, 'comm'))
 		);
 }
-
-/** The ordinals of the failed tests of a TAP text. */
-const failures = (tap) =>
-	[...tap.matchAll(/^not ok (\d+) - /gm)].map(([, ordinal]) => Number(ordinal));
 
 /**
  * Runs one script to its end, or until it is told to stop.
@@ -88,10 +84,9 @@ async function runScript(session, desktop, runner, { dir, args = [], env, stop }
 	});
 	const end = await Promise.race([gone, told]).finally(() => clearInterval(timer));
 	const ms = Date.now() - started;
-	if (end !== 'exit') {
-		child.kill('SIGKILL');
-		await gone;
-	}
+	// Nothing to one that ended by itself.
+	child.kill('SIGKILL');
+	await gone;
 	if (leftBehind(desktop)) session.stop(desktop);
 	return { end, ms, output: fs.readFileSync(file, 'utf8') };
 }
@@ -120,9 +115,8 @@ async function runTests(session, desktop, runner, options) {
 		args.push(`--list=${wine.windowsPath(at('names.txt'))}`);
 	}
 	const { limitMs, watched = new Set() } = options;
-	const testOf = (ordinal) => joinResults(read('plan.tsv'), '')[ordinal - 1]?.test;
-	const failed = () =>
-		failures(read('results.tap')).some((ordinal) => watched.has(testOf(ordinal)));
+	const results = () => joinResults(read('plan.tsv'), read('results.tap'));
+	const failed = () => results().some(({ test, status }) => status === 'fail' && watched.has(test));
 	const deadline = Date.now() + limitMs;
 	const { end, ms, output } = await runScript(session, desktop, runner, {
 		dir,
@@ -135,14 +129,14 @@ async function runTests(session, desktop, runner, options) {
 	});
 	const tap = read('results.tap');
 	const result = {
-		tests: joinResults(read('plan.tsv'), tap),
+		tests: results(),
 		ms,
 		end,
 		fatal: /^not ok 0 - FATAL/m.test(tap),
 		unreadable: tap === '' && / : ==> /.test(output),
 		output
 	};
-	fs.rmSync(dir, { recursive: true, force: true });
+	fs.rmSync(dir, { recursive: true });
 	return result;
 }
 

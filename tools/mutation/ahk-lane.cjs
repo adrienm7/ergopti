@@ -207,7 +207,7 @@ class AhkLane {
 
 	/** Measures, without a mutant, which tests of a stage pass here together. */
 	baseline(worker, stage) {
-		const key = stage.map(({ file, test }) => `${file}\t${test}`).join('\n');
+		const key = JSON.stringify(stage.map(({ file, test }) => [file, test]));
 		if (!this.baselines.has(key)) {
 			const run = this.launch(worker, stage, { limitMs: BASELINE_LIMIT_MS });
 			this.baselines.set(

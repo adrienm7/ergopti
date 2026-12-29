@@ -250,8 +250,7 @@ class Coverage {
 			outside.forEach((id) => children.add(id));
 			addAll(once, reached.once);
 			const open = results.findIndex(({ status }) => status === 'unfinished');
-			const ended = open === -1 ? results : results.slice(0, open);
-			settled.push(...this.settle(ended, reached));
+			settled.push(...this.settle(results, reached));
 			if (open !== -1) this.noteFailing(results[open]);
 			names = open === -1 ? [] : results.slice(open + 1).map(({ test }) => test);
 		} while (names.length > 0);
@@ -294,7 +293,7 @@ class Coverage {
 			}
 		);
 		const written = readLogs(folder, path.basename(log));
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 		return { results, output, ...written };
 	}
 
@@ -308,8 +307,8 @@ class Coverage {
 	}
 
 	/** The passed tests with what each entered, its file's loading included. */
-	settle(ended, reached) {
-		return ended.flatMap(({ file, test, status, ms, detail }, index) => {
+	settle(results, reached) {
+		return results.flatMap(({ file, test, status, ms, detail }, index) => {
 			if (status === 'fail') this.noteFailing({ file, test, detail });
 			if (status !== 'pass') return [];
 			const at = this.tracked(file);

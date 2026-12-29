@@ -38,33 +38,30 @@ function closing(tokens, open) {
 
 /** The index of the last token of the expression starting at an index, or NONE. */
 function expressionEnd(tokens, start) {
-	let index = start;
-	while (index < tokens.length) {
+	for (let index = start; ; index += 1) {
 		index = closing(tokens, index);
 		if (index === NONE) return NONE;
 		const next = tokens[index + 1];
 		const goesOn = next && (JOINS.test(next.text) || JOINS.test(tokens[index].text));
 		if (!next || [',', ')', ']', '}'].includes(next.text)) return index;
 		if (next.line > tokens[index].endLine && !goesOn) return index;
-		index += 1;
 	}
-	return NONE;
 }
 
-/** The index where the body of the function named at an index opens, or NONE. */
+/** The index where the body of the function named at an index opens, or undefined. */
 function bodyOpening(tokens, index) {
 	const { type, text, line } = tokens[index];
-	if (type !== 'name' || NOT_FUNCTIONS.test(text)) return NONE;
+	if (type !== 'name' || NOT_FUNCTIONS.test(text)) return undefined;
 	const before = tokens[index - 1];
 	const starts = !before || before.endLine < line || /^(?:static|\{)$/i.test(before.text);
-	if (!starts) return NONE;
+	if (!starts) return undefined;
 	const next = tokens[index + 1]?.text;
 	if (next === '(' || next === '[') {
 		const close = closing(tokens, index + 1);
-		return close === NONE ? NONE : close + 1;
+		return close === NONE ? undefined : close + 1;
 	}
 	// A property and its get and set have no parameters.
-	return next === '=>' || (/^(?:get|set)$/i.test(text) && next === '{') ? index + 1 : NONE;
+	return next === '=>' || (/^(?:get|set)$/i.test(text) && next === '{') ? index + 1 : undefined;
 }
 
 /** The index of the token a report follows: a bare « global » must stay the first line. */

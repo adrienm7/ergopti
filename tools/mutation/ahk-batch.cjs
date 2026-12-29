@@ -104,8 +104,8 @@ async function judgeBatch(session, desktop, { runner, told, budget }, tests, mut
 			)
 			.join('')
 	);
-	const read = () =>
-		fs.existsSync(at('steps.txt')) ? fs.readFileSync(at('steps.txt'), 'utf8') : '';
+	fs.writeFileSync(at('steps.txt'), '');
+	const read = () => fs.readFileSync(at('steps.txt'), 'utf8');
 	let learned = 0;
 	const steps = (text) => {
 		const result = readSteps(text);
@@ -134,7 +134,7 @@ async function judgeBatch(session, desktop, { runner, told, budget }, tests, mut
 		}
 	});
 	const result = steps(read());
-	fs.rmSync(dir, { recursive: true, force: true });
+	fs.rmSync(dir, { recursive: true });
 	return { ...result, refusedLine: refusalOf(result, output), output };
 }
 
