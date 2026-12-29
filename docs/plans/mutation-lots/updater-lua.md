@@ -38,10 +38,12 @@ tests wait for real processes, seven for the node lane.
   a cache clear (`a8114ea6f8`, held by `test_appimage_queued_swap.lua`), « Update
   now » while paused, and the archive disposal refused for good.
 
+- An update the user asks for during a pause is installed, tried again or canceled from
+  every window and from the menu (maintainer, 2026-12-29). Only the automatic checks
+  stay stopped, and the other downloads of the Linux window wait for the resume.
+
 ## Left to the maintainer
 
-- The update-check window gets no pause predicate, so it updates a paused script
-  while the menu row refuses.
 - `macos/engine/auto_check.lua` `read_response()` would raise on a nil HTTP answer;
   the transport never passes one.
 - `ui/download_window/init.lua`: a window reused without closing keeps the previous
@@ -79,6 +81,9 @@ Nobody tried these:
   moment must do nothing.
 - Linux: pause, « Update now », resume, then a normal update must still open its
   download window.
+- Linux and macOS: install from the menu and from the Versions window during a pause,
+  then pause in the middle of a download; both must finish, and the new version says
+  whether it is still paused.
 - macOS: install a release from the Versions window, and close that window natively
   while it opens or downloads; the update must finish and nothing must show in a
   window opened since.

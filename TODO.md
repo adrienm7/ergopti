@@ -312,7 +312,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         the letters lost or late, the other differences wait for Rust. On the three systems, a lock or a sleep releases the
         modifier a home row key holds.
   - [ ] **An update asked during a pause** (maintainer, 2026-12-29): the menu accepts it, as the window does; only the
-        automatic checks stay stopped.
+        automatic checks stay stopped. Done on Linux and macOS; Windows with the lot `updater-windows`.
   - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
         of exiting. With the lot `entry-points`.
   - [ ] **`swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
