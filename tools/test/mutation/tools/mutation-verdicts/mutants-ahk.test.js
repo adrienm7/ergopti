@@ -93,6 +93,44 @@ test('a statement after a line that ends by itself is removed too', () => {
 	assert.deepEqual(only('return g(b)', 'statement'), [], 'a returned value is no statement');
 });
 
+test('a switch label opens statements, on its line and below', () => {
+	for (const label of [
+		'case 1:',
+		'case "a", b[1]:',
+		'case (a ? b : c):',
+		'case a ? b : c:',
+		'Default:'
+	]) {
+		assert.deepEqual(only(`${label} g()`, 'statement'), ['g() -> '], label);
+		assert.deepEqual(only(`${label}\n\tx := 1\n\tg()`, 'assignment'), ['x := 1 -> '], label);
+		assert.deepEqual(only(`${label} return x`, 'return'), ['x -> ""'], label);
+		assert.deepEqual(
+			only(`${label}\n\tif x\n\t\tg()`, 'condition'),
+			['x -> (true)', 'x -> (false)'],
+			label
+		);
+	}
+});
+
+test('no other colon opens a statement', () => {
+	for (const source of [
+		'x := a ? b : g()',
+		'x := a ? b\n: g()',
+		'case 1: x := a ? b : g()',
+		'case f(1\n: g())',
+		'case [1: g()',
+		'x := { a: g() }',
+		'case 1\ng(a: h())'
+	])
+		assert.ok(!only(source, 'statement').some((mutant) => mutant.startsWith('g() ')), source);
+});
+
+test('a boolean after a colon is a value', () => {
+	assert.deepEqual(only('x := a ? b : true', 'boolean'), ['true -> false']);
+	assert.deepEqual(only('x := { a: false }', 'boolean'), ['false -> true']);
+	assert.deepEqual(only('x := a.true', 'boolean'), [], 'a member is a name');
+});
+
 test('a value ending in a step leaves the next line alone', () => {
 	assert.deepEqual(only('x := i++\ng()', 'assignment'), ['x := i++ -> ']);
 	assert.deepEqual(only('x := i--\ng()', 'assignment'), ['x := i-- -> ']);

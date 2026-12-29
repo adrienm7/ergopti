@@ -38,6 +38,8 @@ const LANGUAGES = {
 		negation: new Set(['not']),
 		nothing: 'nil',
 		openers: new Set(['then', 'do', 'else', 'repeat', 'end', ';']),
+		// What stands before the name of a member; a colon only does in Lua.
+		member: /^[.:]$/,
 		// What ends a statement or its head though it is no value: another statement follows.
 		enders: new Set(['break']),
 		caseless: false
@@ -60,6 +62,7 @@ const LANGUAGES = {
 		negation: new Set(['not', '!']),
 		nothing: '""',
 		openers: new Set(['{', '}', 'else', 'try']),
+		member: /^\.$/,
 		enders: new Set(
 			'return break continue throw finally catch loop global static ++ --'.split(' ')
 		),
@@ -289,16 +292,34 @@ function tableTokens(tokens, language) {
 	return inside;
 }
 
+/** The index of the colon ending the `switch` label (`case a, b:`, `default:`) a token opens, or -1. */
+function labelColon(tokens, start) {
+	if (!/^(?:case|default)$/i.test(tokens[start].text)) return -1;
+	let choices = 0;
+	for (let index = start + 1; tokens[index]?.line === tokens[start].line; index += 1) {
+		const { text } = tokens[index];
+		if (text === '?') choices += 1;
+		else if (text === ':') {
+			if (choices === 0) return index;
+			choices -= 1;
+		} else if (CLOSING[text]) {
+			index = closing(tokens, index);
+			if (index === -1) return -1;
+		}
+	}
+	return -1;
+}
+
 /** Whether another statement can follow a token. */
 function endsStatement({ enders }, token) {
 	return endsValue(token) || enders.has(token.text.toLowerCase());
 }
 
 /** Whether a statement can start at a token. */
-function opensStatement({ tokens, rules, tables }, index) {
+function opensStatement({ tokens, rules, tables, labels }, index) {
 	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
-	if (!before || rules.openers.has(before.text)) return true;
+	if (!before || rules.openers.has(before.text) || labels.has(index - 1)) return true;
 	return before.endLine < tokens[index].line && endsStatement(rules, before);
 }
 
@@ -393,12 +414,15 @@ function listMutants(source, language) {
 	const mutants = [];
 	const add = recorder(source, tokens, rawLines(source, language), mutants);
 	const tables = tableTokens(tokens, language);
-	const context = { tokens, rules, language, add, tables, kept: protectedStrings(tokens) };
+	// Lua has no switch: `case` and `default` are names there.
+	const colons = language === 'ahk' ? tokens.map((_, index) => labelColon(tokens, index)) : [];
+	const labels = new Set(colons);
+	const context = { tokens, rules, language, add, tables, labels, kept: protectedStrings(tokens) };
 	tokens.forEach(({ type, text }, index) => {
 		if (type === 'operator') return operatorMutants(context, index);
 		if (type !== 'name') return literalMutants(context, index);
 		// A member's name is part of what is called or read.
-		if (/^[.:]$/.test(tokens[index - 1]?.text)) return undefined;
+		if (rules.member.test(tokens[index - 1]?.text)) return undefined;
 		const word = rules.caseless ? text.toLowerCase() : text;
 		wordMutants(context, index, word);
 		conditionMutants(context, index, word);
