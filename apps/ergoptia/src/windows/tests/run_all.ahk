@@ -1684,6 +1684,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/test_key_state_probes.ahk
 #Include unit/platform/input/test_key_state_layout_calls.ahk
 #Include unit/platform/input/test_key_state_held_keys.ahk
+#Include unit/platform/input/test_keyboard_hook_guard_reports.ahk
 #Include unit/platform/input/dispatch/test_key_state_refusals.ahk
 #Include unit/platform/input/test_text_sender_output_guards.ahk
 #Include unit/platform/input/test_text_sender_paste_endings.ahk
