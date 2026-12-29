@@ -646,27 +646,6 @@
 		},
 		{
 			"file": "{tools}/format_toml.py",
-			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
-			"original": "\"=\" in line and not stripped.startswith(\"#\")",
-			"replacement": "True",
-			"reason": "The two comment guards repeat each other."
-		},
-		{
-			"file": "{tools}/format_toml.py",
-			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
-			"original": "\"=\"",
-			"replacement": "\"\"",
-			"reason": "The two comment guards repeat each other."
-		},
-		{
-			"file": "{tools}/format_toml.py",
-			"source": "if \"=\" in line and not stripped.startswith(\"#\"):",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The two comment guards repeat each other."
-		},
-		{
-			"file": "{tools}/format_toml.py",
 			"source": "elif current_array is not None and current_array_index >= 0:",
 			"original": "and",
 			"replacement": "or",
@@ -714,6 +693,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The --data flag can never sit at index 0."
+		},
+		{
+			"file": "{tools}/build/build-macos-managed-ollama.py",
+			"source": "sys.path.insert(1, str(ROOT))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The repository then follows the script's own folder on the path in place of preceding it, and that folder holds no package named tools."
 		}
 	]
 }

@@ -122,13 +122,6 @@
 		},
 		{
 			"file": "{ai.package}/src/common/adapters/python/managed_ollama_runtime.py",
-			"source": "or any(part in (\".\", \"..\") for part in PurePosixPath(name).parts)",
-			"original": "\".\"",
-			"replacement": "\"\"",
-			"reason": "PurePosixPath drops every '.' component from parts, and parts never holds an empty string, so neither tuple member can ever match."
-		},
-		{
-			"file": "{ai.package}/src/common/adapters/python/managed_ollama_runtime.py",
 			"source": "and url.path.rsplit(\"/\", 1)[-1] == asset[\"filename\"]",
 			"original": "1",
 			"replacement": "2",
@@ -901,14 +894,14 @@
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "\"_bootstrap_identifiers\", IDENTIFIERS",
+			"source": "specification = importlib.util.spec_from_file_location(\"_bootstrap_identifiers\", IDENTIFIERS)",
 			"original": "\"_bootstrap_identifiers\"",
 			"replacement": "\"\"",
 			"reason": "A label of the loaded module: nothing looks it up or reads it."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/managed_bootstrap_http.py",
-			"source": "\"_bootstrap_proxy_policy\", PROXY_POLICY",
+			"source": "specification = importlib.util.spec_from_file_location(\"_bootstrap_proxy_policy\", PROXY_POLICY)",
 			"original": "\"_bootstrap_proxy_policy\"",
 			"replacement": "\"\"",
 			"reason": "A label of the loaded module: nothing looks it up or reads it."
@@ -919,6 +912,20 @@
 			"original": "\"_network_check_bootstrap\"",
 			"replacement": "\"\"",
 			"reason": "A label of the loaded module: nothing looks it up or reads it."
+		},
+		{
+			"file": "{generator}/src/linux/xkb_package/xkb_init.py",
+			"source": "parser.add_argument(\"--out\", type=Path, default=Path(\".\"), help=\"folder (default: this one)\")",
+			"original": "\".\"",
+			"replacement": "\"\"",
+			"reason": "Path of an empty text is the current folder, the same path as Path of a dot."
+		},
+		{
+			"file": "{generator}/src/linux/xkb_generation/upstream_variant.py",
+			"source": "path.write_text(text, encoding=\"utf-8\", newline=\"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The file is written with « \\n » or the empty text as its newline option: Python translates no line ending with either."
 		}
 	]
 }
