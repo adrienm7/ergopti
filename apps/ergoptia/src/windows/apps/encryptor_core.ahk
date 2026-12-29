@@ -276,8 +276,6 @@ Encryptor_ConvertFile(Envelope, Mode, Input, Output, Password,
 	if Mode != "encrypt" && Mode != "decrypt"
 		throw ValueError("Unknown Encryptor mode: " . Mode)
 	Source := FileRead(Input, "RAW")
-	if !(Source is Buffer)
-		Source := Buffer(0)
 	Legacy := Mode == "decrypt" && Encryptor_Kind(Envelope, Source) == "legacy"
 	if Legacy && FileExist(Output)
 		return "legacy_keeps_destination"
