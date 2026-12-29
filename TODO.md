@@ -63,7 +63,7 @@ session.
 | 6. Small repairs on the computers             | M    | `src/{windows,macos,linux}` outside the dictionary and metrics; `packages/features` of what is named         | after the rename                   |
 | 7. Words on the computers                     | L    | `packages/features/dictionary/src/{windows,macos,linux}`, the dictionary folders and word menus of the three | after the rename, 4 and 6          |
 | 8. Shared tables replayed on every system     | M    | `tools/test/corpus-replay-ledger.json` and the tests it names, `packages/layout/format`, `packages/analysis` | after the rename                   |
-| 9. Clipboard history and emojis on computers  | L    | two new shared pages, `src/{windows,macos,linux}/clipboard`                                                  | after the rename and a decision    |
+| 9. Clipboard history on the computers         | L    | a new shared page, `src/{windows,macos,linux}/clipboard`                                                     | after the rename and a decision    |
 | 10. Names: application name, American English | L    | the whole tree                                                                                               | alone, after 1 to 9                |
 | 11. Structure left after the rename           | L    | `tools/build`, `tools/diagnostics`, `tools/test`, `manifest`, `packages/*/*/module.json`                     | alone, last                        |
 
@@ -71,9 +71,9 @@ session.
 
 Theme 1. Nothing here waits for the rename; land it first, since every other theme gains from it.
 
-- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.1.0 asks for less than 5.23,
-      which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open flaw has no fixed
-      release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
+- [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25.** MTPLX 3.2.1 asks for less than 5.23,
+      whose versions have GHSA-p9cj-vqc4-6qf6, and for huggingface-hub below 2; `mtplx_python/pyproject.toml` forces
+      5.25.0. Pillow's open flaw has no fixed release: `tools/data/accepted-advisories.json` says why nothing reaches it, and the daily check reports the
       release that fixes it.
 - [ ] **Android on emulators** (`android-emulator.yml`, one run on the tip of `dev`):
   - [ ] confirm the « home row » lines of the hardware keyboard on Android 14 to 16, repaired since the last run;
@@ -162,9 +162,8 @@ in the shared settings: its rows go in a last commit, on whichever side of the r
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): `phone_features` is empty. Rows with their evidence for clipboard,
-      emojis, GIF, sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language,
-      country spelling, a letter erased twice, « Masquer les gros mots ».
+- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
+      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 
@@ -315,14 +314,11 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
       `packages/<group>/`.
 
-## Clipboard history and emojis on the computers
+## Clipboard history on the computers
 
 Theme 9. When, and with which code, is the decision « History of copies on the computers » below; the content was
 decided on 2026-12-27.
 
-- [ ] **Emoji picker:** the shared page, its module (`emoji_catalogue.js`) and its data generator were built on 27
-      December but not kept: build them again, then the three hosts of `emoji_picker_bridge` (ready, pick, tone,
-      close; 24 recent emojis and the tone in the state file) and the action `emoji_picker`.
 - [ ] **History of copies:** on by default, pictures kept, every limit of `clipboard.json` adjustable with the space
       used shown, pins, search, the parts of a copy offered alone, links without trackers, several copies pasted
       together.
@@ -533,7 +529,7 @@ Each names the default kept meanwhile; an answer moves into the item or into
 ## Maintainer's own tasks
 
 - [ ] Say when 2.0.0 goes to `main`.
-- [ ] Add the Android signing secrets; read the Dependabot and code scanning alerts.
+- [ ] Add the Android signing secrets; read the code scanning alerts.
 - [ ] Create the PyPI projects of the packages and link them to GitHub trusted publishing. The npm organization
       `ergopti` exists.
 - [ ] With 2.0.0, publish the first wave together: `keyviz`, `tap-hold`, `hotstrings-web`, `layouts` and `analyzer`,
