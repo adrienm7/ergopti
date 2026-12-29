@@ -53,6 +53,16 @@ local COMMAND_TIMEOUT = 5
 -- launchctl's exit status for a service that is not loaded.
 local UNKNOWN_SERVICE_STATUS = 113
 
+--- Whether a loaded job's process runs, from its `launchctl print` text: the
+--- job's own fields stand one tab deep, those of its endpoints deeper.
+--- @param output string|nil The text of a successful print.
+--- @return boolean|nil running Nil when the text names no state of the job.
+local function job_running(output)
+	local state = ("\n" .. tostring(output or "")):match("\n\tstate = ([^\n]*)")
+	if state == nil then return nil end
+	return state == "running"
+end
+
 -- The runtime manifest, relative to this module's directory.
 local MANIFEST_RELATIVE = "../../vendor/remap-runtime/manifest.lua"
 
@@ -431,8 +441,8 @@ function M.new()
 		},
 		launchd = {
 			loaded = function(label, callback)
-				exec("/bin/launchctl", { "print", "system/" .. label }, COMMAND_TIMEOUT, function(code)
-					if code == 0 then return callback(true) end
+				exec("/bin/launchctl", { "print", "system/" .. label }, COMMAND_TIMEOUT, function(code, output)
+					if code == 0 then return callback(true, job_running(output)) end
 					if code == UNKNOWN_SERVICE_STATUS then return callback(false) end
 					callback(nil)
 				end)

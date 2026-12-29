@@ -182,7 +182,7 @@ end
 --- A second binding is refused so that two owners can never run one runtime.
 --- Port contracts, all asynchronous results delivered once:
 ---   fs.exists(path) -> boolean; fs.expand(path) -> absolute path;
----   launchd.loaded(label, fn(loaded|nil)) reads, never changes, a job;
+---   launchd.loaded(label, fn(loaded|nil, running|nil)) reads, never changes, a job;
 ---   system_extensions.listing(fn(text|nil)) is the `systemextensionsctl list` output;
 ---   coexistence.detect(fn(count|nil)) counts other active Karabiner processes and
 ---     coexistence.close(fn(ok)) (optional) asks them to quit;
@@ -337,21 +337,24 @@ local function check_coexistence(attempt)
 	end)
 end
 
---- Checks that both privileged jobs are loaded, in order.
+--- Checks that both privileged jobs are loaded, in order, and that the Core runs:
+--- a Mac restart loads that job without starting it (runtimes up to .11).
 --- @param attempt table Current attempt.
 local function check_jobs(attempt)
 	local labels = { KePaths.OWNED.VIRTUAL_HID_LABEL, KePaths.OWNED.CORE_LABEL }
 	local function check(index)
 		if index > #labels then return check_coexistence(attempt) end
-		ports.launchd.loaded(labels[index], function(loaded)
+		ports.launchd.loaded(labels[index], function(loaded, running)
 			if run ~= attempt then return end
 			if loaded == nil then
 				return settle_start(attempt, STATE.FAILED, REASON.LAUNCHD_UNREADABLE,
 					"launchd could not be queried for " .. labels[index] .. ".")
 			end
-			if loaded ~= true then
-				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED,
-					"The launchd job " .. labels[index] .. " is not loaded; reinstall the owned runtime.")
+			local stopped = running == false and labels[index] == KePaths.OWNED.CORE_LABEL
+			if loaded ~= true or stopped then
+				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED, "The launchd job " .. labels[index]
+					.. (stopped and " is loaded but not running, as after a Mac restart; the service repair starts it."
+						or " is not loaded; the service repair loads it."))
 			end
 			check(index + 1)
 		end)
