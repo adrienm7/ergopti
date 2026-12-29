@@ -92,7 +92,7 @@ test('a file that does not load is named, not the first one measured with it', a
 	coverage.record = async (_worker, _runner, files) => ({
 		results: [],
 		output: files.includes('unit/test_dead.ahk') ? 'test_dead.ahk (3) : ==> Missing operand.' : '',
-		reached: { tests: new Map(), files: new Map(), loading: [] },
+		reached: { tests: new Map(), files: new Map(), loading: [], once: new Map() },
 		outside: []
 	});
 	try {

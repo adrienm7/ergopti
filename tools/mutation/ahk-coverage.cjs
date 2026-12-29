@@ -16,6 +16,8 @@
  *    the answer of one child, so its entries count for all of them, and such a
  *    file is measured in a process of its own.
  * 3. A test that fails here judges nothing: it is kept for the lane's report.
+ * 4. What a « static » value enters is entered by the first test of a process
+ *    alone, and counts for every test of its function (ahk-once.cjs).
  * ==============================================================================
  */
 
@@ -27,6 +29,7 @@ const path = require('node:path');
 const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const wine = require('../test/lib/wine-host.cjs');
 const { childInclude, forgetChildren, tellChildren } = require('./ahk-child.cjs');
+const { addAll, OnceCredit } = require('./ahk-once.cjs');
 const { runTests } = require('./ahk-process.cjs');
 const { instrument, REACHED, readLogs, recording } = require('./ahk-recorder.cjs');
 const { RedTests } = require('./ahk-red.cjs');
@@ -84,6 +87,8 @@ class Coverage {
 		this.all = [];
 		this.tests = new Map();
 		this.loading = new Set();
+		// The tests that enter a function only through a static value another one may compute first.
+		this.once = new Map();
 		this.failing = new Map();
 		this.red = new RedTests();
 		this.places = new Map();
@@ -105,6 +110,10 @@ class Coverage {
 			...entry
 		}));
 		const wanted = every.filter(({ file }) => selected.includes(file));
+		const once = new OnceCredit(this.cache, every, wanted);
+		const read = every.filter(
+			(source) => wanted.includes(source) || once.relevant.some(({ from }) => from === source)
+		);
 		// What a test enters depends on its own code, not on the rest of the framework.
 		// It is named as the suite does, so that a test its module took keeps it.
 		const at = (file, state) => `coverage:${COVERAGE_FORMAT}:${runnerPath(file)}:${state}`;
@@ -120,7 +129,7 @@ class Coverage {
 			return (
 				tests &&
 				repaired(file) &&
-				wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests, source.hash))
+				read.every((source) => isOf(this.cache.get(pair(file, source)), tests, source.hash))
 			);
 		};
 		const left = files.filter((file) => !known(file));
@@ -128,8 +137,9 @@ class Coverage {
 		const fresh = (source) => (file) =>
 			left.includes(file) || this.cache.get(pair(file, source)).hash === source.hash;
 		if (!wanted.every((source) => files.some(fresh(source)))) left.push(files[0]);
-		if (left.length > 0)
-			await this.fill(left, every, (file, tests, loading) => {
+		const measure = (chosen) =>
+			this.fill(chosen, every, (file, tests, loading, noted = new Map()) => {
+				once.keep(noted);
 				const mine = tests.filter((test) => test.file === file);
 				const list = mine.map(({ test, ms }) => ({ file, test, ms }));
 				for (const source of every)
@@ -142,6 +152,10 @@ class Coverage {
 				this.cache.set(own(file), list);
 				this.cache.set(`${own(file)}:failing`, [...(this.failing.get(file) || [])]);
 			});
+		const kept = (file, source) => this.cache.get(pair(file, source));
+		if (left.length > 0) await measure(left);
+		const silent = () => once.telling(files, kept);
+		for (let next = silent(); next.length > 0; next = silent()) await measure(next);
 		for (const file of files) {
 			const tests = this.cache.get(own(file)).map((test) => ({ ...test, file }));
 			this.all.push(...tests);
@@ -149,11 +163,12 @@ class Coverage {
 				console.log(`  windows: ${file}: « ${test} » fails without any mutant and judges nothing`);
 				this.noteRed(file, test);
 			}
-			for (const source of wanted) {
+			for (const source of read) {
 				const shared = this.cache.get(pair(file, source));
 				if (shared.hash === source.hash) this.read(source, tests, shared);
 			}
 		}
+		this.once = once.credit(this.tests);
 	}
 
 	/** Notes a test of a measured file that fails without any mutant. */
@@ -195,8 +210,9 @@ class Coverage {
 		this.roots.forEach((root) => tellChildren(root));
 		try {
 			await this.each(batches, async (batch, worker) => {
-				const { tests, loading } = await this.run(batch, worker);
-				for (const file of batch) keep(file, tests, loading);
+				const { tests, loading, once } = await this.run(batch, worker);
+				// The files of a process share what its static values entered.
+				batch.forEach((file, index) => keep(file, tests, loading, index === 0 ? once : undefined));
 			});
 		} finally {
 			this.writeSources(sources, ({ source }) => source);
@@ -218,6 +234,7 @@ class Coverage {
 		const settled = [];
 		const loading = new Set();
 		const children = new Set();
+		const once = new Map();
 		let names = null;
 		do {
 			const { results, reached, outside, output } = await this.record(worker, runner, files, names);
@@ -232,6 +249,7 @@ class Coverage {
 			const helpers = [...reached.files].filter(([file]) => !files.includes(file));
 			for (const id of [reached.loading, ...helpers.map(([, ids]) => ids)].flat()) loading.add(id);
 			outside.forEach((id) => children.add(id));
+			addAll(once, reached.once);
 			const open = results.findIndex(({ status }) => status === 'unfinished');
 			const ended = open === -1 ? results : results.slice(0, open);
 			settled.push(...this.settle(ended, reached));
@@ -244,14 +262,17 @@ class Coverage {
 			...test,
 			reached: [...new Set([...test.reached, ...children])]
 		}));
-		return { tests, loading: [...loading] };
+		return { tests, loading: [...loading], once };
 	}
 
 	/** Runs each file of a batch alone, so that what a child enters names its own file. */
 	async runApart(batch, worker) {
 		const parts = [];
 		for (const file of batch) parts.push(await this.run([file], worker));
+		const once = new Map();
+		parts.forEach((part) => addAll(once, part.once));
 		return {
+			once,
 			tests: parts.flatMap(({ tests }) => tests),
 			loading: [...new Set(parts.flatMap(({ loading }) => loading))]
 		};

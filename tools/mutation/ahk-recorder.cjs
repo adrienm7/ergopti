@@ -11,6 +11,8 @@
  * FEATURES & RATIONALE:
  * 1. A child script a test starts loads the same file without the receiver: it
  *    writes what it enters beside the log of its parent.
+ * 2. A « static » value is computed once a process, so it says when it is: what it
+ *    enters then belongs to every test of its function (ahk-once.cjs).
  * ==============================================================================
  */
 
@@ -19,6 +21,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { TOLD } = require('./ahk-child.cjs');
+const { onceEdits, onceValues } = require('./ahk-once.cjs');
 const { isTest } = require('./ahk-runner.cjs');
 
 const RECEIVER = 'MutationReached';
@@ -38,7 +41,7 @@ function instrument(source, functions, ids, include) {
 	if (functions.length === 0) return source;
 	// A child may load several of these files: each names its own class.
 	const child = `${CHILD}${ids[0]}`;
-	const edits = functions.flatMap(({ body, end, arrow }, index) => {
+	const entries = functions.flatMap(({ body, end, arrow }, index) => {
 		const report = `${RECEIVER}(${ids[index]})`;
 		const outside = `${child}.Reach(${ids[index]})`;
 		if (!arrow) {
@@ -51,7 +54,8 @@ function instrument(source, functions, ids, include) {
 			{ at: end, text: ')' }
 		];
 	});
-	const text = edits
+	const values = onceEdits(onceValues(source, functions), ids, RECEIVER);
+	const text = [...entries, ...values]
 		.sort((left, right) => right.at - left.at)
 		.reduce((made, { at, text: added }) => made.slice(0, at) + added + made.slice(at), source);
 	return `${text}\n${include}\n${childReporter(child)}`;
@@ -89,19 +93,34 @@ function childReporter(name) {
 
 /**
  * The runner's own code. It writes « where, function » lines: where is the
- * ordinal of the test running, or the file the script had just loaded.
+ * ordinal of the test running, or the file the script had just loaded; and
+ * « once, owner, function » lines for what the static values of an owner entered.
  */
 const RECORDER = [
 	'global MUTATION_REACHED := Map(), MUTATION_TEST := 0, MUTATION_FILE := EnvGet("ERGOPTI_MUTATION_REACHED")',
-	`${RECEIVER}(Id) {`,
+	'global MUTATION_COMPUTING := [], MUTATION_ONCE := Map()',
+	`${RECEIVER}(Id, Step := 0) {`,
+	'\tif (Step > 0) {',
+	'\t\tMUTATION_COMPUTING.Push(Id), MUTATION_ONCE[Id . "`t0"] := true',
+	'\t\treturn',
+	'\t}',
+	'\tif (Step < 0) {',
+	'\t\tMUTATION_COMPUTING.Pop()',
+	'\t\treturn',
+	'\t}',
 	'\tMUTATION_REACHED[Id] := true',
+	'\tfor Owner in MUTATION_COMPUTING',
+	'\t\tMUTATION_ONCE[Owner . "`t" . Id] := true',
 	'}',
 	'MutationWrite(Where) {',
-	'\tglobal MUTATION_REACHED',
+	'\tglobal MUTATION_REACHED, MUTATION_COMPUTING, MUTATION_ONCE',
 	'\tLines := ""',
 	'\tfor Id in MUTATION_REACHED',
 	'\t\tLines .= Where . "`t" . Id . "`n"',
-	'\tMUTATION_REACHED := Map()',
+	'\tfor Pair in MUTATION_ONCE',
+	'\t\tLines .= "once`t" . Pair . "`n"',
+	// A value that raised was never computed: nothing says so but the end of its test.
+	'\tMUTATION_REACHED := Map(), MUTATION_COMPUTING := [], MUTATION_ONCE := Map()',
 	'\tif (Lines != "")',
 	'\t\tFileAppend(Lines, MUTATION_FILE, "UTF-8-RAW")',
 	'}',
@@ -131,23 +150,26 @@ function recording(runner) {
 /**
  * Reads what a recording runner wrote.
  * @param {string} log Its lines.
- * @returns {{tests: Map<number, number[]>, files: Map<string, number[]>, loading: number[]}}
+ * @returns {{tests: Map<number, number[]>, files: Map<string, number[]>, loading: number[], once: Map<number, Set<number>>}}
  *   The functions entered by each test ordinal, by each test file as it loaded,
- *   and by the rest of the script as it loaded.
+ *   by the rest of the script as it loaded, and by the static values of each function.
  */
 function readReached(log) {
 	const tests = new Map();
 	const files = new Map();
 	const loading = [];
+	const once = new Map();
 	for (const line of log.split('\n').filter(Boolean)) {
-		const [where, id] = line.split('\t');
-		if (where === 'loading') loading.push(Number(id));
+		const [where, id, entered] = line.split('\t');
+		if (where === 'once')
+			once.set(Number(id), new Set([...(once.get(Number(id)) || []), Number(entered)]));
+		else if (where === 'loading') loading.push(Number(id));
 		else {
 			const [map, key] = /^\d+$/.test(where) ? [tests, Number(where)] : [files, where];
 			map.set(key, [...(map.get(key) || []), Number(id)]);
 		}
 	}
-	return { tests, files, loading };
+	return { tests, files, loading, once };
 }
 
 /**
