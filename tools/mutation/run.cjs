@@ -152,12 +152,10 @@ function collect(config, files, options) {
 	const total = mutants.length;
 	if (options.shard)
 		mutants = mutants.filter((_, index) => index % options.shard[1] === options.shard[0] - 1);
-	if (options.sample && options.sample < mutants.length) {
-		const step = mutants.length / options.sample;
-		mutants = Array.from(
-			{ length: options.sample },
-			(_, index) => mutants[Math.floor(index * step)]
-		);
+	if (options.sample) {
+		const length = Math.min(options.sample, mutants.length);
+		const step = mutants.length / length;
+		mutants = Array.from({ length }, (_, index) => mutants[Math.floor(index * step)]);
 	}
 	return { mutants, total, broad };
 }
