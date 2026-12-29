@@ -8271,77 +8271,10 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "if not text:find(\"^[%[{]\") then return text end",
-			"original": "not text:find(\"^[%[{]\")",
-			"replacement": "false",
-			"reason": "The filter only spares a decoding: a text that starts otherwise gives no table and is returned as it is below."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "if not text:find(\"^[%[{]\") then return text end",
-			"original": "\"^[%[{]\"",
-			"replacement": "\"\"",
-			"reason": "The filter only spares a decoding: a text that starts otherwise gives no table and is returned as it is below."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
 			"source": "texts[#texts + 1] = Literal.decode(row.literal(column.name) or \"NULL\") or row.literal(column.name) or \"\"",
 			"original": "\"NULL\"",
 			"replacement": "\"\"",
 			"reason": "The decoder answers nil for both, since neither is a quoted text, and the next choice of the line follows."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "self.batch = { count = 0, sum = 0 }",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Two batches are only compared with the same number of rows, and another start then moves both sums by the same amount.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "batch.count = batch.count + 1",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The count is only compared with zero and with other counts, and minus the number of rows tells the same."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "batch.count = batch.count + 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The count is only compared with zero and with other counts, and twice the number of rows tells the same."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "batch.sum = (batch.sum * 31 + row.id) * 31 + #code",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The sum is only compared with other sums made the same way, and a number taken away weighs as much as one added.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "batch.sum = (batch.sum * 31 + row.id) * 31 + #code",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The sum is only compared with other sums made the same way, and a size taken away weighs as much as one added.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "for _, byte in ipairs({ row.ts:byte(1, -1) }) do batch.sum = batch.sum * 31 + byte end",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The first character is the millennium of the instant, the same for every row.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "for _, byte in ipairs({ row.ts:byte(1, -1) }) do batch.sum = batch.sum * 31 + byte end",
-			"original": "+",
-			"replacement": "-",
-			"reason": "The sum is only compared with other sums made the same way, and a character taken away weighs as much as one added."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
@@ -8356,20 +8289,6 @@
 			"original": "code",
 			"replacement": "nil",
 			"reason": "The first reading and the check write nothing: the caller only uses this answer for the copy, which has its own function."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "local mark = table.concat({ batch.low, batch.high, batch.count, batch.sum }, \":\")",
-			"original": "\":\"",
-			"replacement": "\"\"",
-			"reason": "The sum already weighs every number and the count of the rows, so two batches whose digits run together differ in their last one."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "self.base, self.high = self.base + self.high, 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The highest number of this very batch, which is 1 or more, takes its place six lines below."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
@@ -8409,24 +8328,10 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "if not batch.is_kept and (self.generation > 1 or is_awaited) then",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "In the first generation nothing came before: the row is looked for among none and stays, as without looking."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
 			"source": "local more = job.files.read(job.read_to, 1)",
 			"original": "1",
 			"replacement": "2",
 			"reason": "Only whether the read is empty matters, and it is empty for one byte exactly when it is for two."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "if more == nil then return \"failed\", \"the ledger could not be read\" end",
-			"original": "more == nil",
-			"replacement": "false",
-			"reason": "The next slice reads the same place again and refuses for the same reason."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/id_repair.lua",
@@ -8445,13 +8350,6 @@
 		{
 			"file": "{metrics}/src/macos/engine/reader/export.lua",
 			"source": "if applicable:find(Maintenance.TOMBSTONE_ACTION, 1, true) then replaced = KNOWN_PURGE_GUARD .. replaced end",
-			"original": "applicable:find(Maintenance.TOMBSTONE_ACTION, 1, true)",
-			"replacement": "true",
-			"reason": "The filter only spares the trigger: without a purge in the piece it never acts."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/export.lua",
-			"source": "if applicable:find(Maintenance.TOMBSTONE_ACTION, 1, true) then replaced = KNOWN_PURGE_GUARD .. replaced end",
 			"original": "1",
 			"replacement": "2",
 			"reason": "A piece starts with a remark or a statement, so the searched word is never at its first character."
@@ -8462,6 +8360,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The searched word holds no magic character of a Lua pattern."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
+			"source": "if not batch.is_kept and (self.generation > 1 or is_awaited) then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "In the first generation nothing came before: the row is looked for among none and stays, as without looking."
 		}
 	]
 }

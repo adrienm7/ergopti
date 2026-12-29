@@ -30,6 +30,9 @@ local Statements = require("metrics.engine.journal.ledger_statements")
 
 local UNREADABLE = "a row could not be read"
 
+--- The constants of FNV-1a over 64 bits.
+local FNV_OFFSET, FNV_PRIME = 0xcbf29ce484222325, 0x100000001b3
+
 
 
 
@@ -142,6 +145,17 @@ local function follow(pass, statement)
 	if pass.out then pass.out[#pass.out + 1] = comments .. code end
 end
 
+--- Adds a text to the digest of the ones before it (FNV-1a, eight bytes at a time).
+--- @param sum integer|nil Nil before the first.
+--- @return integer sum
+local function digest(sum, text)
+	sum = sum or FNV_OFFSET
+	-- Its length first, then blank bytes up to a whole number of eight
+	local whole = string.pack("<!8s4Xi8", text)
+	for at = 1, #whole, 8 do sum = (sum ~ (string.unpack("<i8", whole, at))) * FNV_PRIME end
+	return sum
+end
+
 local Look = {}
 Look.__index = Look
 
@@ -149,16 +163,13 @@ function Look:open()
 	-- A batch cut before its end numbered nothing
 	if self.batch then self.kept[self.at] = self.base end
 	self.at = self.at + 1
-	self.batch = { count = 0, sum = 0 }
+	self.batch = {}
 end
 
 function Look:row(row, code)
 	local batch = self.batch
 	self.rows = self.rows + 1
-	batch.count = batch.count + 1
-	-- Each row weighs: two batches of the same ends and size are not one twice
-	batch.sum = (batch.sum * 31 + row.id) * 31 + #code
-	for _, byte in ipairs({ row.ts:byte(1, -1) }) do batch.sum = batch.sum * 31 + byte end
+	batch.mark = digest(batch.mark, code)
 	batch.low = math.min(batch.low or row.id, row.id)
 	batch.high = math.max(batch.high or row.id, row.id)
 	if batch.ts == nil or row.ts < batch.ts then batch.ts = row.ts end
@@ -168,8 +179,8 @@ end
 function Look:commit()
 	local batch = self.batch
 	self.batch = nil
-	if not batch or batch.count == 0 then return end
-	local mark = table.concat({ batch.low, batch.high, batch.count, batch.sum }, ":")
+	local mark = batch and batch.mark
+	if not mark then return end
 	if self.seen[mark] then
 		self.kept[self.at] = self.seen[mark]
 		return
@@ -266,7 +277,10 @@ end
 function Copy:row(row, code)
 	local batch = self.batch
 	-- A statement of several rows names the first one only
-	if not is_whole(code, row) then self.unreadable = true end
+	if not is_whole(code, row) then
+		self.unreadable = true
+		return nil
+	end
 	-- A copy of a batch loses the rows the batch lost
 	local id = row.name .. " " .. row.id + batch.base
 	local is_repeated = self.gone[id]
