@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * Prints every root and anchor of manifest/paths.json as P_<ID>=<path> and
  * every current product name as PRODUCT_<PRODUCT>_<FIELD>=<value>, one per
- * line, for `node tools/ci/runner/paths-env.cjs >> "$GITHUB_ENV"`. Workflow steps then
- * use ${{ env.P_ERGOPTIA_WINDOWS }} instead of a literal folder.
+ * line. The repo-paths action writes them to a job's environment, whose later
+ * steps use ${{ env.P_ERGOPTIA_WINDOWS }} instead of a literal folder.
  * ==============================================================================
  */
 
@@ -15,8 +15,7 @@
 
 const { ids } = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/product/products.cjs');
-
-const envName = (id) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+const { upperName } = require('../../lib/path-literals/names.cjs');
 
 /**
  * The environment lines of the path ids and the current product names.
@@ -25,14 +24,29 @@ const envName = (id) => id.toUpperCase().replace(/[^A-Z0-9]/g, '_');
  * @returns {string} One NAME=value per line, newline-terminated.
  */
 function environmentLines(paths, naming) {
-	const lines = Object.entries(paths).map(([id, value]) => `P_${envName(id)}=${value}`);
+	const lines = Object.entries(paths).map(([id, value]) => `P_${upperName(id)}=${value}`);
 	lines.push(`PRODUCT_REVERSE_DNS=${naming.reverse_dns.current}`);
 	for (const [id, product] of Object.entries(naming.products))
 		for (const [field, value] of Object.entries(product.current))
-			lines.push(`PRODUCT_${envName(id)}_${envName(field)}=${value}`);
+			lines.push(`PRODUCT_${upperName(id)}_${upperName(field)}=${value}`);
 	return `${lines.join('\n')}\n`;
+}
+
+/**
+ * A workflow text with its path expressions read, as GitHub reads them before a
+ * step runs: what a check of the commands of a workflow compares.
+ * @param {string} text The YAML of a workflow or an action.
+ * @param {Record<string, string>} [paths] Each path id and its folder.
+ * @returns {string}
+ */
+function expandEnvironment(text, paths = ids) {
+	const values = new Map(Object.entries(paths).map(([id, value]) => [`P_${upperName(id)}`, value]));
+	return text.replace(/\$\{\{ env\.(P_[A-Z0-9_]+) \}\}/g, (whole, name) => {
+		if (!values.has(name)) throw new Error(`${name} names no path id`);
+		return values.get(name);
+	});
 }
 
 if (require.main === module) process.stdout.write(environmentLines(ids, products.manifest));
 
-module.exports = { environmentLines };
+module.exports = { environmentLines, expandEnvironment };

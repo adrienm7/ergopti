@@ -124,7 +124,7 @@
 			"cmd": "node",
 			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],
 			"repro": "npm run test:tools-codegen-behaviour",
-			"requires": ["lua", "luajit", "makensis", "python3", "symlink"]
+			"requires": ["go", "javac", "lua", "luajit", "makensis", "python3", "symlink"]
 		},
 		{
 			"id": "generator-package",

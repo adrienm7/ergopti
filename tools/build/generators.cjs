@@ -28,6 +28,7 @@
 
 const { expand } = require('../lib/repo-paths.cjs');
 const workflowPathFilters = require('../codegen/repository/codegen-workflow-path-filters.cjs');
+const embeddedPaths = require('../codegen/repository/codegen-embedded-paths.cjs');
 const remoteMirrors = require('./build-remote-mirrors.cjs');
 const moduleMounts = require('./build-module-mounts.cjs');
 const { readSource: readScopeSource } = require('../lib/modules/commit-scopes.cjs');
@@ -72,6 +73,7 @@ const GENERATORS = [
 			'{docs.tooling}/repo-paths.md'
 		]
 	},
+	{ script: 'codegen/repository/codegen-embedded-paths.cjs', outputs: embeddedPaths.outputs() },
 	{
 		script: 'codegen/codegen-module-tests.cjs',
 		precommitInputs: ['{packages}/', '{tools.lib}/drivers/driver-tests.cjs'],

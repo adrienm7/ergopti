@@ -53,6 +53,7 @@ function registry({ mirrors = [], scopes = {} } = {}) {
 		'../codegen/repository/codegen-workflow-path-filters.cjs': {
 			outputs: () => ['workflows/ci.yml']
 		},
+		'../codegen/repository/codegen-embedded-paths.cjs': { outputs: () => ['app/Paths.swift'] },
 		'./build-remote-mirrors.cjs': { mirrorOutputs: () => mirrors },
 		'./build-module-mounts.cjs': {
 			mountList: () => 'the mounts',
@@ -159,6 +160,7 @@ test('the remote mirrors are registered once they write something', () => {
 test('the computed outputs come from their owners', () => {
 	const { GENERATORS } = registry();
 	const outputs = (script) => entriesOf(GENERATORS, script).flatMap((entry) => entry.outputs);
+	assert.deepEqual(outputs('codegen/repository/codegen-embedded-paths.cjs'), ['app/Paths.swift']);
 	assert.deepEqual(outputs('codegen/repository/codegen-workflow-path-filters.cjs'), [
 		'workflows/ci.yml'
 	]);

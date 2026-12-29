@@ -24,3 +24,21 @@ final class FieldRunRootTests: XCTestCase {
 		XCTAssertNil(launcherChildEnvironment(base: ["PATH": "/usr/bin"], launcherPid: 7, launcherBundleId: nil)[key])
 	}
 }
+
+/// The generated path constants name folders of this checkout, and the walk to
+/// the repository starts from the file that asks for it.
+final class RepoPathsTests: XCTestCase {
+	func testRootHoldsTheManifestAndItsFolders() throws {
+		let root = try XCTUnwrap(RepoPaths.root())
+		XCTAssertTrue(#filePath.hasPrefix(root.path + "/"))
+		var isFolder: ObjCBool = false
+		let tests = root.appendingPathComponent(RepoPaths.toolsTest).path
+		XCTAssertTrue(FileManager.default.fileExists(atPath: tests, isDirectory: &isFolder) && isFolder.boolValue)
+		let manifest = try Data(contentsOf: root.appendingPathComponent(RepoPaths.manifest))
+		XCTAssertNotNil(try JSONSerialization.jsonObject(with: manifest) as? [String: Any])
+	}
+
+	func testNoRootAboveAFolderOutsideACheckout() {
+		XCTAssertNil(RepoPaths.root(above: "/usr/bin/true"))
+	}
+}

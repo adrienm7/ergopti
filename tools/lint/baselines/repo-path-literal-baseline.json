@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2151,
-		"total": 9449,
-		"slash": 8053,
+		"files": 2150,
+		"total": 9448,
+		"slash": 8052,
 		"hop": 908,
 		"piecewise": 449,
 		"backslash": 39
@@ -2912,9 +2912,6 @@
 		"tools/ci/runner/install-playwright.cjs": {
 			"hop": 1,
 			"slash": 2
-		},
-		"tools/ci/runner/paths-env.cjs": {
-			"slash": 1
 		},
 		"tools/ci/runner/ubuntu_apt.py": {
 			"slash": 1
