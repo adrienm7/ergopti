@@ -4,7 +4,7 @@
 	"checks": [
 		{
 			"id": "js-0425",
-			"ordinal": 10,
+			"ordinal": 9,
 			"name": "Windows bounded hook trace core retains exact ownership and loss receipts",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/run-windows-hook-trace-core.cjs"],
@@ -13,7 +13,7 @@
 		},
 		{
 			"id": "js-0426",
-			"ordinal": 11,
+			"ordinal": 10,
 			"name": "Windows native callback trace reader refuses missing or malformed observations",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/diagnostics/test_windows_group7_trace.cjs"],
@@ -21,7 +21,7 @@
 		},
 		{
 			"id": "js-0427",
-			"ordinal": 12,
+			"ordinal": 11,
 			"name": "Windows hook tracing remains opt-in, isolated and bound to native source inputs",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-hook-trace-source.cjs"],
@@ -29,7 +29,7 @@
 		},
 		{
 			"id": "js-0041",
-			"ordinal": 53,
+			"ordinal": 52,
 			"name": "fast repeating timers are inventoried (no silent poller)",
 			"cmd": "node",
 			"args": ["tools/test/test-fast-timer-inventory.cjs"],
@@ -37,7 +37,7 @@
 		},
 		{
 			"id": "js-0042",
-			"ordinal": 54,
+			"ordinal": 53,
 			"name": "metrics categories are id-keyed (colours survive a language switch)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-category-ids.cjs"],
@@ -45,7 +45,7 @@
 		},
 		{
 			"id": "js-0043",
-			"ordinal": 55,
+			"ordinal": 54,
 			"name": "metrics apps revision-aware publication ordering",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-apps-publication-order.cjs"],
@@ -54,7 +54,7 @@
 		},
 		{
 			"id": "js-0044",
-			"ordinal": 56,
+			"ordinal": 55,
 			"name": "metrics filter projection caches and native invalidation",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-filter-cache.cjs"],
@@ -62,7 +62,7 @@
 		},
 		{
 			"id": "js-0046",
-			"ordinal": 58,
+			"ordinal": 57,
 			"name": "typing metrics mailbox ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-mailbox-ownership.cjs"],
@@ -71,7 +71,7 @@
 		},
 		{
 			"id": "js-0047",
-			"ordinal": 59,
+			"ordinal": 58,
 			"name": "typing metrics revision-aware publication ordering",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-publication-ordering.cjs"],
@@ -80,7 +80,7 @@
 		},
 		{
 			"id": "js-0048",
-			"ordinal": 60,
+			"ordinal": 59,
 			"name": "typing metrics range selection supersession",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-range-supersession.cjs"],
@@ -88,7 +88,7 @@
 		},
 		{
 			"id": "js-0049",
-			"ordinal": 61,
+			"ordinal": 60,
 			"name": "typing metrics reset transaction ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-reset-transaction.cjs"],
@@ -97,7 +97,7 @@
 		},
 		{
 			"id": "js-0090",
-			"ordinal": 102,
+			"ordinal": 101,
 			"name": "WPM divisor single source (Lua drivers use the shared constant; WebView copies frozen at 5)",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-chars-per-word-single-source.cjs"],
@@ -105,7 +105,7 @@
 		},
 		{
 			"id": "js-0105",
-			"ordinal": 117,
+			"ordinal": 116,
 			"name": "the apps metrics window keeps its state across the Linux poll",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-apps-linux-poll.cjs"],
@@ -113,7 +113,7 @@
 		},
 		{
 			"id": "js-0136",
-			"ordinal": 148,
+			"ordinal": 147,
 			"name": "unified reporter parses TAP + Lua output (report.cjs)",
 			"cmd": "node",
 			"args": ["tools/test/test-report.cjs"],
@@ -121,7 +121,7 @@
 		},
 		{
 			"id": "js-0151",
-			"ordinal": 163,
+			"ordinal": 162,
 			"name": "diagnostic snapshot fields, vectors and boot emission agree across the three drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-diagnostic-snapshot-parity.cjs"],
@@ -129,7 +129,7 @@
 		},
 		{
 			"id": "js-0162",
-			"ordinal": 174,
+			"ordinal": 173,
 			"name": "diagnostic UI integrity (macOS + Windows healthcheck render path)",
 			"cmd": "node",
 			"args": ["tools/test/test-diagnostic-ui-integrity.cjs"],
@@ -137,7 +137,7 @@
 		},
 		{
 			"id": "js-0163",
-			"ordinal": 175,
+			"ordinal": 174,
 			"name": "GitHub issue link builder replays its vectors (bounded, UTF-8 percent-encoded prefill)",
 			"cmd": "node",
 			"args": ["tools/test/test-issue-link-vectors.cjs"],
@@ -145,7 +145,7 @@
 		},
 		{
 			"id": "js-0164",
-			"ordinal": 176,
+			"ordinal": 175,
 			"name": "diagnostics page redactor replays the Lua and AHK redaction vectors",
 			"cmd": "node",
 			"args": ["tools/test/test-diagnostics-redaction-vectors.cjs"],
@@ -153,7 +153,7 @@
 		},
 		{
 			"id": "js-0165",
-			"ordinal": 177,
+			"ordinal": 176,
 			"name": "diagnostics page model renders, summarises and exports the v2 schema on every driver, in 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-healthcheck-model.cjs"],
@@ -161,7 +161,7 @@
 		},
 		{
 			"id": "js-0166",
-			"ordinal": 178,
+			"ordinal": 177,
 			"name": "diagnostics page behaviour (ready, preview of what is shared, buttons by id, details, probes, report mode)",
 			"cmd": "node",
 			"args": ["tools/test/test-healthcheck-page.cjs"],
@@ -169,7 +169,7 @@
 		},
 		{
 			"id": "js-0167",
-			"ordinal": 179,
+			"ordinal": 178,
 			"name": "error window page behaviour (ready, report shown as sent, crash notice, buttons by name, folds, results, 21 locales)",
 			"cmd": "node",
 			"args": ["tools/test/test-error-dialog-page.cjs"],
@@ -177,7 +177,7 @@
 		},
 		{
 			"id": "js-0170",
-			"ordinal": 182,
+			"ordinal": 181,
 			"name": "GitHub issue forms declare every field the app prefills, and a worst-case prefill fits the URL budget",
 			"cmd": "node",
 			"args": ["tools/test/test-issue-templates.cjs"],
@@ -185,7 +185,7 @@
 		},
 		{
 			"id": "js-0197",
-			"ordinal": 208,
+			"ordinal": 207,
 			"name": "Linux metrics polling follows native and document visibility lifecycles",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-metrics-webview-lifecycle.cjs"],
@@ -193,7 +193,7 @@
 		},
 		{
 			"id": "js-0219",
-			"ordinal": 231,
+			"ordinal": 230,
 			"name": "the preview bubble is rendered from the shared masking corpus (ratchet: which drivers carry it)",
 			"cmd": "node",
 			"args": ["tools/test/test-preview-masking-cross-driver.cjs"],
@@ -201,7 +201,7 @@
 		},
 		{
 			"id": "js-0222",
-			"ordinal": 234,
+			"ordinal": 233,
 			"name": "metrics privacy defaults single-sourced (one id per filter; no driver keeps a hardcoded copy)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-privacy-single-source.cjs"],
@@ -209,7 +209,7 @@
 		},
 		{
 			"id": "js-0223",
-			"ordinal": 235,
+			"ordinal": 234,
 			"name": "every log/persist sink that can carry a hotstring trigger is redacted or judged (derived list, not a written one)",
 			"cmd": "node",
 			"args": ["tools/test/test-personal-info-log-sinks-are-judged.cjs"],
@@ -218,7 +218,7 @@
 		{
 			"id": "js-0233",
 			"always": true,
-			"ordinal": 245,
+			"ordinal": 244,
 			"name": "logger scalars single-source (retention/ring/dedup/flush vs the timing registry) and closed reason/phase/tag/evidence-field enums",
 			"cmd": "node",
 			"args": ["tools/test/test-logger-scalars-single-source.cjs"],
@@ -226,7 +226,7 @@
 		},
 		{
 			"id": "js-0547",
-			"ordinal": 246,
+			"ordinal": 245,
 			"name": "logger lifecycle pairing on every driver (per file: a START has a SUCCESS, no TRACE outnumbers its DONE)",
 			"cmd": "node",
 			"args": ["tools/test/test-logger-lifecycle-pairing.cjs"],
@@ -234,7 +234,7 @@
 		},
 		{
 			"id": "js-0234",
-			"ordinal": 247,
+			"ordinal": 246,
 			"name": "log file names single-source (only the generated app_dirs data spells a log prefix)",
 			"cmd": "node",
 			"args": ["tools/test/test-log-file-names-single-source.cjs"],
@@ -242,7 +242,7 @@
 		},
 		{
 			"id": "js-0252",
-			"ordinal": 266,
+			"ordinal": 265,
 			"name": "keystats walker constants single source (bucket edges and caps: shared helpers vs both walkers)",
 			"cmd": "node",
 			"args": ["tools/test/test-walker-constants-single-source.cjs"],
@@ -250,7 +250,7 @@
 		},
 		{
 			"id": "js-0254",
-			"ordinal": 268,
+			"ordinal": 267,
 			"name": "HotPath segment inventory (every measured hot path declared with what it covers)",
 			"cmd": "node",
 			"args": ["tools/test/test-hotpath-segments-declared.cjs"],
@@ -258,7 +258,7 @@
 		},
 		{
 			"id": "js-0286",
-			"ordinal": 301,
+			"ordinal": 300,
 			"name": "metrics heatmap translation coverage",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-heatmap-translation.cjs"],
@@ -266,7 +266,7 @@
 		},
 		{
 			"id": "js-0287",
-			"ordinal": 302,
+			"ordinal": 301,
 			"name": "metrics rebuild banner (partial snapshots are labelled)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-rebuild-banner.cjs"],
@@ -274,7 +274,7 @@
 		},
 		{
 			"id": "js-0288",
-			"ordinal": 303,
+			"ordinal": 302,
 			"name": "metrics freshness banner (cached snapshots carry their date)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-freshness-banner.cjs"],
@@ -282,7 +282,7 @@
 		},
 		{
 			"id": "js-0330",
-			"ordinal": 347,
+			"ordinal": 346,
 			"name": "metrics menu: the two dashboard rows start with the same word and carry no verb in the 21 locales",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-open-rows-wording.cjs"],
@@ -290,7 +290,7 @@
 		},
 		{
 			"id": "js-0331",
-			"ordinal": 348,
+			"ordinal": 347,
 			"name": "report button is white on blue with enough contrast in both appearances (diagnostics and error windows)",
 			"cmd": "node",
 			"args": ["tools/test/test-report-button-contrast.cjs"],
@@ -298,7 +298,7 @@
 		},
 		{
 			"id": "js-0382",
-			"ordinal": 392,
+			"ordinal": 391,
 			"name": "metrics manifest payload contract (reader vocabulary reaches real consumers)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-manifest-contract.cjs"],
@@ -306,7 +306,7 @@
 		},
 		{
 			"id": "js-0383",
-			"ordinal": 393,
+			"ordinal": 392,
 			"name": "typing-speed source toggles (net expansion gain and filter semantics)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-speed-source-filters.cjs"],
@@ -314,7 +314,7 @@
 		},
 		{
 			"id": "js-0384",
-			"ordinal": 394,
+			"ordinal": 393,
 			"name": "Linux metrics SQLite bridge (persistent manifest + selected-range refresh)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-metrics-sqlite-bridge.cjs"],
@@ -322,7 +322,7 @@
 		},
 		{
 			"id": "js-0385",
-			"ordinal": 395,
+			"ordinal": 394,
 			"name": "Windows metrics range bridge (native selected date/app refresh)",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-metrics-range-bridge.cjs"],
@@ -330,7 +330,7 @@
 		},
 		{
 			"id": "js-0403",
-			"ordinal": 402,
+			"ordinal": 401,
 			"name": "pinned AHK timing copies match the shared timing registry",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-timings-single-source.cjs"],
@@ -338,7 +338,7 @@
 		},
 		{
 			"id": "js-0404",
-			"ordinal": 403,
+			"ordinal": 402,
 			"name": "SQLite event cursor numeric policy single source",
 			"cmd": "node",
 			"args": ["tools/test/test-sqlite-event-id-single-source.cjs"],
@@ -346,7 +346,7 @@
 		},
 		{
 			"id": "js-0406",
-			"ordinal": 405,
+			"ordinal": 404,
 			"name": "WPM readout constants single source (every canon key read by a driver, none restated)",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-constants-single-source.cjs"],
@@ -354,7 +354,7 @@
 		},
 		{
 			"id": "js-0407",
-			"ordinal": 406,
+			"ordinal": 405,
 			"name": "WPM strip darkening cross-driver drift (Lua model and AHK round-half-up on the canon factor; golden vectors)",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-color-normalisation-single-source.cjs"],
@@ -362,7 +362,7 @@
 		},
 		{
 			"id": "js-0413",
-			"ordinal": 411,
+			"ordinal": 410,
 			"name": "every dialog or notice that reports a fixable state offers its fix as an action (hardening-g)",
 			"cmd": "node",
 			"args": ["tools/test/test-hardening-g-fixable-errors-offer-an-action.cjs"],
@@ -370,7 +370,7 @@
 		},
 		{
 			"id": "compact-data-sql",
-			"ordinal": 426,
+			"ordinal": 425,
 			"name": "SQL compaction retains captured markers and refuses partial projections",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-data-sql.cjs"],
@@ -379,7 +379,7 @@
 		},
 		{
 			"id": "compact-data-sql-protocol",
-			"ordinal": 427,
+			"ordinal": 426,
 			"name": "SQL compaction wrapper receives native duration and exact failed-child diagnostics",
 			"cmd": "node",
 			"args": ["tools/test/test-compact-data-sql-protocol.cjs"],
@@ -387,7 +387,7 @@
 		},
 		{
 			"id": "metrics-collection-controls",
-			"ordinal": 442,
+			"ordinal": 441,
 			"name": "metrics menu carries no collection pause or session reset on any driver, command id or locale",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-collection-controls.cjs"],
@@ -395,7 +395,7 @@
 		},
 		{
 			"id": "keystats-sql-census",
-			"ordinal": 456,
+			"ordinal": 455,
 			"name": "keystats SQL census extractor counts concatenated statements once and groups CLI and in-process spellings by shape",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-sql-census.cjs"],
@@ -403,7 +403,7 @@
 		},
 		{
 			"id": "keystats-query-catalogue",
-			"ordinal": 457,
+			"ordinal": 456,
 			"name": "keystats named-query catalogue returns the legacy rows on a realistic fixture in both dialects and its compiled outputs are current",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-query-catalogue.cjs"],
@@ -411,7 +411,7 @@
 		},
 		{
 			"id": "keystats-sql-shared-spelling",
-			"ordinal": 476,
+			"ordinal": 475,
 			"name": "no keystats statement is spelled by hand in both Lua drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-sql-shared-spelling.cjs"],
@@ -419,7 +419,7 @@
 		},
 		{
 			"id": "keystats-write-catalogue",
-			"ordinal": 478,
+			"ordinal": 477,
 			"name": "keystats write statements of the catalogue leave the rows the legacy driver SQL left and render to the shared vectors",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-write-catalogue.cjs"],
@@ -427,7 +427,7 @@
 		},
 		{
 			"id": "legacy-folder-names",
-			"ordinal": 575,
+			"ordinal": 574,
 			"name": "legacy folder names (only the one-time migration spells a data folder of the builds before the single folder name)",
 			"cmd": "node",
 			"args": ["tools/test/test-legacy-folder-names.cjs"],
@@ -435,7 +435,7 @@
 		},
 		{
 			"id": "macos-config-folder",
-			"ordinal": 733,
+			"ordinal": 732,
 			"name": "macOS default configuration folder (the lower-case application folder under ~/.config declared once, generated outputs current, Windows and Linux unchanged)",
 			"cmd": "node",
 			"args": ["tools/test/test-macos-config-folder.cjs"],
@@ -444,7 +444,7 @@
 		},
 		{
 			"id": "js-metrics-app-unicode-search",
-			"ordinal": 736,
+			"ordinal": 735,
 			"name": "application filter matches canonically equivalent Unicode names",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-app-unicode-search.cjs"],
@@ -452,7 +452,7 @@
 		},
 		{
 			"id": "js-metrics-app-fallback-icon-unicode",
-			"ordinal": 738,
+			"ordinal": 737,
 			"name": "typing metrics fallback badges preserve Unicode initials",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-app-fallback-icon-unicode.cjs"],
@@ -460,7 +460,7 @@
 		},
 		{
 			"id": "typing-metrics-partial-live",
-			"ordinal": 739,
+			"ordinal": 738,
 			"name": "typing metrics partial live slots preserve calendar and selected-range ownership",
 			"cmd": "node",
 			"args": ["tools/test/test-typing-metrics-partial-live.cjs"],
@@ -468,7 +468,7 @@
 		},
 		{
 			"id": "js-crash-worker-partial-write",
-			"ordinal": 740,
+			"ordinal": 739,
 			"name": "Windows crash workers publish only complete reports after a refused write",
 			"cmd": "node",
 			"args": ["tools/test/test-crash-worker-partial-write.cjs"],
@@ -477,7 +477,7 @@
 		},
 		{
 			"id": "js-metrics-key-names",
-			"ordinal": 741,
+			"ordinal": 740,
 			"name": "metrics heatmap names its special keys from the key name table in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-key-names.cjs"],
@@ -485,7 +485,7 @@
 		},
 		{
 			"id": "js-metrics-maintenance",
-			"ordinal": 742,
+			"ordinal": 741,
 			"name": "dashboard export and purge: a tombstone purges every device in any replay order and the page answers only its own request",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-maintenance.cjs"],
@@ -493,7 +493,7 @@
 		},
 		{
 			"id": "keystats-roi-case-profile",
-			"ordinal": 743,
+			"ordinal": 742,
 			"name": "trigger ROI lowercase projection replays its qualified native Windows profile and rejects changed receipts",
 			"cmd": "node",
 			"args": ["tools/test/test-keystats-roi-case.cjs"],
@@ -501,7 +501,7 @@
 		},
 		{
 			"id": "js-windows-diagnostic-progress-reader",
-			"ordinal": 744,
+			"ordinal": 743,
 			"name": "Windows diagnostic worker commits its archive while the host reads its progress",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-windows-diagnostic-progress-reader.cjs"],
@@ -510,7 +510,7 @@
 		},
 		{
 			"id": "js-0546",
-			"ordinal": 745,
+			"ordinal": 744,
 			"name": "typing dashboard cards each say what they count (help text, WCAG 3.3.5)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-cards-explained.cjs"],
@@ -518,7 +518,7 @@
 		},
 		{
 			"id": "metrics-number-locale",
-			"ordinal": 746,
+			"ordinal": 745,
 			"name": "metrics pages format every number in the interface language (MET-07)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-number-locale.cjs"],
@@ -526,7 +526,7 @@
 		},
 		{
 			"id": "metrics-view-states",
-			"ordinal": 747,
+			"ordinal": 746,
 			"name": "metrics dashboards show their empty, error and value states (MET-13, MET-14, MET-16)",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-view-states.cjs"],
@@ -534,7 +534,7 @@
 		},
 		{
 			"id": "log-export-contract",
-			"ordinal": 748,
+			"ordinal": 747,
 			"name": "log export archive: generated data, every scrub rule exercised, field report scrubber agrees",
 			"cmd": "node",
 			"args": ["tools/test/test-log-export-contract.cjs"],
@@ -542,7 +542,7 @@
 		},
 		{
 			"id": "field-check-step-labels",
-			"ordinal": 813,
+			"ordinal": 812,
 			"name": "every literal field check step of the three drivers has its label in every locale",
 			"cmd": "node",
 			"args": ["tools/test/test-field-check-step-labels.cjs"],
@@ -550,7 +550,7 @@
 		},
 		{
 			"id": "metrics-shared-purity",
-			"ordinal": 814,
+			"ordinal": 813,
 			"name": "no shared metrics engine file opens a file, reads the clock or resolves a driver path; the list of the files that still do only shrinks",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-shared-purity.cjs"],
@@ -558,7 +558,7 @@
 		},
 		{
 			"id": "js-0566",
-			"ordinal": 823,
+			"ordinal": 822,
 			"name": "a private-root WPM child stages and loads the canon it reads",
 			"cmd": "node",
 			"args": ["tools/test/test-wpm-child-fixture-canon.cjs"],
@@ -566,7 +566,7 @@
 		},
 		{
 			"id": "metrics-wpm-canon",
-			"ordinal": 824,
+			"ordinal": 823,
 			"name": "the shared web pages' words per minute (metrics_wpm.js) replays the same vectors as the Lua drivers' metrics.lua canon and counts the same characters per word",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-wpm-canon.cjs"],
@@ -574,7 +574,7 @@
 		},
 		{
 			"id": "metrics-web-recorder",
-			"ordinal": 839,
+			"ordinal": 838,
 			"name": "the web typing recorder replays the shared WPM, live-speed and session corpora through the metrics canon, and its n-grams score in the analyser as the analyser's own count of the same text",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-metrics-web-recorder.cjs"],
@@ -582,7 +582,7 @@
 		},
 		{
 			"id": "js-ledger-row-format",
-			"ordinal": 842,
+			"ordinal": 841,
 			"name": "the typing ledger's row rule has one source, and every driver writes only its compact keystroke metadata",
 			"cmd": "node",
 			"args": ["tools/test/test-ledger-row-format.cjs"],
@@ -590,7 +590,7 @@
 		},
 		{
 			"id": "js-metrics-vault-codec",
-			"ordinal": 844,
+			"ordinal": 843,
 			"name": "the metrics vault corpus (envelope version 2, key ids, recovery codes) matches an independent implementation",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-vault-codec.cjs"],
@@ -598,7 +598,7 @@
 		},
 		{
 			"id": "metrics-formatter-reuse",
-			"ordinal": 869,
+			"ordinal": 868,
 			"name": "the typing dashboard builds one date formatter for its calendar and one number formatter per style",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-formatter-reuse.cjs"],
@@ -606,7 +606,7 @@
 		},
 		{
 			"id": "metrics-hotstrings",
-			"ordinal": 872,
+			"ordinal": 871,
 			"name": "hotstring statistics: the shared ranking and habit rules, and the dashboard card that draws them on the real page for the three hosts, names triggers as text and only from the host's rows",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hotstrings.cjs"],
@@ -614,7 +614,7 @@
 		},
 		{
 			"id": "ui-translated-elements-hold-text-only",
-			"ordinal": 874,
+			"ordinal": 873,
 			"name": "every shared page that loads i18n.js translates elements that hold text only, so no translation removes a button",
 			"cmd": "node",
 			"args": ["tools/test/test-ui-translated-elements-hold-text-only.cjs"],
@@ -622,7 +622,7 @@
 		},
 		{
 			"id": "metrics-passive-partition",
-			"ordinal": 951,
+			"ordinal": 950,
 			"name": "metrics windows never subtract lock and sleep from application time",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-passive-partition.cjs"],
@@ -630,7 +630,7 @@
 		},
 		{
 			"id": "metrics-windows-weight",
-			"ordinal": 953,
+			"ordinal": 952,
 			"always": true,
 			"name": "metrics windows load no more bytes than their budget",
 			"cmd": "node",
@@ -639,7 +639,7 @@
 		},
 		{
 			"id": "metrics-hands",
-			"ordinal": 955,
+			"ordinal": 954,
 			"name": "the typing window gives each finger to the hand that has it",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-hands.cjs"],
@@ -647,7 +647,7 @@
 		},
 		{
 			"id": "metrics-words",
-			"ordinal": 957,
+			"ordinal": 956,
 			"name": "metrics: one name per speed unit, in every language",
 			"cmd": "node",
 			"args": ["tools/test/test-metrics-words.cjs"],
@@ -655,7 +655,7 @@
 		},
 		{
 			"id": "windows-group7-send-bindings",
-			"ordinal": 1202,
+			"ordinal": 1201,
 			"name": "the manual Windows send probe binds sources that exist",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-group7-send-bindings.cjs"],

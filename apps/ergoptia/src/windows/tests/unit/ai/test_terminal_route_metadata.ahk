@@ -1,4 +1,4 @@
-﻿; tests/unit/ai/nav_event_owner/test_terminal_route_metadata.ahk
+﻿; tests/unit/ai/test_terminal_route_metadata.ahk
 
 ; ==============================================================================
 ; MODULE: Terminal Route Metadata Adapter Tests
@@ -1792,7 +1792,7 @@ _TRE_Build() {
 		"one hundred controlled source keys retain both levels and all sixteen natural modifier identities")
 	AssertEqual(216, Candidate["recipes"].Count, "the recipe inventory matches the complete descriptor count")
 	AssertEqual(8640, _LLM_NavEventOwnerTerminalRouteMarshal(Candidate["routes"]).Size,
-		"the complete builder result crosses the same exact-count marshaller")
+		"the complete builder result crosses the same exact-count marshaler")
 	for Reason in Candidate["unconverted"]
 		AssertFalse(InStr(Reason, "registration capacity"), "no old capacity refusal hides a dropped descriptor")
 }

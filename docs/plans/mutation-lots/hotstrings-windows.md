@@ -26,7 +26,7 @@ The figures of « State » and of « Scores » are those **before** this work: n
   **Every other file is still to be measured on this branch.**
 - **Tool:** `ahk-runner.cjs` does not follow `#Include %A_ScriptDir%/../…`. Until it is repaired, a measuring
   copy needs in `run_all.ahk`, uncommitted, before « The tests the modules of packages/ keep », the includes of
-  `core/ui/adapters/terminal_output_sendinput`, `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
+  `metrics/engine/perf/hotpath_profiler`, `hotstrings/hotstrings`,
   `hotstrings/engine/catalogue/{helpers,autocorrection,distances}` and
   `hotstrings/ui/{hotstrings_config_window/webview,personal_info_editor/init}`.
 - **Three TOML tests of dev expect something else here** (`test_config_snapshot_steps`, `test_config_loading_steps`,

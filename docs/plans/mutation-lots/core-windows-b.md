@@ -194,9 +194,6 @@ Dead: killed or timed out. New test: aimed at by a test the tool has not run yet
 | `{ergoptia.windows}/core/ui/adapters/native_text.ahk`               | 65      |
 | `{ergoptia.windows}/core/ui/adapters/notice_banner.ahk`             | 96      |
 | `{ergoptia.windows}/core/ui/adapters/page_background.ahk`           | 92      |
-| `{ergoptia.windows}/core/ui/adapters/terminal_output_custody.ahk`   | 1948    |
-| `{ergoptia.windows}/core/ui/adapters/terminal_output_preview.ahk`   | 266     |
-| `{ergoptia.windows}/core/ui/adapters/terminal_output_sendinput.ahk` | 157     |
 | `{ergoptia.windows}/core/ui/adapters/tooltip_renderer.ahk`          | 140     |
 | `{ergoptia.windows}/core/ui/adapters/webview_profiles.ahk`          | 252     |
 | `{ergoptia.windows}/core/ui/engine/caret_geometry.ahk`              | 226     |

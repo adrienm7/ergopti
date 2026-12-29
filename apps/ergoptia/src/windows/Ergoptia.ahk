@@ -546,9 +546,6 @@ if IsSet(UIA)
 #Include core/network/adapters/wifi_probe.ahk
 #Include platform/input/keyboard_hook.ahk
 #Include ai/adapters/nav_event_owner.ahk
-#Include core/ui/adapters/terminal_output_preview.ahk
-#Include core/ui/adapters/terminal_output_custody.ahk
-#Include core/ui/adapters/terminal_output_sendinput.ahk
 #Include ai/adapters/automation.ahk
 #Include shortcuts/adapters/mouse_control.ahk
 #Include platform/focus/window_manager.ahk

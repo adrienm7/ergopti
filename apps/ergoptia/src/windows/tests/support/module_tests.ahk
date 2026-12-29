@@ -277,8 +277,6 @@ IsModuleTest(Name) {
 		Names["unit/ai/nav_event_owner/test_surface_token_ownership.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_suspend_fences.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_terminal_capture_admission.ahk"] := true
-		Names["unit/ai/nav_event_owner/test_terminal_output_missing_guards.ahk"] := true
-		Names["unit/ai/nav_event_owner/test_terminal_output_preview.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_transition_edges.ahk"] := true
 		Names["unit/ai/nav_event_owner/test_val_chord_insert.ahk"] := true
 		Names["unit/ai/navigation/test_accept_claim_dispatch.ahk"] := true
@@ -2247,8 +2245,6 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_surface_token_ownership.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_suspend_fences.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_capture_admission.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_missing_guards.ahk
-#Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_terminal_output_preview.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_transition_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/nav_event_owner/test_val_chord_insert.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/navigation/test_accept_claim_dispatch.ahk
