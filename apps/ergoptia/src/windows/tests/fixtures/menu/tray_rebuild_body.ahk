@@ -440,23 +440,26 @@ Case_LiveRequestDuringAPass() {
 	}
 }
 
-; The last look before the owner lets go: a request made there is served too.
-Case_LiveRequestAtTheLastLook() {
-	for Fails in [false, true] {
-		Settle()
-		Idle := 0
-		LastLook(*) {
-			Idle += 1
-			Called("idle")
-			if Idle > 1
-				return
-			RebuildHotstringsLive()
-			if Fails
-				throw Error("broken")
-		}
-		Expect(true, RebuildHotstringsLive((*) => Called("pass"), LastLook), "look " . A_Index . " serves the late request")
-		Expect("pass | idle | pass | idle", Calls(), "look " . A_Index . " runs one more pass")
+; Requests another pass at the last look before the owner lets go, which then fails or not.
+LateRequest(Fails, Look) {
+	Idle := 0
+	LastLook(*) {
+		Idle += 1
+		Called("idle")
+		if Idle > 1
+			return
+		RebuildHotstringsLive()
+		if Fails
+			throw Error("broken")
 	}
+	Settle()
+	Expect(true, RebuildHotstringsLive((*) => Called("pass"), LastLook), "look " . Look . " serves the late request")
+	Expect("pass | idle | pass | idle", Calls(), "look " . Look . " runs one more pass")
+}
+
+Case_LiveRequestAtTheLastLook() {
+	for Fails in [false, true]
+		LateRequest(Fails, A_Index)
 	Settle()
 	Expect("Error: broken", Thrown(() => RebuildHotstringsLive((*) => Called("pass"), (*) => Raise(Error("broken")))),
 		"a failure there without a request reaches the caller")
