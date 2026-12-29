@@ -217,6 +217,9 @@ _TSWE_Shutdown(Id, Fn) {
 }
 
 _TSWE_ExitTransfers() {
+	global _UpdaterSwapTransactionCounter
+	; Not the first swap of this run: its number is no default a call could fall back on.
+	_UpdaterSwapTransactionCounter += 1
 	_TSWE_With(Check)
 	Check(Install, Stand, Owner) {
 		global _UpdaterDownloadInProgress, _UpdaterDownloadArtifacts, _UpdaterDownloadStartedTick, _UpdaterSwapOwner

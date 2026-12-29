@@ -168,7 +168,7 @@ _UpdReq_Publication() {
 	AssertEqual("warning|" . t("updater.title_update") . "|" . t("script_control.paused"), Notices.Seen[1])
 	AssertEqual("", Log(Second, true, true), "nor told again once it was shown")
 	AssertEqual(0, _UpdaterPendingManualPauseNoticeCount)
-	AssertEqual("", UpdaterLog_Of(() => _Updater_QueueManualPauseNotice(0)), "no request, no notice")
+	AssertEqual("", UpdaterLog_Of(() => AssertEqual(false, _Updater_QueueManualPauseNotice(0))), "no request, no notice")
 	AssertEqual(0, _UpdaterPendingManualPauseNoticeCount)
 }
 Test("Request identity: an answer that may not be shown leaves its trace (request-identity)",
