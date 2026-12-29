@@ -219,12 +219,12 @@ shows them in a feature table, one GIF per row.
 
 ### Visual language
 
-- Ground: the site's navy gradient (hsl 205 100% 5% → hsl 207 100% 32%).
-- Accents: brand blue `rgb(49,190,255)`, blue gradient `#3088ed → #02c9db`,
-  the name gradient `#0084ff → #4af0ff → #c1d6ff → #ff40fc → #ff2a2a`.
+- Ground, inks, keys and blue: the site's design tokens in its dark theme
+  (`apps/site/src/web/lib/design/tokens.json`), read from their generated file.
+- Product names: the hues the site gives the fingers, left to right.
 - Feature colors come from the driver tooltips: magic ★ `#e53935`,
   autocorrect `#43a047`, rolls `#1e88e5`, personal `#8e8e93`, AI `#ec407a`.
-- Type: Noto Sans for copy, a monospace for typed text.
+- Type: Inter Tight, the site's, for copy, a monospace for typed text.
 - Motion: one easing everywhere, `cubic-bezier(0.16, 1, 0.3, 1)`; springs for
   entrances; nothing moves without a reason.
 - Every scene opens with a chapter label that mirrors the tray menu
