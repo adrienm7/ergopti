@@ -82,6 +82,22 @@ _LPSW_CheckBlocks(Rows) {
 			"<" . Row[1] . "> tail <" . Row[2] . "> block <" . Row[3] . ">")
 }
 
+; What only looks like a blank stays a character of the text: the marks that open a
+; Spanish sentence, a per mille sign, and two no-break spaces before a bracket.
+_LPSW_NoBlank() {
+	After := "Hola a todos mis tres amigos, hoy por la tarde voy al parqe"
+	for Mark in ["¡", "‰"] {
+		Record := LLM_Parser_ProcessPrediction("Dice: " . Mark . After, "voy al parqe", _LPCR_Tagged("voy al parque", "mañana"))
+		AssertEqual(SubStr(After, 5), Record["span"], Mark . " starts the window: its cut word is left out")
+		Record := LLM_Parser_ProcessPrediction(Mark . "Hola amgo", Mark . "Hola amgo", _LPCR_Tagged(Mark . "Hola amigo", "mio"))
+		AssertEqual("2 <igo mio> < mio> c- =[am] +[i] =[go]", _LPCR_Line(Record), Mark . " starts the correction and stays")
+	}
+	After := "xxxxxola a todos" . Chr(0x00A0) . Chr(0x202F) . "] mis amigos, hoy por la tarde voy al parqe"
+	Record := LLM_Parser_ProcessPrediction("Dice: " . After, "voy al parqe", _LPCR_Tagged("voy al parque", "luego"))
+	AssertEqual(SubStr(After, InStr(After, " ")), Record["span"], "a window is cut at its first blank, whatever it holds")
+}
+Test("LLM parser shown: a sign is no blank at the start of a text", _LPSW_NoBlank)
+
 _LPSW_Tails() {
 	Before := "Bonjour Madame, je vous écris au sujet de la réunion que nous avons eue. "
 	_LPSW_CheckBlocks([
@@ -133,6 +149,8 @@ _LPSW_NothingOffered() {
 		AssertEqual(" mutated", LLM_Parser_ProcessPrediction("le", "le", Block)["to_type"], Block)
 	AssertEqual("mutated", LLM_Parser_ProcessPrediction("le ", "le ", "NEXT_WORDS: mutated")["to_type"], "after a typed space too")
 	AssertEqual("", LLM_Parser_ProcessPrediction("mot", "mot", "un deux", 3), "fewer words than asked for")
+	AssertEqual(" rewrite: Salut", LLM_Parser_ProcessPrediction("Bonjour", "Bonjour", "rewrite" . Chr(1) . ": Salut")["to_type"],
+		"a word cut from its colon is no label")
 }
 Test("LLM parser shown: an answer that offers nothing is empty", _LPSW_NothingOffered)
 
@@ -148,6 +166,7 @@ _LPSW_Warnings(Text, Tail, Block) {
 _LPSW_Refusals() {
 	Long := _LPCR_Repeat("a", 4097), Wide := _LPCR_Repeat("a", 510)
 	for Row in [["mot", "mot", Map(), "", "an object is no model text"], ["mot", "mot", 12, "", "nor is a number"],
+			[_LPCR_Repeat("é", 3000), "é", "  ", "", "a blank answer to a long text"],
 			["trois.", "trois.", "trois", "", "an answer that repeats the text"],
 			["les chats", "les chats", "REWRITE: les chat", "", "a letter to erase and nothing to type"],
 			["mot", "mot", Long, "Prediction refused: raw text exceeds the shared parser resource limits.", "a runaway answer"],
