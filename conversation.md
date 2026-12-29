@@ -4047,6 +4047,6 @@ All five lots of this container are handled; it stops here.
 - **Checks:** `verify-change --range=origin/dev..HEAD` and the pre-push hook, no red. The whole Windows suite under Wine on `81f30050c7`: 34,754 passed, 2 red, 395 on the Wine ledger, 144 skipped by the tests themselves (118 need real key input). The two reds: a layout test that lost the foreground (green alone), and the state check on `typed_sum.ahk`, **already red on `dev`**, repaired in `d2ca749e8b`.
 - **Not run:** the native Linux gates this host lacks (updater temp and archive, managed HTTP, Nix, portable network), the checks that need Windows, macOS or Swift. The CI has to say.
 - **New here, in shipped code:** `81f30050c7`, Linux: a press that beats a late tick keeps the modifier of its tap dance (Windows had the correction, Linux the bug).
-- **Read:** the shipped changes of the drivers, one by one. Not read a second time by me: those of the web pages and of the tool scripts, which each lot checked.
+- **Read:** the shipped changes of the drivers, the web pages and the tool scripts. One needs the Windows PC: `0e96effa50` re-pins the key-combination cohort frame (the old pin refused every run), and the cohorts have to be qualified there again.
 - **Quality counts only fall:** 13 of the code baseline, 2 of the path literals.
 - 28 sessions are at work on the other lots; the next set will be `mutation/integration-7`.
