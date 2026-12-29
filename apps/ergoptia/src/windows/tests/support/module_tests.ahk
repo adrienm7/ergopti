@@ -332,6 +332,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/prediction/parser/test_parser_journal.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_plain_completions.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_repeated_words.ahk"] := true
+		Names["unit/ai/prediction/parser/test_parser_shown_words.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_text_and_tokens.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_ties_and_sizes.ahk"] := true
 		Names["unit/ai/prediction/parser/test_parser_typed_words_kept.ahk"] := true
@@ -379,6 +380,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/servers/managed/test_managed_flow_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_owner_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_pull_edges.ahk"] := true
+		Names["unit/ai/servers/managed/test_managed_quiet_answers.ahk"] := true
 		Names["unit/ai/servers/managed/test_managed_race_edges.ahk"] := true
 		Names["unit/ai/servers/managed/test_runtime_owner_edges.ahk"] := true
 		Names["unit/ai/servers/test_crash_orphan_cleanup.ahk"] := true
@@ -2302,6 +2304,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_journal.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_plain_completions.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_repeated_words.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_shown_words.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_text_and_tokens.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_ties_and_sizes.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/prediction/parser/test_parser_typed_words_kept.ahk
@@ -2349,6 +2352,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_flow_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_pull_edges.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_quiet_answers.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_managed_race_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/managed/test_runtime_owner_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_crash_orphan_cleanup.ahk
