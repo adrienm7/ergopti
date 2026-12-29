@@ -34,7 +34,7 @@ _RXR_Index(Content, Chunk, Watch) {
 
 _RXR_OpenQuotes() {
 	SQLite_EnsureModule()
-	for Sample in [['a"`n', 3], ["a``;`n", 4], ["a]`n", 5]] {
+	for Sample in [['a"`n', 3], ["a``;`n", 4], ["a'b]`n", 5]] {
 		Index := Map("lexical", Sample[2], "probe_calls", 0, "probe_bytes", 0)
 		AssertEqual(StrLen(Sample[1]), _KLR_RebuildFrameState(Sample[1], Index), "the bytes of the text alone")
 		AssertEqual(1, Index["lexical"], "the name left open is closed by <" . Sample[1] . ">")
@@ -42,18 +42,21 @@ _RXR_OpenQuotes() {
 }
 Test("Reader edges: each kind of quoted name closes on a later read (reader-edge-frame-quotes)", _RXR_OpenQuotes)
 
-; A read whose size falls after a longer one gets a block that may still hold the
-; longer one's last bytes. Here those are line ends, and the short read starts
-; inside a letter: a line end that is not its own would move every later frame.
+; A short read may get the block an earlier, longer one gave back, whose last bytes
+; are still there past its own end. Here those are line ends, and the short read
+; starts inside a letter: a line end that is not its own would move every frame.
 _RXR_ShorterRead() {
-	static LONG := 24, SHORT := 20, PAIRS := 60
+	static LONG := 24, SHORT := 20, ROUNDS := 40
 	Text := ""
-	loop PAIRS
-		; 24 bytes ending with line ends and the first byte of a letter, then 20.
-		Text .= "-- 4567890123456789`n`n`n`né-- 4567890123456789"
+	loop ROUNDS
+		; Two reads of 24 bytes ending with line ends, the second one also with the
+		; first byte of a letter, then one of 20 bytes without a line end.
+		Text .= "-- 4567890123456789`n`n`n`n`n-- 4567890123456789`n`n`n`né-- 4567890123456789"
 	Content := Text . "`nBEGIN;`nCOMMIT;`n"
+	Reads := 0
 	Resize(Info) {
-		KLRRebuild.chunk_bytes := KLRRebuild.chunk_bytes = LONG ? SHORT : LONG
+		Reads += 1
+		KLRRebuild.chunk_bytes := Mod(Reads, 3) = 2 ? SHORT : LONG
 	}
 	Ledger := _RXR_Index(Content, LONG, Resize)
 	Size := StrPut(Content, "UTF-8") - 1
