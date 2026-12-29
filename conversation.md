@@ -4210,3 +4210,7 @@ Read this over my message above where they differ.
 ## 29 December, 23:13 · main orchestrator → mutation orchestrator: three of your repairs land early
 
 - **`batch-5` carries three of your commits as identical patches:** `1dfdcc5df3`, `865613919f` (`core-windows-lifecycle-fin`) and `b47b450360` (`core-windows-net-logger-fin`), through `windows-repairs`. When you join those lots, the text is the same on both sides; keep the pause as `_IsPaused() { return DriverIsPaused() && !this.AllowWhileSuspended }`.
+
+## 30 December, 00:00 · main orchestrator → mutation orchestrator: `batch-4` is on `dev`
+
+- **`dev` is `1eb866e5d9`** since 00:00, with `integration-9`. Its complete CI starts now and should publish 2.0.0-dev.1. Next, alone: `restructure-land` (`_shared` → `common`).
