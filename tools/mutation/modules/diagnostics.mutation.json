@@ -1137,7 +1137,7 @@
 			"original": "+",
 			"replacement": "-",
 			"occurrence": 1,
-			"reason": "The number of a new window, taken down by one: every check of the number also asks for the very window, which WebKit creates anew at each opening."
+			"reason": "The number of a new window, taken down by one: a check of the number also asks for the very window, which WebKit creates anew at each opening; the one that does not, at the end of a close, follows a native close during which no window opens or closes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
@@ -1145,7 +1145,7 @@
 			"original": "+",
 			"replacement": "-",
 			"occurrence": 2,
-			"reason": "The number after the window was closed by its box, taken down by one: every check of the number also asks for the very window, which WebKit creates anew at each opening."
+			"reason": "The number after the window was closed by its box, taken down by one: a check of the number also asks for the very window, which WebKit creates anew at each opening; the one that does not, at the end of a close, follows a native close during which no window opens or closes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
@@ -1153,7 +1153,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "The number of a new window, moved by two: every check of the number also asks for the very window, which WebKit creates anew at each opening."
+			"reason": "The number of a new window, moved by two: a check of the number also asks for the very window, which WebKit creates anew at each opening; the one that does not, at the end of a close, follows a native close during which no window opens or closes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
@@ -1161,7 +1161,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "The number after the window was closed by its box, moved by two: every check of the number also asks for the very window, which WebKit creates anew at each opening."
+			"reason": "The number after the window was closed by its box, moved by two: a check of the number also asks for the very window, which WebKit creates anew at each opening; the one that does not, at the end of a close, follows a native close during which no window opens or closes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
@@ -1990,7 +1990,7 @@
 			"original": "_window_generation = _window_generation + 1",
 			"replacement": "do end",
 			"occurrence": 1,
-			"reason": "The number of a new window, left as it was: every check of the number also asks for the very window, which WebKit creates anew at each opening."
+			"reason": "The number of a new window, left as it was: a check of the number also asks for the very window, which WebKit creates anew at each opening; the one that does not, at the end of a close, follows a native close during which no window opens or closes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/core.lua",
@@ -1998,7 +1998,7 @@
 			"original": "_window_generation = _window_generation + 1",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "The number after the window was closed by its box, left as it was: every check of the number also asks for the very window, which WebKit creates anew at each opening."
+			"reason": "The number after the window was closed by its box, left as it was: a check of the number also asks for the very window, which WebKit creates anew at each opening; the one that does not, at the end of a close, follows a native close during which no window opens or closes."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
@@ -2170,14 +2170,6 @@
 			"source": "if not ok or not handle then return false end",
 			"original": "not ok or not handle",
 			"replacement": "false",
-			"occurrence": 1,
-			"reason": "A trail that could not be opened for a line: the protected writes and the close then fail on what was handed back, and the answer is false as well."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/reload_breadcrumb.lua",
-			"source": "if not ok or not handle then return false end",
-			"original": "not ok or not handle",
-			"replacement": "false",
 			"occurrence": 2,
 			"reason": "A trail that could not be opened at boot: the protected size read then fails on what was handed back, and the answer is false as well."
 		},
@@ -2186,16 +2178,8 @@
 			"source": "if not ok or not handle then return false end",
 			"original": "or",
 			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A trail refused for a line, whether opening it raised or not, then goes on: the protected writes and the close fail on the missing handle or on the error text, and the answer is false as well."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/reload_breadcrumb.lua",
-			"source": "if not ok or not handle then return false end",
-			"original": "or",
-			"replacement": "and",
 			"occurrence": 2,
-			"reason": "A trail refused at boot, whether opening it raised or not, then goes on: the protected size read fails on the missing handle or on the error text, and the answer is false as well."
+			"reason": "A trail refused at boot, whether opening it raised or not, then goes on: the protected size read fails on the missing handle or on the error text, which have no seek, and the answer is false as well."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/helpers.lua",
@@ -2611,64 +2595,8 @@
 			"source": "_pump_generation = _pump_generation + 1",
 			"original": "_pump_generation = _pump_generation + 1",
 			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The step taken before the cleanup of a timer left by a failed start or stop, skipped: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "_pump_generation = _pump_generation + 1",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "The step taken by a new start, skipped: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "_pump_generation = _pump_generation + 1",
-			"replacement": "do end",
 			"occurrence": 3,
-			"reason": "The step taken when a start could not be armed, skipped: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "_pump_generation = _pump_generation + 1",
-			"replacement": "do end",
-			"occurrence": 4,
-			"reason": "The step taken by stop, skipped: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 1,
-			"reason": "The step taken before the cleanup of a timer left by a failed start or stop, taken backwards: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 2,
-			"reason": "The step taken by a new start, taken backwards: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 3,
-			"reason": "The step taken when a start could not be armed, taken backwards: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "_pump_generation = _pump_generation + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 4,
-			"reason": "The step taken by stop, taken backwards: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
+			"reason": "The step taken when a start could not be armed, skipped: its own callback needs a committed pump, which only a later start brings, and that start takes a step of its own; an outer start under way was already overtaken by the step this one took first."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
@@ -2676,7 +2604,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "The step taken before the cleanup of a timer left by a failed start or stop, taken twice: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
+			"reason": "The step taken before the cleanup of a leftover timer, taken twice: a callback only asks whether the number is still the one it was armed with, and every step still only raises it."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
@@ -2684,7 +2612,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "The step taken by a new start, taken twice: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
+			"reason": "The step taken by a new start, taken twice: a callback only asks whether the number is still the one it was armed with, and every step still only raises it."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
@@ -2692,7 +2620,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 3,
-			"reason": "The step taken when a start could not be armed, taken twice: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
+			"reason": "The step taken when a start could not be armed, taken twice: a callback only asks whether the number is still the one it was armed with, and every step still only raises it."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
@@ -2700,7 +2628,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 4,
-			"reason": "The step taken by stop, taken twice: the pump callback also asks for its own timer handle, a new one from the scheduler of Hammerspoon at each start, and for a committed pump, so a callback of an earlier pump stays refused whatever the number."
+			"reason": "The step taken by stop, taken twice: a callback only asks whether the number is still the one it was armed with, and every step still only raises it."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
@@ -3023,38 +2951,6 @@
 			"reason": "finished is set in this branch only after run_finished, so inside the run callback both are true or both false."
 		},
 		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_check/apple_shortcuts.lua",
-			"source": "run_finished = true",
-			"original": "run_finished = true",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "A shortcut that could not start: only the report of a step, which cannot come back into this check, runs before finish_once marks the check finished, and the late answer asks for that mark too."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_check/apple_shortcuts.lua",
-			"source": "run_finished = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "A shortcut that could not start: only the report of a step, which cannot come back into this check, runs before finish_once marks the check finished, and the late answer asks for that mark too."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_check/apple_shortcuts.lua",
-			"source": "listed = true",
-			"original": "listed = true",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "A listing that was refused: only the reports of its steps, which cannot come back into this check, run before finish_once marks the check finished, and the late listing asks for that mark too."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_check/apple_shortcuts.lua",
-			"source": "listed = true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "A listing that was refused: only the reports of its steps, which cannot come back into this check, run before finish_once marks the check finished, and the late listing asks for that mark too."
-		},
-		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/guided.lua",
 			"source": "local digits = tostring(value or \"\"):match(\"^(%d+)\")",
 			"original": "\"\"",
@@ -3226,7 +3122,7 @@
 			"original": "not current()",
 			"replacement": "false",
 			"occurrence": 3,
-			"reason": "The start of a launcher: each of its callers has just asked the same question, only text is built in between, and a request that ended stays ended."
+			"reason": "The start of a launcher: each of its callers has just asked the same question, only text is built in between, and the owner of the request answers from its state alone."
 		},
 		{
 			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/report.lua",
@@ -3242,7 +3138,7 @@
 			"original": "not current()",
 			"replacement": "false",
 			"occurrence": 6,
-			"reason": "After the start was logged: only the text of the document is built before the same question is asked again, and that is no port nor log of the action."
+			"reason": "After the start was logged: only the notice is looked up, a key every catalog has, and the text of the document built before the same question is asked again; the logger ends no request."
 		},
 		{
 			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/report.lua",

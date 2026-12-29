@@ -2150,14 +2150,6 @@
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 1,
-			"reason": "A refusal: only a transaction overtaken by another request while its predecessor was settling tells the two tests apart, and the one path left to refuse it, a terminal callback that raised, needs the logger or a pure text to raise, which neither does; every other caller has just asked the same question."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
-			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 1,
