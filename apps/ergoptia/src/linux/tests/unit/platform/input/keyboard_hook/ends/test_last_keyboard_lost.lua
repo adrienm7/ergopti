@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_last_keyboard_lost.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_last_keyboard_lost.lua
 
 --- ==============================================================================
 --- MODULE: What The Mouse Did When The Last Keyboard Went

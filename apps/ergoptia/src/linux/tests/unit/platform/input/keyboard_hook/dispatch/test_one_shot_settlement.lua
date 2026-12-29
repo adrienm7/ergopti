@@ -164,7 +164,9 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 			assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(2, change) }), KEPT, name)
 		end
 	end)
+end)
 
+helpers.describe("one-shot settlement: an engine asked again", function()
 	helpers.it("is settled later when its last answer is not the rows it gave first", function()
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() return { owed(SHIFT) } end) }), let_go(1), "a copy")
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() error("engine fault") end) }), let_go(1), "a failure")

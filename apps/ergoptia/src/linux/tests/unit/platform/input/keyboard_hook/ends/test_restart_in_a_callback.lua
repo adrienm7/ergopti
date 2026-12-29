@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_restart_in_a_callback.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_restart_in_a_callback.lua
 
 --- ==============================================================================
 --- MODULE: A Capture Started Again From A Callback Of The Mouse

@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_held_when_unplugged.lua
+--- tests/unit/platform/input/keyboard_hook/taken/test_held_when_unplugged.lua
 
 --- ==============================================================================
 --- MODULE: A Taken Press Ends With Its Keyboard

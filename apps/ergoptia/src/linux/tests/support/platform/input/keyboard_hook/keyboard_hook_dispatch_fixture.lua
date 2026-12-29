@@ -18,8 +18,8 @@ local M = {}
 local HOOK, READER, WRITER = "platform.input.keyboard_hook", "platform.input.evdev_reader", "platform.input.uinput_writer"
 local XKB, FINDER, ISSUER = "layouts.adapters.xkb_capture", "hotstrings.engine.device_finder", "keyboard.engine.keys.combination_engine"
 local CLOCK, LOGGER, PERF = "core.logger.engine.monotonic", "core.logger.engine.shim", "core.logger.engine.perf_counters"
-local FOCUS = "platform.focus.window_info"
-local REPLACED = { HOOK, READER, WRITER, XKB, FINDER, ISSUER, CLOCK, LOGGER, PERF, FOCUS }
+local FOCUS, TAKEN = "platform.focus.window_info", "platform.input.taken_presses"
+local REPLACED = { HOOK, READER, WRITER, XKB, FINDER, ISSUER, CLOCK, LOGGER, PERF, FOCUS, TAKEN }
 
 M.EV_SYN, M.EV_KEY, M.EV_REL, M.EV_ABS = 0, 1, 2, 3
 M.KEYBOARD, M.SECOND, M.MOUSE = "/dev/input/kb0", "/dev/input/kb1", "/dev/input/mouse0"
@@ -148,7 +148,7 @@ local function install(s, options)
 	package.loaded[ISSUER] = s.issuer
 	package.loaded[FOCUS] = { getFocused = function() return s.focused end }
 	-- The hook trusts only a reader its own load built.
-	package.loaded[READER], package.loaded[HOOK] = options.warm_reader and reader or nil, nil
+	package.loaded[READER], package.loaded[HOOK], package.loaded[TAKEN] = options.warm_reader and reader or nil, nil, nil
 	package.preload[READER] = function() return reader end
 	s.writer = helpers.load_module(WRITER)
 	s.writer._set_backend(wire_backend(s))

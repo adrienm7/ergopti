@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/lifecycle/test_restart_and_loss.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_restart_and_loss.lua
 
 --- ==============================================================================
 --- MODULE: What A Restart, A Loss Or A New Keyboard Leaves Behind
@@ -14,19 +14,8 @@ local Session = require("tests.support.platform.keyboard_hook_lifecycle.session"
 local assert_eq = helpers.assert_eq
 local LEFT, RIGHT, MOUSE, THIRD = "/dev/input/event1", "/dev/input/event2", "/dev/input/event3", "/dev/input/event4"
 local A, B, CTRL = 30, 48, 29
-local SYN_DROPPED, SYN_REPORT = 3, 0
 
 local function yes() return true end
-
---- Tells the hook that the queue of a keyboard lost events, then that it is whole.
-local function lose_events(w, path)
-	for _, code in ipairs({ SYN_DROPPED, SYN_REPORT }) do
-		w.stamp = w.stamp + 1000
-		w.queues[path] = w.queues[path] or {}
-		table.insert(w.queues[path], { type = 0, code = code, value = 0, timestamp_us = w.stamp })
-	end
-	w.hook.pump()
-end
 
 helpers.describe("keyboard hook: keys held while a keyboard is plugged in", function()
 	helpers.it("are still counted down for the engine, whatever key moves next", function()
@@ -59,7 +48,7 @@ helpers.describe("keyboard hook: a recovery from lost events", function()
 				w.map = w.map + 1
 				return true
 			end, yes), true)
-			lose_events(w, LEFT)
+			w.lose_events(LEFT)
 			assert_eq(w.hook.isRunning(), true)
 		end)
 	end)

@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/lifecycle/test_held_while_another_loses.lua
+--- tests/unit/platform/input/keyboard_hook/taken/test_held_while_another_loses.lua
 
 --- ==============================================================================
 --- MODULE: A Key Held While Another Keyboard Loses Events
@@ -15,19 +15,8 @@ local Session = require("tests.support.platform.keyboard_hook_lifecycle.session"
 local assert_eq = helpers.assert_eq
 local LEFT, RIGHT = "/dev/input/event1", "/dev/input/event2"
 local A, SHIFT = 30, 42
-local SYN_DROPPED, SYN_REPORT = 3, 0
 
 local function yes() return true end
-
---- Tells the hook that the queue of a keyboard lost events, then that it is whole.
-local function lose_events(w, path)
-	for _, code in ipairs({ SYN_DROPPED, SYN_REPORT }) do
-		w.stamp = w.stamp + 1000
-		w.queues[path] = w.queues[path] or {}
-		table.insert(w.queues[path], { type = 0, code = code, value = 0, timestamp_us = w.stamp })
-	end
-	w.hook.pump()
-end
 
 helpers.describe("keyboard hook: a second keyboard that is plugged in, then loses events", function()
 	--- Holds a key on the first keyboard through both, on a reader that lends no lease.
@@ -44,7 +33,7 @@ helpers.describe("keyboard hook: a second keyboard that is plugged in, then lose
 			assert_eq(w.check(), true)
 			w.on.pressed_keys = nil
 			w.happened()
-			lose_events(w, RIGHT)
+			w.lose_events(RIGHT)
 			check(w)
 		end)
 	end

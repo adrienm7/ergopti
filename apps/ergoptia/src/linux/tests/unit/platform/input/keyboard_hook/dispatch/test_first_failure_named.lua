@@ -62,15 +62,13 @@ end)
 --- Runs a session whose A arms a one-shot Shift, and whose S spends it.
 local function with_arm(options, body)
 	local session
-	local engine = Engines.new({ process = function(_, code, value)
+	local arms = Engines.asking(A, ARM)
+	local engine = Engines.new({ process = function(engine, code, value)
 		if code == S and value == 1 then
 			session.owner_state = "consumed"
 			return { { code = SHIFT, value = 1, holder = "shot" } }
 		end
-		if code ~= A or value ~= 1 then return {} end
-		local frame = Engines.step(nil, {}, { fresh = false, run = function(callback) return callback(ARM, "pair") end })
-		frame.owned = true
-		return {}, ARM, "pair", frame
+		return arms(engine, code, value)
 	end })
 	Dispatch.session({ engine = engine, keyboards = options.keyboards, start = options.start,
 		on_tap = function() if options.on_tap then options.on_tap(session) end return ARM end,

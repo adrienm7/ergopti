@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_refused_start_in_an_end.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_refused_start_in_an_end.lua
 
 --- ==============================================================================
 --- MODULE: A Refused Start Inside An End

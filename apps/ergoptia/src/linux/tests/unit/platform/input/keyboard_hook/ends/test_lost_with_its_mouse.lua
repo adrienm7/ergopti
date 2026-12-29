@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_lost_with_its_mouse.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_lost_with_its_mouse.lua
 
 --- ==============================================================================
 --- MODULE: A Keyboard Lost Together With The Mouse

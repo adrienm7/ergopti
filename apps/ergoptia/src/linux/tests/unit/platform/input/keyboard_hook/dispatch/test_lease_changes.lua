@@ -23,12 +23,7 @@ local function yes() return true end
 --- @param body function (session, engine, callback)
 local function armed_session(options, body)
 	local session
-	local engine = Engines.new({ process = function(_, code, value)
-		if code ~= A or value ~= 1 then return {} end
-		local frame = Engines.step(nil, {}, { fresh = false, run = function(callback) return callback(ARM, "pair") end })
-		frame.owned = true
-		return {}, ARM, "pair", frame
-	end })
+	local engine = Engines.new({ process = Engines.asking(A, ARM) })
 	local function on_tap()
 		if options.action then options.action(session) end
 		return ARM

@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_callback_ends_capture.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_callback_ends_capture.lua
 
 --- ==============================================================================
 --- MODULE: An Event Whose Own Callback Ends The Capture

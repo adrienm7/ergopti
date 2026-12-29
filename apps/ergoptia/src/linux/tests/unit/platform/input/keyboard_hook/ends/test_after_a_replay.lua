@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_after_a_replay.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_after_a_replay.lua
 
 --- ==============================================================================
 --- MODULE: What A Replayed List Of Events Leaves

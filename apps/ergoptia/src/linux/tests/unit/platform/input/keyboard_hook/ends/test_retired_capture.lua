@@ -1,4 +1,4 @@
---- tests/unit/platform/input/keyboard_hook/dispatch/test_retired_capture.lua
+--- tests/unit/platform/input/keyboard_hook/ends/test_retired_capture.lua
 
 --- ==============================================================================
 --- MODULE: A Capture That Ends Through Its Devices
