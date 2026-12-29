@@ -90,10 +90,17 @@ _TNS_FailuresAreLoggedNotThrown() {
 	for Line in Logged
 		Text .= Line . "`n"
 	AssertTrue(InStr(Text, "shell refused the balloon") > 0, "the raised error is logged")
-	AssertTrue(InStr(Text, "refused the notice") > 0, "the refusal is logged")
+	AssertContains(Text, "refused the notice (level info)", "the refusal is logged, a notice without a level is an information")
 	AssertEqual(0, InStr(Text, "Body."), "the notice text never reaches the log")
 }
 Test("notifier: a failing display is logged and answered false, never thrown", _TNS_FailuresAreLoggedNotThrown)
+
+_TNS_PortSends() {
+	Shown := []
+	AssertTrue(ADAPTER_NOTIFIER["send"].Call("Body.", 0, _TNS_Recorder(Shown)))
+	AssertEqual("Body.", Shown[1]["message"])
+}
+Test("notifier: the port sends under its contract's name", _TNS_PortSends)
 
 
 
