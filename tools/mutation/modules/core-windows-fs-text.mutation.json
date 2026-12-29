@@ -763,6 +763,13 @@
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
+			"original": "0x4",
+			"replacement": "5",
+			"reason": "The first right of the sum is already 0x1, so 5 adds nothing to 0x4."
+		},
+		{
+			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
+			"source": "global FS_HELD_FOLDER_ACCESS := 0x1 | 0x2 | 0x4 | 0x20 | 0x80",
 			"original": "0x80",
 			"replacement": "129",
 			"reason": "The flags are put together with 0x1, which is what this change adds."
@@ -817,14 +824,6 @@
 			"replacement": "(false)",
 			"reason": "The opener answers a file object or raises; with anything else the write or the Close of the next lines raises in the same try, whose catch gives the same false.",
 			"occurrence": 4
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if !IsObject(FH)",
-			"original": "!IsObject(FH)",
-			"replacement": "(false)",
-			"reason": "FileOpen of AutoHotkey v2 answers a file object or raises: the refusal of this line is never taken.",
-			"occurrence": 5
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1095,14 +1094,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The limit is only read when the reading is bounded, which false says it is not."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "In FSRead: FileOpen of AutoHotkey v2 answers a file object or raises, so the refusal above this line is never taken.",
-			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
