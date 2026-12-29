@@ -33,6 +33,34 @@ LoggerDebug(Args*) => Logged("debug", Args*)
 LoggerInfo(Args*) => Logged("info", Args*)
 global Layout := -0x3F7FBF4, BUNDLE_COMMIT := "0123456789abcdef0123456789abcdef01234567"
 
+; ==== Collection Identity ====
+
+global _SharedDir := "shared", _LLM_NavEventOwnerStarted := false, _LLM_NavEventOwnerQuarantined := false
+t(Key) => "[" . Key . "]"
+FSReadStrict(Path) => Path
+JsonParse(Text) => Text
+HealthCheck_RedactionContext() => 0
+Redact_Apply(Text, Rules, Context) => Text
+PLC_CurrentProcessIdentity() => Map("pid", 1, "created_filetime", 2)
+class HookDispatcher {
+	static _started := false
+}
+
+Identity() {
+	global BUNDLE_COMMIT
+	Tell() {
+		try {
+			Fields := DiagSnapshot_CollectionIdentity()
+			Out("compiled=" . Fields["compiled"] . " source=" . Fields["source_sha"])
+		} catch as Err
+			Out(Type(Err) . " " . Err.Message)
+	}
+	Out(SubStr(DiagSnapshot_EarlyLine(), 1, 46))
+	BUNDLE_COMMIT := StrUpper(BUNDLE_COMMIT), Tell()
+	BUNDLE_COMMIT := "0123", Tell()
+	BUNDLE_COMMIT := unset, Tell()
+}
+
 Os() {
 	global Registry
 	Tell() => (Info := DiagSnapshot_OsInfo(), Out(Info["os"] . " / " . StrReplace(Info["os_version"], A_OSVersion, "<own>")))
@@ -69,4 +97,4 @@ Commit() {
 	Out(DiagSnapshot_ResolveCommit(A_WinDir)["source"])
 }
 
-ChildMain(Map("os", Os, "known", Known, "early", Early, "commit", Commit))
+ChildMain(Map("os", Os, "known", Known, "early", Early, "commit", Commit, "identity", Identity))

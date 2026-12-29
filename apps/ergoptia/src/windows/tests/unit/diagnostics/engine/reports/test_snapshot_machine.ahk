@@ -8,6 +8,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\..\..\..\..\support\platform_child.ahk
+#Include %A_LineFile%\..\..\..\..\..\support\compiled_child.ahk
 
 global _SNM_FIXTURE := "diag_snapshot.ahk"
 
@@ -54,6 +56,29 @@ _SNM_Early() {
 }
 Test("diagnostic snapshot: what is not loaded yet stays blank (snapshot-early)", _SNM_Early)
 
+_SNM_Bare() {
+	PlatformChildExpect("diag_snapshot_bare.ahk", "collect", "version=<>", "locale=<>", "keyboard_layout=<>",
+		"logs_dir=<C:\logs>")
+}
+Test("diagnostic snapshot: a fact whose module is not loaded stays blank (snapshot-bare)", _SNM_Bare)
+
+; A released build answers from its stamp, never from a checkout beside it.
+_SNM_Compiled() {
+	global _SNM_FIXTURE
+	Refused := "Error Installed diagnostic collection requires its complete source build stamp.`n"
+	AssertEqual("Boot environment (pid=unknown compiled=true ve`n"
+		. "compiled=1 source=0123456789abcdef0123456789abcdef01234567`n" . Refused . Refused, CompiledChildRun(_SNM_FIXTURE, "identity"))
+}
+Test("diagnostic identity: a released build needs its whole commit stamp (snapshot-compiled)", _SNM_Compiled)
+
+_SNM_CheckoutIdentity() {
+	Whole := "fedcba9876543210fedcba9876543210fedcba98"
+	Read := (Answer) => _LXO_With(DiagSnapshot_GitCommit, Answer, DiagSnapshot_CollectionIdentity)["source_sha"]
+	AssertEqual(Whole, Read((Self, Dir, Full := false) => Full ? Whole : SubStr(Whole, 1, 9)))
+	AssertEqual("unknown", Read((*) => ""))
+}
+Test("diagnostic identity: a source run names its whole commit, or none (snapshot-source)", _SNM_CheckoutIdentity)
+
 _SNM_Commit() {
 	global _SNM_FIXTURE
 	PlatformChildExpect(_SNM_FIXTURE, "commit", "build",
@@ -88,17 +113,18 @@ Test("diagnostic snapshot: a caller that cannot be read is unknown, with the rea
 ; ===========================
 ; ===========================
 
-_SNM_Depth(Levels, Expected) {
+_SNM_Depth(Levels, Expected, Ending := "") {
 	global _DSB_SHA
 	Start := ""
 	loop Levels
 		Start .= "\d"
 	_DSB_InTree(Map(".git\HEAD", _DSB_SHA, SubStr(Start, 2) . "\f", ""), (Root) =>
-		AssertEqual(Expected, DiagSnapshot_GitCommit(Root . Start), Levels))
+		AssertEqual(Expected, DiagSnapshot_GitCommit(Root . Start . Ending), Levels))
 }
 _SNM_Walk() {
 	_SNM_Depth(39, "012345678")
 	_SNM_Depth(40, "")
+	_SNM_Depth(39, "012345678", "\")
 }
 Test("diagnostic snapshot: a checkout is looked for forty folders up (snapshot-depth)", _SNM_Walk)
 
@@ -123,6 +149,21 @@ _SNM_AbsoluteCommon(Root) {
 	AssertEqual("012345678", DiagSnapshot_GitCommit(Root . "\wt"), "an absolute common directory is used as written")
 }
 Test("diagnostic snapshot: each place a commit can be written is read in order (snapshot-checkout)", _SNM_Checkout)
+
+; The files asked for when no checkout is found, or when a pointer names a share.
+_SNM_Reads(Start, Pointer := "") {
+	Asked := []
+	Answer := (Self, Path) => (Asked.Push(Path), SubStr(Path, -5) = "\.git" ? Pointer : "")
+	AssertEqual("", _LXO_With(_DiagSnapshot_ReadTrimmed, Answer, DiagSnapshot_GitCommit.Bind(Start)))
+	return Asked
+}
+_SNM_Pointers() {
+	AssertEqual(0, _SNM_Reads("").Length, "no folder, nothing to read")
+	for Path in _SNM_Reads("Q:\none")
+		AssertEqual("\.git", SubStr(Path, -5), "no checkout, no HEAD to read")
+	AssertEqual("\\server\share\HEAD", _SNM_Reads("Q:\none", "gitdir: //server/share")[2])
+}
+Test("diagnostic snapshot: nothing is read outside a checkout (snapshot-pointers)", _SNM_Pointers)
 
 _SNM_UnreadableBody() {
 	global LOGGER_MIN_LEVEL
@@ -160,6 +201,8 @@ _SNM_Listener() {
 	AssertEqual("native_managed_listener_identity_observed", Row["reason"])
 	AssertEqual(1, Row["values"]["live_identity"])
 	AssertEqual("receipt", Asked[1])
+	Slow := _SNM_Observe((*) => (Sleep(60), true), _DSR_Flow())
+	AssertTrue(Slow["duration_ms"] >= 40, "the probe's own time is told: " . Slow["duration_ms"])
 	AssertEqual(1, Asked[2]["port"])
 	AssertFalse(Asked[2] == Target, "the probe is given a copy")
 	Missing := _DSR_Flow()
