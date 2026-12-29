@@ -27,7 +27,6 @@ local SystemCommands = require("core.process.engine.system_commands")
 local Utils = require("core.text.engine.utils_core")
 
 local LOG = "clipboard.picture"
-local FILE_NAME = "ergopti-picture."
 local KINDS = { "gif", "webp", "png", "jpeg" }
 local FILES = "text/uri-list"
 
@@ -42,7 +41,7 @@ end
 --- @param path string Absolute.
 --- @return string
 local function address_of(path)
-	return "file://" .. path:gsub("[^/]+", Utils.percent_encode)
+	return "file://" .. path:gsub("[^/]+", function(part) return Utils.percent_encode(part) end)
 end
 
 --- Offers the file alone, through the tool of the session.
@@ -58,9 +57,10 @@ end
 --- Puts a picture on the clipboard.
 --- @param bytes string
 --- @param kind string "gif", "webp", "png" or "jpeg".
+--- @param name string The name of its file, without the extension.
 --- @return boolean copied
-function M.copy(bytes, kind)
-	local base = folder() .. "/" .. FILE_NAME
+function M.copy(bytes, kind, name)
+	local base = folder() .. "/" .. name .. "."
 	for _, other in ipairs(KINDS) do os.remove(base .. other) end
 	local path = base .. kind
 	local kept, reason = PrivateFile.replace(path, bytes)

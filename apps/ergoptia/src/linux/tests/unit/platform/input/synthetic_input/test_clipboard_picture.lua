@@ -59,8 +59,8 @@ helpers.describe("a picture on the clipboard (gif-search)", function()
 	helpers.it("offers the file and the picture together, after what a paste borrowed went back", function()
 		with_picture(function(copy, world)
 			world.session = "/run/user/my name"
-			helpers.assert_eq(copy("one", "gif"), true)
-			helpers.assert_eq(copy("two", "webp"), true)
+			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), true)
+			helpers.assert_eq(copy("two", "webp", "ergopti-picture"), true)
 			helpers.assert_eq(world.disk, { ["/run/user/my name/ergopti-picture.webp"] = "two" }, "one file at most")
 			local address = "file:///run/user/my%20name/ergopti-picture.webp"
 			helpers.assert_eq(world.targets, {
@@ -76,21 +76,21 @@ helpers.describe("a picture on the clipboard (gif-search)", function()
 	helpers.it("offers the file alone through the tool of the session when several formats cannot be", function()
 		with_picture(function(copy, world)
 			world.owner = false
-			helpers.assert_eq(copy("one", "gif"), true)
+			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), true)
 			helpers.assert_eq(world.command, { "/usr/bin/wl-copy --type text/uri-list >/dev/null 2>&1",
 				"file:///state/ergopti/ergopti-picture.gif\r\n" })
 			world.owner, world.taken, world.wayland = true, false, false
-			helpers.assert_eq(copy("one", "gif"), true)
+			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), true)
 			helpers.assert_true(world.command[1]:find("xclip", 1, true) ~= nil)
 			world.tool = false
-			helpers.assert_eq(copy("one", "gif"), false)
+			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), false)
 		end)
 	end)
 
 	helpers.it("copies nothing when its file cannot be written", function()
 		with_picture(function(copy, world)
 			world.full = true
-			helpers.assert_eq(copy("one", "gif"), false)
+			helpers.assert_eq(copy("one", "gif", "ergopti-picture"), false)
 			helpers.assert_eq(world.order, {})
 		end)
 	end)

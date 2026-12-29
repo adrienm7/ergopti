@@ -222,7 +222,7 @@ _GIF_KnowsPictures(Folder) {
 		AssertEqual(Sample[2], CB_PictureKind(Start), Sample[1])
 	}
 	_GIF_WriteBytes(Folder . "a", "3c21646f6374797065")
-	AssertFalse(GifSearch_Copy(Folder, "a"), "a page is no picture")
+	AssertFalse(GifSearch_Copy(Folder, "a", "ergopti-picture"), "a page is no picture")
 	AssertEqual("", _GIF_Pictures(Folder))
 }
 Test("GIF search: a picture is known by its first bytes", () => _GIF_WithFolder(_GIF_KnowsPictures))
@@ -238,9 +238,9 @@ _GIF_Copies(Folder) {
 	Saved := ClipboardAll()
 	try {
 		_GIF_WriteBytes(Folder . "a", "474946383961aabb")
-		AssertTrue(GifSearch_Copy(Folder, "a"))
+		AssertTrue(GifSearch_Copy(Folder, "a", "ergopti-picture"))
 		_GIF_WriteBytes(Folder . "a", "89504e470d0a1a0a00")
-		AssertTrue(GifSearch_Copy(Folder, "a"))
+		AssertTrue(GifSearch_Copy(Folder, "a", "ergopti-picture"))
 		AssertEqual("ergopti-picture.png,", _GIF_Pictures(Folder), "one picture at most")
 		; AutoHotkey reads a list of files as their paths.
 		AssertEqual(Folder . "ergopti-picture.png", A_Clipboard)

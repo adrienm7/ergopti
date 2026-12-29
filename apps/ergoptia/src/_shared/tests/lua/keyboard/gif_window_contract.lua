@@ -21,7 +21,8 @@ local function with_opened(system, files, body)
 		end,
 		page = function(_, bridge) return { bridge_name = bridge } end,
 	}
-	modules["clipboard.adapters.picture"] = { copy = function(bytes, kind)
+	modules["clipboard.adapters.picture"] = { copy = function(bytes, kind, name)
+			helpers.assert_eq(name, "ergopti-picture")
 		host.copied[#host.copied + 1] = { bytes, kind }
 		return true
 	end }

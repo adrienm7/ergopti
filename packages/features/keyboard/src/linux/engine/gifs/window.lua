@@ -15,9 +15,6 @@ local SessionWindow = require("core.ui.ui.session_window")
 
 local LOG = "keyboard.gifs"
 
--- The entry of a key in the Secret Service.
-local KEY_ENTRY = "gifs-"
-
 local window = SessionWindow.new({ app_id = Session.APP_ID, receive = Session.RECEIVE, name = Session.NAME })
 -- The manager opens a page only for the bridge its host names.
 local M = SessionWindow.page(window, Session.BRIDGE_NAME)
@@ -41,7 +38,7 @@ local function system(catalog)
 		folder = require("settings.engine.paths").state(""):gsub("/+$", ""),
 		write = require("core.fs.engine.private_file").replace,
 		seal = function(name, key, done)
-			when_open(function() Store.store_async(KEY_ENTRY .. name, key, store_timeout_ms, done) end, done)
+			when_open(function() Store.store_async(catalog.key_entry .. name, key, store_timeout_ms, done) end, done)
 		end,
 		open = function(reference, done)
 			when_open(function() done(Store.lookup_many({ reference })[reference]) end, done)
@@ -56,7 +53,7 @@ local function system(catalog)
 				max_body_bytes = catalog.limits.bytes[purpose], failure_log_level = "info" },
 				function(result) done(result.status or 0, result.body) end)
 		end,
-		copy = require("clipboard.adapters.picture").copy,
+		copy = function(bytes, kind) return require("clipboard.adapters.picture").copy(bytes, kind, catalog.picture_name) end,
 		visit = function(address)
 			require("apps.adapters.desktop_opener").open(address, function(opened)
 				if not opened then Logger.warn(LOG, "The page of a site could not be opened.") end

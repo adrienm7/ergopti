@@ -32,6 +32,14 @@
 	const REFUSED = Object.freeze([401, 403, 404]);
 	const KINDS = Object.freeze({ gif: 'gif_search.kind_gif', meme: 'gif_search.kind_meme' });
 
+	/** What became of a change, in words. */
+	const NOTICES = Object.freeze({
+		key_kept: 'gif_search.key_kept',
+		key_removed: 'gif_search.key_removed',
+		key_refused: 'gif_search.key_refused',
+		not_kept: 'gif_search.not_kept'
+	});
+
 	const post = makeHostBridge('gif_search_bridge');
 	const $ = (id) => document.getElementById(id);
 	const still = $('still');
@@ -57,9 +65,9 @@
 
 	const plain = (text) => text.normalize('NFD').replace(ACCENTS, '').toLowerCase();
 	/** Tells how things go, and again once the texts of the page arrive. */
-	function say(name, values) {
-		told = [name, values];
-		$('status').textContent = t(TEXT + name, values);
+	function say(key, values) {
+		told = [key, values];
+		$('status').textContent = t(key, values);
 	}
 
 	/* Answers */
@@ -140,7 +148,7 @@
 		button.setAttribute('aria-label', t(TEXT + 'copy', { title: name }));
 		button.title = name;
 		button.addEventListener('click', () => {
-			say('copying');
+			say('gif_search.copying');
 			send('take', { address: full, number: ++taken });
 		});
 		const picture = document.createElement('img');
@@ -204,17 +212,20 @@
 		const request = JSON.stringify([state.site, state.safe, words]);
 		if (request === asked && !again) return;
 		asked = request;
-		say('searching');
+		say('gif_search.searching');
 		send('search', { site: state.site, words, number: ++searched });
 	}
 
 	/** What the user must know of an answer that brings no picture. */
 	function problemOf({ status, key_lost: keyLost }) {
 		const name = site().name;
-		if (keyLost) return ['key_lost'];
-		if (status === HTTP_TOO_MANY) return ['too_many', { site: name }];
-		if (site().needs_key && REFUSED.includes(status)) return ['key_wrong', { site: name }];
-		return status === 0 ? ['no_answer', { site: name }] : ['site_down', { site: name, status }];
+		if (keyLost) return ['gif_search.key_lost'];
+		if (status === HTTP_TOO_MANY) return ['gif_search.too_many', { site: name }];
+		if (site().needs_key && REFUSED.includes(status))
+			return ['gif_search.key_wrong', { site: name }];
+		return status === 0
+			? ['gif_search.no_answer', { site: name }]
+			: ['gif_search.site_down', { site: name, status }];
 	}
 
 	function answered(answer) {
@@ -225,8 +236,8 @@
 		if (!site().needs_key && words !== '') found = named(found, words);
 		drawPictures();
 		if (!list) say(...problemOf(answer));
-		else if (found.length === 0) say('none');
-		else say('found', { count: found.length });
+		else if (found.length === 0) say('gif_search.none');
+		else say('gif_search.found', { count: found.length });
 	}
 
 	/** The host's state, or what it brings later: an answer, or a picture copied. */
@@ -234,7 +245,8 @@
 		if (state && next.session !== state.session) return;
 		if (next.answer) return answered(next.answer);
 		if (next.taken) {
-			if (next.taken.number === taken) say(next.taken.ok ? 'copied' : 'copy_failed');
+			if (next.taken.number === taken)
+				say(next.taken.ok ? 'gif_search.copied' : 'gif_search.copy_failed');
 			return;
 		}
 		state = next;
@@ -242,7 +254,7 @@
 		draw();
 		// A key just given is tried at once: the site says whether it knows it.
 		search(next.notice === 'key_kept');
-		if (next.notice && next.notice !== 'key_kept') say(next.notice);
+		if (next.notice && next.notice !== 'key_kept') say(NOTICES[next.notice]);
 	};
 
 	$('on').addEventListener('change', () => send('turn', { on: $('on').checked }));

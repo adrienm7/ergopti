@@ -20,8 +20,6 @@ local Logger = require("core.logger.engine.logger")
 local Utils = require("core.text.engine.utils_core")
 
 local LOG = "clipboard.picture"
-local FILE_NAME = "ergopti-picture."
-local FILE_TYPE = "public.file-url"
 -- The pasteboard's name of each kind of picture.
 local PICTURE_TYPES = { gif = "com.compuserve.gif", webp = "org.webmproject.webp", png = "public.png",
 	jpeg = "public.jpeg" }
@@ -39,9 +37,10 @@ end
 --- Puts a picture on the pasteboard.
 --- @param bytes string
 --- @param kind string "gif", "webp", "png" or "jpeg".
+--- @param name string The name of its file, without the extension.
 --- @return boolean copied
-function M.copy(bytes, kind)
-	local base = assert(os.getenv("TMPDIR"), "macOS gives every user a TMPDIR"):gsub("/+$", "") .. "/" .. FILE_NAME
+function M.copy(bytes, kind, name)
+	local base = assert(os.getenv("TMPDIR"), "macOS gives every user a TMPDIR"):gsub("/+$", "") .. "/" .. name .. "."
 	for other in pairs(PICTURE_TYPES) do
 		if FileSystem.exists(base .. other) then FileSystem.delete(base .. other) end
 	end
@@ -50,8 +49,8 @@ function M.copy(bytes, kind)
 		Logger.warn(LOG, "The picture to copy could not be written.")
 		return false
 	end
-	local address = "file://" .. path:gsub("[^/]+", Utils.percent_encode)
-	if not offer(FILE_TYPE, address, false) then return false end
+	local address = "file://" .. path:gsub("[^/]+", function(part) return Utils.percent_encode(part) end)
+	if not offer("public.file-url", address, false) then return false end
 	if not offer(PICTURE_TYPES[kind], bytes, true) then
 		Logger.info(LOG, "The pasteboard took the file of a picture, not the picture itself.")
 	end

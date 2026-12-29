@@ -70,7 +70,7 @@ GifSearch_Ports(Catalog, Folder := AppFoldersRoot()) {
 		"Open", _GifSearch_OpenKey,
 		"Search", (Address, Done) => Ask("Search", Address, "", Done),
 		"Take", (Address, Done) => Ask("Picture", Address, Folder . "picture.download",
-			(Status, *) => Done(Status == GIFS_HTTP_OK && GifSearch_Copy(Folder, "picture.download"))),
+			(Status, *) => Done(Status == GIFS_HTTP_OK && GifSearch_Copy(Folder, "picture.download", Catalog["picture_name"]))),
 		"Visit", (Address) => ExternalUrl_OpenHttp(Address),
 		"Language", I18nGetLocale)
 }
@@ -108,9 +108,10 @@ _GifSearch_WriteChoices(Path, Json) {
  * Puts the picture just brought on the clipboard, under a name that says what it is.
  * @param {String} Folder With its trailing backslash.
  * @param {String} Name The file the picture was brought to.
+ * @param {String} PictureName The name the picture takes, without its extension.
  * @returns {Boolean}
  */
-GifSearch_Copy(Folder, Name) {
+GifSearch_Copy(Folder, Name, PictureName) {
 	try {
 		Brought := FileOpen(Folder . Name, "r"), Start := Buffer(Min(Brought.Length, 12))
 		Brought.RawRead(Start), Brought.Close()
@@ -118,9 +119,9 @@ GifSearch_Copy(Folder, Name) {
 		if Kind == ""
 			throw Error("not a picture")
 		; One picture at most: the last one goes.
-		Loop Files Folder . "ergopti-picture.*"
+		Loop Files Folder . PictureName . ".*"
 			FileDelete(A_LoopFileFullPath)
-		Path := Folder . "ergopti-picture." . Kind
+		Path := Folder . PictureName . "." . Kind
 		FileMove(Folder . Name, Path, true)
 		return CB_WriteFile(Path)
 	} catch as Err {

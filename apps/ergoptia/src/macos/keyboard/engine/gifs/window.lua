@@ -17,8 +17,7 @@ local SessionWindow = require("core.ui.ui.session_window")
 
 local LOG = "keyboard.gifs"
 
--- The entry of a key in the Keychain, and how token_crypto.lua names it.
-local KEY_ENTRY = "gifs-"
+-- How token_crypto.lua names an entry of the Keychain.
 local KEYCHAIN_PREFIX = "keychain:"
 
 local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRIDGE_NAME, receive = Session.RECEIVE,
@@ -42,7 +41,7 @@ local function system(catalog)
 			return require("settings.engine.paths").ensure_dir(folder .. "/") == true and FileSystem.write(path, text)
 		end,
 		seal = function(name, key, done)
-			Keychain.encrypt_async(KEY_ENTRY .. name, key, function(ok, reference) done(ok and reference or nil) end)
+			Keychain.encrypt_async(catalog.key_entry .. name, key, function(ok, reference) done(ok and reference or nil) end)
 		end,
 		open = function(reference, done)
 			Keychain.decrypt_async(reference, function(ok, key) done(ok and key or nil) end)
@@ -55,7 +54,7 @@ local function system(catalog)
 		fetch = function(purpose, address, done)
 			clients[purpose].get(address, {}, function(result) done(result.status or 0, result.body) end)
 		end,
-		copy = require("clipboard.adapters.picture").copy,
+		copy = function(bytes, kind) return require("clipboard.adapters.picture").copy(bytes, kind, catalog.picture_name) end,
 		visit = require("core.ui.ui.builder").open_http_url,
 	}
 end
