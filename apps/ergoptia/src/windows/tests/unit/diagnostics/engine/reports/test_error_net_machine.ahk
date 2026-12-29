@@ -77,6 +77,13 @@ _ENM_Expiry() {
 }
 Test("error net: the throttle ends when its time is over, not before (error-net-expiry)", _ENM_Expiry)
 
+_ENM_Limits() {
+	global ERROR_NET_DEDUP_TTL_MS, ERROR_NET_DEDUP_CACHE_CAP
+	AssertEqual(60000, ERROR_NET_DEDUP_TTL_MS, "one report a minute for one fault")
+	AssertEqual(256, ERROR_NET_DEDUP_CACHE_CAP, "faults remembered at once")
+}
+Test("error net: the shipped throttle limits (error-net-limits)", _ENM_Limits)
+
 _ENM_ThrownText() {
 	AssertEqual(1, _ENR_Raise("enm-thrown", 2), "a thrown text is throttled like an error")
 	AssertContains(_ENR_Logged(), " ms): String|@:.")
