@@ -2129,7 +2129,6 @@ var LayoutEditorPage = (function () {
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
 			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
-			// A repeat or magic key by what it is: its board sign says nothing aloud.
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -3537,11 +3536,10 @@ var LayoutEditorPage = (function () {
 									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
 								)
 						}),
-						el('p', { class: 'le-note', text: tl('magic.note') })
+						el('p', { class: 'le-note', text: tl('magic.note') }),
+						// append() writes a null as the word « null »: a layout may have no table.
+						...(tables.length ? [magicTableList()] : [])
 					);
-					// append() writes a null as the word « null »: a layout may have no table.
-					const tableList = magicTableList();
-					if (tableList) area.append(tableList);
 					// The rules of a table the layout already has; a new one gets
 					// its rules once Apply has placed the key that names it.
 					if (mapping && mapping.magic !== undefined && tables.includes(mapping.magic))
@@ -3653,12 +3651,10 @@ var LayoutEditorPage = (function () {
 		 * key names it (they are independent of the keys).
 		 */
 		function magicTableList() {
-			const tables = doc().magic || [];
-			if (tables.length === 0) return null;
 			return el(
 				'ul',
 				{ class: 'le-magic-tables-list', id: 'le-magic-tables-list' },
-				tables.map((entry) => {
+				doc().magic.map((entry) => {
 					const used = LayoutEditorModel.references(doc(), 'magic', entry.id).length > 0;
 					return el('li', {}, [
 						entry.id,
@@ -5880,13 +5876,10 @@ var LayoutEditorPage = (function () {
 					selector: `#${CSS.escape(box.id)} [data-key-id="${CSS.escape(key.dataset.keyId)}"] > .keyviz-button`
 				};
 			const hook = FOCUS_HOOKS.find((name) => node.hasAttribute(name));
-			// With its tag: the board draws the small arrows too (a <g>, never focused),
-			// before the button that chooses them.
+			// A button: the board also draws the small arrows, a <g> that holds no focus.
 			return {
 				node,
-				selector: hook
-					? `${node.localName}[${hook}="${CSS.escape(node.getAttribute(hook))}"]`
-					: null
+				selector: hook ? `button[${hook}="${CSS.escape(node.getAttribute(hook))}"]` : null
 			};
 		}
 
