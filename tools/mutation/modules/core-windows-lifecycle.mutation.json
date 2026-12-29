@@ -342,6 +342,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
+			"source": "Session := this.Token != \"\" ? FSReadUtf8ExactBounded(this.Path(\"session\"), this.Spec[\"max_request_bytes\"]) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only reader asks whether the session is a String: neither boolean is one, so nothing is searched and nothing is deleted."
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/driver_control.ahk",
 			"source": "|| !(Folder.Get(\"segments\", 0) is Array) || Folder[\"segments\"].Length == 0",
 			"original": "0",
 			"replacement": "1",
