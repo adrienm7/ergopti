@@ -1402,7 +1402,7 @@ local function create_menu(deps)
 								i18n_get = i18n.get,
 							})
 						end,
-						installed = function() return InstallOffer.is_installed("ollama") == true end,
+						installed = function() return InstallOffer.is_installed("ollama", is_disabled) == true end,
 					})
 					local runtime_rows = ManifestMenu.template_rows("llm_ollama_runtime_rows", runtime_commands,
 						runtime_getters, {})

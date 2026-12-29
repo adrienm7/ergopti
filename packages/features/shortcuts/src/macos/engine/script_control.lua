@@ -980,9 +980,9 @@ local function resume_all()
 	-- weakening the pause guard, so « pause = tout éteint » still holds exactly.
 	-- Lazy require, like the two warmup drivers above: script_control is not wired to
 	-- the keystats module and does not need to be for a one-shot resume call.
-	-- This one-shot refresh is deliberately best-effort: metrics OFF leaves the
-	-- keystats uninitialized, and resync_context() then returns false even though
-	-- resume is otherwise valid. It activates nothing and therefore needs no inverse.
+	-- This one-shot refresh is deliberately best-effort: a refused read is warned
+	-- about and never blocks a valid resume. With the metrics off it answers true,
+	-- having nothing to refresh. It activates nothing and therefore needs no inverse.
 	local ok_kl, kl = pcall(require, "metrics.engine")
 	if not ok_kl then
 		Logger.warn(LOG, "Optional resume operation failed without blocking activation: %s.",

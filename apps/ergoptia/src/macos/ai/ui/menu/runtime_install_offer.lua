@@ -16,8 +16,10 @@
 --- 2. Clear decline: refusing the download opens the website and posts a
 ---    notification that says what stays in place (the AI off, or the current
 ---    backend during a switch) and how to install later.
---- 3. Stat-only detection: availability comes from filesystem probes, so the
----    menu can ask while it is being built without spawning a process.
+--- 3. Two depths of detection: Ollama is judged by its metadata, which one
+---    background Python process reads, only once the AI is on or the user acts.
+---    A menu built while the AI is off asks for the files alone, so a start
+---    with the AI off launches nothing for it (issue 122).
 --- 4. A failure offers its repair: an MLX selection that fails, or a Mac that
 ---    cannot run MLX, opens the repair offer (mlx_repair_offer), which names
 ---    the cause and carries the button that fixes it, or offers Ollama.
@@ -59,9 +61,14 @@ local function notifications() return require("core.ui.engine.notifications") en
 
 --- Reports whether the runtime of a local backend is installed.
 --- @param backend string "ollama", "mlx" or any other backend identifier.
+--- @param files_only boolean|nil True while the AI is off: Ollama's file is
+---   looked for, its version and signature metadata is not read.
 --- @return boolean installed True for backends without a local runtime.
-function M.is_installed(backend)
-	if backend == "ollama" then return ollama_deps().runtime_available() end
+function M.is_installed(backend, files_only)
+	if backend == "ollama" then
+		if files_only == true then return OllamaBinary.has_installed_file() end
+		return ollama_deps().runtime_available()
+	end
 	if backend == "mlx" then return (mlx_deps().runtime_installed()) == true end
 	return true
 end

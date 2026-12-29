@@ -1252,6 +1252,11 @@ variable, the launcher's PYTHONDONTWRITEBYTECODE included: a bundled script
 that imports siblings must also pass `-B`, or its `__pycache__` breaks the app
 seal that the capture's identity proof validates. Action: route new helper
 notes through the trail, and run bundled Python with `-IB`.
+launchd loads every LaunchDaemon again at each boot but starts only those with
+`RunAtLoad`: up to runtime .11 the Core's plist had it false, so a Mac restart
+left the Core loaded and stopped (issue 122). `launchctl print` succeeds for
+such a job; only its own one-tab `state = running` line proves the process.
+Action: never read "loaded" as "running".
 
 ### project-hs-karabiner-switch-precedes-lease-and-guardian
 

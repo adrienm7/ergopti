@@ -87,9 +87,13 @@ final class OwnedRuntimeCoreProvisionOwner {
 			let revision = fields["ErgoptiOwnedCoreIdleAdmissionRevision"] as? String, revision == "1" else { return false }
 		return true
 	}
+	/// The Core runs from the start of the Mac: launchd loads the job again at each boot, and without RunAtLoad
+	/// nothing ever started it after a restart (issue 122). It is safe only because the installed Core is an idle
+	/// one (`idleRevision`): it grabs no keyboard before an authenticated Console asks. A Core that ends is not
+	/// restarted, so a crash cannot loop.
 	private static func plistBytes() throws -> Data {
 		let fields: [String: Any] = ["Label": Identifiers.ServiceLabels.macosCore, "ProgramArguments": [runtimeURL.path + "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core"],
-			"UserName": "root", "RunAtLoad": false, "KeepAlive": false]
+			"UserName": "root", "RunAtLoad": true, "KeepAlive": false]
 		return try PropertyListSerialization.data(fromPropertyList: fields, format: .xml, options: 0)
 	}
 	/// Until native producer admission closes early auto-grab, first start requires actual global config absence.
@@ -196,7 +200,8 @@ final class OwnedRuntimeCoreProvisionOwner {
 		try verifyForPlistCustody(); try requireConfigurationAbsence()
 		guard custody.current() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		let start = try OwnedRuntimeCoreLaunchctl.run(arguments: ["kickstart", Self.target])
-		guard start.status == 0 else { OwnedRuntimeInstallTrail.note("core-kickstart-" + String(start.status)); throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
+		// The bootstrap already started a job that runs at load: launchd then answers EALREADY to the kickstart.
+		guard start.status == 0 || start.status == EALREADY else { OwnedRuntimeInstallTrail.note("core-kickstart-" + String(start.status)); throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		// Real dynamic code, kernel birth, launchd observation and native exit monitor are required separately.
 		let deadline = ProcessInfo.processInfo.systemUptime + 10
 		var observed: OwnedRuntimeCoreServiceOwner?

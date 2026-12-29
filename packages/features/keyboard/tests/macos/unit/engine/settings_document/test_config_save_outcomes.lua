@@ -162,8 +162,7 @@ local function candidate_cases()
 	helpers.it("says the retired switch is ignored when it saves beside it", function()
 		World.with(META .. "[karabiner]\nenabled = false\n", nil, function(world)
 			helpers.assert_eq((World.save(world, state_of(world))), true)
-			helpers.assert_eq(World.said(world), { World.outdated("karabiner.enabled", TAP_HOLD,
-				"the retired integration key is ignored; integration_enabled owns consent"), SAVED })
+			helpers.assert_eq(World.said(world), { World.RETIRED_SWITCH, SAVED })
 		end)
 	end)
 end
