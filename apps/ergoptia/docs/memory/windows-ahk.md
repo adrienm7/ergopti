@@ -788,9 +788,11 @@ at 14 starts of 154, every faulted one; the same hotkeys created by `Hotkey()` u
 statistics worker on 2026-12-14 and a compiled driver on 2026-12-24. A worker runs the
 same entry, so it arms the same hotkeys. That both are this fault is not proven. Nothing
 the script runs comes early enough, `BootHotkeyWindowOpen` included, and a relaunch from
-the first statement cannot help a process Windows has ended. Action: create these
-hotkeys from the script (about 740 today). A harness that reads only the exit code
-counts a dead start as a good one: have the script write that it still runs. To see it
+the first statement cannot help a process Windows has ended. The cure is to
+create these hotkeys from the script (about 740 today). Decided on 2026-12-29: measure on a
+real PC first (`start_under_typing` in `TODO-tests-windows.md`), change no code before.
+Action: have a harness ask the script whether it still runs, since a
+dead start also exits with 0. To see it
 again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for « ignoring
 exception ».
 
