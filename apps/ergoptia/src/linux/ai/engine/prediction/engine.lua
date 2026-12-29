@@ -576,6 +576,26 @@ function _debounce.preview_holds(live)
 	return live == true or not M.shows_with_hotstring_rows()
 end
 
+--- What a request keeps of the context it was asked from.
+--- @param output_context table|nil { app_id, input_chars, explicit }
+--- @param live boolean|nil Whether live mode asks.
+--- @param asked boolean|nil True for a shortcut, which always asks explicitly.
+--- @return table context
+function _debounce.request_context(output_context, live, asked)
+	local given = type(output_context) == "table" and output_context or {}
+	-- A shortcut or a typed trigger is the user asking: the minimum interval
+	-- between two requests never holds it back.
+	local explicit = asked == true or given.explicit == true
+	return {
+		app_id = given.app_id,
+		input_chars = given.input_chars or 0,
+		explicit = explicit,
+		-- Typing asked for nothing (no trigger typed, no live prompt): the
+		-- automatic agent may replace this offer.
+		automatic = not live and not explicit,
+	}
+end
+
 local function schedule(context, output_context, event, live)
 	if type(context) ~= "string" or context == "" then
 		Logger.debug(LOG, "No prediction armed: the typing context is empty.")
@@ -599,13 +619,7 @@ local function schedule(context, output_context, event, live)
 		return false
 	end
 	if not _debounce.drain_retired() or _runtime_closed or _scope_owner then return false end
-	local captured = {
-		app_id = type(output_context) == "table" and output_context.app_id or nil,
-		input_chars = type(output_context) == "table" and output_context.input_chars or 0,
-		-- Typing asked for nothing (no trigger typed, no live prompt): the
-		-- automatic agent may replace this offer.
-		automatic = not live and not (type(output_context) == "table" and output_context.explicit == true),
-	}
+	local captured = _debounce.request_context(output_context, live)
 	local handle, fired_early
 	local cancel_timer = _scheduler.cancel
 	handle = _scheduler.after(arm.delay_ms / 1000, function()
@@ -1486,7 +1500,7 @@ local function run_manual(output_context, prompt)
 	if superseded or #_suggestions > 0 then M.dismiss() end
 	Logger.info(LOG, "Manual prediction requested (%d context byte(s), prompt %s).", #context,
 		override and override.profile.id or "from the menu")
-	local refusal = M.predict(context, output_context, override)
+	local refusal = M.predict(context, _debounce.request_context(output_context, false, true), override)
 	if refusal == false then
 		show_notice(TEXT_TARGET_UNAVAILABLE_KEY, "text_target_unavailable")
 		return false

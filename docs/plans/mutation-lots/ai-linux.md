@@ -5,6 +5,58 @@ Branch `mutation/ai-linux`. Scope: `packages/services/ai/src/linux` except
 and `apps/ergoptia/src/linux/ai/ui`. Lane `linux`, configuration
 `tools/mutation/modules/ai-linux.mutation.json`.
 
+## Progress (27 December, 09:35 Paris; paused, nothing runs)
+
+Branch `mutation/ai-linux-end`, from `dev` `3d92237fb0`. The sections below are those of the
+first session; this one is the present state. Scores from the tool, provisional: a claim of
+equivalence counts only after a second reader has tried to break it.
+
+| File                                                                                                                                                                                   | State                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `menu/agent`, `menu/config_guard`, `vision_parameter_prompt`, `enable_refusal`, `prompt_editor/bridge`, `menu/agent_rows`, `display_settings`, `learning`, `scope`, `enable_admission` | 100 %                                                                                                                                                                           |
+| `menu/parent`, `menu/local_server_rows`, `prediction/translation`, `engine/bridge`                                                                                                     | 1 open each                                                                                                                                                                     |
+| `model_browser/bridge`                                                                                                                                                                 | 1063 of 1083, 20 open                                                                                                                                                           |
+| `agent/connectors`                                                                                                                                                                     | 693 of 728, 35 open                                                                                                                                                             |
+| `settings/settings`, `navigation_settings`, `trigger_settings`, `agent_settings`, `profile_settings`, `preferences`                                                                    | closed by hand probe, second reading done (3 of 40 claims refuted), tool run stopped at 379 of the 2,133 left                                                                   |
+| `menu/backend_rows`                                                                                                                                                                    | 888 of 891, 3 open                                                                                                                                                              |
+| `menu/llm`                                                                                                                                                                             | every survivor listed killed by hand or claimed; no complete tool run                                                                                                           |
+| `prediction/engine`                                                                                                                                                                    | lines 1 to 700: 603 of 633 killed (the other 30 are open or listed as equivalent); 701 to 1300: 582 of 834, stopped part way; 1301 to 4735 never measured on the present source |
+| `api/api_remote`, `api/api_ollama`, `prediction/vision_request`                                                                                                                        | tests finished, judged by hand with chosen tests: every survivor is claimed; no tool run                                                                                        |
+| `api/context`, `api/backend_brands`, `error_log`, `display_budget`                                                                                                                     | 100 %, measured again                                                                                                                                                           |
+
+Bugs fixed: a key a provider repeats in its refusal reached the log and the messages, on the
+three systems (63ffbb4ca3, 3d2283cc1c, 9b44035f9b); a shortcut or a typed trigger waited for the
+interval meant for typing (e6848e69b7); a list of excluded apps this build cannot read was
+replaced (5a25b84409); a reply that comes twice was delivered twice (a02a2915c1); deleting a prompt
+erased one this build cannot read (108b43f3fd); an excluded application that was not saved said
+nothing (94076e2d05).
+
+Equivalents: 50 entries named several mutants each and could hide survivors; they are removed
+(2da01acf65) and the 100 % of `scope`, `agent_rows`, `prompt_editor` and `llm` is measured again.
+
+Measuring: every test runs through the runner's manifests, so registering one test makes the
+coverage of the 1,412 others stale; take the manifests out of `LuaLane.stateOf` in a preload, and
+load `nearest-killers.cjs` (branch `coordination`) before the tool.
+
+To resume:
+
+- `ai-linux.claims.tsv` holds the claims of equivalence nobody has read a second time. They are not
+  in the configuration: try to break each one first. Its column `survived` says which tests it
+  survived.
+- `prediction/engine`: run lines 1 to 700 again (`e06ee7ce82` aims at 633, 697 and 700), then go on
+  from 701. Leave the file unchanged meanwhile, or its verdicts are lost. Open and observable: 3543
+  (`_on_output` as `true`) and 655 (`_debounce.plan:on_cancel()` removed). Thought equivalent, not
+  claimed: 323, 360, 365, 440, 689.
+- `api_remote` and `vision_request`: judge the code of `a02a2915c1` (`once()`, `poster()`).
+- `backend_rows`, `agent_rows`, `prompt_editor/bridge`, `menu/llm` and `scope`: measure again after
+  the broad entries went away.
+- The JSON files changed by the key repair make older coverage stale.
+
+Seen, not repaired: the rows named in `TODO.md`; dead code in `model_browser/bridge`
+(`add_model` and `actions` set twice), in `menu/llm` (`rows` of `llm_display_trailing`, always empty)
+and in `connectors` (`constructing`); in `api_ollama`, a runtime check that would itself call
+`cancel()` still delivers the answer (the present one never does).
+
 ## State
 
 - 12 of 36 files at 100 % on a tool run; 9 never measured.

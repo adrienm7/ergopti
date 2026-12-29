@@ -399,6 +399,13 @@
 			"reason": "The caller replaces nil by the same empty rectangle."
 		},
 		{
+			"file": "{actions}/src/macos/adapters/search_timers.lua",
+			"source": "if not request.is_current() then return end",
+			"original": "not request.is_current()",
+			"replacement": "false",
+			"reason": "Both callbacks ask the same again: the capture starts with the test of the current search, and a stale attempt to restore is refused by restore_search_clipboard and returns silently."
+		},
+		{
 			"file": "{actions}/src/macos/engine/actions.lua",
 			"source": "local _program_revision = 0",
 			"original": "0",
@@ -547,7 +554,6 @@
 			"source": "if generation ~= _search_capture_generation then return end",
 			"original": "generation ~= _search_capture_generation",
 			"replacement": "false",
-			"occurrence": 1,
 			"reason": "Both callers run inside restore_search_clipboard, which has checked the generation; the raised mutation depth then refuses every search and cleanup until it returns, so it cannot move."
 		},
 		{
@@ -627,47 +633,10 @@
 		},
 		{
 			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "local installing = true",
+			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 1,
-			"reason": "During the installation the slot and its parent are still empty, so the parent test two lines below returns as well. A timer firing while it is created was tried in both slots."
-		},
-		{
-			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "if installing then return end",
-			"original": "installing",
-			"replacement": "false",
-			"occurrence": 1,
-			"reason": "During the installation the slot and its parent are still empty, so the parent test two lines below returns as well. A timer firing while it is created was tried in both slots."
-		},
-		{
-			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "if generation ~= _search_capture_generation then return end",
-			"original": "generation ~= _search_capture_generation",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "A stale capture is refused by the next line, which tests the generation too; a stale attempt to restore is refused by restore_search_clipboard and returns silently."
-		},
-		{
-			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "if slot == \"capture\" and not search_capture_is_current(parent, generation) then return end",
-			"original": "slot == \"capture\" and not search_capture_is_current(parent, generation)",
-			"replacement": "false",
-			"reason": "The capture callback starts with the same test of the current search and returns the same way; the other slot never enters this line."
-		},
-		{
-			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "if slot == \"capture\" and not search_capture_is_current(parent, generation) then return end",
-			"original": "\"capture\"",
-			"replacement": "\"\"",
-			"reason": "The capture callback starts with the same test of the current search and returns the same way."
-		},
-		{
-			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "if _search_restore_retry_timer or _search_deferred_retry_armed then return true end",
-			"original": "true",
-			"replacement": "false",
+			"occurrence": 12,
 			"reason": "No caller reads the answer of queue_search_restore_retry."
 		},
 		{
@@ -675,15 +644,7 @@
 			"source": "return true",
 			"original": "true",
 			"replacement": "false",
-			"occurrence": 14,
-			"reason": "No caller reads the answer of queue_search_restore_retry."
-		},
-		{
-			"file": "{actions}/src/macos/engine/actions.lua",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 15,
+			"occurrence": 13,
 			"reason": "No caller reads the answer of queue_search_restore_retry."
 		},
 		{
@@ -691,7 +652,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 51,
+			"occurrence": 49,
 			"reason": "No caller reads the answer of queue_search_restore_retry."
 		},
 		{
@@ -985,8 +946,15 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 72,
+			"occurrence": 70,
 			"reason": "Reached only when the selected step is not a function; AX is a private table filled only by the 16 ax(...) calls of this file, each with two functions."
+		},
+		{
+			"file": "{actions}/src/macos/engine/actions.lua",
+			"source": "if _search_timers:holds(\"restore\") or _search_deferred_retry_armed then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "No caller reads the answer of queue_search_restore_retry."
 		},
 		{
 			"file": "{actions}/src/macos/engine/actions_aux_owner.lua",
