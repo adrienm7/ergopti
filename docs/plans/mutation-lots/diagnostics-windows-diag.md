@@ -70,7 +70,7 @@ as open until it was measured again after its new tests.
 | `ui/healthcheck/report.ahk`                   | 89.11 %      | 1691    | 135  |
 | `ui/healthcheck/actions.ahk`                  | 92.34 %      | 431     | 23   |
 | `ui/healthcheck/configuration.ahk`            | 95.14 %      | 360     | 19   |
-| `ui/healthcheck/helpers.ahk`                  | 99.45 %      | 840     | 83   |
+| `ui/healthcheck/helpers.ahk`                  | 99.45 %      | 840     | 86   |
 | `ui/healthcheck/collection.ahk`               | 86.11 %      | 798     | 73   |
 | `ui/healthcheck/probes.ahk`                   | 87.90 %      | 791     | 77   |
 | `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 171  |

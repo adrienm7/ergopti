@@ -2391,27 +2391,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
-			"source": "Bytes := Buffer(Max(1, Size - Start))",
-			"original": "1",
-			"replacement": "2",
-			"reason": "the buffer is only larger, and the bytes read are counted by the call"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
-			"source": "Bytes := Buffer(Max(1, Size - Start))",
-			"original": "-",
-			"replacement": "+",
-			"reason": "the buffer is larger, by up to the size of the file, and the bytes read are counted by the call"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
-			"source": "Handle.Close()",
-			"original": "Handle.Close()",
-			"replacement": "",
-			"reason": "the file closes when the function returns, as its only variable goes"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk",
 			"source": "Text := StrReplace(StrReplace(Text, \"`r`n\", \"`n\"), \"`r\", \"`n\")",
 			"original": "\"`r`n\"",
 			"replacement": "\"\"",

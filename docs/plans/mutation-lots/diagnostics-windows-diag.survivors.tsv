@@ -732,6 +732,9 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	550	not judged	number	0	1
 {ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	555	not judged	assignment	Loaded := Limits	
 {ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	568	not judged	string	"UTF-8-RAW"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	573	not judged	number	1	2
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	573	not judged	arithmetic	-	+
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	576	not judged	statement	Handle.Close()	
 {ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	587	not judged	comparison	>	>=
 {ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk	53	survived	string	"Unsupported diagnostic collection contract."	""
 {ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk	57	survived	string	"Diagnostic session identity allocation failed."	""
