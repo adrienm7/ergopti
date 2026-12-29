@@ -5460,6 +5460,227 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The row's Select is only asked HasMethod(Select, \"Call\"), false for 1 as for 0: the place to type a model cannot be chosen itself."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if (EditId != \"\") {",
+			"original": "(EditId != \"\")",
+			"replacement": "(true)",
+			"reason": "A creation then looks for an entry with a blank id: the capture before it proved that every entry has a unique id that is not blank, so none is found and the form stays a creation."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "} else if (existing == \"\" && provider.Get(\"OptionalAddress\", \"\") is Map) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a provider without optional address: neither text is a Map, so the plain address question follows.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "def_url := existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"BaseUrl\", \"\") : provider[\"BaseUrl\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is never taken: the capture proved that the edited entry has its BaseUrl.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "def_token := existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"Token\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A creation then reads the Token of the blank text, which has none: the blank default comes back, the value the other branch gives.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "def_token := existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"Token\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is never taken: the capture proved that the edited entry has its Token.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if provider.Get(\"Auth\", \"\") is Map",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default stands for a provider without Auth: neither text is a Map, so the key is kept as typed."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "def_model := existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"Model\", \"\") : provider[\"DefaultModel\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default is never taken: the capture proved that the edited entry has its Model.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "\"Id\",       existing != \"\" ? _LLM_MenuApiEntryGet(existing, \"Id\", _LLM_Menu_NewApiId()) : _LLM_Menu_NewApiId(),",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A creation then reads the Id of the blank text, which has none: the default comes back, a new id like the one the other branch makes."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "AskFn := Options.Get(\"ask_test\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AskFn is only used once HasMethod finds it callable: 0 and 1 are not, and the native question is asked."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "TestFn := Options.Get(\"test_entry\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "TestFn is only used once HasMethod finds it callable: 0 and 1 are not, and the native probe runs."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "\"Provider\", ProviderId, \"BaseUrl\", \"\", \"Token\", \"\", \"Model\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "BaseUrl of the new entry: replaced by the address of the fields on the next line, before anything reads it.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "\"Provider\", ProviderId, \"BaseUrl\", \"\", \"Token\", \"\", \"Model\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Token of the new entry: replaced by the key of the fields two lines below, before anything reads it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "\"Provider\", ProviderId, \"BaseUrl\", \"\", \"Token\", \"\", \"Model\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Model of the new entry: replaced by the model of the fields three lines below, before anything reads it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| _ConfigWriteLeaseState().terminal != Bundle",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A lease that is an Object without being the live terminal one goes on to the two next conditions: _ConfigWriteLeaseSelectOwner answers for it only when it is a live token, which covers one of the two files and never both, so the binding is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !(Candidate[\"bundle\"] is Object) || this.Bundle != Candidate[\"bundle\"]",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A candidate of another owner is refused further on with the same answer: PublishCandidate asks CandidateAdmitted, whose CandidateCurrent compares the owner before the view is called.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !(Candidate[\"bundle\"] is Object) || this.Bundle != Candidate[\"bundle\"]",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A candidate of another lease is refused further on with the same answer: CandidateCurrent compares the lease before the view is called, and a lease that is no Object gives _CaptureNativeClaim no token.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| this.BoundReceipt != Candidate[\"source\"]",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A candidate that differs from the owner by its lease alone or by its source alone is refused further on with the same answer: CandidateCurrent compares each before the view is called.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Llm is Map) || !(Models is Map)",
+			"original": "!(Llm is Map) || !(Models is Map)",
+			"replacement": "(false)",
+			"reason": "A tree without language model or models Map is refused before the claim is returned: _NativeCurrent asks the same two questions of the same tree, and nothing between them writes."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Llm is Map) || !(Models is Map)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A language model Map without models Map is refused before the claim is returned: _NativeCurrent asks the same question of the same tree, and nothing between them writes."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(ConfigToken is Object) || !(ApiToken is Object) || !(LocatorToken is Object)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A missing token of the configuration alone or of the entries alone is refused before the claim is returned: _NativeCurrent calls Admit, which selects the same two tokens of the bound lease, ahead of the first use of a token.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "\"llm\", Llm, \"models\", Models, \"entries\", _LLM_Menu.Get(\"api_entries\", 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A menu without entry list is refused before the claim is returned: _NativeCurrent compares the list with the captured one, and neither 0 nor 1 is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !this._NativeContextCurrent(Held)",
+			"original": "!this._NativeContextCurrent(Held)",
+			"replacement": "(false)",
+			"reason": "The loop that follows asks the same question first, with nothing between the two, and gives the same refusal.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !this._NativeContextCurrent(Held)",
+			"original": "!this._NativeContextCurrent(Held)",
+			"replacement": "(false)",
+			"reason": "The same question was answered just before, by the look ahead of the loop or by the one after the last read, with nothing in between.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "|| !_LLM_Menu_ApiEntryIdsAreUnique(Left) || !_LLM_Menu_ApiEntryIdsAreUnique(Right)",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "When one list alone has a blank or repeated id, the two lists differ by an id at the same place: the field by field comparison below refuses them.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Llm is Map)",
+			"original": "!(Llm is Map)",
+			"replacement": "(false)",
+			"reason": "Never true here: _ConfigProjectionCanonical, asked just above, refuses a document whose llm is not a table."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Never reached: _ConfigProjectionCanonical, asked just above, refuses a document whose llm is not a table.",
+			"occurrence": 137
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "if !(Models is Map)",
+			"original": "!(Models is Map)",
+			"replacement": "(false)",
+			"reason": "Never true here: _ConfigProjectionCanonical, asked just above, refuses a document whose llm.models is not a table.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Never reached: _ConfigProjectionCanonical, asked just above, refuses a document whose llm.models is not a table.",
+			"occurrence": 138
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
+			"source": "First := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "First is only asked whether it is a Map, which neither value is."
 		}
 	]
 }
