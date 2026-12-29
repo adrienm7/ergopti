@@ -32,7 +32,12 @@ const Features = require('./lib/change-features.cjs');
 
 const APP = Features.APP_ROOT;
 const { DriverTestReaders } = require('./lib/driver-test-readers.cjs');
-const { GATE_COMMANDS, FEATURE_DRIVER_GATES, selectGates } = require('./verify-change.cjs');
+const {
+	GATE_COMMANDS,
+	FEATURE_DRIVER_GATES,
+	changeCheckIds,
+	selectGates
+} = require('./verify-change.cjs');
 
 const ROOT = require('#paths').REPO_ROOT;
 const failures = [];
@@ -291,6 +296,35 @@ for (const file of [
 ])
 	check(selectGates([file]).has('cross-cutting'), `${file}: cross-cutting checks must run`);
 check(!selectGates([]).has('cross-cutting'), 'an empty change runs nothing');
+// A script added to the root manifest runs what reads the scripts; any other change of it
+// runs what loads the paths module, which is found through it. A comment of that module
+// named the manifest, and each new test ran 499 checks (2026-12-29).
+{
+	const lines = (text) => changeCheckIds(['package.json'], () => text);
+	const [first, last] = Object.entries(pkg.scripts).filter(
+		(_, i, all) => !i || i === all.length - 1
+	);
+	const line = (sign, [name, command]) =>
+		`${sign}\t\t${JSON.stringify(name)}: ${JSON.stringify(command)},`;
+	const added = lines(line('+', first));
+	const aliases = inventory.checks.find(({ args }) =>
+		args[0]?.endsWith('/test-npm-aliases-match-the-suite.cjs')
+	);
+	check(added.has(aliases.id), 'a new script runs the check of the aliases');
+	const moved = lines('+\t\t"left-pad": "^1.0.0",');
+	check(added.size * 2 < moved.size, 'a new script runs far fewer checks than a dependency');
+	check([...added].every((id) => moved.has(id)));
+	const comma = `${line('-', last).slice(0, -1)}\n${line('+', last)}\n${line('+', first)}`;
+	assert.equal(lines(comma).size, added.size, 'the line before gains a comma');
+	for (const text of [
+		line('-', first),
+		`${line('-', [first[0], 'other'])}\n${line('+', first)}`,
+		`${line('+', first)}\n+\t"imports": {`,
+		line('+', [first[0], 'not what the manifest says']),
+		''
+	])
+		assert.equal(lines(text).size, moved.size, `runs everything: ${text}`);
+}
 // A change the js rule matches drops the cross-cutting gate as covered by js,
 // so the scoped js gate must carry every always-run check itself (until
 // 2026-12-21 it carried none, and a tools/ change ran no ratchet).
