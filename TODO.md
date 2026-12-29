@@ -339,8 +339,11 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         the table », and the text typed and not applied over a redraw.
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
-  - [ ] **The web measuring tool cannot judge a lot whose only check takes more than 30 s**: `web-layout-editor` was
-        measured by a runner of its own, to be kept in the repository.
+  - [ ] **The menu, on the Windows PC**: the touchpad row on a precision touchpad (a click configures it, a refusal shows its
+        dialog); a complete published tray: every row opens, the languages complete after the start, a toggle made during a
+        pause shows at once.
+  - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
+        at every click.
   - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
         languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
