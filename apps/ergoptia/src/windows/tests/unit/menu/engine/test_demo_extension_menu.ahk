@@ -1,4 +1,4 @@
-﻿; tests/unit/menu/builder/test_demo_extension_menu.ahk
+﻿; tests/unit/menu/engine/test_demo_extension_menu.ahk
 
 ; ==============================================================================
 ; MODULE: Demo Extension Shortcuts Menu Tests
