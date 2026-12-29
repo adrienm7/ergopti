@@ -457,6 +457,27 @@
 			"original": "<",
 			"replacement": "<=",
 			"reason": "A line that stands in the table itself has a header, and that header took the new keys before this search."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/inline_updates.lua",
+			"source": "return #segments > 0 and KeyPath.render(segments) or \"\"",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Rendering no segment gives the same empty text."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/inline_updates.lua",
+			"source": "return #segments > 0 and KeyPath.render(segments) or \"\"",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A table found in the file has at least two names, its header's and its key, since a record outside every header is not addressable: one name left finds none, and the next step ends the search as well."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/inline_updates.lua",
+			"source": "local segments = assert(KeyPath.parse(named.section, true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The section of a record is rendered from its decoded header, colons quoted, so the strict form reads it as well."
 		}
 	]
 }

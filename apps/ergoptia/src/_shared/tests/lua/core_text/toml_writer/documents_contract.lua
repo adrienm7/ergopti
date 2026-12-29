@@ -86,6 +86,13 @@ local function mistyped_parts(helpers)
 		eq(render(helpers, data), empty, "document " .. index)
 	end
 	eq(render(helpers, nil), empty, "no data at all")
+	-- Enough names that no table order looks sorted by chance.
+	local delays, sorted_lines = {}, { "[_meta]", 'description = "d"', "sections_order = []", "[_meta.section_delays]" }
+	for index = 1, 26 do
+		local name = string.char(96 + index)
+		delays[name], sorted_lines[#sorted_lines + 1] = index, name .. " = " .. index
+	end
+	eq(render(helpers, { meta = { description = "d", section_delays = delays } }), table.concat(sorted_lines, "\n"))
 	eq(render(helpers, { meta = { description = "d", section_delays = { only = 40 } } }),
 		lines("[_meta]", 'description = "d"', "sections_order = []", "[_meta.section_delays]", "only = 40"))
 	-- A separator is an order mark only, even when a section borrows its name.

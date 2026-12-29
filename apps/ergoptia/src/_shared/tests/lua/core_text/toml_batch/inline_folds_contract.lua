@@ -13,7 +13,8 @@ local M = {}
 
 local SETTINGS = table.concat({
 	"[llm]", "plain = 1", "group = { a = 1, sub = { x = 1, y = 2 } }", "list = [1, 2]",
-	"[llm.deep]", "only = { z = 1 }", "[llmore]", "near = { a = 1 }", "[other]", "group = { a = 9 }", "",
+	"[llm.deep]", "only = { z = 1 }", '"x y" = { a = 1 }',
+	"nest = { b = 1, hollow = {}, one = { two = { x = 1 } } }", "[llmore]", "near = { a = 1 }", "[other]", "group = { a = 9 }", "",
 }, "\n")
 local HOTSTRINGS = table.concat({
 	"[hotstrings]", '"ext:p:b" = { x = true }', "[hotstrings.groups]", '"a.b" = { k = 1, "q.r" = { z = 1 } }', "",
@@ -41,6 +42,13 @@ local LLM_CASES = {
 		set("llm.group", "a", { 5 }) }, {}, { { path = { "llm", "group" }, value = { a = { 5 } } } } },
 	{ "a removal of what is not there", { drop("llm.group.no.no", "z"), set("llm.group", "a", { 5 }) }, {},
 		{ { path = { "llm", "group" }, value = { a = { 5 }, sub = { x = 1, y = 2 } } } } },
+	{ "a removal that empties two tables, one in the other", { drop("llm.deep.nest.one.two", "x"),
+		set("llm.deep.nest", "b", { 2 }) }, {}, { { path = { "llm", "deep", "nest" }, value = { b = { 2 }, hollow = {} } } } },
+	{ "a removal below a table that is already empty", { drop("llm.deep.nest.hollow.no", "z"), set("llm.deep.nest", "b", { 2 }) }, {},
+		{ { path = { "llm", "deep", "nest" }, value = { b = { 2 }, hollow = {}, one = { two = { x = 1 } } } } } },
+	{ "a name no bare key could spell", { set("llm.group", "e f", { 5 }) }, {},
+		{ { path = { "llm", "group" }, value = { a = 1, sub = { x = 1, y = 2 }, ["e f"] = { 5 } } } } },
+	{ "a quoted name with two dots in a row, left to the writer", { set('llm.group."x..y"', "k", 5) }, { 1 }, {} },
 	{ "changes on both sides, in their order", { set("llm", "plain", 2), set("llm.group", "a", { 5 }), set("llm", "more", 3) },
 		{ 1, 3 }, { { path = { "llm", "group" }, value = { a = { 5 }, sub = { x = 1, y = 2 } } } } },
 	{ "two tables", { set("llm.group", "a", { 5 }), set("llm.deep.only", "z", { 6 }) }, {},
@@ -58,6 +66,8 @@ local HOTSTRING_CASES = {
 		{ { path = { "hotstrings", "groups", "a.b" }, value = { k = 1 } } } },
 	{ "a removal of the last entry removes the name", { drop('hotstrings."ext:p:b"', "x") }, {},
 		{ { path = { "hotstrings", "ext:p:b" }, delete = true } } },
+	{ "a table below a name its owner spells without quotes", { set("hotstrings.ext:p:b.sub", "y", 1) }, {},
+		{ { path = { "hotstrings", "ext:p:b" }, value = { x = true, sub = { y = 1 } } } } },
 	{ "a name the file does not hold", { set("hotstrings.groups", "other", 1) }, { 1 }, {} },
 	{ "a root of its own", { set("hotstrings", "plain", 1) }, { 1 }, {} },
 }
@@ -102,6 +112,11 @@ local function register_owner(helpers, Inline)
 				Inline.fold("", { set("", "key", 1) }, root, function(path) named = path end)
 				helpers.assert_eq(named, "key", root)
 			end
+		end)
+
+		helpers.it("removes what a removal names, even when its owner notes a value on the row", function()
+			local _, operations = Inline.fold(SETTINGS, { drop("llm.deep.nest", "one") }, "llm", function(_, row) row.value = 7 end)
+			helpers.assert_eq(operations, { { path = { "llm", "deep", "nest" }, value = { b = 1, hollow = {} } } })
 		end)
 
 		helpers.it("changes neither the rows nor the values it was given", function()
