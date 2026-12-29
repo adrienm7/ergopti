@@ -16,7 +16,7 @@ import test from 'node:test';
 import mover from '../../../../maintainer/move-folder.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
-const { rewritePaths, fixRelative, outsideHistory, strayUnderFormer } = mover;
+const { rewriteJoined, rewritePaths, fixRelative, outsideHistory, strayUnderFormer } = mover;
 
 const MOVES = [
 	{ from: 'old/app', to: 'dest/app' },
@@ -63,6 +63,37 @@ test('a look-alike is left as written', () => {
 	])
 		assert.equal(rewrite(same), same);
 	assert.equal(rewritePaths(' old/app\n', []), ' old/app\n');
+});
+
+test('a path joined to the root a source found follows, whatever the join', () => {
+	const moves = [
+		{ from: 'old/app/kept', to: 'old/app/kept' },
+		{ from: 'old/app', to: 'new/x/app' },
+		{ from: 'docs', to: 'texts' }
+	];
+	for (const [before, after] of [
+		['root .. "/old/app/a"', 'root .. "/new/x/app/a"'],
+		["root + '/old/app'", "root + '/new/x/app'"],
+		['$ROOT/old/app/a', '$ROOT/new/x/app/a'],
+		['${root}/old/app/a', '${root}/new/x/app/a'],
+		['"^(.*)/old/app/"', '"^(.*)/new/x/app/"'],
+		['a\n/old/app/b', 'a\n/new/x/app/b'],
+		['$root\\old\\app\\a', '$root\\new\\x\\app\\a'],
+		['"old\\\\app\\\\a"', '"new\\\\x\\\\app\\\\a"'],
+		['"/old/app/kept/a"', '"/old/app/kept/a"']
+	])
+		assert.equal(rewriteJoined(before, moves), after);
+	for (const same of [
+		'x/old/app',
+		'https://a.b/old/app',
+		'"/old/apps"',
+		'"/docs/a"',
+		'gold\\app',
+		'old\\apps',
+		'old\\\\app-x'
+	])
+		assert.equal(rewriteJoined(same, moves), same);
+	assert.equal(rewriteJoined('"/docs"', [{ from: 'docs', to: 'texts' }]), '"/docs"');
 });
 
 test('a path spelled segment by segment follows, with its quotes', () => {

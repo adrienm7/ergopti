@@ -218,6 +218,38 @@ function rewritePaths(text, moves) {
 }
 
 /**
+ * Rewrites the paths a source joins to the root it found: root .. "/apps/x",
+ * "$ROOT/apps/x", "${root}/apps/x", a line of .gitignore, a pattern that ends at the
+ * root, and the same with backslashes. Only for paths of two segments and more, since
+ * "/docs" alone is as often an address as a folder.
+ * @param {string} text
+ * @param {{from: string, to: string}[]} moves
+ * @returns {string}
+ */
+function rewriteJoined(text, moves) {
+	const sorted = moves
+		.filter(({ from }) => from.includes('/'))
+		.sort((a, b) => b.from.length - a.from.length);
+	if (!sorted.length) return text;
+	const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const map = new Map(sorted.map(({ from, to }) => [from, to]));
+	const slashed = sorted.map(({ from }) => esc(from)).join('|');
+	const joined = new RegExp(
+		`(?<=(?:["'\`})]|\\$\\w+|^)/)(?:${slashed})(?=[/'"\`\\s,;:)\\]#*]|$)`,
+		'gm'
+	);
+	const backslashed = sorted.map(({ from }) => from.split('/').map(esc).join('\\k<sep>')).join('|');
+	const first = [...new Set(sorted.map(({ from }) => esc(from.split('/')[0])))].join('|');
+	const windows = new RegExp(
+		`(?<![\\w.-])(?=(?:${first})(?<sep>\\\\{1,2})\\w)(?:${backslashed})(?![\\w.-])`,
+		'g'
+	);
+	return text
+		.replace(joined, (path_) => map.get(path_))
+		.replace(windows, (path_, sep) => map.get(path_.replaceAll(sep, '/')).replaceAll('/', sep));
+}
+
+/**
  * Re-points every ../ chain whose target or whose own file moves, so a
  * relative reference across a moved boundary keeps naming the same file.
  * @param {string} text File content.
@@ -423,6 +455,7 @@ function main() {
 		let out = text;
 		if (opts.rewriteLiterals || holders.some((re) => re.test(f)))
 			out = outsideHistory(out, (part) => rewritePaths(part, mapping), f);
+		if (opts.rewriteLiterals) out = outsideHistory(out, (part) => rewriteJoined(part, mapping), f);
 		if (out.includes('..'))
 			out = outsideHistory(out, (part) => fixRelative(part, f, newFile, mapping, exists), f);
 		if (out !== text) texts.set(f, out);
@@ -526,6 +559,7 @@ module.exports = {
 	physicalRenames,
 	mapPath,
 	rewritePaths,
+	rewriteJoined,
 	fixRelative,
 	outsideHistory,
 	strayUnderFormer
