@@ -38,6 +38,8 @@ const LANGUAGES = {
 		negation: new Set(['not']),
 		nothing: 'nil',
 		openers: new Set(['then', 'do', 'else', 'repeat', 'end', ';']),
+		// What ends a statement or its head though it is no value: another statement follows.
+		enders: new Set(['break']),
 		caseless: false
 	},
 	ahk: {
@@ -58,6 +60,9 @@ const LANGUAGES = {
 		negation: new Set(['not', '!']),
 		nothing: '""',
 		openers: new Set(['{', '}', 'else', 'try']),
+		enders: new Set(
+			'return break continue throw finally catch loop global static ++ --'.split(' ')
+		),
 		caseless: true
 	}
 };
@@ -284,12 +289,17 @@ function tableTokens(tokens, language) {
 	return inside;
 }
 
+/** Whether another statement can follow a token. */
+function endsStatement({ enders }, token) {
+	return endsValue(token) || enders.has(token.text.toLowerCase());
+}
+
 /** Whether a statement can start at a token. */
 function opensStatement({ tokens, rules, tables }, index) {
 	if (tables.has(index)) return false;
 	const before = tokens[index - 1];
 	if (!before || rules.openers.has(before.text)) return true;
-	return before.endLine < tokens[index].line && endsValue(before);
+	return before.endLine < tokens[index].line && endsStatement(rules, before);
 }
 
 /** A call made for its effect, removed. */
@@ -318,7 +328,7 @@ function assignmentSign(tokens, start, language) {
 }
 
 /** Whether a token inside an assigned value starts the next statement instead. */
-function leavesValue({ tokens, language }, start, index) {
+function leavesValue({ tokens, rules, language }, start, index) {
 	const { type, text, line } = tokens[index];
 	const before = tokens[index - 1];
 	if (text === ';' || text === '}') return true;
@@ -327,7 +337,7 @@ function leavesValue({ tokens, language }, start, index) {
 		return language === 'ahk' && below && index > start && AHK_STATEMENT_SIGNS.has(text);
 	if (type !== 'name' || CONSTANTS.test(text) || VALUE_WORDS.test(text)) return false;
 	if (language === 'lua') return KEYWORDS.has(text) || endsValue(before);
-	return below && endsValue(before);
+	return below && endsStatement(rules, before);
 }
 
 /** The index after an assigned value, or its start when it holds a function: every call of it would fail. */
