@@ -242,6 +242,27 @@ helpers.describe("A join that fails before it is finished", function()
 		helpers.assert_eq(#state.published, 1)
 	end)
 
+	it("names no text target when a navigation overtook it, though its epoch never changed", function()
+		local guard, state = World.new({ mode = "sync", without = { "invalidateFocus" } })
+		local context = World.context()
+		state.capture = function()
+			return setmetatable({}, { __index = function(_, key)
+				if state.admitted then
+					state.admitted, state.capture, state.accept_focus = nil, nil, nil
+					guard.invalidate()
+					helpers.assert_eq(guard.refresh(true), true)
+				end
+				return context[key]
+			end })
+		end
+		state.accept_focus = function() state.admitted = true; return true end
+		helpers.assert_eq(guard.refresh(true), true)
+		helpers.assert_nil(state.admitted)
+		helpers.assert_eq(guard.blocks_text(), false)
+		helpers.assert_nil(guard.admitted_text_identity())
+		helpers.assert_nil(guard.focused_text_identity())
+	end)
+
 	it("leaves the earlier receipt unclaimed when the field vanished", function()
 		local guard, state = half_announced()
 		helpers.assert_true(guard.admitted_text_identity() ~= nil)
