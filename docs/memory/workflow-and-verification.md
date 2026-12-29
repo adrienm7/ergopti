@@ -476,6 +476,14 @@ touching the pushed files, the hook rebases the clean current branch and
 pushes it itself (the nested hook reuses the verdict), then stops the stale
 push with exit 1: read its last line before treating that as a failure.
 
+A working branch is measured from the pushed commit it differs from the least
+(2026-12-29, `tools/test/lib/push-base.cjs`), whole tree against whole tree: the
+tip of the integration branch it was started from or merged, else its own tip or
+where it left dev. That tree passed this hook already. A child branch of 18 files
+was measured from dev before, 1,059 files. Only a commit this checkout saw at the
+tip of a remote branch counts: fetch the integration branch before starting from
+it or merging it. Pushes to dev and main are measured from what they hold.
+
 A refused push keeps what passed (2026-12-24). Every JS check, driver test file and
 gate that passed is kept with its commit (`tools/test/lib/gate-evidence.cjs`); after
 the fix, one runs again only when a file changed since then selects it

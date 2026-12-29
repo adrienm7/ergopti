@@ -2329,6 +2329,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
 			"repro": "npm run test:ci-branch-run"
+		},
+		{
+			"id": "js-push-base",
+			"ordinal": 1465,
+			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-push-base.cjs"],
+			"repro": "npm run test:push-base"
 		}
 	]
 }
