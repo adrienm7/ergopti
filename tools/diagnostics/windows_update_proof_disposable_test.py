@@ -110,7 +110,7 @@ class Clicked(unittest.TestCase):
             mock.patch.object(time, "sleep"),
             contextlib.redirect_stdout(output),
         ):
-            self.assertTrue(proof.accept_update(windows.Window(), Path("f"), 60))
+            self.assertTrue(proof.accept_update(windows.Window(), Path("f"), 60, 5))
         for line in ("  window « label 4 »", "  click « label 40 »"):
             self.assertTrue(any(sent.endswith(line + "\n") for sent in output.sent), line)
 

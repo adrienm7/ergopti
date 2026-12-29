@@ -34,6 +34,7 @@ class Constants(unittest.TestCase):
             (
                 proof.OFFER_SECONDS,
                 proof.WINDOW_SECONDS,
+                proof.SETTLE_SECONDS,
                 proof.REPLACEMENT_SECONDS,
                 proof.READY_SECONDS,
                 proof.CLEAN_SECONDS,
@@ -42,7 +43,7 @@ class Constants(unittest.TestCase):
                 proof.START_SECONDS,
                 proof.SLOWED_WINDOW_SECONDS,
             ),
-            (180, 60, 240, 120, 60, 0.5, 80, 180, 240),
+            (180, 60, 5, 240, 120, 60, 0.5, 80, 180, 240),
         )
         self.assertEqual(proof.OFFER_LINE, "New release available: v99.0.0")
         self.assertEqual(proof.ARCHIVES, (proof.CURRENT_EXE, proof.FORMER_EXE))
@@ -260,8 +261,8 @@ class Moment(unittest.TestCase):
             self.assertEqual(profile, Path("p"))
             return proof.READY_LINE if clock.now - 50 >= ready_after else ""
 
-        def accept(desktop, where, seconds):
-            events.append(("accept", desktop, where, seconds, clock.now - 50))
+        def accept(desktop, where, seconds, settle):
+            events.append(("accept", desktop, where, seconds, settle, clock.now - 50))
             return True
 
         if slowed:
@@ -276,7 +277,7 @@ class Moment(unittest.TestCase):
     def test_a_published_release_ends_its_start_first(self):
         answer, events = self.click(slowed=False, ready_after=30)
         self.assertEqual(answer, (True, True))
-        self.assertEqual(events, [("accept", "desk", Path("f"), 60, 30)])
+        self.assertEqual(events, [("accept", "desk", Path("f"), 60, 5, 30)])
 
     def test_a_start_that_never_ends_is_not_clicked(self):
         answer, events = self.click(slowed=False, ready_after=10_000)
@@ -286,7 +287,7 @@ class Moment(unittest.TestCase):
     def test_a_hurried_click_comes_at_once_and_ends_the_slowness(self):
         answer, events = self.click(slowed=True, ready_after=30)
         self.assertEqual(answer, (True, True))
-        self.assertEqual(events, [("accept", "desk", Path("f"), 240, 0), "release"])
+        self.assertEqual(events, [("accept", "desk", Path("f"), 240, 0, 0), "release"])
 
     def test_a_hurried_click_after_the_start_is_reported(self):
         answer, events = self.click(slowed=True)
@@ -415,7 +416,7 @@ class Accepting(unittest.TestCase):
             mock.patch.object(proof, "running", return_value={7: Path("a")}),
             contextlib.redirect_stdout(output),
         ):
-            return proof.accept_update(desktop, Path("f"), 60), clock.sleeps, output.getvalue()
+            return proof.accept_update(desktop, Path("f"), 60, 5), clock.sleeps, output.getvalue()
 
     def test_every_main_window_is_clicked_then_the_visible_dialog_button(self):
         desktop = Window()

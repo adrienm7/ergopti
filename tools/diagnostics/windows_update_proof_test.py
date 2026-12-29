@@ -58,7 +58,7 @@ class Clicks(unittest.TestCase):
             mock.patch.object(proof, "running", return_value={1: Path("a.exe")}),
             mock.patch.object(proof.time, "sleep"),
         ):
-            return proof.accept_update(desktop, Path(), 0)
+            return proof.accept_update(desktop, Path(), 0, 0)
 
     def test_the_notification_then_the_first_button_are_clicked(self):
         desktop = FakeDesktop()

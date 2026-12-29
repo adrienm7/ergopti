@@ -87,6 +87,8 @@ SWAP_LINE = "requesting guarded shutdown"
 OFFER_SECONDS = 180
 START_SECONDS = 180
 WINDOW_SECONDS = 60
+# The time a user who waits takes to read the release notes. A hurried one takes none.
+SETTLE_SECONDS = 5
 REPLACEMENT_SECONDS = 240
 READY_SECONDS = 120
 CLEAN_SECONDS = 60
@@ -319,13 +321,14 @@ def judge(observed):
     return reasons
 
 
-def accept_update(desktop, folder, seconds):
+def accept_update(desktop, folder, seconds, settle):
     """Click the notification, then the update window's install button.
 
     Args:
         desktop: The machine's windows.
         folder: The folder the application runs from.
         seconds: How long the window may take to open.
+        settle: How long the user reads the window before the click.
 
     Returns:
         Whether the window opened.
@@ -348,8 +351,7 @@ def accept_update(desktop, folder, seconds):
     buttons = wait_for(prompt, seconds)
     if not buttons:
         return False
-    # The window finishes loading its release notes before it takes a click.
-    time.sleep(5)
+    time.sleep(settle)
     print(f"  click « {desktop.text_of(buttons[0])} »", flush=True)
     desktop.post(buttons[0], BUTTON_CLICK)
     return True
@@ -373,8 +375,8 @@ def click(desktop, folder, profile, slowed):
 
     if slowed is None:
         timely = wait_for(started, START_SECONDS)
-        return timely, timely and accept_update(desktop, folder, WINDOW_SECONDS)
-    asked = accept_update(desktop, folder, SLOWED_WINDOW_SECONDS)
+        return timely, timely and accept_update(desktop, folder, WINDOW_SECONDS, SETTLE_SECONDS)
+    asked = accept_update(desktop, folder, SLOWED_WINDOW_SECONDS, 0)
     timely = not started()
     slowed.release()
     return timely, asked

@@ -53,7 +53,7 @@ class Updating(unittest.TestCase):
             state.slowed.append(percent)
             return SimpleNamespace(release=lambda: state.slowed.append("released"))
 
-        def accept(desktop, where, seconds):
+        def accept(desktop, where, seconds, settle):
             self.assertEqual(where, home / "application")
             if not opens:
                 return False
