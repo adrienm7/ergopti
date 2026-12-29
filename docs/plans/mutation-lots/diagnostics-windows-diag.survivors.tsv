@@ -1119,41 +1119,25 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	66	not judged	string	"FieldReport"	""
 {ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	86	not judged	string	"hook_probe"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	124	survived	return	HTTPIsValidUtf8(Bytes, Size)	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	136	survived	condition	!Maximum	(true)
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	148	survived	comparison	||	&&
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	148	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	148	survived	comparison	||	&&
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	148	survived	comparison	>	>=
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	163	survived	string	""	"mutated"
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	194	survived	string	"route"	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	204	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	211	survived	statement	LoggerStart(NETWORK_CHECK_TAG, "Network check started…")	
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	213	survived	condition	(Deps is Map)	(true)
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	220	survived	statement	LoggerError(NETWORK_CHECK_TAG, "Network check raised: {1}", Err.Message)	
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	221	survived	condition	!CheckRun.Report["seen"].Has("internal_error")	(true)
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	221	survived	string	"internal_error"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	234	survived	string	""	"mutated"
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	241	survived	string	""	"mutated"
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	277	survived	string	"route_lookup"	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	278	survived	string	"ok"	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	278	survived	string	"source"	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	278	survived	string	"native_refused"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	282	survived	condition	Run.Report["seen"].Has("route_lookup")	(false)
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	282	survived	string	"route_lookup"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	284	survived	boolean	false	true
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	287	survived	string	""	"mutated"
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	288	survived	string	""	"mutated"
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	291	survived	string	""	"mutated"
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	308	survived	boolean	false	true
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	309	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	320	survived	string	"get_only"	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	365	survived	assignment	Whr := ""	
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	365	survived	string	""	"mutated"
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	370	survived	number	5000	5001
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	370	survived	number	5000	5001
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	371	survived	string	"GET"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	371	survived	boolean	true	false
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	377	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	378	survived	arithmetic	+	-
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	379	survived	statement	SetTimer(State.Poll, -NETWORK_CHECK_POLL_MS)	
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	379	survived	sign	-	
@@ -1161,12 +1145,9 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	384	survived	boolean	false	true
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	385	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	386	survived	comparison	<	<=
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	400	survived	comparison	>	>=
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	400	survived	arithmetic	+	-
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	400	survived	number	1	2
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	415	survived	assignment	Started := A_TickCount	
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	416	survived	assignment	Req := ""	
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	416	survived	string	""	"mutated"
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	419	survived	statement	Req.SetTimeouts(5000, 5000, NETWORK_CHECK_REQUEST_TIMEOUT_MS, NETWORK_CHECK_REQUEST_TIMEOUT_MS)	
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	419	survived	number	5000	5001
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	419	survived	number	5000	5001
@@ -1177,9 +1158,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	423	survived	statement	Req.SetDeadline(Started, NETWORK_CHECK_REQUEST_TIMEOUT_MS)	
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	424	survived	condition	!Req.Send("")	(true)
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	424	survived	string	""	"mutated"
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	425	survived	string	"The managed request refused dispatch."	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	430	survived	assignment	State := { Poll: 0 }	
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	430	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	431	survived	assignment	State.Poll := _NetworkCheck_PollRequest.Bind(Req, Started, Callback, State)	
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	432	survived	statement	SetTimer(State.Poll, -NETWORK_CHECK_POLL_MS)	
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	432	survived	sign	-	
@@ -1192,7 +1171,6 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	466	uncovered	string	"field_check.busy"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	466	uncovered	string	"menu.debug.field_check_network"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	466	uncovered	string	"Icon!"	""
-{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	474	survived	number	0	1
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	43	not judged	string	"NetworkCheck"	""
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	53	not judged	number	15000	15001
 {ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	54	not judged	number	20000	20001

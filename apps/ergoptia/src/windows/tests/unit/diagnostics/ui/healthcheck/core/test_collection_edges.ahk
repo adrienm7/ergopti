@@ -218,12 +218,11 @@ Test("collection session: a refused progress names its part (collection-messages
 _HCED_CancelOnce(D) {
 	D.DefineProp("Write", { Call: (*) => _CWRU_Throw("full") })
 	D.Cancel()
-	First := D.CancelTick
+	D.CancelTick := 1
 	LoggerError("CollectionTest", "Separator.")
-	Sleep(20)
 	D.Cancel()
 	D.DeleteProp("Write")
-	AssertEqual(First, D.CancelTick, "the grace is not extended")
+	AssertEqual(1, D.CancelTick, "the grace is not extended")
 	AssertEqual(1, _ENR_Count(_ENR_Logged(), "Diagnostic cancellation control could not be written"), "said once")
 }
 Test("collection session: a cancellation that cannot be written is said once (collection-cancel-once)",

@@ -75,7 +75,7 @@ as open until it was measured again after its new tests.
 | `ui/healthcheck/probes.ahk`                   | 87.90 %      | 791     | 77   |
 | `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 171  |
 | `ui/field_check/field_report.ahk`             | 91.99 %      | 1088    | 64   |
-| `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 79   |
+| `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 57   |
 | `ui/error_dialog.ahk`                         | not measured |         |      |
 | `engine/field_run/input_probe.ahk`            | not measured |         |      |
 | `engine/field_run/field_run.ahk`              | not measured |         |      |

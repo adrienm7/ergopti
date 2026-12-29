@@ -3388,6 +3388,163 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "neither text is a check that types"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !Maximum",
+			"original": "!Maximum",
+			"replacement": "(true)",
+			"reason": "the shipped policy never changes while the driver runs, so reading it again gives the same limit"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if Status != 200 || !(Bytes is Buffer) || Bytes.Size == 0 || Bytes.Size > NetworkCheck_PacMaxBytes()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "the decoder called next refuses an empty script and one over the limit itself"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if Status != 200 || !(Bytes is Buffer) || Bytes.Size == 0 || Bytes.Size > NetworkCheck_PacMaxBytes()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a script of one byte cannot hold the function every script must have, so it is refused either way"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Stage := Result.Get(\"stage\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is one of the stages named below"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "NetworkCheck_Run(OnDone, Deps := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it is a Map, which 1 is no more than 0"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !CheckRun.Report[\"seen\"].Has(\"internal_error\")",
+			"original": "!CheckRun.Report[\"seen\"].Has(\"internal_error\")",
+			"replacement": "(true)",
+			"reason": "nothing else of the run records this step, so the report never has it here"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !CheckRun.Report[\"seen\"].Has(\"internal_error\")",
+			"original": "\"internal_error\"",
+			"replacement": "\"\"",
+			"reason": "nothing else of the run records this step, so the report never has it here"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if !Started && !Run.Report[\"seen\"].Has(\"route_lookup\")",
+			"original": "\"route_lookup\"",
+			"replacement": "\"\"",
+			"reason": "_NetworkCheck_OnRoute passes over a second answer itself"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "_NetworkCheck_OnRoute(Run, Url, Map(\"ok\", false, \"source\", \"native_refused\"))",
+			"original": "\"ok\"",
+			"replacement": "\"\"",
+			"reason": "a route without the flag is refused as one that denies it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "_NetworkCheck_OnRoute(Run, Url, Map(\"ok\", false, \"source\", \"native_refused\"))",
+			"original": "\"source\"",
+			"replacement": "\"\"",
+			"reason": "every refusal but the override's own reads as native_refused"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "_NetworkCheck_OnRoute(Run, Url, Map(\"ok\", false, \"source\", \"native_refused\"))",
+			"original": "\"native_refused\"",
+			"replacement": "\"\"",
+			"reason": "every refusal but the override's own reads as native_refused"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "ComposerCheck_Step(Run.Report, \"route_lookup\", \"pass\", Sources.Get(Route.Get(\"source\", \"\"), \"selected\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is a source of the list, and another source reads as selected"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Route.Get(\"source\", \"\") == \"override_refused\" ? \"override_refused\" : \"native_refused\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the override's own refusal"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Whr := \"\"",
+			"original": "Whr := \"\"",
+			"replacement": "",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Whr := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "State := { Poll: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the next line sets it, before the timer that reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "if Size > NetworkCheck_PacMaxBytes() + 1",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "at that very size the assignment gives the size it already has"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Req := \"\"",
+			"original": "Req := \"\"",
+			"replacement": "",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "Req := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the handler never reads the object, and the lines after the block only run once it was created"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "throw Error(\"The managed request refused dispatch.\")",
+			"original": "\"The managed request refused dispatch.\"",
+			"replacement": "\"\"",
+			"reason": "the handler never reads the message"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "State := { Poll: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the next line sets it, before the timer that reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk",
+			"source": "NetworkCheck_ShowReport(Report, ShowFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the value is only used when it has a Call method, which 1 has no more than 0"
 		}
 	]
 }
