@@ -41,9 +41,44 @@ local function with_registered(body)
 	if not ok then error(err, 0) end
 end
 
---- Registers the shared pure admission contract in the actual driver suites.
+--- A declaration repaired between two reads of its root is refused by the first.
 --- @param helpers table The registered driver assertion owner.
-function M.register(helpers)
+local function register_repaired(helpers)
+	local PersonalInfoSource = require("menu.engine.frames.personal_info_source")
+	helpers.describe("the personal information editor source between two reads", function()
+		helpers.it("refuses a declaration that only its next read would find valid", function()
+			for name, case in pairs({
+				["a source that lost its metatable"] = {
+					function(_, source) setmetatable(source, {}) end, function(_, source) setmetatable(source, nil) end },
+				["a source its root did not hold"] = {
+					function(root) root.personal_info_editor_frame = {} end,
+					function(root, source) root.personal_info_editor_frame = source end },
+				["a declaration for another first platform"] = {
+					function(_, _, declaration) declaration.platforms[1] = "ahk" end,
+					function(_, _, declaration) declaration.platforms[1] = "hs" end },
+				["a declaration for another second platform"] = {
+					function(_, _, declaration) declaration.platforms[2] = "ahk" end,
+					function(_, _, declaration) declaration.platforms[2] = "linux" end },
+			}) do
+				with_registered(function(renderer, root, source, declaration)
+					local reads = 0
+					renderer.get_array = function() return source end
+					renderer.get_root = function()
+						reads = reads + 1
+						if reads == 2 then case[2](root, source, declaration) end
+						return root
+					end
+					case[1](root, source, declaration)
+					helpers.assert_nil((PersonalInfoSource.read(renderer)), name)
+				end)
+			end
+		end)
+	end)
+end
+
+--- What the admission accepts, refuses and later finds changed.
+--- @param helpers table The registered driver assertion owner.
+local function register_admission(helpers)
 	local PersonalInfoSource = require("menu.engine.frames.personal_info_source")
 	helpers.describe("the personal information editor source admission", function()
 		helpers.it("admits the registered plain renderer and returns its own template owner", function()
@@ -99,34 +134,6 @@ function M.register(helpers)
 			helpers.assert_eq(refused(function(root) setmetatable(root, {}) end), true)
 		end)
 
-		helpers.it("refuses a declaration that only its next read would find valid", function()
-			for name, case in pairs({
-				["a source that lost its metatable"] = {
-					function(_, source) setmetatable(source, {}) end, function(_, source) setmetatable(source, nil) end },
-				["a source its root did not hold"] = {
-					function(root) root.personal_info_editor_frame = {} end,
-					function(root, source) root.personal_info_editor_frame = source end },
-				["a declaration for another first platform"] = {
-					function(_, _, declaration) declaration.platforms[1] = "ahk" end,
-					function(_, _, declaration) declaration.platforms[1] = "hs" end },
-				["a declaration for another second platform"] = {
-					function(_, _, declaration) declaration.platforms[2] = "ahk" end,
-					function(_, _, declaration) declaration.platforms[2] = "linux" end },
-			}) do
-				with_registered(function(renderer, root, source, declaration)
-					local reads = 0
-					renderer.get_array = function() return source end
-					renderer.get_root = function()
-						reads = reads + 1
-						if reads == 2 then case[2](root, source, declaration) end
-						return root
-					end
-					case[1](root, source, declaration)
-					helpers.assert_nil((PersonalInfoSource.read(renderer)), name)
-				end)
-			end
-		end)
-
 		helpers.it("reports false once the retained declaration or the facade changed", function()
 			local function changed(mutate)
 				local result
@@ -150,6 +157,13 @@ function M.register(helpers)
 			helpers.assert_eq(changed(function() package.loaded["menu.engine.manifest_menu"] = {} end), false)
 		end)
 	end)
+end
+
+--- Registers the shared pure admission contract in the actual driver suites.
+--- @param helpers table The registered driver assertion owner.
+function M.register(helpers)
+	register_admission(helpers)
+	register_repaired(helpers)
 end
 
 return M
