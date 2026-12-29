@@ -274,3 +274,27 @@ test('a command that cannot be started is refused, its time limit dropped', { sk
 	await assert.rejects(run('true', [], options), { code: 'ENOENT' });
 	await new Promise((resolve) => setTimeout(resolve, 600));
 });
+
+test('a cut output keeps exactly its last bytes, a name on its edge once', { skip }, async () => {
+	const kept = 200000;
+	const write = (text) => `process.stdout.write(${text})`;
+	const exact = await run(process.execPath, ['-e', write(`"x".repeat(${kept + 1})`)], {
+		timeoutMs: 20000
+	});
+	// One byte over the limit is already cut: the limit is what is kept, not a bound near it.
+	assert.equal(exact.output, 'x'.repeat(kept));
+	const name = '>>> Loading tests.unit.test_edge\n';
+	const rest = 'z'.repeat(kept - name.length);
+	// The name opens what is kept: it stays in the text and is not named before it again.
+	const edge = write(`"x".repeat(1000) + ${JSON.stringify(name)} + "z".repeat(${rest.length})`);
+	const { output } = await run(process.execPath, ['-e', edge], { timeoutMs: 20000 });
+	assert.equal(output.length, kept);
+	assert.ok(output === name + rest, 'the name at the edge is kept once');
+});
+
+test('a command that cannot be found is reported by the memory wrapper', { skip }, async () => {
+	// The wrapper names itself, so the error is not taken for one of the test runner.
+	const { status, output } = await run('ergopti-no-such-command', [], { timeoutMs: 20000 });
+	assert.equal(status, 127);
+	assert.match(output, /^limited: .*ergopti-no-such-command/);
+});
