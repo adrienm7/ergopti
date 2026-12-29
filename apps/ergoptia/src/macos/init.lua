@@ -2611,10 +2611,12 @@ require("core.ui.ui.window_toggle").set_shortcut("hotstring_editor",
 	require("hotstrings.ui.hotstring_editor.opening").open_from_shortcut)
 
 Logger.debug(LOG, "Starting user interface components…")
+-- From here on a session without the engine uses its stand-in, which is off.
+local karabiner = karabiner or require("keyboard.engine.absent")
 local menubar = menu.start(
 	base_dir, hotfiles, gestures,
 	keymap, dynamic_hotstrings, module_sections,
-	karabiner or require("keyboard.engine.absent"), hotfile_paths, ExtensionPacks.catalogue(), personal_files,
+	karabiner, hotfile_paths, ExtensionPacks.catalogue(), personal_files,
 	(config_paths.get("PersonalHotstringsDir") or ""):gsub("/+$", "")
 )
 -- nil means no tray: the menubar, its native menu or the preference rollback
