@@ -60,9 +60,8 @@ _NUL_RecentErrors() {
 	AssertEqual(2, Entries.Length, "an error logged after a power cut is still shown")
 	AssertEqual(Line . "one`n   ", Entries[1])
 	AssertEqual(Line . "two", Entries[2])
-	Bytes := Buffer(4, 0)
-	AssertEqual("  ", _HealthCheck_DecodeTail(Bytes, 2))
-	AssertEqual(0, NumGet(Bytes, 2, "UChar"), "only the bytes read are touched")
+	Refused := _LXO_With(FSReadRange, (*) => Map("ok", false), () => _LXO_Message(_HealthCheck_ReadTail.Bind(A_ScriptFullPath, 9)))
+	AssertEqual("The end of " . A_ScriptFullPath . " could not be read.", Refused)
 }
 Test("recent errors: the errors after a NUL are shown (recent-errors-nul)", _NUL_RecentErrors)
 
