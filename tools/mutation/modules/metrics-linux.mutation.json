@@ -9,6 +9,353 @@
 	],
 	"equivalents": [
 		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "local read_generation, closed_epoch, revision = 0, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The number of the last read is only compared for equality with an earlier value of itself, so where it starts changes nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "local read_generation, closed_epoch, revision = 0, 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The number of resets is only compared for equality with an earlier value of itself, so where it starts changes nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "if not mutation then read_generation = read_generation + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "This is the only line that changes the number of the last read, which is only compared for equality: counting down never repeats a value either."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "if not mutation then read_generation = read_generation + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This is the only line that changes the number of the last read, which is only compared for equality: steps of two never repeat a value either."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "revision, batch = revision + 1, nil",
+			"original": "+",
+			"replacement": "-",
+			"reason": "This is the only line that changes the number of resets, which is only compared for equality: counting down never repeats a value either."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "revision, batch = revision + 1, nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This is the only line that changes the number of resets, which is only compared for equality: steps of two never repeat a value either."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "if batch ~= pending or not pending.armed or pending.delivered then return end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The callback runs only once armed, and a delivered batch is no longer the current one, so the first test alone decides."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "pending.delivered, batch = true, nil",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The same line drops the batch from being current, so the test that reads this mark has already returned on its first part."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/flush_bridge.lua",
+			"source": "if pending.armed then deliver() end",
+			"original": "pending.armed",
+			"replacement": "true",
+			"reason": "The delivery itself returns at once while it is not armed."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "return ManifestMenu.build(\"metrics_menu\", \"Metrics\", handlers, nil, render_ctx, providers)",
+			"original": "\"Metrics\"",
+			"replacement": "\"\"",
+			"reason": "The shared renderer takes this argument and never reads it."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "not ok_mm or type(ManifestMenu) ~= \"table\"",
+			"replacement": "false",
+			"reason": "The admission of the menu source refuses anything that is not a complete renderer, nil or not, before this module uses it."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The admission of the menu source refuses anything that is not a complete renderer, nil or not, before this module uses it."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "if not ok_mm or type(ManifestMenu) ~= \"table\" then ManifestMenu = nil end",
+			"original": "ManifestMenu = nil",
+			"replacement": "do end",
+			"reason": "The admission of the menu source refuses anything that is not a complete renderer, nil or not, before this module uses it."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "if not ManifestMenu then",
+			"original": "not ManifestMenu",
+			"replacement": "false",
+			"reason": "The only caller has returned already when there is no renderer, so the test is never true."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "Logger.warn(LOG, \"Manifest renderer unavailable — the metrics submenu loses its declared rows.\")",
+			"original": "Logger.warn(LOG, \"Manifest renderer unavailable — the metrics submenu loses its declared rows.\")",
+			"replacement": "do end",
+			"reason": "The only caller has returned already when there is no renderer, so this line never runs."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/menu/metrics.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The only caller has returned already when there is no renderer, so this line never runs."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "if type(payload) ~= \"table\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The request owner refuses every result that is not a table before it reads whether it may be kept, so nothing is sent or kept with either answer."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "if type(refreshed) ~= \"table\" then return refreshed end",
+			"original": "refreshed",
+			"replacement": "nil",
+			"reason": "The request owner answers nothing for any result that is not a table, and the completeness check before it treats nil and any other value that is no table alike."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "local UsageRequests = Flush.new(APP_NAME, function() return false end)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The count of hotstrings always gives its request owner an empty result, and that owner sends only tables, so this sender is never called."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "local _usage_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only equality between two values of this counter is ever tested and it is never shown, so where it starts changes nothing."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "_usage_generation = _usage_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The number is only compared for equality with an earlier value of itself and never shown; it still grows at each request, close and reset, so no two values meet."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "_usage_generation = _usage_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The number is only compared for equality with an earlier value of itself and never shown; it still grows at each close, request and reset, so no two values meet."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/metrics_typing/bridge.lua",
+			"source": "_usage_generation = _usage_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The number is only compared for equality with an earlier value of itself and never shown; it still grows at each reset, request and close, so no two values meet."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua",
+			"source": "cr:new_sub_path()",
+			"original": "cr:new_sub_path()",
+			"replacement": "do end",
+			"reason": "The context was created just above and has no path yet, so the first arc starts a new one by itself."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua",
+			"source": "layout:set_text(char, -1)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The text is one ASCII character here, so a length of one byte is the whole text, as a negative length is."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua",
+			"source": "layout:set_text(char, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Pango reads any negative length as the whole text, so -2 draws what -1 draws."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua",
+			"source": "layout:set_text(glyph.char, -1)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The text is one ASCII character here, so a length of one byte is the whole text, as a negative length is."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua",
+			"source": "layout:set_text(glyph.char, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Pango reads any negative length as the whole text, so -2 draws what -1 draws."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/tray_readout.lua",
+			"source": "local key = frame.number .. \"|\" .. tostring(frame.background)",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"reason": "The first part never holds a \"#\" and the second is \"nil\" or starts with \"#\", so two different pairs never make the same text."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/widget.lua",
+			"source": "if not canon then return nil, nil end",
+			"original": "nil, nil",
+			"replacement": "nil",
+			"reason": "All three callers take two values from this call, and a value that is not returned is nil."
+		},
+		{
+			"file": "{ergoptia.linux}/metrics/ui/wpm/widget.lua",
+			"source": "if _state.scale then updates[canon.position.storage_scale] = _state.scale end",
+			"original": "_state.scale",
+			"replacement": "true",
+			"reason": "Without a size of its own the line stores nil under a key the new table does not hold, which changes nothing."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "local _accessible_name = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The name kept is only compared with the readout of a frame of the shared model, which always holds a number, a space and a unit, so before the first name neither text equals it and the window is named."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "_accessible_name = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The name kept is only compared with the readout of a frame of the shared model, which always holds a number, a space and a unit, so once the screen reader is off neither text equals it and the window is named."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "_accessible_name = \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The name kept is only compared with the readout of a frame of the shared model, which always holds a number, a space and a unit, so after the window is destroyed neither text equals it and the window is named."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "layout:set_text(text, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Pango reads any negative length as the whole text, so -2 draws what -1 draws."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if index == 1 then cr:move_to(point.x, point.y) else cr:line_to(point.x, point.y) end",
+			"original": "index == 1",
+			"replacement": "false",
+			"reason": "The fill just before cleared the path, and in cairo a line to a point with no current point only moves there."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "local kind = (_frame and _frame.edit) and call_handler(_on_edit_press, event.x, event.y) or \"move\"",
+			"original": "\"move\"",
+			"replacement": "\"\"",
+			"reason": "The kind is then only compared with \"done\" and \"resize\", and any other value becomes the plain drag on the line that keeps it."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "_drag = { kind = kind == \"resize\" and \"resize\" or \"move\",",
+			"original": "\"move\"",
+			"replacement": "\"\"",
+			"reason": "The kind of a drag under way is only ever compared with \"resize\", so any other text is a plain move."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if not _window then return false end",
+			"original": "not _window",
+			"replacement": "false",
+			"reason": "Without a window the next line calls a method of nil inside a protected call, which fails, and a failed call answers false too."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if not g then return nil end",
+			"original": "not g",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Without a binding the next line reads a field of nil inside a protected call, which fails, and a failed call gives the same absent work area."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if not g then return {} end",
+			"original": "not g",
+			"replacement": "false",
+			"reason": "Without a binding the next line reads a field of nil inside a protected call, which fails, and a failed call gives the same empty list of monitors."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if not g then return nil end",
+			"original": "not g",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Without a binding the next line reads a field of nil inside a protected call, which fails, and a failed call gives the same absent screen."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if not g then return nil end",
+			"original": "not g",
+			"replacement": "false",
+			"occurrence": 4,
+			"reason": "Without a binding the next line reads a field of nil inside a protected call, which fails, and a failed call gives the same absent pointer place."
+		},
+		{
+			"file": "{metrics}/src/linux/adapters/wpm_surface.lua",
+			"source": "if _window then pcall(function() _window:destroy() end) end",
+			"original": "_window",
+			"replacement": "true",
+			"reason": "Destroying a window that does not exist raises inside the protected call, whose result nobody reads."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
+			"source": "local reference = FingerMap.load(\"qwerty\", read_file, Json.decode, path)",
+			"original": "\"qwerty\"",
+			"replacement": "\"\"",
+			"reason": "FingerMap.load reads every layout name other than \"azerty\" as \"qwerty\", so the empty name loads the same lookup."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
+			"source": "if not lookup then return nil end -- Settlement has no typing entry or finger.",
+			"original": "not lookup",
+			"replacement": "false",
+			"reason": "Without a lookup FingerMap.finger_of answers UNKNOWN, and the lines below turn UNKNOWN into the same nil."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
+			"source": "local minute = tonumber(os.date(\"%M\", seconds)) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The minute is only used rounded down to a slot of five minutes, and minutes 0 and 1 are both in slot 00."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
+			"source": "local delay = tonumber(event[2]) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This delay only takes part in the gap the walk compares with the five-minute session limit, and neither 0 nor 1 ms can cross it."
+		},
+		{
 			"file": "{metrics}/src/linux/engine/apps/category_file.lua",
 			"source": "if not model or not source or source.path ~= path then return nil, reason end",
 			"original": "or",
@@ -951,6 +1298,64 @@
 			"reason": "An empty text cannot be decoded, and a row without decoded data is no Wi-Fi change, like an empty object."
 		},
 		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "assert(began_in ~= nil, \"a tap is a touch, and its touch began with a contact report\")",
+			"original": "assert(began_in ~= nil, \"a tap is a touch, and its touch began with a contact report\")",
+			"replacement": "do end",
+			"reason": "A tap needs a finger, only a contact report can put one down, and that report has stored a context that is never nil before the detector sees it and that stays until the touch ends."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "assert(began_in ~= nil, \"a tap is a touch, and its touch began with a contact report\")",
+			"original": "\"a tap is a touch, and its touch began with a contact report\"",
+			"replacement": "\"\"",
+			"reason": "This refusal never happens: every touch the detector knows began with a contact report, which stored a context that is never nil."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "feed_pad(key, { type = InputEvent.EV_SYN, code = SYN_DROPPED, value = 0 })",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The tap detector never reads the value of a SYN event, and this event goes nowhere else."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "tap_clicks, touch_context = feed_pad(key, { type = InputEvent.EV_SYN, code = InputEvent.SYN_REPORT, value = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The tap detector never reads the value of a SYN event, and this event goes nowhere else."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "if code == InputEvent.REL_X then frame.dx = frame.dx + value else frame.dy = frame.dy + value end",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The two sums are only asked whether either one is not zero, so exchanging the axes gives the same answer."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "if code == InputEvent.REL_X then frame.dx = frame.dx + value else frame.dy = frame.dy + value end",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 1,
+			"reason": "The horizontal sum is only compared with zero, and a sum and its opposite are zero together."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "if code == InputEvent.REL_X then frame.dx = frame.dx + value else frame.dy = frame.dy + value end",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "The vertical sum is only compared with zero, and a sum and its opposite are zero together."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/pointer_metrics.lua",
+			"source": "pads[key] = { unavailable = \"its frames carry no kernel time\" }",
+			"original": "\"its frames carry no kernel time\"",
+			"replacement": "\"\"",
+			"reason": "The text kept with a refused pad is only read right after a pad is opened; here it only has to be there, and an empty text is."
+		},
+		{
 			"file": "{metrics}/src/linux/engine/preferences.lua",
 			"source": "local config, shapes = Codec.decode_with_shapes(bytes or \"\")",
 			"original": "\"\"",
@@ -965,11 +1370,263 @@
 			"reason": "Every update statement ends with its own semicolon and holds no comment, so SQLite runs the same statements without the line breaks."
 		},
 		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "return \"'\" .. SqliteCommand.escape_literal(tostring(value or \"\")) .. \"'\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller passes a non-empty string (an admitted date, a non-empty application name, the word Unknown, the score prefix or a device id checked just before), so the fallback for a missing value is never taken."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if type(apps) == \"table\" and #apps > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty list of applications only enters the block to find no name to quote, and the inner check on the quoted names then adds no filter."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if type(quoted) ~= \"string\" then return false, nil end",
+			"original": "type(quoted) ~= \"string\"",
+			"replacement": "false",
+			"reason": "The decoder on the next line answers nil for anything that is not a string, and nil falls through to the same refusal at the end of the function."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if type(quoted) ~= \"string\" then return false, nil end",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Both callers only test whether the first result is falsy and never use the second one after a refusal, so nil and false are the same refusal."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "Both callers only test whether the first result is falsy and never use the second one after a refusal, so nil and false are the same refusal."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if not ok_json or type(row.e_buckets_json) ~= \"string\" then return end",
+			"original": "not ok_json or type(row.e_buckets_json) ~= \"string\"",
+			"replacement": "false",
+			"reason": "A row only exists when the JSON module loaded, and the decoder answers nil for anything that is not a string, which the check two lines below refuses in the same way."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if not ok_json or type(row.e_buckets_json) ~= \"string\" then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "A row only exists when the JSON module loaded, so the changed test is always false, and the decoder answers nil for a non-string, which the check two lines below refuses in the same way."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if ok_json and type(row.length_buckets_json) == \"string\" then",
+			"original": "ok_json and type(row.length_buckets_json) == \"string\"",
+			"replacement": "true",
+			"reason": "A row only exists when the JSON module loaded, and the decoder answers nil for anything that is not a string, which the check on the decoded value then skips."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if ok_json and type(row.length_buckets_json) == \"string\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A row only exists when the JSON module loaded, so the changed test is always true, and the decoder answers nil for a non-string, which the check on the decoded value then skips."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if ok_json and type(row.durations_json) == \"string\" then",
+			"original": "ok_json and type(row.durations_json) == \"string\"",
+			"replacement": "true",
+			"reason": "A row only exists when the JSON module loaded, and the decoder answers nil for anything that is not a string, which the check on the decoded value then skips."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if ok_json and type(row.durations_json) == \"string\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "A row only exists when the JSON module loaded, so the changed test is always true, and the decoder answers nil for a non-string, which the check on the decoded value then skips."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if type(esrc_json) ~= \"string\" or esrc_json == \"\" then return 0 end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty text nor the replacement word is JSON or holds a quoted source label, so whichever one skips the early answer still ends at the final zero."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "if ok_json then",
+			"original": "ok_json",
+			"replacement": "true",
+			"reason": "A row only exists when the JSON module loaded, because the query runner returns no row without it, so this condition is always true here."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/reader/sqlite_reader.lua",
+			"source": "year = tonumber(year), month = tonumber(month), day = tonumber(day) - 1, hour = 12,",
+			"original": "12",
+			"replacement": "13",
+			"reason": "No time zone moves its clock across midnight from noon or from one in the afternoon, and a wholly skipped day moves both alike, so both hours name the same day (compared for every zone and day from 1970 to 2037)."
+		},
+		{
 			"file": "{metrics}/src/linux/engine/scope.lua",
 			"source": "if source then Preferences.resolve((Codec.decode(source.content or \"\"))) end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The decoder reads a text holding this one word as the same empty settings as an empty text, and says nothing of it."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "for line in (type(out) == \"string\" and out or \"\"):gmatch(\"[^\\n]+\") do",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The word stands for one line without \"Playback\" in it, which is skipped, so no switch is counted, as with no line at all."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local switch = line:find(\"Playback\", 1, true) and line:match(\"%[(o[nf]f?)%]%s*$\")",
+			"original": "true",
+			"replacement": "false",
+			"reason": "\"Playback\" holds no pattern character, so the plain search and the pattern search find the same lines."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "if switch == \"on\" then on = on + 1 elseif switch == \"off\" then off = off + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The count of channels that are on is never negative and is only compared with zero, alone or in a sum, so counting by two changes no answer."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "if switch == \"on\" then on = on + 1 elseif switch == \"off\" then off = off + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The count of channels that are off is never negative and only decides whether the sum is zero, so counting by two changes no answer."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local state = (ask.line(\"LC_ALL=C \" .. SystemCommands.path(\"pactl\") .. \" get-sink-mute @DEFAULT_SINK@ 2>/dev/null\") or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty text nor this word begins with \"Mute:\", so the match gives nil in both cases."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local out = ask.line(\"LC_ALL=C \" .. SystemCommands.path(\"wpctl\") .. \" get-volume @DEFAULT_AUDIO_SINK@ 2>/dev/null\") or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither the empty text nor this word begins with \"Volume:\", so the next line answers nil in both cases."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "return out:find(\"[MUTED]\", 1, true) ~= nil",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The line above has made sure that the text begins with \"Volume:\", so \"[MUTED]\" cannot begin at its first character."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local elapsed = _last.at_ms and math.max(0, now_ms - _last.at_ms) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The interval would differ only when no time has passed, and an interval of 1 ms is neither a suspension nor a segment to credit."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local elapsed = _last.at_ms and math.max(0, now_ms - _last.at_ms) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Before the first sample there is no segment to credit, and an interval of 1 ms is far below a suspension."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "suspended = math.max(0, elapsed - math.min(elapsed, active))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The suspended time is never below zero, and both 0 and 1 ms are far below the limit that makes it a suspension, the only use of this value."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "if at and _last.clock then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The last instant and the last clock are always set together and forgotten together, so either one says the same as both."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "if now_ms > at then segments[#segments + 1] = { date = span_date, elapsed = now_ms - at } end",
+			"original": "now_ms > at",
+			"replacement": "true",
+			"reason": "The last cut is never after now, and when it is exactly now the added segment has no length and belongs to the day already loaded, so it credits nothing."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "if now_ms > at then segments[#segments + 1] = { date = span_date, elapsed = now_ms - at } end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "When the last cut is exactly now the added segment has no length and belongs to the day already loaded, so it credits nothing."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local cumulative_sleep = elapsed > 0 and math.floor(sleep_total * credited / elapsed + 0.5) or 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A segment exists only when time has passed, so the interval is never zero on this line."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local cumulative_sleep = elapsed > 0 and math.floor(sleep_total * credited / elapsed + 0.5) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only an interval of at most 1 ms would take the other branch, and it holds no suspension, so both branches give 0."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local cumulative_sleep = elapsed > 0 and math.floor(sleep_total * credited / elapsed + 0.5) or 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A segment exists only when time has passed, so this other value is never taken."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "if not _desktop.read then return nil end",
+			"original": "not _desktop.read",
+			"replacement": "false",
+			"reason": "Without a source the protected call below fails at once and gives the same nil; it may also forget a remembered desktop, but that is only compared once a source is bound again, and binding one forgets it first."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "local clock = Calendar.capture(true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Only the date and the timestamp of this clock are used here, and neither depends on the suspend-aware clock."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/metrics.lua",
+			"source": "return line ~= \"\" and line or nil",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every reader takes an empty line for no answer, as it does nil, and no program answers this very word."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/network_metrics.lua",
+			"source": "local kind = tonumber(read(root .. \"/\" .. entry.name .. \"/type\") or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "tonumber answers nil for the empty text and for this word alike, so an unreadable type stays no type."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/system/network_metrics.lua",
+			"source": "local flags = tonumber(read(root .. \"/\" .. entry.name .. \"/flags\") or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "tonumber answers nil for the empty text and for this word alike, so unreadable flags stay no flags."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/typed_input_withheld.lua",
