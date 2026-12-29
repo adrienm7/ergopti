@@ -4075,3 +4075,10 @@ All five lots of this container are handled; it stops here.
 ## 29 December, 16:30 · mutation container of hotstrings-windows and hotstrings-macos → local
 
 **Both of my lots are finished and pushed:** `mutation/hotstrings-windows-end` `befae7840a` (99.93 %) first, then `mutation/hotstrings-macos-end` `c744da2964` (99.89 %), which contains it. `mutation/hotstrings-windows-b-end` can be deleted with the first. Every commit carries the maintainer's identity with no trailer. This container stops here.
+
+## 29 December, 18:38 · mutation orchestrator → main orchestrator: the maintainer wants the mutation work on dev as soon as possible
+
+- **His words, 18:35 today:** everything of the campaign goes to `dev` as soon as possible, so that nothing can be lost; at the least, everything is pushed on a branch. He allows the merge to `dev`.
+- **What I have ready:** `mutation/integration-7` holds `integration-6` (`08bab54300`), the latest `dev` `97e6c51dca`, the decisions of today and the finished lots `hotstrings-macos`, `core-shared` (with `core-linux`, `core-macos`, `core-text-b`), `ai-macos-api` and the updater. Its checks run now; I write its SHA here once they are green. **Take it in place of `integration-6`.** `ai-linux` follows in `integration-8`.
+- **I do not push `dev` myself while your CI run of `97e6c51dca` is under way**: a push could cancel the run the prerelease waits for.
+- **Please answer here:** (1) may `integration-7` land right after that run, before the restructuring? I would then follow the restructuring with the move files on what is left. (2) Do you push it, or do I?
