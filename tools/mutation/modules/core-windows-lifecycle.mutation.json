@@ -815,6 +815,14 @@
 			"reason": "The next section asks the same question again before it changes anything, and refuses with the same answer."
 		},
 		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/reload/terminal_handoff.ahk",
+			"source": "ReloadRefusalDeliver(CallerRefusedFn, Reason, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value is only asked whether it has a Call method, which no integer has: the generic notice takes its place either way.",
+			"occurrence": 1
+		},
+		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/quit_admission.ahk",
 			"source": "Value := Facts.Get(Name, \"\")",
 			"original": "\"\"",
@@ -914,6 +922,14 @@
 			"replacement": "1",
 			"reason": "The other side of the comparison is an object, which no number equals: with 0 as with 1 the answer is that it is not there.",
 			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/core/lifecycle/engine/shutdown/uninstall.ahk",
+			"source": "if UninstallState().Get(\"Owner\", 0) == Owner",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The other side is the Map its three callers create, which no number equals: with 0 as with 1 the answer is that the removal is no longer this one.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/core/lifecycle/engine/value_check.ahk",
