@@ -50,16 +50,6 @@ helpers.describe("hotstring editor session: page requests", function()
 		end)
 	end)
 
-	helpers.it("sizes the window from the editor's own manifest entry", function()
-		Window.with_factory(function(w)
-			package.loaded["core.ui.ui.builder"].get_app_geometry = function(id)
-				return id == "hotstring_editor" and { width = 30, height = 20 } or nil
-			end
-			helpers.assert_true(w.editor.open())
-			helpers.assert_eq(w.state.options[1].frame, { w = 30, h = 20 })
-		end)
-	end)
-
 	helpers.it("opens the palette's request in menu mode", function()
 		Window.with_factory(function(w)
 			helpers.assert_true(w.editor.open_with_intent({ kind = "edit", trigger = "a" }))
@@ -193,6 +183,18 @@ helpers.describe("hotstring editor session: before and outside a window", functi
 			w.editor.set_ui_prefs("compact")
 			helpers.assert_true(w.editor.open())
 			helpers.assert_eq(w.ready().compact_view, true)
+		end)
+	end)
+end)
+
+helpers.describe("hotstring editor session: window size", function()
+	helpers.it("sizes the window from the editor's own manifest entry", function()
+		Window.with_factory(function(w)
+			package.loaded["core.ui.ui.builder"].get_app_geometry = function(id)
+				return id == "hotstring_editor" and { width = 30, height = 20 } or nil
+			end
+			helpers.assert_true(w.editor.open())
+			helpers.assert_eq(w.state.options[1].frame, { w = 30, h = 20 })
 		end)
 	end)
 end)
