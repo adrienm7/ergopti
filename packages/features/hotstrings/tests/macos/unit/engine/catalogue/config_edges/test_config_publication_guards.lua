@@ -206,3 +206,71 @@ helpers.describe("hotstrings config: a controlled quit holds admission", functio
 		end)
 	end)
 end)
+
+helpers.describe("hotstrings config: a delay owner that reloads, then refuses", function()
+	local SAVE_REFUSED = "error Override save refused because the source read did not commit."
+
+	--- Starts the configuration with a delay owner that, once armed, reloads the
+	--- file itself (that inner reload succeeds) and then refuses the outer
+	--- projection: the refusal must win over what the inner reload opened.
+	local function init_reloading_owner(w)
+		return w.init({ delay_transaction = function(_, publish)
+			if not w.armed then return publish() end
+			w.armed = false
+			w.inner = w.config.reload()
+			return false
+		end })
+	end
+
+	--- Proves the outer refusal left writes closed.
+	local function assert_writes_closed(w)
+		eq(w.inner, true)
+		local writes = w.writes
+		eq(w.config.set_override("magickey", nil, "color", "#111111"), false)
+		eq(w.logged(SAVE_REFUSED), 1)
+		eq(w.writes, writes)
+	end
+
+	--- Proves the outer refusal left writes and common activation closed.
+	local function assert_closed(w)
+		eq(w.config.common_autocorrection_admitted(), false)
+		assert_writes_closed(w)
+	end
+
+	helpers.it("keeps a refused reload closed", function()
+		World.with(FILE, function(w)
+			eq(init_reloading_owner(w), true)
+			eq(w.config.common_autocorrection_admitted(), true)
+			w.armed = true
+			eq(w.config.reload(), false)
+			assert_closed(w)
+		end)
+	end)
+
+	helpers.it("keeps a refused start closed", function()
+		World.with(FILE, function(w)
+			w.armed = true
+			eq(init_reloading_owner(w), false)
+			eq(w.logged("error Override delay owner initialization was refused."), 1)
+			assert_writes_closed(w)
+		end)
+	end)
+
+	helpers.it("keeps a refused adoption after a lost race closed", function()
+		World.with(FILE, function(w)
+			eq(init_reloading_owner(w), true)
+			w.write = function(path, content, expected)
+				w.write = nil
+				local handle = assert(io.open(path, "w"))
+				handle:write("[rolls]\ncolor = \"#333333\"\n")
+				handle:close()
+				w.armed = true
+				return require("tests.support.file_system_write_stub").write_if_unchanged(path, content, expected)
+			end
+			eq(w.config.set_override("rolls", nil, "color", "#222222"), false)
+			eq(w.config.has_pending_publication(), false)
+			eq(w.logged("error Override source adoption refused by the delay owner."), 1)
+			assert_closed(w)
+		end)
+	end)
+end)
