@@ -1043,6 +1043,14 @@
 			"source": "objLen := 0, discarded := 0",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Windows writes the size before anything reads it, and a refused call throws before it is read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/crypto/crypto.ahk",
+			"source": "objLen := 0, discarded := 0",
+			"original": "0",
+			"replacement": "1",
 			"occurrence": 2,
 			"reason": "The value Windows writes here is never read."
 		},
