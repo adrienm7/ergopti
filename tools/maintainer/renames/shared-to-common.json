@@ -31,6 +31,11 @@
 			"reason": "A path of before the app moved (the decision records) and the path of the Go modules, which name an identity and never a folder of today; another module path would build another relay binary."
 		},
 		{
+			"file": "TODO.md",
+			"line": "rename of `_shared` to|is `_shared` → `common`|keep the folder name `_shared`",
+			"reason": "The task list names both folders."
+		},
+		{
 			"file": "{tools.test}/fixtures/linux-pre-move-ownership/**",
 			"mode": "as-written",
 			"reason": "Scripts of published releases, byte for byte."
