@@ -29,7 +29,9 @@ _TFFE_Read() {
 		['{a={x=[s:a ]|z=i:3}}', '[a]`nx = ["a\`n"]`nz = 3'],
 		["ValueError: TOML string contains an unsupported Unicode scalar.", '"\u0000" = 1`n[a]'],
 		["{keep={y=i:1}|skip={}}", '[skip]`nx=[`n["a"]`n]`n[keep]`ny = 1', Keep]])
-	_TLSB_Rows(TOML_StripInlineComment, [['s:"""a""""', '"""a""""# c'], ['s:""""""', '""""""# c'], ["s:''''a'''", "''''a'''# c"]])
+	Three := StrReplace("xxx", "x", Chr(34)), Four := Three . Chr(34)
+	_TLSB_Rows(TOML_StripInlineComment, [["s:" . Three . "a" . Four, Three . "a" . Four . "# c"],
+		["s:" . Three . Three, Three . Three . "# c"], ["s:''''a'''", "''''a'''# c"]])
 	Cut := "a" . Chr(0) . "\n"
 	AssertEqual(4, StrLen(TOML_UnescapeBasicStringContents(Cut)), "a text TOML forbids comes back as written")
 	AssertEqual("ValueError", _TFFE_Raised(() => TOML_EscapeBasicStringContents(Cut)))
