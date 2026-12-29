@@ -513,6 +513,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/ui_mutation/api_entries/test_api_entries_model.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_api_entries_progress.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_api_entries_prompt.ahk"] := true
+		Names["unit/ai/ui_mutation/api_entries/test_api_probe_promises.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_apikill_edges.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_apisurv_ids.ahk"] := true
 		Names["unit/ai/ui_mutation/api_entries/test_apisurv_page.ahk"] := true
@@ -2481,6 +2482,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_entries_model.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_entries_progress.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_entries_prompt.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_api_probe_promises.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apikill_edges.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apisurv_ids.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/ui_mutation/api_entries/test_apisurv_page.ahk
