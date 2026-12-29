@@ -192,7 +192,8 @@ class FileSession:
 
     def __init__(self, file: str, wanted: list[str] | None, begin: Callable[[str], None]) -> None:
         self.file, self.wanted, self.begin = file, wanted, begin
-        self.running = 0
+        # Never a number: a mutant one step from 0 would have every process killed.
+        self.running: int | None = None
         self.input, self.output = os.pipe()
         self.pid = fork_session(self.main)
         os.close(self.output)
@@ -275,7 +276,7 @@ class FileSession:
         else:
             end_session(self.pid)
             os.waitpid(self.pid, 0)
-        if self.running:
+        if self.running is not None:
             end_group(self.running)
         os.close(self.input)
 

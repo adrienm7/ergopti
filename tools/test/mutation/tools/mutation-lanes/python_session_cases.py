@@ -163,6 +163,15 @@ class Verdicts(unittest.TestCase):
         )
         self.assertLess(time.monotonic() - started, 10)
 
+    def test_a_session_that_started_no_test_names_no_process(self) -> None:
+        stand = Stand(self)
+        broken = stand.write("test_broken_cases.py", "raise KeyError\n# TestCase\n")
+        session = server.FileSession(str(broken), [GREEN], lambda _: None)
+        self.addCleanup(session.close)
+        self.assertEqual(len(list(session.messages(lambda _: 20))), 1)
+        # A number, even 0, is a process or a group: one step away stands every process.
+        self.assertIsNone(session.running)
+
     def test_a_test_the_mutant_took_away_is_not_run(self) -> None:
         stand = Stand(self)
         self.assertEqual(stand.judge([["gone", 20], [GREEN, 20]]), {"state": "survived"})
