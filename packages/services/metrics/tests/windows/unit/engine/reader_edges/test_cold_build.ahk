@@ -53,6 +53,7 @@ _RQC_Times(Home) {
 		AssertTrue(Found[2] < 60000, "the time a step took: " . Found[0])
 		Times[Found[1]] := Integer(Found[2]), Position += Found.Len[0]
 	}
+	AssertTrue(Times.Count > 0, "the file tells the time of at least one step")
 	FileDelete(Home.Log)
 	return Times
 }

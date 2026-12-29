@@ -1631,6 +1631,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/reader_edges/test_cache_edges.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_cold_build.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_file_edges.ahk"] := true
+		Names["unit/metrics/engine/reader_edges/test_first_steps.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_frame_reads.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_image_upgrade.ahk"] := true
 		Names["unit/metrics/engine/reader_edges/test_ledger_refusals.ahk"] := true
@@ -3609,6 +3610,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cache_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_cold_build.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_file_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_first_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_frame_reads.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_image_upgrade.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/reader_edges/test_ledger_refusals.ahk
