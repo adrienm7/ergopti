@@ -857,7 +857,12 @@ with a differential fuzz over every repository TOML file before it ships.
 `infra/perf_counters` holds the permanent closed-enum counters and spans, one
 evidence line per minute and one at exit (`flush_now`); measure with
 `tools/bench/linux-hot-path.lua`, and the whole daemon in an X session with
-`tools/bench/linux-session-bench.py` (median and p95, `--budgets`). Spans a
+`tools/bench/linux-session-bench.py` (median and p95, `--budgets`). One
+keystroke through the real hook and dispatch is timed with
+`tools/bench/linux-input-dispatch.lua`, the matcher alone with
+`tools/bench/linux-trigger-recognition.lua` (optional budget in microseconds),
+and the metrics reader over synthetic data with
+`tools/bench/linux-metrics-reader.py`, all run by hand. Spans a
 person waits on (`tray.fill`, `layout.switch`, `config.reload`,
 `hotstring.expand`) use `trace()`/`done()`, which add a paired `[Span]` DEBUG
 pair (macOS writes the same tag and names); a key's kernel stamp to its

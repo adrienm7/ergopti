@@ -1,0 +1,157 @@
+﻿; tests/unit/tray/test_menu_font_answers.ahk
+
+; ==============================================================================
+; MODULE: Tray Menu Font Answers
+; DESCRIPTION:
+; What tray/adapters/menu_font.ahk registers, says and refuses: the four menu
+; messages it handles and gives back, the lines of its initialization, the theme
+; a rebuild closes, the font it asks of GDI and every refusal on the way, and a
+; popup whose font cannot be made, which keeps the system font.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+
+
+
+
+; ==============================================
+; ==============================================
+; ======= 1/ Messages and initialization =======
+; ==============================================
+; ==============================================
+
+; The recorded OnMessage calls of one message.
+_MFA_Of(Calls, Message) {
+	Found := []
+	for Args in Calls
+		if Args[1] == Message
+			Found.Push(Args)
+	return Found
+}
+
+_MFA_MessagesAreHandledAndGivenBack() {
+	global _TrayMenuFont, _ReadingPrefsValues
+	SavedState := _TrayMenuFont, SavedPrefs := _ReadingPrefsValues
+	_TrayMenuFont := 0
+	_TMFL_SetFont(ReadingPrefs_Default(ConfigLeaf.READING_FONT))
+	try {
+		Lines := []
+		Calls := _MSC_Recorded(OnMessage, () => Lines := _MWT_Logged(TrayMenuFont_Init))
+		for Pair in [[0x2C, TrayMenuFont_OnMeasureItem], [0x2B, TrayMenuFont_OnDrawItem],
+				[0x120, TrayMenuFont_OnMenuChar]] {
+			Found := _MFA_Of(Calls, Pair[1])
+			AssertEqual(1, Found.Length, Format("message 0x{:X} is handled", Pair[1]))
+			AssertTrue(Found[1][2] == Pair[2])
+		}
+		Popup := _MFA_Of(Calls, 0x117)
+		AssertEqual(2, Popup.Length, "the popup handler is removed, then added last")
+		AssertEqual(0, Popup[1][3])
+		AssertEqual(1, Popup[2][3], "after the others, one thread at a time")
+		AssertEqual(1, _MWT_Count(Lines, "[START] [TrayMenuFont]", "Preparing the tray menu's reading font"))
+		AssertEqual(1, _MWT_Count(Lines, "[SUCCESS] [TrayMenuFont]", "Tray menu font ready ("))
+		Lines := _MWT_Logged(() => AssertFalse(TrayMenuFont_Init()))
+		AssertEqual(1, _MWT_Count(Lines, "[ERROR] [TrayMenuFont]", "twice; the second call is refused."))
+		Calls := _MSC_Recorded(OnMessage, TrayMenuFont_Uninstall)
+		for Message in [0x117, 0x2C, 0x2B, 0x120] {
+			Found := _MFA_Of(Calls, Message)
+			AssertEqual(1, Found.Length, Format("message 0x{:X} is given back", Message))
+			AssertEqual(0, Found[1][3])
+		}
+	} finally {
+		TrayMenuFont_Uninstall()
+		_TrayMenuFont := SavedState
+		_ReadingPrefsValues := SavedPrefs
+	}
+}
+Test("tray menu font answers: the four menu messages are handled, then given back, and said",
+	_MFA_MessagesAreHandledAndGivenBack)
+
+_MFA_RebuildClosesTheTheme() {
+	global _TrayMenuFont
+	_TrayMenuFont.Theme := 0x7777, _TrayMenuFont.ThemeOpened := true
+	_TrayMenuFont.MenuTokens[0x1] := [987654]
+	Close := _MSC_Target("uxtheme", "CloseThemeData")
+	Calls := _MSC_Recorded(DllCall, TrayMenuFont_Install, (Args) => _MSC_Is(Args, Close) ? { Value: 0 } : 0)
+	Closed := _MSC_Only(Calls, Close)
+	AssertEqual(1, Closed.Length, "a rebuild closes the theme it opened")
+	AssertEqual(0x7777, Closed[1][3])
+	AssertEqual(0, _TrayMenuFont.Theme)
+	AssertFalse(_TrayMenuFont.ThemeOpened, "the next row opens the theme again")
+	AssertFalse(_TrayMenuFont.MenuTokens.Has(0x1), "a destroyed menu whose rows were never kept is forgotten")
+}
+Test("tray menu font answers: a rebuild closes the theme and forgets a destroyed menu",
+	(*) => _TMFL_With("dyslexic", _MFA_RebuildClosesTheTheme))
+
+
+
+
+
+; ===========================
+; ===========================
+; ======= 2/ The font =======
+; ===========================
+; ===========================
+
+_MFA_FontIsTheMenuFontInTheFace() {
+	global _TrayMenuFont
+	Spi := _MSC_Target("user32", "SystemParametersInfoW")
+	Handle := 0
+	Calls := _MSC_Only(_MSC_Recorded(DllCall, () => Handle := _TrayMenuFont_Handle("Tahoma")), Spi)
+	AssertEqual(1, Calls.Length)
+	AssertEqual(0x29, Calls[1][3], "SPI_GETNONCLIENTMETRICS")
+	AssertEqual(504, Calls[1][5], "the Vista NONCLIENTMETRICSW size")
+	AssertEqual(504, NumGet(Calls[1][7], 0, "uint"), "cbSize is set")
+	Metrics := Calls[1][7]
+	LogFont := Buffer(92, 0)
+	AssertTrue(DllCall("gdi32\GetObjectW", "ptr", Handle, "int", 92, "ptr", LogFont, "int") > 0)
+	AssertEqual("Tahoma", StrGet(LogFont.Ptr + 28, 32, "UTF-16"), "the face's family")
+	AssertEqual(NumGet(Metrics, 224, "int"), NumGet(LogFont, 0, "int"), "the menu font's height")
+	AssertEqual(NumGet(Metrics, 224 + 16, "int"), NumGet(LogFont, 16, "int"), "and its weight")
+}
+Test("tray menu font answers: the font is the system menu font in the face's family",
+	(*) => _TMFL_With("dyslexic", _MFA_FontIsTheMenuFontInTheFace))
+
+_MFA_FontRefusalsSayWhy() {
+	global _TrayMenuFont
+	Spi := _MSC_Target("user32", "SystemParametersInfoW")
+	Create := _MSC_Target("gdi32", "CreateFontIndirectW")
+	Err := 0
+	_MSC_Recorded(DllCall, () => Err := _MWT_Thrown(() => _TrayMenuFont_Handle("Tahoma")),
+		(Args) => _MSC_Is(Args, Spi) ? { Value: 0 } : 0)
+	AssertTrue(Err is OSError)
+	AssertEqual("SystemParametersInfo gave no menu font", Err.Extra)
+	AssertEqual("_TrayMenuFont_Handle", Err.What)
+	_MSC_Recorded(DllCall, () => Err := _MWT_Thrown(() => _TrayMenuFont_Handle("Verdana")),
+		(Args) => _MSC_Is(Args, Create) ? { Value: 0 } : 0)
+	AssertTrue(Err is OSError)
+	AssertEqual("CreateFontIndirect refused Verdana", Err.Extra)
+	AssertEqual("_TrayMenuFont_Handle", Err.What)
+	AssertTrue(_TrayMenuFont.FontKey != "Verdana", "a refused font is not kept")
+}
+Test("tray menu font answers: each refusal of the font names its step",
+	(*) => _TMFL_With("dyslexic", _MFA_FontRefusalsSayWhy))
+
+; A tray popup whose face loads but whose font GDI refuses keeps the system font.
+_MFA_RefusedFontKeepsTheSystemFont() {
+	global _TrayMenuFont
+	Create := _MSC_Target("gdi32", "CreateFontIndirectW")
+	A_TrayMenu.Delete()
+	A_TrayMenu.Add("row", (*) => 0)
+	try {
+		AssertTrue(IsObject(_TrayMenuFont_Face("dyslexic")), "setup: the face loads")
+		Lines := []
+		_MSC_Recorded(DllCall, () => Lines := _MWT_Logged(() => _TMFL_Open(A_TrayMenu.Handle)),
+			(Args) => _MSC_Is(Args, Create) ? { Value: 0 } : 0)
+		AssertFalse(_TMFL_OwnerDrawn(A_TrayMenu), "Windows still draws the row")
+		AssertTrue(_TrayMenuFont.Refused.Has("dyslexic"), "the refusal is remembered")
+		AssertContains(_TrayMenuFont.Refused["dyslexic"], "CreateFontIndirect refused")
+		AssertEqual(1, _MWT_Count(Lines, "[ERROR] [TrayMenuFont]", "The tray menu keeps the system font:"))
+		AssertEqual("", _TMFL_Open(A_TrayMenu.Handle), "a refused font is not asked again")
+	} finally {
+		A_TrayMenu.Delete()
+		try MenuDispatcher_Reset()
+	}
+}
+Test("tray menu font answers: a popup whose font is refused keeps the system font",
+	(*) => _TMFL_With("dyslexic", _MFA_RefusedFontKeepsTheSystemFont))

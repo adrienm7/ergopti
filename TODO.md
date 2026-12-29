@@ -285,58 +285,40 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       history of 5,000 copies there (3 ms for a letter of a search on a computer); check there the Android Keystore, the
       alarm that forgets the sensitive copies (Android may delay it by some minutes) and what password fields tell of their
       text; try there a sensitive picture in applications that may refuse to read one through a pipe.
+- [ ] **Maintainer's choice, owned macOS runtime build:** `remap_runtime_build.py --export-owned` and
+      `--source-controls` always refuse, their files never having been tracked: add the files or remove the modes.
 - [ ] **Finish the mutation campaign**: the lots, who does what and the rules are in
       [docs/plans/mutation-lots](docs/plans/mutation-lots/README.md).
-  - `settings` (branch `mutation/settings-dev`, 27 December): the 20 Linux survivors, `obsolete_parents.lua`,
-    `outdated.lua`, `legacy_folder_rows.lua` and `keys.lua` are settled; the last two `keys.lua` facts were
-    checked outside the tool, which gives its large constant tables no test (`STATEMENT_LINES` in
-    `tools/mutation/lua-lane.cjs`). Left: part of the macOS survivors and of the files of the lot page never
-    judged; `migrate.lua`, `respell.lua` and `script_config_authority.lua` wait for `hotstrings-windows`. No
-    score of the whole lot since these tests. No bug found. Resume with the command of the lot page.
-  - **Stopped on 2026-12-27.** 11 finished lots and parts of two others are on `dev`; everything else is on the `mutation/*`
-    branches. Each branch has the details in its own `TODO.md` and lot page: keep its entries when it lands. The latest
-    notes and commit numbers are in `RESUME-MUTATION.md`, branch `coordination`.
-  - [ ] **1. Bring the finished lots to `dev`**, a few at a time, the whole Windows suite included
-        (`node tools/test/run-ahk-wine-suite.cjs --all --budget=3600`). Shipped changes already read:
-        `actions-macos-shortcuts` `4995a4386a` (the joined branch holds `0f1372a558`; 17 more false equivalents have their test
-        since, to measure again), `tools-diagnostics-rest` `eb39c25de4` (the joined branch holds `716b89788d`), `tools-diagnostics-python`
-        `e337813cde`, `keyboard-macos-engine` `99d9ca1e2b` then `keyboard-macos-runtime` `7faae9b63a`,
-        `shortcuts-windows` `0ab6cbba`, `keyboard-linux-after` `e588455f55` (the joined branch holds `c9e2485841`), `gestures-windows` `6c285e3422`. They are
-        joined, in this order, on `mutation/integration-5` if that branch exists; if not, join them again. To read, then bring: `shortcuts-lua`, `gestures-linux`,
-        `tools-dev-bench`, then the unfinished lots, whose tests and corrections are worth having.
-  - [ ] **2. Bring the repaired measuring tool first** (`mutation/tools-maintainer-mutation-tests`, `dc04c85e66`): it
-        confirms the Windows kills, reads a truncated V8 report and refuses an equivalent that covers several mutants. 47
-        configurations must be narrowed before their final run passes. For a branch that waits:
-        `git checkout dc04c85e66 -- tools/mutation ':!tools/mutation/modules'`.
-  - [ ] **3. Judge again the equivalents that cover several mutants**: 2,070 Lua entries on `dev` cover 8,010 places
-        where a real survivor can hide (`ai-macos-models`, `platform-lua`, `ai-macos-api`, `hotstrings-macos`,
-        `diagnostics`, `hotstrings-linux`); 109 in `core-windows`, 111 in `hotstrings-windows`.
-  - [ ] **4. Judge again the Windows lots called finished** with `--rejudge-unnamed`: the old tool could count a kill
-        that never happened. `keyboard-windows`, `tap-hold-windows` (11 files), `shortcuts-windows`, `gestures-windows`
-        (measure stopped at 1,923 of 6,812).
-  - [ ] **5. Finish the lots under way**:
-    - [ ] Windows: `core-windows`, `core-windows-b` (tests written, about 23,600 mutants never judged officially),
-          `hotstrings-windows` (541 open, and 45 files on `hotstrings-windows-b-end`), `menu-windows`,
-          `metrics-windows` (about 9,000 never judged), `actions-workflows-windows` (22 files), `ai-windows-engine`,
-          `ai-windows-ui` (not started), `settings-windows`, `diagnostics-windows`, `layouts-windows`, `updater-windows`.
-    - [ ] macOS: `keyboard-macos-engine` (half of `init.lua`), `shortcuts-macos` (15 files to confirm), `metrics-macos`
-          (29 of 67 files), `hotstrings-macos`, `updater-lua`, `settings`, `entry-points` (its macOS and Windows files).
-    - [ ] Linux: `ai-linux`, `metrics-linux`, `hotstrings-linux`, `tap-hold`.
-    - [ ] Web and tools: `web-layout-editor` (1,112 open; `editor_page.js` from line 3,640; lines 3,800 to 4,899 are on
-          `web-layout-editor-3800-tests`), `web-metrics` (366 open),
-          `web-hotstring-editor` (61 open), `core-shared`, `tools-build-python-a` (`remap_runtime_build.py`),
-          `tools-maintainer-mutation`.
-  - [ ] **6. `tap-hold`** (`mutation/tap-hold-end`, `cb2e1c3b16`): bring it after `keyboard-linux-after`. The correction of
-        the slow rolls is `8b9662ec67` with `07a5326b53`, never one alone. Still open on macOS, older than this work: a
-        modifier that stays on once every key is up (two paths), a letter typed late, a slow roll taken for a shortcut.
-        The lot page has the table of the differences to decide.
+  - **Started again on 2026-12-29**, one cloud session per lot. Who holds what, the rules of a session and the branches
+    ready for `dev` are on the branch `coordination` (`conversation.md`, `mutation-brief.md`). The finished lots are joined
+    on `mutation/integration-6`; each session merges the unfinished branch of its lot itself.
+  - Not chased to their last mutant, because these engines move to the Rust core: the hotstring matcher, `tap-hold`,
+    `tap-hold-windows`, `layouts-windows`. What they have is joined.
+  - [ ] **Two AutoHotkey helpers without a verdict**: `ahk-line-sampler.ahk` and `notepad-callers.ahk` have 17 tests (115
+        and 625 mutants); no configuration of the AutoHotkey lane lists them yet.
+  - [ ] **Seen by reading in `shortcuts-lua`**: `shortcut_sequences_engine.js` still blocks a sequence over a longer one
+        of another application, and `auto_click_matcher.ahk` ignores a target no scale can search without saying why.
+  - [ ] **Judge again the equivalents that cover several mutants**: 2,070 Lua entries on `dev` covered 8,010 places where
+        a real survivor can hide. `node tools/mutation/broad-equivalents.cjs` counts them.
+  - [ ] **Judge again the Windows lots called finished** with `--rejudge-unnamed`: the old tool could count a kill that
+        never happened (`keyboard-windows`, `gestures-windows`).
+  - [ ] **Finish the lots under way**: the table « Lots to finish » of the lots page.
+  - [ ] **`tap-hold`, what is left** (its work is on `dev`): on macOS, older than it, a modifier that stays on once every
+        key is up (two paths), a letter typed late, a slow roll taken for a shortcut. The lot page has the table of the
+        differences to decide.
   - [ ] **`hotstrings-macos`, read before `dev`** (`bbfb6ca6da`, damaged line alone in a personal file): Linux tolerates it
         in `personal_hotstrings.toml` only, macOS in every file of the user; a truncated personal file is loaded without
         its unreadable lines in place of the last valid version, and no test holds that choice.
-  - [ ] **7. `swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
+  - [ ] **`swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
         hand and « Stop » while the keyboard is being rebuilt.
+- [ ] **Left by the mutation lot `tools-dev-bench`** (2026-12-27, not mutation work):
+  - [ ] The Windows cohort preparer's pin is repaired, yet it still refuses: retained paths that moved, DLLs not
+        classified, one stale test name. Its cohorts have to be requalified on the Windows PC.
+  - [ ] The field report redaction keeps the second word of another person's profile folder that holds a space.
+        Running the log scrub twice changes its own output.
+  - [ ] `hotstring-collisions.py` needs Python 3.11, which a Mac's system Python may not be.
 - [ ] **Diagnostics left by the mutation lot `tools-diagnostics-python`** (2026-12-27, all under `tools/diagnostics`):
   - [ ] `hs274_native_build.py` lines 716, 992, 1117: a missing directory raises `FileNotFoundError`, not a typed
         refusal. Sealed by digest in `tools/build` (lot `tools-build-python-a`).
@@ -539,6 +521,13 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
 
 ## Remaining code work
 
+### All systems
+
+- [ ] **Stop sending the action picker texts it no longer reads** (2026-12-27). Its language editor was removed (the host's
+      own input box owns that entry), yet the three drivers still send `languageChoices`, `languageLabel` and the
+      `llm_language` prompt and error. `test-windows-rewrite-prompt-wiring.cjs` and the macOS
+      `test_keyboard_slots_row_data.lua` still require them; the input box keeps using the prompt and error strings.
+
 ### macOS
 
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
@@ -653,6 +642,10 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `_shared/core/network/data/owned_runtimes.json` to done. [BLOCKED] on that pass.
 
 ### All drivers
+
+- [ ] **An apostrophe after a pause and a Backspace stays straight** (seen 2026-12-27, the three systems). Type `l`, pause,
+      type `a`, Backspace, then `'`: the screen shows `l'`, not `l’`. `Typography_Typed` and `Engine:typed` forget the text kept
+      from before the pause. Maybe a wanted caution: the maintainer decides.
 
 ### Linux
 

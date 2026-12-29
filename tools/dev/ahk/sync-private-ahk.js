@@ -88,6 +88,13 @@ const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getD
 const timePart = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 const dateLine = `; Last modified on ${datePart} at ${timePart} (UTC${sign}${pad(offsetH)}:${pad(offsetM)})`;
 
+if (privateResult.reread.length) {
+	// Numbers only: the console may be copied into a public place.
+	console.log(
+		`⚠️  Published comments of the personal section, read them: lines ${privateResult.reread.join(', ')} of the private file.`
+	);
+}
+
 // Replace or insert date line
 const lines = privateContent.split('\n');
 const firstLine = lines[0] ? lines[0].replace(/^\uFEFF/, '') : '';

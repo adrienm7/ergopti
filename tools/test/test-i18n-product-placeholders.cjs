@@ -192,6 +192,12 @@ const PATH_ONLY = {
 		'compares the catalogues, placeholders included',
 	[`${repoPaths.rel('tools')}/locale/check_locales.py`]:
 		'compares the catalogues, placeholders included',
+	[`${repoPaths.rel('tools')}/locale/check_locales_cases_test.py`]:
+		'runs the key comparison over made-up catalogues',
+	[`${repoPaths.rel('tools')}/locale/fix_locale_control_chars.py`]:
+		'repairs raw bytes, placeholders untouched',
+	[`${repoPaths.rel('tools')}/locale/fix_locale_control_chars_mutation_test.py`]:
+		'runs the repair over made-up catalogues',
 	[`${repoPaths.rel('tools')}/locale/inject-locales.cjs`]: 'writes catalogue entries',
 	[`${repoPaths.rel('tools')}/locale/translate_radio_labels.ps1`]: 'writes catalogue entries',
 	[`${repoPaths.rel('tools')}/locale/translate_welcome_keys.ps1`]: 'writes catalogue entries',

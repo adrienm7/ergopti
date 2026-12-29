@@ -230,8 +230,10 @@ function M.on_physical(code, value)
 		return
 	end
 	if value ~= KEY_DOWN and value ~= KEY_UP then return end
-	if value == KEY_UP and not deps.active() then return end
 	session:modifier(role, value == KEY_DOWN, { app = deps.app, claimed = has_tap_action(code) })
+	-- A paused edge still reaches the session, so no key stays counted as held;
+	-- spoiling after it keeps a tap or a pair begun while paused from firing.
+	if not deps.active() then session:key_down() end
 end
 
 --- The pairs of keys bound to their release together, none while nothing runs.
