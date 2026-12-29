@@ -79,3 +79,14 @@ _PRJ_NoNativeOwnerToPublish() {
 	} finally _LLM_Menu := SavedMenu, _LLM_Menu_ProfileHotkeyOwner := SavedOwner
 }
 Test("profile refusals: only a native owner needs the menu state to publish", _PRF_With.Bind(_PRJ_NoNativeOwnerToPublish))
+
+; A configuration written by hand may give a profile any id.
+_PRJ_AnyProfileCanBeRemoved() {
+	for Id in ["mutated", "1", "u 1"] {
+		State := Map("user_profiles", [_PRF_Stored("id", Id)], "profile_id", Id)
+		AssertEqual(true, _LLM_Menu_DeleteProfileCandidate(State, Id), "the profile « " . Id . " » goes")
+		AssertEqual(0, State["user_profiles"].Length)
+		AssertEqual("basic", State["profile_id"], "the built-in prompt takes over")
+	}
+}
+Test("profile refusals: a profile of any id can be removed", _PRJ_AnyProfileCanBeRemoved)
