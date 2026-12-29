@@ -14,6 +14,14 @@ struct HomeView: View {
 	var body: some View {
 		NavigationStack {
 			List {
+				if !Store.isShared {
+					Section {
+						Text("""
+							iOS n’a donné aucun dossier commun à l’application et au clavier : les réglages choisis ici n’arrivent pas \
+							jusqu’au clavier, qui garde ceux d’origine.
+							""")
+					}
+				}
 				Section {
 					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
 						.accessibilityIdentifier("try").focused($isTrying)
