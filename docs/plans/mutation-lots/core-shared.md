@@ -24,10 +24,8 @@ unmeasured.
   no unlisted survivor): the only 2 left alive were one mis-escaped entry, fixed
   afterwards and not run again.
 
-`core-shared.survivors.tsv` lists every recorded equivalence
-(`equivalent-recorded`, proof in the configuration), the mutants of a run older
-than the tests that killed them (`killed-by-later-test`) and any `survived`
-(open) one.
+Every recorded equivalence stands in the configuration with its own reason; there
+is no survivor list.
 
 ## Not on this branch
 
