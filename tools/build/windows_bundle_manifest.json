@@ -91,8 +91,13 @@
 		},
 		{
 			"name": "behavior-review-metadata",
-			"globs": ["apps/ergoptia/src/_shared/settings/data/features/behaviors.json"],
-			"why": "Reviewed source-owner declarations feed the website and documentation generator only; the driver never reads this contributor metadata."
+			"globs": [
+				"apps/ergoptia/src/_shared/settings/data/features/behaviors.json",
+				"apps/ergoptia/src/_shared/settings/data/features/phone_parity.toml",
+				"apps/ergoptia/src/_shared/settings/data/features/platform_parity.toml",
+				"apps/ergoptia/src/_shared/settings/data/features/requirements.toml"
+			],
+			"why": "Reviewed source-owner declarations and the parity and requirement tables feed the website and documentation generators only; the driver never reads this contributor metadata."
 		},
 		{
 			"name": "shared-tests",

@@ -33,8 +33,15 @@
 		},
 		{
 			"group": "developer-tooling",
-			"reason": "Data validators and source-review declarations read by CI and the code generators only.",
-			"patterns": ["_shared/settings/data/features/behaviors.json", "_shared/ai/data/validate_*.py"]
+			"reason": "Data validators, source-review declarations and the parity, evidence and requirement tables read by CI and the code generators only.",
+			"patterns": [
+				"_shared/settings/data/features/behaviors.json",
+				"_shared/settings/data/features/linux_evidence.json",
+				"_shared/settings/data/features/phone_parity.toml",
+				"_shared/settings/data/features/platform_parity.toml",
+				"_shared/settings/data/features/requirements.toml",
+				"_shared/ai/data/validate_*.py"
+			]
 		}
 	]
 }
