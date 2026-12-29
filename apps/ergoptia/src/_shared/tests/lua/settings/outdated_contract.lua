@@ -72,6 +72,21 @@ function M.register(helpers)
 		end)
 
 
+		helpers.it("offers one retired key of another file, once, and feeds no scan of config.toml", function()
+			Outdated.reset_for_tests()
+			local sink, lines = recorder()
+			local function report() return Outdated.report_cleanable("/cfg/tap_hold.toml", { "karabiner", "enabled" }, "retired", sink) end
+			helpers.assert_eq(report(), true)
+			helpers.assert_eq(Outdated.collect_reports(function() helpers.assert_eq(report(), false) end),
+				{}, "the config.toml cleanup never lists another file's entry")
+			helpers.assert_eq(lines, { "Outdated entry 'karabiner.enabled' in '/cfg/tap_hold.toml' ignored (retired); "
+				.. "it is offered for cleanup." })
+			helpers.assert_throws(function() Outdated.report_cleanable("/cfg/tap_hold.toml", { "a", "b c" }, "quoted", sink) end,
+				"the cleanup cannot cut a quoted key, so promising it is a programmer error")
+			helpers.assert_throws(function() Outdated.report_cleanable("", { "a" }, "no file", sink) end,
+				"a missing file stays a programmer error")
+		end)
+
 		helpers.it("replays the independent process-lifetime file warning sequence", function()
 			local NativePath = require("core.fs.engine.native_path")
 			local source = debug.getinfo(1, "S").source:gsub("^@", "")
