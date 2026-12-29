@@ -122,6 +122,28 @@ _MMSD_Templates(Root) {
 	Group["i18n"] := "k.value", Group["caption_getter"] := "n"
 	AssertEqual("1 Value 7", Read(Map("g", []), Map("n", () => "7")))
 }
+; A native name that reads as text once, then as nothing, and a list too deep to draw.
+_MMSD_Twice(Root) {
+	Root["m"] := [Map("type", "group", "id", "g", "caption_source", "native", "caption_getter", "n", "unavailable", "hide")]
+	Reads := {N: 0}
+	Answer(Last) {
+		Reads.N := 0
+		Rows := MenuRenderer_TemplateRows("m", Map(), Map("n", () => ++Reads.N < Last ? "Name" : 5), Map("g", []))
+		return Rows is Array ? Rows[1]["label"] : "refused " . Rows
+	}
+	AssertEqual("Name", Answer(9))
+	AssertEqual("refused 0", Answer(1))
+	AssertEqual("refused 0", Answer(2), "the name drawn is read again")
+	Rows := [Map("label", "leaf")]
+	loop 12
+		Rows := [Map("label", "level", "items", Rows)]
+	Target := Menu()
+	_MR_RenderRows(Target, Rows, "x", 1)
+	AssertEqual(8, _MMBE_Depth(Target), "eight levels are drawn, as by the shared renderer")
+}
+Test("second reading: a native name is read again when drawn, and a list stops at eight levels",
+	() => _MMSD_With(_MMSD_Twice))
+
 Test("second reading: a template row is named by a text and laid out by its two fields",
 	() => _MMSD_With(_MMSD_Templates))
 
