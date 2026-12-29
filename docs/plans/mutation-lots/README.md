@@ -28,6 +28,7 @@ Finished, their page kept for its notes and its equivalents:
 [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),
 [tools-build-python-a](tools-build-python-a.md),
+[updater-lua](updater-lua.md),
 [tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
 verdict), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
@@ -44,7 +45,6 @@ Most of their mutants are killed; the page lists what is left.
 | [core-windows](core-windows.md)               | windows            | 3,482 mutants without a verdict, 882 to confirm                                             | `dev`          |
 | [hotstrings-macos](hotstrings-macos.md)       | macos              | 43 files never measured in full, 12,680 mutants; 170 open                                   | `dev`          |
 | [menu-windows](menu-windows.md)               | windows            | 718 open in `manifest_menu.ahk`; every other file to measure again, 20,628 mutants in all   | `dev`          |
-| [updater-lua](updater-lua.md)                 | linux and macos    | 32 files never measured, about 25,000 mutants with the rest; 708 open                       | `dev`          |
 | [tap-hold](tap-hold.md)                       | linux and macos    | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                    | `dev`          |
 | [ai-windows-engine](ai-windows-engine.md)     | windows            | 582 open at most, 1,971 without a verdict                                                   | `dev`          |
 | [ai-windows-ui](ai-windows-ui.md)             | windows            | about 800 open, 15 files to run again                                                       | `dev`          |
