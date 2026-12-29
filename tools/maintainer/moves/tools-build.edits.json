@@ -68,5 +68,205 @@
 		"file": "tools/build/remap-runtime/source/tests/remap_runtime_source_bounds_mutation_test.py",
 		"old": "                \"remap_runtime_vhd_transport.py\"\n",
 		"new": "                \"virtual-device/remap_runtime_vhd_transport.py\"\n"
+	},
+	{
+		"file": ".github/actions/publish-release/action.yml",
+		"old": "        python3 -m unittest discover -s tools/build -p 'build_changelog_test.py'",
+		"new": "        python3 -m unittest discover -s tools/build/release -p 'build_changelog_test.py'"
+	},
+	{
+		"file": ".github/workflows/ci-macos.yml",
+		"old": "        run: python3 -m unittest discover -s tools/build -p 'karabiner_manifest_test.py'",
+		"new": "        run: python3 -m unittest discover -s tools/build/macos -p 'karabiner_manifest_test.py'"
+	},
+	{
+		"file": ".github/workflows/macos-update-proof.yml",
+		"old": "      - 'tools/build/macos-release-*.cjs'",
+		"new": "      - 'tools/build/macos/release/macos-release-*.cjs'"
+	},
+	{
+		"file": ".github/workflows/remap-runtime-build.yml",
+		"old": "      - 'tools/build/remap_runtime*'\n      - 'tools/build/owned_runtime*'",
+		"new": "      - 'tools/build/remap-runtime/**'\n      - 'tools/build/fixtures/owned_runtime*'"
+	},
+	{
+		"file": "manifest/products.json",
+		"old": "\t\t\t\"tools/build/*.hpp\",",
+		"new": "\t\t\t\"tools/build/remap-runtime/*.hpp\",\n\t\t\t\"tools/build/remap-runtime/publisher/*.hpp\",\n\t\t\t\"tools/build/remap-runtime/virtual-device/*.hpp\","
+	},
+	{
+		"file": "tools/build/linux/build-linux-flatpak.sh",
+		"old": "mkdir -p \"$PAYLOAD_DIR/tools/build\"",
+		"new": "mkdir -p \"$PAYLOAD_DIR/tools/build/linux\" \"$PAYLOAD_DIR/tools/build/release\""
+	},
+	{
+		"file": "tools/build/site/gen-hotstrings-web-catalogue.cjs",
+		"old": "const SCRIPT = `${repoPaths.rel('tools.build')}/${path.basename(__filename)}`;",
+		"new": "const SCRIPT = `${repoPaths.rel('tools.build')}/site/${path.basename(__filename)}`;"
+	},
+	{
+		"file": "tools/build/site/gen-keyboard-web-layers.cjs",
+		"old": "const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));",
+		"new": "const SCRIPT = repoPaths.rel('tools.build', 'site', path.basename(__filename));"
+	},
+	{
+		"file": "tools/build/site/gen-keyboard-web-rules.cjs",
+		"old": "const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));",
+		"new": "const SCRIPT = repoPaths.rel('tools.build', 'site', path.basename(__filename));"
+	},
+	{
+		"file": "tools/build/site/gen-metrics-web-recorder-timings.cjs",
+		"old": "const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));",
+		"new": "const SCRIPT = repoPaths.rel('tools.build', 'site', path.basename(__filename));"
+	},
+	{
+		"file": "tools/build/site/gen-tap-hold-web-data.cjs",
+		"old": "const SCRIPT = repoPaths.rel('tools.build', path.basename(__filename));",
+		"new": "const SCRIPT = repoPaths.rel('tools.build', 'site', path.basename(__filename));"
+	},
+	{
+		"file": "tools/ci/drills/rename-drill.cjs",
+		"old": "\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_nav_owner.ps1']],\n\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_screen_vision.ps1']],\n\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_script_assemblies.ps1']],\n\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'build_windows_network_pac.ps1', '-Publish']],",
+		"new": "\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'windows/build_windows_nav_owner.ps1']],\n\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'windows/build_windows_screen_vision.ps1']],\n\t\t['tools.build', 'pwsh', ['-NoProfile', '-File', 'windows/build_windows_script_assemblies.ps1']],\n\t\t[\n\t\t\t'tools.build',\n\t\t\t'pwsh',\n\t\t\t['-NoProfile', '-File', 'windows/build_windows_network_pac.ps1', '-Publish']\n\t\t],"
+	},
+	{
+		"file": "tools/ci/scope/workflow-path-filters.json",
+		"old": "\t\t\t\"{tools.build}/macos-release-*.cjs\",",
+		"new": "\t\t\t\"{tools.build}/macos/release/macos-release-*.cjs\","
+	},
+	{
+		"file": "tools/ci/scope/workflow-path-filters.json",
+		"old": "\t\t\t\"{tools.build}/remap_runtime*\",\n\t\t\t\"{tools.build}/owned_runtime*\",",
+		"new": "\t\t\t\"{tools.build}/remap-runtime/**\",\n\t\t\t\"{tools.build}/fixtures/owned_runtime*\","
+	},
+	{
+		"file": "tools/test/features/integration-generators-and-parity/suite.json",
+		"old": "\t\t\t\"args\": [\"tools/test/run-writer-in-private-copy.cjs\", \"build-domain.cjs\"],",
+		"new": "\t\t\t\"args\": [\"tools/test/run-writer-in-private-copy.cjs\", \"generators/build-domain.cjs\"],"
+	},
+	{
+		"file": "tools/test/generated-linux-native-artifacts.cjs",
+		"old": "\t'bash \"${SCRIPT_DIR}/build-proxy-relay.sh\" --output \"${BUILD_DIR}/linux/bin/ergopti-proxy-relay\"';",
+		"new": "\t'bash \"${SCRIPT_DIR}/../release/build-proxy-relay.sh\" --output \"${BUILD_DIR}/linux/bin/ergopti-proxy-relay\"';"
+	},
+	{
+		"file": "tools/test/install-ci-ergopti-altgr-layout.ps1",
+		"old": "$BuildScript = Get-RepoPath -Id \"tools.build\" -Child \"build_windows_keyboard_layout.ps1\"",
+		"new": "$BuildScript = Get-RepoPath -Id \"tools.build\" -Child \"windows\", \"build_windows_keyboard_layout.ps1\""
+	},
+	{
+		"file": "tools/test/mutation/tools/build/check-appimage-update-mutants.test.js",
+		"old": "const SCRIPT = path.join(harness.BUILD, 'check-appimage-update.cjs');",
+		"new": "const SCRIPT = path.join(harness.BUILD, 'linux/appimage/check-appimage-update.cjs');"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/check-appimage-update-names.test.js",
+		"old": "const check = require(path.join(harness.BUILD, 'check-appimage-update.cjs'));",
+		"new": "const check = require(path.join(harness.BUILD, 'linux/appimage/check-appimage-update.cjs'));"
+	},
+	{
+		"file": "tools/test/run-writer-in-private-copy.cjs",
+		"old": "const [script = 'gen-all.cjs'] = process.argv.slice(2);",
+		"new": "const [script = 'generators/gen-all.cjs'] = process.argv.slice(2);"
+	},
+	{
+		"file": "tools/test/test-ci-rename-drill-command.cjs",
+		"old": "\t\t\t['build', `${PWSH} build_windows_nav_owner.ps1`],\n\t\t\t['build', `${PWSH} build_windows_screen_vision.ps1`],\n\t\t\t['build', `${PWSH} build_windows_script_assemblies.ps1`],\n\t\t\t['build', `${PWSH} build_windows_network_pac.ps1 -Publish`],",
+		"new": "\t\t\t['build', `${PWSH} windows/build_windows_nav_owner.ps1`],\n\t\t\t['build', `${PWSH} windows/build_windows_screen_vision.ps1`],\n\t\t\t['build', `${PWSH} windows/build_windows_script_assemblies.ps1`],\n\t\t\t['build', `${PWSH} windows/build_windows_network_pac.ps1 -Publish`],"
+	},
+	{
+		"file": "tools/test/test-generators-registered.cjs",
+		"old": "\t...['gen-all.cjs', 'build-domain.cjs'].map((name) => `${rel('tools.build')}/${name}`),",
+		"new": "\t...['generators/gen-all.cjs', 'generators/build-domain.cjs'].map(\n\t\t(name) => `${rel('tools.build')}/${name}`\n\t),"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "const built = run('build-linux-driver.sh');",
+		"new": "const built = run('linux/build-linux-driver.sh');"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "\t\tconst refused = run('build-linux-bundle-archive.sh', ['install.sh']);",
+		"new": "\t\tconst refused = run('linux/build-linux-bundle-archive.sh', ['install.sh']);"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "\t\t\tconst refused = run('build-linux-bundle-archive.sh', ['linked.tar.gz']);",
+		"new": "\t\t\tconst refused = run('linux/build-linux-bundle-archive.sh', ['linked.tar.gz']);"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "\tconst builtBundle = run('build-linux-bundle-archive.sh', [unusual]);",
+		"new": "\tconst builtBundle = run('linux/build-linux-bundle-archive.sh', [unusual]);"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "\tconst script = `build-linux-${format}.sh`;",
+		"new": "\tconst script = `linux/${format === 'appimage' ? 'appimage/' : ''}build-linux-${format}.sh`;"
+	},
+	{
+		"file": "tools/test/test-linux-package-options.cjs",
+		"old": "\t\t\t[path.join(alias, `tools/build/build-linux-${format}.sh`), ...stagingArgs(format)],",
+		"new": "\t\t\t[path.join(alias, `tools/build/linux/build-linux-${format}.sh`), ...stagingArgs(format)],"
+	},
+	{
+		"file": "tools/test/test-linux-package-version.cjs",
+		"old": "\t\t\t\tpath.join(ROOT, `tools/build/build-linux-${format}.sh`),",
+		"new": "\t\t\t\tpath.join(ROOT, `tools/build/linux/build-linux-${format}.sh`),"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);",
+		"new": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfor (const folder of ['linux/appimage', 'release'])\n\t\t\t\tfs.mkdirSync(path.join(checkout, 'tools/build', folder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\t\t'build-linux-deb.sh',\n\t\t\t\t'build-linux-rpm.sh',\n\t\t\t\t'build-linux-appimage.sh',\n\t\t\t\t'build-linux-flatpak.sh',\n\t\t\t\t'build-linux-bundle-archive.sh',\n\t\t\t\t'build-linux-native-output.sh',\n\t\t\t\t'build-proxy-relay.sh',\n\t\t\t\t'write_build_stamp.sh'",
+		"new": "\t\t\t\t'linux/build-linux-deb.sh',\n\t\t\t\t'linux/build-linux-rpm.sh',\n\t\t\t\t'linux/appimage/build-linux-appimage.sh',\n\t\t\t\t'linux/build-linux-flatpak.sh',\n\t\t\t\t'linux/build-linux-bundle-archive.sh',\n\t\t\t\t'linux/build-linux-native-output.sh',\n\t\t\t\t'release/build-proxy-relay.sh',\n\t\t\t\t'release/write_build_stamp.sh'"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\t\tconst probe = path.join(checkout, 'tools/build', `probe-${filename}`);",
+		"new": "\t\t\t\tconst probe = path.join(\n\t\t\t\t\tcheckout,\n\t\t\t\t\t'tools/build',\n\t\t\t\t\tpath.dirname(filename),\n\t\t\t\t\t`probe-${path.basename(filename)}`\n\t\t\t\t);"
+	},
+	{
+		"file": "tools/test/test-linux-tray-icon-assets.cjs",
+		"old": "\t\t\trepoPaths.abs('tools.build', `build-linux-${format}.sh`),",
+		"new": "\t\t\trepoPaths.abs(\n\t\t\t\t'tools.build',\n\t\t\t\t`linux/${format === 'appimage' ? 'appimage/' : ''}build-linux-${format}.sh`\n\t\t\t),"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "const MANAGED_BUILDER = 'build_macos_app.sh';",
+		"new": "const MANAGED_BUILDER = 'macos/build_macos_app.sh';"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "const scripts = fs.readdirSync(BUILD_DIR).filter((f) => f.endsWith('.sh'));",
+		"new": "const scripts = fs\n\t.readdirSync(BUILD_DIR, { recursive: true })\n\t.map((file) => file.split(path.sep).join('/'))\n\t.filter((f) => f.endsWith('.sh'));"
+	},
+	{
+		"file": "tools/test/test-packaging-paths-exist.cjs",
+		"old": "\t\t\tif (name === path.basename(BUILDER) && line.trim() === DEFAULT_OUTPUT) {",
+		"new": "\t\t\tif (BUILDER.endsWith(`/${name}`) && line.trim() === DEFAULT_OUTPUT) {"
+	},
+	{
+		"file": "tools/test/test-updater-constants-single-source.cjs",
+		"old": "for (const entry of fs.readdirSync(PACKAGING_DIR, { withFileTypes: true })) {",
+		"new": "for (const entry of fs.readdirSync(PACKAGING_DIR, { recursive: true, withFileTypes: true })) {"
+	},
+	{
+		"file": "tools/test/test-updater-constants-single-source.cjs",
+		"old": "\tconst full = path.join(PACKAGING_DIR, entry.name);",
+		"new": "\tconst full = path.join(entry.parentPath, entry.name);"
+	},
+	{
+		"file": "tools/test/test-updater-constants-single-source.cjs",
+		"old": "\t\t\t`tools/build/${entry.name}: github.com/${slug} does not match ` +",
+		"new": "\t\t\t`${path.relative(ROOT, full).split(path.sep).join('/')}: github.com/${slug} does not match ` +"
+	},
+	{
+		"file": "tools/test/test-windows-builder-boundaries.cjs",
+		"old": "const builders = fs.readdirSync(BUILD_DIR).filter((name) => name.endsWith('.ps1'));",
+		"new": "const builders = fs\n\t.readdirSync(BUILD_DIR, { recursive: true })\n\t.map((file) => file.split(path.sep).join('/'))\n\t.filter((name) => name.endsWith('.ps1'));"
 	}
 ]

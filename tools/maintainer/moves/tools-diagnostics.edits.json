@@ -133,5 +133,300 @@
 		"file": "tools/diagnostics/macos/windows/tests/macos_webview_binding_qualification_mutation_test.py",
 		"old": "(DIAGNOSTICS / script)",
 		"new": "(DIAGNOSTICS / \"macos/windows\" / script)"
+	},
+	{
+		"file": ".github/workflows/ci-macos.yml",
+		"old": "        run: python3 -m unittest discover -s tools/diagnostics -p macos_brew_archive_acceptance_test.py -v",
+		"new": "        run: python3 -m unittest discover -s tools/diagnostics/macos/update/tests -p macos_brew_archive_acceptance_test.py -v"
+	},
+	{
+		"file": ".github/workflows/macos-update-proof.yml",
+		"old": "      - 'tools/diagnostics/macos_update_proof*'",
+		"new": "      - 'tools/diagnostics/macos/update/**'"
+	},
+	{
+		"file": ".github/workflows/remap-runtime-build.yml",
+		"old": "      - 'tools/diagnostics/hs274*'",
+		"new": "      - 'tools/diagnostics/hs274/**'"
+	},
+	{
+		"file": ".github/workflows/remap-runtime-build.yml",
+		"old": "            c++ -std=c++17 -Wall -Wextra -Werror -pthread -I \"$vendor\" \"$diagnostics/$1.cpp\" -o \"$build/$1\"",
+		"new": "            c++ -std=c++17 -Wall -Wextra -Werror -pthread -I \"$vendor\" \"$diagnostics/hs274/native/$1.cpp\" -o \"$build/$1\""
+	},
+	{
+		"file": ".github/workflows/remap-runtime-build.yml",
+		"old": "          python3 \"$diagnostics/hs274_raw_patch.py\" \"$GITHUB_WORKSPACE/upstream\" --stream",
+		"new": "          python3 \"$diagnostics/hs274/native/hs274_raw_patch.py\" \"$GITHUB_WORKSPACE/upstream\" --stream"
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/support/diagnostics/hs274_capture_world.lua",
+		"old": "M.ROOT = helpers.driver_root() .. require(\"core.text.engine.repo_root\").id_from_tree(\"tools\", \"diagnostics/\")",
+		"new": "M.ROOT = helpers.driver_root() .. require(\"core.text.engine.repo_root\").id_from_tree(\"tools\", \"diagnostics/hs274/target/\")"
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/unit/diagnostics/ui/test_native_pool_observers.lua",
+		"old": "local diagnostics = repo .. \"/\" .. ids.tools .. \"/diagnostics/\"",
+		"new": "local diagnostics = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/\""
+	},
+	{
+		"file": "tools/build/automation_query_ci_publisher_product_mutation_test.py",
+		"old": "            (Path(\"/r\") / DIAGNOSTICS / \"macos_owned_process.py\", \"query_compiler_custody\"),",
+		"new": "            (\n                Path(\"/r\") / DIAGNOSTICS / \"macos/processes/macos_owned_process.py\",\n                \"query_compiler_custody\",\n            ),"
+	},
+	{
+		"file": "tools/build/build_macos_managed_ollama_mutation_support.py",
+		"old": "OWNER_SOURCE = f\"{DIAGNOSTICS}/macos_owned_process.py\"",
+		"new": "OWNER_SOURCE = f\"{DIAGNOSTICS}/macos/processes/macos_owned_process.py\""
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_mutation_test.py",
+		"old": "        self.assertEqual(path, ROOT / f\"{DIAGNOSTICS}/macos_owned_process.py\")",
+		"new": "        self.assertEqual(path, ROOT / f\"{DIAGNOSTICS}/macos/processes/macos_owned_process.py\")"
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_mutation_test.py",
+		"old": "        target = repository / f\"{DIAGNOSTICS}/macos_owned_process.py\"",
+		"new": "        target = repository / f\"{DIAGNOSTICS}/macos/processes/macos_owned_process.py\""
+	},
+	{
+		"file": "tools/build/core_sdk/receive_core_sdk_mutation_test.py",
+		"old": "        real = ROOT / f\"{DIAGNOSTICS}/macos_owned_process.py\"",
+		"new": "        real = ROOT / f\"{DIAGNOSTICS}/macos/processes/macos_owned_process.py\""
+	},
+	{
+		"file": "tools/build/remap_runtime_producer_mutation_test.py",
+		"old": "DIAGNOSTICS = Path(__file__).resolve().parents[1] / \"diagnostics\"",
+		"new": "DIAGNOSTICS = Path(__file__).resolve().parents[1] / \"diagnostics/hs274/native\""
+	},
+	{
+		"file": "tools/build/remap_runtime_source.py",
+		"old": "                + tuple(\"tools/diagnostics/\" + name for name in STREAM_HEADERS)",
+		"new": "                + tuple(\"tools/diagnostics/hs274/native/\" + name for name in STREAM_HEADERS)"
+	},
+	{
+		"file": "tools/build/remap_runtime_source.py",
+		"old": "        source = by_path[\"tools/diagnostics/\" + name].data",
+		"new": "        source = by_path[\"tools/diagnostics/hs274/native/\" + name].data"
+	},
+	{
+		"file": "tools/build/remap_runtime_source_mutation_fixtures.py",
+		"old": "        expected[(SRC + \"/share/\") + name] = dependency((DIAGNOSTICS_REL + \"/\") + name) + owned.get(\n            name, b\"\"\n        )",
+		"new": "        expected[(SRC + \"/share/\") + name] = dependency(\n            (DIAGNOSTICS_REL + \"/hs274/native/\") + name\n        ) + owned.get(name, b\"\")"
+	},
+	{
+		"file": "tools/ci/scope/workflow-path-filters.json",
+		"old": "\t\t\t\"{tools}/diagnostics/macos_update_proof*\",",
+		"new": "\t\t\t\"{tools}/diagnostics/macos/update/**\","
+	},
+	{
+		"file": "tools/ci/scope/workflow-path-filters.json",
+		"old": "\t\t\t\"{tools}/diagnostics/hs274*\",",
+		"new": "\t\t\t\"{tools}/diagnostics/hs274/**\","
+	},
+	{
+		"file": "tools/test/fixtures/native-logger-regression-qualification.cjs",
+		"old": "\t\t\tconst script = path.join(fixture, 'tools/diagnostics', judge);",
+		"new": "\t\t\tconst script = path.join(fixture, 'tools/diagnostics/macos/xctest', judge);"
+	},
+	{
+		"file": "tools/test/lib/update-proof.cjs",
+		"old": "const DIAGNOSTICS = repoPaths.abs('tools', 'diagnostics');",
+		"new": "const DIAGNOSTICS = repoPaths.abs('tools', 'diagnostics', 'updates');"
+	},
+	{
+		"file": "tools/test/mutation/tools/diagnostics/lib/logger-receipts.cjs",
+		"old": "\t\tmodule: 'native_daemon_log_xctest_evidence.cjs',",
+		"new": "\t\tmodule: 'macos/xctest/native_daemon_log_xctest_evidence.cjs',"
+	},
+	{
+		"file": "tools/test/mutation/tools/diagnostics/lib/logger-receipts.cjs",
+		"old": "\t\tmodule: 'native_logger_numeric_xctest_evidence.cjs',",
+		"new": "\t\tmodule: 'macos/xctest/native_logger_numeric_xctest_evidence.cjs',"
+	},
+	{
+		"file": "tools/test/mutation/tools/diagnostics/lib/logger-receipts.cjs",
+		"old": "\t\tmodule: 'native_logger_regression_xctest_evidence.cjs',",
+		"new": "\t\tmodule: 'macos/xctest/native_logger_regression_xctest_evidence.cjs',"
+	},
+	{
+		"file": "tools/test/mutation/tools/diagnostics/logger-envelope-order.test.js",
+		"old": "\t\tconst module = require(h.diagnostics(file));",
+		"new": "\t\tconst module = require(h.diagnostics(`macos/xctest/${file}`));"
+	},
+	{
+		"file": "tools/test/mutation/tools/diagnostics/transcript-faults.test.js",
+		"old": "\tconst module = require(h.diagnostics(file));",
+		"new": "\tconst module = require(h.diagnostics(`macos/xctest/${file}`));"
+	},
+	{
+		"file": "tools/test/run-hs274-diagnostics-tests.cjs",
+		"old": "const entries = fs.readdirSync(DIAGNOSTICS);",
+		"new": "// Each file of the diagnostics by its name, at the folder that holds it.\nconst places = new Map(\n\tfs\n\t\t.readdirSync(DIAGNOSTICS, { recursive: true, withFileTypes: true })\n\t\t.filter((entry) => entry.isFile())\n\t\t.map((entry) => [entry.name, path.relative(ROOT, entry.parentPath).split(path.sep).join('/')])\n);\nconst entries = [...places.keys()];"
+	},
+	{
+		"file": "tools/test/run-hs274-diagnostics-tests.cjs",
+		"old": "\t\t'tools/diagnostics',",
+		"new": "\t\tplaces.get(suite),"
+	},
+	{
+		"file": "tools/test/run-hs274-diagnostics-tests.cjs",
+		"old": "\t\t\tpath.join('tools', 'diagnostics', source),",
+		"new": "\t\t\tpath.join(places.get(source), source),"
+	},
+	{
+		"file": "tools/test/run-macos-tooltip-canvas-tests.cjs",
+		"old": "\t\t'macos_layout_manager_pool_observer_test.lua',\n\t\t'macos_permission_dialog_pool_observer_test.lua'",
+		"new": "\t\t'macos/windows/tests/macos_layout_manager_pool_observer_test.lua',\n\t\t'macos/windows/tests/macos_permission_dialog_pool_observer_test.lua'"
+	},
+	{
+		"file": "tools/test/test-ci-pipeline-wiring.cjs",
+		"old": "\tconst names = fs.readdirSync(path.join(root, 'tools/diagnostics'));",
+		"new": "\tconst diagnostics = fs\n\t\t.readdirSync(path.join(root, 'tools/diagnostics'), { recursive: true })\n\t\t.map((file) => file.split(path.sep).join('/'));\n\tconst places = new Map(diagnostics.map((file) => [path.posix.basename(file), file]));\n\tconst names = [...places.keys()];"
+	},
+	{
+		"file": "tools/test/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t.map((name) => read(`tools/diagnostics/${name}`));",
+		"new": "\t\t.map((name) => read(`tools/diagnostics/${places.get(name)}`));"
+	},
+	{
+		"file": "tools/test/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t\t`tools/diagnostics/${name} is compiled by no lane (${rel}, the runner, a Python suite)`",
+		"new": "\t\t\t`tools/diagnostics/${places.get(name)} is compiled by no lane (${rel}, the runner, a Python suite)`"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": ");\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {",
+		"new": ");\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": ");\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);",
+		"new": ");\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": ");\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);",
+		"new": ");\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "check('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);\n\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);",
+		"new": "check('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);\n\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('macos/apple-events/native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);",
+		"new": "\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('macos/apple-events/native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);",
+		"new": "\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);\n\tassert.match(sender, /kAEWaitReply \\| kAENeverInteract \\| kAEDoNotPromptForUserConsent/);\n\tassert.doesNotMatch(pair, /TCC|entitlement|AESendMessage|AEPutParamPtr|AEInstallEventHandler/);\n\tconst helper = diagnostic('macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,",
+		"new": "\tassert.match(sender, /nonce_observation\\.matches = read == noErr/);\n\tassert.match(sender, /kAEWaitReply \\| kAENeverInteract \\| kAEDoNotPromptForUserConsent/);\n\tassert.doesNotMatch(pair, /TCC|entitlement|AESendMessage|AEPutParamPtr|AEInstallEventHandler/);\n\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "// BREW_POST_FAILED_SENDER_TARGET_OBSERVATION_END\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {",
+		"new": "// BREW_POST_FAILED_SENDER_TARGET_OBSERVATION_END\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "// BREW_POST_FAILED_SENDER_TARGET_OBSERVATION_END\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);",
+		"new": "// BREW_POST_FAILED_SENDER_TARGET_OBSERVATION_END\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "// BREW_POST_FAILED_SENDER_TARGET_OBSERVATION_END\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);",
+		"new": "// BREW_POST_FAILED_SENDER_TARGET_OBSERVATION_END\n\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);\n\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(\n\t\tsender,",
+		"new": "\ncheck('owned AppleEvent probe constructs the shared private SDK event before any delivery', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst protocol = diagnostic('macos/apple-events/native_appleevent_probe_protocol.h');\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_CLASS \\(\\(AEEventClass\\)0x45675062u\\)/);\n\tassert.match(protocol, /ERGOPTI_PROBE_EVENT_ID \\(\\(AEEventID\\)0x6e6f6e63u\\)/);\n\tfor (const role of ['sender', 'receiver']) {\n\t\tconst source = diagnostic('macos/apple-events/native_appleevent_probe_' + role + '.c');\n\t\tassert.match(source, /#include \"native_appleevent_probe_protocol\\.h\"/);\n\t\tassert.match(source, /probe_class = ERGOPTI_PROBE_EVENT_CLASS;/);\n\t\tassert.match(source, /probe_event = ERGOPTI_PROBE_EVENT_ID;/);\n\t\tassert.doesNotMatch(source, /kCoreEventClass|kAEOpenApplication/);\n\t}\n\tconst controls = diagnostic('macos/apple-events/native_appleevent_registration_test.m');\n\tassert.match(controls, /assert\\(probe_class != kCoreEventClass\\);/);\n\tassert.match(controls, /AECreateAppleEvent\\(probe_class, probe_event, &address,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventClassAttr, typeType,/);\n\tassert.match(controls, /AEGetAttributePtr\\(&event, keyEventIDAttr, typeType,/);\n\tassert.match(\n\t\tcontrols,\n\t\t/assert_private_probe_event\\(\\);\\s*puts\\(\"native_appkit_registration_controls=6\"\\);/\n\t);\n\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,\n\t\t/registration_controls\\.stdout\\s*==\\s*\"native_appkit_registration_controls=6\\\\nnative_private_appleevent_controls=1\\\\nnative_sender_registration_controls=6\\\\nnative_sender_identity_controls=7\\\\n\"/\n\t);\n\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('macos/apple-events/native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(\n\t\tsender,"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t);\n\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(\n\t\tsender,",
+		"new": "\t);\n\tassert.match(\n\t\thelper,\n\t\t/\"tools\\/diagnostics\\/macos\\/apple-events\\/native_appleevent_probe_protocol\\.h\",/\n\t);\n});\n\ncheck('owned AppleEvent roles use one image without replacing non-self nonce admission', () => {\n\tconst diagnostic = (name) => fs.readFileSync(path.join(ROOT, 'tools/diagnostics', name), 'utf8');\n\tconst pair = diagnostic('macos/apple-events/native_appleevent_probe_pair.m');\n\tfor (const role of ['receiver', 'sender']) {\n\t\tassert.match(pair, new RegExp('#define main owned_' + role + '_entry'));\n\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(\n\t\tsender,"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(\n\t\tsender,",
+		"new": "\t\tassert.match(pair, new RegExp('#include \"native_appleevent_probe_' + role + '\\\\.c\"'));\n\t\tassert.match(pair, new RegExp('return owned_' + role + '_entry\\\\(argc - 1, argv \\\\+ 1\\\\);'));\n\t}\n\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');\n\tassert.match(sender, /parsed > INT_MAX \\|\\| parsed == getpid\\(\\)/);\n\tassert.match(\n\t\tsender,"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t);\n\tassert.match(sender, /kAEWaitReply \\| kAENeverInteract \\| kAEDoNotPromptForUserConsent/);\n\tassert.doesNotMatch(pair, /TCC|entitlement|AESendMessage|AEPutParamPtr|AEInstallEventHandler/);\n\tconst helper = diagnostic('macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,",
+		"new": "\t);\n\tassert.match(sender, /kAEWaitReply \\| kAENeverInteract \\| kAEDoNotPromptForUserConsent/);\n\tassert.doesNotMatch(pair, /TCC|entitlement|AESendMessage|AEPutParamPtr|AEInstallEventHandler/);\n\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');\n\tassert.match(\n\t\thelper,"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t\tconst sender = diagnostic('native_appleevent_probe_sender.c');",
+		"new": "\t\tconst sender = diagnostic('macos/apple-events/native_appleevent_probe_sender.c');"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t\tconst helper = diagnostic('macos_brew_archive_acceptance.py');",
+		"new": "\t\tconst helper = diagnostic('macos/update/macos_brew_archive_acceptance.py');"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\tconst helper = source('macos_brew_archive_acceptance.py');\n\tconst sender = source('native_appleevent_probe_sender.c');",
+		"new": "\tconst helper = source('macos/update/macos_brew_archive_acceptance.py');\n\tconst sender = source('macos/apple-events/native_appleevent_probe_sender.c');"
+	},
+	{
+		"file": "tools/test/test-homebrew-cask.cjs",
+		"old": "\t\tconst sender = read('native_appleevent_probe_sender.c');\n\t\tconst helper = read('macos_brew_archive_acceptance.py');\n\t\tconst controls = read('native_appleevent_registration_test.m');\n\t\tconst pair = read('native_appleevent_probe_pair.m');",
+		"new": "\t\tconst sender = read('macos/apple-events/native_appleevent_probe_sender.c');\n\t\tconst helper = read('macos/update/macos_brew_archive_acceptance.py');\n\t\tconst controls = read('macos/apple-events/native_appleevent_registration_test.m');\n\t\tconst pair = read('macos/apple-events/native_appleevent_probe_pair.m');"
+	},
+	{
+		"file": "tools/test/test-macos-managed-bootstrap-http.cjs",
+		"old": "for (const name of fs.readdirSync(path.resolve(__dirname, '../diagnostics'))) {",
+		"new": "for (const name of fs.readdirSync(path.resolve(__dirname, '../diagnostics'), {\n\trecursive: true\n})) {"
+	},
+	{
+		"file": "tools/test/test-macos-native-selectors.cjs",
+		"old": "\t\t'python3 -m unittest discover -s tools/diagnostics -p macos_brew_archive_acceptance_test.py -v',",
+		"new": "\t\t'python3 -m unittest discover -s tools/diagnostics/macos/update/tests -p macos_brew_archive_acceptance_test.py -v',"
+	},
+	{
+		"file": "tools/test/test-macos-tooltip-canvas-admission.cjs",
+		"old": "\t\t'macos_layout_manager_pool_test.py': layoutCompleted,\n\t\t'macos_permission_dialog_pool_test.py': permissionCompleted,",
+		"new": "\t\t'macos/windows/tests/macos_layout_manager_pool_test.py': layoutCompleted,\n\t\t'macos/windows/tests/macos_permission_dialog_pool_test.py': permissionCompleted,"
+	},
+	{
+		"file": "tools/test/test-macos-tooltip-canvas-admission.cjs",
+		"old": "\t[3, 'macos_layout_manager_pool_test.py'],\n\t[4, 'macos_permission_dialog_pool_test.py'],",
+		"new": "\t[3, 'macos/windows/tests/macos_layout_manager_pool_test.py'],\n\t[4, 'macos/windows/tests/macos_permission_dialog_pool_test.py'],"
+	},
+	{
+		"file": "tools/test/test-macos-tooltip-canvas-admission.cjs",
+		"old": "\t[7, 'macos_layout_manager_pool_observer_test.lua'],\n\t[9, 'macos_permission_dialog_pool_observer_test.lua']",
+		"new": "\t[7, 'macos/windows/tests/macos_layout_manager_pool_observer_test.lua'],\n\t[9, 'macos/windows/tests/macos_permission_dialog_pool_observer_test.lua']"
+	},
+	{
+		"file": "tools/test/test-macos-tooltip-canvas-admission.cjs",
+		"old": "\t['macos_layout_manager_pool_test.py', 22],\n\t['macos_permission_dialog_pool_test.py', 23],",
+		"new": "\t['macos/windows/tests/macos_layout_manager_pool_test.py', 22],\n\t['macos/windows/tests/macos_permission_dialog_pool_test.py', 23],"
+	},
+	{
+		"file": "tools/test/test-macos-tooltip-canvas-admission.cjs",
+		"old": "\t'macos_layout_manager_pool_observer_test.lua',\n\t'macos_permission_dialog_pool_observer_test.lua'",
+		"new": "\t'macos/windows/tests/macos_layout_manager_pool_observer_test.lua',\n\t'macos/windows/tests/macos_permission_dialog_pool_observer_test.lua'"
+	},
+	{
+		"file": "tools/test/test_input_source_xctest_isolation.py",
+		"old": "sys.path.insert(0, str(ROOT / \"tools/diagnostics\"))",
+		"new": "sys.path.insert(0, str(ROOT / \"tools/diagnostics/macos/number-row\"))"
+	},
+	{
+		"file": "tools/test/test_input_source_xctest_isolation.py",
+		"old": "            [sys.executable, \"-c\", controller, str(ROOT / \"tools/diagnostics\")],",
+		"new": "            [sys.executable, \"-c\", controller, str(ROOT / \"tools/diagnostics/macos/number-row\")],"
 	}
 ]
