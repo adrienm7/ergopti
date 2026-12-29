@@ -264,7 +264,7 @@ helpers.describe("karabiner keycode suppression follows the exact live lease", f
 		helpers.assert_eq(ctx.gesture_starts, 0,
 			"disabled app must not probe or mutate personal Karabiner on pointer input")
 		helpers.assert_eq(ctx.hotkey_starts, 0,
-			"disabled Ergopti must not capture personal F17 chords")
+			"the disabled app must not capture personal F17 chords")
 	end)
 
 	helpers.it("waits for READY and clears the set on an unexpected watchdog failure", function()

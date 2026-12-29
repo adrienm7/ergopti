@@ -184,7 +184,7 @@ end
 
 --- Reports one typed key the driver consumed and never delivered. Safe inside
 --- an event-tap callback: the WARNING is written on a later run-loop turn.
---- @param cause string Lower-case clause completing "Ergopti consumed them and …".
+--- @param cause string Lower-case clause completing "the app consumed them and …".
 function M.report_drop(cause)
 	assert(type(cause) == "string" and cause ~= "",
 		"infra.keystroke_integrity.report_drop: cause must be non-empty")

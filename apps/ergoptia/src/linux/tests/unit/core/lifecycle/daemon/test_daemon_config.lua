@@ -34,7 +34,7 @@ helpers.describe("the record of a start", function()
 		local version = require("updater.engine.version").VERSION
 		World.ready({}, function(world)
 			helpers.assert_true(world.logged("start",
-				"The app's hotstrings daemon starting (version " .. version .. ", pid 41)…"), "start line")
+				"Ergopti hotstrings daemon starting (version " .. version .. ", pid 41)…"), "start line")
 			helpers.assert_eq(world.count("boot.begin"), 1)
 		end)
 		World.ready({ pid = false }, function(world)

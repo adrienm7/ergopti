@@ -177,7 +177,7 @@ _TPR_SecondConfigurationKeepsTheOriginalBackup() {
 	_TPR_Log := []
 	AssertTrue(_TPR_Apply(), "a second configuration still writes")
 	AssertEqual(0, _TPR_Count("backup"), "Ergopti's own values must never replace the user's backup")
-	AssertEqual(First, _TPR_Files[_TPR_Path()], "the backup still holds the values from before Ergopti")
+	AssertEqual(First, _TPR_Files[_TPR_Path()], "the backup still holds the values from before the app")
 }
 Test("touchpad registry: a later configuration keeps the original backup (touchpad-backup-once)",
 	_TPR_SecondConfigurationKeepsTheOriginalBackup)

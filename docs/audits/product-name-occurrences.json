@@ -1,9 +1,9 @@
 {
 	"_comment": "Written by tools/audit/product-name-occurrences.cjs --write from tools/audit/product-name-occurrences.rules.json; do not edit. app_deferred counts app occurrences whose rule states why they keep their name for now.",
-	"total": 113906,
-	"files": 7980,
+	"total": 113893,
+	"files": 7974,
 	"by_class": {
-		"app_deferred": 32805,
+		"app_deferred": 32809,
 		"domain": 595,
 		"former_record": 55118,
 		"lab": 362,
@@ -11,17 +11,17 @@
 		"layout": 20029,
 		"repo": 849,
 		"reverse_dns": 371,
-		"unclassified": 3296
+		"unclassified": 3279
 	},
 	"by_class_and_area": {
 		"app_deferred": {
-			"app_root": 18659,
+			"app_root": 18660,
 			"ci": 889,
 			"docs": 246,
 			"layouts": 77,
 			"other": 67,
-			"site": 4309,
-			"tools": 8558
+			"site": 4308,
+			"tools": 8562
 		},
 		"domain": {
 			"app_root": 115,
@@ -85,16 +85,16 @@
 			"tools": 134
 		},
 		"unclassified": {
-			"app_root": 1242,
+			"app_root": 1239,
 			"ci": 46,
 			"docs": 95,
 			"other": 56,
-			"site": 918,
-			"tools": 939
+			"site": 906,
+			"tools": 937
 		}
 	},
 	"by_rule": {
-		"app.code_identifier": 26315,
+		"app.code_identifier": 26320,
 		"app.dotted_identifier": 1254,
 		"app.former_display": 314,
 		"app.former_env_prefix": 37,
@@ -102,7 +102,7 @@
 		"app.former_folder_paths": 576,
 		"app.former_slug": 880,
 		"app.go_module": 185,
-		"app.prose": 904,
+		"app.prose": 903,
 		"app.root_folder": 155,
 		"domain": 595,
 		"former.migration_tables": 173,
@@ -124,7 +124,7 @@
 	},
 	"top_app_segments": {},
 	"top_unclassified_segments": {
-		"Ergopti": 1775,
+		"Ergopti": 1758,
 		"ergopti": 1152,
 		"ERGOPTI": 71,
 		"Ergopti-Startup": 30,

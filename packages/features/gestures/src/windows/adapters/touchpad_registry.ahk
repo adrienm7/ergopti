@@ -152,7 +152,7 @@ TouchpadRegistryEnsureBackup(SnapshotFn := 0, CreateFn := 0, ExistsFn := 0, Back
 			; A kept backup is immutable but must be restorable: an unreadable or
 			; malformed one would authorize writes that Restore later refuses to undo.
 			_TouchpadRegistryParseBackup(Read.Call(Path), TouchpadRegistryData())
-			LoggerDebug(Tag, "Keeping the touchpad backup of the values from before Ergopti's first write.")
+			LoggerDebug(Tag, "Keeping the touchpad backup of the values from before the app's first write.")
 			return true
 		}
 		Data := TouchpadRegistryData()

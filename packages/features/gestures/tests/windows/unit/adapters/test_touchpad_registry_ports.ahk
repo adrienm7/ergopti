@@ -24,7 +24,7 @@ _TRP_Families() => TouchpadRegistryData()["factory_defaults"].Count
 _TRP_BackupIsCreatedOnce() {
 	Path := "C:\cfg\win\touchpad_registry_backup.txt"
 	Probe := "probe Software\Microsoft\Windows\CurrentVersion\PrecisionTouchPad"
-	Kept := "debug Keeping the touchpad backup of the values from before Ergopti's first write."
+	Kept := "debug Keeping the touchpad backup of the values from before the app's first write."
 	Created := "error The touchpad backup '" . Path . "' could not be created."
 	Refused(Why) => "error The touchpad values could not be backed up: " . Why . "."
 	_TRP_Expect("backups", "path " . Path,

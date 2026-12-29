@@ -1022,7 +1022,7 @@ try {
 		$Run = Get-ItemProperty -LiteralPath 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -ErrorAction SilentlyContinue
 		$Names = @()
 		if ($Run) { $Names = @($Run.PSObject.Properties | Where-Object { $_.Name -match 'ergopti' } | ForEach-Object { $_.Name }) }
-		if ($Names.Count) { $Names | ForEach-Object { "Run key: $_" } } else { 'Run key: no Ergopti entry' }
+		if ($Names.Count) { $Names | ForEach-Object { "Run key: $_" } } else { 'Run key: no app entry' }
 		Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object { $_.TaskName -match 'ergopti' } |
 			ForEach-Object { "Scheduled task: $($_.TaskName) $($_.State)" }
 	}
