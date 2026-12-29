@@ -3572,6 +3572,63 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "The stand-in for a missing default logs folder: _default_logs_dir is computed once at load and its last formula always answers a text, so this value is never reached."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if not rawequal(current.module, module) or not current_module() or not live()",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "current.module is package.loaded[name] read as the last act of state(), and current_module() reads the same entry next with no call in between: the two answers never differ, so joining them by `and` refuses the same restorations."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "if data.forgotten then return true end",
+			"original": "data.forgotten",
+			"replacement": "false",
+			"reason": "A second forget then clears three fields already nil, sets the flag already set and answers the same true."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "data.forgotten = true",
+			"original": "data.forgotten = true",
+			"replacement": "do end",
+			"reason": "The flag only repeats data.generation = nil, set on the line before: apply and restore both refuse a receipt whose generation is not the current number, and a second forget answers true again."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/scope/owner.lua",
+			"source": "data.forgotten = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A false flag leaves the refusal to data.generation, nil since the line before and never equal to the current number; a second forget clears the same fields and answers true again."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "if kind == nil then return nil end",
+			"original": "kind == nil",
+			"replacement": "false",
+			"reason": "read_string answers a kind with every key it answers, and the line without a key has already returned: the test never holds here."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "if not parts then return line end",
+			"original": "line",
+			"replacement": "nil",
+			"reason": "A line that is no assignment: gsub keeps the matched text when the replacement function answers nil, and the line it would answer is that whole match."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "if new then return line end",
+			"original": "line",
+			"replacement": "nil",
+			"reason": "A value already at its new place: gsub keeps the matched text when the replacement function answers nil, and the line it would answer is that whole match."
+		},
+		{
+			"file": "{ergoptia.shared}/settings/engine/migration/legacy_folder_migration_core.lua",
+			"source": "return line",
+			"original": "line",
+			"replacement": "nil",
+			"reason": "An assignment no rule names: gsub keeps the matched text when the replacement function answers nil, and the line it would answer is that whole match."
 		}
 	]
 }
