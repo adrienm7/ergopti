@@ -25,7 +25,7 @@ session that writes the tests measures them too.
 | [tools-maintainer-mutation](tools-maintainer-mutation.md) | node       |   126 |  20,846 |
 
 Finished, their page kept for its notes and its equivalents:
-[ai-macos-api](ai-macos-api.md), [core-macos](core-macos.md),
+[ai-linux](ai-linux.md), [ai-macos-api](ai-macos-api.md), [core-macos](core-macos.md),
 [core-shared](core-shared.md) (with `core-linux` and `core-text-b`),
 [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),
@@ -49,7 +49,6 @@ Most of their mutants are killed; the page lists what is left.
 | [tap-hold](tap-hold.md)                       | linux and macos | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                    | `dev`          |
 | [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                   | `dev`          |
 | [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                       | `dev`          |
-| [ai-linux](ai-linux.md)                       | linux           | 361 open, 9 files never measured                                                            | `dev`          |
 | [settings-windows](settings-windows.md)       | windows         | 323 open, 22 files never judged by the repaired tool                                        | `dev`          |
 | [settings](settings.md)                       | linux and macos | see the page                                                                                | `dev`          |
 | [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                        | `dev`          |
@@ -114,6 +113,19 @@ hand that SHA to the coordinator before measuring anything.
 From the largest risk to the smallest: what the user types or could lose first. File
 by file, with `--report`; for the Windows files, `--quick --mutant-budget=60`.
 Measure one file while the agents write the tests of another.
+
+## Broad equivalents to judge again
+
+An « equivalent » entry without its `occurrence` accepts every survivor that looks alike: the
+same change of the same line text, wherever it is in the file. Its reason was written for one
+of them; if another survives, the module still says 100 %, and `--check-equivalents` does not
+see it. Counted on `dev` `16b5a1b8e5` (27 December) with `tools/mutation/broad-equivalents.cjs`
+(branch `mutation/tools-equivalents-check`): 2,951 entries name 11,342 mutants. This is an
+upper bound: tests may kill many of them, and some are equivalent in every place.
+
+A separate work, one configuration at a time: take the broad entries out, run the files they
+name, kill what survives, and write the rest back with one mutant per entry. What is left, by
+configuration, is in [TODO.md](../../../TODO.md).
 
 ## Known faults of the tool
 

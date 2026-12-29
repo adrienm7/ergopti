@@ -315,9 +315,13 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
         a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
         the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
+        On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
+        text must be typed. On a Mac, two web searches in a row by gesture.
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
         ([core-shared](docs/plans/mutation-lots/core-shared.md)); on macOS, the MLX warm-up, the token waiters of `remote.lua`
-        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md)).
+        and `fetch_parallel` of `ollama.lua` ([ai-macos-api](docs/plans/mutation-lots/ai-macos-api.md); on Linux, the prediction
+        engine and the model download ([ai-linux](docs/plans/mutation-lots/ai-linux.md)).
   - [ ] **An update asked during a pause** (maintainer, 2026-12-29): the menu accepts it, as the window does; only the
         automatic checks stay stopped. Done on Linux and macOS; Windows with the lot `updater-windows`.
   - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
@@ -341,7 +345,6 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
         (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
 - [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer, 2026-12-29: yes): after a cache rebuild,
-- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer decides): after a cache rebuild,
       recent rows leave the statistics though the file still holds them. New cases no longer happen. Facts, steps and
       tests: [metrics-macos.md](docs/plans/mutation-lots/metrics-macos.md).
 - [ ] **Say in the purge question what a purge leaves** (maintainer, 2026-12-29: yes): exported files, and copies left in a
@@ -359,7 +362,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       ai-windows-ui 112/572, diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294,
       settings-windows 48/251, settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166,
       layouts 53/160, menu-windows 14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125,
-      ai-common-servers 46/118, tools-codegen 49/113, ai-linux-servers 37/108, python-drivers 9/85,
+      ai-common-servers 46/118, tools-codegen 49/113, python-drivers 9/85,
       python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58, tap-hold 13/36,
       keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
       ai-common-policy 12/26, keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8,
@@ -561,6 +564,12 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `test_keyboard_slots_row_data.lua` still require them; the input box keeps using the prompt and error strings.
 
 ### macOS
+
+- **A resume inside the pause of one action owner, not reproduced (2026-12-27).** `rollback_resume` (`actions.lua` of
+  `packages/features/actions/src/macos/engine`) could leave paused an owner whose own `pause` ran a whole resume, then
+  closed. No owner does: a resume was forced at each call made inside the `pause` of the seven real ones, and each stays
+  open once it has set its pause flag. Before that flag they only look up their scope, which calls nobody back. Only a
+  double that closes last shows it, so no code changed. An owner that sets its flag after a native call would bring it.
 
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
       transformers below 5.23, which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open
