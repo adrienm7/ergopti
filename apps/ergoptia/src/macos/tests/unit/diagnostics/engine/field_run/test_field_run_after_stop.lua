@@ -56,6 +56,16 @@ helpers.describe("field run: what a stopped run ignores", function()
 		end
 	end)
 
+	helpers.it("cancels no guard of a reload that never came, already spent", function()
+		local session, world = started({ "again", "alpha" }, function(spec)
+			table.insert(spec.steps, 1, table.remove(spec.steps))
+		end)
+		world.advance(30000)
+		helpers.assert_eq(world.json("results/r1/01_again.json").codes, { "reload_not_started" })
+		session:stop()
+		helpers.assert_eq(lines(world.events, "cancel"), { "cancel 45" })
+	end)
+
 	helpers.it("names no step when the run is stopped before its first", function()
 		local session, world = started(nil, function(_, w)
 			w.ports.config_snapshot = function() w.session:stop(); return {} end
