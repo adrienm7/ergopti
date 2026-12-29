@@ -1,4 +1,4 @@
---- _shared/tests/lua/hotstrings/quiet_typing_contract.lua
+--- _shared/tests/lua/hotstrings/matcher/quiet_typing_contract.lua
 
 --- ==============================================================================
 --- MODULE: Quiet Typing Contract
@@ -58,14 +58,21 @@ return function(helpers)
 			Quiet.install(function() return "★" end)
 			helpers.assert_eq(Quiet.is_on(), false)
 			Quiet.toggle()
-			helpers.assert_eq(#told, 3)
+			helpers.assert_eq(#told, 4)
+		end)
+
+		helpers.it("(leave-text-alone) keeps its listener when the engine loads again", function()
+			local Quiet, told = fresh(), {}
+			Quiet.follow(function(on) told[#told + 1] = on end)
+			Quiet.install(function() return "★" end)
+			Quiet.toggle()
+			helpers.assert_eq(told, { true })
 		end)
 
 		helpers.it("(leave-text-alone) is refused before its installation", function()
 			local Quiet = fresh()
 			for _, call in ipairs({
 				function() Quiet.toggle() end,
-				function() Quiet.follow(function() end) end,
 				function() Quiet.install("★") end,
 			}) do
 				helpers.assert_eq(pcall(call), false)

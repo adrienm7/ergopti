@@ -512,14 +512,6 @@ local function build_hotstrings_rows(ctx, menu_mods)
 			end
 			return toggle_hotstrings_master()
 		end,
-		-- The quick search over the hotstrings: a search window, so it opens
-		-- while paused, as the editor does (EDD-1).
-		[require("settings.engine.keys").COMMAND.HOTSTRING_PALETTE_OPEN] = require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"),
-		-- « Leave my text alone »: its listener redraws this menu (menu/ui/init.lua).
-		[require("settings.engine.keys").COMMAND.LEAVE_TEXT_ALONE]       = function()
-			require("hotstrings.engine.matcher.quiet_typing").toggle()
-			return true
-		end,
 	}
 	-- « Restore recommended » and « Clear » run the Hotstrings scope owner, which
 	-- asks first and changes config.toml and the override file as one
@@ -534,7 +526,7 @@ local function build_hotstrings_rows(ctx, menu_mods)
 	hs_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do hs_ctx.state_getters[key] = value end
 	hs_ctx.state_getters["hotstrings_enabled"] = function() return master_on end
-	hs_ctx.state_getters["leave_text_alone_on"] = function() return require("hotstrings.engine.matcher.quiet_typing").is_on() end
+	require("menu.ui.builder.typing_tools").add(hs_ctx)
 
 	-- The title's red dot (maintainer, 2026-11-25), read again live by the
 	-- watch: a typing event tap the watchdog cannot re-enable leaves every

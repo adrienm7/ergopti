@@ -383,14 +383,6 @@ M.HANDLERS = {
 		Logger.error(LOG, "clear_notifications: none of %s is installed; this desktop's notifications"
 			.. " cannot be cleared by a command.", table.concat(M.NOTIFICATION_CLIENTS, ", "))
 	end,
-	hotstring_palette = function()
-		return require("core.ui.ui.webview_manager").open_app("hotstring_palette")
-	end,
-	-- Whether it is now on or off is no success or failure of the action.
-	leave_text_alone = function()
-		require("hotstrings.engine.matcher.quiet_typing").toggle()
-		return true
-	end,
 	pick_color = function(deps)
 		local session = (os.getenv("WAYLAND_DISPLAY") or "") ~= "" and "wayland" or "x11"
 		local candidates = M.COLOR_PICKERS[session]
@@ -497,6 +489,8 @@ end
 for action, handler in pairs(require("gestures.engine.desktop_state_actions").HANDLERS) do
 	M.HANDLERS[action] = function(deps) deps.notify, deps.timings, deps.has_command = notify, Timings, ShellRunner.has_command; return handler(deps) end
 end
+
+for action, handler in pairs(require("gestures.engine.own_features").HANDLERS) do M.HANDLERS[action] = handler end
 
 for zone_action in pairs(require("shortcuts.engine.actions.window_zones").ZONES) do
 	M.HANDLERS[zone_action] = function() return place_window(zone_action) end

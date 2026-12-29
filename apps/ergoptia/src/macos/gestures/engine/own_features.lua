@@ -1,0 +1,20 @@
+--- gestures/engine/own_features.lua
+
+--- ==============================================================================
+--- MODULE: Actions of the Program's Own Features (macOS)
+--- DESCRIPTION:
+--- What an action does when it drives a feature of this program rather than the
+--- system: open one of its windows, or turn one of its switches over.
+--- ==============================================================================
+
+local M = {}
+
+local opens = require("core.ui.engine.window_opener")
+
+--- The handler of each action, by its catalog id.
+M.HANDLERS = {
+	hotstring_palette = opens("hotstrings.ui.hotstring_palette"),
+	leave_text_alone = function() require("hotstrings.engine.matcher.quiet_typing").toggle() end,
+}
+
+return M

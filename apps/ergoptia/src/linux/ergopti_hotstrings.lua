@@ -1191,10 +1191,8 @@ local function main()
 
 	-- « Leave my text alone »: the action and the menu row share one switch.
 	require("hotstrings.engine.matcher.quiet_typing").follow(function(on)
-		if notifier then
-			notifier.send(require("core.i18n.engine.i18n").get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off"),
-				{ level = "info", transient = true })
-		end
+		local notice = require("core.i18n.engine.i18n").get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off")
+		if notifier then notifier.send(notice, { level = "info", transient = true }) end
 		if rebuild_tray_menu then rebuild_tray_menu() end
 	end)
 
@@ -3201,51 +3199,11 @@ local function main()
 	-- The focus poll runs four times a second: on X11 it asks the server inside
 	-- this process (libxcb) instead of forking xdotool twice per poll.
 	if window_info and type(window_info.use_native_x11) == "function" then window_info.use_native_x11() end
-	-- Pointer distance and virtual-desktop changes are read from the X server:
-	-- the cursor's screen position (the pixels Windows and macOS store) and the
-	-- EWMH current desktop. Wayland grants no cursor position to a client; its
-	-- current workspace comes from sway, Hyprland or KWin when one runs. What
-	-- no source answers is said instead of a zero that looks measured. Bound
-	-- before the tray is built: its Metrics submenu names each source this
-	-- session lacks, and a tray drawn first showed the unbound tracker's raw
-	-- placeholder until something rebuilt the menu.
-	do
-		local sources = window_info and window_info.metrics_sources() or {}
-		keystats.bind_pointer_position(sources.pointer, sources.pointer and Monotonic.now_ms or nil,
-			not sources.pointer and "platform_reason.pointer_distance_needs_cursor_position" or nil)
-		local desktop, desktop_reason = sources.desktop, nil
-		if not desktop then
-			desktop, desktop_reason = require("gestures.adapters.workspace_switcher")
-				.current_workspace_source(Monotonic.now_ms)
-		end
-		if system_metrics then
-			system_metrics.bind_desktop_source(desktop,
-				not desktop and "platform_reason.desktop_changes_need_workspace_interface" or nil)
-		end
-		-- The diagnostics trail of the menu's « not measured » rows. Wayland
-		-- grants no client the cursor position or window geometry: that is the
-		-- platform's limit, an expected INFO, while an X11 session without them
-		-- lost a source it should have, a WARNING to investigate.
-		local platform_limit = require("core.ui.engine.display_server").is_wayland()
-		local note_unmeasured = platform_limit and Logger.info or Logger.warn
-		if not sources.pointer then
-			note_unmeasured(LOG, "Metrics: pointer distance is not measured in this session "
-				.. "(no X11 cursor position; Wayland exposes none to a client).")
-		end
-		if not desktop then
-			Logger.warn(LOG, "Metrics: desktop changes are not measured in this session "
-				.. "(no X11 desktop and no workspace interface: %s).", tostring(desktop_reason))
-		end
-		require("metrics.engine.system.topology_metrics").bind_topology_source(sources.topology,
-			not sources.topology and "platform_reason.window_topology_needs_x11" or nil)
-		if not sources.topology then
-			note_unmeasured(LOG, "Metrics: window topology is not measured in this session "
-				.. "(no X11 window geometry; Wayland exposes none to a client).")
-		end
-		-- A touchpad tap-to-click never reaches evdev as a button: the metrics
-		-- count the touches libinput turns into one, under the desktop's setting.
-		require("metrics.engine.tap_click_sources").bind(keystats, Monotonic.now_ms)
-	end
+	-- What the metrics read from the desktop session, bound before the tray is
+	-- built: its Metrics submenu names each source this session lacks, and a tray
+	-- drawn first showed the unbound tracker's raw placeholder.
+	require("metrics.engine.system.session_sources").bind({ window_info = window_info, keystats = keystats,
+		system_metrics = system_metrics, now_ms = Monotonic.now_ms })
 
 	BootProfiler.stage_done("callbacks")
 	-- 8.9) Start the tray menu if requested.

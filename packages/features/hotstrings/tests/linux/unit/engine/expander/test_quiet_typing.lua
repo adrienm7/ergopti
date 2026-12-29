@@ -15,7 +15,7 @@ local TypographySettings = require("hotstrings.engine.dynamic.typography.typogra
 local TypographyResult = require("hotstrings.engine.dynamic.typography.typography_result")
 local Layer = require("hotstrings.engine.dynamic.typography.layer")
 
-require("tests.lua.hotstrings.quiet_typing_contract")(helpers)
+require("tests.lua.hotstrings.matcher.quiet_typing_contract")(helpers)
 
 local MAPPINGS = { World.mapping("fb★", "Facebook"), World.mapping("yt!", "YouTube") }
 -- Each text, then what it shows while the features run and while they are quiet.

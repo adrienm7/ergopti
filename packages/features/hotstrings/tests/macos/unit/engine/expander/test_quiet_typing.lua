@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local KeymapWorld = require("tests.support.hotstrings.keymap_typing_world")
 
-require("tests.lua.hotstrings.quiet_typing_contract")(helpers)
+require("tests.lua.hotstrings.matcher.quiet_typing_contract")(helpers)
 
 -- Each text, then what it shows while the features run and while they are quiet.
 local TEXTS = {

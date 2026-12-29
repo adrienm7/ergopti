@@ -1,4 +1,4 @@
-﻿; hotstrings/engine/matcher/quiet_typing.ahk
+﻿; hotstrings/engine/quiet_typing.ahk
 
 ; ==============================================================================
 ; MODULE: Quiet Typing (« leave my text alone »)

@@ -10,7 +10,7 @@
 --- expansion stay out. A pause stops every feature and an application list lasts;
 --- this one is for the moment.
 --- macOS and Linux run this module, Windows its twin in
---- hotstrings/engine/matcher/quiet_typing.ahk; the three replay
+--- hotstrings/engine/quiet_typing.ahk; the three replay
 --- _shared/tests/corpus/hotstrings/quiet_typing_vectors.json.
 ---
 --- FEATURES & RATIONALE:
@@ -36,14 +36,13 @@ local _listener = nil
 --- @param magic_key function () -> string, the magic key in effect.
 function M.install(magic_key)
 	if type(magic_key) ~= "function" then error("quiet typing needs the magic key", 2) end
-	_magic_key, _listener, _on = magic_key, nil, false
+	_magic_key, _on = magic_key, false
 end
 
 --- Names the one listener of the switch: the driver's notice and its menu.
 --- @param listener function (on: boolean)
 function M.follow(listener)
 	if type(listener) ~= "function" then error("quiet typing needs its listener", 2) end
-	if _magic_key == nil then error("quiet typing is not installed", 2) end
 	_listener = listener
 end
 

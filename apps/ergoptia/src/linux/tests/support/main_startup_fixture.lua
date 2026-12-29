@@ -284,6 +284,13 @@ function M.run(options)
 		elseif name == "shortcuts.engine.timed_pause_owner" then
 			-- The hotstring search's timed pause binds to the script actions.
 			return { install = noop, changed = noop }
+		elseif name == "metrics.engine.system.session_sources" then
+			-- The real binding: what this session lacks is written in the log.
+			local module = assert(io.open(assert(package.searchpath(name, package.path)), "rb"))
+			local text = module:read("*a"); module:close()
+			return compile(text)()
+		elseif name == "core.logger.engine.shim" then
+			return env.Logger
 		elseif name == "gestures.adapters.workspace_switcher" then
 			-- No X11 desktop in the fixture: the Wayland workspace reader is asked,
 			-- and this session has none (its own cases: test_workspace_switcher).
