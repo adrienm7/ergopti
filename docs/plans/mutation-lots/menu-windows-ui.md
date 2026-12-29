@@ -16,26 +16,32 @@ file in one to eighteen minutes; it leaves out the tests that only load beside a
 
 ## State
 
-No survivor is open. Complete run of 2026-12-29 with the command above, equivalents judged again,
-100 % for eight files:
+No survivor is open: 100 % over the 2,751 mutants the repaired lister gives
+([statement-hole](statement-hole.md)), 52 of them new. Runs of 2026-12-29:
 
 | File                             | Mutants | Killed | Equivalent |
 | -------------------------------- | ------- | ------ | ---------- |
-| `builder/rebuild.ahk`            | 689     | 625    | 64         |
-| `builder/engine.ahk`             | 552     | 538    | 13         |
-| `builder/menu_init.ahk`          | 780     | 766    | 12         |
-| `builder/submenus.ahk`           | 265     | 265    | 0          |
+| `builder/rebuild.ahk`            | 694     | 630    | 64         |
+| `builder/engine.ahk`             | 591     | 577    | 13         |
+| `builder/menu_init.ahk`          | 784     | 770    | 12         |
+| `builder/submenus.ahk`           | 269     | 269    | 0          |
 | `builder/language_rows.ahk`      | 170     | 165    | 5          |
 | `builder/hotstring_app_rows.ahk` | 79      | 76     | 3          |
 | `builder/actions.ahk`            | 108     | 108    | 0          |
 | `tray_menu.ahk`                  | 44      | 44     | 0          |
 | `builder/tray_shortcut_hint.ahk` | 12      | 12     | 0          |
 
-One mutant of `engine.ahk` and two of `menu_init.ahk` do not compile.
+One mutant of `engine.ahk` and two of `menu_init.ahk` do not compile. Fifteen kills of `rebuild.ahk`
+are timeouts: the mutant never ends.
 
-Under way: the complete run of `builder/rebuild.ahk`. Its line above is the quick run, whose 64
-equivalents were not judged again. Its kills are confirmed; the equivalents whose code runs as the
-script loads meet the whole suite, more than an hour each.
+Two limits of these runs:
+
+- The equivalents of `rebuild.ahk` and `menu_init.ahk` were judged by the command above just before
+  the repaired tool was merged, and not again after it: more than six hours for the two files. Their
+  other mutants, and the seven other files in full, were judged after the merge.
+- A value a module starts with meets the whole suite, and some tests of that suite fail under Wine
+  without any mutant: they judge nothing. For seven values of `rebuild.ahk` (lines 27 to 41) and one
+  of `menu_init.ahk` (line 265), the entry rests on its written reason and on the tests that pass here.
 
 `MenuRenderer_AppendFrameData` and its `DeclaredFrames` path are in `menu/engine/manifest_menu.ahk`,
 which is not in this lot: none of their mutants is here.
