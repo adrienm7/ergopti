@@ -146,6 +146,9 @@ helpers.describe("dictionary layer start (Linux)", function()
 		end)
 	end)
 
+end)
+
+helpers.describe("dictionary layer start (Linux): a part that cannot start", function()
 	helpers.it("dictionary start gives the layer even when the learned words cannot start", function()
 		local logger, lines = Recorder.logger()
 		local daemon, layered = daemon_double(), false
