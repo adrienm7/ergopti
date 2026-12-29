@@ -2730,6 +2730,9 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/steps/test_layered_window_receipts.ahk
 #Include unit/core/ui/windows/steps/test_new_frame_pixels.ahk
 #Include unit/core/text/toml/steps/test_config_guards.ahk
+#Include unit/core/text/toml/edges/test_unreadable_names_and_lines.ahk
+#Include unit/core/text/edges/test_json_member_runs.ahk
+#Include unit/core/fs/edges/test_write_receipt_size.ahk
 #Include unit/core/lifecycle/engine/reload/test_handoff_owners.ahk
 
 ; The tests the modules of packages/ keep in their own folder.

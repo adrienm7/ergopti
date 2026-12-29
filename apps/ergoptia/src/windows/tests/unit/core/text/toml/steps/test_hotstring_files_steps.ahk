@@ -172,7 +172,8 @@ _HotstringFiles_Sections() {
 		"file adopted, selected", "1 raw 0 counts {}" . P.Ended . " authorize(C:\own.toml,source) S<Loading extension TOML '*C:\own.toml'…> enabled(two) resolve(label,two) own(two) add(0,?,'z','2',{Category='owned',FinalResult=0,Group='owned.two',IsRepeat=0,PersonalSource=source,Priority=71,Section='two'" . P.Own . " OK<Extension TOML '*C:\own.toml': 1 entry(ies) loaded.>",
 		"file adopted without a source", "raised Error The explicit personal-file activation owner is unavailable. |",
 		"file adopted by another", "raised Error The explicit personal-file activation owner is unavailable. |",
-		"file adoption refused", "raised Error The explicit personal-file activation owner is unavailable. | authorize(C:\own.toml,source)"]
+		"file adoption refused", "raised Error The explicit personal-file activation owner is unavailable. | authorize(C:\own.toml,source)",
+		"file adopted with comments", "0 raw 0 counts {}" . P.Ended . " authorize(C:\own.toml,source) S<Loading extension TOML '*C:\own.toml'…> OK<Extension TOML '*C:\own.toml': 0 entry(ies) loaded.>"]
 }
 
 ; The counts, and what a read keeps when the file changes during it.
