@@ -100,7 +100,8 @@ helpers.describe("apps dashboard: closing again after the user closed the window
 		["a list"] = { hold = function(desk) desk.chooser_delete_refused = true end,
 			free = function(desk) desk.chooser_delete_refused = false end },
 		["the bridge"] = { hold = function(desk) desk.bridge_held = true end,
-			free = function(desk) desk.bridge_held = false end },
+			free = function(desk) desk.bridge_held = false end,
+			said = "Apps dashboard callback release did not commit; exact controller retained: nil." },
 	}) do
 		helpers.it("answers no for as long as macOS keeps " .. label, function()
 			local held
@@ -112,6 +113,7 @@ helpers.describe("apps dashboard: closing again after the user closed the window
 				desk.view().options.on_close()
 				helpers.assert_nil(dashboard.window())
 				helpers.assert_eq(dashboard.close(), false)
+				if case.said then helpers.assert_eq(desk.logs.error[#desk.logs.error], case.said) end
 				case.free(desk)
 				helpers.assert_eq(dashboard.close(), true)
 			end, { usercontent = function()
