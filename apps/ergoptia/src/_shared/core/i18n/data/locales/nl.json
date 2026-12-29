@@ -5530,7 +5530,7 @@
 	"ui_typing.maintenance_purge": "Wissen",
 	"ui_typing.maintenance_purge_title": "Alle statistieken wissen op elk apparaat dat deze statistiekenmap synchroniseert",
 	"ui_typing.maintenance_confirm_export": "Alle statistieken kopiëren naar je map Downloads?",
-	"ui_typing.maintenance_confirm_purge": "Alle statistieken op elk apparaat wissen? Dit kan niet ongedaan worden gemaakt.",
+	"ui_typing.maintenance_confirm_purge": "Alle statistieken op elk apparaat wissen? Al geëxporteerde bestanden en kopieën in een vroegere map van de veiligheidskopie worden niet gewist. Dit kan niet ongedaan worden gemaakt.",
 	"ui_typing.maintenance_confirm": "Bevestigen",
 	"ui_typing.maintenance_cancel": "Annuleren",
 	"ui_typing.maintenance_pending": "Eerst de nieuwste statistieken opslaan…",
