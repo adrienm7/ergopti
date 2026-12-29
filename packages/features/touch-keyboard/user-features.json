@@ -67,6 +67,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "nine",
 			"text": {
 				"en": {
 					"name": "Keyboards of big keys",
@@ -109,6 +110,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "morse",
 			"text": {
 				"en": {
 					"name": "Morse code",
@@ -151,6 +153,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "braille",
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
@@ -201,6 +204,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "pen",
 			"text": {
 				"en": {
 					"name": "Letters drawn with a finger",
@@ -243,6 +247,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "scan",
 			"text": {
 				"en": {
 					"name": "Writing with one button",

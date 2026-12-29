@@ -62,6 +62,7 @@ async function main() {
 		...['-nowarn', '-encoding', 'UTF-8', '-d', CLASSES_HERE],
 		...['-classpath', classpath(needed, api, CLASSES)],
 		path.join('tests', 'unit', 'Bench.java'),
+		path.join('tests', 'unit', 'BigBench.java'),
 		path.join('tests', 'pictures', 'Pictures.java')
 	]);
 	run('java', [
