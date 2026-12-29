@@ -14,8 +14,8 @@
 #Include %A_LineFile%\..\..\..\..\support\platform_child.ahk
 
 _RGS_Opened(Extra*) {
-	Lines := ["coords Mouse Screen", "show overlay x760 y770 w780 h790 NoActivate", "alpha overlay 70",
-		"activate overlay", "listen 0x201 1", "listen 0x204 1", "timer timeout -5000", "1"]
+	Lines := ["coords Mouse Screen", "listen 0x201 1", "listen 0x204 1", "timer timeout -5000",
+		"show overlay x760 y770 w780 h790 NoActivate", "alpha overlay 70", "activate overlay", "1"]
 	Lines.Push(Extra*)
 	return Lines
 }
@@ -65,6 +65,14 @@ _RGS_ADragUnderTheMinimumCancels() {
 	PlatformChildExpect("region_select.ahk", "sizes", Lines*)
 }
 Test("region select: four pixels each way is a capture, less is a cancel", _RGS_ADragUnderTheMinimumCancels)
+
+; Its timer used to be armed after the answer, and canceled a later selection.
+_RGS_DismissedWhileOpening() {
+	Opened := _RGS_Opened(), Opened.Pop()
+	PlatformChildExpect("region_select.ahk", "early", _RGS_Concat(Opened, _RGS_Closed("answer 0 <cancelled>", "1",
+		"held 00000"))*)
+}
+Test("region select: a cancel while the overlay opens leaves no timer behind", _RGS_DismissedWhileOpening)
 
 _RGS_TimeoutEscapeAndCloseCancel() {
 	Lines := []

@@ -49,7 +49,13 @@ OnMessage(Msg, Handler, Count := 1) {
 TimingsGet(Section, Key) => Section != "screen_vision" ? 0
 	: Key == "region_select_timeout_ms" ? 5000 : Key == "region_select_track_ms" ? 16 : 0
 WinSetTransparent(Level, Window) => Out("alpha " . _Name(Window) . " " . Level)
-WinActivate(Window) => Out("activate " . _Name(Window))
+; Windows may hand over an Escape while the overlay comes to the front.
+global WhileActivating := 0
+WinActivate(Window) {
+	Out("activate " . _Name(Window))
+	if IsObject(WhileActivating)
+		WhileActivating.Call()
+}
 
 Answer(Rect, Reason) {
 	if IsObject(Rect)
@@ -136,6 +142,14 @@ Sizes() {
 	Drag(10, 10, 13, 14)
 	Drag(10, 10, 14, 13)
 }
+; Escape while the overlay opens: what the canceled selection leaves behind.
+DismissedWhileOpening() {
+	global WhileActivating
+	WhileActivating := () => Events["Escape"].Call()
+	Open()
+	WhileActivating := 0
+	Held()
+}
 Dismissals() {
 	global Timers, Events
 	Open()
@@ -147,4 +161,4 @@ Dismissals() {
 }
 
 ChildMain(Map("opening", Opening, "messages", Messages, "tracking", Tracking, "sizes", Sizes,
-	"dismissals", Dismissals))
+	"dismissals", Dismissals, "early", DismissedWhileOpening))
