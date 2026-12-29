@@ -341,6 +341,7 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
         (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
 - [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer, 2026-12-29: yes): after a cache rebuild,
+- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer decides): after a cache rebuild,
       recent rows leave the statistics though the file still holds them. New cases no longer happen. Facts, steps and
       tests: [metrics-macos.md](docs/plans/mutation-lots/metrics-macos.md).
 - [ ] **Say in the purge question what a purge leaves** (maintainer, 2026-12-29: yes): exported files, and copies left in a
@@ -560,12 +561,6 @@ Native receiving stays unqualified everywhere; the real-machine scenarios are in
       `test_keyboard_slots_row_data.lua` still require them; the input box keeps using the prompt and error strings.
 
 ### macOS
-
-- **A resume inside the pause of one action owner, not reproduced (2026-12-27).** `rollback_resume` (`actions.lua` of
-  `packages/features/actions/src/macos/engine`) could leave paused an owner whose own `pause` ran a whole resume, then
-  closed. No owner does: a resume was forced at each call made inside the `pause` of the seven real ones, and each stays
-  open once it has set its pause flag. Before that flag they only look up their scope, which calls nobody back. Only a
-  double that closes last shows it, so no code changed. An owner that sets its flag after a native call would bring it.
 
 - [ ] **Drop MTPLX's transformers override once its publisher accepts 5.25** (2026-12-23). MTPLX 3.1.0 still asks for
       transformers below 5.23, which has GHSA-p9cj-vqc4-6qf6; `mtplx_python/pyproject.toml` forces 5.25.0. Pillow's open
