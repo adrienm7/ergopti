@@ -3570,10 +3570,13 @@ public class Clavier
 
 	@Override
 	public boolean onShowInputRequested(int flags, boolean configured) {
-		hand.removeCallbacks(unwanted);
-		hand.removeCallbacks(unseen);
 		hand.removeCallbacks(turned);
-		if (configured) hand.postDelayed(unwanted, TURNED_MS);
+		if (configured) {
+			hand.removeCallbacks(unwanted);
+			hand.removeCallbacks(unseen);
+			hand.postDelayed(unwanted, TURNED_MS);
+		}
+		// Another request may be of the page left before the turn, and come after it: what the turn waits for is still judged.
 		// Android opens nothing by itself beside a physical keyboard.
 		return super.onShowInputRequested(flags, configured) || (attached && barOnly());
 	}
@@ -3656,11 +3659,19 @@ public class Clavier
 		return at.right > screen.width() || at.bottom > screen.height();
 	}
 
+	/**
+	 * Whether Android gave the keyboard to a window without any field, as it does on the home screen. It then says 0, where
+	 * a view without a number says -1, and still lends a connection that answers.
+	 */
+	private static boolean nowhere(EditorInfo a) {
+		return a != null && a.inputType == InputType.TYPE_NULL && a.fieldId == 0;
+	}
+
 	/** Whether a field waits for the keys. */
 	private boolean awaited() {
 		InputConnection c = field();
 		EditorInfo a = getCurrentInputEditorInfo();
-		if (c == null) return false;
+		if (c == null || nowhere(a)) return false;
 		// A field of keys alone, like a terminal, may tell no text. That of an application that left answers nothing at all.
 		return (
 			a == null ||

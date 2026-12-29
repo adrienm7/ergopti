@@ -401,6 +401,7 @@ public class WindowsTest extends Options {
 		Fake little = silent(false);
 		Assert.assertEquals("a field that tells its text otherwise", 0, turned(little, little));
 		k.i.inputType = android.text.InputType.TYPE_NULL;
+		k.i.fieldId = View.NO_ID;
 		Assert.assertEquals("a terminal", 0, turned(gone, gone));
 		Assert.assertEquals("a field that knows no place", 0, turned(gone, little));
 		Assert.assertEquals("kept once the screen has turned: its field cannot say where it is", said());
@@ -409,6 +410,33 @@ public class WindowsTest extends Options {
 		Assert.assertTrue(k.onShowInputRequested(0, false));
 		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
 		Assert.assertEquals(0, ((Closing) k).closed);
+	}
+
+	/**
+	 * Android 16 gives the keyboard to the home screen, which has no field, then opens it again for the turn: it stayed
+	 * there. The home screen answers as a field without text would, and Android says by the number 0 that it is none.
+	 */
+	@Test
+	public void theHomeScreenIsNoTerminal() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		k.i.inputType = android.text.InputType.TYPE_NULL;
+		k.i.fieldId = 0;
+		Fake empty = new Fake(new View(k));
+		k.f = empty;
+		k.onStartInput(k.i, false);
+		Assert.assertEquals("the home screen", 1, turned(empty, empty));
+		// A request that crossed the turn comes after it, and is judged with it.
+		Closing c = (Closing) k;
+		c.closed = 0;
+		k.onShowInputRequested(0, true);
+		k.onShowInputRequested(0, false);
+		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("asked for during the turn", 1, c.closed);
+		k.i.fieldId = View.NO_ID;
+		Assert.assertEquals("a terminal", 0, turned(empty, empty));
+		k.i.inputType = android.text.InputType.TYPE_CLASS_TEXT;
+		k.i.fieldId = 0;
+		Assert.assertEquals("a field numbered 0 by its application", 0, turned(empty, empty));
 	}
 
 	/** Languages turned on and off quickly end as the user left them. */
