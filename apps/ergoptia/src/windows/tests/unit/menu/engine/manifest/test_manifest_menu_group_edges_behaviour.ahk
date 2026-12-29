@@ -77,6 +77,28 @@ _MMGE_Titles(Root) {
 }
 Test("group edges: a counted title keeps its ampersand and its route", () => _MMGE_With(_MMGE_Titles))
 
+; What a category switch registers: its own command, or the AI switch's startup owner.
+_MMGE_SwitchCommand(Root, Key, Id, Command) {
+	Item := Map("type", "toggle", "id", Id, "command", Command, "i18n", "k.a"), Root[Key] := [Item], Kinds := ""
+	Note(Self, Target, Label, Callback, *) {
+		Kinds .= Type(Callback)
+		return 1
+	}
+	_MWT_Override(RegisterMenuItem, Note,
+		() => _MR_RenderToggle(Menu(), Item, Key, Map(Id, (*) => 0, Command, (*) => 0), Map()))
+	return Kinds
+}
+_MMGE_Switches(Root) {
+	Ai := MenuCommand.LLM_TOGGLE
+	AssertEqual("MenuStartupRepeatableToggleCommand", _MMGE_SwitchCommand(Root, "llm_menu", Ai, Ai))
+	AssertEqual("Func", _MMGE_SwitchCommand(Root, "llm_menu", Ai, "other"))
+	AssertEqual("Func", _MMGE_SwitchCommand(Root, "llm_menu", "other", Ai))
+	AssertEqual("Func", _MMGE_SwitchCommand(Root, "llm_menu", "other", "other"))
+	AssertEqual("Func", _MMGE_SwitchCommand(Root, "m", Ai, Ai))
+}
+Test("group edges: only the AI switch of its own menu waits for the startup owner",
+	() => _MMGE_With(_MMGE_Switches))
+
 _MMGE_Memo(Root) {
 	Seen := [], Getters := Map("llm_toggle_ready", () => 1)
 	Read() => _MR_EvaluateDisabledGetter("llm_toggle_ready", Getters["llm_toggle_ready"])
@@ -111,6 +133,8 @@ _MMGE_Child(Root) {
 	AssertEqual("00", Fill(Child, 5), "a template key is text")
 	AssertEqual("00", Fill(Child, ""))
 	AssertEqual("0", String(_MR_TemplateChildMenu(Child)), "an unfilled child is not published")
+	AssertEqual("0", String(_MWT_Override(TrayMenuHandleItemCount, (*) => -1, () => _MR_TemplateChildMenu(Child))),
+		"nor when its menu is gone")
 	AssertEqual("11", Fill(Child, "one"))
 	AssertTrue(_MR_TemplateChildMenu(Child) == Ledger[1])
 	Ledger[1].DefineProp("Handle", {Get: _MMRD_Throw})

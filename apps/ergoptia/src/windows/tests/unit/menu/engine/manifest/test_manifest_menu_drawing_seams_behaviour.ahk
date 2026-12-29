@@ -102,6 +102,21 @@ _MMDS_Registrations(Root) {
 Test("drawing seams: a tracked row must be registered, with its own route",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMDS_Registrations))
 
+_MMDS_StandIn(Root) {
+	Item := Map("type", "command", "id", "c", "i18n", "k.a", "disabled_when", ["ready"], "disabled_reason_key", "k.why")
+	Root["m"] := [Item], Target := Menu(), Calls := {N: 0}
+	Drawn := _MWT_Override(RegisterMenuItem, (*) => Calls.N += 1,
+		() => _MR_RenderCommand(Target, Item, "m", Map("c", (*) => 0), Map("ready", () => 0)))
+	AssertEqual("1 drawn, 0 registered", Drawn . " drawn, " . Calls.N . " registered")
+	AssertEqual("Aye — Paused/g|", _MMFX_Native(Target))
+	Blank := Map("label", ""), Rows := [Map("label", Chr(0x2795)), Blank, Map("label", 5)]
+	Distinct := _MR_NativeDistinctRows(Rows)
+	AssertTrue(Distinct[2] == Blank, "an empty caption is left for the renderer to drop")
+	AssertTrue(Distinct[3] == Rows[3])
+}
+Test("drawing seams: a reasoned command is a stand-in no click reaches",
+	() => _MMFX_With(Map(), _MMFX_Strings(), _MMDS_StandIn))
+
 ; Stands for a native menu whose captions and callbacks are read back.
 class MMDSMenu {
 	Text := "", Answer := "unread"

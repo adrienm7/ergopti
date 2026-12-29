@@ -165,6 +165,8 @@ _MMLI_Replacement(Root, Target, Previous, Next) {
 	Quiet("m", "", "an empty identity")
 	Quiet("m", 5, "an identity that is no text")
 	Quiet("absent", "", "neither name")
+	Text := _MMDG_Lines(() => MenuRenderer_GroupReplacement(Target, "absent", "g", Previous))
+	AssertFalse(InStr(Text, "declared parent"), "no parent is looked for in an undeclared menu: " . Text)
 	Publish := MenuRenderer_GroupReplacement(Target, "m", "g", Previous)
 	for Owner in [_MR_GetManifestRoot, TrayMenuHandleItemCount] {
 		Calls := {N: 0}, Taken := Owner
@@ -220,6 +222,9 @@ _MMLI_During(KeyRead, Change, Make) {
 _MMLI_Markers(Root, Key, Make, Owned) {
 	EmptyKey := "shortcut_extension_empty_frame", Empty := Root[EmptyKey]
 	AssertEqual("made", Make())
+	Root[EmptyKey] := [Map("type", "label", "id", "x", "i18n", "common.error_title", "platforms", ["hs"])]
+	AssertEqual("refused 0", Make(), "no marker to show for a missing builder")
+	Root[EmptyKey] := Empty
 	AssertEqual("refused 0", _MMLI_During("common.error_prefix",
 		() => (Root.Delete(EmptyKey), Root.Extra := 1), Make), "nothing more is read once the source moved")
 	Root[EmptyKey] := Empty, Root.DeleteProp("Extra")
