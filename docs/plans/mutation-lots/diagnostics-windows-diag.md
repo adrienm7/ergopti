@@ -64,18 +64,18 @@ as open until it was measured again after its new tests.
 | `engine/reports/error_report.ahk`             | 100.00 %     | 72      | 3    |
 | `engine/reports/error_net.ahk`                | 80.35 %      | 466     | 81   |
 | `engine/reports/crash_reporter.ahk`           | 77.47 %      | 578     | 115  |
-| `engine/reports/snapshot.ahk`                 | 84.94 %      | 694     | 90   |
-| `adapters/crash_report_worker.ahk`            | 82.68 %      | 771     | 86   |
-| `ui/healthcheck/day_log.ahk`                  | 92.80 %      | 358     | 34   |
-| `ui/healthcheck/report.ahk`                   | not measured |         |      |
-| `ui/healthcheck/actions.ahk`                  | not measured |         |      |
-| `ui/healthcheck/configuration.ahk`            | not measured |         |      |
-| `ui/healthcheck/helpers.ahk`                  | not measured |         |      |
-| `ui/healthcheck/collection.ahk`               | not measured |         |      |
-| `ui/healthcheck/probes.ahk`                   | not measured |         |      |
-| `ui/healthcheck/core.ahk`                     | not measured |         |      |
-| `ui/field_check/field_report.ahk`             | not measured |         |      |
-| `ui/field_check/network_check.ahk`            | not measured |         |      |
+| `engine/reports/snapshot.ahk`                 | 84.94 %      | 694     | 96   |
+| `adapters/crash_report_worker.ahk`            | 82.68 %      | 771     | 87   |
+| `ui/healthcheck/day_log.ahk`                  | 92.80 %      | 358     | 28   |
+| `ui/healthcheck/report.ahk`                   | 89.11 %      | 1691    | 135  |
+| `ui/healthcheck/actions.ahk`                  | 92.34 %      | 431     | 23   |
+| `ui/healthcheck/configuration.ahk`            | 95.14 %      | 360     | 19   |
+| `ui/healthcheck/helpers.ahk`                  | 99.45 %      | 840     | 83   |
+| `ui/healthcheck/collection.ahk`               | 86.11 %      | 798     | 73   |
+| `ui/healthcheck/probes.ahk`                   | 87.90 %      | 791     | 77   |
+| `ui/healthcheck/core.ahk`                     | 91.28 %      | 1433    | 171  |
+| `ui/field_check/field_report.ahk`             | 91.99 %      | 1088    | 64   |
+| `ui/field_check/network_check.ahk`            | 86.16 %      | 548     | 79   |
 | `ui/error_dialog.ahk`                         | not measured |         |      |
 | `engine/field_run/input_probe.ahk`            | not measured |         |      |
 | `engine/field_run/field_run.ahk`              | not measured |         |      |
