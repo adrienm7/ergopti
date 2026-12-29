@@ -59,6 +59,15 @@ _BBCA_Exercise(State) {
 			Late.Call('{"content":"stale reply","status":"COMPLETED"}', "")
 			AssertFalse(_LLM_Remote_BackboardExchanges.Has(Id), "a retained stale callback cannot revive a logical owner")
 			AssertEqual(0, State["successes"], "late delivery must remain silent after real public cancellation")
+		} else if State["mode"] == "repeated-reply" {
+			First["entry"]["on_success"].Call('{"assistant_id":"asst_private","name":"Ergopti+"}', "")
+			AssertEqual(2, State["records"].Length, "an assistant announced twice gets one message")
+			Repeat := Current["entry"]["on_success"]
+			_BBCR_Complete(Current, '{"content":"golden successor","status":"COMPLETED"}')
+			Repeat.Call('{"content":"golden successor","status":"COMPLETED"}', "")
+			Current["entry"]["on_fail"].Call(Map("reason", "late"))
+			AssertEqual(1, State["successes"], "a reply that comes twice is delivered once")
+			AssertEqual("golden successor", State["text"])
 		} else {
 			AssertTrue(_LLM_Remote_BackboardExchanges.Has(Id), "an old-stage exception cannot retire its admitted successor")
 			AssertFalse(Current["entry"]["cancelled"], "the successor reservation must remain admitted")
@@ -118,5 +127,5 @@ _BBCA_Case(Mode) {
 		throw CleanupError
 }
 
-for _BBCA_Mode in ["cancelall-gap", "late-callback", "old-stage-throws"]
+for _BBCA_Mode in ["cancelall-gap", "late-callback", "old-stage-throws", "repeated-reply"]
 	Test("Backboard exchange AFTER: " . _BBCA_Mode . " retains exact continuation authority (backboard-exchange-after)", _BBCA_Case.Bind(_BBCA_Mode))
