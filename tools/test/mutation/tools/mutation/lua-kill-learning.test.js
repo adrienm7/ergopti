@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
 import lua from '../../../../mutation/lua-lane.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
@@ -131,4 +132,37 @@ test('the killer of the nearest line leads, the latest among equals', async () =
 	await at(500);
 	assert.equal((await at(12))[0][0], unit('test_5'));
 	assert.equal((await at(480))[0][0], unit('test_9'));
+});
+
+/** A lane of files taking these times, whose runs are noted and answered by a status. */
+function launches(times, answer) {
+	const lane = new LuaLane({ driver: 'linux', files: [], roots: ['/none/w0'], repo: '/none' });
+	const names = times.map((_, index) => unit(`test_${index}`));
+	for (const [index, name] of names.entries())
+		lane.coverage.set(name, { ms: times[index], sets: {} });
+	const launched = [];
+	lane.launch = async (_worker, chunk, extra, timeoutMs) => {
+		launched.push({ chunk, extra, timeoutMs });
+		return answer;
+	};
+	return { lane, names, launched };
+}
+
+test('a run may take twelve times its files, never under fifteen seconds, and stops at a red', async () => {
+	const { lane, names, launched } = launches([1, 1000, 2000], { status: 0, output: '' });
+	assert.deepEqual(await judge(lane, names), { state: 'survived', tests: names });
+	// The first-red stop comes from the environment, the runner being the driver's own.
+	const extra = {
+		LUA_INIT: `@${fileURLToPath(new URL('../../../../mutation/failfast.lua', import.meta.url))}`
+	};
+	assert.deepEqual(launched, [
+		{ chunk: names.slice(0, 1), extra, timeoutMs: 15000 },
+		{ chunk: names.slice(1), extra, timeoutMs: 36000 }
+	]);
+});
+
+test('a red run that names no test file teaches no killer', async () => {
+	const { lane, names } = launches([1, 2], { status: 1, output: 'crashed before any file\n' });
+	assert.equal((await judge(lane, names)).state, 'killed');
+	assert.deepEqual(lane.order.killersNear(SOURCE, 1), []);
 });
