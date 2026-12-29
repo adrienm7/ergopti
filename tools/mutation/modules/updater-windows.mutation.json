@@ -770,6 +770,42 @@
 			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
 		},
 		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, ActionOwner := unset, Url := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "'mutated' is a channel no answer lists, like '': asked every other action without a channel"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "UpdateCheck_Perform(Name, Channel := \"\", Effects := 0, ActionOwner := unset, Url := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, 0, Owner), -1)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map replaces effects: clicked each button of the page"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, 0, Owner), -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one-shot timer: the work still runs once on a later message turn; a page that was ready got the same scripts"
+		},
+		{
+			"file": "{ergoptia.windows}/updater/ui/update_check.ahk",
+			"source": "_UpdateCheck_HandleMessage(Epoch, Raw, Effects := 0, ActionOwner := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object or a map counts, 0 and 1 are both none: tried without one"
+		},
+		{
 			"file": "{updater.package}/src/windows/adapters/curl_capture.ahk",
 			"source": "Guid := Buffer(16, 0)",
 			"original": "16",
@@ -1835,22 +1871,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "_ReleaseInstallTerminal := 0",
-			"original": "_ReleaseInstallTerminal := 0",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "_ReleaseInstallTerminal := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
 			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1864,14 +1884,6 @@
 			"replacement": "1",
 			"occurrence": 1,
 			"reason": "only a map is a receipt: tried with a failure without one"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "&& Current.Get(\"id\", 0) == _ReleaseInstallOperation && StrCompare(_ReleaseInstallTag, Tag, true) == 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "every install has its number: tried with each start and each new attempt"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/release_install.ahk",
@@ -1913,30 +1925,6 @@
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "_ReleaseInstallTerminal := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "_ReleaseInstallTerminal := 0",
-			"original": "_ReleaseInstallTerminal := 0",
-			"replacement": "",
-			"occurrence": 3,
-			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
-			"source": "_ReleaseInstallTerminal := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
-		},
-		{
-			"file": "{updater.package}/src/windows/engine/release_install.ahk",
 			"source": "Observer := (Phase, ReasonKey := \"\", FailureReceipt := 0) =>",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1964,6 +1952,46 @@
 			"original": "++",
 			"replacement": "--",
 			"reason": "it is the last field: the number is not read again: tried with a report alone and after others"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "_ReleaseInstallTerminal := 0",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "_ReleaseInstallTerminal := 0",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "a failure counts only for the install that runs, which has just been replaced: tried with an action of the former failure"
+		},
+		{
+			"file": "{updater.package}/src/windows/engine/release_install.ahk",
+			"source": "_ReleaseInstallTerminal := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "no failure is any value that is not an object: tried with a failure whose examination raises"
 		},
 		{
 			"file": "{updater.package}/src/windows/engine/schedule.ahk",
