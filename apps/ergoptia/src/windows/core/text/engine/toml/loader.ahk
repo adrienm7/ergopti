@@ -984,9 +984,12 @@ HotstringsSectionEntries(FilePath, FileContent, Section) {
 								CurrentSection := StrLower(Trim(SectionMatch[1]))
 								continue
 						}
+						; A table that describes the file holds no hotstring, as the counter says.
+						if TomlIsMetaTable(CurrentSection)
+								continue
 						if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match) {
 								Line := HS_ShortEntryAsTable(Line)
-								if TomlIsMetaTable(CurrentSection) || !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
+								if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)
 										continue
 						}
 						; Turned off in the editor: kept in the file, never registered.
