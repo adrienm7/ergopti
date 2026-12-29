@@ -180,3 +180,17 @@ _OBD_Pending() {
 	AssertExact("1 store", Run("[rolls]`ndelay = 1`n"))
 }
 Test("base delay: an older default is moved before a new one is stored (base-delay)", _OBD_Pending)
+
+; A delay chosen in the menu keeps its distance from the base it was chosen over.
+_OBD_Chosen() {
+	Body(Path, Logged) {
+		global Features
+		AssertTrue(HotstringsSetOverride("rolls", "", "delay", 1))
+		Features := Map("hotstrings", Map("expansion_delay", 0.5))
+		HotstringsOverridesApplyBase()
+		HotstringsResolveBumpGen()
+		AssertExact("0.75", Format("{:g}", HotstringsResolve("rolls").Delay), "1 s chosen over a base of 0.75 s")
+	}
+	_ORL_With("", Body)
+}
+Test("base delay: a chosen delay moves with the base (base-delay)", _OBD_Chosen)

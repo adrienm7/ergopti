@@ -132,6 +132,13 @@ _CRW_Writes() {
 		AssertExact(_CRW_LINES, Write(_CRW_Rows(false)))
 		AssertExact(_CRW_Closed(_CRW_LINES . _CRW_Sources()), Write(_CRW_Rows()))
 		AssertEqual(0, Logged.Length)
+		; Half a receipt is no receipt: the rows are still written, without it.
+		for Name in ["SourceIndex", "SourceInventory"] {
+			Rows := _CRW_Rows()
+			Rows.DeleteProp(Name)
+			AssertExact(_CRW_LINES, Write(Rows), "without " . Name)
+		}
+		AssertEqual(0, Logged.Length)
 		Refused("Hotstring cache source order is unavailable.", (Rows) => Rows.DeleteProp("SourceOrder"))
 		for Hash in ["", "x", _CRW_HASH() . "0", StrUpper(_CRW_HASH())]
 			Refused("hotstring index receipt is unavailable", ((Value, Rows) => Rows.SourceIndex.hash := Value).Bind(Hash))
@@ -185,6 +192,9 @@ _CRW_Reads() {
 	Spaced := _CRW_LINES . "`n" . _CRW_Sources()
 	AssertExact(Lines . "2111", Told(_HotstringsCacheReadTsv(_CRW_Closed(Spaced) . "`n`n")), "empty lines count in the proof")
 	AssertExact("0010", Told(_HotstringsCacheReadTsv("# source-order-v2`n")))
+	Head := "# source-order-v2`n"
+	Windows := Head . StrReplace(SubStr(_CRW_LINES, StrLen(Head) + 1), "`n", "`r`n")
+	AssertExact(Lines . "0010", Told(_HotstringsCacheReadTsv(Windows)), "records ended by CR LF")
 	for Priority, Read in Map("0", "0", "100", "100")
 		AssertExact(Read, _HotstringsCacheReadTsv("# source-order-v2`na`tb`t`tx`ty`t0`t0`t0`t" . Priority . "`t`n")["a.b"][1][7])
 }

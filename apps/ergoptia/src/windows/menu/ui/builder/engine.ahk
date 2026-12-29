@@ -597,23 +597,14 @@ GetCategoryTitle(Category) {
 		case "Gestures":
 			return t("menu.gestures.title")
 	}
-	; A language-pack category carries the title of the neutral category its file
-	; is named after: French « autocorrection.toml » is still « Autocorrection »,
-	; shown inside the language's own submenu.
-	for _, Pack in HotstringsLanguageCategories() {
-		for _, Cat in Pack["categories"] {
-			if (Cat["v1"] != Category)
-				continue
-			Stem := SubStr(Cat["v2"], StrLen(Pack["id"]) + 2)
-			Title := _CategoryTitleOfNeutralStem(Stem)
-			if (Title != "")
-				return Title
-		}
-	}
-	; A language category an extension supplies has no file in its language
-	; pack (Ergopti+'s suffixes_a.toml is « french_distancesreduction »), so
-	; the loop above misses it and its row read « (0) » with no name. The menu
-	; manifest names its group, which carries the neutral stem the same way.
+	; A language category carries the title of the neutral category it is named
+	; after: French « autocorrection.toml » is still « Autocorrection », shown
+	; inside the language's own submenu. The menu manifest names the group of
+	; every one, a pack's file or one an extension supplies (Ergopti+'s
+	; suffixes_a.toml is « french_distancesreduction »), and the group carries
+	; the neutral stem. A pack category without a manifest group is refused when
+	; the packs are read (HotstringsLanguageCategories), so the group alone
+	; names them all; a lookup through the packs answered the same titles.
 	for GateName, Group in _MG_LoadSubCategories() {
 		if (GateName != Category)
 			continue

@@ -967,7 +967,8 @@ local function set_action(slot_id, action_id, on_error, publication_observer)
 	if _started and not conditional and old_action == "none" and action_id ~= "none" then
 		if bind_slot(slot_id, action_id) ~= true then return false end
 		native_transition = "enabled"
-	elseif _started and not conditional and old_action ~= "none" and action_id == "none" then
+	elseif _started and not conditional and old_action ~= "none" and action_id == "none"
+		and _hotkeys[slot_id] then -- A refused slot holds no chord: clearing it only saves.
 		if set_slot_enabled(slot_id, false) ~= true then return false end
 		native_transition = "disabled"
 	end
