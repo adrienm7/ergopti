@@ -207,3 +207,21 @@ helpers.describe("the purge of another computer, read again", function()
 		end
 	end)
 end)
+
+helpers.describe("another computer's rows, when SQLite has no temporary storage", function()
+	--- @return table synced The devices whose rows came in.
+	local function import(action)
+		local synced
+		with_cache(function(world)
+			-- What holds a known purge back is a temporary object
+			world.refuse = "TEMP"
+			synced = world.import(batch(system("peer", 1, action)), 0)
+		end)
+		return synced
+	end
+
+	helpers.it("come in when they hold no purge, and wait when one could erase twice", function()
+		if not AVAILABLE then return end
+		helpers.assert_eq({ import("wake"), import("metrics_purge") }, { { "peer" }, {} })
+	end)
+end)
