@@ -112,6 +112,9 @@ const KEPT = {
 		'Utiliser le catalogue pour optimiser la licence.'
 	),
 	'a.js': "const colour = 'cancelled'; state('grey'); // see card-colour-2 of the page",
+	// The word alone between straight quotes is a value of the code.
+	'b.js':
+		'fail("the state must be \'hide\' or \'grey\' in the table"); // it is "cancelled" at the end',
 	'a.lua': 'local licence = catalogue.colour',
 	'a.json': '{ "colour": "grey", "id": "card-colour" }',
 	'b/competitors.json': '{ "key": "open-licence", "id": "colour-tool" }',

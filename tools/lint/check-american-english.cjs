@@ -84,6 +84,11 @@ const isLeftOut = (file) =>
 	(GENERATED.has(file) && !isForUsers(file)) ||
 	MOUNTS.some((folder) => file === folder || file.startsWith(`${folder}/`));
 
+/** « refused: 'grey' » names a value of the code: the word alone between straight quotes. */
+const isQuotedAlone = (file, text, index, { length }) =>
+	(file.endsWith('.json') ? /'/ : /["']/).test(text[index - 1]) &&
+	text[index - 1] === text[index + length];
+
 /** The British forms of a file's English texts, with their place in the file. */
 function britishOf(file, text) {
 	const readable = withoutEscapes(file, text);
@@ -99,6 +104,7 @@ function britishOf(file, text) {
 		for (const form of findBritish(readable.slice(start, end), isForUsers(file))) {
 			const index = start + form.index;
 			if (quoted.some(([from, to]) => index >= from && index < to)) continue;
+			if (isQuotedAlone(file, readable, index, form.british)) continue;
 			found.push({ ...form, index, line: text.slice(0, index).split('\n').length });
 		}
 	return found;
@@ -212,5 +218,6 @@ module.exports = {
 	isForUsers,
 	isLeftOut,
 	isWhole,
-	pathPattern
+	pathPattern,
+	patternsOf
 };
