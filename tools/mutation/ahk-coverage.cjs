@@ -79,6 +79,8 @@ function instrument(source, functions, ids, include) {
  * What a script without the recorder reports with: each function once, in a log
  * of its own. A fixture can answer the calls of Windows itself, so the report
  * uses none it could have replaced: it asks which writer is still the built-in one.
+ * Its own names are like no other: a child under « #Warn All » says on its output that
+ * a local hides a global, be it a function of AutoHotkey, and its test then fails.
  */
 function childReporter(name) {
 	return [
@@ -88,15 +90,15 @@ function childReporter(name) {
 		`\t\tif this.Seen.Has(Id) || ${TOLD}.Log == ""`,
 		'\t\t\treturn',
 		'\t\tthis.Seen[Id] := true',
-		`\t\tLog := ${TOLD}.Log . "${CHILD_LOG}" . A_ScriptHwnd, Last := A_LastError`,
-		'\t\tAppend := FileAppend, Open := FileOpen',
-		'\t\tif Append.IsBuiltIn',
-		'\t\t\tAppend(Id . "`n", Log, "UTF-8-RAW")',
-		'\t\telse if Open.IsBuiltIn',
-		'\t\t\tOpen(Log, "a", "UTF-8-RAW").Write(Id . "`n")',
+		`\t\tMutationLog := ${TOLD}.Log . "${CHILD_LOG}" . A_ScriptHwnd, MutationLast := A_LastError`,
+		'\t\tMutationAppend := FileAppend, MutationOpen := FileOpen',
+		'\t\tif MutationAppend.IsBuiltIn',
+		'\t\t\tMutationAppend(Id . "`n", MutationLog, "UTF-8-RAW")',
+		'\t\telse if MutationOpen.IsBuiltIn',
+		'\t\t\tMutationOpen(MutationLog, "a", "UTF-8-RAW").Write(Id . "`n")',
 		'\t\telse',
 		'\t\t\tthrow Error("A fixture that replaces both FileAppend and FileOpen hides what it enters.")',
-		'\t\tA_LastError := Last',
+		'\t\tA_LastError := MutationLast',
 		'\t}',
 		'}',
 		''
@@ -253,10 +255,15 @@ class Coverage {
 		const own = (file) => at(file, this.killStates(file));
 		const pair = (file, source) => `${own(file)}:${source.file}`;
 		files.forEach((file) => this.adopt(at(file, this.hashes.get(file)), own(file), every));
+		// An earlier coverage made some tests red by itself (childReporter): those are asked again.
+		const repaired = (file) =>
+			!this.cache.get(`${own(file)}:failing`)?.length ||
+			every.some((source) => this.cache.get(pair(file, source))?.told);
 		const known = (file) => {
 			const tests = this.cache.get(own(file));
 			return (
 				tests &&
+				repaired(file) &&
 				wanted.every((source) => isOf(this.cache.get(pair(file, source)), tests, source.hash))
 			);
 		};
@@ -273,7 +280,8 @@ class Coverage {
 					this.cache.set(pair(file, source), {
 						...share(source, mine, loading),
 						of: listDigest(list),
-						hash: source.hash
+						hash: source.hash,
+						told: true
 					});
 				this.cache.set(own(file), list);
 				this.cache.set(`${own(file)}:failing`, [...(this.failing.get(file) || [])]);
