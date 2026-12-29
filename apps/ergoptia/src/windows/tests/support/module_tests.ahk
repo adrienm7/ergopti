@@ -631,6 +631,7 @@ IsModuleTest(Name) {
 		Names["unit/gestures/adapters/test_screenshots_region.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_region_save.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_release.ahk"] := true
+		Names["unit/gestures/adapters/test_screenshots_retries.ahk"] := true
 		Names["unit/gestures/adapters/test_screenshots_workers.ahk"] := true
 		Names["unit/gestures/adapters/test_sticky_kana_native.ahk"] := true
 		Names["unit/gestures/adapters/test_touchpad_exact_travel.ahk"] := true
@@ -2598,6 +2599,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_region_save.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_release.ahk
+#Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_retries.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_screenshots_workers.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_sticky_kana_native.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_touchpad_exact_travel.ahk
