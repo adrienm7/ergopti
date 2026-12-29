@@ -195,6 +195,8 @@ end
 if shuffle_seed then
 	discovered_modules = RunnerFiles.shuffle(discovered_modules, shuffle_seed)
 	print("--shuffle=" .. shuffle_seed)
+	-- The keys of a table too: Lua draws their order anew in each process (key_order.lua).
+	require("tests.lua.core.key_order").install(shuffle_seed)
 end
 local modules_to_load, narrowed, case_filter = OnlySelector.select_modules(
 	discovered_modules,
