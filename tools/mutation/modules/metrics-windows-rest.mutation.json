@@ -6578,6 +6578,94 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "neither is the path of a journal, so no journal was offered back yet"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if A_IsSuspended",
+			"original": "A_IsSuspended",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the second look, in one step with the change below, refuses a pause as well; only the neutral category is read in between"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if !_WPMWidget_Collecting()",
+			"original": "!_WPMWidget_Collecting()",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the second look, in one step with the change below, refuses it as well; only the neutral category is read in between"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if (SectionHint != \"\") {",
+			"original": "(SectionHint != \"\")",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "no category starts an empty section: the base category is empty then, which the next line refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if (SectionHint != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "no category starts an empty section nor « mutated »: the base category is empty then, which the next line refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if WPMWidget._gui",
+			"original": "WPMWidget._gui",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a pill, its labels are already false: the discard writes the same values again and has no window to destroy"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if WPMWidget._graph_gui",
+			"original": "WPMWidget._graph_gui",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a graph, the discard writes the same false again and has no window to destroy"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if Candidate",
+			"original": "Candidate",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "0 and false have no Destroy, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if gui_ref",
+			"original": "gui_ref",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "false has no Hide, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if gui_ref",
+			"original": "gui_ref",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_WPMWidget_HideSurface only asks Hide of it, which false has not, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if !gui_ref {",
+			"original": "!gui_ref",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "_WPMWidget_RebuildSurface answers true at once for a surface that is there, and the same surface is read again"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if gui_ref",
+			"original": "gui_ref",
+			"replacement": "(true)",
+			"occurrence": 4,
+			"reason": "_WPMWidget_HideSurface only asks Hide of it, which false has not, and the try drops that error"
 		}
 	]
 }
