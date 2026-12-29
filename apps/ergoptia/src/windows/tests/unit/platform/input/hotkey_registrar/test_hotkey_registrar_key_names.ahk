@@ -136,6 +136,13 @@ _HRKN_DescriptorFields() {
 	Descriptor["resolver"] := (*) => (Asked.Push(1), 0)
 	AssertEqual(false, HotkeyRegistrarResolvedDescriptorIsValid(Descriptor), "AltGr is no layout modifier")
 	AssertEqual(0, Asked.Length, "a descriptor refused by its own fields asks nobody")
+	for Field in ["native_spec", "logical_spec"] {
+		Descriptor := Good()
+		Descriptor.Delete(Field)
+		Descriptor["resolver"] := (*) => (Asked.Push(1), 0)
+		AssertEqual(false, HotkeyRegistrarResolvedDescriptorIsValid(Descriptor), Field)
+		AssertEqual(0, Asked.Length, "nor one without its " . Field)
+	}
 	; [what is wrong, descriptor]
 	Rows := [["a code in text", _HRIDM_Valid("character", "vk", "54", "^vk36", "^6", "^vk0036")],
 		["an unknown kind", _HRIDM_Valid("other", "vk", 0x36, "^6", "^6", "^vk0036")],
