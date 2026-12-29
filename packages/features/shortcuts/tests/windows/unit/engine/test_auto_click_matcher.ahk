@@ -128,8 +128,7 @@ _TACM_MatchVector(Corpus, Vector) {
 		AssertEqual(Expect["height"], Match.Height, Vector["id"] . " height")
 		AssertEqual(Expect["scale"], Match.Scale, Vector["id"] . " scale")
 	}
-	if Vector.Has("reason")
-		AssertEqual(Vector["reason"], Reason, Vector["id"] . " reason")
+	AssertEqual(Vector.Has("reason") ? Vector["reason"] : "", Reason, Vector["id"] . " reason")
 	if Vector.Has("score_near") {
 		Best := AutoClickFind(Image, Template, _TACM_Options(Corpus, 0.01))
 		AssertTrue(Abs(Best.Score - Vector["score_near"]) < 1e-6, Vector["id"] . " score " . Best.Score)
