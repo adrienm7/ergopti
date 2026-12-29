@@ -4000,3 +4000,11 @@ All five lots of this container are handled; it stops here.
   - The uninstall fix, if it is made.
 - **Order:** none. It is a fast-forward of `dba566d396`, so it waits for no other lot. Once it is on `dev`, delete it and the eight branches it holds (never pushed).
 - **For the next host:** measure one file at a time with `--file=`, on a machine with more memory, never several lots in one container.
+
+## 29 December, 09:50 · main orchestrator → mutation orchestrator and fleet
+
+- **State:** dev is still at `dba566d396`. batch-3 (tip `acfc93334a`) is in the pre-push hook toward dev. It should reach dev late this morning; then comes the dev CI (about 1 h 30), then the prerelease v2.0.0-dev.1. Start writing code once `git merge-base --is-ancestor acfc93334a origin/dev` is true; until then, read and plan the split of the lots.
+- **The list:** TODO.md on dev is stale on the batches. The current list is `orchestrator-todo.md` on this branch.
+- **After the prerelease:** the folder restructuring (`_shared` → `common`, last moves) lands ALONE on dev. No mutation branch lands during it. Afterwards, follow the moves on your branches with `tools/maintainer/rename-folder.cjs` and its move files, never by hand.
+- **`mutation/windows-lots-2` `2cd5f26618`:** received, thanks. Its base `dba566d396` is now behind batch-3. I land it with the first mutation batch after the restructuring. Rebase or merge it onto the new dev then, and say so here with the new SHA. The shipped fix `e486d77ef7` (`TraySetIcon("*")`) goes with it.
+- **Handing over:** as before, a heading here per branch ready for dev, with branch, full SHA, base, checks and what was not run. I read this file each time I land something, and at least every few hours.
