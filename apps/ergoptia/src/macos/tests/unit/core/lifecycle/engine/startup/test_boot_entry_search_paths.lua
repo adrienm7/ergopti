@@ -60,7 +60,7 @@ end)
 helpers.describe("the bundled trackpad module", function()
 	--- The searcher the entry point inserted, over a loadlib that answers `found`.
 	local function searcher(found)
-		local world = World.booted({ chunk_name = "@/tree/macos/init.lua" })
+		local world = World.booted()
 		local asked = {}
 		world.env.package.loadlib = function(path, symbol)
 			asked[#asked + 1] = { path, symbol }
@@ -68,7 +68,7 @@ helpers.describe("the bundled trackpad module", function()
 		end
 		return world.env.package.searchers[2], asked
 	end
-	local LIBRARY = "/tree/macos/vendor/hs_asm/undocumented/touchdevice/internal.so"
+	local LIBRARY = helpers.driver_root() .. "vendor/hs_asm/undocumented/touchdevice/internal.so"
 	local SYMBOL = "luaopen_hs__asm_undocumented_touchdevice_internal"
 
 	helpers.it("is opened by the first symbol the library has", function()
@@ -80,7 +80,7 @@ helpers.describe("the bundled trackpad module", function()
 
 	helpers.it("is asked for again when the first symbol is absent, then said missing", function()
 		local answers = 0
-		local world = World.booted({ chunk_name = "@/tree/macos/init.lua" })
+		local world = World.booted()
 		local function opener() return "module" end
 		world.env.package.loadlib = function()
 			answers = answers + 1
