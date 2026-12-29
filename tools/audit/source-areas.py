@@ -17,7 +17,8 @@ import subprocess
 import sys
 
 
-ROOTS = tuple(f"apps/ergoptia/src/{name}" for name in ("windows", "macos", "linux", "_shared"))
+SOURCE_DIRECTORY = "apps/ergoptia/src"
+ROOTS = tuple(f"{SOURCE_DIRECTORY}/{name}" for name in ("windows", "macos", "linux", "_shared"))
 CODE_SUFFIXES = frozenset(
     ".ahk .applescript .c .cpp .cs .css .go .h .hpp .html .js .lua .m .mm .ps1 .py .sh .sql .swift".split()
 )
@@ -55,7 +56,8 @@ def census(root, ref):
             continue
         name = raw_path.decode("utf-8")
         parts = PurePosixPath(name).parts
-        relative = parts[3:]
+        # The component after the source directory names the driver, the rest is inside it.
+        driver, *relative = parts[len(PurePosixPath(SOURCE_DIRECTORY).parts) :]
         if EXCLUDED_COMPONENTS.intersection(part.lower() for part in relative[:-1]) or any(
             part.endswith(".dSYM") for part in relative
         ):
@@ -76,7 +78,7 @@ def census(root, ref):
             kind = "code"
         else:
             continue
-        os_name = "shared" if parts[2] == "_shared" else parts[2]
+        os_name = "shared" if driver == "_shared" else driver
         area = "/".join(relative[:2]) if relative[0] in GROUPED_COMPONENTS else relative[0]
         vendor = "vendor" in relative[:-1]
         generated = bool({"_generated", "generated"}.intersection(relative[:-1])) or (
@@ -107,11 +109,8 @@ def census(root, ref):
                 "generated_path": generated,
             }
         )
-    areas = []
-    for key in sorted(groups):
-        group = groups[key]
-        group["members"].sort(key=lambda member: member["path"])
-        areas.append(group)
+    # ls-tree lists paths in byte order, so each area's members are already sorted.
+    areas = [groups[key] for key in sorted(groups)]
     return {
         "schema_version": 1,
         "audited_sha": sha,

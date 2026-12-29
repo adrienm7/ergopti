@@ -620,13 +620,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Karabiner enable activation superseded by its exact stop: %s; revoking its exact generation.\",",
-			"original": "Logger.info(LOG, \"Karabiner enable activation superseded by its exact stop: %s; revoking its exact generation.\",\n\t\t\t\t\ttostring(enable_reason))",
-			"replacement": "do end",
-			"reason": "A pure progress line: the setting, its answer and any refusal are observed elsewhere, and nothing reads this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "local stop_callback_fired = false",
 			"original": "false",
 			"replacement": "true",
@@ -1566,13 +1559,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "and _enabled_transition.kind == \"enabling\"",
-			"original": "and",
-			"replacement": "or",
-			"reason": "A transaction settles its own regeneration before another one can open, and an enabling one never changes kind."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "and _enabled_transition == context.enabled_transaction",
 			"original": "and",
 			"replacement": "or",
@@ -2213,14 +2199,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "waiting_for_layout = false,",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "The flag is read only through the retained slot, whose writer sets it."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "layout_invalidated = false,",
 			"original": "false",
 			"replacement": "true",
@@ -2411,13 +2389,6 @@
 			"source": "captured_recovery.waiting_for_layout = true",
 			"original": "captured_recovery.waiting_for_layout = true",
 			"replacement": "do end",
-			"reason": "A pending layout event has already marked the recovery as waiting (defer_lease_recovery_for_layout)."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "captured_recovery.waiting_for_layout = true",
-			"original": "true",
-			"replacement": "false",
 			"reason": "A pending layout event has already marked the recovery as waiting (defer_lease_recovery_for_layout)."
 		},
 		{
@@ -3005,13 +2976,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.debug(LOG,",
-			"original": "Logger.debug(LOG,\n\t\t\"Karabiner regeneration remains fail-closed pending guardian readiness \"\n\t\t\t.. \"(next check in %.1f s; %s).\",\n\t\tLEASE_GUARDIAN_STATUS_POLL_SEC, tostring(reason))",
-			"replacement": "do end",
-			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if _guardian_notice then _guardian_notice.observe(status) end",
 			"original": "_guardian_notice",
 			"replacement": "true",
@@ -3031,14 +2995,6 @@
 			"original": "false",
 			"replacement": "true",
 			"occurrence": 1,
-			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 33,
 			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
 		},
 		{
@@ -3198,13 +3154,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Karabiner lease auto-recovery completed with a fresh generation.\")",
-			"original": "Logger.info(LOG, \"Karabiner lease auto-recovery completed with a fresh generation.\")",
-			"replacement": "do end",
-			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "recovery.refund_current_attempt = false",
 			"original": "recovery.refund_current_attempt = false",
 			"replacement": "do end",
@@ -3296,13 +3245,6 @@
 			"replacement": "true",
 			"occurrence": 42,
 			"reason": "The value is returned to no reader: every caller either ignores it or has already received its answer through the callback."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.debug(LOG,",
-			"original": "Logger.debug(LOG,\n\t\t\"Karabiner lease recovery is waiting for guardian readiness (next check in %.1f s; %s).\",\n\t\tLEASE_GUARDIAN_STATUS_POLL_SEC, tostring(reason))",
-			"replacement": "do end",
-			"reason": "Progress line only: the timer, the answer or the bound inputs it tells about are observed by the tests."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3548,13 +3490,6 @@
 			"original": "\"lease-less resume\"",
 			"replacement": "\"\"",
 			"reason": "The callback is finish_resume, whose outside calls are all protected, so it cannot raise and the label is never written."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "and wait.cancelled ~= true",
-			"original": "and",
-			"replacement": "or",
-			"reason": "A canceled wait fails the canceled test, and only a replayed one is judged otherwise. Its question has been answered, so start_guardian_regeneration_probe returns true before it asks: the controller protects the callback and returns its handle after an answer."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -3812,34 +3747,10 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if not guardian_regeneration_wait_is_current(wait)",
-			"original": "not guardian_regeneration_wait_is_current(wait)\n\t\tor wait.probe ~= nil or wait.timer ~= nil",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 3,
-			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 4,
-			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "or wait.probe ~= nil or wait.timer ~= nil then return false end",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
 			"reason": "Each caller has just checked that the wait is current, without a question or a timer, so the guard never answers."
 		},
 		{
@@ -4279,13 +4190,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "local _lifecycle_epoch          = 0     -- Invalidates async callbacks retained past M.stop()",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "local _lease_user_intent_revision = 0  -- Fences late recovery callbacks after an explicit lease Stop",
 			"original": "0",
 			"replacement": "1",
@@ -4340,14 +4244,6 @@
 			"original": "\"First-run wizard replacement\"",
 			"replacement": "\"\"",
 			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and the label is never printed."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 62,
-			"reason": "M.init reaches this line at most once per loaded module: _state is assigned before it, never cleared, and M.init refuses while it is set. No earlier timer is therefore owned here, and this refusal is never taken."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4419,14 +4315,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 67,
-			"reason": "Each caller that passes a callback ignores the returned value once the callback has fired, which it has on this path."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "return callback_succeeded",
 			"original": "callback_succeeded",
 			"replacement": "nil",
@@ -4470,41 +4358,10 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "elseif removed then",
-			"original": "removed",
-			"replacement": "false",
-			"reason": "The branch only writes a debug progress line."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "if _state or settle_bulk_settings_before_lifecycle(\"Karabiner initialization\", \"local-teardown\") ~= true then",
 			"original": "\"local-teardown\"",
 			"replacement": "\"\"",
 			"reason": "The reason selects how an edit waiting for the guardian is saved, and no edit can wait before the first M.init: without _state every edit is refused."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
-			"original": "_lifecycle_epoch = _lifecycle_epoch + 1",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
-			"original": "+",
-			"replacement": "-",
-			"occurrence": 1,
-			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "_lifecycle_epoch = _lifecycle_epoch + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "The epoch is only compared for equality with the value a callback captured, and no callback captures one before this line runs, so any value serves."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4520,13 +4377,6 @@
 			"original": "Logger.error(LOG, \"Karabiner variable-writer recovery API is unavailable.\")",
 			"replacement": "do end",
 			"reason": "begin_lease_recovery is assigned while the module loads, so this branch is never taken."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if _state.enabled then",
-			"original": "_state.enabled",
-			"replacement": "false",
-			"reason": "The branch only writes a progress line."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4640,14 +4490,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "Read only once onboarding_done is set, together with it by the callback; the refusal without a callback does not exist (stop_loaded_onboarding always calls back)."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "if callback_fired then",
-			"original": "callback_fired",
-			"replacement": "false",
-			"occurrence": 8,
-			"reason": "settle_join_if_ready returns once callback_fired is set and is the only caller of settle_revoke, so a second settlement never reaches it."
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
@@ -4766,13 +4608,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Karabiner resume transaction superseded by its exact stop, remaining fail-closed: %s.\",",
-			"original": "Logger.info(LOG, \"Karabiner resume transaction superseded by its exact stop, remaining fail-closed: %s.\",\n\t\t\t\ttostring(reason))",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.start(LOG, \"Binding the owned Karabiner runtime…\")",
 			"original": "Logger.start(LOG, \"Binding the owned Karabiner runtime…\")",
 			"replacement": "do end",
@@ -4831,20 +4666,6 @@
 			"file": "{keyboard.package}/src/macos/engine/init.lua",
 			"source": "Logger.debug(LOG,",
 			"original": "Logger.debug(LOG,\n\t\t\t\t\"Ignoring obsolete variable-writer failure for retired Karabiner generation %s.\",\n\t\t\t\ttostring(token))",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Integration enabled — deploy will be triggered from init.lua boot completion.\")",
-			"original": "Logger.info(LOG, \"Integration enabled — deploy will be triggered from init.lua boot completion.\")",
-			"replacement": "do end",
-			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
-		},
-		{
-			"file": "{keyboard.package}/src/macos/engine/init.lua",
-			"source": "Logger.info(LOG, \"Wake found no live Karabiner lease; re-acquiring it.\")",
-			"original": "Logger.info(LOG, \"Wake found no live Karabiner lease; re-acquiring it.\")",
 			"replacement": "do end",
 			"reason": "A progress line: each refusal and failure of this path has a line of its own that a test reads, and nothing else observes this one."
 		},
@@ -5010,6 +4831,74 @@
 			"replacement": "and",
 			"occurrence": 3,
 			"reason": "When the bridge stopped, its lease was fenced, so the phase or the token differs; a failed startup fences nothing but turns the integration off, which inputs_are_authorized refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not final_ok or not _running or _lifecycle_epoch ~= expected_epoch",
+			"original": "or",
+			"replacement": "and",
+			"reason": "When the bridge stopped, its lease was fenced, so the phase or the token differs; a status that raised gives neither, and a failed startup turns the integration off, which inputs_are_authorized refuses."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if accepted_or_err ~= true and not transaction.settled then",
+			"original": "not",
+			"replacement": "",
+			"reason": "An activation that is not accepted has always settled its transaction, and a second settle returns at once."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if not _running or _shutdown_requested or _state == nil",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "Every record keeps the epoch it was scheduled in, and every quit, teardown or failed startup advances it, so the last term refuses; the state is never nil after init."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "if recovery.in_flight or recovery.timer ~= nil or recovery.exhausted then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "schedule_lease_recovery refuses a recovery in flight or with a timer by the same terms, before it does anything."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 63,
+			"reason": "init() asks for this timer once per load, before any other exists, so there is never a former one to cancel."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 68,
+			"reason": "This refusal of stop_loaded_onboarding has just answered on_done through publish(false); its three callers with a callback read that answer once it fired and ignore the return."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "waiting_for_layout = false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag of a regeneration context is read only through _deferred_layout_regeneration, which retain_regeneration_for_layout sets right after setting the flag to true; every other writer sets it false."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 45,
+			"reason": "No caller reads the answer of an exhausted layout retry: every call of retry_pending_layout_refresh, schedule_layout_refresh and replay_pending_layout_refresh is a statement, or returns into another of them."
+		},
+		{
+			"file": "{keyboard.package}/src/macos/engine/init.lua",
+			"source": "or recovery.timer ~= nil or recovery.waiting_for_layout",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Only a guardian probe asks for a status poll, and no recovery timer or attempt in flight exists then: schedule_lease_recovery refuses both and starts the probe itself, an attempt and the poll clear their timer before probing, and while a probe is pending schedule_lease_recovery waits for it. 800 random orders of losses, answers, layout changes and phases armed the same timers with and without the mutant."
 		}
 	]
 }

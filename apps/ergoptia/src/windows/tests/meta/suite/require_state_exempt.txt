@@ -57,3 +57,7 @@ core/ui/adapters/page_background.ahk
 # keyboard. Each is complete at its declaration and the driver never replaces it;
 # without a machine (HomeRowInstall) no key reaches them.
 tap_hold/engine/home_row_input.ahk
+
+# _TypedSumCommaLanguages — a lazy cache of a shared data file: empty means not
+# read yet, and the one function that uses it reads the file first.
+hotstrings/engine/expander/typed_sum.ahk

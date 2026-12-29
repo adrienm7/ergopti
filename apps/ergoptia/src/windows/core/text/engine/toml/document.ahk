@@ -208,6 +208,14 @@ _TOML_DocumentMultilineBody(Raw) {
 	Delimiter := SubStr(Raw, 1, 3)
 	if SubStr(Raw, -3) != Delimiter
 		throw ValueError("Unterminated TOML multiline string")
+	; The first three quotes no escape holds close the string, with at most two more
+	; beside them: anything after that is no part of a value.
+	QuoteChar := SubStr(Delimiter, 1, 1), Plain := Raw
+	if QuoteChar == Chr(34)
+		Plain := StrReplace(StrReplace(Raw, "\\", "__"), "\" . Chr(34), "__")
+	Closing := InStr(Plain, Delimiter, true, 4), Tail := SubStr(Plain, Closing)
+	if !Closing || StrLen(Tail) > 5 || StrReplace(Tail, QuoteChar) != ""
+		throw ValueError("Text follows a TOML multiline string")
 	Body := StrReplace(SubStr(Raw, 4, StrLen(Raw) - 6), Chr(13) . Chr(10), Chr(10))
 	if SubStr(Body, 1, 1) == Chr(10)
 		Body := SubStr(Body, 2)
