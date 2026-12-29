@@ -1925,9 +1925,11 @@ final class KeyboardView extends View {
 			round = Math.min(this.round, (bottom - top) / 2);
 		restFrom = barFrom;
 		restTo = barTo;
-		boolean first = Stand.LEFT.equals(place);
+		boolean first = Stand.LEFT.equals(place),
+			// The button that hides begins the bar and the name of the layout ends it; a keyboard at the left hand mirrors them.
+			hideFirst = !first;
 		if (hides()) {
-			end(hideBox, HIDE_WIDTH * dp, top, bottom, first);
+			end(hideBox, HIDE_WIDTH * dp, top, bottom, hideFirst);
 			p.setColor(see(colors.special));
 			c.drawRoundRect(hideBox, round, round, p);
 			edge(c, hideBox, see(colors.special), round);
@@ -1935,13 +1937,21 @@ final class KeyboardView extends View {
 		}
 		keysBox.setEmpty();
 		if (alone) {
-			end(keysBox, button, top, bottom, first);
+			end(keysBox, button, top, bottom, hideFirst);
 			icon(c, Icons.KEYS, keysBox, colors.contrastOnBack());
 		}
 		// While something is offered the whole bar goes to it; the arrow brings the buttons back until the next key.
 		boolean typing = !tips.isEmpty() && !still && !prefs().getBoolean("barStay", false),
 			all = !typing || shownTools,
 			row = tips.isEmpty() || (typing && shownTools);
+		if (named && all) {
+			float nw = nameWidth();
+			end(nameBox, nw, top, bottom, first);
+			p.setColor(see(colors.special));
+			c.drawRoundRect(nameBox, round, round, p);
+			edge(c, nameBox, see(colors.special), round);
+			text(c, shortName(), nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
+		}
 		float across = tipGap(true),
 			over = tipGap(false);
 		// What can be done to a selection takes the whole bar.
@@ -1953,7 +1963,7 @@ final class KeyboardView extends View {
 		// The buttons the user chose come before it when they need its room, and so do three words on the narrowest screens;
 		// once on it stays, to be turned off.
 		float its = ICON * dp + 2 * across,
-			there = restTo - restFrom - its - 5 * dp - (named && all ? nameWidth() + 6 * dp : 0);
+			there = restTo - restFrom - its - 5 * dp;
 		boolean fits =
 			quiet ||
 			(row
@@ -2003,16 +2013,7 @@ final class KeyboardView extends View {
 		}
 		float left = restFrom,
 			limit = restTo;
-		if (named && all) {
-			float nw = nameWidth();
-			String n = shortName();
-			nameBox.set(left, top, left + nw, bottom);
-			p.setColor(see(colors.special));
-			c.drawRoundRect(nameBox, round, round, p);
-			edge(c, nameBox, see(colors.special), round);
-			text(c, n, nameBox.centerX(), nameBox.centerY(), 14 * dp, nw, colors.specialInk, true);
-		}
-		float x = named && all ? nameBox.right + 6 * dp : left;
+		float x = left;
 		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, TIP_PLACES[0]).equals(TIP_PLACES[0]);
 		float corner = prefs().getBoolean(TIP_AS_KEYS, true) ? this.round : prefs().getInt(TIP_ROUND, ROUND) * dp;
 		Dress star = Dress.star(starStyle(), style, colors);
