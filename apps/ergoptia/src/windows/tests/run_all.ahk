@@ -1553,7 +1553,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_actions.ahk
 #Include unit/menu/builder/test_menu_actions_starter_text.ahk
 #Include unit/menu/builder/test_menu_actions_refusals.ahk
-#Include unit/menu/builder/test_menu_actions_child.ahk
+#Include unit/menu/builder/children/test_menu_actions_child.ahk
 #Include unit/menu/builder/test_menu_command_rows.ahk
 #Include unit/menu/builder/test_menu_init_stages.ahk
 #Include unit/menu/builder/test_menu_init_root_projection.ahk
@@ -1562,6 +1562,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_init_about_rows.ahk
 #Include unit/menu/builder/test_menu_init_hotstrings.ahk
 #Include unit/menu/builder/test_menu_init_layout.ahk
+#Include unit/menu/builder/children/test_menu_init_child.ahk
 #Include unit/menu/builder/test_menu_engine_rows.ahk
 #Include unit/menu/builder/test_menu_engine_live_routes.ahk
 #Include unit/menu/builder/test_menu_engine_language_titles.ahk
@@ -1571,13 +1572,17 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/builder/test_menu_engine_unknown_neutral.ahk
 #Include unit/menu/builder/test_menu_engine_feature_items.ahk
 #Include unit/menu/builder/test_menu_engine_toggle_labels.ahk
+#Include unit/menu/builder/children/test_menu_engine_child.ahk
 #Include unit/menu/builder/test_menu_tray_globals.ahk
+#Include unit/menu/builder/children/test_tray_menu_child.ahk
 #Include unit/menu/builder/test_menu_submenus_rows.ahk
+#Include unit/menu/builder/children/test_menu_submenus_child.ahk
 #Include unit/menu/builder/test_menu_rebuild_rows.ahk
 #Include unit/menu/builder/test_menu_rebuild_publication.ahk
 #Include unit/menu/builder/test_menu_rebuild_failures.ahk
 #Include unit/menu/builder/test_menu_rebuild_boot_projections.ahk
 #Include unit/menu/builder/test_menu_rebuild_live_generations.ahk
+#Include unit/menu/builder/children/test_menu_rebuild_child.ahk
 #Include unit/menu/engine/test_menu_counts_boundaries.ahk
 #Include unit/menu/engine/test_population_pure_behaviour.ahk
 #Include unit/menu/engine/test_manifest_menu_primitives_behaviour.ahk
