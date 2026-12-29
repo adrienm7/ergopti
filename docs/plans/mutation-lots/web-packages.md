@@ -6,7 +6,7 @@ Behaviors the site and the pages share, Windows keyboard DLL generator, Android 
 
 27 December, 06:40 (Paris time). Branch `mutation/web-packages-tests`, `dev` `97bbb845ee` not merged since `0e16aa8071`. Every file is at 100 % of the mutants that an input can observe; the others are in [web-packages.equivalents.tsv](web-packages.equivalents.tsv) with their reason. A fresh reviewer tried to refute those reasons and refuted none: `pac_helpers.js` by differential runs, the other files by reading the code.
 
-Web files: the web tool of `mutation/measure-web`. Android tools: the Node lane (the web tool does not see a tool run in a child process). `installer.cjs` and `build.cjs` are in `generator/src/windows/kbd-dll`, not where that tool's configuration says. Five kills (load guards of `caps_word.js` and `nav_layer.js`) were proven by applying the mutant by hand: the web tool reports them alive.
+Web files: the web tool of `mutation/measure-web`. Android tools: the Node lane (the web tool does not see a tool run in a child process), with `tools/mutation/modules/web-packages.mutation.json`, whose six equivalents carry their reason; measured again on 2026-12-27 after the words became a download. `installer.cjs` and `build.cjs` are in `generator/src/windows/kbd-dll`, not where that tool's configuration says. Five kills (load guards of `caps_word.js` and `nav_layer.js`) were proven by applying the mutant by hand: the web tool reports them alive.
 
 | File                                                            | Mutants | Killed | Equivalent | Score |
 | --------------------------------------------------------------- | ------: | -----: | ---------: | ----: |
@@ -33,8 +33,8 @@ Web files: the web tool of `mutation/measure-web`. Android tools: the Node lane 
 | `{ergoptia.shared}/core/network/data/pac_helpers.js`            |     630 |    599 |         31 | 100 % |
 | `{ergoptia.shared}/core/ui/data/tooltip/caret.js`               |     389 |    389 |          0 | 100 % |
 | `{ergoptia.shared}/core/ui/data/tooltip/tint.js`                |     250 |    232 |         18 | 100 % |
-| `{ergoptia.android}/tools/build-apk.cjs`                        |     295 |    293 |          2 | 100 % |
-| `{ergoptia.android}/tools/make-assets.mjs`                      |     254 |    251 |          3 | 100 % |
+| `{ergoptia.android}/tools/build-apk.cjs`                        |     306 |    304 |          2 | 100 % |
+| `{ergoptia.android}/tools/make-assets.mjs`                      |     278 |    274 |          4 | 100 % |
 | `{ergoptia.shared}/core/text/data/domain/ProfileSelector.js`    |     176 |    172 |          4 | 100 % |
 | `{ergoptia.shared}/core/text/data/domain/PromptBuilder.js`      |     143 |    139 |          4 | 100 % |
 
@@ -153,7 +153,7 @@ Imitate: test-network-pac-helpers.cjs.
 #### Agent F
 
 Sources: `android/tools/build-apk.cjs`, `android/tools/make-assets.mjs`.
-New tests: `test-mutation-android-tools-*.cjs`, left out of `dev`: see `TODO.md`.
+New tests: `test-mutation-android-tools-*.cjs`.
 Imitate: test-lib-layout-source.cjs.
 
 - Refuses a missing tool with its name; resource, icon and manifest output of a small input.

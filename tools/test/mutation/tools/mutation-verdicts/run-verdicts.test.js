@@ -108,7 +108,10 @@ test('an entry a test now kills is stale, except on a partial run', { skip }, ()
 	const whole = judge('--check-equivalents');
 	assert.equal(whole.status, 1, whole.said);
 	assert.match(whole.said, /^STALE equivalent: shop\.py: 5 -> 6$/m);
-	for (const flag of ['--file=shop.py', '--sample=5', '--shard=1/1', '--budget=600', '--quick']) {
+	const named = judge('--check-equivalents', '--file=shop.py');
+	assert.match(named.said, /^STALE equivalent: shop\.py: 5 -> 6$/m, 'the file is judged whole');
+	assert.equal(named.status, 1, named.said);
+	for (const flag of ['--sample=5', '--shard=1/1', '--budget=600', '--quick']) {
 		const part = judge('--check-equivalents', flag);
 		assert.doesNotMatch(part.said, /STALE/, flag);
 		assert.equal(part.status, 0, `${flag}\n${part.said}`);

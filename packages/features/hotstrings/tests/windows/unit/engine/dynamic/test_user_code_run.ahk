@@ -223,6 +223,29 @@ _UCR_Publication() {
 }
 Test("user code run: a change while the window is read stops the answer (user-code-run)", _UCR_Publication)
 
+; The window and source reads can yield, so a publication whose owner is already
+; stale answers no without making them.
+_UCR_StalePublicationReadsNothing() {
+	Owner := _UCR_Owner()
+	_UCR_With(Owner, Body)
+	Body(Bench, Desk) {
+		_UCR_Source(Bench, Owner)
+		Reads := 0
+		Current(Generation := 4, Which := Owner) => _EXP_WithPorts(Map(_UserHotstringsCurrent, (*) => (Reads += 1, true)),
+			() => _UserHotstringsPublicationCurrent(Which, "capture", "source", Generation))
+		AssertEqual(0, Current(4, _UCR_Owner()), "another owner")
+		AssertEqual(0, Current(5), "the rules changed")
+		Owner.enabled := 0
+		AssertEqual(0, Current(), "a disabled owner")
+		Owner.enabled := 1
+		AssertExact(0, Reads, "a stale owner reads neither the window nor the source")
+		AssertEqual(1, Current())
+		AssertExact(1, Reads, "control: a current owner reads them once")
+	}
+}
+Test("user code run: a stale publication reads neither the window nor the source (user-code-run)",
+	_UCR_StalePublicationReadsNothing)
+
 _UCR_Commits() {
 	Owner := _UCR_Owner()
 	_UCR_With(Owner, Body)
