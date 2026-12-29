@@ -45,6 +45,7 @@ _IDXKILL_Body() {
 		global _LLM_Menu, _LLM_Menu_Loaded, _DriverInputInitPending
 		global LLM_PROFILE_BUILTIN_ORDER := [], LLM_TONE_LADDER := [], LLM_PROFILE_LIVE_TRANSLATIONS := []
 		global LLM_LOCAL_API_SERVERS := Map()
+		_Line("idle_limit", LLM_HEALTH_PROBE_IDLE_MAX_MS)
 		_Line("snapshot_available", LLM_Menu_HealthSnapshot()["available"])
 		_Line("restore_admitted", _LLM_Menu_RestoreSavedOptsOnce(Map()))
 		Profiles := []
@@ -76,6 +77,9 @@ _IDXKILL_Body() {
 			LLM_Defaults["llm_min_request_interval_ms"] := 777
 			LLM_Menu_ApplySharedDefaults()
 			_Line("interval_applied", _LLM_Menu[ConfigLeaf.MIN_REQUEST_INTERVAL_MS])
+			LLM_Defaults.Delete("llm_min_request_interval_ms")
+			LLM_Menu_ApplySharedDefaults()
+			_Line("interval_kept", _LLM_Menu[ConfigLeaf.MIN_REQUEST_INTERVAL_MS])
 		}
 		_Line("done", 1)
 	}
@@ -297,6 +301,16 @@ _IDXKILL_ProbeCadence() {
 	AssertEqual("10000", Seen["health_period"], "a dead daemon shows within ten seconds")
 }
 
+_IDXKILL_MissingDefaultKeepsTheValue() {
+	AssertEqual("777", _IDXKILL_Sentinel()["interval_kept"], "a default the file lacks changes nothing")
+}
+
+_IDXKILL_ProbeIdleLimit() {
+	AssertEqual(String(60 * 1000), _IDXKILL_Real()["idle_limit"], "a minute without a key or a click stops the probes")
+}
+
+Test("idxkill: a missing shared default keeps the value in place", _IDXKILL_MissingDefaultKeepsTheValue)
+Test("idxkill: health probes stop after a minute without input", _IDXKILL_ProbeIdleLimit)
 Test("idxkill: every shared default lands under its menu key", _IDXKILL_SharedValuesLand)
 Test("idxkill: the loaded menu state holds no nameless entry", _IDXKILL_EveryKeyIsNamed)
 Test("idxkill: the request interval default lands under its menu key", _IDXKILL_IntervalLands)
