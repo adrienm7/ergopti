@@ -639,6 +639,43 @@
 			"replacement": "1",
 			"occurrence": 3,
 			"reason": "Every reader of this port asks HasMethod, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "if (Entry != false) {",
+			"original": "(Entry != false)",
+			"replacement": "(true)",
+			"reason": "Without an entry TryMenuLabelFromManifestEntry answers an empty label, which the block leaves as it is: the path is the title either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "if (Entry != false) {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without an entry TryMenuLabelFromManifestEntry answers an empty label, which the block leaves as it is: the path is the title either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "if (InStr(Label, \"{date}\")) {",
+			"original": "(InStr(Label, \"{date}\"))",
+			"replacement": "(true)",
+			"reason": "Replacing a mark the label does not hold returns the label unchanged."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ToggleFeatureV2(V2Path, Label := \"\", RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "MenuFollowLiveChange asks HasMethod of this port, and neither 0 nor 1 is callable."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/ui/builder/engine.ahk",
+			"source": "ToggleFeatureV2(V2Path, Label := \"\", RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The one reader asks HasMethod of this port, and neither 0 nor 1 is callable."
 		}
 	]
 }
