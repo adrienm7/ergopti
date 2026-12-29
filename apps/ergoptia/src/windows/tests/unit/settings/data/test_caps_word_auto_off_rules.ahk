@@ -57,7 +57,7 @@ _TCWR_RefusedSettings() {
 		["invalid_pointer_kinds", Good, ["left", "left"]],
 		["invalid_idle_timeout", _TCWR_Without(Good, "idle_timeout_seconds"), Declared],
 		["invalid_idle_timeout", _TCWR_Values("idle_timeout_seconds", -1), Declared],
-		["invalid_idle_timeout", _TCWR_Values("idle_timeout_seconds", 0.0004), Declared],
+		["invalid_idle_timeout", _TCWR_Values("idle_timeout_seconds", 0.0004997), Declared],
 		["invalid_terminators", _TCWR_Without(Good, "terminators"), Declared],
 		["invalid_terminators", _TCWR_Values("terminators", "space"), Declared],
 		["unknown_terminator", _TCWR_Values("terminators", ["space", "nowhere"]), Declared],
@@ -99,8 +99,11 @@ _TCWR_CompiledPolicy() {
 		AssertFalse(Validate(Bad, &Reason))
 		AssertTrue(Reason != "" && Reason != "kept", "the refusal is named")
 	}
-	AssertTrue(CapsWordAutoOffValidateIdleTimeout(5, &Reason) && Reason == "")
-	AssertTrue(CapsWordAutoOffValidateTerminators([], &Reason) && Reason == "")
+	for Validate, Good in Map(CapsWordAutoOffValidateIdleTimeout, 5, CapsWordAutoOffValidateTerminators, []) {
+		Reason := "kept"
+		AssertTrue(Validate(Good, &Reason))
+		AssertEqual("", Reason, "an accepted value has no reason")
+	}
 }
 Test("capsword rules: accepted settings become the policy they name", _TCWR_CompiledPolicy)
 
@@ -111,6 +114,8 @@ _TCWR_Delay() {
 	AssertTrue(CapsWordAutoOffIdleExpired(Policy, 100.5, 5100.5))
 	Never := CapsWordAutoOffCompile(_TCWR_Values("idle_timeout_seconds", 0), ["left", "motion"])
 	AssertFalse(CapsWordAutoOffIdleExpired(Never, 0, 999999), "zero never ends it")
+	Shortest := CapsWordAutoOffCompile(_TCWR_Values("idle_timeout_seconds", 0.001), ["left", "motion"])
+	AssertTrue(CapsWordAutoOffIdleExpired(Shortest, 0, 1), "one millisecond is a delay")
 	for Pair in [["1", 2], [1, "2"], [Map(), 2]]
 		AssertRefused("ValueError", "CapsWord auto-off: IdleExpired needs two clock readings",
 			CapsWordAutoOffIdleExpired.Bind(Policy, Pair[1], Pair[2]))
@@ -119,7 +124,7 @@ Test("capsword rules: the delay ends it once it has passed, zero never", _TCWR_D
 
 _TCWR_TextAndPointer() {
 	Policy := _TCWR_Policy()
-	for Row in [[" ", true], ["a", false], ["ab c", true], ["abc", false], ["", false], [5, false], ["`t", false]]
+	for Row in [[" ", true], ["a", false], ["ab c", true], ["abc", false], ["", false], [5, false], [Map(), false], ["`t", false]]
 		AssertEqual(Row[2], CapsWordAutoOffEndsOnText(Policy, Row[1]), "text " . A_Index)
 	AssertTrue(CapsWordAutoOffEndsOnPointer(Policy, "left"))
 	AssertFalse(CapsWordAutoOffEndsOnPointer(Policy, "motion"))
@@ -224,3 +229,24 @@ _TCWR_NewContacts() {
 			((Clock, Delay) => CapsWordContactWatch(Clock, Delay)).Bind(Row[1], Row[2]))
 }
 Test("capsword rules: only a finger that lands after the activation ends it", _TCWR_NewContacts)
+
+_TCWR_MenuRows() {
+	Rows := CapsWordAutoOffTerminatorRows()
+	Separators := 0, Keys := []
+	for Row in Rows {
+		if Row.Has("separator") {
+			AssertEqual(1, Row["separator"], "a separator row says so")
+			Separators += 1
+			continue
+		}
+		Assert(Row["key"] != "" && Row["label_key"] != "", "a delimiter row has its key and its label")
+		AssertTrue(CapsWordAutoOffIsTerminatorKey(Row["key"]), Row["key"])
+		Keys.Push(Row["key"])
+	}
+	Assert(Separators > 0 && Keys.Length > 0, "the rows and their separators are drawn")
+	for Entry in Terminators().all() {
+		if Entry.Get("type", "") == "separator"
+			AssertFalse(CapsWordAutoOffIsTerminatorKey(Entry["key"]), "a separator is no delimiter")
+	}
+}
+Test("capsword rules: the menu lists every delimiter and draws the separators", _TCWR_MenuRows)
