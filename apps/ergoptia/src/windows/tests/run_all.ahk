@@ -651,6 +651,9 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_startup_click_waits_for_input.ahk
 #Include unit/menu/test_tray_primary_click_opens_menu.ahk
 #Include unit/core/lifecycle/engine/test_boot_hotkey_window.ahk
+#Include unit/core/lifecycle/entry_boot/test_entry_boot_checks.ahk
+#Include unit/core/lifecycle/entry_boot/test_entry_boot_refusals.ahk
+#Include unit/core/lifecycle/entry_boot/test_entry_boot.ahk
 #Include unit/core/lifecycle/engine/test_boot_menu_wait_clock.ahk
 ; The fire-time @-combo resolver that replaced the hand-written list of
 ; thirty-one registrations. It lives in hotstring_engine_main.ahk (loaded above)
@@ -704,6 +707,14 @@ InstallSendNoOps()
 #Include unit/settings/engine/io/test_io_recovery_answers.ahk
 #Include unit/settings/engine/persistence/test_neutral_config_manifest.ahk
 #Include unit/test_config_scope_manifest.ahk
+#Include unit/menu/builder/test_demo_extension_menu.ahk
+#Include unit/settings/data/test_outdated_entry_reports.ahk
+#Include unit/settings/data/test_number_row_decisions.ahk
+#Include unit/settings/data/test_rows_registry_reading.ahk
+#Include unit/settings/data/test_pause_switch_targets.ahk
+#Include unit/core/network/refusals/test_managed_failure_policy_refusals.ahk
+#Include unit/settings/engine/migration/test_obsolete_parent_collisions.ahk
+#Include unit/settings/engine/publication/test_binding_identity_publications.ahk
 #Include unit/settings/engine/scope/test_menus.ahk
 #Include unit/settings/engine/scope/test_shortcuts.ahk
 #Include unit/menu/test_script_control_submenu.ahk

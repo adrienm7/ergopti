@@ -12,6 +12,7 @@
 				"{ergoptia.macos}/tests/unit/core/fs/adapters/*.lua",
 				"{ergoptia.macos}/tests/unit/core/fs/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/*.lua",
+				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/startup/*.lua",
 				"{ergoptia.macos}/tests/unit/core/lifecycle/engine/driver_control/*.lua",
 				"{ergoptia.macos}/tests/unit/core/logger/engine/*.lua",
 				"{ergoptia.macos}/tests/unit/core/network/adapters/*.lua",
@@ -117,6 +118,294 @@
 				"{ergoptia.linux}/tests/unit/settings/*.lua",
 				"{shortcuts}/tests/linux/unit/sequences/*.lua"
 			]
+		},
+		{
+			"lane": "windows",
+			"mutate": [
+				"{ergoptia.windows}/*.ahk",
+				"{ergoptia.shared}/settings/data/features/{caps_word_auto_off,number_row,layout_rows,pause_switch}_policy.ahk",
+				"{ergoptia.shared}/core/network/data/failure.ahk",
+				"{ergoptia.shared}/settings/engine/publication/binding_identity.ahk",
+				"{ergoptia.shared}/settings/engine/migration/obsolete_parents.ahk",
+				"{ergoptia.shared}/settings/data/outdated.ahk",
+				"{ergoptia.extensions}/ergopti-demo/shortcuts/menu.ahk"
+			],
+			"tests": [
+				"{ergoptia.windows}/tests/unit/**/*.ahk",
+				"{apps.package}/tests/windows/unit/**/*.ahk",
+				"{gestures}/tests/windows/unit/**/*.ahk",
+				"{shortcuts}/tests/windows/unit/**/*.ahk",
+				"{layouts}/tests/windows/unit/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/**/*.ahk",
+				"{keyboard.package}/tests/windows/unit/**/*.ahk",
+				"{updater.package}/tests/windows/unit/**/*.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local modifier = type(entry.hold_modifier) == \"string\" and entry.hold_modifier or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a hold modifier only the none option reads it, and a key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if (option.kind == \"none\" and modifier == \"\" and layer == \"\")",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "A key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if (option.kind == \"none\" and modifier == \"\" and layer == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if (option.kind == \"none\" and modifier == \"\" and layer == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "No layer is called like the replacement; a key with no hold that matches no option yields nil, and the caller's `or options[1]` gives the same none option."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not ports_current() then return false end",
+			"original": "not ports_current()",
+			"replacement": "false",
+			"reason": "The last ports_current() of the same function still refuses replaced ports; only the pure scope is consulted once more."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not guard then changed(false); return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "pick_tap's only caller, edit_tap, discards what it returns."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if guard() ~= true then changed(false); return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "pick_tap's only caller, edit_tap, discards what it returns."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "current = current and HoldOptions.picker_id(current) or \"none\",",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "The hold is nil only when the manager offers no option at all, and its options always start with the none one."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not guard then changed(false); return false end",
+			"original": "not guard",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Without a guard there is no setter either: the pcall of nil fails and takes the same changed(false), return false."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "if not guard then changed(false); return false end",
+			"original": "not guard",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "Without a guard there is no setter either: the pcall of nil fails and takes the same changed(false), return false."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "local hold_label = hold and HoldOptions.label(hold, i18n_safe, \"linux\") or i18n_safe(\"tap_hold.hold.none\")",
+			"original": "\"tap_hold.hold.none\"",
+			"replacement": "\"\"",
+			"reason": "The hold is nil only when the manager offers no option at all, and its options always start with the none one."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "[\"tap_hold_key_lacks_dance\"] = function() return false end,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The rows this shows are all declared for Windows alone and hidden, so Linux draws the same menu."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.commands or {}) do render_ctx.commands[key] = value end",
+			"original": "render_ctx.commands[key] = value",
+			"replacement": "do end",
+			"reason": "Every command row of tap_holds_menu is one this function defines itself afterwards: no command of the context is read."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "for key, value in pairs(ctx.state_getters or {}) do render_ctx.state_getters[key] = value end",
+			"original": "render_ctx.state_getters[key] = value",
+			"replacement": "do end",
+			"reason": "tap_holds_menu asks for tapholds_enabled alone, which this function defines itself: no getter of the context is read."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua",
+			"source": "and ManifestMenu.build(\"tap_holds_menu\", \"TapHolds\", nil, nil, render_ctx, providers)",
+			"original": "\"TapHolds\"",
+			"replacement": "\"\"",
+			"reason": "The renderer names the category only in the error for a missing switch command, which this menu always defines."
+		},
+		{
+			"file": "{ergoptia.linux}/tap_hold/ui/dance_rows.lua",
+			"source": "if option.kind ~= \"none\" and option.id == value then return HoldOptions.label(option, view.i18n, \"linux\") end",
+			"original": "\"none\"",
+			"replacement": "\"\"",
+			"reason": "This loop only runs for a non-empty value, and the none option's id is empty, so it never matches either way."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local bytes = file:read(count or size) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller reads a missing or different answer alike: no header or key matches it, its length is never a digest's, and the flag is only tested."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "for _ = 1, 8 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "Both operands are bytes, so the ninth bit is zero in each and adds nothing."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local printed = read_bytes(path) or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text holds a key= or iv= line, so the secret is refused the same way."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "os.remove(digest_path)",
+			"original": "os.remove(digest_path)",
+			"replacement": "do end",
+			"reason": "The shell's redirection truncates the digest before openssl writes it, and a failed redirection is refused by the exit status."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "os.remove(failed_path)",
+			"original": "os.remove(failed_path)",
+			"replacement": "do end",
+			"reason": "A flag left by a failing producer ends the whole computation and the private folder is new, so no flag exists here."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, signed = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, signed = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(stage, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(input, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local _, size = read_bytes(input, 0, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the file's size is used, the second result, which neither the offset nor the count changes."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "kind = M.kind(format, read_bytes(input, 0, #M.header(format)) or \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An input that cannot be read is foreign whether its head is empty or the replacement text."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local template = quote((folder == \"\" and \"/\" or folder) .. \"/.\" .. base .. \".XXXXXX\")",
+			"original": "\"/\"",
+			"replacement": "\"\"",
+			"reason": "An empty string is still true in Lua and the next \"/.\" supplies the root: the template is the same /.name."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "if not stage or stage == \"\" then stage = nil reason = \"open_failed\" return end",
+			"original": "stage = nil",
+			"replacement": "do end",
+			"reason": "The stage is then the empty string, and removing an empty path fails without touching anything."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "if not envelope or envelope == \"\" then envelope = nil reason = \"open_failed\" return end",
+			"original": "envelope = nil",
+			"replacement": "do end",
+			"reason": "The envelope is then the empty string, and removing an empty path fails without touching anything."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "local mask = tonumber(previous or \"\", 8)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Neither text reads as an octal number, so the mask is nil either way."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "for bit = 8, 0, -1 do",
+			"original": "8",
+			"replacement": "9",
+			"reason": "438 has no bit of weight 512, so the added turn never sets one."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "for bit = 8, 0, -1 do",
+			"original": "0",
+			"replacement": "1",
+			"reason": "438 (0666) is even, so the skipped turn of weight 1 never sets a bit."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "stage = nil",
+			"original": "stage = nil",
+			"replacement": "do end",
+			"reason": "mv has taken the stage's name away, so the cleanup removes a path that no longer exists."
+		},
+		{
+			"file": "{apps.package}/src/linux/encryptor_core.lua",
+			"source": "if not chosen then return outcomes end",
+			"original": "not chosen",
+			"replacement": "false",
+			"reason": "The dialog answers nil when canceled, and a list holding only nil runs no file, the same empty outcomes."
 		}
 	]
 }
