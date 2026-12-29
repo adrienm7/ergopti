@@ -148,3 +148,16 @@ helpers.describe("a damaged line of a file of the user's own (damaged-user-files
 		end)
 	end)
 end)
+
+helpers.describe("a section name of the user's own (damaged-user-files)", function()
+	helpers.it("leaves a section name TOML refuses bare as it is written", function()
+		for _, name in ipairs({ "Équipe d'été", "with spaces", ".probe", "a..b" }) do
+			with_files({ ["hotstrings/work.toml"] = "[_meta]\ndelay = 1\n[[" .. name .. "]] # mine\n" .. row("zzfirst")
+				.. "\nbroken\n" .. row("zzlast") .. "\n" }, function(w, sent)
+				start(w)
+				helpers.assert_true(group_of(w, "zzfirst") ~= nil and group_of(w, "zzlast") ~= nil, name)
+				helpers.assert_eq(sent, { LINES .. "|work.toml|5" }, name)
+			end)
+		end
+	end)
+end)

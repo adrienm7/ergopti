@@ -33,8 +33,8 @@ package tests.
   - The fail-closed policy of `personal_info_fields.lua` never validates, and masks the separators too: the Linux tests
     state that everything is hidden, separators included, which is the safe side when the declaration is lost.
   - `menu/custom.lua` still handles `personal_ext_` groups: the loader, the counters and the priorities still use that name.
-- **Seen, not fixed (Windows):** an additional personal file with a section name TOML refuses bare, such as
-  « [[Équipe d'été]] », is still refused whole and only logged, while the personal file, macOS and Linux take that name.
+- **Section names TOML refuses bare,** such as « [[Équipe d'été]] »: an additional personal file holding one was refused
+  whole on Windows. It is read as the personal file is; macOS and Linux already did, now with a test on the same file.
 - **To try on real machines:** the notice of a damaged file (balloon on Windows, notification on macOS and Linux) at the
   start and at a reload, with a damaged line in the personal file and in an additional one.
 - **The equivalents of the files changed here** were not read again: the next measure says which are stale.

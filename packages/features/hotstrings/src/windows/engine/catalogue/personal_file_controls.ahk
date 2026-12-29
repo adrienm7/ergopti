@@ -33,10 +33,19 @@ class PersonalFileControls {
 		return TOML_OneLineTexts(SubStr(Content, 1, 1) == Chr(0xFEFF) ? SubStr(Content, 2) : Content)
 	}
 
-	/** Decode quoted native section identifiers without splitting a literal dotted name. */
+	/** Decode quoted native section identifiers without splitting a literal dotted name.
+	 * A name TOML refuses bare is taken as it is written, as in the personal file. */
 	static SectionName(Raw) {
-		Parts := TOML_ParseKeyPath(Trim(Raw), true)
+		try Parts := TOML_ParseKeyPath(Trim(Raw), true)
+		catch
+			return StrLower(Trim(Raw))
 		return Parts.Length == 1 ? StrLower(Parts[1]) : StrLower(Trim(Raw))
+	}
+
+	static IsKeyPath(Raw) {
+		try return TOML_ParseKeyPath(Raw, true).Length > 0
+		catch
+			return false
 	}
 
 	/** Build native evidence; no menu rendering or descriptor alone performs adoption. */
@@ -105,8 +114,9 @@ class PersonalFileControls {
 			loop parse, this.ParseContent(Readable.text), "`n`r" {
 				if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Header) {
 					Original := Trim(Header[1])
-					try Folded := this.SectionName(Original)
-					catch {
+					Folded := this.SectionName(Original)
+					; Between single brackets such a name is no header: a list on several lines.
+					if !InStr(Header[0], "[[") && !this.IsKeyPath(Original) {
 						Record["admitted"] := false
 						Record["exclusive"] := false
 						Record["reason"] := "unaddressable-section"
