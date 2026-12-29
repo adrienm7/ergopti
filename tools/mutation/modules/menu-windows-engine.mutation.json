@@ -1,0 +1,317 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{ergoptia.windows}/menu/engine/**/*.ahk"],
+			"tests": ["{ergoptia.windows}/tests/unit/**/*.ahk"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
+			"original": "-",
+			"replacement": "",
+			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "throw ValueError(\"A menu row entry needs its stable key.\", -2)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The offset only picks the caller named in the error; a construction with no key raises either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/row_entries.ahk",
+			"source": "Bytes := Buffer(Size + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One spare byte more in the buffer: the loop reads only the bytes of the key."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "!ItemId || ItemId == 0xFFFFFFFF",
+			"replacement": "(false)",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "if !ItemId || ItemId == 0xFFFFFFFF",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "Both spellings are the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Only a menu rebuilt between the calls that read the row reaches this refusal; no test can rebuild it there.",
+			"occurrence": 9
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the presence of the handle is ever asked (Has), until it is deleted; its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "FoundPosition := -1",
+			"original": "FoundPosition := -1",
+			"replacement": "",
+			"reason": "The position is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "FoundPosition := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "The position is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "FoundPosition := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The position is read only after exactly one match, and that match has just set it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "MenuReloadReplay_Consume(FilePath := \"\", NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port sends the notice the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "MenuReloadReplay_Run(Path, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Neither 0 nor 1 is callable, so an omitted port sends the notice the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "This is the busy test port of MenuCommandRun: neither 0 nor 1 is callable, so the real test is asked either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/reload_replay.ahk",
+			"source": "[Target.Label, Target.Position, MenuFromHandle(Target.Handle)], 0, 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "This is the timer port of MenuCommandRun: neither 0 nor 1 is callable, so the real timer is armed either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/item_ref.ahk",
+			"source": "Disabled := Flags != 0xFFFFFFFF && (Flags & 0x3) ? true : false",
+			"original": "0xFFFFFFFF",
+			"replacement": "4294967296",
+			"reason": "Both spellings are the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "throw ValueError(\"A menu capability name must be snake_case.\", -1, Name)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The offset only picks the caller named in the error; a bad name is refused either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"section\", true, \"row_id\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Fields[\"reason_key\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 6
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"label\", true, \"action\", true, \"checked\", true, \"disabled\", true, \"replay_id\", true, \"checked_fn\", true, \"entry\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 7
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Allowed := Map(\"type\", true, \"platforms\", true, \"unavailable\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "Steps := Map(\"admit_markers\", true, \"allocate_owned_menu\", true, \"observe_native_builder\", true, \"place_observed_result\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the keys of this set are asked (Has); no code reads the values.",
+			"occurrence": 4
+		}
+	]
+}
