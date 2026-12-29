@@ -6226,42 +6226,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if scheduled_handle and scheduled_handle.timer ~= nil then",
-			"original": "scheduled_handle and scheduled_handle.timer ~= nil",
-			"replacement": "true",
-			"reason": "The scheduler always hands over a handle; one without a native timer is dropped again by the refusal just below."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if scheduled_handle and scheduled_handle.timer ~= nil then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The scheduler always hands over a handle; one without a native timer is dropped again by the refusal just below."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if not scheduled_handle or scheduled_handle.timer == nil then",
-			"original": "not scheduled_handle or scheduled_handle.timer == nil",
-			"replacement": "false",
-			"reason": "No drain timer was owned when this function got past its first lines, and a handle without a native timer was not kept above, so there is nothing to clear."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if not scheduled_handle or scheduled_handle.timer == nil then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "No drain timer was owned when this function got past its first lines, and a handle without a native timer was not kept above, so there is nothing to clear."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "_deferred_log_timer = nil",
-			"original": "_deferred_log_timer = nil",
-			"replacement": "do end",
-			"reason": "No drain timer was owned when this function got past its first lines, and a handle without a native timer was not kept above, so there is nothing to clear.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
@@ -6291,13 +6255,6 @@
 			"replacement": "\"mutated\"",
 			"reason": "This text is written with the first chunk's own before the kind that allows reading it is set.",
 			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if operation.entry == nil then",
-			"original": "operation.entry == nil",
-			"replacement": "true",
-			"reason": "A row is prepared again only before the journal took a receipt of it, and the same detached snapshot then gives a row equal in every field."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
@@ -6644,7 +6601,7 @@
 			"source": "local decoded_ok, metadata = pcall(json.decode, row.meta_json or \"{}\")",
 			"original": "\"{}\"",
 			"replacement": "\"\"",
-			"reason": "An empty text decodes to nothing, and nothing adds as little to the row as an empty object does."
+			"reason": "An empty text decodes to nothing, and neither nothing nor an empty object is a Wi-Fi change, the one thing that is read from it."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
@@ -6783,27 +6740,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if restored and type(ctx) == \"table\" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end",
-			"original": "restored and type(ctx) == \"table\"",
-			"replacement": "true",
-			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if restored and type(ctx) == \"table\" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if restored and type(ctx) == \"table\" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end",
-			"original": "Aggregator.reset_ngram_ctx()",
-			"replacement": "do end",
-			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
 			"source": "if not _pending_rollover then return true end",
 			"original": "not _pending_rollover",
 			"replacement": "false",
@@ -6867,31 +6803,10 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "assert(_recovery == nil, \"one aggregate recovery at a time\")",
-			"original": "assert(_recovery == nil, \"one aggregate recovery at a time\")",
-			"replacement": "do end",
-			"reason": "Its callers start a recovery only after finding none running."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "assert(_recovery == nil, \"one aggregate recovery at a time\")",
-			"original": "\"one aggregate recovery at a time\"",
-			"replacement": "\"\"",
-			"reason": "Its callers start a recovery only after finding none running."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
 			"source": "job.held_until_ns = seconds > 0 and timer.absoluteTime() + seconds * 1e9 or nil",
 			"original": ">",
 			"replacement": ">=",
 			"reason": "With zero seconds the hold would end at the present instant, which already counts as over."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if _maintenance_request ~= request then return end",
-			"original": "_maintenance_request ~= request",
-			"replacement": "false",
-			"reason": "Every caller passes the request it has just read, and no completion runs in between."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
@@ -6927,28 +6842,6 @@
 			"original": "saved_ngram_ctx_json",
 			"replacement": "true",
 			"reason": "Without a saved context the decoding answers no table, and the same reset as below follows."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if restored_ok and type(restored_ctx) == \"table\" then",
-			"original": "restored_ok and type(restored_ctx) == \"table\"",
-			"replacement": "true",
-			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "if restored_ok and type(restored_ctx) == \"table\" then",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "Aggregator.reset_ngram_ctx()",
-			"original": "Aggregator.reset_ngram_ctx()",
-			"replacement": "do end",
-			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table.",
-			"occurrence": 5
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
@@ -7007,20 +6900,6 @@
 			"replacement": "true",
 			"reason": "The handle was read from this same variable a few lines above, and canceling it arms no other.",
 			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "_device_obj = nil",
-			"original": "_device_obj = nil",
-			"replacement": "do end",
-			"reason": "The next start writes the identity again before the only call that reads it."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
-			"source": "_device_id = nil",
-			"original": "_device_id = nil",
-			"replacement": "do end",
-			"reason": "Before the next start only the cleanup of an interrupted rebuild reads it, and that rebuild runs again and names this device before any row is counted."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
