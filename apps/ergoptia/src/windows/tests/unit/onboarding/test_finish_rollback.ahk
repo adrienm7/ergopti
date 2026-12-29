@@ -181,6 +181,20 @@ _OBR_With(Base, Key, Value) {
 }
 Test('onboarding finish: each refused payload names what is wrong', _OBR_PlanReasons)
 
+; A driver without its settings catalogue says so once, not once per check.
+_OBR_RefusedOnce() {
+	global FEATURES_MANIFEST
+	Setting := Map('path', 'gestures.enabled', 'value', 1)
+	Answers := _OBR_With(_OBR_Answers('fr', 0), 'operations', [Setting])
+	AssertTrue(_OnbWeb_FinishPlan(Answers) is Map, 'the payload is a good one')
+	Saved := FEATURES_MANIFEST
+	FEATURES_MANIFEST := unset
+	try Lines := _OBLOG_Capture(() => AssertTrue(_OnbWeb_FinishPlan(Answers) is String, 'the payload is refused'))
+	finally FEATURES_MANIFEST := Saved
+	AssertEqual(1, _OBLOG_Count(Lines, 'FEATURES_MANIFEST not loaded'))
+}
+Test('onboarding finish: a refused payload is checked once (onboarding-refused-once)', _OBR_RefusedOnce)
+
 _OBR_ShowErrorFallsBack(World) {
 	global _ob_locale, ONBOARDING_FIRST_RUN_LOCALE
 	_ob_locale := ''
