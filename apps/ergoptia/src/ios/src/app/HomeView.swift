@@ -8,52 +8,17 @@ struct HomeView: View {
 	@EnvironmentObject private var model: AppModel
 	@State private var tried = ""
 	@State private var number = ""
+	@State private var asked = ""
 	@FocusState private var isTrying: Bool
 	@Environment(\.openURL) private var openURL
 
 	var body: some View {
 		NavigationStack {
 			List {
-				Section {
-					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
-						.accessibilityIdentifier("try").focused($isTrying)
-					TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
-				} header: {
-					Text("Essayer").aroundRows()
-				}
-				Section {
-					Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
-				} header: {
-					Text("Activer le clavier").aroundRows()
-				} footer: {
-					Text("""
-						Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
-						sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
-						""").aroundRows()
-				}
-				Section {
-					NavigationLink { LayoutsView() } label: { ValueRow(title: "Disposition utilisée", value: model.layoutName) }
-						.accessibilityIdentifier("layouts")
-				} header: {
-					Text("Disposition").aroundRows()
-				}
-				Section {
-					ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
-						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
-							.accessibilityIdentifier("page-\(page.id)")
-					}
-					NavigationLink { HotstringsView() } label: { Label("Hotstrings", systemImage: "star") }
-						.accessibilityIdentifier("page-hotstrings")
-				} header: {
-					Text("Réglages").aroundRows()
-				}
-				Section {
-					NavigationLink { BackupView() } label: { Label("Sauvegarde", systemImage: "square.and.arrow.up.on.square") }
-						.accessibilityIdentifier("page-backup")
-					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
-				}
+				if !asked.isEmpty { FoundRows(asked: asked) } else { menu }
 			}
 			.pageFrame()
+			.searchable(text: $asked, prompt: "Chercher un réglage")
 			.navigationTitle(Bundle.appName)
 			#if DEBUG
 				// The simulator job opens the keyboard so, without the tests.
@@ -63,6 +28,56 @@ struct HomeView: View {
 			} message: {
 				Text(model.problem ?? "")
 			}
+		}
+	}
+
+	@ViewBuilder
+	private var menu: some View {
+		Section {
+			TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
+				.accessibilityIdentifier("try").focused($isTrying)
+			TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
+		} header: {
+			Text("Essayer").aroundRows()
+		}
+		Section {
+			Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+		} header: {
+			Text("Activer le clavier").aroundRows()
+		} footer: {
+			Text("""
+				Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
+				sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
+				""").aroundRows()
+		}
+		Section {
+			NavigationLink { LayoutsView() } label: { ValueRow(title: Place.layouts.title, value: model.layoutName) }
+				.accessibilityIdentifier("layouts")
+		} header: {
+			Text("Disposition").aroundRows()
+		}
+		Section {
+			ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
+				NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
+					.accessibilityIdentifier("page-\(page.id)")
+			}
+			NavigationLink { HotstringsView() } label: { Label(Place.hotstrings.title, systemImage: "star") }
+				.accessibilityIdentifier("page-hotstrings")
+			if let row = model.catalog.row("allSettings") {
+				Toggle(isOn: .init(get: { model.settings.flag(row.id) }, set: { model.settings[row.id] = .flag($0) })) {
+					VStack(alignment: .leading) {
+						Text(row.label)
+						if let help = row.help { Text(help).font(.caption).foregroundStyle(Color.beside) }
+					}
+				}
+			}
+		} header: {
+			Text("Réglages").aroundRows()
+		}
+		Section {
+			NavigationLink { BackupView() } label: { Label(Place.backup.title, systemImage: "square.and.arrow.up.on.square") }
+				.accessibilityIdentifier("page-backup")
+			Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
 		}
 	}
 }

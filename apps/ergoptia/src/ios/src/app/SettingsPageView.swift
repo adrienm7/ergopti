@@ -6,17 +6,41 @@ import SwiftUI
 /// One page of settings, drawn from its description: a new row of data/settings.toml needs no code here.
 struct SettingsPageView: View {
 	private static let longestInMenu = 24
+	/// How long a line found stays colored, in seconds.
+	private static let pointed = 2.5
+	/// How much of the accent colors it: the text stays readable over it.
+	private static let pointedForce = 0.15
 
 	let page: SettingsCatalog.Page
+	/// The line to bring in sight, for who comes from the search.
+	var target: String?
 	@EnvironmentObject private var model: AppModel
 	@State private var asksToForget = false
+	/// Whether the lines most people never change are asked for.
+	@State private var isWhole = false
+	@State private var isPointing = false
 
 	private var hasModes: Bool { page.rows.contains { $0.perMode == true || $0.perScreen == true } }
 	/// The name under which the mode shown keeps a row.
 	private func id(_ row: SettingsCatalog.Row) -> String { Settings.name(row, model.mode) }
 
 	var body: some View {
-		List {
+		ScrollViewReader { scroll in
+			list.onAppear {
+				guard let target else { return }
+				isWhole = isWhole || page.rows.contains { $0.id == target && $0.more == true }
+				isPointing = true
+				// The list first has to hold the line.
+				DispatchQueue.main.async { withAnimation { scroll.scrollTo(target, anchor: .center) } }
+				DispatchQueue.main.asyncAfter(deadline: .now() + SettingsPageView.pointed) { isPointing = false }
+			}
+		}
+	}
+
+	private var list: some View {
+		let rows = page.rows.filter(model.settings.shows)
+		let left = isWhole ? [] : rows.filter { model.settings.keepsBack($0, model.mode) }.map(\.id)
+		return List {
 			if hasModes {
 				Section {
 					Picker("Écran", selection: $model.mode) { ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) } }
@@ -25,12 +49,17 @@ struct SettingsPageView: View {
 					Text("Un iPad, ou un iPhone couché, est un écran large : en deux mains ou fusionné.").aroundRows()
 				}
 			}
-			ForEach(page.rows.filter(model.settings.shows)) { row in
+			ForEach(rows.filter { !left.contains($0.id) }) { row in
 				Section {
 					control(row)
 				} footer: {
 					if let help = row.help { Text(help).aroundRows() }
 				}
+				.listRowBackground(isPointing && row.id == target ? Color.accentColor.opacity(SettingsPageView.pointedForce) : nil)
+				.id(row.id)
+			}
+			if !left.isEmpty {
+				Section { Button("Plus de réglages (\(left.count))") { isWhole = true }.accessibilityIdentifier("more") }
 			}
 		}
 		.pageFrame()
@@ -98,13 +127,13 @@ struct SettingsPageView: View {
 	@ViewBuilder
 	private func slot(_ row: SettingsCatalog.Row) -> some View {
 		switch row.id {
-		case "slot:accents": AccentGrid()
-		case "slot:ownColors": SetGrid()
+		case "slot:accents": AccentGrid(title: row.label)
+		case "slot:ownColors": SetGrid(title: row.label)
 		case "slot:background": PictureRow()
-		case "slot:readyThemes": ReadyThemes()
+		case "slot:readyThemes": ReadyThemes(title: row.label)
 		case "slot:shareTheme": ShareTheme()
-		case "slot:learned": LearnedRow(kind: .words)
-		case "slot:addresses": LearnedRow(kind: .addresses)
+		case "slot:learned": LearnedRow(title: row.label, kind: .words)
+		case "slot:addresses": LearnedRow(title: row.label, kind: .addresses)
 		default: preconditionFailure("nothing draws \(row.id)")
 		}
 	}

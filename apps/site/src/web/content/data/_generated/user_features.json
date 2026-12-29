@@ -15577,7 +15577,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -15590,7 +15590,18 @@
 				"android": null,
 				"ios": null
 			},
-			"settings": [],
+			"settings": [
+				{
+					"id": "allSettings",
+					"name": {
+						"en": "Always every setting",
+						"fr": "Toujours tous les réglages"
+					},
+					"systems": [
+						"ios"
+					]
+				}
+			],
 			"repeated": {
 				"windows": 0,
 				"macos": 0,

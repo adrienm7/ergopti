@@ -5,6 +5,7 @@ import SwiftUI
 
 /// The themes made by hand, each with its name, as a key on its background.
 struct ReadyThemes: View {
+	let title: String
 	/// A tile, and what is drawn in it.
 	private enum Tile {
 		static let width: CGFloat = 96
@@ -19,6 +20,7 @@ struct ReadyThemes: View {
 
 	var body: some View {
 		VStack(alignment: .leading, spacing: Tile.gap * 2) {
+			Text(title)
 			ForEach(model.catalog.themeGroups) { group in
 				VStack(alignment: .leading, spacing: Tile.gap) {
 					Text(group.name).font(.headline).accessibilityAddTraits(.isHeader)

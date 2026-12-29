@@ -884,6 +884,10 @@
 		},
 		"homeOpposite": {
 			"label": "Only for the other hand"
+		},
+		"allSettings": {
+			"label": "Always every setting",
+			"help": "Otherwise each page shows the most useful ones, then “More settings”"
 		}
 	}
 }

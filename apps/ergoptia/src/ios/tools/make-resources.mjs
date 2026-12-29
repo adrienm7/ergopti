@@ -285,9 +285,15 @@ function completed(own, shared) {
 	const { default_of: source, without = [], also, first, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
-		const extra = Object.keys(own).filter(
-			(key) => !['id', 'help', 'needs', 'byKeys'].includes(key)
-		);
+		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
+		const free = [
+			'id',
+			'help',
+			'needs',
+			'byKeys',
+			...(own.id.startsWith('slot:') ? ['label'] : [])
+		];
+		const extra = Object.keys(own).filter((key) => !free.includes(key));
 		if (extra.length)
 			throw new Error(`settings.toml: ${own.id} is shared, it cannot change ${extra}`);
 		if (!shared.has(own.id)) throw new Error(`settings.toml: no shared row is called ${own.id}`);
@@ -309,8 +315,10 @@ function completed(own, shared) {
 		...rest
 	};
 	if (source) row.default = `${type === 'row' ? EVEN : ''}${named(source)}`;
-	// What only code draws has its own texts there.
-	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
+	if (type === 'slot') {
+		if (!label) throw new Error(`settings.toml: ${own.id} has no label`);
+		return { id: own.id, type, label, help, default: '', when };
+	}
 	if (choices) {
 		const list = [choices]
 			.flat()

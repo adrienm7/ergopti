@@ -19,6 +19,7 @@ final class AppModel: ObservableObject {
 	@Published private(set) var layouts: [LayoutItem]
 	let scores: LayoutScores
 	let families: [SettingsCatalog.Family]
+	let finder: SettingsFinder
 	/// What the keyboard learned from the user, and when it said so.
 	private(set) var known: (known: Store.Known, date: Date)?
 	@Published var settings: Settings {
@@ -38,6 +39,7 @@ final class AppModel: ObservableObject {
 			layouts = try Store.layouts()
 			scores = try Store.scores()
 			families = try Store.families()
+			finder = AppModel.finder(catalog, families)
 			known = try Store.known()
 			var settings = try Store.settings(catalog)
 			#if DEBUG

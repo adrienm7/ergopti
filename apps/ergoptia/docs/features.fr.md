@@ -1425,7 +1425,7 @@ Un petit outil verrouille un fichier avec un mot de passe, et le rouvre. Un fich
 | [Codes et mots de passe dans la barre](#password-offers) | Non | Non | Non | Oui | Impossible |
 | [Des réglages pour un lecteur d’écran](#spoken-keys) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Sous une autre forme |
 | [Une copie des réglages](#phone-backup) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
-| [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Pas encore |
+| [Des réglages trouvés par un mot](#phone-settings-search) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [Des mises à jour après accord](#updates) | Oui | Oui | Oui | Pas encore | Non |
 | [Ses fenêtres depuis n’importe quelle touche](#own-windows) | Oui | Oui | Oui | Non | Non |
 | [Le comportement de l’application](#app-behavior) | Oui | Oui | Oui | Non | Non |
@@ -1509,6 +1509,8 @@ Les réglages sortent dans un fichier, et reviennent sur un autre téléphone. L
 ### Des réglages trouvés par un mot
 
 Une recherche parcourt toutes les pages des réglages, et pardonne une faute de frappe. Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.
+
+Réglages : Toujours tous les réglages
 
 <a id="updates"></a>
 

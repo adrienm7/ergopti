@@ -81,6 +81,8 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let unit: String?
 		public let needs: [String]?
 		public let when: Condition?
+		/// Whether its page keeps it for who asks for more.
+		public let more: Bool?
 		/// Whether each way to show the keyboard (`Mode`) has a value of its own.
 		public let perMode: Bool?
 		/// Whether both ways of a wide screen have the value of the narrow one until they have their own.
@@ -333,6 +335,11 @@ public struct Settings: Sendable {
 
 	/// Whether a row says something with the other settings as they are.
 	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds(self[$0.id]) } ?? true }
+
+	/// Whether a page leaves a row for later: most people never change it. One the user changed stays in sight.
+	public func keepsBack(_ row: SettingsCatalog.Row, _ mode: Mode) -> Bool {
+		row.more == true && !flag("allSettings") && !isChosen(Settings.name(row, mode))
+	}
 
 	public func flag(_ id: String) -> Bool {
 		guard case .flag(let flag) = self[id] else { preconditionFailure("\(id) is no switch") }

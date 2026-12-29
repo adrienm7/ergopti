@@ -1425,7 +1425,7 @@ A small tool locks a file with a password, and opens it again. A file locked on 
 | [Codes and passwords in the bar](#password-offers) | No | No | No | Yes | Not possible |
 | [Settings for a screen reader](#spoken-keys) | In another form | In another form | In another form | Yes | In another form |
 | [A copy of the settings](#phone-backup) | In another form | In another form | In another form | Yes | Yes |
-| [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Not yet |
+| [Settings found by a word](#phone-settings-search) | In another form | In another form | In another form | Yes | Yes |
 | [Updates when you say so](#updates) | Yes | Yes | Yes | Not yet | No |
 | [Its windows from any key](#own-windows) | Yes | Yes | Yes | No | No |
 | [How the app behaves](#app-behavior) | Yes | Yes | Yes | No | No |
@@ -1509,6 +1509,8 @@ The settings leave as a file, and come back on another phone. The copied texts, 
 ### Settings found by a word
 
 A search looks in every page of the settings, and forgives a slip. A page starts with what most people change; the rest waits under one button. Four ready profiles, or a file, first show the keyboard they give. The settings of before can come back.
+
+Settings: Always every setting
 
 <a id="updates"></a>
 

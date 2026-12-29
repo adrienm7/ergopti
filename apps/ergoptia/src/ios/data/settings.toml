@@ -3,7 +3,8 @@
 # The pages of settings of the iOS keyboard. A row that is an id alone is the
 # one of the data both phones share, in the touch-keyboard module: its
 # label, its choices and its default are written there and nowhere else. Such a
-# row may only change its help, where the shared one speaks of Android. The
+# row may only change its help, where the shared one speaks of Android; a slot
+# also has its label here, since the shared pages leave its texts to code. The
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
 # choices = "file.list" or several of them, first = the name of the empty choice
@@ -113,12 +114,12 @@ title = "Thème et touches"
 symbol = "paintpalette"
 rows = [
 	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], also = "themes.ready", default_of = "look.themes.0.id", label = "Thème" },
-	{ id = "slot:readyThemes" },
+	{ id = "slot:readyThemes", label = "Thèmes tout faits" },
 	{ id = "themeNight", type = "choice", choices = ["look.themes", "themes.ready"], first = "Le même que le jour", without = ["dynamic"], default = "", label = "Thème de nuit", help = "Porté quand iOS passe en sombre" },
-	{ id = "slot:shareTheme" },
-	{ id = "slot:accents" },
+	{ id = "slot:shareTheme", label = "Partager le thème" },
+	{ id = "slot:accents", label = "Accent" },
 	{ id = "cHot", type = "color", default = "", label = "Autre couleur d’accent" },
-	{ id = "slot:ownColors" },
+	{ id = "slot:ownColors", label = "Palettes" },
 	{ id = "cBack", type = "color", default = "", label = "Fond", when = { id = "theme", in = ["custom"] } },
 	{ id = "cTop", type = "color", default = "", label = "Haut du fond", help = "Le fond va de cette couleur, au-dessus des touches, à l’autre, en dessous", when = { id = "theme", in = ["custom"] } },
 	{ id = "cKey", type = "color", default = "", label = "Touches", when = { id = "theme", in = ["custom"] } },
@@ -147,7 +148,7 @@ rows = [
 	{ id = "cornerShift" },
 	{ id = "cornerAlt" },
 	{ id = "cornerBoth" },
-	{ id = "slot:background" },
+	{ id = "slot:background", label = "Image derrière les touches" },
 	{ id = "veil" },
 	{ id = "solid", help = "Entières avec « Réduire la transparence » ou « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 ]
@@ -214,11 +215,11 @@ rows = [
 	{ id = "learnTimes" },
 	{ id = "learnNext" },
 	{ id = "learnTake" },
-	{ id = "slot:learned" },
+	{ id = "slot:learned", label = "Mots appris" },
 	{ id = "slot:forget", type = "action", forgets = "words", label = "Oublier les mots appris", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "mail" },
 	{ id = "mailLearn", help = "Gardées dans le clavier seulement" },
-	{ id = "slot:addresses" },
+	{ id = "slot:addresses", label = "Adresses tapées" },
 	{ id = "slot:forgetAddresses", type = "action", forgets = "addresses", label = "Oublier les adresses tapées" },
 	{ id = "lowBattery", help = "Sous 15 % hors charge, ou en mode économie d’énergie : ni animation, ni mots devinés. Correction et hotstrings restent." },
 ]
@@ -248,7 +249,8 @@ rows = [
 	{ id = "slot:forgetCopies", type = "action", forgets = "copies", label = "Oublier les copies sensibles" },
 ]
 
-# Chosen elsewhere: in the list of layouts itself, in the app or over the keys, and with the picture behind the keys.
+# Chosen elsewhere: in the list of layouts itself, in the app or over the keys, with the picture behind the keys, and in
+# the menu.
 [[pages]]
 id = "lists"
 title = "Listes"
@@ -258,6 +260,7 @@ rows = [
 	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
+	{ id = "allSettings", type = "switch", default = false, label = "Toujours tous les réglages", help = "Sinon, chaque page montre les plus utiles, puis « Plus de réglages »" },
 ]
 
 # What the shared pages have and these do not, each with its reason. The build

@@ -2957,7 +2957,7 @@
 					"see": "own-windows"
 				},
 				"android": "done",
-				"ios": "planned"
+				"ios": "done"
 			},
 			"text": {
 				"en": {
@@ -2972,6 +2972,9 @@
 					"details": "Une page commence par ce que la plupart des gens changent ; le reste attend sous un bouton. Quatre profils prêts, ou un fichier, montrent d’abord le clavier obtenu. Les réglages d’avant peuvent revenir.",
 					"keywords": ["recherche", "réglages", "profils", "annuler"]
 				}
+			},
+			"covers": {
+				"ios": ["allSettings"]
 			}
 		}
 	]

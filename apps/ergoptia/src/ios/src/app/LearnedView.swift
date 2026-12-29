@@ -6,20 +6,22 @@ import SwiftUI
 /// The way to the words or the addresses the keyboard learned. Only the keyboard holds them: it tells the app which ones
 /// they are when iOS lets it, with full access.
 struct LearnedRow: View {
+	let title: String
 	let kind: SettingsCatalog.Kept
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
 		NavigationLink {
-			LearnedView(kind: kind)
+			LearnedView(title: title, kind: kind)
 		} label: {
-			ValueRow(title: kind.title, value: model.known(kind).map { "\($0.count)" } ?? "")
+			ValueRow(title: title, value: model.known(kind).map { "\($0.count)" } ?? "")
 		}
 		.accessibilityIdentifier("known-\(kind.rawValue)")
 	}
 }
 
 private struct LearnedView: View {
+	let title: String
 	let kind: SettingsCatalog.Kept
 	@EnvironmentObject private var model: AppModel
 	@State private var search = ""
@@ -42,12 +44,8 @@ private struct LearnedView: View {
 		}
 		.pageFrame()
 		.searchable(text: $search, prompt: "Chercher")
-		.navigationTitle(kind.title)
+		.navigationTitle(title)
 	}
-}
-
-extension SettingsCatalog.Kept {
-	fileprivate var title: String { self == .words ? "Mots appris" : "Adresses tapées" }
 }
 
 extension AppModel {

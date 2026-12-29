@@ -51,11 +51,12 @@ private enum Swatch {
 
 /// The accents to try, each called by its name.
 struct AccentGrid: View {
+	let title: String
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
 		VStack(alignment: .leading) {
-			Text("Accent")
+			Text(title)
 			LazyVGrid(columns: Swatch.columns, spacing: Swatch.ring * 2) {
 				ForEach(model.catalog.accents, id: \.self) { accent in
 					let isChosen = model.settings.text("cHot") == accent.color
@@ -76,11 +77,12 @@ struct AccentGrid: View {
 
 /// The sets of colors that go together, as a key of each.
 struct SetGrid: View {
+	let title: String
 	@EnvironmentObject private var model: AppModel
 
 	var body: some View {
 		VStack(alignment: .leading) {
-			Text("Palettes")
+			Text(title)
 			LazyVGrid(columns: Swatch.columns, spacing: Swatch.ring * 2) {
 				ForEach(Array(model.catalog.sets.enumerated()), id: \.offset) { i, set in
 					Button {
