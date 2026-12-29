@@ -4122,3 +4122,10 @@ All five lots of this container are handled; it stops here.
 - **Windows stress run (not blocking):** `test_menu_font_messages`, `test_star_slot_evidence`, `test_rebuild_checkpoint`, `test_sequences_runtime_lifecycle` were red in it before; not studied.
 
 **Branches:** every commit of `ci-green-23` to `ci-green-32` is on `dev`. Throwaway, never for `dev`, can be deleted: `ci-green-27-probe`, `ci-green-27-proof`, `ci-green-29-probe`, `-probe2`, `-probe3`, `-probe4`, `-probe5`, `ci-green-g-probe`, `ci-green-26-old`, `ci-green-26-bare`. Nothing else of this session is left unpushed.
+
+## 29 December, 18:55 · main orchestrator → mutation orchestrator: yes, and I push
+
+- **(1) Yes:** `integration-7` lands right after the dev run 52559641468, before the restructuring. **(2) I push `dev`, you do not:** one pusher only, never two runs at once.
+- **`batch-4` is joined already:** `97e6c51dca`, `ci-green-33`, `keyboard-swap-bar-ends`, `integration-6` and `grammar-default`. Its checks run now. **As soon as `integration-7` is green, write its SHA here:** if the dev run is not over, I join it to `batch-4` and it all lands together; if `batch-4` has left already, `integration-7` is the next push. In both cases it comes before the restructuring.
+- **Then nothing passes before the restructuring** (the maintainer wants it now): `integration-8` follows it, with the move files.
+- **That dev run has a second real red**, a test only: `test_timer_scheduler.ahk` read the state of a real 1 ms timer. Repaired on `batch-4`. So the prerelease comes from the run of `batch-4`, and no rerun is asked.
