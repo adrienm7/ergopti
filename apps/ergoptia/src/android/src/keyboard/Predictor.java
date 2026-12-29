@@ -560,6 +560,46 @@ final class Predictor {
 		return k == null ? null : mark(k.text, before + typed);
 	}
 
+	/** This word as the keys were touched, when ★ was, near its edge, and wrote again the letter before; or the word itself. */
+	String starred(String word) {
+		int from = touched.length() - word.length(),
+			at = touched.lastIndexOf(Hotstrings.MAGIC);
+		if (from < 0 || at <= from) return word;
+		String keys = touched.substring(from);
+		at -= from;
+		return keys.replace(Hotstrings.MAGIC.charAt(0), word.charAt(at - 1)).equals(word) ? keys : word;
+	}
+
+	/** What stands for Enter among the keys, where a finger may miss a letter for it. */
+	static final String BREAK = "⏎";
+
+	/**
+	 * The one word that a line break cut in two when a finger missed a letter for Enter, or null.
+	 *
+	 * @param before The text of the line that ended, up to its last space.
+	 * @param left What the keys wrote of the word before the break, and `right` after it.
+	 * @param at Where the finger fell on Enter.
+	 * @param next As correct() is told it.
+	 */
+	String unbroken(String before, String left, float[] at, String right, String next) {
+		if (engine == null || ligated(left + right)) return null;
+		// Enter leaves the touches of the word before it: those of both halves follow each other.
+		float[] both = fell(left + right).places,
+			all = null;
+		if (both != null) {
+			int cut = 2 * left.length();
+			all = new float[both.length + 2];
+			System.arraycopy(both, 0, all, 0, cut);
+			System.arraycopy(at, 0, all, cut, 2);
+			System.arraycopy(both, cut, all, cut + 2, both.length - cut);
+		}
+		// The capital of a line that begins came by itself.
+		String lower = letters.shape(left) == ergopti.dictionary.Letters.Shape.UPPER ? right : letters.toLower(right);
+		if (lower == null) return null;
+		WordEngine.Correction k = engine.mend(apart(before) + left + BREAK + lower, next, strength(), all);
+		return k == null ? null : mark(k.text, before + left);
+	}
+
 	/**
 	 * The one word that a space cut in two at the end of this text, with the capital of its first part; or null.
 	 *
