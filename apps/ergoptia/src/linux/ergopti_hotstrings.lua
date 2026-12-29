@@ -1547,10 +1547,10 @@ local function main()
 	-- A control can change while app ID and window title stay identical. Raw Tab
 	-- and pointer events therefore invalidate the AT-SPI verdict synchronously;
 	-- the periodic loop probes only after the desktop has consumed the event.
-	-- Says why text automation is open or withheld: the log, the diagnostics
-	-- page and a red tray row of a lasting condition.
+	-- Says why text automation is open or withheld: log, diagnostics page, tray row.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
-	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word }))
+	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({
+		on_session_left = require("platform.input.home_row_stage").on_session_left(engine.forget_typed_word) }))
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,

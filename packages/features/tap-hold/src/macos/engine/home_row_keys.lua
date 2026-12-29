@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local Codec = require("core.text.engine.toml_codec")
+local Events = require("tap_hold.engine.home_row_events")
 local Json = require("core.text.engine.json")
 local Outdated = require("settings.engine.migration.outdated")
 local Settings = require("tap_hold.engine.home_row_settings")
@@ -54,6 +55,19 @@ function M.machine(settings, lone_tap_ms)
 		if groups[key.group] and not never[code] and native(code) then machine.codes[native(code)] = true end
 	end
 	return machine
+end
+
+--- Lets go of the modifiers the rules keep as a number and forgets the armed
+--- one-shots: the session locks or sleeps, and they would act on the password. A
+--- modifier Karabiner holds as a key goes up with the finger, which Karabiner sees
+--- on the lock screen too: it has no command to release one.
+--- @param settings table|nil M.read's.
+--- @param set function set(name, value), writing one Karabiner variable.
+function M.let_go(settings, set)
+	if settings == nil or (not settings.enabled and not settings.layer_one_shots) then return end
+	local names = { "nested", "armed" }
+	for _, modifier in ipairs(Events.MODIFIERS) do names[#names + 1] = "armed_" .. modifier.id end
+	for _, name in ipairs(names) do set(Events.name(name), 0) end
 end
 
 return M

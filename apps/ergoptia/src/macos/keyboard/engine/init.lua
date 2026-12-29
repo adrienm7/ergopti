@@ -35,6 +35,7 @@ local Generator   = require("keyboard.engine.runtime.generator")
 local NavLayer    = require("keyboard.engine.layers.nav_layer")
 local KeLifecycle = require("keyboard.adapters.karabiner.ke_lifecycle")
 local KeVariables = require("keyboard.adapters.karabiner.ke_variables")
+local HomeRowKeys = require("tap_hold.engine.home_row_keys")
 local LeaseController = require("keyboard.adapters.karabiner.lease_controller")
 local LeaseContract = require("keyboard.adapters.karabiner.lease_contract")
 local GuardianNotice = require("keyboard.adapters.runtime.guardian_notice")
@@ -5002,7 +5003,7 @@ function M.edit_document(mutate)
 	end)
 	if committed then
 		_state.keyboards_apart = require("tap_hold.engine.keyboards_apart").read(edited, nil, M.TAP_HOLD_KEYS, resolve_user_config())
-		_state.home_row = require("tap_hold.engine.home_row_keys").read(edited, nil, resolve_user_config())
+		_state.home_row = HomeRowKeys.read(edited, nil, resolve_user_config())
 	end
 	return committed
 end
@@ -7228,20 +7229,19 @@ function M.init(file_system)
 
 	-- Wake-from-sleep refresh of the layout-dependent key codes.
 	--
-	-- The input-source watcher above is the only other thing that resolves them, and
-	-- its notification is NOT delivered for a layout that changed while the machine
-	-- was asleep; the TIS layer can also settle differently across a wake. Karabiner
-	-- then remapped the wrong physical keys until the user switched layout by hand.
-	-- The gestures module does the same for its touch device.
+	-- The input-source watcher above, the only other resolver, gets NO notification
+	-- for a layout changed during a sleep, and the TIS layer can settle differently
+	-- across a wake: Karabiner then remapped the wrong keys until a manual switch.
 	local ok_cw, cw = pcall(require, "hs.caffeinate.watcher")
 	if ok_cw and type(cw) == "table" and type(cw.new) == "function" then
 		local wake_epoch = _lifecycle_epoch
 		local wake_candidate = nil
 		local function handle_wake(event)
-			if event ~= cw.systemDidWake and event ~= cw.screensDidUnlock then return end
 			if _wake_watcher ~= wake_candidate or _wake_watcher_committed ~= true then return end
 			if not is_current_lifecycle(wake_epoch) then return end
-
+			local leaves = event == cw.screensDidLock or event == cw.systemWillSleep
+			if leaves and _state.enabled == true then HomeRowKeys.let_go(_state.home_row, KeVariables.set) end
+			if event ~= cw.systemDidWake and event ~= cw.screensDidUnlock then return end
 			-- Renew the exact generation before any layout work. Sleep can fence the
 			-- private watchdog while Hammerspoon still believes the previous state.
 			-- This step is independent and guarded so a layout failure cannot suppress
