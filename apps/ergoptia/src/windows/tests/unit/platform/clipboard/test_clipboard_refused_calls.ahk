@@ -39,6 +39,11 @@ _CRC_WhoHoldsTheLock() {
 		AssertEqual(Who[3], _CRF_With(Answers, _CB_ForeignReaderHolds).Value, Label . ": a foreign reader")
 		AssertEqual(Who[4], _CRF_With(Answers, _CB_RefusalMayPass).Value, Label . ": worth another attempt")
 	}
+	for Ask in [_CB_ForeignReaderHolds, _CB_RefusalMayPass, () => _CB_DescribeClipboardWindow(0)] {
+		Outcome := _CRF_With(_CRC_Holder(0, 0), Ask)
+		AssertEqual(0, _CRF_Asked(Outcome.Names, "GetWindowThreadProcessId"), "no window has no process, question " . A_Index)
+		AssertEqual(0, _CRF_Asked(Outcome.Names, "GetCurrentProcessId"), "nor is it compared, question " . A_Index)
+	}
 	Outcome := _CRF_With(_CRC_Holder(0x99, 4242), CB_DescribeClipboardHolder)
 	AssertEqual(0, Outcome.Value["own"], "another process's window is not this one's")
 	AssertEqual(4242, Outcome.Value["pid"])
@@ -182,6 +187,18 @@ _CRC_APictureKeepsItsSize() {
 }
 Test("clipboard refused calls: a staged picture is loaded at its own size (refused-calls)", _CRC_APictureKeepsItsSize)
 
+_CRC_AFailedPictureIsFreedBeforeTheLog() {
+	Path := _MWR_Bitmap(), Order := []
+	Freed := _MSC_Target("gdi32", "DeleteObject")
+	Refuse := (*) => _CRF_Raise()
+	try _MWT_Override(LoggerError, (*) => Order.Push("log"), () => _MWT_Override(_CB_PublishLoadedBitmap, Refuse,
+		() => _MSC_Recorded(DllCall, () => CB_WriteBitmapFile(Path), (Args) => _MSC_Is(Args, Freed) ? Order.Push("free") : 0)))
+	finally FileDelete(Path)
+	AssertEqual("free,log", _NIL_Join(Order), "the picture is released once, before anything can fail in the log")
+}
+Test("clipboard refused calls: a picture that failed is freed before it is logged (refused-calls)",
+	_CRC_AFailedPictureIsFreedBeforeTheLog)
+
 _CRC_ARefusedPictureCancelsNoOther() {
 	_CBT_WithClipboard(_Body)
 	_Body() {
@@ -218,6 +235,9 @@ _CRC_ASearchStopsWithTheField() {
 		AssertFalse(Outcome.Value, "a run is read to the end of the field, not beyond")
 		Outcome := _CRF_With(Map("GlobalSize", (*) => { Value: 32 }), () => CB_FormatContains(Name, "xxx"))
 		AssertTrue(Outcome.Value, "and up to it")
+		Outcome := _CRF_With(Map("GlobalSize", (*) => { Value: 0 }), () => CB_FormatContains(Name, ""))
+		AssertEqual(0, Outcome.Err, "a field without content is not searched at all")
+		AssertFalse(Outcome.Value)
 	}
 }
 Test("clipboard refused calls: a search stops where the field does (refused-calls)", _CRC_ASearchStopsWithTheField)

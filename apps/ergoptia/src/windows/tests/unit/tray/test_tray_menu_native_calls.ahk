@@ -126,6 +126,7 @@ _TMN_EachReadAsksItsRow() {
 			[() => TrayMenuSubmenuHandle(H, 2), "GetSubMenu " . H . " 2"],
 			[() => TrayMenuHandleItemId(H, 1), "GetMenuItemID " . H . " 1"],
 			[() => TrayMenuHandleItemCaption(H, 2), Caption(2, 3)],
+			[() => TrayMenuHandleItemCaption(H, 1), Label . "1 0 0 1024"],
 			[() => TrayMenuIsSeparatorAt(P.Parent, 1), "GetMenuState " . H . " 1 1024"],
 			[() => TrayMenuItemCaption(P.Parent, 2), "GetMenuItemCount " . H . " | " . Caption(2, 3)],
 			[TrayMenuCancelNavigation, "EndMenu"]] {
@@ -200,6 +201,20 @@ _TMN_CaptureRefusesWhatWindowsRefuses() {
 }
 Test("tray menu native calls: a capture refuses what Windows refuses or changed (menu-native-calls)",
 	_TMN_CaptureRefusesWhatWindowsRefuses)
+
+; A row removed between the two reads: Windows answers 0 and writes nothing.
+_TMN_AnUnwrittenCaptionIsEmpty() {
+	P := _TMA_Probe()
+	H := P.Parent.Handle
+	Gone := (*) => { Value: 0 }
+	Second := Map("GetMenuStringW", (Values, Nth) => Nth == 2 ? { Value: 0 } : 0)
+	AssertEqual("", _TMN_With(Second, () => TrayMenuHandleItemCaption(H, 0)).Value)
+	AssertEqual("", _TMN_With(Map("GetMenuStringW", Gone), () => TrayMenuItemCaption(P.Parent, 0)).Value)
+	Receipt := _TMN_With(Map("GetMenuStringW", Gone), () => TrayMenuFrameNative("capture", P.Parent), true).Value
+	AssertEqual("", Receipt[2][1][1], "a caption nobody wrote is no text")
+}
+Test("tray menu native calls: a caption Windows did not write is empty (menu-native-calls)",
+	_TMN_AnUnwrittenCaptionIsEmpty)
 
 _TMN_OtherReadsSayTheRefusal() {
 	P := _TMA_Probe()

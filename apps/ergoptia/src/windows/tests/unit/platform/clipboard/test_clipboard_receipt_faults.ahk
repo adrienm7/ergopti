@@ -19,7 +19,8 @@ _CPR_Operations() {
 	}
 	Clear() {
 		Receipt := CB_ClearWithReceipt()
-		return [Receipt is Map, Receipt is Map ? Receipt["sequence"] : -1]
+		; Only the sequence: a caller reads nothing else.
+		return [Receipt is Map && Receipt.Count == 1, Receipt is Map ? Receipt["sequence"] : -1]
 	}
 	return Map("a text", Text, "a clear", Clear)
 }

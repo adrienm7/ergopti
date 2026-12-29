@@ -118,7 +118,7 @@ _MSC_PopupIsAskedCornersAndBorder(Count, Key) {
 			All := _MSC_Recorded(DllCall, () => Result := TrayMenuStyle_StylePopup(Hwnd), Accept)
 			Calls := _MSC_Only(All, Dwm)
 			ClassRead := _MSC_Only(All, _MSC_Target("user32", "GetClassNameW"))[1]
-			AssertTrue(ClassRead[7] * 2 <= ClassRead[5].Size, "Windows is never let write past the class buffer")
+			AssertEqual(ClassRead[5].Size, ClassRead[7] * 2, "Windows is told the whole class buffer, and no more")
 			AssertTrue(Result, "both attributes are applied")
 			AssertEqual(Styled + 1, _TrayMenuStyle.Styled)
 			AssertEqual(0, _TrayMenuStyle.LastResult)

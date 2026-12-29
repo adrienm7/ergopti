@@ -113,7 +113,11 @@ _CDF_ARefusedRestoreIsArmedOnce() {
 		AssertTrue(Seen.Length == 1 && Seen[1], "the paste becomes a restore uninterrupted")
 		AssertEqual("restore", Record["kind"])
 		; From here on it is an ordinary restore: its sequence is already bound.
-		AssertFalse(CB_RestorePlainSnapshotEventually(Capture["saved"], Record["auth_sequence"] + 5, Token, "cdf_case"))
+		CBClipboardOwner.restore_debt["attempts"] := 19
+		Lines := _MWT_Logged(() => AssertFalse(CB_RestorePlainSnapshotEventually(Capture["saved"],
+			Record["auth_sequence"] + 5, Token, "cdf_case")))
+		AssertEqual(1, _MWT_Count(Lines, "Restore debt from plain_record_case is still blocked after attempt 20"),
+			"a debt that lasts names the paste that made it")
 		AssertEqual(2, State.Tries, "asking for it again tries again")
 		State.Accept := true
 		AssertTrue(CB_RestorePlainSnapshotEventually(Capture["saved"], Record["auth_sequence"] + 5, Token, "cdf_case"))
@@ -198,6 +202,7 @@ _CDF_OnlyAReadyPasteIsRestored() {
 		Record["phase"] := "ready"
 		AssertTrue(CB_RestorePlainSnapshotEventually(Capture["saved"], Sequence, Token, "cdf_case"))
 		AssertEqual("original", CB_Read())
+		AssertEqual("restore", Record["kind"], "it became an ordinary restore")
 	}
 }
 Test("plain debt faults: only a ready paste is handed to its restore (plain-debt-faults)", _CDF_OnlyAReadyPasteIsRestored)

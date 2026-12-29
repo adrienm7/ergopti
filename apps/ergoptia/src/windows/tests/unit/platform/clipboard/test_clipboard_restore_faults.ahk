@@ -126,6 +126,21 @@ _CRF_ARaisingLockIsNamed() {
 }
 Test("clipboard restore faults: a lock that raises is named and tried again (restore-faults)", _CRF_ARaisingLockIsNamed)
 
+_CRF_ARefusedLockIsLoggedInterruptible() {
+	for Open in [_CRF_Raise, (*) => { Value: 0 }]
+		_CBT_Isolate(_Body.Bind(Open))
+	_Body(Open) {
+		Seen := [], State := _CBT_DebtState(true, 501)
+		Previous := Critical("Off")
+		try _MWT_Override(LoggerWarn, (*) => Seen.Push(A_IsCritical),
+			() => _CRF_With(Map("OpenClipboard", Open), () => _CBT_Debt(State)))
+		finally Critical(Previous)
+		AssertEqual("0", _NIL_Join(Seen), "the log is written once, with the caller's own state back")
+	}
+}
+Test("clipboard restore faults: a refused lock is logged out of the critical section (restore-faults)",
+	_CRF_ARefusedLockIsLoggedInterruptible)
+
 _CRF_AnUnansweredSequenceFreesTheClipboard() {
 	_CBT_Isolate(_Body)
 	_Body() {
@@ -169,11 +184,14 @@ _CRF_AReplacedDebtIsLeftAlone() {
 Test("clipboard restore faults: a debt replaced meanwhile is left alone (restore-faults)", _CRF_AReplacedDebtIsLeftAlone)
 
 _CRF_ASettledDebtArmsNothing() {
-	_CBT_Isolate(_Body)
-	_Body() {
-		State := _CBT_DebtState(true, 501)
-		AssertEqual("0", _NIL_Join(_CBB_Timers(CB_RetryRestoreDebt, () => _CBT_Debt(State))),
-			"a paid debt only stops its retry")
+	for Present in [501, 777]
+		_CBT_Isolate(_Body.Bind(Present))
+	_Body(Present) {
+		State := _CBT_DebtState(true, Present), Answer := 0
+		AssertEqual("0", _NIL_Join(_CBB_Timers(CB_RetryRestoreDebt, () => Answer := _CBT_Debt(State))),
+			"a debt paid, or lost to a newer copy, only stops its retry")
+		AssertTrue(Answer, "and is settled")
+		AssertFalse(CBClipboardOwner.restore_debt is Map)
 	}
 }
 Test("clipboard restore faults: a paid debt arms no retry (restore-faults)", _CRF_ASettledDebtArmsNothing)

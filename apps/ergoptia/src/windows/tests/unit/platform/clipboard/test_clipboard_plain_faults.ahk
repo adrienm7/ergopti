@@ -231,6 +231,8 @@ _CPF_ARetiredRecordOpensNothing() {
 		for Step in [() => _CB_PlainNativeMutationCAS(Record, "payload"), () => _CB_PlainAuthenticate(Record)] {
 			Outcome := _CRF_With(Map(), Step)
 			AssertEqual(0, _CRF_Asked(Outcome.Names, "OpenClipboard"), "step " . A_Index . " of a retired paste")
+			if A_Index == 1
+				AssertTrue(Outcome.Value == Record, "the attempt answers its record")
 		}
 		AssertFalse(Outcome.Value)
 		AssertTrue(_CB_PlainFreeAllocation(Record))

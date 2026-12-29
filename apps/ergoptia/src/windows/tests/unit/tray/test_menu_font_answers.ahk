@@ -97,7 +97,9 @@ _MFA_FontIsTheMenuFontInTheFace() {
 	global _TrayMenuFont
 	Spi := _MSC_Target("user32", "SystemParametersInfoW")
 	Handle := 0
-	Calls := _MSC_Only(_MSC_Recorded(DllCall, () => Handle := _TrayMenuFont_Handle("Tahoma")), Spi)
+	All := _MSC_Recorded(DllCall, () => Handle := _TrayMenuFont_Handle("Tahoma"))
+	Calls := _MSC_Only(All, Spi), Copies := _MSC_Only(All, _MSC_Target("kernel32", "RtlMoveMemory"))
+	AssertEqual(92, Copies[1][7], "a LOGFONTW is copied, and no more")
 	AssertEqual(1, Calls.Length)
 	AssertEqual(0x29, Calls[1][3], "SPI_GETNONCLIENTMETRICS")
 	AssertEqual(504, Calls[1][5], "the Vista NONCLIENTMETRICSW size")
@@ -155,3 +157,23 @@ _MFA_RefusedFontKeepsTheSystemFont() {
 }
 Test("tray menu font answers: a popup whose font is refused keeps the system font",
 	(*) => _TMFL_With("dyslexic", _MFA_RefusedFontKeepsTheSystemFont))
+
+; Without visual styles nothing is themed, whatever the menus' look.
+_MFA_NoVisualStylesNoTheme() {
+	global _TrayMenuFont, _TrayMenuStyle
+	Saved := _TrayMenuStyle
+	_TrayMenuStyle := { Dark: true }
+	_TrayMenuFont_ReleaseTheme()
+	Active := _MSC_Target("uxtheme", "IsThemeActive"), Theme := 1, Lines := 0, Calls := 0
+	try Lines := _MWT_Logged(() => Calls := _MSC_Recorded(DllCall, () => Theme := _TrayMenuFont_Theme(),
+		(Args) => _MSC_Is(Args, Active) ? { Value: 0 } : 0))
+	finally {
+		_TrayMenuStyle := Saved
+		_TrayMenuFont_ReleaseTheme()
+	}
+	AssertEqual(0, Theme)
+	AssertEqual(0, _MSC_Only(Calls, _MSC_Target("uxtheme", "OpenThemeData")).Length, "no theme is asked for")
+	AssertEqual(0, _MWT_Count(Lines, "[ERROR]"), "and none is missed")
+}
+Test("tray menu font answers: without visual styles no theme is opened",
+	(*) => _TMFL_With("dyslexic", (*) => _MFA_NoVisualStylesNoTheme()))

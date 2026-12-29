@@ -53,6 +53,19 @@ _CBB_AReaderHoldsAPasteATenthOfASecond() {
 Test("clipboard bounds: a paste outwaits a reader for a tenth of a second (clipboard-bounds)",
 	_CBB_AReaderHoldsAPasteATenthOfASecond)
 
+_CBB_NoBoundIsNoWait() {
+	global CB_PASTE_READER_WAIT_MS
+	Saved := CB_PASTE_READER_WAIT_MS, Fewest := 50
+	CB_PASTE_READER_WAIT_MS := 0
+	; The clock may advance before the first look, which then ends the wait by itself.
+	try loop 50
+		Fewest := Min(Fewest, 50 - _CBB_Pauses(() => _MWT_Override(_CB_ForeignReaderHolds, (*) => true,
+			_CB_OutwaitForeignReader)).Length)
+	finally CB_PASTE_READER_WAIT_MS := Saved
+	AssertEqual(50, Fewest, "a wait of nothing never pauses")
+}
+Test("clipboard bounds: a bound of nothing waits for nothing (clipboard-bounds)", _CBB_NoBoundIsNoWait)
+
 _CBB_AForeignReaderIsAskedAgain() {
 	Asks := { N: 0 }
 	Pauses := _CBB_Pauses(() => _MWT_Override(_CB_ForeignReaderHolds, (*) => ++Asks.N <= 2, _CB_OutwaitForeignReader))
