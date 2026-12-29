@@ -98,6 +98,13 @@ test('a dead key refused leaves the one being edited chosen', async () => {
 	assert.equal(page.get('[data-dead="acute"]').getAttribute('aria-current'), 'true');
 });
 
+test('a new rule chains to no dead key by itself, whatever their names', async () => {
+	const page = await openSource(BASE + dead('mutated', '´') + dead('grave', '`'));
+	await page.openTool('dead_keys');
+	page.click('[data-dead="grave"]');
+	assert.equal(page.get('#le-rule-next').value, '');
+});
+
 test('a dead key removed then brought back by Undo is not chosen', async () => {
 	const page = await openSource(BASE + dead('acute', '´') + dead('grave', '`'));
 	await page.openTool('dead_keys');

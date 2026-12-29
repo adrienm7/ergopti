@@ -692,7 +692,7 @@ var LayoutEditorPage = (function () {
 		/**
 		 * Commits the edit of the focused field, if any: a field commits on blur, and its
 		 * change must apply to the document it was typed in, before that document is
-		 * replaced or its node leaves the page. A button keeps the focus.
+		 * replaced or its node leaves the page. Any other control keeps the focus.
 		 */
 		function commitFocused() {
 			const focused = document.activeElement;
@@ -700,7 +700,7 @@ var LayoutEditorPage = (function () {
 				focused &&
 				focused !== root &&
 				root.contains(focused) &&
-				focused.matches('input, select, textarea')
+				ERGOPTI_EDIT_HISTORY.inTextField(focused)
 			)
 				focused.blur();
 		}

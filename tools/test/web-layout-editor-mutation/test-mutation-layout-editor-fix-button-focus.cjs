@@ -37,3 +37,17 @@ test('a button that changes the layout keeps the focus', async () => {
 		assert.equal(page.active, page.get(button), button);
 	}
 });
+
+test('a list or a box keeps the focus when a screen reader presses such a button', async () => {
+	const page = await openSource(layer('base', [], 'KeyA = { text = "a" }'));
+	await typeOnKey(page, 'KeyA', 'b');
+	await page.openTool('versions');
+	page.click('#le-version-save');
+	for (const control of ['#le-scope', '#le-function-row'])
+		for (const button of ['#le-version-save', '#le-version-restore-0', '#le-undo']) {
+			page.get(control).focus();
+			// Pressed without moving the focus to the button.
+			page.fire(button, 'click');
+			assert.equal(page.active, page.get(control), `${control} ${button}`);
+		}
+});
