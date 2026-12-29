@@ -21,18 +21,9 @@ const {
 	forgetChildren,
 	tellChildren
 } = require('../../mutation/ahk-child.cjs');
-const {
-	Coverage,
-	instrument,
-	isEmpty,
-	isOf,
-	listDigest,
-	readLogs,
-	readReached,
-	recording,
-	share
-} = require('../../mutation/ahk-coverage.cjs');
+const { Coverage, isEmpty, isOf, listDigest, share } = require('../../mutation/ahk-coverage.cjs');
 const { withoutTestList } = require('../../mutation/ahk-lane.cjs');
+const { instrument, readLogs, readReached, recording } = require('../../mutation/ahk-recorder.cjs');
 const { openRunner } = require('../../mutation/ahk-runner.cjs');
 const { functionAt, listFunctions } = require('../../mutation/ahk-syntax.cjs');
 const { TreeGuard } = require('../../mutation/ahk-tree.cjs');
