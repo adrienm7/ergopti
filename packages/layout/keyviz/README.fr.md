@@ -56,7 +56,7 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
 
 ## API publique
 
-<!-- translates: 06584b2a7138 -->
+<!-- translates: 7dfb5c6817b3 -->
 
 Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est
 `@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte
@@ -115,7 +115,8 @@ et ne sont jamais comprimés ; un trait d’union conditionnel indique où en co
 survol du pointeur ; une touche dessinée comme une figure n’en a pas. Un éditeur passe `onMove({from, to, copy})` pour que
 l’on puisse faire glisser une touche sur une autre. Son `focusKey` désigne la touche qui porte l’arrêt de tabulation du
 clavier. Avec `layerKeys: false`, c’est la page qui décide de l’effet de toutes les touches, y compris les touches mortes
-et les modificateurs :
+et les modificateurs. Sans `onKey` ni `onMove`, un tel clavier explique la seule couche de son `layerState` : il la
+garde, et aucune de ses touches n’est un bouton pour un lecteur d’écran :
 
 ```js
 const keyboard = mountKeyviz(element, {

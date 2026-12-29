@@ -4815,6 +4815,7 @@ var KEYVIZ = (function(exports) {
 		const width = ({ kind, text }) => kind === "caption" ? captionWidth(text) : null;
 		const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 		const overlays = () => state.overlays ?? {};
+		const still = () => state.layerKeys === false && !state.onKey && !state.onMove;
 		function drawOptions() {
 			const { layer, deadKey } = state.layerState;
 			const look = currentLook();
@@ -4822,6 +4823,10 @@ var KEYVIZ = (function(exports) {
 			const options = {
 				...state.options,
 				keys
+			};
+			if (still()) options.labels = {
+				...options.labels,
+				instructions: ""
 			};
 			if (controlled() || layer === "all" && deadKey === null) return {
 				...options,
@@ -4870,18 +4875,21 @@ var KEYVIZ = (function(exports) {
 			root.dataset.look = look;
 			if (typeof state.onMove === "function") root.dataset.movable = "true";
 			else delete root.dataset.movable;
+			const keyRole = still() ? "img" : "button";
 			drawKeys(renderSvgParts(view, {
 				focusId,
 				id,
 				look,
 				ink,
 				width,
-				actionLegend
+				actionLegend,
+				keyRole
 			}));
 			renderToolbar();
 			deadText.textContent = deadPanelText(view);
 			deadClose.textContent = view.labels.deadPanelClose;
 			deadPanel.hidden = view.deadKey === null;
+			deadClose.hidden = still();
 			const unfolded = legend.querySelector(".keyviz-key-legend")?.open ?? legendOpen();
 			legend.innerHTML = state.legend === false ? "" : renderKeyLegend(view, {
 				colors: state.colorLegend ?? null,
@@ -4950,7 +4958,7 @@ var KEYVIZ = (function(exports) {
 		}
 		function activate(keyId) {
 			const key = view.keys.find((candidate) => candidate.id === keyId);
-			if (!key || key.figure) return;
+			if (!key || key.figure || still()) return;
 			focusId = keyId;
 			let action = null;
 			if (state.layerKeys !== false) {
@@ -5056,7 +5064,7 @@ var KEYVIZ = (function(exports) {
 				const wasShown = shownKeyId !== null;
 				hideMagnifier();
 				focusId = keyId;
-				if (apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), true) || wasShown) event.preventDefault();
+				if (!still() && apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), true) || wasShown) event.preventDefault();
 			}
 		}
 		function onPointerOver(event) {

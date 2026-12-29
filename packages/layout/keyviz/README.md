@@ -160,7 +160,9 @@ and the character the key usually types in its corner. The words wrap at a reada
 soft hyphen says where one breaks. The text `held` adds a filled band with what the key does while held.
 A `tooltip` is what a hovering pointer shows; a key drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let
 the reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting
-`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:
+`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included. Without `onKey` or
+`onMove`, such a board explains the one layer of its `layerState`: it keeps that layer, and none of its keys is a
+button to a screen reader:
 
 ```js
 const keyboard = mountKeyviz(element, {
