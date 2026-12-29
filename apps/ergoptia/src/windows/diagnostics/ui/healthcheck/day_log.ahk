@@ -89,7 +89,7 @@ DayLog_Collect(Raw, FileSize, Rules, Context, Limits) {
 		throw TypeError("day_log: the log text is missing.")
 	if (SubStr(Raw, 1, 1) == Chr(0xFEFF))
 		Raw := SubStr(Raw, 2)
-	Raw := StrReplace(Raw, "`r`n", "`n")
+	Raw := StrReplace(Redact_WithoutNul(Raw), "`r`n", "`n")
 	if (Raw == "")
 		return Map("ok", false, "reason", "empty", "bytes", 0, "cap_bytes", Cap)
 	if (SubStr(Raw, -1) != "`n")

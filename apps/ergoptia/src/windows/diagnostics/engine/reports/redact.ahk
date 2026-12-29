@@ -461,6 +461,7 @@ _Redact_Home(Text, Rules, Home, Folded) {
 ; @param Passes {Array} { Needle, Folded, Accept } per pass.
 ; @returns {String}
 _Redact_RunPasses(Text, Passes) {
+	Text := Redact_WithoutNul(Text)
 	for Pass in Passes {
 		if InStr(Text, Pass.Needle, Pass.Folded ? false : true)
 			Text := _Redact_Replace(Text, Pass.Needle, Pass.Folded, Pass.Accept)
@@ -548,6 +549,15 @@ Redact_Prepare(Rules, Context) {
 	if (User != "" && _Redact_CodePointCount(User) >= Rules["min_account_name_length"])
 		Passes.Push({ Needle: User, Folded: Folded, Accept: _Redact_AcceptAccount.Bind(Rules) })
 	return Passes
+}
+
+; A text whose NUL characters became spaces. InStr, StrReplace and StrSplit stop
+; at a NUL, so the rules would miss a secret after it and a log would lose its
+; lines after it; a regular expression reads the whole text.
+; @param Text {String}
+; @returns {String}
+Redact_WithoutNul(Text) {
+	return RegExReplace(Text, "\x00", " ")
 }
 
 ; Redacts one text with passes Redact_Prepare resolved.
