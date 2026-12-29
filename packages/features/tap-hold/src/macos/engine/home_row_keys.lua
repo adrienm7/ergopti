@@ -70,7 +70,7 @@ function M.let_go(settings, set)
 	for _, name in ipairs(names) do set(Events.name(name), 0) end
 end
 
---- Lets go when the session locks or sleeps while Ergoptia drives Karabiner.
+--- Lets go when the session locks or sleeps while the driver runs Karabiner.
 --- @param event any The caffeinate event heard.
 --- @param watcher table hs.caffeinate.watcher, whose fields name the events.
 --- @param state table The bridge's state: `enabled` and `home_row`.
