@@ -14,9 +14,10 @@ local NAME = "hotstrings.engine.catalogue.extension_packs"
 local function with_packs(world, callback)
 	helpers.with_fresh_modules({ NAME, "core.logger.engine.logger", "core.fs.engine.dir",
 		"core.fs.adapters.file_system", "core.text.engine.toml.reader", "core.fs.engine.paths" }, function()
-		local log = { error = {}, warn = {}, success = {}, info = {}, start = {} }
+		local log = { error = {}, warn = {}, success = {}, info = {}, start = {}, debug = {}, sources = {} }
 		package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function(_, level)
-			return function(_, message, ...)
+			return function(source, message, ...)
+				log.sources[source] = true
 				if log[level] then log[level][#log[level] + 1] = string.format(message, ...) end
 			end
 		end })
@@ -370,6 +371,133 @@ helpers.describe("extension discovery, what it says", function()
 			helpers.assert_eq(refusal(Packs.catalogue), "Extension packs were read before discovery")
 			Packs.discover({ "/r" }, memory(BOUND))
 			helpers.assert_eq(log.start, { "Discovering extension packs…" })
+		end)
+	end)
+end)
+
+helpers.describe("extension discovery, each refusal by its reason", function()
+	local function refusal(call, ...)
+		local ok, failure = pcall(call, ...)
+		helpers.assert_eq(ok, false)
+		return failure
+	end
+
+	local cases = {
+		{ "a root no lookup can prove absent", "Extension directory inspection did not commit", function(w)
+			w.attrs["/r/"], w.lstat = nil, { ["/r/"] = { nil, "unavailable" } }
+		end },
+		{ "a root that is a file", "An extension root is not a directory", function(w) w.attrs["/r/"] = FILE end },
+		{ "a root whose listing does not commit", "Extension directory enumeration did not commit", function(w)
+			w.unlisted = "/r/"
+		end },
+		{ "a child whose inspection raises", "Extension child inspection did not commit", function(w)
+			w.throws = { ["/r/p"] = true }
+		end },
+		{ "a manifest read that fails", "Extension manifest read did not commit", function(w)
+			w.files["/r/p/manifest.toml"] = { nil, "error" }
+		end },
+		{ "a manifest read that answers no text", "Extension manifest read did not commit", function(w)
+			w.files["/r/p/manifest.toml"] = { 7, "ok" }
+		end },
+	}
+	for _, case in ipairs(cases) do
+		helpers.it("raises the exact reason for " .. case[1], function()
+			local world = disk()
+			case[3](world)
+			with_packs(world, function(Packs)
+				helpers.assert_eq(refusal(Packs.scan, { "/r/" }), case[2])
+			end)
+		end)
+	end
+
+	helpers.it("orders the packs of one root by folder, whatever the listing order", function()
+		local world = disk()
+		world.dirs["/r/"] = { "q", "p" }
+		world.attrs["/r/q"] = DIR
+		with_packs(world, function(Packs)
+			local found = Packs.scan({ "/r/" })
+			helpers.assert_eq({ found[1].id, found[2].id, found[3] }, { "p", "q" })
+		end)
+	end)
+
+	helpers.it("names an unresolvable shared directory without a position", function()
+		with_packs({ dirs = {} }, function(Packs)
+			package.loaded["core.fs.engine.paths"] = { shared_root = function() return nil end }
+			helpers.assert_eq(refusal(Packs.roots), "The shared extension directory cannot be resolved")
+		end)
+	end)
+
+	helpers.it("refuses every early or repeated step with its own reason", function()
+		with_packs({ dirs = {} }, function(Packs)
+			helpers.assert_eq(refusal(Packs.rescan), "Extension packs were rescanned before discovery")
+			helpers.assert_eq(refusal(Packs.committed), "Extension packs were read before discovery")
+			helpers.assert_eq(refusal(Packs.commit, { packs = {}, routes = {} }),
+				"Extension packs were committed before discovery")
+			helpers.assert_eq(refusal(Packs.routes), "Extension routes were read before discovery")
+			Packs.discover({ "/r" }, memory(BOUND))
+			helpers.assert_eq(refusal(Packs.discover, { "/r" }, memory(BOUND)),
+				"Extension packs were already discovered for this boot")
+			-- Level 2 blames the caller of commit, here pcall itself, which has no position.
+			helpers.assert_eq(refusal(Packs.commit, false), "An extension generation needs its packs and routes")
+		end)
+	end)
+
+	helpers.it("warns, and does not report success, when exactly one pack is left out", function()
+		local packs = { { root = "/r", id = "bad", stems = {}, manifest = "[extension" },
+			{ root = "/r", id = "good", stems = { "x" } } }
+		with_packs({ dirs = {} }, function(Packs, log)
+			helpers.assert_eq(#Packs.discover({ "/r" }, memory(packs)), 1)
+			helpers.assert_eq(log.success, {})
+			helpers.assert_eq(log.warn,
+				{ "Discovered 1 extension(s): 1 hotstring pack(s), 0 bound geometry file(s); 1 left out." })
+		end)
+	end)
+
+	helpers.it("logs every line under its own module and counts what it registered", function()
+		with_packs({ dirs = {} }, function(Packs, log)
+			Packs.discover({ "/r" }, memory(BOUND))
+			Packs.load({ { id = "p", toml_files = { { stem = "a", path = "/a" }, { stem = "b", path = "/b" } } } },
+				{ load_toml = function() return true end })
+			helpers.assert_eq(log.debug, { "Registered 2 extension hotstring pack(s)." })
+			helpers.assert_eq(log.sources, { extension_packs = true })
+		end)
+	end)
+end)
+
+helpers.describe("extension generation signature", function()
+	local function pack(id, dir, toml, bound)
+		local record = { id = id, dir = dir, toml_files = {}, bound_files = {} }
+		for _, path in ipairs(toml or {}) do record.toml_files[#record.toml_files + 1] = { path = path } end
+		for _, path in ipairs(bound or {}) do record.bound_files[#record.bound_files + 1] = { path = path } end
+		return record
+	end
+	local function same(left, right, Packs) return Packs.same({ packs = left }, { packs = right }) end
+
+	helpers.it("keeps the id apart from the folder", function()
+		with_packs({ dirs = {} }, function(Packs)
+			helpers.assert_eq(same({ pack("ab", "c") }, { pack("a", "bc") }, Packs), false)
+		end)
+	end)
+
+	helpers.it("tells two packs apart when only their single hotstring file differs", function()
+		with_packs({ dirs = {} }, function(Packs)
+			helpers.assert_eq(same({ pack("p", "/d", { "/x" }) }, { pack("p", "/d", { "/y" }) }, Packs), false)
+			helpers.assert_eq(same({ pack("p", "/d", { "/x" }) }, { pack("p", "/d", { "/x" }) }, Packs), true)
+		end)
+	end)
+
+	helpers.it("tells two files apart from one file whose name holds a line break", function()
+		with_packs({ dirs = {} }, function(Packs)
+			helpers.assert_eq(same({ pack("p", "/d", { "/u", "/v" }) }, { pack("p", "/d", { "/u\n/v" }) }, Packs), false)
+			helpers.assert_eq(same({ pack("p", "/d", nil, { "/u", "/v" }) }, { pack("p", "/d", nil, { "/u\n/v" }) },
+				Packs), false)
+		end)
+	end)
+
+	helpers.it("keeps one pack's entry apart from the next pack's", function()
+		with_packs({ dirs = {} }, function(Packs)
+			helpers.assert_eq(same({ pack("p", "/a"), pack("tq", "/b") }, { pack("p", "/at"), pack("q", "/b") }, Packs),
+				false)
 		end)
 	end)
 end)
