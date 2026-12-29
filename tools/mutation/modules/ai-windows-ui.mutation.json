@@ -221,7 +221,48 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical with a blank argument turns Critical on, exactly as \"On\" does; checked with a probe under AutoHotkey 2.0."
+			"reason": "_LLM_Menu_NavVariantIsActive: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the active slot and the shown prediction are read just as uninterrupted.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_NavOwnsSpec: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the bound plan and the shown prediction are read just as uninterrupted.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_PrepareNavHotkeys, native owner: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the candidate plan is kept in its slot just as uninterrupted.",
+			"occurrence": 3
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_PrepareNavHotkeys, injected seam: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the variants are bound under their HotIf criterion just as uninterrupted.",
+			"occurrence": 4
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "_LLM_Menu_PublishPreparedNavCandidate: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the menu state and its navigation plan are published just as uninterrupted.",
+			"occurrence": 5
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "LLM_Menu_BindNavHotkeys: a blank argument turns Critical on exactly as \"On\" does (probed under AutoHotkey 2.0), so the prepared plan is checked and published just as uninterrupted.",
+			"occurrence": 6
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
@@ -412,7 +453,16 @@
 			"source": "ScheduleFn := 0, Port := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+			"reason": "ScheduleFn is only handed to LLM_Menu_ScheduleBackendLifecycle, which asks HasMethod(ScheduleFn, \"Call\"): false for 1 as for 0, so SetTimer runs either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "ScheduleFn := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Port is handed to the invalidation and to the scheduled run, which _LLM_Menu_BackendLifecycleCall reads only as « is Map »: 1 selects the production operations as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -440,7 +490,16 @@
 			"source": "_LLM_Menu_BackendIsReadyForUse(DepsReadyFn := 0, ApiReadyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "DepsReadyFn is only asked HasMethod(DepsReadyFn, \"Call\"), false for 1 as for 0: LLM_Deps_IsReady answers either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "_LLM_Menu_BackendIsReadyForUse(DepsReadyFn := 0, ApiReadyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ApiReadyFn is only asked HasMethod(ApiReadyFn, \"Call\"), false for 1 as for 0: the selected API entry answers either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -454,14 +513,32 @@
 			"source": "LLM_Menu_ScheduleBackendLifecycle(ShowUi := true, ScheduleFn := 0, Port := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "ScheduleFn is only asked HasMethod(ScheduleFn, \"Call\"), false for 1 as for 0: SetTimer runs the lifecycle either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_ScheduleBackendLifecycle(ShowUi := true, ScheduleFn := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Port is only bound into LLM_Menu_RunBackendLifecycle, whose every use of it _LLM_Menu_BackendLifecycleCall reads only as « is Map »: 1 selects the production operations as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
 			"source": "LLM_Menu_BootstrapCurrentBackend(ShowUi := true, Port := 0, Intent := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+			"reason": "Port is only handed to LLM_Menu_RunBackendLifecycle, whose every use of it _LLM_Menu_BackendLifecycleCall reads only as « is Map »: 1 selects the production operations as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_BootstrapCurrentBackend(ShowUi := true, Port := 0, Intent := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Intent is only asked « is Map » before it is replaced: 1 is captured anew exactly as 0 is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -475,14 +552,32 @@
 			"source": "LLM_Menu_BootstrapOllama(ShowUi := true, Port := 0, Intent := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+			"reason": "Port goes to the lifecycle operations and to the ready and failed callbacks, whose every use of it _LLM_Menu_BackendLifecycleCall reads only as « is Map »: 1 selects the production operations as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_BootstrapOllama(ShowUi := true, Port := 0, Intent := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Intent is only asked « is Map » before it is replaced: 1 is captured anew exactly as 0 is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
 			"source": "LLM_Menu_OnDepsReady(Intent := 0, Port := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+			"reason": "Intent is only asked « is Map » before it is replaced: 1 is captured anew exactly as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_OnDepsReady(Intent := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Port goes to the lifecycle operations and to the continuation, which hands it back here; every use of it _LLM_Menu_BackendLifecycleCall reads only as « is Map »: 1 selects the production operations as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -496,14 +591,24 @@
 			"source": "LLM_Menu_OnDepsFailed(Message, Intent := 0, Port := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with `is Map`, which 0 and 1 both fail."
+			"reason": "Intent is only asked « is Map » before it is replaced: 1 is captured anew exactly as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
+			"source": "LLM_Menu_OnDepsFailed(Message, Intent := 0, Port := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Port only reaches the deps_failed operation, which _LLM_Menu_BackendLifecycleCall reads only as « is Map »: 1 selects the production operation as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
 			"source": "Intent := _LLM_Menu_CaptureBackendLifecycleIntent(false)",
 			"original": "false",
 			"replacement": "true",
-			"reason": "The captured show_ui flag is never read on the failure path."
+			"reason": "The captured show_ui is read by LLM_Menu_RunBackendLifecycle alone; LLM_Menu_OnDepsFailed keeps this intent to itself and reads only its epoch, backend, entry, model and enabled fields.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
@@ -559,7 +664,24 @@
 			"source": "_LLM_Menu_EnableProbe(Callback, Owner, ProbeFn := 0, StartOwnedFn := 0, OwnedFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
+			"reason": "ProbeFn is only asked HasMethod(ProbeFn, \"Call\"), false for 1 as for 0: LLM_OllamaIsRunning_Async probes either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "_LLM_Menu_EnableProbe(Callback, Owner, ProbeFn := 0, StartOwnedFn := 0, OwnedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StartOwnedFn is only asked HasMethod(StartOwnedFn, \"Call\"), false for 1 as for 0: _LLM_Menu_EnableStartOwned starts the daemon either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
+			"source": "_LLM_Menu_EnableProbe(Callback, Owner, ProbeFn := 0, StartOwnedFn := 0, OwnedFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "OwnedFn is only asked HasMethod(OwnedFn, \"Call\"), false for 1 as for 0: LLM_OllamaManagedOriginRequired answers either way.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
@@ -727,14 +849,24 @@
 			"source": "NavFn := 0, IsPaused := unset, NotifyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+			"reason": "NavFn is only asked HasMethod(NavFn, \"Call\"), false for 1 as for 0: the production navigation binder is bound either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "NavFn := 0, IsPaused := unset, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NotifyFn is only handed to _LLM_Menu_DegradeFirstRestoreHotkeys, which asks HasMethod(NotifyFn, \"Call\"), false for 1 as for 0: NotifierSend tells the user either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
 			"source": "NavFn := LLM_Menu_BindNavHotkeys.Bind(0, 0, 0, (*) => 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The bound function is the binder's LogFn, whose only caller (_LLM_Menu_LogNavBindingFailure) discards its return value."
+			"reason": "The answer of the bound LogFn: its only caller, _LLM_Menu_LogNavBindingFailure, calls it as a statement and drops what it returns.",
+			"occurrence": 4
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
@@ -748,7 +880,16 @@
 			"source": "LLM_Menu_ActivateDeferredHotkeys(ActivateFn := 0, Attempt := 1, ScheduleFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically. The value bound into the retry is tested with HasMethod again."
+			"reason": "ActivateFn is only asked HasMethod(ActivateFn, \"Call\"), here and again in each bound retry: 1 activates the production hotkeys as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ActivateDeferredHotkeys(ActivateFn := 0, Attempt := 1, ScheduleFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ScheduleFn is only asked HasMethod(ScheduleFn, \"Call\"), here and again in each bound retry: 1 leaves the retry to SetTimer as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
@@ -769,14 +910,40 @@
 			"source": "LLM_Menu_ActivateRuntime(ActivateHotkeysFn := 0, ScheduleBackendFn := 0, HealthTimerFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+			"reason": "ActivateHotkeysFn is only asked HasMethod(ActivateHotkeysFn, \"Call\"), here and again in each bound retry: 1 selects _LLM_Menu_RequireFirstRestoreHotkeys as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ActivateRuntime(ActivateHotkeysFn := 0, ScheduleBackendFn := 0, HealthTimerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ScheduleBackendFn is only asked HasMethod(ScheduleBackendFn, \"Call\"), here and again in each bound retry: 1 selects LLM_Menu_ScheduleBackendLifecycle as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ActivateRuntime(ActivateHotkeysFn := 0, ScheduleBackendFn := 0, HealthTimerFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HealthTimerFn is only asked HasMethod(HealthTimerFn, \"Call\"), for the timer and for the first probes: 1 selects SetTimer and fires them as 0 does.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
 			"source": "LLM_Menu_ScheduleHotkeysAwaitingEnable(ScheduleFn := 0, ActivateFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A non-callable (or non-Map) argument takes the same fallback branch whether it is 0 or 1: HasMethod(1, \"Call\") is 0 (probed under Wine) and 1 is no Map, so the omitted argument behaves identically."
+			"reason": "ScheduleFn is only asked HasMethod(ScheduleFn, \"Call\"), here and in the bound activation: 1 leaves the work to SetTimer as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/init.ahk",
+			"source": "LLM_Menu_ScheduleHotkeysAwaitingEnable(ScheduleFn := 0, ActivateFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ActivateFn is only bound into LLM_Menu_ActivateDeferredHotkeys, which asks HasMethod(ActivateFn, \"Call\"): 1 activates the production hotkeys as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/models/models.ahk",
@@ -1165,14 +1332,32 @@
 			"source": "LLM_Menu_CommitNavModifier(Key, Raw, CommitFn := 0, ApplyFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only asked whether it is a Map (or handed to a callee that asks only that or HasMethod): 1 behaves as 0."
+			"reason": "CommitFn is only asked HasMethod(CommitFn, \"Call\"), false for 1 as for 0: _LLM_Menu_CommitNavMutation commits either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "LLM_Menu_CommitNavModifier(Key, Raw, CommitFn := 0, ApplyFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ApplyFn is only asked HasMethod(ApplyFn, \"Call\"), false for 1 as for 0: _LLM_Menu_ApplyNavCommitted applies either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
 			"source": "RejectFn := 0, TransactionPort := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only asked whether it is a Map (or handed to a callee that asks only that or HasMethod): 1 behaves as 0."
+			"reason": "RejectFn is only asked HasMethod(RejectFn, \"Call\"), false for 1 as for 0: ConfigReportPersistenceFailure tells the refusal either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "RejectFn := 0, TransactionPort := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "TransactionPort is only handed to _LLM_Menu_CommitNavMutation, which asks « is Map »: 1 becomes the empty port as 0 does.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
@@ -1214,7 +1399,8 @@
 			"source": "LLM_Menu_NavShiftTabTap(ModifierIsHeldFn := 0, SetActiveIdxFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only asked whether it is a Map (or handed to a callee that asks only that or HasMethod): 1 behaves as 0."
+			"reason": "ModifierIsHeldFn is only handed to LLM_Menu_NavShiftTabSide, which asks HasMethod(ModifierIsHeldFn, \"Call\"): 1 reads GetKeyState as 0 does.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
@@ -1298,14 +1484,48 @@
 			"source": "_LLM_Menu_PrepareNavHotkeys(MenuState := 0, HotkeyFn := 0, HotIfFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only asked whether it is a Map (or handed to a callee that asks only that or HasMethod): 1 behaves as 0."
+			"reason": "MenuState of _LLM_Menu_PrepareNavHotkeys: only asked « is Map »: 1 is replaced by the live menu as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "_LLM_Menu_PrepareNavHotkeys(MenuState := 0, HotkeyFn := 0, HotIfFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HotkeyFn of _LLM_Menu_PrepareNavHotkeys: only asked HasMethod(HotkeyFn, \"Call\"), false for 1 as for 0, so the native owner stays selected.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "_LLM_Menu_PrepareNavHotkeys(MenuState := 0, HotkeyFn := 0, HotIfFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "HotIfFn of _LLM_Menu_PrepareNavHotkeys: only asked HasMethod(HotIfFn, \"Call\"), false for 1 as for 0, so the native owner stays selected.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
 			"source": "LogFn := 0, ResetFn := 0, KeyResolverFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only asked whether it is a Map (or handed to a callee that asks only that or HasMethod): 1 behaves as 0."
+			"reason": "LogFn of _LLM_Menu_PrepareNavHotkeys: only handed to _LLM_Menu_LogNavBindingFailure, which asks HasMethod(LogFn, \"Call\"): 1 writes the driver's log as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "LogFn := 0, ResetFn := 0, KeyResolverFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ResetFn of _LLM_Menu_PrepareNavHotkeys: only asked HasMethod(ResetFn, \"Call\"), false for 1 as for 0: _LLM_Menu_NavNativeHotIf resets the criterion either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "LogFn := 0, ResetFn := 0, KeyResolverFn := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "KeyResolverFn of _LLM_Menu_PrepareNavHotkeys: _LLM_Menu_HotkeyKeyResolverSnapshot uses it only if it is callable or a Map: 1 reads the running layout as 0 does.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
@@ -1347,7 +1567,92 @@
 			"source": "LLM_Menu_BindNavHotkeys(MenuState := 0, HotkeyFn := 0, HotIfFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only asked whether it is a Map (or handed to a callee that asks only that or HasMethod): 1 behaves as 0."
+			"reason": "MenuState of LLM_Menu_BindNavHotkeys: only asked « is Map », here and in _LLM_Menu_PrepareNavHotkeys: 1 is replaced by the live menu as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "global _LLM_Menu_NavSlotPlans := Map(1, [], 2, [])",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The first slot is then missing until a plan is prepared for it, and _LLM_Menu_PrepareNavHotkeys gives a missing slot the same empty plan before it reads it; the extra key is never asked."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "global _LLM_Menu_NavSlotPlans := Map(1, [], 2, [])",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The second slot is then missing until a plan is prepared for it, and _LLM_Menu_PrepareNavHotkeys gives a missing slot the same empty plan before it reads it; the extra key is never asked."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "|| Entry.Get(\"spec\", \"\") !== ExpectedSpec",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The default of an entry without its spec is compared with « ~…Up », « ~…Down » or a chord ending with a digit: neither text is one, so the plan is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "|| !(Entry.Get(\"jump_idx\", -1) is Integer)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The default only meets « is Integer », which -1 and -2 both pass; the next line refuses the missing index."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "|| Entry.Get(\"jump_idx\", -1) != ExpectedJump",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The default stands for a missing index and is compared with a slot from 0 to 10: neither -1 nor -2 is one, so the plan is refused."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "if SeenSpec.Has(ExpectedSpec) || NativeId == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The descriptor check above has already refused an empty native_id and any other that is no hotkey identity."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "SeenSpec[ExpectedSpec] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only SeenSpec.Has is asked: what is stored beside a spec is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "SeenPhysical[PhysicalId] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only SeenPhysical.Has is asked: what is stored beside an identity is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "global _LLM_Menu_NavLastRefusal := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The last refusal is only asked « is Map », which 1 fails as 0 does, and it is reset to 0 before each binding that reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "OpenAttempted := false",
+			"original": "OpenAttempted := false",
+			"replacement": "",
+			"reason": "The first statement of the inner try, which cannot fail, assigns true before the finally reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "FailureDetail := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "It is read only after a caught failure or a failed HotIf close, and both assign it first."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
+			"source": "if OpenAttempted {",
+			"original": "OpenAttempted",
+			"replacement": "(true)",
+			"reason": "The first statement of the inner try, which cannot fail, has always made it true by the time the finally asks."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/transactions.ahk",
