@@ -109,6 +109,33 @@ helpers.describe("text sender restore: a retry that cannot be armed", function()
 		end)
 	end)
 
+	helpers.it("is armed at the second attempt when each way refuses one more time", function()
+		with_sender(function(sender, world)
+			world.hooks = { restore = answers_false, after = no_timer, defer = answers_false }
+			helpers.assert_eq(sender.send("one", CLIPBOARD), false)
+			helpers.assert_eq({ world.text(), world.borrowed() }, { "one", true })
+			world.hooks.after = function() world.hooks.after = nil; return no_timer() end
+			world.hooks.defer = function() world.hooks.defer = nil; return false end
+			helpers.assert_eq(sender.send("two", CLIPBOARD), false)
+			world.hooks = {}
+			world.fire_timers(DELAY)
+			world.run_deferred()
+			assert_given_back(world, "the copy comes back without another paste")
+		end)
+	end)
+
+	helpers.it("gives the user's copy back first when a paste is asked while this one is armed", function()
+		with_sender(function(sender, world)
+			world.hooks.after = function()
+				world.hooks.after = nil
+				helpers.assert_eq(sender.send("inner", CLIPBOARD), true)
+				return no_timer()
+			end
+			sender.send("outer", CLIPBOARD)
+			helpers.assert_eq({ world.restores >= 1, world.payloads }, { true, { "outer", "inner" } })
+		end)
+	end)
+
 	helpers.it("waits for the paste's end, not for the current event, while Cmd+V is queued", function()
 		with_sender(function(sender, world)
 			helpers.assert_eq(sender.send("payload", CLIPBOARD), true)
