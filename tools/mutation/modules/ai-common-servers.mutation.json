@@ -79,7 +79,7 @@
 			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
 			"original": "0",
 			"replacement": "1",
-			"reason": "One operation that only inserts a blank cannot be returned: the correction and the next words are trimmed."
+			"reason": "The two differ only for a list of one operation that inserts a blank. The first inserted token is the first of the correction, which was stripped of its leading blanks, and the next words are appended only after this loop."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
@@ -198,29 +198,6 @@
 		},
 		{
 			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
-			"source": "if not diff_within_limits(\"\", tc) or not diff_within_limits(\"\", nw) then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "The placeholder is seven bytes, and a correction reaches the limit of one text long before the limit of the product of both, so diff_within_limits answers the same for it as for the empty text."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
-			"source": "if not diff_within_limits(\"\", tc) or not diff_within_limits(\"\", nw) then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "The placeholder is seven bytes, and the next words reach the limit of one text long before the limit of the product of both, so diff_within_limits answers the same for it as for the empty text."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
-			"source": "if not diff_within_limits(full_text, tc) or not diff_within_limits(\"\", nw) then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The placeholder is seven bytes, and the cleaned next words reach the limit of one text long before the limit of the product of both, so the last size check answers the same for it as for the empty text."
-		},
-		{
-			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
 			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
 			"original": "#ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2)",
 			"replacement": "false",
@@ -231,7 +208,7 @@
 			"source": "while #ops > 0 and ops[1].type == \"ins\" and is_spacing_only(ops[1].t2) do",
 			"original": "==",
 			"replacement": "~=",
-			"reason": "An operation that is no insertion carries at the front either the first word of the correction, never a blank, or no corrected text at all, so the loop does not run for it either."
+			"reason": "A first operation that is no insertion either carries the first token of the correction, never a blank, or is an erasure without corrected text, for which is_spacing_only answers false; so the loop does not run for it either."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/api/parser_core.lua",
@@ -1806,7 +1783,7 @@
 			"source": "local marks = last > 0 and runs[last].tail or \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Only repeats_opening asks for the closing marks of a text without a word, and it looks at their last character, which is the guillemet itself or nothing that could be one."
+			"reason": "Only repeats_opening asks for the marks of a text without a word, and it only tests whether they end with an opening guillemet. The placeholder is put before the real marks and does not end with one, so the answer is the same."
 		}
 	]
 }

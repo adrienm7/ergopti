@@ -514,14 +514,14 @@
 			"source": "elseif removed > 0 then",
 			"original": "removed > 0",
 			"replacement": "true",
-			"reason": "The count to erase is never negative, and erasing nothing from a text that is not empty cuts it after its last character, which keeps the whole text and its count."
+			"reason": "Only a zero count to erase tells them apart. An empty text was answered by the branch above, and cutting a text that is not empty after its last character keeps the whole text and its count."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/context_buffer.lua",
 			"source": "elseif removed > 0 then",
 			"original": ">",
 			"replacement": ">=",
-			"reason": "Only a zero count to erase tells them apart, and it cuts a text that is not empty after its last character, which keeps the whole text and its count."
+			"reason": "Only a zero count to erase tells them apart. An empty text was answered by the branch above, and cutting a text that is not empty after its last character keeps the whole text and its count."
 		},
 		{
 			"file": "{ai.package}/src/common/engine/policy/failure_class.lua",
