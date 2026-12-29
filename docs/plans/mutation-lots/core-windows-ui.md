@@ -8,10 +8,11 @@ copied from `core-windows.mutation.json`, which keeps them until the lots are jo
 
 ## State on 29 December
 
-First pass, listed equivalents left out and at most two minutes of tests for a mutant: nothing is left alive in 24 of
-the 36 files that have mutants (`ui/tooltip/init.ahk` has none). The nine other files of `ui/tooltip/` and the three
-`terminal_output_*.ahk` remain. The closing run, with `--check-equivalents` and without a time limit, is not done:
-there is no final score yet.
+First pass, listed equivalents left out: nothing is left alive in any of the 36 files that have mutants
+(`ui/tooltip/init.ahk` has none). The 661 open mutants of `terminal_output_custody.ahk` had never been judged: the
+tests beside it kill them. Two toggles of `editors.ahk` had no test of their steps; they have one now.
+
+Under way: the closing run, with `--check-equivalents` and without a time limit. There is no final score yet.
 
 ## Command
 
@@ -20,6 +21,11 @@ One file at a time, the report outside the checkout:
     node tools/mutation/run.cjs tools/mutation/modules/core-windows-ui.mutation.json \
       --file='apps/ergoptia/src/windows/core/ui/<file>.ahk' \
       --check-equivalents --rejudge-unnamed --report=<outside the checkout>.json
+
+For `terminal_output_*.ahk`, `--workers=2`: `test_terminal_output_custody.ahk` keeps memory at each run, a process that
+judges many mutants passes 3.5 GB, and four of them end by the memory limit of a machine of 16 GB. A first run whose
+`tests` only name the folder of the file (not to be committed) finds the kills in minutes; they stay valid for the full
+list, and a survivor is judged again by all of it.
 
 ## To try on a real machine
 
