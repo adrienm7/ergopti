@@ -2969,6 +2969,41 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "a property that parses fills the sixteen bytes, and one that does not is refused"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/vision/region_select.ahk",
+			"source": "if IsObject(RegionSelectOwner.timer)",
+			"original": "IsObject(RegionSelectOwner.timer)",
+			"replacement": "(true)",
+			"reason": "the timer is set with the overlay in one start, and an end without an overlay has already returned"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/vision/screen_vision.ahk",
+			"source": "try FileAppend(\"\", ScreenVisionOwner.queue . \"\\stop\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the worker only asks whether the stop file is there and never reads it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/vision/screen_vision.ahk",
+			"source": "if IsObject(ScreenVisionOwner.handle)",
+			"original": "IsObject(ScreenVisionOwner.handle)",
+			"replacement": "(true)",
+			"reason": "without a worker the call fails inside its own try, and nothing else is asked of it"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/vision/screen_vision.ahk",
+			"source": "if !DirExist(Root)",
+			"original": "!DirExist(Root)",
+			"replacement": "(false)",
+			"reason": "a folder that is not there has no entry to walk over"
+		},
+		{
+			"file": "{ergoptia.windows}/platform/system/vision/screen_vision.ahk",
+			"source": "loop files, ScreenVisionOwner.queue . \"\\capture-*.png\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "a walk over files takes files only unless told otherwise"
 		}
 	]
 }
