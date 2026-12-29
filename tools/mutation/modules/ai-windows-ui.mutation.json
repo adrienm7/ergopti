@@ -1674,6 +1674,43 @@
 			"occurrence": 15
 		},
 		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "_LLM_Menu_ModifiersStringToArray(val_raw)) : false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "ValModifiers of the feature tree is only asked whether it is a String just below, which neither value is: the stored modifiers are refused and logged either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "? _LLM_Menu_DeserializeUserProfiles(raw) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Profiles is only asked whether it is an Array just below, which neither value is: the stored profiles are refused and logged either way."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "Value := (arr is Array) ? _LLM_Menu_ModifiersArrayToString(arr) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Value of the validation modifiers is only asked whether it is a String on the next line, which neither value is: the option is withdrawn and logged either way.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "Value := (arr is Array) ? _LLM_Menu_ModifiersArrayToString(arr) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Value of the navigation modifiers is only asked whether it is a String on the next line, which neither value is: the option is refused and logged either way.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "arr := (arr is Array) ? LLM_Option_NormalizeStringArray(arr, true) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The list of disabled applications is only asked whether it is an Array on the next line, which neither value is: the option is refused and logged either way."
+		},
+		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
 			"source": "LLM_Menu_BuildTriggerMenu(InstantCommand := unset, AfterCommand := unset, PrivacyCommands := 0,",
 			"original": "0",
@@ -3268,6 +3305,13 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "A user profile's id: every reader of these ids, the native owner's clone included, only asks .Has."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/profiles.ahk",
+			"source": "? _LLM_Menu_BuildProfileHotkeyPlan(SelectFn, KeyResolverFn) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "CandidatePlan is first asked whether it is an Array, which neither value is: the error it raises is caught, and only a success hands the plan on."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
