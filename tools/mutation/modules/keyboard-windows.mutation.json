@@ -2248,22 +2248,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
-			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "SIHO_StopOwned with token 0: tokens are counted from 1, so the register holds no 0 and Has refuses it with the same false",
-			"occurrence": 1
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
-			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "SIHO_Unregister with token 0: tokens are counted from 1, so the register holds no 0 and Has refuses it with the same false",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
 			"source": "if Groups > 0 {",
 			"original": ">",
 			"replacement": ">=",
@@ -2275,13 +2259,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "the end key is one character long here, and a string of one character never holds the unit 0"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
-			"source": "return Token is Integer && Token > 0 && _SIHO_Owners.Has(Token)",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "the register holds no number 0, so Has already answers for it"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
