@@ -326,7 +326,9 @@ _TSWE_Authorization() {
 Test("updater swap: only a live worker of a running driver may replace it", _TSWE_Authorization)
 
 _TSWE_ExitRetries() {
-	_TSWE_With(Check)
+	Armed := []
+	; The test runs each retry itself: a real one, 100 ms later, would come between two steps.
+	_TSWE_With(Check, [[TimerArmOneShotMs, (Fn, Ms) => (Armed.Push([Fn, Ms]), true)]])
 	Check(Install, Stand, Owner) {
 		_Updater_DeferExitIntentRetry()
 		AssertEqual(0, Owner["ExitRetryCount"], "the user's own exit is not asked again")
@@ -335,7 +337,11 @@ _TSWE_ExitRetries() {
 		Gate(Reason, Code) => (Asked += 1, Codes .= Code, Asked == 1 ? _Updater_DeferExitIntentRetry() : 0, 1)
 		OnExit(Gate, -1)
 		try {
+			AssertEqual(0, Armed.Length)
 			SetTimer(() => _Updater_RequestExitForIntent(Owner["Id"]), -1)
+			SwapStand_Until(() => Armed.Length == 1, "a refused exit plans another")
+			AssertEqual(UPDATER_SWAP_EXIT_RETRY_MS, Armed[1][2])
+			SetTimer(Armed[1][1], -1)
 			SwapStand_Until(() => Asked == 2, "a refused exit is asked again")
 		} finally
 			OnExit(Gate, 0)
@@ -343,10 +349,13 @@ _TSWE_ExitRetries() {
 		AssertEqual(1, Owner["ExitRetryCount"])
 		Owner["ExitRetryCount"] := 49
 		AssertTrue(_TSWE_Shutdown(Owner["Id"], () => (_Updater_DeferExitIntentRetry(), _Updater_ClearExitInvocation(0))))
-		AssertTrue(_UpdaterSwapOwner is Map, "fifty tries are allowed")
+		AssertEqual(UPDATER_SWAP_EXIT_RETRY_MS, Armed[2][2], "fifty tries are allowed")
+		AssertTrue(_UpdaterSwapOwner is Map)
 		Owner["ExitRetryCount"] := 50
-		Log := UpdaterLog_Of(() => (_TSWE_Shutdown(Owner["Id"], _Updater_DeferExitIntentRetry),
-			SwapStand_Until(() => !(_UpdaterSwapOwner is Map), "the update is given up")))
+		_TSWE_Shutdown(Owner["Id"], _Updater_DeferExitIntentRetry)
+		AssertEqual(3, Armed.Length)
+		Log := UpdaterLog_Of(Armed[3][1])
+		AssertFalse(_UpdaterSwapOwner is Map, "the update is given up")
 		AssertContains(Log, "aborted: shutdown refusal gates did not clear inside the bounded retry budget.")
 		AssertEqual(1, Stand.Ended.Length)
 	}

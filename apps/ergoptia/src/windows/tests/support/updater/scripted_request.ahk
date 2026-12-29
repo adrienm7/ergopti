@@ -131,7 +131,7 @@ UpdaterLog_Of(Fn) {
 ; @param DuringExit {Func} What the shutdown does before it is refused.
 ; @returns {Integer}
 UpdaterExit_Asked(Fn, DuringExit := () => 0) {
-	Asked := 0, Ended := false
+	Asked := 0, Ended := false, Total := 0
 	Refuse(*) => (Asked += 1, DuringExit(), 1)
 	Run() {
 		try
@@ -148,12 +148,14 @@ UpdaterExit_Asked(Fn, DuringExit := () => 0) {
 	try {
 		SetTimer(Run, -1)
 		TestTimersAwait(Settle)
+		; An exit a timer asks for after the end is not Fn's.
+		Total := Asked
 		AssertTrue(Ended, "the call never ended")
 	} finally {
 		SetTimer(Run, 0)
 		OnExit(Refuse, 0)
 	}
-	return Asked
+	return Total
 }
 
 ; Runs Fn while some functions answer what the test wrote, even when the driver
