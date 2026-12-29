@@ -211,7 +211,7 @@ Test("screenshots retries: a window closed meanwhile is reported", _GShot_With.B
 
 ; A process of its own: every other test here moves the counters.
 _GShotR_FirstNumbers() {
-	Lines := StrSplit(Trim(_GMNU_RunChild("gestures\adapters\screenshots.ahk", [
+	Lines := StrSplit(Trim(_GMNU_RunChild(_DriverProductionFileForSymbol("GestureScreenshotPath"), [
 		"DriverPid := 42",
 		'EnvSet("USERPROFILE", A_ScriptDir)',
 		'Note(GestureScreenshotPath())',
