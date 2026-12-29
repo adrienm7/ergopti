@@ -118,7 +118,9 @@ those gates are deferred with that command, never passed.
 - `ahk-parse` loads `Ergoptia.ahk`, `tests/run_all.ahk` and
   `tests/e2e/run_e2e.ahk`, then starts the real driver in three states (20 s);
 - `ahk-suite` loads the same three, then runs the change's test files and every meta
-  test, over one disposable Wine desktop per CPU;
+  test, over one disposable Wine desktop per CPU. A time budget cuts from the end: the
+  tests that name nothing of the change come last, and the next run on the commit starts
+  with the files the budget left out;
 - `ahk-e2e` runs the end-to-end corpus.
 
 `tools/test/ahk-wine-ledger.json` lists the tests Wine cannot pass, each with
