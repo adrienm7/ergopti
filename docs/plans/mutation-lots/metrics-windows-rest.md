@@ -14,8 +14,9 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
 
 - **29 December, in progress: the final run of every file**, with every test and with
   the equivalents judged again. A line of the table that says "to do" has not had it yet.
-  `ledger_purge.ahk`, `purge_receipts.ahk` and `constants.ahk` are done;
-  `maintenance.ahk` and `set_aside.ahk` come next, then the other privacy files.
+  The files of the journal upkeep and four of the privacy files are done, over the list of
+  the repaired mutation tool (`statement-hole.md`); the other privacy files come next.
+  `text_migration.ahk` has 14 survivors, under way.
   `display.ahk` runs last, because its mutants run one at a time.
 - `display.ahk` was judged for the first time against the tests of its own folder: 743
   killed, 33 survivors. Each has a test or a reason since; no run has confirmed it yet.
@@ -37,6 +38,9 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
   passes the padding of AES-CBC about once in 250 draws, which gives the empty answer
   that was seen. The fixed salt of `90d0db9680` ended it. With that salt it did not come
   back in any suite of this lot.
+- One verdict was thrown away: `test_klr_rebuild_publication.ahk`, of the reader lot, is red
+  now and then under Wine without any mutant (its fixture needs a replaced file to get a new
+  identity). It "killed" an equivalent of `ledger_purge.ahk`, which is judged again.
 
 ## Decisions taken
 
@@ -185,15 +189,15 @@ Killed over all but the equivalent and the invalid ones.
 | `{metrics}/src/windows/engine/journal/journal.ahk`              | -        | -      | 35         | -        | to do          |
 | `{metrics}/src/windows/engine/journal/ledger_version.ahk`       | -        | -      | 2          | -        | to do          |
 | `{metrics}/src/windows/engine/journal/llm_journal.ahk`          | -        | -      | 14         | -        | to do          |
-| `{metrics}/src/windows/engine/journal/maintenance.ahk`          | -        | -      | 6          | -        | to do          |
+| `{metrics}/src/windows/engine/journal/maintenance.ahk`          | 100.00 % | 207    | 6          | 0        | final          |
 | `{metrics}/src/windows/engine/journal/next_driver.ahk`          | -        | -      | 0          | -        | to do          |
 | `{metrics}/src/windows/engine/journal/owner.ahk`                | -        | -      | 6          | -        | to do          |
 | `{metrics}/src/windows/engine/journal/prefetch.ahk`             | -        | -      | 13         | -        | to do          |
 | `{metrics}/src/windows/engine/journal/prefetch_seed.ahk`        | -        | -      | 0          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/purge_receipts.ahk`       | 100.00 % | 98     | 1          | 0        | final          |
+| `{metrics}/src/windows/engine/journal/purge_receipts.ahk`       | 100.00 % | 99     | 1          | 0        | final          |
 | `{metrics}/src/windows/engine/journal/rollover.ahk`             | -        | -      | 19         | -        | to do          |
 | `{metrics}/src/windows/engine/journal/row_format.ahk`           | -        | -      | 2          | -        | to do          |
-| `{metrics}/src/windows/engine/journal/set_aside.ahk`            | -        | -      | 11         | -        | to do          |
+| `{metrics}/src/windows/engine/journal/set_aside.ahk`            | 100.00 % | 116    | 11         | 0        | final          |
 | `{metrics}/src/windows/engine/journal/sql.ahk`                  | -        | -      | 13         | -        | to do          |
 | `{metrics}/src/windows/engine/journal/sql_append.ahk`           | -        | -      | 27         | -        | to do          |
 | `{metrics}/src/windows/engine/json.ahk`                         | -        | -      | 0          | -        | to do          |
@@ -202,10 +206,10 @@ Killed over all but the equivalent and the invalid ones.
 | `{metrics}/src/windows/engine/perf/hotpath_profiler.ahk`        | -        | -      | 16         | -        | to do          |
 | `{metrics}/src/windows/engine/perf/phase_stats.ahk`             | -        | -      | 6          | -        | to do          |
 | `{metrics}/src/windows/engine/privacy/hotstring_family.ahk`     | 100.00 % | 15     | 1          | 0        | final          |
-| `{metrics}/src/windows/engine/privacy/ledger_purge.ahk`         | 100.00 % | 603    | 29         | 0        | final          |
+| `{metrics}/src/windows/engine/privacy/ledger_purge.ahk`         | 99.01 %  | 598    | 29         | 6        | new tests only |
 | `{metrics}/src/windows/engine/privacy/roi_prune.ahk`            | 100.00 % | 103    | 10         | 0        | final          |
-| `{metrics}/src/windows/engine/privacy/text_cipher.ahk`          | -        | -      | 11         | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/text_migration.ahk`       | -        | -      | 11         | -        | to do          |
+| `{metrics}/src/windows/engine/privacy/text_cipher.ahk`          | 100.00 % | 230    | 11         | 0        | final          |
+| `{metrics}/src/windows/engine/privacy/text_migration.ahk`       | 98.60 %  | 984    | 11         | 14       | final          |
 | `{metrics}/src/windows/engine/privacy/text_migration_check.ahk` | -        | -      | 1          | -        | to do          |
 | `{metrics}/src/windows/engine/privacy/text_migration_sql.ahk`   | -        | -      | 6          | -        | to do          |
 | `{metrics}/src/windows/engine/privacy/trigger_roi.ahk`          | -        | -      | 14         | -        | to do          |

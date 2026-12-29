@@ -569,6 +569,12 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	472	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	486	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	535	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	survived	string	"'"	""
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	survived	string	"'"	""
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	358	survived	boolean	true	false
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	362	survived	comparison	>	>=
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	363	survived	assignment	Next := End	
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	364	survived	arithmetic	-	+
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	18	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	33	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/roi_prune.ahk	45	equivalent-recorded	string	"On"	""
@@ -601,6 +607,20 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/text_migration.ahk	911	equivalent-recorded	assignment	KLMigration.commitPending := 0	
 {metrics}/src/windows/engine/privacy/text_migration.ahk	965	equivalent-recorded	statement	Stage.Close()	
 {metrics}/src/windows/engine/privacy/text_migration.ahk	1021	equivalent-recorded	assignment	KLMigration.syncPending := false	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	497	survived	condition	IsObject(KLMigration.readFh)	(true)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	499	survived	condition	IsObject(KLMigration.writeFh)	(true)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	537	survived	condition	!IsObject(KLMigration.writeFh)	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	599	survived	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	721	survived	condition	_KL_Mig_PauseRequested()	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	744	survived	condition	_KL_Mig_PauseRequested()	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	753	survived	condition	_KL_Mig_PauseRequested()	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	757	survived	condition	_KL_Mig_PauseRequested()	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	759	survived	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	903	survived	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	905	survived	condition	!FSExists(Keystats.data_sql_path)	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	956	survived	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	964	survived	condition	IsObject(Stage)	(true)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	964	survived	condition	IsObject(Stage)	(false)
 {metrics}/src/windows/engine/privacy/text_migration_check.ahk	94	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	33	equivalent-recorded	arithmetic	+	-
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	55	equivalent-recorded	boolean	true	false
