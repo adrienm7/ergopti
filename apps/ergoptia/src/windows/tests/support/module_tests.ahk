@@ -436,6 +436,7 @@ IsModuleTest(Name) {
 		Names["unit/ai/servers/test_local_server_results.ahk"] := true
 		Names["unit/ai/servers/test_local_server_scan_contract.ahk"] := true
 		Names["unit/ai/servers/test_local_server_scope_cohort.ahk"] := true
+		Names["unit/ai/servers/test_local_server_search_uninterrupted.ahk"] := true
 		Names["unit/ai/servers/test_local_server_source_operations.ahk"] := true
 		Names["unit/ai/servers/test_local_server_sweep_admission.ahk"] := true
 		Names["unit/ai/servers/test_local_server_sweep_contract.ahk"] := true
@@ -2491,6 +2492,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_results.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_scan_contract.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_scope_cohort.ahk
+#Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_search_uninterrupted.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_source_operations.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_sweep_admission.ahk
 #Include ../../../../../../packages/services/ai/tests/windows/unit/servers/test_local_server_sweep_contract.ahk

@@ -126,3 +126,16 @@ _LQU_DefaultModel() {
 	AssertTrue(Models[Name]["ollama"] != "", "and Ollama can download it")
 }
 Test("AI defaults: the first model proposed is one the catalogue can download", _LQU_DefaultModel)
+
+; A private file whose deletion raises stays owed, even after one that went.
+_LQU_CleanupRaises() {
+	Refusing(Path) {
+		if (Path == "kept")
+			throw OSError("sharing violation")
+		return true
+	}
+	Owed := _LLM_CurlTryCleanupPaths(["gone", "kept", "gone too"], Refusing)
+	AssertEqual(1, Owed.Length)
+	AssertEqual("kept", Owed[1])
+}
+Test("AI private files: one that could not be deleted is tried again later", _LQU_CleanupRaises)

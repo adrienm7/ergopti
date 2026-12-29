@@ -62,6 +62,17 @@ _LXJ_CacheEndsLocalRequests() {
 }
 Test("LLM journal: an answer from the cache ends the local requests", _LXJ_CacheEndsLocalRequests)
 
+; Predictions switched off arm no timer, whatever the input.
+_LXJ_OffArmsNothing() {
+	for Enabled in [false, true]
+		_LXA_Run(Map("enabled", Enabled, "debounce_ms", 300), _Body.Bind(Enabled))
+	_Body(Enabled, World) {
+		Decision := _LLM_Engine_PlanInput(Map("cause", "typing", "ends_word", true))
+		AssertEqual(Enabled ? "arm" : "skip", Decision["action"], Enabled ? "switched on" : "switched off")
+	}
+}
+Test("LLM journal: typing plans no request while predictions are off", _LXJ_OffArmsNothing)
+
 ; What each way of asking hands to the calls that answer it.
 _LXJ_RequestRecord() {
 	for Row in [["batch_advanced", _LLM_Engine_DispatchBatch, true], ["advanced", _LLM_Engine_DispatchVariant, false]]
