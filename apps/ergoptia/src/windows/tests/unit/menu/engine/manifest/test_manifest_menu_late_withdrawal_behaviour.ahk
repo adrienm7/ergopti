@@ -122,6 +122,30 @@ _MMLW_Guard(Root, Key, Make, Owned) {
 	AssertEqual("refused 0 asked 0", Answer . " asked " . Asked.N, "a guard replaced while the markers are read")
 	AssertEqual(0, Owned.Length)
 }
+; Counts the looks after which a construction still reads its result template,
+; though the root moved and no longer declares it.
+_MMLW_Result(Root, Key, Make, Owned) {
+	Frame := Root[Key]["result_frame"], Rows := Root[Frame], Late := 0
+	Build() {
+		try return Make()
+		catch
+			return "thrown"
+	}
+	_MMWS_At(0, () => 0, Build, &Total)
+	loop Total {
+		At := A_Index
+		Text := _MMDG_Lines(() => _MMWS_At(At, () => (Root.Delete(Frame), Root.Extra := 1), Build, &Looks))
+		Root[Frame] := Rows
+		if Root.HasOwnProp("Extra")
+			Root.DeleteProp("Extra")
+		Late += InStr(Text, "child template '" . Frame . "'") ? 1 : 0
+	}
+	AssertTrue(Late > 0, "the frame is read at last")
+	; Those four end the last check itself, after it has compared the root.
+	AssertTrue(Late <= 4, Late . " looks let a moved root's result template be read")
+}
+Test("late withdrawal: a result template is not read from a moved root", () => _MMXC_With(_MMLW_Result))
+
 Test("late withdrawal: a replaced guard is not asked about the marker owners", () => _MMXC_With(_MMLW_Guard))
 
 

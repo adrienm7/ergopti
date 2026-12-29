@@ -259,7 +259,10 @@ _MMSD_Recipes(Root, Key, Make, Owned) {
 			Answer := "thrown " . Failure.Message
 		AssertEqual("refused 0", Answer, Why)
 	}
-	Refused(MMSDMap(), "a recipe that answers nothing")
+	Silent := MMSDMap()
+	for Field, Value in Shipped
+		Silent[Field] := Value
+	Refused(Silent, "a recipe that answers nothing")
 	Listed := MMSDList(), Listed.Push(Program*)
 	Changed := Shipped.Clone(), Changed["program"] := Listed
 	Refused(Changed, "a program that cannot be walked")

@@ -35,12 +35,12 @@ The final run takes no `--quick` and no `--mutant-budget`, and adds `--check-equ
 
 ## Under way
 
-- Nine files read 100 % at their last quick measure. `helpers.ahk`, `population.ahk` and
-  `manifest_reader.ahk` had four mutants left, each with a committed test, not measured again yet.
-- `manifest_menu.ahk`: of its 1,039 open mutants, 477 belong to the frame path left alone and
-  562 to this lot. The tests of these are committed and pass under Wine; the eight parts are
-  being measured again.
-- Not done yet: the second reading of the equivalents of `manifest_menu.ahk`, and the final run.
+- Every file reads 100 % at its last quick measure, but for the frame path of `manifest_menu.ahk`,
+  left alone: 416 of its mutants stay open. The last two of this lot have a committed test, not
+  measured again yet.
+- The equivalents of `manifest_menu.ahk` were read by a second reader: 60 of 280 were refuted
+  by an input of theirs. Each of these has a test now, and left the list.
+- Not done yet: the statements the mutation tool left out until 29 December, and the final run.
 
 ## Decisions taken
 
