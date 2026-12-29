@@ -37,8 +37,8 @@ final class Pen extends Way {
 		MANY_STROKES = 4;
 	private static final float LONG = 6,
 		INSIDE = GRID - 1 - 1e-6f;
-	/** What the letters likely there weigh beside the drawing, and the share of a letter no word has there: measured. */
-	private static final double WEIGHT = .7,
+	/** What the letters likely there weigh beside the drawing, and the share of a letter no word has there: MeasurePen.java. */
+	private static final double WEIGHT = .9,
 		UNLIKELY = 1e-3;
 	/** What the bar shows of a letter not ended yet. */
 	private static final int SHOWN = 3;

@@ -39,9 +39,9 @@ and Enter do. The key `#` makes the area read digits. Nothing drawn is kept or s
   J. Vilar, under CC BY 4.0. The letters are not in this repository: `train-pen.cjs` takes their file.
 - **What it reads**: of 20 other writers, 90.7 % of the letters (96.8 % are among its first three) and 98.5 % of the
   digits. Those are letters alone, written with a pen on a tablet, not with a finger on a phone.
-- **The word helps**: the letters likely there count beside the drawing. With the two letters before as the only help, and
-  the frequencies of the French corpora, the letters read right go from 89.7 to 94.2 %. The phone uses its words instead,
-  which is not measured.
+- **The word helps**: the letters likely there count beside the drawing, for 0.9 of what it says. With the words of the
+  phone, on 4,000 sentences they never learned from, drawn by the 20 other writers (`MeasurePen.java`), the letters read
+  right go from 90.1 to 96.0 % in French and from 89.5 to 95.3 % in English; 98.8 and 98.4 % are among the first three.
 - After Backspace, the same drawing is not read as the same letter again.
 - A capital comes from Shift. « é » can be drawn; it and four other accented letters have a key.
 
