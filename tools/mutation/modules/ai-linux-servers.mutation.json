@@ -852,13 +852,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "local acquiring,early=false,false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Nothing can reach retire before acquiring is assigned."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
 			"source": "if state=='closed' then return end",
 			"original": "'closed'",
 			"replacement": "\"\"",
@@ -901,18 +894,18 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
-			"source": "if handle then if canceled then retire()elseif early then fired()end end",
-			"original": "handle",
-			"replacement": "true",
-			"reason": "With no handle, both canceled and early are false."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
 			"source": "if acquiring or state=='acquiring' or state=='unknown' then return false end",
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 1,
 			"reason": "The operation is returned only after acquiring is cleared, and a callback fired before that is only noted, so retire always sees acquiring false and a state other than 'acquiring'."
+		},
+		{
+			"file": "{ai.package}/src/linux/engine/local_servers/owned_timer.lua",
+			"source": "local acquiring,early=false,nil",
+			"original": "false",
+			"replacement": "true",
+			"reason": "acquiring is assigned true before create; on the refused admission before it, the state is already closed and retire() returns on that first"
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/runtime_source.lua",
@@ -1332,27 +1325,6 @@
 			"replacement": "2",
 			"occurrence": 3,
 			"reason": "The step counter is local to one operation and only compared for equality with the value read on the next line; adding two still gives the lookup a number no earlier step had."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
-			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
-			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/ollama/local_model_probe.lua",
-			"source": "if type(capture) ~= \"function\" or type(current) ~= \"function\" then return false end",
-			"original": "type(capture) ~= \"function\" or type(current) ~= \"function\"",
-			"replacement": "false",
-			"reason": "Both locals are asserted to be functions at load and never reassigned, so the condition is always false."
 		}
 	]
 }
