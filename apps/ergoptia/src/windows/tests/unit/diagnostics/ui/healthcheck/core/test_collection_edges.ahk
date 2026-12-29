@@ -258,6 +258,7 @@ _HCED_Receipts(D) {
 	AssertEqual(0, _HCED_Receipt(D, "", Map()), "an empty file is none")
 	for Key in ["schema_version", "session_id", "archive_committed", "bytes", "sha256"]
 		AssertEqual(0, _HCED_Receipt(D, "x", Map("other", 1), Key), "without " . Key)
+	AssertEqual(0, _HCED_Receipt(D, "x", Map("sha256", "none")), "no digest")
 }
 Test("collection session: a receipt with a field replaced is refused (collection-receipts)",
 	_HCED_Session.Bind(_HCED_Receipts))

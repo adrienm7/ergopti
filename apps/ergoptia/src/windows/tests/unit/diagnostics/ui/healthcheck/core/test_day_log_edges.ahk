@@ -27,6 +27,8 @@ _HCDE_Grown() {
 	Grown := _HCDL_Collect("abcdefghij", _HCDL_Limits(10), 10)
 	AssertEqual(false, Grown["ok"])
 	AssertEqual(10, Grown["cap_bytes"])
+	Empty := _HCDL_Collect("`n", _HCDL_Limits())
+	AssertEqual("1 0 0", Empty["ok"] . " " . Empty["lines"] . " " . Empty["bytes"], "a log of one empty line")
 	Private := Chr(0xE000)
 	AssertEqual(Private . Chr(0x2026), _DayLog_Cut(Private . "a", 1), "a private character is one character")
 }

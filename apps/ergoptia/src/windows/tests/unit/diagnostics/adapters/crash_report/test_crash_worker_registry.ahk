@@ -10,6 +10,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\..\..\support\platform_child.ahk
+
 ; A registry that records whether each access ran in a critical section.
 class _CWRG_Registry extends Map {
 	Loose := 0
@@ -341,5 +343,7 @@ _CWRG_Requests(Registry) {
 	AssertEqual(First["id"] + 1, Second["id"])
 	AssertTrue(CrashReportWorker_StopAll())
 }
+Test("crash worker: the first request of a process is number one (crash-worker-first)",
+	() => PlatformChildExpect("crash_worker.ahk", "first", "request 1"))
 Test("crash worker: each request gets the next number and the shipped worker (crash-worker-requests)",
 	_CWRG_Isolated.Bind(_CWRG_Requests))

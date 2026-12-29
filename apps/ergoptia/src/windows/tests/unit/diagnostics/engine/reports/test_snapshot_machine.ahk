@@ -100,6 +100,8 @@ Test("diagnostic snapshot: a value it refuses is named (snapshot-refusals)", _SN
 
 _SNM_Callers() {
 	AssertEqual("unknown (Expected a Number but got a String.)", DiagCallerName("x"))
+	Asked := (*) => DiagCallerName(-1)
+	AssertEqual("unknown", Asked.Call(), "a function without a name")
 }
 Test("diagnostic snapshot: a caller that cannot be read is unknown, with the reason (snapshot-caller)", _SNM_Callers)
 
@@ -143,9 +145,19 @@ _SNM_Checkout() {
 	_DSB_InTree(Map("gd\HEAD", "ref: refs/heads/dev", "c\refs\heads\dev", _DSB_SHA), _SNM_AbsoluteCommon)
 }
 _SNM_AbsoluteCommon(Root) {
+	global _DSB_SHA
 	DirCreate(Root . "\wt")
 	FileAppend("gitdir: " . Root . "\gd", Root . "\wt\.git", "UTF-8-RAW")
 	FileAppend(Root . "\c", Root . "\gd\commondir", "UTF-8-RAW")
+	; Windows reads a \\?\ path as written: one separator, never a slash.
+	Long := "\\?\" . Root
+	DirCreate(Root . "\plain\.git")
+	FileAppend("ref: refs/heads/dev", Root . "\plain\.git\HEAD", "UTF-8-RAW")
+	FileAppend(_DSB_SHA . " refs/heads/dev", Root . "\plain\.git\packed-refs", "UTF-8-RAW")
+	AssertEqual("012345678", DiagSnapshot_GitCommit(Long . "\plain"), "a packed branch under a long path")
+	DirCreate(Root . "\plain\.git\refs\heads")
+	FileAppend(StrReplace(_DSB_SHA, "0", "1"), Root . "\plain\.git\refs\heads\dev", "UTF-8-RAW")
+	AssertEqual("112345678", DiagSnapshot_GitCommit(Long . "\plain"), "a loose branch under a long path")
 	AssertEqual("012345678", DiagSnapshot_GitCommit(Root . "\wt"), "an absolute common directory is used as written")
 }
 Test("diagnostic snapshot: each place a commit can be written is read in order (snapshot-checkout)", _SNM_Checkout)
@@ -161,6 +173,7 @@ _SNM_Pointers() {
 	AssertEqual(0, _SNM_Reads("").Length, "no folder, nothing to read")
 	for Path in _SNM_Reads("Q:\none")
 		AssertEqual("\.git", SubStr(Path, -5), "no checkout, no HEAD to read")
+	AssertEqual(2, _SNM_Reads("Q:\none").Length, "a drive has no folder above it")
 	AssertEqual("\\server\share\HEAD", _SNM_Reads("Q:\none", "gitdir: //server/share")[2])
 }
 Test("diagnostic snapshot: nothing is read outside a checkout (snapshot-pointers)", _SNM_Pointers)
