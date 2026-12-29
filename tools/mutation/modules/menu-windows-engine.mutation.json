@@ -760,14 +760,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "|| !(Guard is Func || Guard is BoundFunc)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 3,
-			"reason": "The guard was just compared with _MR_DeclaredParentCallable, which is a Func, so this kind check never refuses anything."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "CaseKey := (ReasonCase is Map) ? _MR_Get(ReasonCase, \"reason_key\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -980,14 +972,6 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "The format is tried on two texts to count its slots; the formatted probe is discarded, so the first text is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "|| !(Guard is Func || Guard is BoundFunc)",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "The guard was just compared with _MR_DeclaredParentCallable, which is a Func, so this kind check never refuses anything."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
@@ -1920,14 +1904,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
-			"source": "|| ObserveNative != NativeObserver || NativeObserver != _SC_ObserveExtensionMenu",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "Another observer is refused by OwnersLive, whose last line compares it with the same two owners before anything is read."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
 			"source": "|| Recipe.Get(\"platform\", \"\") != \"ahk\" || !(Recipe.Get(\"program\", false) is Array)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -2080,6 +2056,65 @@
 			"replacement": "(false)",
 			"occurrence": 1,
 			"reason": "The native reads of the loop change nothing, and the last statement of the function asks SourceLive again before answering."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| ObserveNative != NativeObserver || NativeObserver != _SC_ObserveExtensionMenu",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A ledger that is no Array is refused below by the comparison of its base, and another observer by OwnersLive, both before anything is allocated."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if Item.Has(\"label_prefix\")",
+			"original": "Item.Has(\"label_prefix\")",
+			"replacement": "(true)",
+			"reason": "A row without a prefix gets the empty one from _MR_CommandLiteralPrefix, so its label becomes the very text the two returns below would have used."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !OwnersLive() || !(NativeChild is Menu) || TargetMenu == NativeChild || PreviousChild == NativeChild",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "Replaced owners are refused by the SlotLive that opens the publication, and a child that is no Menu by the comparison of its base on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| ObserveNative != NativeObserver || NativeObserver != _SC_ObserveExtensionMenu",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Another observer is refused by OwnersLive, whose last line compares it with the same two owners before anything is read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(ErrorRows is Array) || ErrorRows.Length == 0 || !Admission.Call(ErrorRows, 1, Map())",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The marker rows come from a template drawn without children, so none is nested and the depth is only compared with the limit of eight."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "|| !(EmptyRows is Array) || EmptyRows.Length == 0 || !Admission.Call(EmptyRows, 1, Map())",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The marker rows come from a template drawn without children, so none is nested and the depth is only compared with the limit of eight."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !SourceLive() || !BuiltIn",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "The factory was just proved the interpreter's own, so it is built in, and the last statement asks SourceLive again after a pure name read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if ObjGetBase(Program) != Array.Prototype || ObjGetBase(Outcomes) != Array.Prototype",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A program or outcome list of another class is refused by the snapshot of the recipe below, which compares the base of each nested list."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
