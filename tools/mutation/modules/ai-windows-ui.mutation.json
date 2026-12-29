@@ -208,42 +208,42 @@
 			"source": "_LLM_Menu_ServiceDeleteReconcile(BuildFn := 0, WarnFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
 			"source": "_LLM_Menu_AuxBuild(BuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
 			"source": "_LLM_Menu_PrepareOllamaPortCandidate(Candidate, StopGenerationFn := 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
 			"source": "InvalidateFn := 0, CancelFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
 			"source": "PublishFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
 			"source": "_LLM_Menu_OnHealthProbeDone(reachable, Owner := 0, BuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -257,7 +257,7 @@
 			"source": "_LLM_Menu_OnInstalledTagsProbeDone(tags, Owner := 0, BuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/aux_ownership.ahk",
@@ -285,7 +285,7 @@
 			"source": "BuildFn := 0, WarnFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -341,7 +341,7 @@
 			"source": "_LLM_Menu_BackendIsReadyForUse(DepsReadyFn := 0, ApiReadyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -355,7 +355,7 @@
 			"source": "LLM_Menu_ScheduleBackendLifecycle(ShowUi := true, ScheduleFn := 0, Port := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/backend_lifecycle.ahk",
@@ -460,7 +460,7 @@
 			"source": "_LLM_Menu_EnableProbe(Callback, Owner, ProbeFn := 0, StartOwnedFn := 0, OwnedFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The value is only tested with HasMethod(\u2026, \"Call\"), which 0 and 1 both fail."
+			"reason": "The value is only tested with HasMethod(…, \"Call\"), which 0 and 1 both fail."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/enable_admission.ahk",
@@ -726,7 +726,16 @@
 			"source": "_LLM_Menu_SyncToFeatures(FeaturesTarget := 0, MenuState := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The argument is used only if it is a Map, else replaced by the live owner: 0 and 1 are both replaced."
+			"reason": "FeaturesTarget is only asked « is Map »: 1 is replaced by the live Features tree exactly as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "_LLM_Menu_SyncToFeatures(FeaturesTarget := 0, MenuState := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "MenuState is only asked « is Map »: 1 is replaced by the live _LLM_Menu exactly as 0 is.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
@@ -750,6 +759,42 @@
 			"reason": "The fallback is only tested with `is Map`: 0 and 1 both return the empty options."
 		},
 		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "if (Canonical == \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Canonical is \"\" or a chord of modifier names, never \"mutated\"; for \"\" the last line answers StrSplit(\"\", \"+\"), an empty array (length 0, probed under Wine), the same [] as the early return."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "NavModifiersText := false",
+			"original": "NavModifiersText := false",
+			"replacement": "",
+			"reason": "Dead store: LLM_Option_TryNormalize assigns its output parameter before anything else, and when the key is missing the function returns without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "NavModifiersText := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Dead store: LLM_Option_TryNormalize overwrites the value before anything reads it, and when the key is missing the function returns without reading it."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "if !(NavModifiers is Array)",
+			"original": "!(NavModifiers is Array)",
+			"replacement": "(false)",
+			"reason": "NavModifiersText has just been accepted and rewritten by LLM_Option_TryNormalize, and _LLM_Menu_ModifiersStringToArray refuses only what that same normalizer refuses: a canonical modifier string always splits into an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/persist.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The return under « if !(NavModifiers is Array) » cannot be reached: a modifier string LLM_Option_TryNormalize has just canonicalized always splits into an Array.",
+			"occurrence": 15
+		},
+		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
 			"source": "LLM_Menu_BuildTriggerMenu(InstantCommand := unset, AfterCommand := unset, PrivacyCommands := 0,",
 			"original": "0",
@@ -768,21 +813,48 @@
 			"source": "return MenuRenderer_Build(\"llm_trigger_menu\", \"LLM\", \"\", \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "DynamicHandlers is only asked \"is Map\" and GroupBuilders is only read by group rows; this declaration has no action or group row."
+			"reason": "The third argument, DynamicHandlers: MenuRenderer_Build only asks it « is Map » and only for action rows; llm_trigger_menu declares none.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "return MenuRenderer_Build(\"llm_trigger_menu\", \"LLM\", \"\", \"\",",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The fourth argument, GroupBuilders: MenuRenderer_Build only reads it for a group row; llm_trigger_menu declares none.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
 			"source": "PrivacyCommands is Map ? PrivacyCommands.Get(\"disable_url_bars\", 0) : 0),",
 			"original": "0",
 			"replacement": "1",
-			"reason": "PrivacyCommands and its entries are only asked \"is Map\" and HasMethod(x, \"Call\"): 1 behaves as 0."
+			"reason": "The default of a port without its URL bar command: _LLM_Menu_PrivacyCommand only asks HasMethod(Command, \"Call\"), false for 1 as for 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "PrivacyCommands is Map ? PrivacyCommands.Get(\"disable_url_bars\", 0) : 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value without a port: _LLM_Menu_PrivacyCommand only asks HasMethod(Command, \"Call\"), false for 1 as for 0, so LLM_Menu_SetPrivacy changes the URL bar filter either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
 			"source": "PrivacyCommands is Map ? PrivacyCommands.Get(\"disable_password_fields\", 0) : 0)),",
 			"original": "0",
 			"replacement": "1",
-			"reason": "PrivacyCommands and its entries are only asked \"is Map\" and HasMethod(x, \"Call\"): 1 behaves as 0."
+			"reason": "The default of a port without its password field command: _LLM_Menu_PrivacyCommand only asks HasMethod(Command, \"Call\"), false for 1 as for 0.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "PrivacyCommands is Map ? PrivacyCommands.Get(\"disable_password_fields\", 0) : 0)),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value without a port: _LLM_Menu_PrivacyCommand only asks HasMethod(Command, \"Call\"), false for 1 as for 0, so LLM_Menu_SetPrivacy changes the password filter either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
@@ -817,7 +889,16 @@
 			"source": "TempDefault := Format(\"{:.2f}\", Float(_LLM_DefaultFor(\"llm_temperature\", \"0.10\")) + 0)",
 			"original": "+",
 			"replacement": "-",
-			"reason": "x - 0 equals x + 0 for every value but a negative zero, which the shipped defaults cannot hold."
+			"reason": "_LLM_Menu_GenerationCommands, the value the reset row stores: x - 0 equals x + 0 for every number but a negative zero, which the shipped default (0.10) is not.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "TempDefault := Format(\"{:.2f}\", Float(_LLM_DefaultFor(\"llm_temperature\", \"0.10\")) + 0)",
+			"original": "+",
+			"replacement": "-",
+			"reason": "_LLM_Menu_GenerationGetters, the value the reset row shows and compares: x - 0 equals x + 0 for every number but a negative zero, which the shipped default (0.10) is not.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
@@ -832,13 +913,6 @@
 			"original": "\"all\"",
 			"replacement": "\"\"",
 			"reason": "The default only has to differ from \"leading\", \"remaining\" and \"trailing\": \"\" selects every row, as \"all\" does."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
-			"source": "n := _LLM_Menu[\"n_predictions\"]",
-			"original": "n := _LLM_Menu[\"n_predictions\"]",
-			"replacement": "",
-			"reason": "n is never read in _LLM_Menu_DisplayRows: removing the dead assignment changes nothing for a menu state, which always holds n_predictions."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
@@ -880,7 +954,24 @@
 			"source": "NotifyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The parameter is only asked HasMethod(x, \"Call\") (or passed to a callee that asks only that): 1 is refused exactly as 0 is."
+			"reason": "NotifyFn of _LLM_Menu_TryNormalizeIntegerPrompt: only handed to the two notifiers, which ask HasMethod(NotifyFn, \"Call\"): 1 shows the message box as 0 does.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NotifyFn of _LLM_Menu_TryNormalizeTemperaturePrompt: only handed to _LLM_Menu_NotifyRefusal, which asks HasMethod(NotifyFn, \"Call\"): 1 shows the refusal as 0 does.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NotifyFn of _LLM_Menu_TryProviderPrompt: only handed to _LLM_Menu_NotifyInvalidInput, which asks HasMethod(NotifyFn, \"Call\"): 1 shows the message box as 0 does.",
+			"occurrence": 3
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
@@ -943,14 +1034,32 @@
 			"source": "LLM_Menu_TriggerPredictionWith(ProfileId, NumPredictions := 0, FireFn := 0, TranslationTarget := \"\") {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The surviving occurrence is FireFn := 0, only asked HasMethod(x, \"Call\"); the NumPredictions default on the same line is observed."
+			"reason": "FireFn is only asked HasMethod(FireFn, \"Call\"), false for 1 as for 0: the engine fires the prediction either way.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
 			"source": "? LLM_Translate_PredictionProfile(TranslationTarget) : 0)",
 			"original": "0",
 			"replacement": "1",
-			"reason": "For a prompt other than translate the value is only asked \"is Map\" (and by LLM_Rewrite_IsRewriteProfile, which refuses any non-Map): 1 behaves as 0."
+			"reason": "LLM_Menu_TriggerPredictionWith, a target with another prompt than translate: the profile is only asked « is Map », here and by LLM_Rewrite_IsRewriteProfile, so 1 is refused as an unknown prompt as 0 is.",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "? LLM_Translate_PredictionProfile(TranslationTarget) : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "LLM_Menu_StartLiveMode, a target with another prompt than translate: the profile is only asked « is Map » before it is read, so 1 is refused as an unknown prompt as 0 is.",
+			"occurrence": 2
+		},
+		{
+			"file": "{ergoptia.windows}/ai/ui/menu/settings.ahk",
+			"source": "n := _LLM_Menu[\"n_predictions\"]",
+			"original": "n := _LLM_Menu[\"n_predictions\"]",
+			"replacement": "",
+			"reason": "_LLM_Menu_DisplayRows never reads n; the menu state is built with n_predictions, so the read itself cannot throw either.",
+			"occurrence": 1
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
@@ -2445,7 +2554,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
-			"source": "OtherLabel . \" \u2014 \" . Child.Get(\"label\", \"\"), Child[\"action\"]))",
+			"source": "OtherLabel . \" — \" . Child.Get(\"label\", \"\"), Child[\"action\"]))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The rows come from LocalServerMenuRows only: every non-separator row carries a label and a separator carries nothing else, so this default is never used."
