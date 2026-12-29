@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Wortvervollständigung vorschlagen (Tab)",
 	"menu.hotstrings.dictionary.learn": "Getippte Wörter lernen",
 	"menu.hotstrings.dictionary.languages": "Wörterbuchsprachen",
+	"menu.hotstrings.dictionary.words_coming": "Wörter werden geladen: {1}",
+	"menu.hotstrings.dictionary.words_missing": "Keine Wörter in dieser Version: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps ohne Wörterbuch",
 	"menu.hotstrings.dictionary.app_disable": "In {1} deaktivieren",
 	"menu.hotstrings.typography": "Typografie beim Tippen",

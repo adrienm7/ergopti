@@ -22,6 +22,8 @@
 ; 4. A host that fails is logged and leaves the dictionaries answering alone;
 ;    the next change of the settings starts another one.
 ; 5. Typed text is never logged.
+; 6. The menu says which languages still wait for their words (Waiting), and is
+;    told when that changes.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -46,10 +48,12 @@ class WordsOwner {
 	 *   Version: the release that runs, "" for a build that no release publishes,
 	 *   KeyboardFn: () → the id of the layout in use, "" when it is not known,
 	 *   HostFn: (Folders, OnFailed) → a WordsHost, or why this build has none,
-	 *   FetchFn: the download of WordFiles }
+	 *   FetchFn, LaterFn: the download and the retry of WordFiles,
+	 *   ChangedFn: () → told when the languages that wait for their words change }
 	 */
 	__New(Ports) {
-		for Name in ["SharedDir", "DataDir", "DataFiles", "WordsDir", "LearnedPath", "Version", "KeyboardFn", "HostFn", "FetchFn"]
+		for Name in ["SharedDir", "DataDir", "DataFiles", "WordsDir", "LearnedPath", "Version", "KeyboardFn", "HostFn", "FetchFn",
+			"LaterFn", "ChangedFn"]
 			if !Ports.HasOwnProp(Name)
 				throw ValueError("The words owner needs its " . Name . ".")
 		this.Ports := Ports
@@ -63,6 +67,10 @@ class WordsOwner {
 		this.Keyboard := ""
 		this.Unsaved := 0
 		this.Releasing := false
+		; Whether this build cannot run the engine at all.
+		this.Hostless := false
+		; What the menu shows: at first no language waits, and a layer that is off at the start redraws nothing.
+		this.Told := this._WaitingNow()
 	}
 
 	/**
@@ -80,11 +88,45 @@ class WordsOwner {
 			for Code in List
 				if !Seen.Has(Code)
 					Seen[Code] := true, this.Typed.Push(Code)
-		if !IsObject(this.Host) {
-			if !this._Open()
-				return
-		} else
+		if IsObject(this.Host)
 			this._Refresh()
+		else
+			this._Open()
+		this._Tell()
+	}
+
+	/**
+	 * The languages wanted that do not answer yet, in the order chosen.
+	 * @returns {Object} { Coming: whose words come or load, Missing: which this version has no words for }.
+	 */
+	Waiting() {
+		Out := { Coming: [], Missing: [] }
+		for Code in this._Wanted()
+			if !this.Loaded.Has(Code)
+				(this._Expects(Code) ? Out.Coming : Out.Missing).Push(Code)
+		return Out
+	}
+
+	; Whether the words of a language are on this computer, or come; a release offers them until its list says otherwise.
+	_Expects(Code) {
+		if this.Hostless
+			return false
+		return IsObject(this.Files) ? this.Files.Expects(Code) : this.Ports.Version != ""
+	}
+
+	; The languages that wait, as one text to compare.
+	_WaitingNow() {
+		State := this.Waiting()
+		return _WordsOwner_Join(State.Coming) . "|" . _WordsOwner_Join(State.Missing)
+	}
+
+	; Tells the menu when the languages that wait are no longer those it shows.
+	_Tell() {
+		Now := this._WaitingNow()
+		if Now == this.Told
+			return
+		this.Told := Now
+		this.Ports.ChangedFn.Call()
 	}
 
 	/** Whether every language wanted is loaded, so that the engine answers. */
@@ -99,6 +141,10 @@ class WordsOwner {
 
 	/** Unloads every language and ends the host, its files kept: the layer is off. */
 	Release() {
+		this.Offered := [], this.Typed := []
+		if IsObject(this.Files)
+			this.Files.Stop()
+		this._Tell()
 		if !IsObject(this.Host)
 			return
 		this.Releasing := true
@@ -182,10 +228,11 @@ class WordsOwner {
 			Host := this.Ports.HostFn.Call([this.Ports.SharedDir, this.Ports.DataDir, this.Ports.WordsDir],
 				ObjBindMethod(this, "_HostFailed"))
 			if !IsObject(Host) {
+				this.Hostless := true
 				LoggerWarn("Dictionary", "The word engine stays off: {1}.", Host)
 				return false
 			}
-			this.Host := Host
+			this.Host := Host, this.Hostless := false
 			Saved := FSExists(this.Ports.LearnedPath) ? FSReadStrict(this.Ports.LearnedPath) : ""
 			Data := this.Ports.DataFiles
 			this._Ask(["open", "", Saved, Data["charset"], Data["rules"]],
@@ -219,10 +266,12 @@ class WordsOwner {
 				Sha256: Fields[At + 4], Name: Fields[At + 5] })
 		}
 		if !IsObject(this.Files)
-			this.Files := WordFiles(this.Ports.WordsDir, Offers, ObjBindMethod(this, "_Arrived"), this.Ports.FetchFn)
+			this.Files := WordFiles(this.Ports.WordsDir, Offers, ObjBindMethod(this, "_Arrived"), this.Ports.FetchFn,
+				this.Ports.LaterFn)
 		LoggerSuccess("Dictionary", "Word engine started ({1} language(s) offered by this version).", Offers.Length)
 		if !this.Releasing
 			this._Refresh()
+		this._Tell()
 	}
 
 	; Makes the engine and the files follow the languages wanted.
@@ -267,6 +316,7 @@ class WordsOwner {
 		if Answer.Kind == "ok" {
 			LoggerSuccess("Dictionary", "Words of {1} loaded in {2} ms.", Code, A_TickCount - Started)
 			this.Loaded[Code] := Name
+			this._Tell()
 		} else {
 			LoggerError("Dictionary", "The words of {1} were not loaded.", Code)
 			; Asking the same file again would fail again; a newer one may have taken its place meanwhile.
@@ -363,7 +413,9 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 		Version: Version == "local" ? "" : Version,
 		KeyboardFn: _WordsOwner_Keyboard,
 		HostFn: _WordsOwner_StartHost.Bind(_VendorDir),
-		FetchFn: WordFiles_Fetch
+		FetchFn: WordFiles_Fetch,
+		LaterFn: WordFiles_Later,
+		ChangedFn: RebuildTrayMenu
 	})
 }
 

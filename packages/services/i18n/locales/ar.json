@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "اقتراح إكمال الكلمات (Tab)",
 	"menu.hotstrings.dictionary.learn": "تعلّم الكلمات المكتوبة",
 	"menu.hotstrings.dictionary.languages": "لغات القاموس",
+	"menu.hotstrings.dictionary.words_coming": "يجري تنزيل الكلمات: {1}",
+	"menu.hotstrings.dictionary.words_missing": "لا كلمات في هذا الإصدار: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "التطبيقات دون قاموس",
 	"menu.hotstrings.dictionary.app_disable": "إيقاف في {1}",
 	"menu.hotstrings.typography": "الطباعة السليمة أثناء الكتابة",

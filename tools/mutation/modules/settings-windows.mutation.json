@@ -753,7 +753,7 @@
 		},
 		{
 			"file": "{ergoptia.windows}/dictionary/menu_rows.ahk",
-			"source": "DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0) {",
+			"source": "DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0,",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Neither 0 nor 1 has a Call method, so both defaults are replaced by the real list writer."

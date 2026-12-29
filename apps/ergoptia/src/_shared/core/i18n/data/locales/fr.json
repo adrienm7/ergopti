@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Proposer la fin des mots (Tab)",
 	"menu.hotstrings.dictionary.learn": "Apprendre les mots tapés",
 	"menu.hotstrings.dictionary.languages": "Langues du dictionnaire",
+	"menu.hotstrings.dictionary.words_coming": "Mots en cours de téléchargement : {1}",
+	"menu.hotstrings.dictionary.words_missing": "Pas de mots dans cette version : {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Applications sans dictionnaire",
 	"menu.hotstrings.dictionary.app_disable": "Désactiver dans {1}",
 	"menu.hotstrings.typography": "Typographie à la frappe",

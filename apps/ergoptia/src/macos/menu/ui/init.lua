@@ -1879,6 +1879,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	ctx.updateMenu   = updateMenu
 	AccessibilityRows.follow(updateMenu)
+	require("dictionary.engine.word_downloads").follow(updateMenu)
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)

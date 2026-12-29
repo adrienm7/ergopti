@@ -163,7 +163,11 @@ replaces the Lua, Java and Swift ones later.
 - **Words.** A release publishes one packed file per language
   (`word_downloads.json`). The driver downloads those of the languages offered
   and typed, checks size and SHA-256, and keeps them in its cache folder. A build
-  that no release publishes downloads nothing.
+  that no release publishes downloads nothing. A failed download is asked for
+  again every `word_files_retry_ms`, as long as the language is written.
+- **What the menu says.** Under the languages, one line names those whose words
+  still come and one those this version has no words for: until neither shows a
+  language written, nothing is corrected.
 - **Who answers.** The engine, once every language offered or typed is loaded;
   the dictionaries above until then, and always in a build without words.
 - **Where it runs.** In the driver's own Lua on macOS and Linux. On Windows in

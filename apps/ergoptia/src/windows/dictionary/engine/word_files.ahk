@@ -17,6 +17,8 @@
 ; 3. The words of an earlier version stay in use until the new ones are in
 ;    place, then leave; those of a language no longer written leave at once.
 ; 4. A build that no release publishes downloads nothing: it has no offer.
+; 5. A download that failed is asked for again later, as long as its language is
+;    written: a computer started without a network gets its words afterwards.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -30,16 +32,47 @@ class WordFiles {
 	 * @param {Array} Offers { Code, Url, Bytes, Sha256, Name } of each language this version offers.
 	 * @param {Func} OnArrived (Code) → told once the words of a language are in place.
 	 * @param {Func} FetchFn (Url, Path, Bytes, OnDone) → downloads a file, then OnDone(Ok, Why, Offline).
+	 * @param {Func} LaterFn (Fn) → runs Fn once, when a failed download may be asked for again.
 	 */
-	__New(Dir, Offers, OnArrived, FetchFn := WordFiles_Fetch) {
+	__New(Dir, Offers, OnArrived, FetchFn := WordFiles_Fetch, LaterFn := WordFiles_Later) {
 		this.Dir := Dir
 		this.OnArrived := OnArrived
 		this.FetchFn := FetchFn
+		this.LaterFn := LaterFn
 		this.Offered := Map()
 		for Offer in Offers
 			this.Offered[Offer.Code] := Offer
 		this.Queue := []
 		this.Running := 0
+		; The languages written, 0 for none for now; whether a retry is armed; what each language last failed for.
+		this.Written := 0
+		this.Retrying := false
+		this.Refused := Map()
+	}
+
+	/** Whether the words of a language are on this computer, or come. */
+	Expects(Code) {
+		return this.Offered.Has(Code) || this.Stored(Code) != ""
+	}
+
+	/** No language is written for now: nothing more is asked for, the files stay. */
+	Stop() {
+		this.Written := 0
+		this.Queue := []
+	}
+
+	; Asks again later for the words still missing, once for every download that fails meanwhile.
+	_Retry() {
+		if this.Retrying
+			return
+		this.Retrying := true
+		this.LaterFn.Call(ObjBindMethod(this, "_AskAgain"))
+	}
+
+	_AskAgain() {
+		this.Retrying := false
+		if this.Written is Array
+			this.Sync(this.Written)
 	}
 
 	; The files of a language on this computer, by name.
@@ -79,6 +112,7 @@ class WordFiles {
 	 * @param {Array} Codes The languages written, in the order chosen.
 	 */
 	Sync(Codes) {
+		this.Written := Codes
 		Wanted := Map()
 		for Code in Codes
 			Wanted[Code] := true
@@ -145,15 +179,25 @@ class WordFiles {
 			this._Clear(Offer.Code, Offer.Name)
 			LoggerSuccess("Dictionary", "Words of {1} in place ({2} bytes downloaded).", Offer.Code, Offer.Bytes)
 		} else {
-			; Without a network there is nothing to fix: the next start of the driver asks again.
-			Report := Offline ? LoggerInfo : LoggerError
+			; Without a network there is nothing to fix, and a failure already told is not told at each retry.
+			Told := this.Refused.Get(Offer.Code, "") == Why
+			Report := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
+			this.Refused[Offer.Code] := Why
 			Report("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
+			this._Retry()
 		}
 		this.Running := 0
-		if Why == ""
+		if Why == "" {
+			this.Refused[Offer.Code] := ""
 			this.OnArrived.Call(Offer.Code)
+		}
 		this._Next()
 	}
+}
+
+; Runs Fn once, when a failed download may be asked for again.
+WordFiles_Later(Fn) {
+	TimerArmOneShotMs(Fn, TimingsGet("adapters", "word_files_retry_ms"))
 }
 
 /**

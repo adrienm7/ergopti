@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Предлагать окончание слов (Tab)",
 	"menu.hotstrings.dictionary.learn": "Запоминать набранные слова",
 	"menu.hotstrings.dictionary.languages": "Языки словаря",
+	"menu.hotstrings.dictionary.words_coming": "Слова загружаются: {1}",
+	"menu.hotstrings.dictionary.words_missing": "В этой версии нет слов: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Приложения без словаря",
 	"menu.hotstrings.dictionary.app_disable": "Отключить в {1}",
 	"menu.hotstrings.typography": "Типографика при наборе",

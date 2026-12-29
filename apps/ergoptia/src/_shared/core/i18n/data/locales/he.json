@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "הצעת השלמת מילים (Tab)",
 	"menu.hotstrings.dictionary.learn": "לימוד המילים שמוקלדות",
 	"menu.hotstrings.dictionary.languages": "שפות המילון",
+	"menu.hotstrings.dictionary.words_coming": "המילים בדרך: {1}",
+	"menu.hotstrings.dictionary.words_missing": "אין מילים בגרסה זו: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "יישומים ללא מילון",
 	"menu.hotstrings.dictionary.app_disable": "כיבוי ב־{1}",
 	"menu.hotstrings.typography": "טיפוגרפיה בזמן ההקלדה",

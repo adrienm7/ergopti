@@ -4345,7 +4345,7 @@ local function main()
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.
 	require("dictionary.engine.daemon_start").start({
 		engine = engine, defer = event_loop.defer, overlay = llm_overlay, prediction = prediction_engine,
-		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true,
+		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true, refresh_menu = rebuild_tray_menu,
 		inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
 		-- An accepted completion joins the typing ledger as the corrections do.
 		record_completion = function(typed, output, erase, category)

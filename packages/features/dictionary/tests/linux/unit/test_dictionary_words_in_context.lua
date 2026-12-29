@@ -156,6 +156,7 @@ local function files_over(names)
 		read = function(path) event("read", path); return PACKED end,
 		write = function(path, text) event("write", path, text); return true end,
 		defer = function(fn) fn() end,
+		later = function(fn) state.retry = fn end,
 		rename = function(from, to)
 			event("rename", from, to)
 			state.names[#state.names + 1] = to:match("[^/]+$")

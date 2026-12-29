@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Woordaanvulling voorstellen (Tab)",
 	"menu.hotstrings.dictionary.learn": "Getypte woorden leren",
 	"menu.hotstrings.dictionary.languages": "Woordenboektalen",
+	"menu.hotstrings.dictionary.words_coming": "Woorden worden gedownload: {1}",
+	"menu.hotstrings.dictionary.words_missing": "Geen woorden in deze versie: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps zonder woordenboek",
 	"menu.hotstrings.dictionary.app_disable": "Uitschakelen in {1}",
 	"menu.hotstrings.typography": "Typografie tijdens het typen",

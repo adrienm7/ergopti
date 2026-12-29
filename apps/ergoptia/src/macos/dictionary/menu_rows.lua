@@ -91,6 +91,7 @@ function M.languages(ctx)
 		app = front and front.bundle_id or nil,
 		app_name = front and WindowInfo.frontmost_application_name() or nil,
 		disabled_apps = settings.disabled_apps,
+		waiting = require("dictionary.engine.word_owner").waiting(),
 		set_languages = function(list) return commit(ctx, "languages", list) end,
 		set_disabled_apps = function(list) return commit(ctx, require("settings.engine.keys").LEAF.DISABLED_APPS, list) end,
 	})

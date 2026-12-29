@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Sugerir o final das palavras (Tab)",
 	"menu.hotstrings.dictionary.learn": "Aprender as palavras digitadas",
 	"menu.hotstrings.dictionary.languages": "Idiomas do dicionário",
+	"menu.hotstrings.dictionary.words_coming": "Palavras a caminho: {1}",
+	"menu.hotstrings.dictionary.words_missing": "Sem palavras nesta versão: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplicativos sem dicionário",
 	"menu.hotstrings.dictionary.app_disable": "Desativar em {1}",
 	"menu.hotstrings.typography": "Tipografia ao digitar",

@@ -138,6 +138,17 @@ DictionaryLayer_UseWords(Words) {
 }
 
 /**
+ * The languages that do not answer yet, for want of their words (menu rows).
+ * @returns {Object} { Coming, Missing }, empty lists while the layer is off.
+ */
+DictionaryLayer_WordsWaiting() {
+	global _DictionaryLayer
+	if !IsObject(_DictionaryLayer) || !IsObject(_DictionaryLayer.Words)
+		return { Coming: [], Missing: [] }
+	return _DictionaryLayer.Words.Waiting()
+}
+
+/**
  * Replaces the probes the gates read (tests).
  * @param {Func} SecureFieldFn () → Boolean, the focused field is secure.
  * @param {Func} AppFn () → String, the executable in front ("" when unknown).

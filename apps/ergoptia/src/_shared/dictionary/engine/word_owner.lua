@@ -21,6 +21,8 @@
 ---    written after a few new ones, when a correction is taken back and when
 ---    the layer is turned off.
 --- 4. Typed text is never logged.
+--- 5. The menu says which languages still wait for their words (M.waiting), and is
+---    told when that changes.
 --- ==============================================================================
 
 local M = {}
@@ -43,6 +45,9 @@ local _loading = nil
 -- The languages wanted: offered first, then typed besides.
 local _offered, _typed = {}, {}
 local _unsaved = 0
+-- What the menu was last told the languages wait for: nothing at first, so a layer off at the start redraws nothing.
+local NOTHING_WAITS = "|"
+local _told = NOTHING_WAITS
 -- The keys of each layout (word_keyboards.json), and the layout whose keys the engine weighs mistakes by.
 local _keyboards = nil
 local _keyboard = nil
@@ -62,11 +67,11 @@ end
 
 --- @param ports table { shared_dir = "<_shared>/dictionary/data", learned_path, read(path) -> text|nil,
 ---   write(path, text) -> boolean, decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
----   files(arrived) -> word_files object,
+---   files(arrived) -> word_files object, changed() told when the languages that wait for their words change,
 ---   keyboard() -> the id of the layout in use, nil when it is not known }
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
-	for _, name in ipairs({ "read", "write", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
+	for _, name in ipairs({ "read", "write", "decode_json", "defer", "now_ms", "files", "keyboard", "changed" }) do
 		if type(ports[name]) ~= "function" then error("the words owner needs the " .. name .. " port", 2) end
 	end
 	Logger.start(LOG, "Words in context initializing…")
@@ -94,6 +99,31 @@ local function wanted(code)
 		end
 	end
 	return false
+end
+
+--- The languages wanted that do not answer yet, in the order chosen.
+--- @return table { coming = codes whose words come or load, missing = codes this version has no words for }
+function M.waiting()
+	local out = { coming = {}, missing = {} }
+	if _files == nil then return out end
+	for _, list in ipairs({ _offered, _typed }) do
+		for _, code in ipairs(list) do
+			if not _loaded[code] then
+				local where = _files:expects(code) and out.coming or out.missing
+				where[#where + 1] = code
+			end
+		end
+	end
+	return out
+end
+
+--- Tells the menu when the languages that wait are no longer those it shows.
+local function tell()
+	local waiting = M.waiting()
+	local now = table.concat(waiting.coming, ",") .. "|" .. table.concat(waiting.missing, ",")
+	if now == _told then return end
+	_told = now
+	_ports.changed()
 end
 
 --- Loads the next language stored and not loaded, a slice per loop turn.
@@ -130,6 +160,7 @@ function M.load(code)
 			_loading, _loaded[code] = nil, true
 			_service:set_languages(_offered, _typed)
 			Logger.success(LOG, "Words of %s loaded in %.0f ms.", code, _ports.now_ms() - started)
+			tell()
 			load_next()
 		else
 			_ports.defer(slice)
@@ -169,13 +200,16 @@ function M.set_languages(offered, typed)
 	end
 	_files:sync(all)
 	load_next()
+	tell()
 end
 
 --- Unloads every language, their files kept: the layer is off.
 function M.release()
 	if _ports == nil then return end
 	for code in pairs(_loaded) do _service:remove_language(code) end
-	_loaded, _loading = {}, nil
+	_loaded, _loading, _offered, _typed = {}, nil, {}, {}
+	_files:stop()
+	tell()
 	M.save()
 end
 
@@ -241,7 +275,7 @@ end
 --- Forgets every state (test seam).
 function M._reset_for_tests()
 	_ports, _service, _files, _loaded, _loading, _offered, _typed, _unsaved = nil, nil, nil, {}, nil, {}, {}, 0
-	_keyboards, _keyboard = nil, nil
+	_keyboards, _keyboard, _told = nil, nil, NOTHING_WAITS
 end
 
 return M

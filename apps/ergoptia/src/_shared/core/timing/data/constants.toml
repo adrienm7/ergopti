@@ -2285,6 +2285,11 @@ managed_python_download_timeout_ms = 600000
 # HS, LX: dictionary/engine/word_downloads.lua. AHK: dictionary/engine/word_files.ahk.
 word_files_timeout_ms = 120000
 
+# How long after a failed download the words still missing are asked for again:
+# a computer that started without a network gets them once it has one.
+# HS, LX: dictionary/engine/word_downloads.lua. AHK: dictionary/engine/word_files.ahk.
+word_files_retry_ms = 600000
+
 # Windows: how often the download of the words of a language is asked whether it
 # is done. AHK: dictionary/engine/word_files.ahk.
 word_files_poll_ms = 250

@@ -41,6 +41,7 @@ local function with_rows(body)
 	local world = {
 		lines = lines, events = {}, saves = true, applies = true,
 		settings = { autocorrect = true, completion = false, learn = true, languages = { "fr" }, disabled_apps = { "com.example.Mail" } },
+		waiting = { coming = {}, missing = {} },
 		front = { pid = 42, bundle_id = "com.example.Notes" }, front_name = "Notes",
 	}
 	world.ctx = {
@@ -68,6 +69,7 @@ local function with_rows(body)
 			settings = function() return world.settings end,
 			available_languages = function() return { "en", "fr" } end,
 		},
+		["dictionary.engine.word_owner"] = { waiting = function() return world.waiting end },
 		["platform.focus.window_info"] = {
 			frontmost_application = function() return world.front end,
 			frontmost_application_name = function() return world.front_name end,
@@ -124,6 +126,14 @@ local function register_shown_row_cases()
 				"an unnamed application shows its identifier")
 			world.front, world.front_name = nil, "Stale"
 			helpers.assert_eq(shown(Rows.languages(world.ctx)), { languages }, "no application, no row for it")
+		end)
+	end)
+
+	helpers.it("shows the languages whose words still come", function()
+		with_rows(function(Rows, world)
+			world.waiting = { coming = { "fr" }, missing = {} }
+			local row = Rows.languages(world.ctx)[2]
+			helpers.assert_eq(row, { label = "menu.hotstrings.dictionary.words_coming", disabled = true })
 		end)
 	end)
 

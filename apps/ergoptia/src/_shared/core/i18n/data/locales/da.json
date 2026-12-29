@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Foreslå fuldførelse af ord (Tab)",
 	"menu.hotstrings.dictionary.learn": "Lær de ord, der skrives",
 	"menu.hotstrings.dictionary.languages": "Ordbogens sprog",
+	"menu.hotstrings.dictionary.words_coming": "Ord på vej: {1}",
+	"menu.hotstrings.dictionary.words_missing": "Ingen ord i denne version: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps uden ordbog",
 	"menu.hotstrings.dictionary.app_disable": "Slå fra i {1}",
 	"menu.hotstrings.typography": "Typografi under skrivning",

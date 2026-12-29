@@ -34,6 +34,12 @@ TestDictionaryMenu_Rows() {
 	Rows[2]["action"].Call()
 	AssertEqual(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS, Writes[3][1], "the application row writes the list")
 	AssertEqual("winword.exe", _DT_Text(Writes[3][2]), "the application is added")
+	Rows := DictionaryMenuRows(["en", "fr"], ["fr"], "winword.exe", [], Write, { Coming: ["fr", "en"], Missing: ["sv"] })
+	AssertEqual(4, Rows.Length, "the languages that wait come before the application")
+	AssertEqual(Format(t("menu.hotstrings.dictionary.words_coming"),
+		HotstringsLanguageName("fr") . ", " . HotstringsLanguageName("en")), Rows[2]["label"])
+	AssertEqual(Format(t("menu.hotstrings.dictionary.words_missing"), HotstringsLanguageName("sv")), Rows[3]["label"])
+	AssertTrue(Rows[2]["disabled"] && Rows[3]["disabled"], "they say something and do nothing")
 	AssertEqual(1, DictionaryMenuRows(["en", "fr"], [], "", [], Write).Length, "no application row before a fire")
 	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), t("menu.hotstrings.typed_languages_none")),
 		DictionaryMenuRows(["en", "fr"], [], "", [], Write)[1]["label"], "no language reads as none")

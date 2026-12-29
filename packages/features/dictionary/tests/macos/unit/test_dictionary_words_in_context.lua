@@ -84,3 +84,19 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		helpers.assert_eq(asked[#asked], table.pack("release"))
 	end)
 end)
+
+helpers.describe("the words that come (macOS)", function()
+	helpers.it("have the menu that follows them drawn again, the last one that started", function()
+		local Downloads = require("dictionary.engine.word_downloads")
+		local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
+		local first, second = 0, 0
+		local changed = Downloads.ports(data_dir).changed
+		changed()
+		Downloads.follow(function() first = first + 1 end)
+		changed()
+		Downloads.follow(function() second = second + 1 end)
+		changed()
+		helpers.assert_eq({ first, second }, { 1, 1 })
+		helpers.assert_contains(helpers.assert_throws(function() Downloads.follow(nil) end), "needs the menu's redraw")
+	end)
+end)

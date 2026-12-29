@@ -21,6 +21,8 @@ local LABELS = {
 	["menu.hotstrings.dictionary.autocorrect"] = "Corriger",
 	["menu.hotstrings.dictionary.completion"] = "Compléter",
 	["menu.hotstrings.dictionary.learn"] = "Apprendre",
+	["menu.hotstrings.dictionary.words_coming"] = "En route : {1}",
+	["menu.hotstrings.dictionary.words_missing"] = "Sans mots : {1}",
 }
 local function t(key) return LABELS[key] or key end
 
@@ -148,6 +150,7 @@ end
 --- List options with recording writers.
 local function list(calls, overrides)
 	local opts = { t = t, available = { "de", "en", "fr" }, languages = { "fr", "de" }, disabled_apps = {},
+		waiting = { coming = {}, missing = {} },
 		label = function(code) return "[" .. code .. "]" end,
 		name = function(code) return code:upper() end,
 		set_languages = function(value) calls[#calls + 1] = { "languages", value }; return "languages saved" end,
@@ -170,6 +173,15 @@ local function list_cases()
 		helpers.assert_eq(rows[1].items[2].action(), "languages saved")
 		helpers.assert_eq(rows[1].items[3].action(), "languages saved")
 		helpers.assert_eq(calls, { { "languages", { "de", "en", "fr" } }, { "languages", { "de" } } })
+	end)
+
+	helpers.it("says, before the application, which languages wait for their words", function()
+		local rows = MenuRows.rows(list({}, { waiting = { coming = { "fr", "de" }, missing = { "sv" } }, app = "app" }))
+		helpers.assert_eq(#rows, 4)
+		helpers.assert_eq(rows[2], { label = "En route : FR, DE", disabled = true })
+		helpers.assert_eq(rows[3], { label = "Sans mots : SV", disabled = true })
+		rows = MenuRows.rows(list({}, { waiting = { coming = {}, missing = { "sv" } } }))
+		helpers.assert_eq({ #rows, rows[2].label }, { 2, "Sans mots : SV" })
 	end)
 
 	helpers.it("summarises one language and none", function()

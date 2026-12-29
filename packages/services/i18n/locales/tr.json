@@ -7994,6 +7994,8 @@
 	"menu.hotstrings.dictionary.completion": "Kelime tamamlama öner (Tab)",
 	"menu.hotstrings.dictionary.learn": "Yazılan kelimeleri öğren",
 	"menu.hotstrings.dictionary.languages": "Sözlük dilleri",
+	"menu.hotstrings.dictionary.words_coming": "Kelimeler indiriliyor: {1}",
+	"menu.hotstrings.dictionary.words_missing": "Bu sürümde kelime yok: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Sözlüksüz uygulamalar",
 	"menu.hotstrings.dictionary.app_disable": "{1} içinde kapat",
 	"menu.hotstrings.typography": "Yazarken tipografi",

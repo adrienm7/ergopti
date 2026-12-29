@@ -52,7 +52,8 @@ TestWordFiles_ComeOnceAndChecked() {
 		Asked := [], Arrived := []
 		French := _WDT_Offer("fr", "les mots"), English := _WDT_Offer("en", "the words")
 		Files := WordFiles(Dir . "\words", [English, French], (Code) => Arrived.Push(Code),
-			(Url, Path, Bytes, OnDone) => Asked.Push({ Url: Url, Path: Path, Bytes: Bytes, OnDone: OnDone }))
+			(Url, Path, Bytes, OnDone) => Asked.Push({ Url: Url, Path: Path, Bytes: Bytes, OnDone: OnDone }),
+			(Fn) => 0)
 		Files.Sync(["fr", "en"])
 		Files.Sync(["fr", "en"])
 		AssertEqual(1, Asked.Length, "one file at a time, and never twice the same")
@@ -105,7 +106,7 @@ Test("word files: the words of an earlier version stay until the new ones are in
 ; A words owner over a host this test answers: Trial.Asked lists the requests not answered yet, as lines.
 _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 	Run(Dir) {
-		Trial := { Dir: Dir, Asked: [], Hears: [], Closed: 0, Started: 0, Downloads: [], Layout: "azerty", Fail: 0,
+		Trial := { Dir: Dir, Asked: [], Hears: [], Closed: 0, Started: 0, Downloads: [], Laters: [], Changes: 0, Layout: "azerty", Fail: 0,
 			French: _WDT_Offer("fr", "les mots"), English: _WDT_Offer("en", "the words") }
 		Ask(Self, Fields, OnAnswer) => (Trial.Asked.Push(_WDT_Fields(Fields)), Trial.Hears.Push(OnAnswer))
 		Start(Folders, OnFailed) {
@@ -116,7 +117,8 @@ _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 			DataFiles: ParseTomlFile(_DT_DataDir() . "\constants.toml")["words.files"], WordsDir: Dir . "\words",
 			LearnedPath: Dir . "\learned\learned_words.txt", Version: Version, KeyboardFn: () => Trial.Layout,
 			HostFn: Start,
-			FetchFn: (Url, Path, Bytes, OnDone) => Trial.Downloads.Push({ Path: Path, OnDone: OnDone }) })
+			FetchFn: (Url, Path, Bytes, OnDone) => Trial.Downloads.Push({ Path: Path, OnDone: OnDone }),
+			LaterFn: (Fn) => Trial.Laters.Push(Fn), ChangedFn: () => (Trial.Changes += 1) })
 		if Prepare
 			Prepare.Call(Trial)
 		Body.Call(Trial)
@@ -189,6 +191,62 @@ TestWords_LanguagesComeThenAnswer() {
 }
 Test("words: a language is downloaded, loaded, then answers; one no longer written leaves (windows-words)",
 	TestWords_LanguagesComeThenAnswer)
+
+TestWords_OffAtTheStartRedrawsNothing() {
+	Check(Trial) {
+		Trial.Owner.Release()
+		AssertEqual(0, Trial.Changes, "nothing waited before, nothing waits now")
+	}
+	_WDT_Owner(Check)
+}
+Test("words: a layer that is off at the start leaves the menu alone (windows-words)",
+	TestWords_OffAtTheStartRedrawsNothing)
+
+TestWords_SaysWhatItWaitsFor() {
+	Show(Trial) => _WDT_Lines(Trial.Owner.Waiting().Coming) . "|" . _WDT_Lines(Trial.Owner.Waiting().Missing)
+	Check(Trial) {
+		AssertEqual("|", Show(Trial), "nothing is wanted yet")
+		Trial.Owner.Follow(["fr"], [["sv"]])
+		AssertEqual("fr`nsv|", Show(Trial), "a release may offer them all until its list is read")
+		_WDT_Answer(Trial, "open|||charset.txt|context.toml")
+		_WDT_Answer(Trial, "keyboard|azerty|word_keyboards.json")
+		_WDT_Answer(Trial, "offers|1.2.3|word_downloads.json", "ok", _WDT_Offers(Trial))
+		AssertEqual("fr|sv", Show(Trial), "this version has no Swedish words")
+		AssertEqual(2, Trial.Changes, "the menu was told both times")
+		_WDT_Answer(Trial, "languages|fr|sv")
+		Trial.Downloads[1].OnDone.Call(false, "no answer", true)
+		AssertEqual(1, Trial.Downloads.Length, "nothing is asked again at once")
+		AssertEqual("fr|sv", Show(Trial), "its words still come")
+		Trial.Laters[1].Call()
+		AssertEqual(2, Trial.Downloads.Length, "they are asked for again later")
+		FileAppend("les mots", Trial.Downloads[2].Path, "UTF-8-RAW")
+		Trial.Downloads[2].OnDone.Call(true)
+		_WDT_Answer(Trial, "languages|fr|sv")
+		_WDT_Answer(Trial, "load-packed|fr|" . Trial.French.Name)
+		AssertEqual("|sv", Show(Trial), "French answers")
+		AssertEqual(3, Trial.Changes)
+		Trial.Owner.Release()
+		AssertEqual("|", Show(Trial), "a layer that is off waits for nothing")
+	}
+	_WDT_Owner(Check)
+	Stopped(Trial) {
+		_WDT_Ready(Trial)
+		Trial.Owner.Follow(["fr"], [["en"]])
+		_WDT_Answer(Trial, "languages|fr|en")
+		Trial.Owner.Release()
+		Trial.Downloads[1].OnDone.Call(false, "no answer", true)
+		Trial.Laters[1].Call()
+		AssertEqual(1, Trial.Downloads.Length, "a layer that is off asks for nothing more")
+	}
+	_WDT_Owner(Stopped, , (Trial) => _WDT_Store(Trial, Trial.French))
+	Unreleased(Trial) {
+		Trial.Owner.Follow(["fr"], [[]])
+		AssertEqual("|fr", Show(Trial), "a build no release publishes has no words")
+	}
+	_WDT_Owner(Unreleased, "")
+}
+Test("words: the menu is told which languages wait for their words, and a failed download is asked again (computers-coming)",
+	TestWords_SaysWhatItWaitsFor)
 
 TestWords_StartOnlyForSomething() {
 	Unreleased(Trial) {

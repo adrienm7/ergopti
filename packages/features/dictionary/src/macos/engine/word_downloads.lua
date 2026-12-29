@@ -28,6 +28,17 @@ local LOG = "dictionary.word_downloads"
 --- How many redirects a download follows: a release address, then its storage.
 local REDIRECTS_MOST = 3
 
+-- Draws the menu again, once the menu follows the words that come.
+local _redraw = nil
+
+--- Has the menu drawn again when the languages that wait for their words change. A new start of the menu takes the
+--- place of the one before.
+--- @param redraw function
+function M.follow(redraw)
+	if type(redraw) ~= "function" then error("word downloads: follow needs the menu's redraw", 2) end
+	_redraw = redraw
+end
+
 --- The location of a redirect, or nil.
 local function location_of(headers)
 	for name, value in pairs(type(headers) == "table" and headers or {}) do
@@ -70,6 +81,7 @@ function M.ports(data_dir)
 	local Crypto = require("core.crypto.crypto")
 	local ConfigPaths = require("settings.engine.paths")
 	local Updater = require("updater.engine")
+	local Timings = require("core.timing.engine.timings")
 	local TimerScheduler = require("core.events.timer_scheduler")
 	local identity = Updater.build_identity()
 	local release = type(identity) == "table" and identity.kind == "release" and identity.version or nil
@@ -79,12 +91,16 @@ function M.ports(data_dir)
 	local Paths = require("core.fs.engine.paths")
 	local contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end, FileSystem.read)
 	local worker = require("core.network.adapters.managed_http_worker").new({
-		timeout_sec = require("core.timing.engine.timings").ms("adapters", "word_files_timeout_ms") // 1000,
+		timeout_sec = Timings.ms("adapters", "word_files_timeout_ms") // 1000,
 		classify = function(receipt) return contract().classify(receipt, {}) end,
 	})
 	local function defer(fn)
 		local _, committed = TimerScheduler.after(0, fn)
 		if committed ~= true then Logger.error(LOG, "A slice of the words could not be scheduled.") end
+	end
+	local function later(fn)
+		local _, committed = TimerScheduler.after(Timings.ms("adapters", "word_files_retry_ms") / 1000, fn)
+		if committed ~= true then Logger.error(LOG, "The words still missing cannot be asked for again.") end
 	end
 	local function files(arrived)
 		return WordFiles.new({
@@ -108,6 +124,7 @@ function M.ports(data_dir)
 			read = FileSystem.read,
 			write = FileSystem.write,
 			defer = defer,
+			later = later,
 			rename = function(from, to) return os.rename(from, to) end,
 			delete = function(path) return not FileSystem.exists(path) or FileSystem.delete(path) end,
 			arrived = arrived,
@@ -123,6 +140,9 @@ function M.ports(data_dir)
 		end,
 		decode_json = Json.decode,
 		defer = defer,
+		changed = function()
+			if _redraw ~= nil then _redraw() end
+		end,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
 		files = files,
 		-- The keys of the layout in use are not known to this layer yet: no key is taken for a neighbor.

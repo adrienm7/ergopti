@@ -4,6 +4,8 @@
 
 ## 0.1.0
 
+- The menu of the computers says which words are still being downloaded, and a computer that starts without a network
+  gets them once it has one.
 - The computers have a switch that stops learning the words typed; it is on at first, as on the phone, and passwords are
   never learned.
 - Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it,
