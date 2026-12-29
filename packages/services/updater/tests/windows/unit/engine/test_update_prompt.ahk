@@ -226,15 +226,15 @@ _TUPR_InstallPaused() {
 		Updater_ShowUpdatePrompt(_TUPR_Release(), _Updater_NewRequestContext("manual", false))
 		Suspend(1)
 		try
-			AssertEqual(false, _Updater_InstallPromptRelease(_Updater_PromptGui, _TUPR_Release()))
+			_Updater_InstallPromptRelease(_Updater_PromptGui, _TUPR_Release())
 		finally
 			Suspend(0)
-		AssertEqual(t("script_control.paused"), Said[1])
-		AssertEqual(0, Installed.Length)
-		AssertTrue(IsSet(_Updater_PromptGui), "the offer stays for the end of the pause")
+		AssertEqual(1, Installed.Length)
+		AssertEqual(0, Said.Length)
+		AssertFalse(IsSet(_Updater_PromptGui), "the offer is taken")
 	}
 }
-Test("updater prompt: a paused driver keeps the offer and says why", _TUPR_InstallPaused)
+Test("updater prompt: its button installs during a pause too", _TUPR_InstallPaused)
 
 ; Another window of the updater shares the closing function.
 _TUPR_ClosesOnlyItself() {

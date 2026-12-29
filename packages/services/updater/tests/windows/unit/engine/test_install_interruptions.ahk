@@ -197,22 +197,16 @@ _TIIN_Reserved() {
 }
 Test("updater interruptions: an install that is not reserved says why", _TIIN_Reserved)
 
-; A pause while the release is being checked: the click is answered for.
+; A pause while the release is being checked: the install goes on.
 _TIIN_PausedPreparation() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		Said := []
-		Notify(Message, Options) => (Said.Push(Message . "|" . Options["level"]), true)
-		Paused(*) {
-			global _UpdaterPauseGeneration
-			_UpdaterPauseGeneration += 1
-			return true
-		}
-		UpdaterDoubles_With([[AssetSignature_AllowsInstall, Paused]],
-			() => AssertEqual(false, Updater_DownloadAndInstall(UpdaterInstall_Release(), , , 0, Notify)))
-		AssertEqual(1, Said.Length, "the user learns that the pause stopped the install")
-		AssertEqual(t("script_control.paused") . "|warning", Said[1])
-		AssertEqual(0, Install.Workers.Length)
+		Paused(*) => (_Updater_CancelAsyncChecks(UPDATER_CANCEL_REASON_SUSPEND), Suspend(1), true)
+		try UpdaterDoubles_With([[AssetSignature_AllowsInstall, Paused]],
+			() => AssertEqual(true, Updater_DownloadAndInstall(UpdaterInstall_Release())))
+		finally Suspend(0)
+		AssertEqual(1, Install.Workers.Length, "the order of the two clicks changes nothing")
+		_Updater_CancelSelfUpdateTransaction("test", false)
 	}
 }
-Test("updater interruptions: an install stopped by a pause during its checks is told", _TIIN_PausedPreparation)
+Test("updater interruptions: a pause during the checks of an install lets it go on", _TIIN_PausedPreparation)

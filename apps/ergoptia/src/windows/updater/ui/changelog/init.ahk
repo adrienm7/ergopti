@@ -617,6 +617,8 @@ _CLW_DoFetch(Context, Port := Map()) {
 		}
 		Req.SetManagedRouting(Port.Get("managed_settings", 0),
 			() => _CLW_ManagedOwnerCurrent(Context))
+		; The window the user opened keeps loading during a pause.
+		Req.SetAllowWhileSuspended()
 		Req.SetDeadline(SourceStart, CHANGELOG_SOURCE_TIMEOUT_MS)
 		Req.Open("GET", Url, true)
 		Req.SetRequestHeader("Accept", Context.Stage == "feed"

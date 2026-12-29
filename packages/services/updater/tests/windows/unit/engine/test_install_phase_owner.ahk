@@ -456,7 +456,7 @@ class _UIPO_Fixture {
 			Epoch := this.OwnedEpoch
 			if !Epoch
 				return
-			_Updater_CancelSelfUpdateTransaction("Install phase owner fixture cleanup.", false, false, Epoch)
+			_Updater_CancelSelfUpdateTransaction("Install phase owner fixture cleanup.", false, Epoch)
 		} finally {
 			this.OldFn := 0, this.NewFn := 0
 		}

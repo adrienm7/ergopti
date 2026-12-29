@@ -41,7 +41,6 @@ _UpdReq_Birth() {
 	AssertEqual("main", _Updater_NewRequestContext("background", , "main").Channel)
 	AssertEqual(0, Request.BornSuspended)
 	AssertEqual(1, _UpdReq_Manual(5).BornSuspended, "born paused is yes or no")
-	AssertEqual(0, Request.PauseTerminalState.Claimed)
 	Suspend(1)
 	AssertEqual(1, _Updater_NewRequestContext("manual").BornSuspended, "the pause of the moment is remembered")
 	Suspend(0)
@@ -71,7 +70,7 @@ Test("Request identity: a request remembers the state it was born in (request-id
 _UpdReq_Fields() {
 	AssertTrue(_Updater_RequestContextValid(_UpdReq_Manual()))
 	AssertTrue(_Updater_RequestContextValid(_UpdReq_Automatic(true)))
-	Wrong := Map("RequestId", [0, "1", -1], "PauseTerminalState", [0, {}, {Claimed: "0"}, {Claimed: 2}, {Claimed: -1}],
+	Wrong := Map("RequestId", [0, "1", -1],
 		"Origin", ["other", "", {}], "BornSuspended", ["0", 2, -1], "Generation", [-1, "0"],
 		"BackgroundGeneration", [-1, "0"], "Channel", ["beta", "", 7], "ChannelEpoch", [0, "1", -1])
 	for Name, Values in Wrong {
@@ -83,7 +82,7 @@ _UpdReq_Fields() {
 		Request.DeleteProp(Name)
 		AssertFalse(_Updater_RequestContextValid(Request), "without " . Name)
 	}
-	for Name, Value in Map("Generation", 0, "BackgroundGeneration", 0, "PauseTerminalState", {Claimed: 1}, "RequestId", 1,
+	for Name, Value in Map("Generation", 0, "BackgroundGeneration", 0, "RequestId", 1,
 		"ChannelEpoch", 1) {
 		Request := _UpdReq_Manual()
 		Request.%Name% := Value
@@ -109,36 +108,27 @@ _UpdReq_Policy() {
 	global _UpdaterPauseGeneration, _UpdaterBackgroundGeneration, _UpdaterChannelEpoch
 	Manual := _UpdReq_Manual(), Automatic := _UpdReq_Automatic()
 	AssertEqual("allow", _Updater_RequestPolicy(Automatic))
-	AssertEqual("allow", _Updater_InstallRequestPolicy(Manual))
 	Suspend(1)
 	AssertEqual("drop", _Updater_RequestPolicy(Automatic), "a pause in force drops an automatic check")
-	AssertEqual("allow", _Updater_RequestPolicy(Manual))
-	AssertEqual("notify", _Updater_InstallRequestPolicy(Manual))
-	AssertEqual("allow", _Updater_InstallRequestPolicy(Manual, false), "the caller's own reading wins")
-	AssertEqual("allow", _Updater_RequestPolicy(Automatic, false))
+	AssertEqual("allow", _Updater_RequestPolicy(Manual), "never what the user asked for")
+	AssertEqual("allow", _Updater_RequestPolicy(Automatic, false), "the caller's own reading wins")
 	Suspend(0)
 	_UpdaterBackgroundGeneration += 1
 	AssertEqual("drop", _Updater_RequestPolicy(Automatic), "a stopped schedule drops its checks")
-	AssertEqual("allow", _Updater_InstallRequestPolicy(Manual))
 	Automatic := _UpdReq_Automatic()
-	AssertEqual("allow", _Updater_InstallRequestPolicy(Automatic, false), "an automatic request keeps its own rule")
 	_UpdaterPauseGeneration += 1
 	AssertEqual("drop", _Updater_RequestPolicy(Automatic), "a pause since its birth drops it")
-	AssertEqual("notify", _Updater_InstallRequestPolicy(Manual))
-	AssertEqual("drop", _Updater_InstallRequestPolicy(_UpdReq_Manual(true), false))
+	AssertEqual("allow", _Updater_RequestPolicy(Manual))
+	AssertEqual("allow", _Updater_RequestPolicy(_UpdReq_Manual(true)))
 	_UpdaterChannelEpoch += 1
 	AssertEqual("drop", _Updater_RequestPolicy(Manual), "another channel drops every request")
-	AssertEqual("drop", _Updater_InstallRequestPolicy(Manual))
 }
-Test("Request identity: an answer is allowed, dropped or told (request-identity)",
+Test("Request identity: an answer is allowed or dropped (request-identity)",
 	() => UpdaterRequests_Fresh(_UpdReq_Policy))
 
 _UpdReq_Publication() {
-	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeIds, _UpdaterPendingManualPauseNoticeCount
-	Notices := UpdaterNotices()
 	Allowed := "unset"
-	Log(Request, Suspended := unset, Install := false) => UpdaterLog_Of(
-		() => Allowed := _Updater_RequestMayPublish(Request, Suspended?, Notices, Install))
+	Log(Request, Suspended := unset) => UpdaterLog_Of(() => Allowed := _Updater_RequestMayPublish(Request, Suspended?))
 	AssertEqual("", Log(_UpdReq_Automatic()))
 	AssertTrue(Allowed)
 	AssertEqual("[ERROR] [Updater] Async completion discarded because request provenance is missing or malformed.`n", Log(0))
@@ -150,26 +140,8 @@ _UpdReq_Publication() {
 	Log(_UpdReq_Automatic(true))
 	AssertFalse(Allowed, "the pause in force counts when nobody says otherwise")
 	Suspend(0)
-	Install := _UpdReq_Manual()
-	Queued := "[WARNING] [Updater] Manual update request " . Install.RequestId
-		. " from generation 1 cancelled at a later suspend boundary; visible terminal queued.`n"
-	AssertEqual(Queued, Log(Install, true, true))
-	AssertFalse(Allowed)
-	AssertEqual(0, Notices.Seen.Length, "nothing is shown during the pause")
-	AssertEqual(1, _UpdaterPendingManualPauseNoticeCount)
-	AssertEqual(1, _UpdaterPendingManualPauseNoticeIds[Install.RequestId])
-	AssertEqual("", Log(Install, true, true), "one request is told once")
-	Second := _UpdReq_Manual()
-	_UpdaterPauseGeneration += 1
-	Text := Log(Second, false, true)
-	AssertFalse(Allowed)
-	AssertContains(Text, "[INFO] [Updater] Surfaced 2 manual update request(s) cancelled by suspend.`n")
-	AssertEqual(2, Notices.Seen.Length, "after the pause both are told at once")
-	AssertEqual("warning|" . t("updater.title_update") . "|" . t("script_control.paused"), Notices.Seen[1])
-	AssertEqual("", Log(Second, true, true), "nor told again once it was shown")
-	AssertEqual(0, _UpdaterPendingManualPauseNoticeCount)
-	AssertEqual("", UpdaterLog_Of(() => AssertEqual(false, _Updater_QueueManualPauseNotice(0))), "no request, no notice")
-	AssertEqual(0, _UpdaterPendingManualPauseNoticeCount)
+	AssertEqual("", Log(_UpdReq_Manual(true), true))
+	AssertTrue(Allowed, "what the user asked for is shown during the pause")
 }
 Test("Request identity: an answer that may not be shown leaves its trace (request-identity)",
 	() => UpdaterRequests_Fresh(_UpdReq_Publication))

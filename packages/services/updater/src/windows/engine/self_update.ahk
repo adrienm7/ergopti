@@ -1291,11 +1291,6 @@ _Updater_OpenPromptReleaseUrl(Release, IsSuspended := unset) {
 
 _Updater_InstallPromptRelease(G, Release) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
-	; The self-update transaction still stops at a pause (its staging monitor,
-	; completion and swap), so an install asked while paused is refused visibly
-	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if A_IsSuspended
-		return _Updater_RefuseInstallWhileSuspended()
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
 	_Updater_CloseGui(G)
 	Updater_DownloadAndInstall(Release, Request)
@@ -1682,9 +1677,7 @@ _Updater_ManagedFailureOwnerIsCurrent(Owner) {
 		|| _UpdaterDownloadInProgress || IsObject(_UpdaterDownloadWorker)
 		|| (_UpdaterSwapOwner is Map) || _UpdaterRecoveryPublishTarget != ""
 		return false
-	; An install still stops at a pause (UPD-2 leaves installs pause-sensitive), so
-	; a pause retires its retry consent even though a manual check runs on.
-	return _Updater_InstallRequestPolicy(Owner["request"]) == UPDATER_REQUEST_POLICY_ALLOW
+	return _Updater_RequestPolicy(Owner["request"]) == UPDATER_REQUEST_POLICY_ALLOW
 }
 
 _Updater_RetryManagedFailure(Owner, Observer := unset) {
@@ -1761,7 +1754,7 @@ _Updater_TryReserveDownloadTransaction(Request, BoundarySuspended, ExpectedFailu
 		if ExpectedFailureOwner is Map && (!_Updater_ManagedFailureOwnerIsCurrent(ExpectedFailureOwner)
 			|| ExpectedFailureOwner["request"] != Request) {
 			Outcome.RetryStale := true
-		} else if (_Updater_InstallRequestPolicy(Request, BoundarySuspended)
+		} else if (_Updater_RequestPolicy(Request, BoundarySuspended)
 			!= UPDATER_REQUEST_POLICY_ALLOW) {
 			Outcome.ShouldDrop := true
 		} else if (_UpdaterRecoveryPublishTarget != "" || _UpdaterCurlCaptureDebt.Count != 0) {
@@ -1818,23 +1811,10 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	global _UpdaterRecoveryPublishTarget, UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_POLICY_ALLOW
 	global _UpdaterInstallObserver
 	InstallObserver := _Updater_CaptureInstallObservation()
-	; The self-update transaction still stops at a pause (its staging monitor,
-	; completion and swap), so an install asked while paused is refused visibly
-	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if (IsSuspended ?? A_IsSuspended)
-		return _Updater_RefuseInstallWhileSuspended(NotifyFn)
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
-	; A manual check may have run while paused, or across a pause (UPD-2): the
-	; install the user asks for now, unpaused, owns a request born now, since the
-	; install itself stays pause-sensitive (_Updater_InstallRequestPolicy). A
-	; retry keeps the exact request its failure owner holds.
-	if !(ExpectedFailureOwner is Map) && Request.Origin == UPDATER_REQUEST_ORIGIN_MANUAL
-			&& _Updater_InstallRequestPolicy(Request, IsSuspended?)
-				!= UPDATER_REQUEST_POLICY_ALLOW
-		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
 	ActionOwner := _Updater_AcquireAsyncActionLease(
 		"Update install", NotifyFn)
 	if !IsObject(ActionOwner)
@@ -1842,14 +1822,14 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	try {
 	if (_UpdaterRecoveryPublishTarget != "") {
 		try LoggerWarn("Updater", "Update-now refused while the rollback recovery lease is repairing the canonical executable.")
-		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		if !_Updater_RequestMayPublish(Request, IsSuspended?)
 			return false
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
 	if (Type(Release) != "Object" or !Release.HasProp("RawJson")) {
 		try LoggerError("Updater", "Install request refused malformed release data.")
-		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		if !_Updater_RequestMayPublish(Request, IsSuspended?)
 			return false
 		_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_unexpected", InstallObserver)
 		return false
@@ -1874,11 +1854,11 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	FeedOnly := Release.HasProp("FeedOnly") && Release.FeedOnly == true
 	Asset := FeedOnly ? {Url: AssetSignature_FeedAssetUrl(AssetName, Release.Tag)}
 		: _Updater_FindAsset(Release.RawJson, AssetName, Release.Tag)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
 	if !IsObject(Asset) || Asset.Url == "" {
 		try LoggerError("Updater", "No authenticated asset named '{1}' in release '{2}'.", AssetName, Release.Tag)
-		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		if !_Updater_RequestMayPublish(Request, IsSuspended?)
 			return false
 		_Updater_ReportInstallFailure("updater.install_error_no_asset", "changelog_window.install_error_no_asset", InstallObserver)
 		return false
@@ -1887,7 +1867,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		; Running from source — replacing the .ahk would be wrong, and the
 		; user is almost certainly developing on this very tree. Bail with a
 		; friendly note rather than silently doing nothing.
-		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		if !_Updater_RequestMayPublish(Request, IsSuspended?)
 			return false
 		_Updater_ReportInstallFailure("updater.install_local_source", "changelog_window.install_error_unexpected", InstallObserver, "Iconi")
 		return false
@@ -1899,7 +1879,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; required signature covers; the staging worker then enforces both.
 	if FeedOnly {
 		Asset := AssetSignature_AuthenticateFeedAsset(AssetName, Release.Tag, Request)
-		if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+		if !_Updater_RequestMayPublish(Request, IsSuspended?)
 			return false
 		if !IsObject(Asset) {
 			_Updater_ReportInstallFailure("updater.install_error_signature", "changelog_window.install_error_feed_signature", InstallObserver)
@@ -1907,7 +1887,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		}
 	}
 	SignatureAllows := FeedOnly ? true : AssetSignature_AllowsInstall(AssetName, Asset, Release, Request)
-	if !_Updater_RequestMayPublish(Request, IsSuspended?, NotifyFn)
+	if !_Updater_RequestMayPublish(Request, IsSuspended?)
 		return false
 	; A refused signature is named as one, never as an unexpected error (UPD-10)
 	if !SignatureAllows {
@@ -1932,14 +1912,10 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 		Request, BoundarySuspended, Release.Tag, Asset.Url, ExpectedFailureOwner, InstallObserver)
 	if Reservation.RetryStale
 		return false
-	if Reservation.ShouldDrop {
-		; A pause during the checks above stopped the install: the click is
-		; answered now, or at the end of that pause.
-		_Updater_RequestMayPublish(Request, BoundarySuspended, NotifyFn, true)
+	if Reservation.ShouldDrop
 		return false
-	}
 	if Reservation.RecoveryBusy {
-		if _Updater_RequestMayPublish(Request, BoundarySuspended, NotifyFn)
+		if _Updater_RequestMayPublish(Request, BoundarySuspended)
 			_Updater_ReportInstallFailure("updater.install_error", "changelog_window.install_error_busy", InstallObserver)
 		return false
 	}
@@ -2127,6 +2103,8 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 		if _Updater_SelfUpdateEpochIsCurrent(StagingEpoch) {
 			Worker := ProxyOverride_SpawnWorker(_Updater_PowerShellPath(), Transport.Args, _OnDone, ,
 				ObjBindMethod(Capture, "OnNativeAdopt"))
+			; The user asked for this install: a pause stops the typing, not it.
+			Worker.allowWhileSuspended()
 			Capture.Attach(Worker)
 			PreviousCritical := Critical("On")
 			try {
@@ -2174,20 +2152,15 @@ _Updater_StartStagingWorker(AssetUrl, ExpectedSha256, NewExe, SwapScriptPath, Cu
 	_Updater_ShowDownloadProgress(Tag, StagingEpoch)
 }
 
-; Cancels the subprocess while native Suspend is active. ShellRunner deliberately
-; defers completion callbacks during Suspend, so this independent timer enforces
-; the stronger invariant that no network or staging I/O remains alive while paused.
+; Shows how far the download is and ends one past its deadline, paused or not.
 _Updater_MonitorStagingWorker(*) {
 	global _UpdaterDownloadInProgress
 	if !_UpdaterDownloadInProgress {
 		SetTimer(_Updater_MonitorStagingWorker, 0)
 		return
 	}
-	if !A_IsSuspended {
-		_Updater_PublishDownloadProgress()
-		return _Updater_EnforceDownloadDeadline()
-	}
-	_Updater_CancelSelfUpdateForSuspend()
+	_Updater_PublishDownloadProgress()
+	return _Updater_EnforceDownloadDeadline()
 }
 
 ; Hands the updater the window of its download's progress, once, at boot.
@@ -2281,7 +2254,7 @@ _Updater_FinishDownloadProgress(StagingEpoch, Verified) {
 _Updater_CancelDownloadFromWindow(StagingEpoch) {
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return false
-	return _Updater_CancelSelfUpdateTransaction("Update download cancelled from its window.", true, false,
+	return _Updater_CancelSelfUpdateTransaction("Update download cancelled from its window.", true,
 		StagingEpoch, true)
 }
 
@@ -2315,23 +2288,17 @@ _Updater_RegisterDownloadArtifacts(StagingEpoch, NewExe, SwapScriptPath) {
 	}
 }
 
-; Suspend entry is an event, not a state that a 250 ms poll may sample later.
-; Take every in-process owner synchronously and invalidate queued READY callbacks
-; before returning to the suspend transition. Native termination happens outside
-; Critical, using each adapter/owner's exact process or Job handles.
-_Updater_CancelSelfUpdateForSuspend() {
-	return _Updater_CancelSelfUpdateTransaction(
-		"Update transaction synchronously aborted on suspend entry.", true, true)
-}
-
+; The step of a pause for the installs. The one under way goes on, since only the
+; user starts an install and a pause stops the typing; what an ended one still
+; holds is tried again first.
+; @returns {Boolean} Whether nothing is left to close, which the pause requires.
 _Updater_QuiesceSelfUpdateForSuspend() {
-	_Updater_CancelSelfUpdateForSuspend()
 	SwapClosed := _Updater_RetrySwapCleanupDebt()
 	CaptureClosed := _Updater_RetryCurlCaptureDebt()
 	return SwapClosed && CaptureClosed
 }
 
-_Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePausedRequest := false, ExpectedEpoch := 0, ByUser := false) {
+_Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, ExpectedEpoch := 0, ByUser := false) {
 	global _UpdaterDownloadInProgress, _UpdaterDownloadWorker
 	global _UpdaterDownloadRequest
 	global _UpdaterDownloadArtifacts, _UpdaterDownloadStartedTick
@@ -2348,7 +2315,6 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		HadTransaction := _UpdaterDownloadInProgress
 		Worker := _UpdaterDownloadWorker
 		Owner := _UpdaterSwapOwner
-		Request := _UpdaterDownloadRequest
 		Artifacts := _UpdaterDownloadArtifacts
 		Observation := Owner is Map ? Owner["InstallObservation"] : _Updater_ArtifactInstallObservation(Artifacts)
 		_UpdaterDownloadRetirement := {}
@@ -2375,11 +2341,6 @@ _Updater_CancelSelfUpdateTransaction(LogMessage, RebuildMenu := true, SurfacePau
 		_Updater_RetireCurlCaptureArtifacts(Artifacts, true)
 		SetTimer(_Updater_MonitorStagingWorker, 0)
 	} finally _UpdaterDownloadRetirement := 0
-	; Process teardown wins before the visible terminal. RequestMayPublish queues
-	; exactly one manual notice for resume; a second cancellation has no Request.
-	; The install policy keeps that notice, which a manual check no longer gets (UPD-2).
-	if SurfacePausedRequest and IsObject(Request)
-		_Updater_RequestMayPublish(Request, true, 0, true)
 	if HadTransaction {
 		; A user's Cancel is no error
 		if ByUser {
@@ -2414,7 +2375,7 @@ _Updater_EnforceDownloadDeadline(NowTick := A_TickCount, RebuildMenu := true,
 		UPDATER_HTTP_DOWNLOAD_DEADLINE_MS, NowTick)
 		return false
 	if !CancelFn.Call("Update download exceeded its absolute wall-clock deadline.",
-		RebuildMenu, false, ExpectedEpoch)
+		RebuildMenu, ExpectedEpoch)
 		return false
 	_Updater_SurfaceFailure("updater.install_error_download",
 		"Absolute download deadline exceeded.", NotifyFn)
@@ -2500,7 +2461,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		? FailureOwner["observation"]
 		: _Updater_ArtifactInstallObservation(_UpdaterDownloadArtifacts)
 	if !IsObject(Observation) {
-		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", false, false, StagingEpoch)
+		_Updater_CancelSelfUpdateTransaction("Staging completion lacked its original install observation.", false, StagingEpoch)
 		return
 	}
 	if ExitCode == 0 && Stdout == "READY" {
@@ -2516,12 +2477,6 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 	}
 	if !_Updater_RetireCurlCaptureArtifacts(_UpdaterDownloadArtifacts) {
 		_Updater_ReportInstallFailure("updater.install_error_download", "changelog_window.install_error_download", Observation)
-		_Updater_EndDownloadTransaction(StagingEpoch)
-		return
-	}
-	if A_IsSuspended {
-		try LoggerWarn("Updater", "Update staging completion discarded while suspended.")
-		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
@@ -3198,11 +3153,6 @@ _Updater_PollSwapHandshake(TransactionId, NowTick := unset,
 	Owner := _Updater_CurrentSwapOwner(TransactionId)
 	if !(Owner is Map)
 		return
-	if A_IsSuspended {
-		FailFn.Call(TransactionId,
-			"the driver was suspended before the swap handshake completed")
-		return
-	}
 	ProcessState := WaitFn.Call(Owner, "ProcessHandle")
 	if (ProcessState != 0) {
 		FailFn.Call(TransactionId,
@@ -3322,19 +3272,27 @@ _Updater_ExitInvocationOwner() {
 	}
 }
 
-; Pure authorization seam for the three independent Ack-to-exit boundaries.
-; SuspendedOverride exists so tests can reproduce a Pause landing between the
-; initial exit request and OnExit without suspending the test runner itself.
-_Updater_ExitIntentStillAuthorized(Owner, SuspendedOverride := unset) {
-	PreviousCritical := Critical("On")
-	try {
-		if (SuspendedOverride ?? A_IsSuspended)
-			return false
-		return _Updater_WaitHandleState(Owner["ProcessHandle"]) == 0
-	} finally {
-		Critical(PreviousCritical)
-	}
+; Whether the worker that answered is still there: read at each of the three
+; steps between its answer and the exit.
+_Updater_ExitIntentStillAuthorized(Owner) {
+	return _Updater_WaitHandleState(Owner["ProcessHandle"]) == 0
 }
+
+; Writes down, before the exit, that the new version starts paused with the chords
+; of the pause, as a reload does. A driver that is not paused withdraws what an
+; exit refused earlier had prepared.
+; @returns {Boolean} False when a pause could not be written down.
+_Updater_PrepareSwapPause() {
+	Path := _SuspendMarkerPath()
+	if !A_IsSuspended {
+		_SuspendHandoffCancelMarker(Path)
+		return true
+	}
+	return Path != "" && _SuspendHandoffCarryPausedChords() && _SuspendHandoffPrepareMarker(Path)
+}
+
+; Publishes that pause as the last step of the exit.
+_Updater_CommitSwapPause() => !A_IsSuspended || _SuspendHandoffCommitMarker(_SuspendMarkerPath())
 
 _Updater_RequestExitForIntent(TransactionId) {
 	Owner := _Updater_IntentOwner(TransactionId)
@@ -3342,7 +3300,11 @@ _Updater_RequestExitForIntent(TransactionId) {
 		return
 	if !_Updater_ExitIntentStillAuthorized(Owner) {
 		_Updater_FailSwapTransaction(TransactionId,
-			"suspend state or exact-child liveness revoked guarded shutdown")
+			"the exact swap worker ended before the guarded shutdown")
+		return
+	}
+	if !_Updater_PrepareSwapPause() {
+		_Updater_FailSwapTransaction(TransactionId, "the pause could not be carried over to the new version")
 		return
 	}
 	; Prevent a buffered menu/hotkey thread from landing after publication but
@@ -3389,7 +3351,7 @@ _Updater_SignalFinalExitForIntent() {
 		return true
 	_Updater_FailSwapTransaction(TransactionId,
 		Authorized ? "the FinalExit event could not be signaled"
-			: "suspend state or exact-child liveness revoked FinalExit authorization",
+			: "the exact swap worker ended before the FinalExit authorization",
 		false)
 	return false
 }
@@ -3441,9 +3403,11 @@ _Updater_TransferExitIntentAfterShutdownGates() {
 		return true
 	TransactionId := Owner["Id"]
 	Transferred := false
+	PauseCarried := _Updater_CommitSwapPause()
 	PreviousCritical := Critical("On")
 	try {
-		if (_Updater_ExitInvocationOwner() == Owner and _Updater_ExitIntentStillAuthorized(Owner)) {
+		if (PauseCarried and _Updater_ExitInvocationOwner() == Owner
+				and _Updater_ExitIntentStillAuthorized(Owner)) {
 			_UpdaterSwapOwner := 0
 			_UpdaterExitIntent := 0
 			_UpdaterExitInvocation := 0
@@ -3457,7 +3421,7 @@ _Updater_TransferExitIntentAfterShutdownGates() {
 	}
 	if !Transferred {
 		_Updater_FailSwapTransaction(TransactionId,
-			"suspend state, ownership, or exact-child liveness revoked final transfer",
+			"the pause, ownership, or exact-child liveness revoked final transfer",
 			false)
 		return false
 	}

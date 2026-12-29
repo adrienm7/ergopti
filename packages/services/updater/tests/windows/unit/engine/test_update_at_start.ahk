@@ -38,7 +38,6 @@ global _TUAS_AtStart := [
 	["UpdaterPauseGeneration", _UpdaterPauseGeneration],
 	["UpdaterBackgroundGeneration", _UpdaterBackgroundGeneration],
 	["UpdaterRequestCounter", _UpdaterRequestCounter],
-	["UpdaterPendingManualPauseNoticeCount", _UpdaterPendingManualPauseNoticeCount],
 	["UpdaterMenuRebuildPending", _UpdaterMenuRebuildPending],
 	["UpdaterPendingReleaseNotification", _UpdaterPendingReleaseNotification],
 	["UpdaterBackgroundOwner", _UpdaterBackgroundOwner], ["UpdaterListDiskLoaded", _UpdaterListDiskLoaded],

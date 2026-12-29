@@ -85,7 +85,7 @@ UpdaterInstall_Follow(Install) {
 
 ; Stands in for the staging process: remembers what it was given.
 UpdaterInstall_Spawn(Install, Program, Arguments, OnDone, OnChunk := 0, OnAdopt := 0, *) {
-	Worker := {Program: Program, Arguments: Arguments, OnDone: OnDone, OnAdopt: OnAdopt, Ended: 0, Started: 0, Environment: Map()}
+	Worker := {Program: Program, Arguments: Arguments, OnDone: OnDone, OnAdopt: OnAdopt, Ended: 0, Started: 0, ThroughPause: 0, Environment: Map()}
 	Prefix := Arguments[Arguments.Length]
 	for Name in ["URL", "DIGEST", "NEW_EXE", "SWAP_PATH", "SWAP_SOURCE", "CURRENT", "MINIMUM", "TIMEOUT", "DOWNLOAD_MODULE",
 		"DEADLINE", "STARTED_TICK", "PROXY_POLICY", "UPDATER_DEFAULTS", "AUTHENTICATED_SIZE", "CURL_CAPTURE",
@@ -94,6 +94,7 @@ UpdaterInstall_Spawn(Install, Program, Arguments, OnDone, OnChunk := 0, OnAdopt 
 	Worker.Prefix := Prefix
 	Worker.start := (This) => (This.Started += 1, Install.Starts)
 	Worker.terminate := (This) => (This.Ended += 1, true)
+	Worker.allowWhileSuspended := (This) => (This.ThroughPause := This.Started == 0, true)
 	Install.Workers.Push(Worker)
 	return Worker
 }
