@@ -1104,6 +1104,16 @@ _LogBootProgress("loading gestures modules")
 #Include unit/settings/engine/migration/journal_edges/test_transition_journal_edges.ahk
 #Include unit/settings/engine/migration/journal_edges/test_transition_owner_edges.ahk
 #Include unit/settings/engine/migration/journal_edges/test_migrate_boot_edges.ahk
+#Include unit/settings/engine/migration/boot/test_boot_settlement.ahk
+#Include unit/settings/engine/migration/boot/test_boot_settlement_admission.ahk
+#Include unit/settings/engine/migration/boot/test_boot_rare_answers.ahk
+#Include unit/settings/engine/migration/boot/test_boot_recovery.ahk
+#Include unit/settings/engine/migration/boot/test_boot_guards.ahk
+#Include unit/settings/engine/migration/boot/test_boot_outcomes.ahk
+#Include unit/settings/engine/migration/boot/test_boot_preparation.ahk
+#Include unit/settings/engine/migration/boot/test_boot_receipts.ahk
+#Include unit/settings/engine/migration/boot/test_boot_requests.ahk
+#Include unit/settings/engine/migration/boot/test_boot_first_load.ahk
 #Include unit/settings/engine/migration/journal_edges/test_migrate_run_edges.ahk
 #Include unit/settings/engine/persistence/test_partial_load_persistence.ahk
 #Include unit/settings/engine/persistence/test_partial_load_llm.ahk
