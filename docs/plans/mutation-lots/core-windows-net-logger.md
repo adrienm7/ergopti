@@ -25,3 +25,29 @@ One file at a time, reports outside the checkout:
 - `i18n.ahk`: a text asked for before the configuration was read marked both fallback tables as
   loaded, and `I18nInit` then changed the language without loading them again: a key missing from
   the chosen language showed the raw key. `I18nInit` now loads them anew.
+
+## Added at the request of another lot
+
+- `http_client.ahk`: `Req.SetAllowWhileSuspended()` lets one request run while the driver is
+  suspended; every other request still stops. It needs the option of the same meaning in the process
+  runner (`Handle.allowWhileSuspended()`, branch `mutation/updater-windows-fin`).
+
+## Measured
+
+| File         | Mutants | Killed | Survivors | Left                                                                   |
+| ------------ | ------- | ------ | --------- | ---------------------------------------------------------------------- |
+| `crypto.ahk` | 993     | 968    | 1         | the survivor is now named as equivalent, to be read by a second reader |
+
+## Under way on 29 December
+
+Not proven yet, nothing here counts as done:
+
+- `timer_scheduler.ahk`: being measured. Its report is read and its open mutants treated next.
+- Then, one at a time: the other files of `events`, `i18n`, `timing` and `network`.
+- Last, cut with `--shard`: `logger.ahk` and `http_client.ahk`, the two largest, with the mutants of
+  the new request option.
+
+## To try on a real machine
+
+- A real request allowed during a pause, taken to its end with both options together: the tests here
+  play the process runner.
