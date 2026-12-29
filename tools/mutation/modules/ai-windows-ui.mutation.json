@@ -5565,14 +5565,14 @@
 			"source": "|| _ConfigWriteLeaseState().terminal != Bundle",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "A lease that is an Object without being the live terminal one goes on to the two next conditions: _ConfigWriteLeaseSelectOwner answers for it only when it is a live token, which covers one of the two files and never both, so the binding is refused."
+			"reason": "A lease that is not the live terminal one goes on to the two next conditions, also while no lease is live: _ConfigWriteLeaseSelectOwner answers for it only when it is a live token, which covers one of the two files and never both, so the binding is refused."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
 			"source": "|| !(Candidate[\"bundle\"] is Object) || this.Bundle != Candidate[\"bundle\"]",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "A candidate of another owner is refused further on with the same answer: PublishCandidate asks CandidateAdmitted, whose CandidateCurrent compares the owner before the view is called.",
+			"reason": "A candidate of another owner is refused by the next line: its source is a receipt of that other owner, while BindBundle only binds a receipt of this one, so BoundReceipt differs from it.",
 			"occurrence": 1
 		},
 		{
@@ -5580,15 +5580,7 @@
 			"source": "|| !(Candidate[\"bundle\"] is Object) || this.Bundle != Candidate[\"bundle\"]",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "A candidate of another lease is refused further on with the same answer: CandidateCurrent compares the lease before the view is called, and a lease that is no Object gives _CaptureNativeClaim no token.",
-			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/api_entries.ahk",
-			"source": "|| this.BoundReceipt != Candidate[\"source\"]",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A candidate that differs from the owner by its lease alone or by its source alone is refused further on with the same answer: CandidateCurrent compares each before the view is called.",
+			"reason": "A candidate of another lease with the same source gets past the line only after that source was bound to a newer lease. The older lease is then dead, so _CaptureNativeClaim finds no token for it and the publication is refused before the view is asked.",
 			"occurrence": 2
 		},
 		{
@@ -5633,7 +5625,7 @@
 			"source": "if !this._NativeContextCurrent(Held)",
 			"original": "!this._NativeContextCurrent(Held)",
 			"replacement": "(false)",
-			"reason": "The same question was answered just before, by the look ahead of the loop or by the one after the last read, with nothing in between.",
+			"reason": "The same question was answered just before, by the look ahead of the loop or by the one after the last read. Only the comparison of two stored fields separates them: it writes nothing and calls no port.",
 			"occurrence": 3
 		},
 		{

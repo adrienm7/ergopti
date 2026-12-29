@@ -191,6 +191,31 @@ Test("api fences: a state changed by the admission is never claimed",
 	(*) => _LSP_WithWorld(_API3_WithDurable.Bind(_AOF_ViewIsNotClaimedLate)))
 
 
+; The same lease now serves a later receipt of the same owner.
+_AOF_CandidateOfAnEarlierSource(World) {
+	global Features, _LLM_Menu, _PathsFile
+	Owner := World.Owner, Earlier := World.Capture(), Later := World.Capture(), Asked := []
+	Bundle := _ConfigWriteTerminalTryAcquire([World.ConfigPath, World.ApiPath, _PathsFile])
+	AssertTrue(Bundle is Object)
+	try {
+		AssertEqual(true, Owner.BindBundle(Earlier, Bundle))
+		Capability := Owner.CaptureCandidate(Earlier, Bundle, World.ConfigImage, World.ApiImage)
+		AssertTrue(Capability is LLM_Menu_ApiPrivateCandidateReceipt)
+		Owner.UnbindBundle(Bundle)
+		AssertEqual(true, Owner.BindBundle(Later, Bundle))
+		Owner.DefineProp("Admit", { Call: (This) => (Asked.Push(1), true) })
+		AssertEqual(false, Owner.PublishCandidate(LLM_Menu_DeepClone(Features), LLM_Menu_DeepClone(_LLM_Menu),
+			Capability, (*) => 1), "a candidate belongs to the source it was made from")
+		AssertEqual(0, Asked.Length, "the answer was known without the registry")
+	} finally {
+		Owner.UnbindBundle(Bundle)
+		_ConfigWriteTerminalRelease(Bundle)
+	}
+}
+Test("api fences: a candidate of an earlier source is refused without comparing the registry",
+	(*) => _LSP_WithWorld(_AOF_CandidateOfAnEarlierSource))
+
+
 
 
 
